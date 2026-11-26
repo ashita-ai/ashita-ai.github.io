@@ -1,0 +1,883 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Earthquakes by the Numbers | Ashita AI</title>
+<link rel="icon" href="/assets/images/favicon.ico">
+<link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
+<meta name="description" content="Magnitude is a logarithm, frequency is a power law, and faults keep bad time. Trigger a quake, fit the law, and read the Bay Area odds.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<style>
+
+:root{color-scheme:light;
+--paper:#f5f6f0;--card:#fbfbf8;
+--ink:#141824;--muted:#555a6c;
+--line:#dad7cf;
+--indigo:#4350b6;--navy:#2c4a6e;--night:#0a0e21;
+--c1:#4856bd;--c2:#c25237;--c3:#008e95;
+--c4:#d09033;--c5:#a5458a;--c6:#4e9a52;
+--terra-t:#a7391e;--teal-t:#00747a;--ochre-t:#915c08;--plum-t:#913378;--sage-t:#2f7434;
+--band:#ecede6}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--paper);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,system-ui,sans-serif;font-weight:800;line-height:1.08;letter-spacing:-.015em;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(36px,5.4vw,56px)}
+h2{font-size:clamp(28px,3.6vw,40px)}
+h3{font-size:19px;letter-spacing:-.005em;margin-top:1.3em}
+p{margin:0 0 1em;max-width:66ch}
+a{color:var(--indigo)}
+a:focus-visible,button:focus-visible,summary:focus-visible,svg:focus-visible,input:focus-visible{outline:2px solid var(--indigo);outline-offset:2px}
+.mono,.big,.ms b,output,.stats b,.tl b,.eq,.row em{font-family:"JetBrains Mono",ui-monospace,monospace}
+.band{padding-block:clamp(32px,4.5vw,68px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.alt{background:transparent}
+.hero{background:var(--night);color:#e8ebf3;padding-bottom:28px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:center}
+.series{font-size:15px;color:#9cadf1;margin:0 0 10px}
+.series a{color:#c4cff9}
+.thesis{font-size:18.5px;line-height:1.5;color:#d6dbea;max-width:44ch}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 18px;margin-top:22px}
+.stats div{border-top:1px solid #313c91;padding-top:8px}
+.stats b{display:block;font-weight:700;font-size:24px;line-height:1.15;color:#fff;white-space:nowrap}
+.stats span{font-size:14px;color:#b3bad0;display:block;line-height:1.4}
+.drum{background:#11163a;border:1px solid #262f6e;border-radius:14px;padding:14px 16px 12px}
+#seisFig{position:relative;min-height:300px}
+#seisFig svg{position:absolute;inset:0;width:100%;height:100%}
+.drum .ctl label,.drum .ctl output{color:#e1e7fd}
+.drum .ms b{color:#fff}.drum .ms span{color:#b3bad0}.drum .ms div{border-color:#313c91}
+.drum button{background:#141a42;color:#e1e7fd;border-color:#313c91}
+.drum button.go{background:#d26a49;border-color:#d26a49;color:#140a06;font-weight:600}
+.drum .note{color:#b3bad0;border-color:#262f6e}
+.toc{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);background:var(--night);border-top:1px solid #222a6a;z-index:5}
+.toc a{flex:none;color:#e1e7fd;text-decoration:none;font-size:15px;padding:10px 14px;border-radius:999px;border:1px solid #313c91}
+.toc a:hover,.toc a:focus-visible{background:#141a42}
+@media(min-width:900px){.toc{position:sticky;top:0}}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.tool{border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.4vw,24px);background:var(--card)}
+.tool+.tool{margin-top:18px}
+.tool h3:first-child{margin-top:0}
+.res{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-bottom:6px}
+.big{font-weight:700;font-size:clamp(36px,5.4vw,54px);line-height:1;letter-spacing:-.03em;white-space:nowrap}
+.tag{font-weight:600;color:var(--terra-t)}
+.sub{font-size:15px;color:var(--muted);margin:0 0 8px}
+.ms{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:8px 14px;margin:8px 0 4px}
+.ms div{border-top:1px solid var(--line);padding-top:5px}
+.ms b{display:block;font-size:17px;line-height:1.25;white-space:nowrap}
+.ms span{font-size:13.5px;color:var(--muted);line-height:1.35;display:block}
+.ctl{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 6.2em;align-items:center;gap:8px 12px;margin:4px 0}
+.ctl label{font-size:15px}
+.ctl output{text-align:right;white-space:nowrap;font-weight:600;font-size:15px}
+input[type=range]{width:100%;height:44px;accent-color:var(--c2);cursor:pointer}
+.pre{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+button{font:500 15px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--indigo)}
+button[aria-pressed=true]{border-color:var(--c2);box-shadow:inset 0 0 0 1px var(--c2)}
+.fig{position:relative;min-height:260px;margin-top:10px}
+.fig.tall{min-height:320px}.fig.s{min-height:150px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,sans-serif;fill:var(--muted);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+svg text.n{font-family:"JetBrains Mono",monospace;font-size:12px}
+.hero svg text{fill:#b3bad0;stroke:#11163a}
+.cap{font-size:14px;color:var(--muted);margin:12px 0 0}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px;color:var(--muted);margin-top:6px}
+.key i{display:inline-block;width:18px;height:3px;background:var(--ink);vertical-align:middle;margin-right:6px;border-radius:2px}
+.key i.d{background:var(--c1)}.key i.o{background:var(--c2);height:8px;width:8px;border-radius:50%}.key i.s{background:var(--c2)}
+.eq{font-size:15.5px;line-height:1.5;background:var(--paper);border-left:3px solid var(--c2);padding:10px 14px;border-radius:0 8px 8px 0;margin:0 0 1em;overflow-x:auto;white-space:nowrap}
+details.aside{border:1px solid var(--line);border-radius:10px;background:var(--card);margin:0 0 1em;max-width:66ch}
+details.aside summary{cursor:pointer;padding:12px 14px;font-weight:600;min-height:44px}
+details.aside>div{padding:0 14px 6px}
+details.aside p{font-size:15.5px}
+.note{font-size:14.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin-top:12px}
+.rows{display:grid;gap:6px;margin-top:8px}
+.row{display:grid;grid-template-columns:8.6em minmax(0,1fr) 5.6em;gap:10px;align-items:center;font-size:15px}
+.row span{line-height:1.25}
+.bar{height:18px;background:var(--line);border-radius:4px;position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--c1);border-radius:4px}
+.bar i.hi{background:color-mix(in srgb,var(--c2) 40%,transparent)}
+.row.me .bar i{background:var(--c2)}
+.row.me,.row.on{font-weight:600}
+.row em{font-style:normal;text-align:right;white-space:nowrap;font-size:13.5px}
+button.row{width:100%;text-align:left;background:none;border:0;padding:4px 0;border-radius:8px;min-height:44px}
+button.row[aria-pressed=true]{box-shadow:none;background:color-mix(in srgb,var(--c2) 10%,transparent)}
+.chip{display:inline-block;padding:2px 12px;border-radius:999px;font-weight:700}
+.flag{display:inline-block;font-size:12.5px;font-weight:600;color:var(--ochre-t);border:1px solid color-mix(in srgb,var(--c4) 60%,transparent);border-radius:999px;padding:0 8px;margin-left:4px;white-space:nowrap}
+.lv{display:inline-block;font-size:12.5px;font-family:"JetBrains Mono",monospace;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin-left:4px;white-space:nowrap}
+.part{font-family:"JetBrains Mono",monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--terra-t);margin:0 0 6px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:0 0 1em}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:14px}
+td.r,th.r{text-align:right;font-family:"JetBrains Mono",monospace;white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card h3{margin:0 0 4px}
+.card p{font-size:15.5px;margin:0}
+.q{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
+.tl{list-style:none;margin:0;padding:0;max-width:820px}
+.tl li{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:18px;padding:14px 0;border-top:1px solid var(--line)}
+.tl b{font-size:22px;line-height:1.1;color:var(--terra-t)}
+.tl p{margin:0;font-size:15.5px}
+.tl strong{display:block;margin-bottom:2px}
+.pq .opts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.pq button.ok{border-color:var(--teal-t);box-shadow:inset 0 0 0 1px var(--teal-t)}
+.pq button.no{border-color:var(--terra-t)}
+.pq .ans{font-size:15.5px;border-top:1px solid var(--line);padding-top:10px}
+.pq .ans b{color:var(--teal-t)}
+.books p{max-width:74ch}
+.src{font-size:15px;columns:2 320px;column-gap:40px;padding-left:1.1em}
+.src li{margin-bottom:6px;break-inside:avoid}
+.verified{font-size:14.5px;color:var(--muted)}
+#locFig{position:relative;min-height:330px;margin-top:10px;touch-action:none}
+#locFig svg{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+footer{background:var(--night);color:#b3bad0;font-size:14.5px}
+footer h2{color:#e8ebf3;font-size:22px}
+.sn{list-style:none;padding:0;margin:0 0 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px}
+.sn a{display:block;padding:10px 14px;border:1px solid #313c91;border-radius:10px;color:#e1e7fd;text-decoration:none;min-height:44px}
+.sn a:hover,.sn a:focus-visible{background:#141a42}
+.sn a[aria-current]{background:#222a6a;border-color:#778ae7}
+.sn span{font-family:"JetBrains Mono",monospace;color:#9cadf1;margin-right:8px}
+#dmRows .row,#gnRows .row{grid-template-columns:minmax(0,10em) minmax(0,1fr) 6em}
+@media(max-width:860px){.two,.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.ctl{grid-template-columns:minmax(0,1fr) 6.2em}.ctl input{grid-column:1/-1;grid-row:2}.row{grid-template-columns:6.8em minmax(0,1fr) 5em;font-size:14px}.stats b{font-size:21px}#dmRows .row,#gnRows .row{grid-template-columns:minmax(0,7.6em) minmax(0,1fr) 5.4em}.thesis{font-size:17.5px}#seisFig{min-height:240px}}
+@media(max-width:600px){table{font-size:13.5px}}
+
+/* ---- site integration ---- */
+:root{--paper:#F5F6F0;--card:#FFFFFF;--ink:#000;--muted:#555;--line:#D8DAD0;--accent:#2C4A6E;
+--font-display:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;--font-mono:var(--font-display)}
+html{scroll-padding-top:64px}
+body{padding-top:env(safe-area-inset-top,0px)}
+a{color:var(--accent)}
+h1,h2,h3{font-family:var(--font-display);font-weight:600;letter-spacing:-.02em;line-height:1.25}
+h1{font-size:clamp(26px,5vw,36px)}
+h2{font-size:clamp(20px,3.4vw,24px)}
+h3{font-size:17px;letter-spacing:-.01em}
+.band{border-top:1px solid var(--line)}
+.hero{border-top:0;padding-top:clamp(20px,3vw,36px)}
+.panelband{border-top:0;padding-top:0;padding-bottom:clamp(20px,3vw,32px)}
+.nightband{border:0;border-radius:14px;padding:clamp(16px,2.4vw,26px)}
+.card{background:var(--card)}
+.series{font:500 12px/1.4 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 12px}
+.series a{color:var(--accent);text-decoration:underline}
+.thesis+.thesis{margin-top:0}
+nav.toc{top:env(safe-area-inset-top,0px)}
+.s-ink{--k:#8a93a6}
+.bar i{background:#8a93a6}
+.site-nav{max-width:1240px;margin:0 auto;padding:1rem 0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.site-nav img{height:64px;width:auto;display:block}
+.site-nav ul{list-style:none;margin:0 0 0 auto;padding:0;display:flex;gap:1.5rem;flex-wrap:wrap;max-width:none}
+.site-nav li{margin:0}
+.site-nav a{color:#000;font-family:var(--font-mono);font-size:14px;font-weight:500;text-decoration:underline}
+.site-nav a:hover{color:var(--accent)}
+footer.site-foot{background:transparent;color:var(--ink);font-size:14px;border-top:1px solid #000;padding-block:2rem;margin-top:0}
+.site-foot .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px}
+.site-foot p{margin:0;max-width:none}
+.site-foot a{color:var(--accent)}
+.gutter{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.more{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;max-width:none}
+
+.hero{background:transparent;color:var(--ink)}
+.hero .series a{color:var(--accent)}
+.thesis{color:var(--ink);max-width:none}
+.stats div{border-top:2px solid var(--ink)}
+.stats b{color:var(--ink)}
+.stats span{color:var(--muted)}
+.toc{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--paper);border-top:0;border-bottom:1px solid var(--line);padding:7px max(16px,env(safe-area-inset-left,0px));gap:2px}
+.toc a{color:var(--muted);border:0;border-radius:8px;padding:8px 11px;font-size:15px}
+.toc a:hover,.toc a:focus-visible{background:var(--card);color:var(--ink)}
+.drum,#skyfig{background:#0a0e21;border:0;border-radius:14px}
+#skyfig svg text{fill:#c9cede;stroke:#0a0e21}
+</style>
+</head>
+<body>
+<header class="gutter"><div class="site-nav">
+  <a href="/" style="border:none"><img src="/assets/images/ashita.jpg" alt="Ashita AI"></a>
+  <ul>
+    <li><a href="/">Home</a></li>
+    <li><a href="/projects/">Projects</a></li>
+    <li><a href="/blog/">Blog</a></li>
+    <li><a href="/by-the-numbers/">By the Numbers</a></li>
+    <li><a href="/about/">About</a></li>
+    <li><a href="/contact/">Contact</a></li>
+  </ul>
+</div></header>
+
+<header class="band hero">
+<div class="wrap">
+<div>
+<p class="series"><a href="/by-the-numbers/">By the Numbers</a> / Earthquakes</p>
+<h1>Earthquakes by the Numbers</h1>
+<p class="thesis">At 5:04 pm on October 17, 1989, Candlestick Park was filling up for Game 3 of the World Series when the stands began to sway. The rupture had started almost 100 km away under the Santa Cruz Mountains, and its strong shaking needed about half a minute to reach the city. Earthquakes are a logarithm, a power law and a clock that keeps bad time: magnitude is logarithmic, frequency follows a power law, and faults load steadily but release irregularly, which is why seismologists can give odds but not dates.</p>
+<div class="stats">
+<div><b>≈ 32×</b><span>More energy for each step of magnitude. Two steps is about 1,000×, like a day against nearly three years</span></div>
+<div><b>~10×</b><span>Fewer earthquakes per step up. Worldwide each year: about 1,300 of M5, 15 of M7, one of M8</span></div>
+<div><b>74%</b><span>Chance of an M6.7+ in the Bay Area in the 30 years from 2026, about the odds of at least one head in two coin tosses</span></div>
+<div><b>38 mm/yr</b><span>Plate motion across the Bay Area, roughly the speed your fingernails grow</span></div>
+</div>
+</div>
+<div class="drum" aria-live="polite">
+<div id="seisFig" role="img" aria-label="Seismogram trace with P wave, S wave and surface wave arrivals marked"><svg id="seis"></svg></div>
+<div class="ctl"><label for="hM">Magnitude</label><input type="range" id="hM" min="3" max="9.5" step="0.1" value="6.9"><output id="hMO"></output></div>
+<div class="ctl"><label for="hD">Distance</label><input type="range" id="hD" min="5" max="400" step="1" value="97"><output id="hDO"></output></div>
+<div class="pre"><button class="go" id="hGo">Trigger the quake</button><button data-h="6.9,97">Loma Prieta, in SF</button><button data-h="7,8">Hayward M7, in Oakland</button><button data-h="9.1,380">Tōhoku, from 380 km</button></div>
+<div class="ms" id="hMs"></div>
+<p class="note">Toy trace: a shallow source 10 km down, P at 6 km/s, S at 3.5 km/s, surface waves beyond 40 km, and shaking that lasts longer for bigger ruptures. The pen is auto-scaled; the readout gives the true swing on Richter's instrument.</p>
+</div>
+</div>
+</header>
+<nav class="toc" aria-label="Sections"><a href="#magnitude">Logarithm</a><a href="#shaking">Shaking</a><a href="#frequency">Power law</a><a href="#locate">Locating</a><a href="#rebound">Rebound</a><a href="#odds">Odds</a><a href="#warning">Warning</a><a href="#damage">Damage</a><a href="#giants">Giants</a><a href="#practice">Practice</a><a href="#changed">What changed</a><a href="#next">Open questions</a><a href="#reading">Further reading</a><a href="#sources">Sources</a></nav>
+
+<section class="band" id="magnitude"><div class="wrap two">
+<div>
+<p class="part">Part 1</p>
+<h2>Magnitude is a logarithm</h2>
+<p>In the early 1930s Charles Richter, a young physicist at Caltech's Seismological Laboratory in Pasadena, had a sorting problem. The lab's network of Wood-Anderson seismographs was recording hundreds of southern California earthquakes, reporters wanted to know which ones mattered, and the only measure on offer was how much damage people described. Working with Beno Gutenberg, Richter took the largest swing of the pen on a standard instrument, corrected it for distance, and took the logarithm, because the swings ran from fractions of a millimeter to more than the paper could hold. He published the scale in 1935 and borrowed the word magnitude from astronomers, who rank stars the same way.</p>
+<p>So each whole step on the scale means the pen swings ten times as far at the same distance. Energy grows faster than the swing. Each step releases about 32 times as much energy (10<sup>1.5</sup> ≈ 31.6), so two steps is about 1,000 times and four steps is a million. That is why an M5, which rattles dishes, and an M7, which can flatten a city, sound closer together than they are.</p>
+<p>Richter's scale had a flaw that only showed in big earthquakes. A Wood-Anderson responds best to shaking that repeats about once a second, and a large rupture, tens to hundreds of kilometers long, pours most of its energy out in slower waves. Past about magnitude 6.5 to 7 the reading stops growing, the way a bathroom scale that tops out at 150 kg can't tell a car from a truck. In 1979 Thomas Hanks and Hiroo Kanamori defined a magnitude from the physical size of the slip instead. Multiply the rock's stiffness by the fault area and the average slip and you get the seismic moment, M<sub>0</sub>, which has no ceiling. Moment magnitude was tuned to match Richter's numbers where both work, which is why the news still says "Richter scale" for a number that isn't Richter's.</p>
+<div class="eq">M<sub>w</sub> = (2/3)·log<sub>10</sub>(M<sub>0</sub>) − 6.07 &nbsp;&nbsp; log<sub>10</sub>E ≈ 1.5·M<sub>w</sub> + 4.8</div>
+<p class="sub">M<sub>0</sub> in newton-meters (rigidity × area × slip); E is radiated seismic energy in joules.</p>
+<details class="aside"><summary>Aside: logarithms, and where 6.07 comes from</summary><div>
+<p>A logarithm counts how many times you multiply by ten. Camera f-stops, decibels and the pH scale all work this way: the numbers go up by steps while the thing measured goes up by factors. Add one to the magnitude and you multiply the moment by 10<sup>1.5</sup>; add two and you multiply by 10<sup>3</sup>.</p>
+<p>The constant depends on units and convention. Hanks and Kanamori wrote the formula with M<sub>0</sub> in dyne-centimeters and a constant of 10.7, which in newton-meters becomes 6.03. The IASPEI standard of 2013 writes M<sub>w</sub> = (2/3)(log<sub>10</sub>M<sub>0</sub> − 9.1), which is 6.07. The two differ by 0.04 magnitude units, less than the uncertainty in most moment estimates.</p>
+<p>The energy line is softer than it looks. Radiated energy for a given moment varies by a factor of several from one earthquake to another, and the USGS also quotes an empirical fit, log E = 5.24 + 1.44 M<sub>w</sub>, which gives about 28× per step instead of 32×. Treat every energy figure on this page as good to a factor of two or three.</p>
+</div></details>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Compare two earthquakes</h3>
+<div class="res"><span class="big" id="ceBig"></span><span class="tag" id="ceTag"></span></div>
+<p class="sub" id="ceSub"></p>
+<div class="ctl"><label for="ceA">Smaller quake</label><input type="range" id="ceA" min="2" max="9.5" step="0.1" value="5"><output id="ceAO"></output></div>
+<div class="ctl"><label for="ceB">Larger quake</label><input type="range" id="ceB" min="2" max="9.5" step="0.1" value="7"><output id="ceBO"></output></div>
+<div class="pre"><button data-ce="5,7">M5 vs M7</button><button data-ce="6.9,7.9">Loma Prieta vs 1906</button><button data-ce="6.8,9.1">Hayward 1868 vs Tōhoku</button><button data-ce="3,9.5">M3 vs Chile 1960</button></div>
+<div class="ms" id="ceMs" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
+<p class="cap">Radiated energy on a log scale, with yardsticks</p>
+<div class="rows" id="ceRows"></div>
+<p class="note">Energy from log E = 1.5M + 4.8. One ton of TNT is 4.184 GJ; the Hiroshima bomb is taken as 15 kilotons. US electricity: 4.20 trillion kWh in 2025, so a day is about 4.1 × 10¹⁶ J. Hurricane figures from <a href="/by-the-numbers/hurricanes/">Hurricanes by the Numbers</a>: heat released as rain forms, about 6.0 × 10¹⁴ W, of which about 1 part in 400 becomes wind.</p>
+</div>
+</div></section>
+
+<section class="band alt" id="shaking"><div class="wrap two">
+<div>
+<p class="part">Part 2</p>
+<h2>Magnitude is not shaking</h2>
+<p>The strongest shaking intensity assigned anywhere in the 1989 earthquake wasn't near the epicenter. Surveyors gave the mountains above the rupture an VIII on the Modified Mercalli scale, and they gave San Francisco's Marina District, 97 km away, a IX. The Marina sits on fill: sand and rubble pumped and dumped into a tidal lagoon, much of it for the 1915 Panama-Pacific Exposition. Soft ground there amplified the shaking, saturated sand turned to slurry, and apartment buildings with garages cut into their ground floors folded onto the street.</p>
+<p>That is the difference between magnitude and intensity. Magnitude is one number for the whole earthquake, like the wattage of a speaker. Intensity is what a particular place feels, like the loudness where you sit, and it depends on how far away you are, how deep the source is and what you are standing on. The Modified Mercalli scale grades it in Roman numerals from I (not felt) to XII by what people notice and what breaks, so it is partly a measure of buildings as well as ground.</p>
+<p>Distance does most of the work. Waves spread over a growing area and the rock absorbs them, so intensity falls by roughly two and a half units for every tenfold increase in distance. Soft ground claws some of that back: USGS studies of 1989 found that soft soils amplified shaking by a factor of about two, which is worth about one Mercalli unit. Depth matters mostly up close, since a deep source keeps even the nearest towns some kilometers away.</p>
+<details class="aside"><summary>Aside: why the toy still undershoots the Marina</summary><div>
+<p>The intensity relation in the tool gives about V or VI on rock at 97 km for an M6.9, and about VII on fill. Two things closed the gap in 1989. Waves bounced off the base of the crust, the Moho, about 25 km down, and arrived in San Francisco and Oakland stronger than distance alone predicts; Somerville and Yoshimura (1990) estimated that this roughly doubled the motion at 50 to 100 km. The "Moho bounce" button adds that. The rest is that Mercalli grades damage, and liquefaction under weak buildings produces damage out of proportion to the shaking itself.</p>
+</div></details>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Shaking at a site</h3>
+<div class="res"><span class="big"><span class="chip" id="shChip"></span></span><span class="tag" id="shTag"></span></div>
+<p class="sub" id="shSub"></p>
+<div class="pre" role="group" aria-label="Ground"><button data-site="rock">Rock</button><button data-site="stiff">Stiff soil</button><button data-site="mud">Bay mud</button><button data-site="fill">Artificial fill</button></div>
+<div class="ctl"><label for="shM">Magnitude</label><input type="range" id="shM" min="4" max="8" step="0.1" value="6.9"><output id="shMO"></output></div>
+<div class="ctl"><label for="shD">Distance</label><input type="range" id="shD" min="1" max="200" step="1" value="97"><output id="shDO"></output></div>
+<div class="ctl"><label for="shH">Depth</label><input type="range" id="shH" min="2" max="30" step="0.5" value="13.5"><output id="shHO"></output></div>
+<div class="pre"><button id="shMoho" aria-pressed="false">Moho bounce</button><button data-sh="marina">Marina, 1989</button><button data-sh="oak">Hayward M7 under Oakland</button><button data-sh="far">Sacramento from a Hayward M7</button></div>
+<p class="cap">Intensity against distance from the epicenter</p>
+<div class="fig" id="shFig"><svg id="shSvg" role="img" aria-label="Intensity against distance for rock and for the chosen ground"></svg></div>
+<div class="key"><span><i class="d"></i>rock</span><span><i class="s"></i>chosen ground</span><span><i class="o"></i>your site</span></div>
+<p class="note">Toy assumptions: MMI = 1.64 + 1.41M − 0.00526R − 2.63 log₁₀R, with R the distance to the hypocenter (Bakun 2006, fitted to southern California). Ground adds 0 (rock), +0.5 (stiff soil) or +1.1 (bay mud, fill), the last being a doubling of motion. Peak acceleration from Wald and others (1999), valid from intensity V up. Real ShakeMaps use measured site conditions and recordings.</p>
+</div>
+</div></section>
+
+<section class="band" id="frequency"><div class="wrap two">
+<div>
+<p class="part">Part 3</p>
+<h2>Small quakes are common, big ones rare</h2>
+<p>In 1944 Gutenberg and Richter did something unglamorous: they counted. Sorting California's earthquakes by magnitude, they found that the logarithm of the number at or above each magnitude falls on a straight line. Written out, log<sub>10</sub>N = a − bM, where a sets how active a region is and b, the slope, comes out close to 1 nearly everywhere. A slope of 1 means each step up in magnitude is about ten times rarer.</p>
+<p>Because magnitude is itself a logarithm, that straight line is a power law in the physical size of earthquakes, the same family of curves that describes city sizes and word frequencies. It has a consequence that surprises most people. Each step up is ten times rarer but releases 32 times the energy, so the larger quakes in any catalog carry about three times the total energy of the step below. Small earthquakes don't let off pressure in any useful amount: matching one M7 takes about 1,000 M5s, and a region gets only about 100 M5s for every M7.</p>
+<p>Big earthquakes also come with a tail of smaller ones. After the 1891 Nōbi earthquake in Japan, Fusakichi Omori noticed that aftershocks thin out roughly as one over the time since the mainshock: a tenth as many on day ten as on day one. In 1965 Markus Båth noted that the largest aftershock is typically about 1.2 magnitude units smaller than the mainshock, though the scatter is wide. In 1989 Paul Reasenberg and Lucile Jones combined Omori, Gutenberg-Richter and Båth into the forecast the USGS still uses, in updated form, after every significant California quake.</p>
+<details class="aside"><summary>Aside: fitting the line, and the trap below the threshold</summary><div>
+<p>The robust way to estimate b is not to draw a line through the plot but to use the average magnitude. Aki (1965) showed that b = log<sub>10</sub>(e) / (mean M − M<sub>c</sub>) for events above a completeness threshold M<sub>c</sub>, with a small correction for rounding. The tool uses that for the synthetic catalog and a least-squares fit for the world totals, which come only as counts.</p>
+<p>The threshold matters because every network misses its smallest events. Include magnitudes where detection is fading and the small end of the plot sags, the slope flattens and b comes out too low. Then you would overestimate how often big quakes happen, which is exactly the number you wanted.</p>
+</div></details>
+</div>
+<div>
+<div class="tool" aria-live="polite">
+<h3>Fit the power law</h3>
+<div class="res"><span class="big" id="grBig"></span><span class="tag" id="grTag"></span></div>
+<p class="sub" id="grSub"></p>
+<div class="pre" role="group" aria-label="Catalog"><button data-cat="world">World, USGS averages</button><button data-cat="syn">Synthetic region, 50 yr</button><button id="grRe">New sample</button></div>
+<div class="ctl"><label for="grMc">Completeness M<sub>c</sub></label><input type="range" id="grMc" min="3" max="6" step="1" value="5"><output id="grMcO"></output></div>
+<div class="ctl"><label for="grX">Read off at M ≥</label><input type="range" id="grX" min="3" max="9.5" step="0.1" value="7"><output id="grXO"></output></div>
+<div class="ms" id="grMs"></div>
+<p class="cap">Earthquakes per year at or above each magnitude</p>
+<div class="fig" id="grFig"><svg id="grSvg" role="img" aria-label="Cumulative earthquakes per year against magnitude with a fitted Gutenberg-Richter line"></svg></div>
+<div class="key"><span><i class="o"></i>catalog</span><span><i></i>fit (dashed beyond the data)</span></div>
+<p class="note">World: USGS long-run annual averages (M8+ 1, M7 15, M6 134, M5 1,319; M4 and M3 are USGS estimates). Synthetic: 50 years of a made-up region with true b = 1.00, nothing above M7 and detection fading below M2.4; "New sample" redraws it.</p>
+</div>
+<div class="tool" aria-live="polite">
+<h3>What to expect after a mainshock</h3>
+<div class="res"><span class="big" id="afBig"></span><span class="tag" id="afTag"></span></div>
+<p class="sub" id="afSub"></p>
+<div class="ctl"><label for="afM">Mainshock</label><input type="range" id="afM" min="5" max="8.5" step="0.1" value="6.9"><output id="afMO"></output></div>
+<div class="ctl"><label for="afN">Count from M</label><input type="range" id="afN" min="2.5" max="6" step="0.1" value="3"><output id="afNO"></output></div>
+<div class="pre" role="group" aria-label="Window"><button data-win="1">First day</button><button data-win="7">First week</button><button data-win="30">First month</button><button data-win="365">First year</button></div>
+<div class="rows" id="afRows"></div>
+<div class="fig s" id="afFig"><svg id="afSvg" role="img" aria-label="Aftershock rate per day against time, on log scales"></svg></div>
+<p class="note">Reasenberg and Jones (1989) generic California model: rate = 10<sup>a + b(Mm − M)</sup>(t + c)<sup>−p</sup> per day, with a = −1.67, b = 0.91, p = 1.08, c = 0.05 day. The 2018 update by Hardebeck and others found lower average productivity, so these numbers lean high. Real forecasts adapt to each sequence as it unfolds.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band alt" id="locate"><div class="wrap two">
+<div>
+<p class="part">Part 4</p>
+<h2>Finding the source</h2>
+<p>Inge Lehmann never had a seismology degree to start with; she trained in mathematics and ran Denmark's seismograph stations, including new ones in Greenland. Studying records of the 1929 Murchison earthquake in New Zealand, she saw faint P waves arriving at stations where, if Earth had only a liquid core, there should have been none. In a 1936 paper titled simply "P′", she argued that the waves were bouncing off a solid inner core. Instruments confirmed it decades later. She lived to 104.</p>
+<p>Her method starts with the same fact that lets a single station find a nearby earthquake. Every quake sends out two kinds of body wave: P waves, which push and pull, travel about 6 km/s in the crust, and S waves, which shear, travel about 3.5 km/s. The P wave arrives first like lightning, the S wave follows like thunder, and the gap between them grows with distance. Each second of S minus P means about 8 km.</p>
+<p>One station tells you how far, not which direction, so it draws a circle. Two circles cross at two points. A third settles it, and that is the whole idea of triangulating an epicenter, which every seismic network still does thousands of times a day with many stations, a depth term and a least-squares fit.</p>
+<details class="aside"><summary>Aside: where the 8 comes from</summary><div>
+<p>A wave at speed v covers distance d in d/v seconds, so the gap is d/3.5 − d/6 = d × 0.119 s per km. Invert it and d ≈ 8.4 km for each second of gap. The tool measures distance to the hypocenter, the point of rupture underground, so with depth switched on the circles come out slightly larger than the distance across the map and no longer meet at one point. Real location programs solve for depth along with position.</p>
+</div></details>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Three seismometers</h3>
+<div class="res"><span class="big" id="loBig"></span><span class="tag" id="loTag"></span></div>
+<p class="sub">Drag the star, or focus the map and use the arrow keys.</p>
+<div id="locFig"><svg id="loSvg" tabindex="0" role="img" aria-label="Map of three Bay Area seismometers with distance circles around each and a draggable epicenter"></svg></div>
+<div class="ctl"><label for="loH">Depth</label><input type="range" id="loH" min="0" max="20" step="1" value="0"><output id="loHO"></output></div>
+<div class="pre"><button id="loNoise" aria-pressed="false">Pick errors (±0.4 s)</button><button data-lo="63,101">Loma Prieta</button><button data-lo="37,26">Hayward, Oakland</button></div>
+<div class="fig s" id="loStripFig"><svg id="loStrip" role="img" aria-label="Arrival times of P and S waves at each station"></svg></div>
+<div class="ms" id="loMs"></div>
+<p class="note">Station positions are approximate locations of BKS (Berkeley), JRSC (Jasper Ridge) and MHC (Mount Hamilton) in a flat 140 × 115 km box. Uniform crust, P 6 km/s, S 3.5 km/s, circles drawn at 8.4 km per second of S − P.</p>
+</div>
+</div></section>
+
+<section class="band" id="rebound"><div class="wrap two">
+<div>
+<p class="part">Part 5</p>
+<h2>Faults load steadily and let go suddenly</h2>
+<p>The 1906 earthquake left fences and roads offset by as much as 8.5 feet along the San Andreas, and it left something more useful in a drawer. Government surveyors had triangulated the region twice before the quake, in 1851 to 1865 and again in 1874 to 1892, and they surveyed it a third time in 1906 and 1907. Harry Fielding Reid, a Johns Hopkins geologist on the state's investigation commission, compared the three sets of benchmarks. Points far from the fault had crept steadily in opposite directions for decades, while points near it stayed pinned, until the quake let them catch up all at once.</p>
+<p>Reid's 1910 report called this elastic rebound, and it remains the basic model. The two sides of the plate boundary move steadily, but the fault surface is locked by friction, so the rock near it bends like a stretched rubber band. When friction gives way, the bent rock snaps back and the slip that should have happened over a century happens in seconds. Across the Bay Area, GPS puts the total motion between the Pacific plate and the Sierra Nevada block at about 38 mm a year, shared among the San Andreas, Hayward, Calaveras and smaller faults. The Hayward carries about 9 mm of it.</p>
+<p>The model's most practical lesson is uncomfortable. A fault that has been quiet for a long time is not proven safe; it is a fault that has been storing slip. The only questions are how much of the loading is being stored and how much leaks away in creep, which on the Hayward is visible in offset curbs and a stadium that is slowly tearing in two.</p>
+<details class="aside"><summary>Aside: from slip deficit to magnitude</summary><div>
+<p>The stored slip is the loading rate times the years since the last rupture, times the fraction that is locked rather than creeping. Release it over a fault of length L and depth W and the seismic moment is M<sub>0</sub> = μ·L·W·D, with μ ≈ 3 × 10¹⁰ Pa for crustal rock. Then Part 1's formula turns the moment into a magnitude. Because magnitude goes as two-thirds of the log of the moment, doubling the stored slip adds only 0.2 units.</p>
+</div></details>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Loading a fault</h3>
+<div class="res"><span class="big" id="rbBig"></span><span class="tag" id="rbTag"></span></div>
+<p class="sub" id="rbSub"></p>
+<p class="cap">Map view: a fence crossing the fault, 80 km each side</p>
+<div class="fig tall" id="rbFig"><svg id="rbSvg" role="img" aria-label="Map view of a fence crossing a fault, bending as slip accumulates and offset after release"></svg></div>
+<div class="pre"><button class="go" id="rbGo" style="background:var(--c2);border-color:var(--c2);color:#140a06;font-weight:600">Release</button><button data-rb="9,158,82,50">Hayward since 1868</button><button data-rb="20,120,477,100">1906 segment since 1906</button></div>
+<div class="ctl"><label for="rbR">Loading rate</label><input type="range" id="rbR" min="1" max="40" step="1" value="9"><output id="rbRO"></output></div>
+<div class="ctl"><label for="rbY">Years since rupture</label><input type="range" id="rbY" min="0" max="400" step="1" value="158"><output id="rbYO"></output></div>
+<div class="ctl"><label for="rbL">Fault length</label><input type="range" id="rbL" min="10" max="500" step="1" value="82"><output id="rbLO"></output></div>
+<div class="ctl"><label for="rbC">Locked fraction</label><input type="range" id="rbC" min="10" max="100" step="5" value="50"><output id="rbCO"></output></div>
+<div class="ms" id="rbMs"></div>
+<p class="note">Toy assumptions: rupture depth 12 km, rigidity 30 GPa, all stored slip released at once. Hayward preset: long-term rate about 9 mm/yr, 82 km long, with 26% to 78% of its slip released aseismically (Lienkaemper and others), so half is locked here. 1906 preset: a round 20 mm/yr; rates along that stretch run roughly 17 to 24 mm/yr <span class="flag">approximate</span>. Fence offsets are exaggerated for visibility.</p>
+</div>
+</div></section>
+
+<section class="band alt" id="odds"><div class="wrap two">
+<div>
+<p class="part">Part 6</p>
+<h2>Odds, not dates</h2>
+<p>Before 1906 the Bay Area's "great earthquake" was the one of October 21, 1868, on the Hayward fault. It cracked the ground for 20 miles from Fremont to San Leandro, shifted it about 2 meters, and dropped the second story of the Alameda County Courthouse into the first. Trenches dug across the fault at Tyson's Lagoon in Fremont have since found the marks of twelve large earthquakes in about 1,900 years, an average interval of 161 years with a spread of about 65. As of 2026 it has been 158 years.</p>
+<p>That arithmetic invites the word "overdue," and seismologists dislike it, because the intervals vary too much for a schedule. What they can do is put a probability on a window. The Working Group on California Earthquake Probabilities built the current model, UCERF3, in 2014 and put the chance of at least one M6.7 or larger in the Bay Area from 2014 to 2043 at 72%. In September 2026 USGS geophysicist Kevin Milner reran the same model from a 2026 start and got 74.1% for the next 30 years. Nothing new was found; the odds rose because twelve more years passed without a large rupture. <span class="lv">Last verified: Nov 25, 2026</span></p>
+<table>
+<thead><tr><th>Source of an M6.7+</th><th class="r">2014–43</th><th class="r">2026–55</th></tr></thead>
+<tbody>
+<tr><td>Anywhere in the Bay Area</td><td class="r">72%</td><td class="r">74.1%</td></tr>
+<tr><td>Hayward–Rodgers Creek</td><td class="r">33%</td><td class="r">34.3%</td></tr>
+<tr><td>San Andreas</td><td class="r">22%</td><td class="r">25.5%</td></tr>
+</tbody></table>
+<p>There are two ways to turn an average interval into odds. A Poisson model assumes the fault has no memory, so the chance in the next 30 years is the same whether the last rupture was yesterday or two centuries ago. It is the same assumption that makes arrivals random in a queue. A renewal model keeps elastic rebound in the math: right after a rupture the fault is unloaded and the odds are low, and they climb as the stored slip builds. The two models agree on the long-run rate and disagree about now. They differ most for a fault late in its cycle, which describes the Hayward.</p>
+<details class="aside"><summary>Aside: Poisson and the Brownian passage time</summary><div>
+<p>Under Poisson, the chance of at least one event in t years with mean interval T is 1 − e<sup>−t/T</sup>. Think of radioactive decay: an atom that has survived a million years is no closer to decaying.</p>
+<p>The renewal model used here is the Brownian passage time distribution. Picture stress rising at a steady rate with random noise added, and a rupture whenever it first hits the failure level. Two numbers describe it: the mean interval and the aperiodicity α, the spread divided by the mean. With α near zero the fault keeps a perfect schedule; with α near 1 it is nearly as forgetful as Poisson. The tool computes the conditional chance of a rupture in the window, given none so far, and checks it against 30,000 simulated fault histories per dot. Working groups have generally used aperiodicities around 0.5, with wide uncertainty.</p>
+</div></details>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Probability in a window</h3>
+<div class="res"><span class="big" id="odBig"></span><span class="tag" id="odTag"></span></div>
+<p class="sub" id="odSub"></p>
+<div class="ctl"><label for="odT">Mean interval</label><input type="range" id="odT" min="20" max="400" step="1" value="161"><output id="odTO"></output></div>
+<div class="ctl"><label for="odA">Aperiodicity α</label><input type="range" id="odA" min="0.2" max="1" step="0.05" value="0.5"><output id="odAO"></output></div>
+<div class="ctl"><label for="odE">Years since last</label><input type="range" id="odE" min="0" max="400" step="1" value="158"><output id="odEO"></output></div>
+<div class="ctl"><label for="odW">Window</label><input type="range" id="odW" min="1" max="100" step="1" value="30"><output id="odWO"></output></div>
+<div class="pre"><button data-od="161,0.5,158,30">Hayward in 2026</button><button data-od="161,0.5,10,30">Just after a rupture</button><button data-od="161,0.5,300,30">Long overdue</button><button data-od="161,0.2,158,30">Clockwork fault</button></div>
+<div class="ms" id="odMs"></div>
+<p class="cap">Chance in the window against years since the last rupture</p>
+<div class="fig" id="odFig"><svg id="odSvg" role="img" aria-label="Chance of a rupture in the window against years since the last one, renewal and Poisson models"></svg></div>
+<div class="key"><span><i></i>renewal (BPT), exact</span><span><i class="d"></i>Poisson reference</span><span><i class="o"></i>simulated</span></div>
+<p class="note">Toy assumptions: one fault, one kind of rupture, a fixed mean interval and aperiodicity. UCERF3 combines hundreds of faults, multi-fault ruptures and many weighted model branches, so a single fault here won't reproduce its numbers exactly.</p>
+</div>
+</div></section>
+
+<section class="band" id="warning"><div class="wrap two">
+<div>
+<p class="part">Part 7</p>
+<h2>Warning, not prediction</h2>
+<p>On March 31, 2009, Italy's Major Risks Commission met in L'Aquila, a medieval city that had been shaking with small earthquakes for months. Afterward a civil protection official told reporters there was no danger and that the swarm was discharging energy, a claim seismologists reject. Six days later an M6.3 earthquake killed 309 people. In 2012 a court convicted six scientists and the official of manslaughter and sentenced them to six years. An appeals court acquitted the scientists in 2014 and reduced the official's sentence to two years, suspended, and Italy's Supreme Court confirmed that outcome in 2015.</p>
+<p>The trial was about communication, but it rested on a hard fact: nobody can predict an earthquake's time, place and size in advance. Swarms like L'Aquila's usually fade, so the honest message was a small but raised probability, not reassurance and not alarm. What seismologists can do is react faster than the waves. ShakeAlert, run by the USGS with university partners, detects the first P waves at nearby stations, estimates location and magnitude, and sends alerts that outrun the slower S waves. Public alerts began in California on October 17, 2019, the thirtieth anniversary of Loma Prieta, and reached Oregon and Washington in 2021.</p>
+<p>The arithmetic gives seconds. Warning time is the S wave's travel time to you minus the time the system needs to detect, decide and deliver. Near the epicenter the S wave wins, so there is a blind zone; the USGS puts it at about 25 km around the epicenter before phone delivery adds its own delay. Farther out the seconds grow by about one for every 3.5 km. Ten seconds is enough to get under a table, stop a train or open a firehouse door, and too little for anything that takes planning.</p>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Your warning seconds</h3>
+<div class="res"><span class="big" id="wnBig"></span><span class="tag" id="wnTag"></span></div>
+<p class="sub" id="wnSub"></p>
+<div class="ctl"><label for="wnD">Distance</label><input type="range" id="wnD" min="0" max="200" step="1" value="60"><output id="wnDO"></output></div>
+<div class="ctl"><label for="wnL">Alert issued after</label><input type="range" id="wnL" min="3" max="15" step="0.5" value="8"><output id="wnLO"></output></div>
+<div class="ctl"><label for="wnP">Delivery to phone</label><input type="range" id="wnP" min="0" max="15" step="0.5" value="2"><output id="wnPO"></output></div>
+<div class="pre"><button data-wn="5">Oakland, Hayward quake</button><button data-wn="60">60 km away</button><button data-wn="97">SF, Loma Prieta</button><button data-wn="140">Sacramento</button></div>
+<div class="rows" id="wnRows"></div>
+<p class="cap">Warning seconds against distance from the epicenter</p>
+<div class="fig s" id="wnFig"><svg id="wnSvg" role="img" aria-label="Warning seconds against distance from the epicenter"></svg></div>
+<p class="note">Toy assumptions: source 10 km deep, S waves at 3.5 km/s, strong shaking arrives with the S wave. Alert latency of 8 s matches a blind zone of about 25 km; Japan's fastest public delivery takes 2 to 3 s and phones in the US are often slower. Large ruptures keep growing after the alert, so the far end of a long fault can shake later than this.</p>
+</div>
+</div></section>
+
+<section class="band alt" id="damage"><div class="wrap two">
+<div>
+<p class="part">Part 8</p>
+<h2>Damage is engineering</h2>
+<p>The 1906 earthquake knocked down chimneys and cracked buildings across San Francisco, but most of the city was lost to what came next. Broken gas lines started fires, broken water mains left firefighters without pressure, the fire chief was mortally injured in the shaking, and the flames burned for three days. More than 28,000 buildings were destroyed, about 225,000 of some 400,000 residents were left homeless, and researchers now put the deaths at more than 3,000, several times the 700 or so counted at the time.</p>
+<p>Earthquakes rarely kill people directly. Buildings do, and that makes the death toll an engineering number more than a seismic one. Three kinds of building worry Bay Area engineers most. Soft-story buildings, wood apartments with garages or shopfronts cut into the ground floor, are what folded in the Marina in 1989. Unreinforced masonry, brick held together only by mortar, sheds its walls; California has required cities to inventory it since 1986. Older concrete with too little steel can fail suddenly. Ground matters too, since liquefaction can tilt or sink a sound building.</p>
+<p>San Francisco's answer to the first is its Mandatory Soft Story Retrofit Program, signed on the 1906 anniversary in 2013. It identified nearly 5,000 wood-frame buildings of three or more stories and five or more units, and the city reports more than 4,700 retrofitted. Concrete buildings have no mandatory program yet; the city is screening them first.</p>
+<p>Compare earthquakes of similar size and the spread is a factor of a thousand or more. Location explains part of it: Loma Prieta struck under mountains, while Kobe and Christchurch broke directly beneath cities. Construction explains the rest. Soviet-era precast concrete collapsed in Spitak, and unreinforced concrete block in Port-au-Prince.</p>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Deaths in similar-sized earthquakes</h3>
+<div class="res"><span class="big" id="dmBig"></span><span class="tag" id="dmTag"></span></div>
+<p class="sub" id="dmSub"></p>
+<div class="pre" role="group" aria-label="Sort"><button data-dm="m">Sort by magnitude</button><button data-dm="d">Sort by deaths</button></div>
+<div class="rows" id="dmRows"></div>
+<p class="note">Log scale from 10 to 1,000,000. Shaded extensions show ranges where estimates disagree; Haiti's toll runs from about 100,000 in independent studies to the government's 316,000. Magnitudes are moment magnitudes; Kobe is 6.9 Mw (7.3 on Japan's own scale). Exposure, time of day and building stock all differ, so this compares outcomes, not causes.</p>
+</div>
+</div></section>
+
+<section class="band" id="giants"><div class="wrap two">
+<div>
+<p class="part">Part 9</p>
+<h2>Big ones elsewhere, for scale</h2>
+<p>In January 1700 a tsunami up to a few meters high flooded villages along Japan's Pacific coast with no earthquake to explain it. Officials wrote it down, as they wrote everything down, and the "orphan tsunami" sat in the archives for three centuries. From the late 1980s, geologists found drowned forests and buried marsh soils along the Washington and Oregon coasts that tree rings later dated to the winter of 1699 to 1700, and in 1996 Kenji Satake and colleagues used the Japanese records to pin the source: a magnitude 9 earthquake on the Cascadia subduction zone at about 9 pm on January 26, 1700, along the whole coast from northern California to Vancouver Island.</p>
+<p>Subduction zones make the largest earthquakes because the locked surface is enormous: a plate diving under another at a shallow angle offers a fault hundreds of kilometers long and more than a hundred wide. In Tōhoku in 2011, an M9.1, the fault slipped as much as 50 to 60 meters over an area about 400 by 150 km. The largest instrumentally recorded earthquake, the M9.5 in Chile in 1960, released about 8,000 times the energy of Loma Prieta. The most recent giant, the M8.8 off Kamchatka on July 29, 2025, tied for the sixth largest ever recorded.</p>
+<p>Against these the San Andreas is a long, thin strike-slip fault that can't get much past M8, because it is only about 12 to 15 km deep. Cascadia is the one that sits in reach of the West Coast and could do what Tōhoku did.</p>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Rupture length and energy</h3>
+<div class="res"><span class="big" id="gnBig"></span><span class="tag" id="gnTag"></span></div>
+<p class="sub" id="gnSub"></p>
+<div class="rows" id="gnRows"></div>
+<p class="note">Bars show approximate rupture length, 0 to 1,000 km; energy is relative to Loma Prieta (M6.9) from Part 1's formula. Lengths: Loma Prieta about 40 km, Hayward 1868 surface cracks traced 32 km, 1906 477 km (USGS), Tōhoku about 400 km (USGS); Cascadia 1700 and Chile 1960 about 1,000 km <span class="flag">approximate</span>.</p>
+</div>
+</div></section>
+
+<section class="band alt" id="practice"><div class="wrap">
+<h2>Practice: predict, then reveal</h2>
+<p>Pick an answer before you look. Each one uses a tool above, so you can check the arithmetic.</p>
+<div class="q" style="margin-top:18px">
+<div class="card pq" id="pq1"></div>
+<div class="card pq" id="pq2"></div>
+<div class="card pq" id="pq3"></div>
+</div>
+</div></section>
+
+<section class="band" id="changed"><div class="wrap">
+<h2>What changed</h2>
+<p>For most of the twentieth century, earthquake science ran on sparse seismographs, survey benchmarks and damage reports. The last few decades replaced each of those with something denser and faster.</p>
+<ul class="tl">
+<li><b class="mono">1979</b><div><strong>Moment magnitude</strong><p>Hanks and Kanamori tie magnitude to the physics of slip, ending saturation for the largest earthquakes.</p></div></li>
+<li><b class="mono">1993</b><div><strong>Radar from orbit</strong><p>InSAR images of the 1992 Landers earthquake show the whole deformation field as colored fringes, a picture Reid could only infer from benchmarks.</p></div></li>
+<li><b class="mono">2005</b><div><strong>The Bay Area in GPS</strong><p>A compilation of over 200 GPS velocities fixes the plate motion across the region at 37.9 ± 0.6 mm a year and splits it among the faults.</p></div></li>
+<li><b class="mono">2014</b><div><strong>UCERF3</strong><p>The forecast drops rigid fault segments and allows ruptures that jump between faults, which raised the odds of the largest California quakes.</p></div></li>
+<li><b class="mono">2016</b><div><strong>The missing link</strong><p>Sound surveys under San Pablo Bay show the Hayward and Rodgers Creek faults connect, so they could rupture together in an M7.4.</p></div></li>
+<li><b class="mono">2019</b><div><strong>Public early warning, and hidden quakes</strong><p>ShakeAlert goes public in California. Template matching finds ten times as many southern California earthquakes as the standard catalog, 1.81 million in a decade.</p></div></li>
+<li><b class="mono">2025</b><div><strong>Geodesy in the warning loop</strong><p>ShakeAlert's third version adds GPS data so it can size the largest quakes, whose seismic magnitudes saturate in the first seconds just as Richter's did. Kamchatka's M8.8 follows a 10-day foreshock sequence.</p></div></li>
+<li><b class="mono">2026</b><div><strong>The odds tick up</strong><p>Rerunning UCERF3 from 2026 gives the Bay Area 74.1% for the next 30 years, the first update since 2014. <span class="lv">Last verified: Nov 25, 2026</span></p></div></li>
+</ul>
+</div></section>
+
+<section class="band alt" id="next"><div class="wrap">
+<h2>Open questions</h2>
+<div class="q">
+<div class="card"><h3>Hayward and Rodgers Creek together</h3><p>The two faults connect under San Pablo Bay, but how often they rupture as one, producing something like an M7.4 instead of two M6.8s, depends on how ruptures negotiate the 10° bend there. Paleoseismic records on the northern end are thin.</p></div>
+<div class="card"><h3>Earthquakes we cause</h3><p>Wastewater injection drove the central US to a peak of 1,010 M3+ earthquakes in 2015, against a 1973 to 2008 average of 25 a year. Rates fell as injection was cut. How large an induced quake can get, and how fast faults respond to pressure, remain open.</p></div>
+<div class="card"><h3>What tenfold catalogs reveal</h3><p>Machine-learning pickers and template matching find many more tiny earthquakes. Open questions: whether foreshocks become recognizable before the mainshock, whether b-values shift before large quakes, and how much of the new detail is noise.</p></div>
+<div class="card"><h3>Clocks with memory of their neighbors</h3><p>UCERF3 is time-dependent for elastic rebound but treats clustering separately, and the 2023 national model is time-independent. Combining rebound and clustering in one forecast is the stated goal of the next generation, sometimes called UCERF4.</p></div>
+</div>
+</div></section>
+
+<section class="band books" id="reading"><div class="wrap">
+<h2>Further reading</h2>
+<p><b><i>A Crack in the Edge of the World: America and the Great California Earthquake of 1906</i>, Simon Winchester (HarperCollins, 2005).</b> A sprawling, opinionated account of 1906 that wanders through plate tectonics, the city's politics and the fire. Read it for the story and the context around Part 5 and Part 8, and expect digressions.</p>
+<p><b><i>Earthshaking Science: What We Know (and Don't Know) about Earthquakes</i>, Susan Elizabeth Hough (Princeton, 2002).</b> A USGS seismologist's tour of the whole field for non-specialists, from magnitude to hazard maps. The best single companion to this page.</p>
+<p><b><i>Richter's Scale: Measure of an Earthquake, Measure of a Man</i>, Susan Elizabeth Hough (Princeton, 2007).</b> A biography of Richter that doubles as the history of Part 1, including the Caltech lab and Gutenberg's role.</p>
+<p><b><i>Predicting the Unpredictable: The Tumultuous Science of Earthquake Prediction</i>, Susan Elizabeth Hough (Princeton, 2010).</b> Why prediction keeps failing, told through the hopeful 1970s, the Parkfield experiment and a chapter on the Hayward fault. It pairs with Part 6 and Part 7.</p>
+<p><b><i>Finding Fault in California: An Earthquake Tourist's Guide</i>, Susan Elizabeth Hough (Mountain Press, 2004).</b> Where to go and see the faults, with a long chapter on the Bay Area. Take it to the Hayward fault at Cal's stadium.</p>
+</div></section>
+
+<section class="band" id="sources"><div class="wrap">
+<h2>Sources</h2>
+<ul class="src">
+<li><a href="https://www.usgs.gov/programs/earthquake-hazards/earthquake-magnitude-energy-release-and-shaking-intensity">USGS: Earthquake magnitude, energy release and shaking intensity</a></li>
+<li><a href="https://essd.copernicus.org/preprints/essd-2020-371/essd-2020-371-manuscript-version5.pdf">IASPEI (2013) Mw standard, as cited in Lolli and others, ESSD</a></li>
+<li>Hanks and Kanamori (1979), A moment magnitude scale, Journal of Geophysical Research</li>
+<li><a href="https://www.usgs.gov/faqs/why-are-we-having-so-many-or-so-few-earthquakes-has-naturally-occurring-earthquake-activity">USGS FAQ: major earthquakes per year</a></li>
+<li><a href="https://webharvest.gov/peth04/20041016154729/http://neic.usgs.gov/neis/eqlists/eqstats.html">USGS NEIC: Earthquake facts and statistics (annual averages)</a></li>
+<li><a href="https://www.eia.gov/energyexplained/electricity/use-of-electricity.php">EIA: US electricity consumption in 2025</a></li>
+<li><a href="https://www.aoml.noaa.gov/hrd/tcfaq/D7.html">NOAA AOML: How much energy does a hurricane release?</a></li>
+<li><a href="https://pubs.usgs.gov/of/1990/0018/report.pdf">USGS OFR 90-18: Loma Prieta intensities (VIII epicentral, IX Marina)</a></li>
+<li><a href="https://pubs.usgs.gov/of/1990/0547/report.pdf">USGS OFR 90-547: Loma Prieta epicenter 96.6 km from San Francisco</a></li>
+<li><a href="https://www.usgs.gov/publications/loma-prieta-california-earthquake-october-17-1989-strong-ground-motion-and-ground">USGS Professional Paper 1551: strong motion and ground failure</a></li>
+<li><a href="https://pubs.usgs.gov/publication/70028333">Bakun (2006), MMI attenuation, BSSA</a></li>
+<li><a href="https://pubs.usgs.gov/of/2005/1135/attenuation.html">USGS: Wald and others (1999) intensity to PGA relation</a></li>
+<li><a href="https://pubs.usgs.gov/of/1996/0266/pdf/of96-266.pdf">Jones and Reasenberg, USGS OFR 96-266: aftershock facts and generic parameters</a></li>
+<li><a href="https://earthquake.usgs.gov/data/oaf/background.php">USGS: Aftershock forecast background</a></li>
+<li><a href="https://pubs.usgs.gov/publication/70201775">Hardebeck and others (2018), Updated California aftershock parameters</a></li>
+<li><a href="https://www.aps.org/apsnews/2023/08/seismologist-lehmann-earth-inner-core">APS News: Inge Lehmann and the inner core</a></li>
+<li><a href="https://nbi.ku.dk/english/www/inge/lehmann/jordens-kerne/">Niels Bohr Institute: Lehmann's P′ (1936)</a></li>
+<li><a href="https://earthquake.usgs.gov/earthquakes/events/1906calif/18april/reid.php">USGS: Reid and elastic rebound</a></li>
+<li><a href="https://opac.geologie.ac.at/ais312/dokumente/Reid_1909_Seismological_Notes.pdf">Reid (1909), Seismological notes: the three survey sets</a></li>
+<li><a href="https://www.usgs.gov/publications/slicing-san-francisco-bay-area-block-kinematics-and-fault-slip-rates-gps-derived">d'Alessio and others (2005), Bay Area GPS block kinematics</a></li>
+<li><a href="https://pubs.usgs.gov/publication/70015031">Lienkaemper and others (1991), Hayward creep and 9 mm/yr long-term rate</a></li>
+<li><a href="https://pubs.usgs.gov/publication/70156894">Lienkaemper and others, Long-term creep rates on the Hayward fault (161 ± 65 yr)</a></li>
+<li><a href="https://pubs.usgs.gov/publication/70037700">Lienkaemper and others (2010), Twelfth large earthquake on the southern Hayward fault</a></li>
+<li><a href="https://www.usgs.gov/news/featured-story/hayward-fault-it-due-a-repeat-powerful-1868-earthquake">USGS: Is the Hayward fault due for a repeat of 1868?</a></li>
+<li><a href="https://pubs.usgs.gov/publication/fs20163020">USGS Fact Sheet 2016-3020: Bay Area outlook 2014–2043</a></li>
+<li><a href="https://www.nbcbayarea.com/news/local/usgs-earthquake-bay-area-study/4136959/">NBC Bay Area: USGS recalculation, 74% (Sept 2026)</a></li>
+<li><a href="https://streamlinefeed.co.ke/news/usgs-recalculates-bay-area-earthquake-odds-higher-on-key-faults">Report of the 2026 by-fault figures (74.1%, 34.3%, 25.5%)</a></li>
+<li><a href="https://www.cbsnews.com/sanfrancisco/news/hayward-fault-poses-the-highest-quake-danger">CBS SF: 2014 by-fault probabilities</a></li>
+<li><a href="https://www.usgs.gov/programs/earthquake-hazards/science/blind-zone-earthquake-early-warning">USGS: The blind zone of earthquake early warning</a></li>
+<li><a href="https://www.usgs.gov/programs/earthquake-hazards/science/what-if-shakealert-earthquake-early-warning-system-had-been">USGS: ShakeAlert and Loma Prieta (over 30 s to SF)</a></li>
+<li><a href="https://www.usgs.gov/publications/shakealertr-earthquake-warning-challenge-transforming-ground-motion-protective-actions">USGS: ShakeAlert public alerting rollout</a></li>
+<li><a href="https://rallen.berkeley.edu/pub/2025McGuire/McGuireEtAl-ShakeAlertV3-BSSA-2025.pdf">McGuire and others (2025), ShakeAlert V3 with geodetic data</a></li>
+<li><a href="https://www.ansa.it/english/news/2014/11/10/earthquake-scientists-acquitted-in-laquila-ruling-update_214ce571-684a-49b0-abaa-57591235b207.html">ANSA: L'Aquila appeal ruling (309 deaths)</a></li>
+<li><a href="https://www.sciencealert.com/italy-s-earthquake-scientists-have-been-cleared-for-good">ScienceAlert: Supreme Court confirms acquittals (2015)</a></li>
+<li><a href="https://earthquake.usgs.gov/earthquakes/events/1906calif/18april/casualties.php">USGS: 1906 casualties and losses</a></li>
+<li><a href="https://www.sf.gov/earthquake-safety-implementation-program-esip">San Francisco ESIP: soft-story program results</a></li>
+<li><a href="https://www.nbcbayarea.com/investigations/soft-story-retrofits-in-san-francisco/3267556/?amp=1">NBC Bay Area: 4,941 soft-story buildings</a></li>
+<li><a href="https://conservation.ca.gov/cgs/earthquakes/northridge">California Geological Survey: Northridge 1994</a></li>
+<li><a href="https://www.nippon.com/en/japan-data/h00629/25-years-after-disaster-looking-back-on-the-great-hanshin-awaji-earthquake.html">Nippon.com: Kobe 1995 (6,434 deaths)</a></li>
+<li><a href="https://www.weather.gov/media/itic-car/tsunami_awareness_materials/global_regional_maps/2024_eq_poster_20240501_a2.pdf">NOAA/USGS significant earthquakes poster (Spitak 1988)</a></li>
+<li><a href="https://escweb.wr.usgs.gov:443/share/mooney/142.pdf">USGS: Haiti 2010 casualty estimates and dispute</a></li>
+<li><a href="https://earthquake.usgs.gov/earthquakes/eventpage/official17000127050000000/impact">USGS: The 1700 Cascadia earthquake</a></li>
+<li><a href="https://www.nature.com/articles/379246a0">Satake and others (1996), Nature</a></li>
+<li><a href="https://earthquake.usgs.gov/earthquakes/eventpage/official20110311054624120_30">USGS: M9.1 Tōhoku 2011</a></li>
+<li><a href="https://www.usgs.gov/programs/earthquake-hazards/science/20-largest-earthquakes-world-1900">USGS: 20 largest earthquakes since 1900</a></li>
+<li><a href="https://www.usgs.gov/publications/rapid-characterization-2025-mw-88-kamchatka-russia-earthquake">USGS: Rapid characterization of the 2025 M8.8 Kamchatka earthquake</a></li>
+<li><a href="https://www.usgs.gov/publications/missing-link-between-hayward-and-rodgers-creek-faults">Watt and others (2016), Missing link between the Hayward and Rodgers Creek faults</a></li>
+<li><a href="https://scedc.caltech.edu/eq-catalogs/qtm.html">Ross and others (2019), QTM catalog</a></li>
+<li><a href="https://www.usgs.gov/programs/earthquake-hazards/science/induced-earthquakes-overview">USGS: Induced earthquakes overview</a></li>
+<li><a href="https://www.researchgate.net/publication/376784978_The_USGS_2023_Conterminous_US_Time-Independent_Earthquake_Rupture_Forecast">Field and others: USGS 2023 time-independent rupture forecast</a></li>
+<li>Somerville and Yoshimura (1990), Critical Moho reflections in the 1989 Loma Prieta earthquake, Geophysical Research Letters</li>
+<li>Gutenberg and Richter (1944), Frequency of earthquakes in California, BSSA; Aki (1965); Båth (1965); Omori (1894)</li>
+</ul>
+<p class="verified">Last verified: November 25, 2026</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<p class="note">The calculators are deliberately simple models. Real hazard work uses fault-by-fault rupture models, measured site conditions and full wave simulations.</p>
+<p class="more"><a href="/by-the-numbers/">All By the Numbers guides</a><a href="/by-the-numbers/the-grid/">The Grid</a><a href="/by-the-numbers/data-centers/">Data Centers</a><a href="/by-the-numbers/hurricanes/">Hurricanes</a><a href="/by-the-numbers/founder-equity/">Founder Equity</a><a href="/chords/">Chords</a></p>
+</div></section>
+<footer class="site-foot gutter"><div class="wrap">
+  <p>&copy; 2026 Ashita AI</p>
+  <p><a href="https://github.com/ashita-ai" target="_blank" rel="noopener">GitHub</a> &middot; <a href="/contact/">Contact</a></p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmt=(x,d=0)=>x.toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
+const SUP={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+const sci=x=>{if(!x)return'0';const e=Math.floor(Math.log10(Math.abs(x)));let m=x/10**e;if(Math.abs(m)>=9.95){m/=10;return(m).toFixed(1)+' × 10'+String(e+1).split('').map(c=>SUP[c]).join('')}return m.toFixed(1)+' × 10'+String(e).split('').map(c=>SUP[c]).join('')};
+const sig=(x,n=2)=>{if(!isFinite(x))return'∞';if(x===0)return'0';const e=Math.floor(Math.log10(Math.abs(x)));const q=10**(e-n+1);const r=Math.round(x/q)*q;if(Math.abs(r)>=1e7)return sci(r);return fmt(r,Math.max(0,n-1-e))};
+const ratio=x=>sig(x)+'×';
+const pct=(p,d=0)=>p>=0.995&&p<1?'>99%':p<0.005&&p>0?'<1%':fmt(p*100,d)+'%';
+const ROM=['0','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+const MDESC=['','Not felt','Weak','Weak','Light','Moderate','Strong','Very strong','Severe','Violent','Extreme','Extreme','Extreme'];
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const obs=(el,fn)=>{const ro=new ResizeObserver(()=>fn());ro.observe(el);return ro};
+const press=(sel,attr,val)=>document.querySelectorAll(sel).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[attr]===String(val))));
+const msHTML=a=>a.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');
+const rowHTML=(label,w,val,cls='',hi=0)=>`<div class="row ${cls}"><span>${label}</span><div class="bar"><i style="width:${Math.max(0,Math.min(100,w))}%"></i>${hi>w?`<i class="hi" style="left:${w}%;width:${Math.min(100,hi)-w}%"></i>`:''}</div><em>${val}</em></div>`;
+const E=M=>10**(1.5*M+4.8);
+const M0=M=>10**(1.5*(M+6.07));
+const TNT=4.184e9, USW=4.20e12*3.6e6/(365*86400), USDAY=USW*86400, HURW=6.0e14;
+const tnt=e=>{const t=e/TNT;return t<1?sig(t*1000)+' kg':t<1e3?sig(t)+' t':t<1e6?sig(t/1e3)+' kt':t<1e9?sig(t/1e6)+' Mt':sig(t/1e9)+' Gt'};
+const elec=e=>{const s=e/USW;return s<1?sig(s*1000)+' ms':s<60?sig(s)+' s':s<3600?sig(s/60)+' min':s<86400?sig(s/3600)+' h':s<365*86400?sig(s/86400)+' days':sig(s/(365*86400))+' years'};
+let seed=1;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const lin=(d0,d1,r0,r1)=>v=>r0+(v-d0)/(d1-d0)*(r1-r0);
+
+/* ---------- hero seismogram ---------- */
+const seis=$('seis');let hM=6.9,hD=97,prog=1,anim=0;
+const trace=(M,D)=>{const h=10,R=Math.hypot(D,h),tp=R/6,ts=R/3.5,dur=Math.max(3,10**(0.5*M-2.3)),tsw=R/3.1;
+ const T=Math.min(480,Math.max(30,ts+dur*2.2+10));const N=760;seed=7;const pts=[];let mx=1e-9;
+ for(let i=0;i<N;i++){const t=i/(N-1)*T;let y=(rnd()-.5)*0.02;
+  if(t>tp){const u=t-tp;y+=0.22*(rnd()-.5)*Math.exp(-u/(dur*0.5+2))*Math.min(1,u*2)}
+  if(t>ts){const u=t-ts;y+=(rnd()-.5)*Math.exp(-u/(dur+3))*Math.min(1,u*1.2)}
+  if(R>40&&t>tsw){const u=t-tsw;y+=0.55*Math.sin(2*Math.PI*u/(5+M))*Math.exp(-u/(dur*1.2+10))*Math.min(1,u/4)}
+  pts.push([t,y]);mx=Math.max(mx,Math.abs(y))}
+ return{pts:pts.map(([t,y])=>[t,y/mx]),tp,ts,tsw,T,R,hasSW:R>40}};
+const drawSeis=()=>{const W=seis.clientWidth,H=seis.clientHeight;if(!W||!H)return;const tr=trace(hM,hD);
+ const L=8,Rp=8,top=26,bot=26,X=lin(0,tr.T,L,W-Rp),mid=top+(H-top-bot)/2,amp=(H-top-bot)/2-4;
+ const tcut=prog*tr.T;let d='';let last=null;
+ for(const[t,y]of tr.pts){if(t>tcut)break;const px=X(t),py=mid-y*amp;d+=(d?'L':'M')+px.toFixed(1)+' '+py.toFixed(1);last=[px,py]}
+ let g='';const step=tr.T>200?60:tr.T>80?20:tr.T>40?10:5;
+ for(let t=0;t<=tr.T;t+=step){const x=X(t);g+=`<line x1="${x}" x2="${x}" y1="${top}" y2="${H-bot}" stroke="#1f2760"/><text class="n" x="${x+3}" y="${H-8}">${t} s</text>`}
+ g+=`<line x1="${L}" x2="${W-Rp}" y1="${mid}" y2="${mid}" stroke="#262f6e"/>`;
+ const mk=(t,lab,col)=>{if(tcut<t)return'';const x=X(t);return`<line x1="${x}" x2="${x}" y1="${top-6}" y2="${H-bot}" stroke="${col}" stroke-dasharray="3 3"/><text x="${x+4}" y="${top+6}" style="fill:${col}">${lab}</text>`};
+ g+=mk(tr.tp,'P','#9cadf1')+mk(tr.ts,'S','#f0a18a');if(tr.hasSW&&X(tr.tsw)-X(tr.ts)>60)g+=mk(tr.tsw,'surface','#c6903a');
+ if(tcut>=tr.ts){const a=X(tr.tp),b=X(tr.ts);if(b-a>34)g+=`<path d="M${a} ${top-12}H${b}" stroke="#e1e7fd" stroke-width="1.2"/><text class="n" x="${(a+b)/2-20}" y="${top-15}" style="fill:#e1e7fd">${sig(tr.ts-tr.tp)} s</text>`}
+ g+=`<path d="${d}" fill="none" stroke="#e7876a" stroke-width="1.3" stroke-linejoin="round"/>`;
+ if(last&&prog<1)g+=`<circle cx="${last[0]}" cy="${last[1]}" r="3.5" fill="#fff"/>`;
+ seis.innerHTML=g;
+ const sp=tr.ts-tr.tp,logA=hM-1.11*Math.log10(tr.R/100)-0.00189*(tr.R-100)-3,A=10**logA;
+ const amm=A<1?sig(A,1)+' mm':A<1000?sig(A)+' mm':sig(A/1000)+' m';
+ $('hMs').innerHTML=msHTML([[sig(sp)+' s','S − P gap at this station'],[fmt(sp*8.4)+' km','Distance from 8.4 km per second'],[amm,'Pen swing on Richter\'s instrument; ×10 per magnitude step']]);
+};
+const trig=()=>{cancelAnimationFrame(anim);if(RM){prog=1;drawSeis();return}const t0=performance.now();const st=n=>{prog=Math.min(1,(n-t0)/2600);drawSeis();if(prog<1)anim=requestAnimationFrame(st)};anim=requestAnimationFrame(st)};
+const hIn=()=>{hM=+$('hM').value;hD=+$('hD').value;$('hMO').textContent='M'+hM.toFixed(1);$('hDO').textContent=hD+' km';prog=1;cancelAnimationFrame(anim);drawSeis()};
+$('hM').addEventListener('input',hIn);$('hD').addEventListener('input',hIn);$('hGo').addEventListener('click',trig);
+document.querySelectorAll('[data-h]').forEach(b=>b.addEventListener('click',()=>{const[m,d]=b.dataset.h.split(',');$('hM').value=m;$('hD').value=d;hIn();trig()}));
+obs(seis,drawSeis);
+
+/* ---------- 1 compare ---------- */
+const ce=()=>{let a=+$('ceA').value,b=+$('ceB').value;$('ceAO').textContent='M'+a.toFixed(1);$('ceBO').textContent='M'+b.toFixed(1);
+ const lo=Math.min(a,b),hi=Math.max(a,b),dm=hi-lo;
+ $('ceBig').textContent=ratio(10**(1.5*dm));$('ceTag').textContent=`the energy of the M${lo.toFixed(1)}`;
+ $('ceSub').textContent=dm<0.05?'The same size: try moving one slider.':`The M${hi.toFixed(1)} swings a seismograph pen ${ratio(10**dm)} as far at the same distance, and its fault slip (seismic moment) is ${ratio(10**(1.5*dm))} larger. ${dm>=2?`It would take about ${sig(10**(1.5*dm))} of the smaller quakes to release the same energy.`:''}`;
+ $('ceMs').innerHTML=msHTML([[sci(E(lo))+' J',`M${lo.toFixed(1)} energy, ${tnt(E(lo))} of TNT`],[elec(E(lo)),`of US electricity, M${lo.toFixed(1)}`],[sci(E(hi))+' J',`M${hi.toFixed(1)} energy, ${tnt(E(hi))} of TNT`],[elec(E(hi)),`of US electricity, M${hi.toFixed(1)}`]]);
+ const items=[[`M${lo.toFixed(1)}`,E(lo),'me'],[`M${hi.toFixed(1)}`,E(hi),'me'],['Hiroshima bomb',15e3*TNT,''],['US electricity, a day',USDAY,''],['Hurricane wind, a day',HURW/400*86400,''],['Hurricane heat, a day',HURW*86400,'']].sort((x,y)=>x[1]-y[1]);
+ const w=e=>(Math.log10(e)-7)/(20-7)*100;
+ $('ceRows').innerHTML=items.map(([l,e,c])=>rowHTML(l,w(e),sci(e).replace(' × ','×'),c)).join('')};
+['ceA','ceB'].forEach(i=>$(i).addEventListener('input',ce));
+document.querySelectorAll('[data-ce]').forEach(b=>b.addEventListener('click',()=>{const[a,c]=b.dataset.ce.split(',');$('ceA').value=a;$('ceB').value=c;ce()}));
+
+/* ---------- 2 shaking ---------- */
+const SITES={rock:['Rock',0],stiff:['Stiff soil',0.5],mud:['Bay mud',1.1],fill:['Artificial fill',1.1]};
+let site='fill',moho=false,marina=false;const shSvg=$('shSvg');
+const mmiR=(M,D,h)=>{const R=Math.hypot(D,h);return 1.64+1.41*M-0.00526*R-2.63*Math.log10(R)};
+const bump=D=>D<40?0:D<50?(D-40)/10:D<=110?1:D<130?(130-D)/20:0;
+const mmiAt=(M,D,h,s,mo)=>Math.max(1,Math.min(12,mmiR(M,D,h)+SITES[s][1]+(mo?1.1*bump(D):0)));
+const drawSh=()=>{const W=shSvg.clientWidth,H=shSvg.clientHeight;if(!W||!H)return;const M=+$('shM').value,D=+$('shD').value,h=+$('shH').value;
+ const L=W<520?34:44,Rr=10,T=10,B=30,X=lin(0,200,L,W-Rr),Y=lin(1.5,10.5,H-B,T);let g='';
+ for(let i=2;i<=10;i++){const y=Y(i);g+=`<line x1="${L}" x2="${W-Rr}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="4" y="${y+4}">${ROM[i]}</text>`}
+ for(let d=0;d<=200;d+=50){const x=X(d);g+=`<text class="n" x="${x}" y="${H-10}" text-anchor="${d===200?'end':d===0?'start':'middle'}">${d===200?'200 km':d}</text>`}
+ const path=(s,mo)=>{let p='';for(let d=1;d<=200;d+=1){const v=mmiAt(M,d,h,s,mo);p+=(p?'L':'M')+X(d).toFixed(1)+' '+Y(Math.max(1.5,Math.min(10.5,v))).toFixed(1)}return p};
+ g+=`<path d="${path('rock',false)}" fill="none" stroke="var(--c1)" stroke-width="2"/>`;
+ if(site!=='rock'||moho)g+=`<path d="${path(site,moho)}" fill="none" stroke="var(--c2)" stroke-width="2.4"/>`;
+ const v=mmiAt(M,D,h,site,moho);g+=`<circle cx="${X(D)}" cy="${Y(Math.max(1.5,Math.min(10.5,v)))}" r="6" fill="var(--c2)" stroke="var(--card)" stroke-width="2"/>`;
+ if(marina&&Math.abs(D-97)<2&&Math.abs(M-6.9)<0.05){const y=Y(9);g+=`<circle cx="${X(97)}" cy="${y}" r="6" fill="none" stroke="var(--ink)" stroke-width="2"/><text x="${Math.max(L,X(97)-120)}" y="${y-10}" style="fill:var(--ink)">observed IX, Marina</text>`}
+ shSvg.innerHTML=g};
+const sh=()=>{const M=+$('shM').value,D=+$('shD').value,h=+$('shH').value;$('shMO').textContent='M'+M.toFixed(1);$('shDO').textContent=D+' km';$('shHO').textContent=h+' km';
+ press('[data-site]','site',site);$('shMoho').setAttribute('aria-pressed',String(moho));
+ const v=mmiAt(M,D,h,site,moho),r=mmiAt(M,D,h,'rock',false),n=Math.round(v),chip=$('shChip');
+ const p=Math.round(Math.max(8,Math.min(92,(v-1)/9*92)));chip.textContent=ROM[n];chip.style.background=`color-mix(in srgb,var(--c2) ${p}%,var(--card))`;chip.style.color=p>50?'#fff':'var(--ink)';
+ $('shTag').textContent=`${MDESC[n]} shaking on ${SITES[site][0].toLowerCase()}`;
+ const pga=v>=5?`about ${sig(10**((v-1.99)/3.66))}% of gravity at peak`:'too weak for the acceleration conversion';
+ const liq=site==='fill'&&v>=7?' At this level, saturated sandy fill can liquefy.':'';
+ $('shSub').textContent=`Rock at the same spot: ${ROM[Math.round(r)]}. Ground and path add ${(v-r).toFixed(1)} units, ${pga}.${liq}`;
+ drawSh()};
+['shM','shD','shH'].forEach(i=>$(i).addEventListener('input',()=>{marina=false;sh()}));
+document.querySelectorAll('[data-site]').forEach(b=>b.addEventListener('click',()=>{site=b.dataset.site;sh()}));
+$('shMoho').addEventListener('click',()=>{moho=!moho;sh()});
+const SHP={marina:[6.9,97,13.5,'fill',true],oak:[7,3,8,'stiff',false],far:[7,110,8,'mud',false]};
+document.querySelectorAll('[data-sh]').forEach(b=>b.addEventListener('click',()=>{const[m,d,h,s,mo]=SHP[b.dataset.sh];$('shM').value=m;$('shD').value=d;$('shH').value=h;site=s;moho=mo;marina=b.dataset.sh==='marina';sh()}));
+obs(shSvg,drawSh);
+
+/* ---------- 3 Gutenberg-Richter ---------- */
+const WORLD=[[3,144469],[4,14469],[5,1469],[6,150],[7,16],[8,1]];
+let cat='world',syn=[],synSeed=3;const YRS=50,grSvg=$('grSvg');
+const genSyn=()=>{seed=synSeed;syn=[];for(let i=0;i<20000;i++){const m=2-Math.log10(1-rnd());if(m>7)continue;const pd=1/(1+Math.exp(-(m-2.4)/0.08));if(rnd()<pd)syn.push(Math.round(m*10)/10)}};
+let grFit={a:0,b:1,n:0,mx:0};
+const fitGR=()=>{const Mc=+$('grMc').value;
+ if(cat==='world'){const p=WORLD.filter(x=>x[0]>=Mc-1e-9);if(p.length<2){grFit={a:Math.log10(p[0][1])+Mc,b:1,n:p.length,mx:8,ls:true};return}
+  const xs=p.map(x=>x[0]),ys=p.map(x=>Math.log10(x[1])),mxs=xs.reduce((s,v)=>s+v,0)/xs.length,mys=ys.reduce((s,v)=>s+v,0)/ys.length;
+  let sxy=0,sxx=0;xs.forEach((x,i)=>{sxy+=(x-mxs)*(ys[i]-mys);sxx+=(x-mxs)**2});const sl=sxy/sxx;grFit={a:mys-sl*mxs,b:-sl,n:p.length,mx:8,ls:true}}
+ else{const ev=syn.filter(m=>m>=Mc-1e-9);const mean=ev.reduce((s,v)=>s+v,0)/ev.length;const b=Math.LOG10E/(mean-(Mc-0.05));
+  grFit={a:Math.log10(ev.length/YRS)+b*Mc,b,n:ev.length,mx:Math.max(...ev),ls:false}}};
+const drawGR=()=>{const W=grSvg.clientWidth,H=grSvg.clientHeight;if(!W||!H)return;const X0=cat==='world'?2.5:2,L=W<520?40:50,R=10,T=10,B=30;
+ const yMin=-4,yMax=cat==='world'?6:3,X=lin(X0,9.5,L,W-R),Y=lin(yMin,yMax,H-B,T);let g='';
+ for(let e=yMin;e<=yMax;e++){const y=Y(e);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--line)"/>`;if(W>=520||e%2===0)g+=`<text class="n" x="2" y="${y+4}">${e===0?'1':'10'+String(e).split('').map(c=>SUP[c]).join('')}</text>`}
+ for(let m=Math.ceil(X0);m<=9;m++)g+=`<text class="n" x="${X(m)-4}" y="${H-10}">${m}</text>`;
+ 
+ const Mc=+$('grMc').value,{a,b,mx}=grFit,xe=+$('grX').value;
+ const yl=m=>Y(Math.max(yMin,Math.min(yMax,a-b*m)));
+ g+=`<path d="M${X(Mc)} ${yl(Mc)}L${X(mx)} ${yl(mx)}" stroke="var(--ink)" stroke-width="2"/><path d="M${X(mx)} ${yl(mx)}L${X(9.5)} ${yl(9.5)}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 4"/>`;
+ g+=`<line x1="${X(Mc)}" x2="${X(Mc)}" y1="${T}" y2="${H-B}" stroke="var(--muted)" stroke-dasharray="2 4"/>`;
+ let pts=[];if(cat==='world')pts=WORLD.map(([m,n])=>[m,n]);else{const s=syn.slice().sort((p,q)=>q-p);let k=0;for(let m=Math.round(Math.max(...s)*10)/10;m>=2;m=Math.round((m-0.1)*10)/10){while(k<s.length&&s[k]>=m-1e-9)k++;pts.push([m,k/YRS])}}
+ g+=pts.filter(p=>p[1]>0).map(([m,n])=>`<circle cx="${X(m)}" cy="${Y(Math.log10(n))}" r="${cat==='world'?5:3}" fill="var(--c2)" opacity="${m<Mc-1e-9?0.35:0.9}"/>`).join('');
+ const ny=a-b*xe;if(ny>=yMin&&ny<=yMax)g+=`<circle cx="${X(xe)}" cy="${Y(ny)}" r="7" fill="none" stroke="var(--c1)" stroke-width="2.5"/>`;
+ grSvg.innerHTML=g};
+const gr=()=>{const w=cat==='world',mc=$('grMc');press('[data-cat]','cat',cat);$('grRe').hidden=w;
+ fitGR();const{a,b,n,mx}=grFit,xe=+$('grX').value;$('grMcO').textContent='M'+(+mc.value).toFixed(w?0:1);$('grXO').textContent='M'+xe.toFixed(1);
+ const N=10**(a-b*xe);$('grBig').textContent=N>=1?sig(N)+' / yr':'1 in '+sig(1/N)+' yr';
+ $('grTag').textContent=`${w?'worldwide':'in the region'}, M${xe.toFixed(1)} or larger`;
+ $('grSub').textContent=xe>mx+0.05?`That is beyond the largest event in the catalog (M${mx.toFixed(1)}), so the line is an extrapolation, the part of the law least tested by data.`:`Each step down in magnitude is ${sig(10**b)}× more common in this fit.`;
+ $('grMs').innerHTML=msHTML([['b = '+b.toFixed(2),w?'least-squares slope':'Aki maximum likelihood'],['a = '+a.toFixed(2),'log₁₀ of yearly M≥0 count'],[w?n+' bins':fmt(n),w?'used in the fit':'events at or above Mc']]);
+ drawGR()};
+const setCat=c=>{cat=c;const mc=$('grMc');if(c==='world'){mc.min=3;mc.max=6;mc.step=1;mc.value=5}else{mc.min=2;mc.max=3.5;mc.step=0.1;mc.value=2.6}gr()};
+document.querySelectorAll('[data-cat]').forEach(b=>b.addEventListener('click',()=>setCat(b.dataset.cat)));
+$('grRe').addEventListener('click',()=>{synSeed=Math.floor(Math.random()*2e9)+1;genSyn();gr()});
+['grMc','grX'].forEach(i=>$(i).addEventListener('input',gr));
+obs(grSvg,drawGR);
+
+/* aftershocks */
+const RJ={a:-1.67,b:0.91,p:1.08,c:0.05};let win=7;const afSvg=$('afSvg');
+const afN=(Mm,M,S,T)=>10**(RJ.a+RJ.b*(Mm-M))*((S+RJ.c)**(1-RJ.p)-(S+T+RJ.c)**(1-RJ.p))/(RJ.p-1);
+const drawAf=()=>{const W=afSvg.clientWidth,H=afSvg.clientHeight;if(!W||!H)return;const Mm=+$('afM').value,Mn=+$('afN').value;
+ const L=W<520?40:50,R=10,T=8,B=28,X=lin(-2,Math.log10(365),L,W-R);const rate=t=>10**(RJ.a+RJ.b*(Mm-Mn))*(t+RJ.c)**-RJ.p;
+ const lo=Math.floor(Math.log10(rate(365))),hi=Math.ceil(Math.log10(rate(0.01))),Y=lin(lo,hi,H-B,T);let g='';
+ g+=`<rect x="${X(-2)}" y="${T}" width="${X(Math.log10(win))-X(-2)}" height="${H-B-T}" fill="color-mix(in srgb,var(--c2) 12%,transparent)"/>`;
+ for(let e=lo;e<=hi;e++){const y=Y(e);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--line)"/>`;if((e-lo)%2===0)g+=`<text class="n" x="2" y="${y+4}">${e===0?'1':'10'+String(e).split('').map(c=>SUP[c]).join('')}</text>`}
+ [[0.01,'15 min'],[1,'1 day'],[30,'1 mo'],[365,'1 yr']].forEach(([t,l])=>{const x=X(Math.log10(t));g+=`<text x="${Math.min(W-48,x-12)}" y="${H-8}">${l}</text>`});
+ let p='';for(let i=0;i<=120;i++){const lt=-2+i/120*(Math.log10(365)+2),t=10**lt;p+=(p?'L':'M')+X(lt).toFixed(1)+' '+Y(Math.log10(rate(t))).toFixed(1)}
+ g+=`<path d="${p}" fill="none" stroke="var(--ink)" stroke-width="2"/><text x="${L+6}" y="${T+14}">per day, M${Mn.toFixed(1)}+</text>`;afSvg.innerHTML=g};
+const af=()=>{const Mm=+$('afM').value,nn=$('afN');nn.max=Math.max(2.6,Mm-0.1).toFixed(1);if(+nn.value>+nn.max)nn.value=nn.max;const Mn=+nn.value;
+ $('afMO').textContent='M'+Mm.toFixed(1);$('afNO').textContent='M'+Mn.toFixed(1);press('[data-win]','win',win);
+ const wl={1:'first day',7:'first week',30:'first month',365:'first year'}[win],N=afN(Mm,Mn,0,win);
+ $('afBig').textContent=sig(N);$('afTag').textContent=`aftershocks of M${Mn.toFixed(1)}+ expected in the ${wl}`;
+ const later=afN(Mm,Mn,win,win);$('afSub').textContent=`Omori decay: the next ${wl.replace('first ','')} of the same length brings only about ${sig(later)}. The largest aftershock is typically near M${(Mm-1.2).toFixed(1)} (Båth's law).`;
+ const P=m=>1-Math.exp(-afN(Mm,m,0,win));
+ $('afRows').innerHTML=[[`M${(Mm-2).toFixed(1)}+`,P(Mm-2)],[`M${(Mm-1.2).toFixed(1)}+ (Båth)`,P(Mm-1.2)],[`M${(Mm-1).toFixed(1)}+`,P(Mm-1)],[`M${Mm.toFixed(1)}+ (bigger)`,P(Mm)]].map(([l,p],i)=>rowHTML(l,p*100,pct(p),i===3?'me':'')).join('');
+ drawAf()};
+['afM','afN'].forEach(i=>$(i).addEventListener('input',af));
+document.querySelectorAll('[data-win]').forEach(b=>b.addEventListener('click',()=>{win=+b.dataset.win;af()}));
+obs(afSvg,drawAf);
+
+/* ---------- 4 locate ---------- */
+const ST=[['BKS',32,8],['JRSC',32,61],['MHC',84,68]],CITY=[['San Francisco',16,20,8],['Oakland',29,16,-4],['San Jose',62,72],['Santa Cruz',50,109]];
+const ERR=[0.35,-0.4,0.25];let ep=[63,101],noise=false;const loSvg=$('loSvg'),loStrip=$('loStrip');const VP=6,VS=3.5,K=1/(1/VS-1/VP);
+const geo=()=>{const W=loSvg.clientWidth,H=loSvg.clientHeight,sc=Math.min(W/140,H/115),ox=(W-140*sc)/2,oy=(H-115*sc)/2;return{W,H,sc,ox,oy}};
+const picks=()=>{const h=+$('loH').value;return ST.map(([n,x,y],i)=>{const d=Math.hypot(ep[0]-x,ep[1]-y),R=Math.hypot(d,h),tp=R/VP,ts=R/VS,sp=ts-tp+(noise?ERR[i]:0);return{n,x,y,d,R,tp,ts,sp,r:sp*K}})};
+const drawLo=()=>{const{W,H,sc,ox,oy}=geo();if(!W||!H)return;const P=picks(),cols=['var(--c1)','var(--c2)','var(--c3)'];const px=x=>ox+x*sc,py=y=>oy+y*sc;
+ let g=`<rect x="${px(0)}" y="${py(0)}" width="${140*sc}" height="${115*sc}" fill="none" stroke="var(--line)"/>`;
+ g+=CITY.map(([n,x,y,dy=4])=>`<circle cx="${px(x)}" cy="${py(y)}" r="2.5" fill="var(--muted)"/><text x="${px(x)+5}" y="${py(y)+dy}">${n}</text>`).join('');
+ P.forEach((s,i)=>{g+=`<circle cx="${px(s.x)}" cy="${py(s.y)}" r="${Math.max(0,s.r*sc)}" fill="none" stroke="${cols[i]}" stroke-width="2" opacity=".85"/>`});
+ P.forEach((s,i)=>{g+=`<path d="M${px(s.x)} ${py(s.y)-8}l7 12h-14z" fill="${cols[i]}"/><text x="${px(s.x)+9}" y="${py(s.y)-4}" style="fill:var(--ink);font-weight:600">${s.n}</text>`});
+ const ex=px(ep[0]),ey=py(ep[1]),st=[];for(let k=0;k<10;k++){const r=k%2?4:10,a=-Math.PI/2+k*Math.PI/5;st.push((ex+r*Math.cos(a)).toFixed(1)+','+(ey+r*Math.sin(a)).toFixed(1))}
+ g+=`<polygon points="${st.join(' ')}" fill="var(--c4)" stroke="var(--ink)" stroke-width="1"/>`;loSvg.innerHTML=g;
+ const W2=loStrip.clientWidth,H2=loStrip.clientHeight;if(W2&&H2){const tm=Math.max(20,Math.ceil(Math.max(...P.map(s=>s.ts))/10)*10+5),L=48,X=lin(0,tm,L,W2-8),rh=(H2-26)/3;let s='';
+  for(let t=0;t<=tm;t+=10)s+=`<line x1="${X(t)}" x2="${X(t)}" y1="4" y2="${H2-22}" stroke="var(--line)"/><text class="n" x="${X(t)-6}" y="${H2-6}">${t}s</text>`;
+  P.forEach((p,i)=>{const y=6+rh*i+rh/2;s+=`<text x="2" y="${y+4}" style="fill:var(--ink)">${p.n}</text><line x1="${L}" x2="${W2-8}" y1="${y}" y2="${y}" stroke="var(--muted)" stroke-width=".8"/><line x1="${X(p.tp)}" x2="${X(p.tp)}" y1="${y-rh*0.3}" y2="${y+rh*0.3}" stroke="var(--c1)" stroke-width="2.5"/><line x1="${X(p.tp+p.sp)}" x2="${X(p.tp+p.sp)}" y1="${y-rh*0.42}" y2="${y+rh*0.42}" stroke="var(--c2)" stroke-width="3"/>`});
+  loStrip.innerHTML=s}
+ const f=P.reduce((m,s)=>s.sp<m.sp?s:m,P[0]);$('loBig').textContent=sig(f.sp)+' s';$('loTag').textContent=`S − P at ${f.n}, the nearest station: about ${fmt(f.r)} km`;
+ $('loMs').innerHTML=msHTML(P.map(s=>[`${fmt(s.r)} km`,`${s.n}: S − P ${s.sp.toFixed(1)} s, true ${fmt(s.d)} km`]))};
+const lo=()=>{$('loHO').textContent=$('loH').value+' km';$('loNoise').setAttribute('aria-pressed',String(noise));drawLo()};
+const setEp=e=>{const{sc,ox,oy}=geo(),r=loSvg.getBoundingClientRect();ep=[Math.max(0,Math.min(140,(e.clientX-r.left-ox)/sc)),Math.max(0,Math.min(115,(e.clientY-r.top-oy)/sc))];drawLo()};
+let drag=false;loSvg.addEventListener('pointerdown',e=>{drag=true;try{loSvg.setPointerCapture(e.pointerId)}catch(_){}setEp(e)});
+loSvg.addEventListener('pointermove',e=>{if(drag)setEp(e)});['pointerup','pointercancel'].forEach(t=>loSvg.addEventListener(t,()=>{drag=false}));
+loSvg.addEventListener('keydown',e=>{const k={ArrowLeft:[-2,0],ArrowRight:[2,0],ArrowUp:[0,-2],ArrowDown:[0,2]}[e.key];if(k){e.preventDefault();ep=[Math.max(0,Math.min(140,ep[0]+k[0])),Math.max(0,Math.min(115,ep[1]+k[1]))];drawLo()}});
+$('loH').addEventListener('input',lo);$('loNoise').addEventListener('click',()=>{noise=!noise;lo()});
+document.querySelectorAll('[data-lo]').forEach(b=>b.addEventListener('click',()=>{ep=b.dataset.lo.split(',').map(Number);lo()}));
+obs(loSvg,drawLo);obs(loStrip,drawLo);
+
+/* ---------- 5 rebound ---------- */
+let rel=0,relAnim=0;const rbSvg=$('rbSvg');const MU=3e10,WD=12e3;
+const rbD=()=>+$('rbR').value/1000*+$('rbY').value*+$('rbC').value/100;
+const drawRb=()=>{const W=rbSvg.clientWidth,H=rbSvg.clientHeight;if(!W||!H)return;const D=rbD(),cy=H/2,cx=W/2;
+ const half=Math.min(W*0.28,170),ex=D>0?half/Math.max(D,1.5):0,lock=40;let g='';
+ g+=`<rect x="0" y="0" width="${W}" height="${cy}" fill="color-mix(in srgb,var(--c1) 6%,transparent)"/><rect x="0" y="${cy}" width="${W}" height="${H-cy}" fill="color-mix(in srgb,var(--c2) 6%,transparent)"/>`;
+ g+=`<line x1="0" x2="${W}" y1="${cy}" y2="${cy}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="10 5"/><text x="8" y="${cy-8}" style="fill:var(--ink)">fault</text>`;
+ g+=`<text x="8" y="22">Pacific plate side →</text><text x="${W-8}" y="${H-12}" text-anchor="end">← North American side</text>`;
+ let p='';for(let i=0;i<=80;i++){const y=i/80*H,dy=y-cy,yk=dy/(H/2)*80;const u0=D/Math.PI*Math.atan(yk/12),u1=Math.sign(dy)*D/2;const u=-(u0*(1-rel)+u1*rel);p+=(p?'L':'M')+(cx+u*ex).toFixed(1)+' '+y.toFixed(1)}
+ g+=`<path d="${p}" fill="none" stroke="var(--c2)" stroke-width="3"/>`;
+ for(let i=0;i<=8;i++){const y=i/8*H,dy=y-cy,yk=dy/(H/2)*80;const u0=D/Math.PI*Math.atan(yk/12),u1=Math.sign(dy)*D/2;const u=-(u0*(1-rel)+u1*rel);g+=`<rect x="${cx+u*ex-3}" y="${y-3}" width="6" height="6" fill="var(--ink)"/>`}
+ if(D>0)g+=`<text x="${cx+12}" y="${cy-14}" style="fill:var(--ink)">${rel>0.5?'offset '+sig(D)+' m':'stored '+sig(D)+' m'}</text>`;
+ if(W>=520)g+=`<text x="${W-8}" y="22" text-anchor="end">fence across the fault</text><text x="${W-8}" y="${cy+20}" text-anchor="end" class="n">80 km each side</text>`;
+ rbSvg.innerHTML=g};
+const rb=()=>{const R=+$('rbR').value,Y=+$('rbY').value,L=+$('rbL').value,C=+$('rbC').value,D=rbD();
+ $('rbRO').textContent=R+' mm/yr';$('rbYO').textContent=Y+' yr';$('rbLO').textContent=L+' km';$('rbCO').textContent=C+'%';
+ if(D<=0){$('rbBig').textContent='none';$('rbTag').textContent='nothing stored yet';$('rbSub').textContent='Right after a rupture the fault is unloaded.';$('rbMs').innerHTML='';drawRb();return}
+ const m0=MU*L*1e3*WD*D,Mw=2/3*Math.log10(m0)-6.07;
+ $('rbBig').textContent='M'+Mw.toFixed(1);$('rbTag').textContent='if it all let go at once';
+ $('rbSub').textContent=`${sig(D)} m of slip stored: ${R} mm/yr × ${Y} years × ${C}% locked.`;
+ $('rbMs').innerHTML=msHTML([[sig(D)+' m','slip deficit'],[sci(m0)+' N·m','seismic moment'],[ratio(10**(1.5*(Mw-6.9))),'energy of Loma Prieta']]);drawRb()};
+const relGo=()=>{cancelAnimationFrame(relAnim);const to=rel>0.5?0:1;$('rbGo').textContent=to?'Reload':'Release';if(RM){rel=to;drawRb();return}const from=rel,t0=performance.now(),dur=to?500:1600;const st=n=>{const k=Math.min(1,(n-t0)/dur);rel=from+(to-from)*(to?1-(1-k)**3:k);drawRb();if(k<1)relAnim=requestAnimationFrame(st)};relAnim=requestAnimationFrame(st)};
+$('rbGo').addEventListener('click',relGo);
+['rbR','rbY','rbL','rbC'].forEach(i=>$(i).addEventListener('input',()=>{rel=0;$('rbGo').textContent='Release';rb()}));
+document.querySelectorAll('[data-rb]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.rb.split(',');['rbR','rbY','rbL','rbC'].forEach((id,i)=>$(id).value=v[i]);rel=0;$('rbGo').textContent='Release';rb()}));
+obs(rbSvg,drawRb);
+
+/* ---------- 6 odds ---------- */
+const lerfc=z=>{const t=1/(1+0.5*z);return Math.log(t)-z*z-1.26551223+t*(1.00002368+t*(0.37409196+t*(0.09678418+t*(-0.18628806+t*(0.27886807+t*(-1.13520398+t*(1.48851587+t*(-0.82215223+t*0.17087277))))))))};
+const Phi=x=>x>=0?1-0.5*Math.exp(lerfc(x/Math.SQRT2)):0.5*Math.exp(lerfc(-x/Math.SQRT2));
+const bptF=(t,mu,a)=>{if(t<=0)return 0;const s=Math.sqrt(t/mu),u1=(s-1/s)/a,u2=(s+1/s)/a;return Phi(u1)+Math.exp(2/(a*a)+Math.log(0.5)+lerfc(u2/Math.SQRT2))};
+const bptC=(te,w,mu,a)=>{const S=1-bptF(te,mu,a);if(S<1e-10)return 1-Math.exp(-w/(2*mu*a*a));return Math.max(0,Math.min(1,(bptF(te+w,mu,a)-bptF(te,mu,a))/S))};
+const pois=(w,mu)=>1-Math.exp(-w/mu);
+let gs=null;const gauss=()=>{if(gs!==null){const v=gs;gs=null;return v}const u=Math.max(1e-12,rnd()),v=rnd(),r=Math.sqrt(-2*Math.log(u));gs=r*Math.sin(2*Math.PI*v);return r*Math.cos(2*Math.PI*v)};
+const igs=(mu,lam)=>{const n=gauss(),y=n*n,x=mu+mu*mu*y/(2*lam)-mu/(2*lam)*Math.sqrt(4*mu*lam*y+mu*mu*y*y);return rnd()<=mu/(mu+x)?x:mu*mu/x};
+const simC=(te,w,mu,a,n=30000)=>{seed=97+Math.round(te);gs=null;const lam=mu/(a*a);let s=0,h=0;for(let i=0;i<n;i++){const x=igs(mu,lam);if(x>te){s++;if(x<=te+w)h++}}return s?{p:h/s,s}:{p:NaN,s:0}};
+let simDots=[],simTimer=0;const odSvg=$('odSvg');
+const drawOd=()=>{const W=odSvg.clientWidth,H=odSvg.clientHeight;if(!W||!H)return;const mu=+$('odT').value,a=+$('odA').value,te=+$('odE').value,w=+$('odW').value;
+ const L=W<520?38:46,R=10,T=10,B=30,X=lin(0,400,L,W-R),Y=lin(0,1,H-B,T);let g='';
+ for(let q=0;q<=1.001;q+=0.25){const y=Y(q);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--line)"/><text class="n" x="2" y="${y+4}">${fmt(q*100)}%</text>`}
+ for(let t=0;t<=400;t+=100)g+=`<text class="n" x="${X(t)}" y="${H-10}" text-anchor="${t===400?'end':t===0?'start':'middle'}">${t===400?'400 yr':t}</text>`;
+ g+=`<line x1="${X(mu)}" x2="${X(mu)}" y1="${T}" y2="${H-B}" stroke="var(--muted)" stroke-dasharray="2 4"/><text x="${Math.min(W-90,X(mu)+4)}" y="${T+12}">mean interval</text>`;
+ const yp=Y(pois(w,mu));g+=`<line x1="${L}" x2="${W-R}" y1="${yp}" y2="${yp}" stroke="var(--c1)" stroke-width="2" stroke-dasharray="6 4"/>`;
+ let p='';for(let i=0;i<=200;i++){const t=i*2;p+=(p?'L':'M')+X(t).toFixed(1)+' '+Y(bptC(t,w,mu,a)).toFixed(1)}g+=`<path d="${p}" fill="none" stroke="var(--ink)" stroke-width="2.2"/>`;
+ g+=simDots.filter(d=>isFinite(d[1])).map(([t,q])=>`<circle cx="${X(t)}" cy="${Y(q)}" r="4.5" fill="var(--c2)"/>`).join('');
+ g+=`<circle cx="${X(te)}" cy="${Y(bptC(te,w,mu,a))}" r="7" fill="none" stroke="var(--c2)" stroke-width="2.5"/>`;odSvg.innerHTML=g};
+const od=()=>{const mu=+$('odT').value,a=+$('odA').value,te=+$('odE').value,w=+$('odW').value;
+ $('odTO').textContent=mu+' yr';$('odAO').textContent=a.toFixed(2);$('odEO').textContent=te+' yr';$('odWO').textContent=w+' yr';
+ const pb=bptC(te,w,mu,a),pp=pois(w,mu);$('odBig').textContent=pct(pb);$('odTag').textContent=`chance of a rupture in the next ${w} years, renewal model`;
+ const rel=pb/pp;$('odSub').textContent=`Poisson says ${pct(pp)} no matter when the last one was. ${rel>1.15?`The renewal model is ${sig(rel)}× higher because the fault is ${te>=mu?'past':'well into'} its average cycle.`:rel<0.87?`The renewal model is lower because the fault has had little time to reload.`:'Here the two models roughly agree.'}`;
+ $('odMs').innerHTML=msHTML([[pct(pb,1),'renewal (BPT) exact'],['…','simulated, 30,000 histories'],[pct(pp,1),'Poisson']]);
+ drawOd();clearTimeout(simTimer);simTimer=setTimeout(()=>{simDots=[0,50,100,150,200,250,300,350,400].map(t=>[t,simC(t,w,mu,a,12000).p]);const s=simC(te,w,mu,a);
+  $('odMs').innerHTML=msHTML([[pct(pb,1),'renewal (BPT) exact'],[isFinite(s.p)?pct(s.p,1):'n/a',`simulated, ${fmt(s.s)} of 30,000 histories still waiting`],[pct(pp,1),'Poisson']]);drawOd()},120)};
+['odT','odA','odE','odW'].forEach(i=>$(i).addEventListener('input',od));
+document.querySelectorAll('[data-od]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.od.split(',');['odT','odA','odE','odW'].forEach((id,i)=>$(id).value=v[i]);od()}));
+obs(odSvg,drawOd);
+
+/* ---------- 7 warning ---------- */
+const HW=10;const wnSvg=$('wnSvg');
+const warnAt=(D,lat,del)=>Math.hypot(D,HW)/VS-(lat+del);
+const drawWn=()=>{const W=wnSvg.clientWidth,H=wnSvg.clientHeight;if(!W||!H)return;const D=+$('wnD').value,lat=+$('wnL').value,del=+$('wnP').value;
+ const L=W<520?34:44,R=10,T=10,B=28,X=lin(0,200,L,W-R),Y=lin(-15,55,H-B,T);let g='';
+ for(let s=-10;s<=50;s+=20){const y=Y(s);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--line)"/><text class="n" x="2" y="${y+4}">${s}s</text>`}
+ g+=`<line x1="${L}" x2="${W-R}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--muted)"/>`;
+ for(let d=0;d<=200;d+=50)g+=`<text class="n" x="${X(d)}" y="${H-8}" text-anchor="${d===200?'end':d===0?'start':'middle'}">${d===200?'200 km':d}</text>`;
+ const bz=Math.sqrt(Math.max(0,(VS*(lat+del))**2-HW*HW));g+=`<rect x="${X(0)}" y="${T}" width="${X(Math.min(200,bz))-X(0)}" height="${H-B-T}" fill="color-mix(in srgb,var(--c2) 14%,transparent)"/><text x="${X(0)+4}" y="${T+14}">blind zone</text>`;
+ let p='';for(let d=0;d<=200;d+=2)p+=(p?'L':'M')+X(d).toFixed(1)+' '+Y(warnAt(d,lat,del)).toFixed(1);g+=`<path d="${p}" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
+ g+=`<circle cx="${X(D)}" cy="${Y(warnAt(D,lat,del))}" r="6" fill="var(--c2)" stroke="var(--card)" stroke-width="2"/>`;wnSvg.innerHTML=g};
+const wn=()=>{const D=+$('wnD').value,lat=+$('wnL').value,del=+$('wnP').value;$('wnDO').textContent=D+' km';$('wnLO').textContent=lat+' s';$('wnPO').textContent=del+' s';
+ const R=Math.hypot(D,HW),tS=R/VS,tP=R/VP,w=tS-(lat+del),bz=Math.sqrt(Math.max(0,(VS*(lat+del))**2-HW*HW));
+ $('wnBig').textContent=w>0?sig(w)+' s':'none';$('wnTag').textContent=w>0?'between the alert and strong shaking':`shaking arrives ${sig(-w)} s before the alert`;
+ $('wnSub').textContent=`Blind zone radius with these delays: about ${fmt(bz)} km. Strong shaking arrives ${sig(tS)} s after the rupture starts.`;
+ const mx=Math.max(tS,lat+del)*1.05,ev=[['P wave arrives',tP,''],['Alert issued',lat,''],['Alert on phone',lat+del,'me'],['Strong shaking (S)',tS,'']];
+ $('wnRows').innerHTML=ev.map(([l,t,c])=>rowHTML(l,t/mx*100,sig(t)+' s',c)).join('');drawWn()};
+['wnD','wnL','wnP'].forEach(i=>$(i).addEventListener('input',wn));
+document.querySelectorAll('[data-wn]').forEach(b=>b.addEventListener('click',()=>{$('wnD').value=b.dataset.wn;wn()}));
+obs(wnSvg,drawWn);
+
+/* ---------- 8 damage ---------- */
+const DM=[['Loma Prieta, US',1989,6.9,63,63,'Under mountains about 100 km from San Francisco; US codes'],['Northridge, US',1994,6.7,57,72,'Directly under the San Fernando Valley; 72 counting heart attacks'],['Kobe, Japan',1995,6.9,6434,6434,'Under the city at dawn; older wooden houses with heavy tile roofs'],['Spitak, Armenia',1988,6.8,25000,25000,'Soviet-era precast concrete apartment blocks'],['Christchurch, NZ',2011,6.2,185,185,'Shallow, beneath the city; two buildings caused most deaths'],['Haiti',2010,7.0,100000,316000,'Under Port-au-Prince; unreinforced concrete block; toll disputed']];
+let dmSort='m',dmSel=0;const kf=n=>n>=1e4?fmt(Math.round(n/1000))+'k':fmt(n);
+const dm=()=>{press('[data-dm]','dm',dmSort);const L=[...DM.keys()].sort((i,j)=>dmSort==='m'?DM[j][2]-DM[i][2]:DM[j][4]-DM[i][4]);
+ const w=n=>(Math.log10(n)-1)/5*100;
+ $('dmRows').innerHTML=L.map(i=>{const[n,y,m,lo,hi]=DM[i];return`<button class="row${i===dmSel?' me':''}" data-di="${i}" aria-pressed="${i===dmSel}"><span>${n} ${y} <span class="mono" style="color:var(--muted)">M${m.toFixed(1)}</span></span><div class="bar"><i style="width:${w(lo)}%"></i>${hi>lo?`<i class="hi" style="left:${w(lo)}%;width:${w(hi)-w(lo)}%"></i>`:''}</div><em>${hi>lo?kf(lo)+'–'+kf(hi):kf(lo)}</em></button>`}).join('');
+ const[n,y,m,lo,hi,t]=DM[dmSel];$('dmBig').textContent=hi>lo?sig(lo)+'+':fmt(lo);$('dmTag').textContent=`deaths, ${n} ${y}, M${m.toFixed(1)}`;$('dmSub').textContent=t+'.';
+ document.querySelectorAll('[data-di]').forEach(b=>b.addEventListener('click',()=>{dmSel=+b.dataset.di;dm()}))};
+document.querySelectorAll('[data-dm]').forEach(b=>b.addEventListener('click',()=>{dmSort=b.dataset.dm;dm()}));
+
+/* ---------- 9 giants ---------- */
+const GN=[['Loma Prieta 1989',6.9,40,'Ruptured about 40 km under the Santa Cruz Mountains in roughly ten seconds.'],['Hayward 1868',6.8,32,'Ground cracks traced 32 km, from Warm Springs to San Leandro.'],['San Francisco 1906',7.9,477,'The northernmost 477 km of the San Andreas, Mendocino to San Juan Bautista.'],['Cascadia 1700',9.0,1000,'The whole subduction zone, dated to about 9 pm on January 26 from Japanese tsunami records.'],['Tōhoku 2011',9.1,400,'An area about 400 by 150 km slipped as much as 50 to 60 m.'],['Chile 1960',9.5,1000,'The largest recorded; its tsunami crossed the Pacific and killed people in Japan.']];
+let gnSel=4;
+const gn=()=>{$('gnRows').innerHTML=GN.map(([n,m,l],i)=>`<button class="row${i===gnSel?' me':''}" data-gi="${i}" aria-pressed="${i===gnSel}"><span>${n} <span class="mono" style="color:var(--muted)">M${m.toFixed(1)}</span></span><div class="bar"><i style="width:${l/10}%"></i></div><em>${ratio(10**(1.5*(m-6.9)))}</em></button>`).join('');
+ const[n,m,l,t]=GN[gnSel];$('gnBig').textContent=ratio(10**(1.5*(m-6.9)));$('gnTag').textContent=`the energy of Loma Prieta: ${n}`;$('gnSub').textContent=`${t} Rupture length about ${fmt(l)} km; energy about ${sci(E(m))} J, or ${elec(E(m))} of US electricity.`;
+ document.querySelectorAll('[data-gi]').forEach(b=>b.addEventListener('click',()=>{gnSel=+b.dataset.gi;gn()}))};
+
+/* ---------- practice ---------- */
+const PQ=[['pq1','An M7 against an M5: how many times more energy?',['2×','20×','100×','1,000×'],3,'Two steps of about 32× each: 10<sup>1.5 × 2</sup> = 10³ = 1,000. The seismograph swing is only 100× larger, which is why amplitude intuition undersells big quakes. Check it in Part 1.'],
+ ['pq2','You are 60 km from the epicenter. With an alert 8 s after the rupture starts and 2 s to reach your phone, how many seconds of warning?',['About 1','About 7','About 20','About 60'],1,'The S wave covers √(60² + 10²) ≈ 61 km at 3.5 km/s in about 17.4 s. Subtract 10 s of detection and delivery: about 7 s. Try it in Part 7.'],
+ ['pq3','The Bay Area has a 74.1% chance of an M6.7+ in 30 years. Treating that as a steady rate, what is the chance in the next 10 years?',['About 10%','About 25%','About 36%','About 50%'],2,'Probabilities don\'t divide by three. The chance of none in 30 years is 25.9%, so none in 10 years is 0.259<sup>1/3</sup> ≈ 0.64, and at least one is about 36%. The time-dependent model nudges this up slightly each year that passes. See Part 6.']];
+PQ.forEach(([id,q,opts,ok,ans])=>{const el=$(id);el.innerHTML=`<p><b>${q}</b></p><div class="opts">${opts.map((o,i)=>`<button data-i="${i}">${o}</button>`).join('')}</div><div class="ans" hidden></div>`;
+ el.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.i;el.querySelectorAll('button').forEach((x,j)=>{x.classList.toggle('ok',j===ok);x.classList.toggle('no',j===i&&i!==ok)});const a=el.querySelector('.ans');a.hidden=false;a.innerHTML=`<b>${i===ok?'Right.':'Not quite.'}</b> ${ans}`}))});
+
+/* init */
+hIn();ce();sh();genSyn();setCat('world');af();lo();rb();od();wn();dm();gn();
+if(!RM)setTimeout(trig,400);
+}
+</script>
+
+</body>
+</html>
