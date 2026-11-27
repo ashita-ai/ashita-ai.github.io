@@ -1,0 +1,1057 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Voice by the Numbers | Ashita AI</title>
+<link rel="icon" href="/assets/images/favicon.ico">
+<link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
+<meta name="description" content="A voice is a buzzing source pushed through a tube you reshape ten times a second. Measure pitch, formants and what Auto-Tune changes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<style>
+
+:root{color-scheme:light;
+--paper:#f5f6f0;--card:#fbfbf8;
+--ink:#141824;--muted:#555a6c;
+--line:#dad7cf;
+--indigo:#4350b6;--navy:#2c4a6e;--night:#0a0e21;
+--c1:#4856bd;--c2:#c25237;--c3:#008e95;
+--c4:#d09033;--c5:#a5458a;--c6:#4e9a52;
+--terra-t:#a7391e;--teal-t:#00747a;--ochre-t:#915c08;--plum-t:#913378;--sage-t:#2f7434;
+--band:#ecede6}
+
+
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px}
+body{margin:0;background:var(--paper);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"JetBrains Mono",Inter,system-ui,sans-serif;font-weight:700;line-height:1.08;letter-spacing:-.01em;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(38px,5.6vw,56px)}
+h2{font-size:clamp(28px,3.6vw,40px)}
+h3{font-size:19.5px;margin-top:1.3em}
+p{margin:0 0 1em;max-width:66ch}
+a{color:var(--indigo)}
+:focus-visible{outline:2px solid var(--indigo);outline-offset:2px}
+.mono,.big,.ms b,output,.stats b,.tl b,.eq,td.r{font-family:"JetBrains Mono",ui-monospace,monospace}
+.band{padding-block:clamp(32px,4.5vw,68px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.alt{background:transparent}
+.hero{background:var(--night);color:#e8ebf3;padding-bottom:30px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:center}
+.series{font-size:15px;color:#d083bb;margin:0 0 10px}
+.series a{color:#e6b5d6}
+.thesis{font-size:18px;line-height:1.55;color:#d6dbea;max-width:46ch}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 18px;margin-top:22px}
+.stats div{border-top:1px solid #4a2a52;padding-top:8px}
+.stats b{display:block;font-weight:700;font-size:24px;line-height:1.15;color:#fff;white-space:nowrap}
+.stats span{font-size:14px;color:#b3bad0;display:block;line-height:1.4}
+.scope{background:#0f1230;border:1px solid #2b2550;border-radius:14px;padding:14px 16px 12px}
+#heroFig{position:relative;height:clamp(280px,34vw,400px)}
+#heroFig canvas,#heroFig svg{position:absolute;inset:0;width:100%;height:100%}
+.scope .pre button{background:#171a3e;color:#ece3f2;border-color:#3a2f5e}
+.scope .pre button.go{background:#c367a7;border-color:#c367a7;color:#1a0815;font-weight:600}
+.scope .note{color:#b3bad0;border-color:#2b2550}
+.hero svg text{fill:#d7dbe8;stroke:#0f1230;stroke-width:4px;paint-order:stroke}
+.toc{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:8px max(5vw,16px);background:var(--night);border-top:1px solid #241f45;z-index:5}
+.toc .links{display:flex;gap:6px;overflow-x:auto;flex:1 1 420px;padding-block:2px}
+.toc a{flex:none;color:#e6e1f0;text-decoration:none;font-size:15px;padding:10px 13px;border-radius:999px;border:1px solid #3a2f5e;min-height:44px;display:inline-flex;align-items:center}
+.toc a:hover,.toc a:focus-visible{background:#1d1a40}
+.toc .amp{display:flex;align-items:center;gap:10px;color:#e6e1f0;font-size:14.5px}
+.toc .amp input{width:120px;accent-color:#c367a7}
+.toc .amp button{background:#1d1a40;color:#ece3f2;border-color:#3a2f5e}
+@media(min-width:900px){.toc{position:sticky;top:0}}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:clamp(24px,4vw,56px);align-items:start}
+.tool{border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.4vw,24px);background:var(--card)}
+.tool+.tool{margin-top:18px}
+.tool h3:first-child{margin-top:0}
+.res{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-bottom:6px}
+.big{font-weight:700;font-size:clamp(34px,5vw,52px);line-height:1;letter-spacing:-.03em;white-space:nowrap}
+.tag{font-weight:600;color:var(--plum-t)}
+.sub{font-size:15px;color:var(--muted);margin:0 0 8px;max-width:none}
+.ms{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.6em,1fr));gap:8px 14px;margin:10px 0 4px}
+.ms div{border-top:1px solid var(--line);padding-top:5px}
+.ms b{display:block;font-size:17px;line-height:1.25;white-space:nowrap}
+.ms span{font-size:13.5px;color:var(--muted);line-height:1.35;display:block}
+.ctl{display:grid;grid-template-columns:minmax(0,8.6em) minmax(0,1fr) 6.4em;align-items:center;gap:6px 12px;margin:2px 0}
+.ctl label{font-size:15px}
+.ctl output{text-align:right;white-space:nowrap;font-weight:600;font-size:14.5px}
+input[type=range]{width:100%;height:44px;accent-color:var(--c5);cursor:pointer;margin:0}
+.pre{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+button,.filebtn{font:500 15px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+button:hover,.filebtn:hover{border-color:var(--indigo)}
+button[aria-pressed=true]{border-color:var(--c5);box-shadow:inset 0 0 0 1px var(--c5)}
+button.play{background:var(--c5);border-color:var(--c5);color:#fff;font-weight:600}
+button.play[aria-pressed=true]{background:var(--plum-t);border-color:var(--plum-t);box-shadow:none}
+.filebtn input{position:absolute;width:1px;height:1px;opacity:0}
+.filebtn{position:relative}
+.filebtn:focus-within{outline:2px solid var(--indigo);outline-offset:2px}
+.fig{position:relative;min-height:250px;margin-top:10px}
+.fig.tall{min-height:330px}.fig.s{min-height:170px}.fig.sq{min-height:0;aspect-ratio:1/1;max-width:360px;margin-inline:auto}
+.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:12.5px Inter,sans-serif;fill:var(--muted);paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+svg text.n{font-family:"JetBrains Mono",monospace;font-size:11.5px}
+svg text.k{fill:var(--ink);font-weight:600}
+.cap{font-size:14px;color:var(--muted);margin:10px 0 0}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13.5px;color:var(--muted);margin-top:6px}
+.key i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.eq{font-size:15px;line-height:1.55;background:var(--paper);border-left:3px solid var(--c5);padding:10px 14px;border-radius:0 8px 8px 0;margin:0 0 1em;overflow-x:auto;white-space:nowrap}
+.tool .eq{background:color-mix(in srgb,var(--c5) 7%,var(--card))}
+details.aside{border:1px solid var(--line);border-radius:10px;background:var(--card);margin:0 0 1em;max-width:66ch}
+details.aside summary{cursor:pointer;padding:11px 14px;font-weight:600;min-height:44px;display:flex;align-items:center}
+details.aside>div{padding:0 14px 6px}
+details.aside p{font-size:15.5px}
+.note{font-size:14.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin:12px 0 0;max-width:none}
+.flag{display:inline-block;font-size:12.5px;font-weight:600;color:var(--ochre-t);border:1px solid color-mix(in srgb,var(--c4) 60%,transparent);border-radius:999px;padding:0 8px;margin-left:2px;white-space:nowrap}
+.part{font-size:15px;font-weight:600;color:var(--plum-t);margin:0 0 6px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:6px 0 1em}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:14px}
+td.r,th.r{text-align:right;white-space:nowrap}
+.kb{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;margin:10px 0 4px}
+.kb button{min-height:64px;padding:4px 0 6px;justify-content:center;align-items:flex-end;font-size:12px;border-radius:6px;font-family:"JetBrains Mono",monospace}
+.kb button.blk{background:#2a2e3e;color:#e8ebf3;border-color:transparent;min-height:64px}
+.kb button.lead{box-shadow:inset 0 -5px 0 var(--c3)}
+.kb button[aria-pressed=true]{background:var(--c5);color:#fff;border-color:var(--c5)}
+.q{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.q2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card h3{margin:0 0 6px}
+.card p{font-size:15.5px}
+.game .ans{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.game .out{font-size:15.5px;min-height:1.6em;margin:0}
+.game .out b.ok{color:var(--sage-t)}.game .out b.no{color:var(--terra-t)}
+.bigq{font-family:"JetBrains Mono",monospace;font-size:22px;font-weight:700;margin:4px 0 0}
+details.pq{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px}
+details.pq summary{cursor:pointer;font-weight:600;list-style:none;min-height:24px}
+details.pq summary::-webkit-details-marker{display:none}
+details.pq summary::after{content:"Reveal";display:inline-block;margin-left:10px;font-size:13px;font-weight:600;color:var(--indigo);border:1px solid var(--line);border-radius:999px;padding:1px 10px}
+details.pq[open] summary::after{content:"Hide"}
+details.pq p{margin:.7em 0 0;font-size:15.5px}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:4.3em minmax(0,1fr);gap:16px;padding:13px 0;border-top:1px solid var(--line)}
+.tl b{font-size:20px;line-height:1.15;color:var(--plum-t)}
+.tl p{margin:0;font-size:15.5px}
+.tl strong{display:block;margin-bottom:2px}
+.books{columns:2 380px;column-gap:40px}
+.books p{margin:0 0 1em;break-inside:avoid}
+.src{columns:2 420px;column-gap:40px;font-size:14.5px;padding-left:1.1em}
+.src li{margin:0 0 6px;break-inside:avoid}
+.verified{font-size:14.5px;color:var(--muted)}
+footer{background:var(--night);color:#b3bad0;font-size:14.5px}
+footer h2{color:#e8ebf3;font-size:22px}
+.sn{list-style:none;padding:0;margin:0 0 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:8px}
+.sn a{display:flex;align-items:center;padding:10px 14px;border:1px solid #3a2f5e;border-radius:10px;color:#e6e1f0;text-decoration:none;min-height:44px}
+.sn a:hover,.sn a:focus-visible{background:#1d1a40}
+.sn a[aria-current]{background:#3a1f3a;border-color:#c367a7}
+.sn span{font-family:"JetBrains Mono",monospace;color:#d083bb;margin-right:8px}
+.privacy{font-size:14px;color:var(--muted);margin:8px 0 0}
+.hide{display:none!important}
+@media(max-width:900px){.hero .wrap,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){
+  .ctl{grid-template-columns:minmax(0,1fr) 6em}.ctl label{grid-column:1/-1;margin-bottom:-10px}
+  .stats b{font-size:21px}.tl li{grid-template-columns:3.6em minmax(0,1fr);gap:10px}
+  table{font-size:13.5px}th,td{padding:6px 5px}
+  .kb{grid-template-columns:repeat(6,minmax(0,1fr))}.kb button{min-height:48px;font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+/* ---- site integration ---- */
+:root{--paper:#F5F6F0;--card:#FFFFFF;--line:#D8DAD0;--accent:#2C4A6E;--crumb:#2C4A6E;
+--font-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+html{scroll-padding-top:64px}
+body{padding-top:env(safe-area-inset-top,0px)}
+a{color:var(--accent)}
+h1,h2,h3{font-family:var(--font-mono);font-weight:600;letter-spacing:-.02em;line-height:1.25;font-stretch:100%}
+h1{font-size:clamp(26px,5vw,36px)}
+h2{font-size:clamp(20px,3.4vw,24px)}
+h3{font-size:17px;letter-spacing:-.01em}
+.band{border-top:1px solid var(--line)}
+.hero{border-top:0}
+.crumb{font:500 12px/1.4 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--crumb);margin:0 0 12px;max-width:none}
+.crumb a{color:inherit;text-decoration:underline}
+nav.toc{top:env(safe-area-inset-top,0px)}
+.site-nav{max-width:1240px;margin:0 auto;padding:1rem 0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.site-nav img{height:64px;width:auto;display:block}
+.site-nav ul{list-style:none;margin:0 0 0 auto;padding:0;display:flex;gap:1.5rem;flex-wrap:wrap;max-width:none}
+.site-nav li{margin:0}
+.site-nav a{color:#000;font-family:var(--font-mono);font-size:14px;font-weight:500;text-decoration:underline}
+.site-nav a:hover{color:var(--accent)}
+footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px solid #000;padding-block:2rem;margin-top:0}
+.site-foot .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px}
+.site-foot p{margin:0;max-width:none}
+.site-foot a{color:var(--accent)}
+.gutter{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.more{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;max-width:none}
+.more .grp{font:500 12px/1 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#555);flex-basis:100%;margin-top:10px}
+.more .grp:first-child{margin-top:0}
+
+/* dark panels keep the artifact's dark palette inside, on the light site */
+header.hero{--paper:#0a0e21;--card:#15192b;--ink:#e8ebf3;--muted:#a5aabb;--line:#292d3d;--indigo:#9cadf1;--c1:#7c89e7;--c2:#d26a49;--c3:#00a7ae;--c4:#c6903a;--c5:#c367a7;--c6:#5daa61;--terra-t:#e08566;--teal-t:#2cc0c6;--ochre-t:#d6a24c;--plum-t:#d083bb;--sage-t:#7cc07f;--band:#0f1428;--crumb:#9cadf1;width:min(1240px,calc(100% - 32px));margin:14px auto;border:0!important;border-radius:14px}
+header.hero{background:var(--night)}
+</style>
+</head>
+<body>
+<header class="gutter"><div class="site-nav">
+  <a href="/" style="border:none"><img src="/assets/images/ashita.jpg" alt="Ashita AI"></a>
+  <ul>
+    <li><a href="/">Home</a></li>
+    <li><a href="/projects/">Projects</a></li>
+    <li><a href="/blog/">Blog</a></li>
+    <li><a href="/by-the-numbers/">By the Numbers</a></li>
+    <li><a href="/about/">About</a></li>
+    <li><a href="/contact/">Contact</a></li>
+  </ul>
+</div></header>
+
+<header class="band hero">
+<div class="wrap">
+<div>
+<p class="crumb"><a href="/by-the-numbers/">By the Numbers</a> / Voice</p>
+<h1>Voice by the Numbers</h1>
+<p class="thesis">In 1939, visitors to the Bell Telephone exhibit at the New York World's Fair watched a young woman play a machine called the Voder, ten keys under her fingers and a pedal under her foot, until it said words. The trick inside it is the trick inside every voice effect since. A voice is a buzzing source pushed through a tube you reshape about ten times a second, and everything from the Voder to Auto-Tune and the Prismizer works by measuring and changing one of those two parts.</p>
+<div class="stats">
+<div><b>1.7×</b><span>How much higher women speak than men on average, 199 against 115 Hz: about nine semitones, C up to A</span></div>
+<div><b>4 bands</b><span>Enough for listeners to understand most sentences in quiet, in a 1995 study: speech drawn with four crayons</span></div>
+<div><b>≈ 3 cents</b><span>The smallest pitch change keen ears catch near 2 kHz, 0.17%: spotting 1.7 mm on a metre stick</span></div>
+<div><b>50 tons</b><span>One 1943 SIGSALY terminal, built to scramble a single phone call: the weight of about 30 cars</span></div>
+</div>
+</div>
+<div class="scope">
+<div id="heroFig" role="img" aria-label="Spectrogram of a synthesized voice gliding through five vowels, with the first three formant bands traced and labeled"><canvas id="heroCv"></canvas><svg id="heroSvg"></svg></div>
+<div class="pre"><button type="button" class="go" data-play="hero" aria-pressed="false">Play the glide</button></div>
+<p class="note">A synthesized voice, not a recording: a buzz at about 120 Hz through five resonators, gliding ee, eh, ah, aw, oo and back. Bright bands are formants, the tube's resonances; the fine striping comes from the buzz. Colour is level on a 55 dB scale.</p>
+</div>
+</div>
+</header>
+<nav class="toc" aria-label="Sections and audio">
+<div class="links"><a href="#source">Source</a><a href="#vowels">Vowels</a><a href="#tube">Tube</a><a href="#lpc">Prediction</a><a href="#vocoder">Vocoder</a><a href="#pitch">Pitch</a><a href="#autotune">Auto-Tune</a><a href="#formant">Formants</a><a href="#harmonizer">Harmonizers</a><a href="#practice">Practice</a><a href="#changed">Changed</a><a href="#open">Questions</a><a href="#reading">Reading</a><a href="#sources">Sources</a></div>
+<div class="amp"><label for="vol">Volume</label><input id="vol" type="range" min="0" max="100" value="45"><button id="stopAll" type="button">Stop</button></div>
+</nav>
+
+<section class="band" id="source"><div class="wrap two">
+<div>
+<p class="part">Part 1</p>
+<h2>A buzz and a filter</h2>
+<p>In 1942 two researchers in Tokyo, Tsutomu Chiba and Masato Kajiyama, published a book on the vowel built from X-ray photographs of people holding vowel sounds. Gunnar Fant, a Swedish electrical engineer who founded the Speech Transmission Laboratory at the Royal Institute of Technology in Stockholm in 1951, used their pictures to interpret his own measurements of Russian vowels. The result, his <i>Acoustic Theory of Speech Production</i> of 1960, put a claim on a firm footing that fits on a napkin. The larynx makes a buzz, the tube above it filters the buzz, and to a first approximation the two don't affect each other.</p>
+<p>The buzz comes from the vocal folds, two bands of tissue that snap shut and blow open again, letting out one puff of air per cycle. The rate is the fundamental frequency, F0, which you hear as pitch. A 1987 clinical handbook by R. J. Baken puts typical adult men at 85 to 155 Hz and women at 165 to 255 Hz. <span class="flag">corrected</span> The wider 85 to 180 Hz often quoted for men doesn't appear in Baken's table, which stops at 155.</p>
+<p>A train of sharp puffs is not a sine wave, so the buzz contains every whole-number multiple of F0, the harmonic series that <a href="/chords/#freq">Chords</a> explains. At 120 Hz that means a harmonic at 240, 360, 480 and so on, with each one quieter than the last. The source fixes where the harmonics sit; it says nothing about which ones get loud.</p>
+<p>The tube decides that. Your throat and mouth, about 17 cm from vocal folds to lips in an adult man, resonate at a few frequencies called formants, named F1, F2, F3 from the bottom up. Harmonics near a formant come through strong; harmonics between formants come through weak. Because source and filter are separate, you can sing "ah" on any note and any vowel on one note, and every tool on this page leans on that independence.</p>
+</div>
+<div>
+<div class="tool">
+<div class="res"><span class="big" id="s1Big">120 Hz</span><span class="tag" id="s1Tag">buzz</span></div>
+<p class="sub" id="s1Sub"></p>
+<div class="pre" role="group" aria-label="Vowel presets"><button type="button" data-s1="a" aria-pressed="true">ah, father</button><button type="button" data-s1="i" aria-pressed="false">ee, beet</button><button type="button" data-s1="u" aria-pressed="false">oo, boot</button><button type="button" data-s1="raw" aria-pressed="false">Buzz, no tube</button><button type="button" class="play" data-play="s1" aria-pressed="false">Play</button></div>
+<div class="fig"><svg id="s1Svg" role="img" aria-label="Spectrum: source harmonics, the tube's filter curve, and the harmonics that come out"></svg></div>
+<div class="key"><span><i style="background:var(--line);height:8px"></i>buzz harmonics</span><span><i style="background:var(--c5)"></i>tube response</span><span><i style="background:var(--c1);height:8px"></i>what comes out</span></div>
+<div class="ctl"><label for="s1F0">Pitch, F0</label><input type="range" id="s1F0" min="60" max="400" step="1" value="120"><output id="s1F0O"></output></div>
+<div class="ctl"><label for="s1F1">F1</label><input type="range" id="s1F1" min="200" max="1000" step="5" value="730"><output id="s1F1O"></output></div>
+<div class="ctl"><label for="s1F2">F2</label><input type="range" id="s1F2" min="600" max="2900" step="10" value="1090"><output id="s1F2O"></output></div>
+<div class="ctl"><label for="s1F3">F3</label><input type="range" id="s1F3" min="1500" max="3600" step="10" value="2440"><output id="s1F3O"></output></div>
+<div class="ms" id="s1Ms"></div>
+<p class="note">Toy assumptions: the buzz is a band-limited sawtooth, which falls 6 dB per octave, roughly the glottal pulse plus the lift it gets leaving the lips. The tube is five two-pole resonators in series, in the style of Dennis Klatt's 1980 synthesizer, with bandwidths of 80, 100, 140, 250 and 300 Hz and F4 and F5 fixed at 3.5 and 4.5 kHz. Slide F0 and watch the harmonics move under a curve that stays put.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band alt" id="vowels"><div class="wrap two">
+<div>
+<p class="part">Part 2</p>
+<h2>A vowel is two numbers</h2>
+<p>Around 1950 Gordon Peterson and Harold Barney, at Bell Telephone Laboratories in Murray Hill, New Jersey, sat 76 people in front of a microphone: 33 men, 28 women and 15 children. Each read ten words of the form h-vowel-d, heed, hid, head, had, hod, hawed, hood, who'd, hud and heard, twice over. They measured the formants of all 1,520 vowels on the sound spectrograph, a Bell Labs machine that drew frequency against time on paper, and published the result in 1952. It became one of the most cited papers in speech science.</p>
+<p>Plot F2 against F1 and the vowels spread out like a map of the mouth. F1 rises as the jaw opens, so "ah" sits low on the chart and "ee" and "oo" sit high. F2 rises as the tongue moves forward, so "ee" is far to the left and "oo" far to the right. The two corners are far apart: for the men, "ee" averaged 270 and 2,290 Hz while "oo" averaged 300 and 870 Hz, about the same F1 with F2 about 2.6 times higher.</p>
+<p>The map has a catch, and it shows up as soon as you switch the speaker group in the tool. A child's formants sit about a third higher than a man's, so a child's "hawed" lands almost exactly on a man's "hod". Listeners rarely mix them up, because they judge each formant against the speaker's other formants and pitch. That is why the clouds of real vowels overlap on paper far more than they do in the ear.</p>
+<h3>The singer's formant</h3>
+<p>In the 1970s Johan Sundberg, a voice scientist at the same Stockholm institute as Fant, studied recordings of the tenor Jussi Björling and found a hump in the spectrum near 3 kHz that ordinary speech lacks. He traced it to the third, fourth and fifth formants bunching together, helped by a lowered larynx and a narrow tube just above the vocal folds. An orchestra's energy peaks around 500 Hz and falls away above it, so a singer who puts energy near 3 kHz is loud exactly where the orchestra is quiet, and where the ear is most sensitive. That is how one unamplified voice carries over a full orchestra.</p>
+</div>
+<div>
+<div class="tool">
+<div class="res"><span class="big" id="s2Big">ʌ</span><span class="tag" id="s2Tag">as in hud</span></div>
+<p class="sub" id="s2Sub"></p>
+<div class="pre" role="group" aria-label="Speaker group"><button type="button" data-grp="m" aria-pressed="true">Men</button><button type="button" data-grp="w" aria-pressed="false">Women</button><button type="button" data-grp="c" aria-pressed="false">Children</button><button type="button" class="play" data-play="s2" aria-pressed="false">Play</button></div>
+<div class="fig tall"><svg id="s2Svg" tabindex="0" role="application" aria-label="F1 against F2 vowel chart. Drag the point, or focus the chart and use arrow keys: left and right change F2, up and down change F1." style="touch-action:none;cursor:crosshair"></svg></div>
+<p class="cap">Drag the ring, or focus the chart and use the arrow keys. While Play is on, the vowel morphs as you move. Dots are Peterson and Barney's group means.</p>
+<div class="pre"><button type="button" id="s2Sing" aria-pressed="false">Add the singer's formant</button></div>
+<div class="fig s"><svg id="s2Orc" role="img" aria-label="Spectrum envelope of the voice compared with a typical orchestra spectrum"></svg></div>
+<div class="key"><span><i style="background:var(--c1)"></i>voice envelope</span><span><i style="background:var(--muted)"></i>orchestra, long-term average</span></div>
+<div class="ms" id="s2Ms"></div>
+<p class="note">Toy assumptions: the dots are Peterson and Barney's published group means; real speakers scatter widely around them. F3 is taken from the nearest vowel's mean. The singer's formant is modeled by pulling F3, F4 and F5 to 2.6, 2.9 and 3.2 kHz with narrower bandwidths. The orchestra curve is a sketch of the published shape, peaking near 450 Hz and falling 9 dB per octave.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="tube"><div class="wrap two">
+<div>
+<p class="part">Part 3</p>
+<h2>The tube model</h2>
+<p>Every vowel is a different shape, but average all the shapes and you get a nearly straight tube, the one you make for the relaxed "uh" in "about". That tube has a closed end, because the vocal folds are mostly shut, and an open end at the lips. A tube like that resonates when a quarter of a wavelength fits inside it, or three quarters, or five: the same physics as a stopped organ pipe or blowing across a bottle.</p>
+<div class="eq">F<sub>n</sub> = (2n − 1) · c / 4L</div>
+<p class="sub" style="max-width:66ch">c is the speed of sound, L the tube's length, n = 1, 2, 3 for F1, F2, F3.</p>
+<p>Put in 17 cm and the speed of sound in room air, 343 m/s. A quarter wavelength of 17 cm means a full wavelength of 68 cm, and 343 divided by 0.68 gives 504 Hz. The next two are three and five times that, 1,513 and 2,522 Hz, so the neutral vowel's formants sit near 500, 1,500 and 2,500 Hz, a comb with one tooth every 1,000 Hz. The air in your throat is warmer and wetter than room air, closer to 350 m/s, which nudges the three up by about 2% to 515, 1,544 and 2,574 Hz. Textbooks that want round numbers use 17.5 cm.</p>
+<p>Length is the lever. Formants scale as 1/L, so a tract half as long has formants twice as high. Measurements reviewed by Ray Kent and Houri Vorperian put the tract at roughly 6 to 8 cm in newborns, 15 cm in adult women and 18 cm in adult men, and in 1999 Tecumseh Fitch and Jay Giedd measured 129 children and adults by MRI and found boys' and girls' tracts parting ways at puberty. A newborn's formants sit about two and a half times higher than a man's, which is part of why no amount of pitch-shifting alone makes a man sound like a baby.</p>
+</div>
+<div>
+<div class="tool">
+<div class="res"><span class="big" id="s3Big">515 Hz</span><span class="tag" id="s3Tag">F1</span></div>
+<p class="sub" id="s3Sub"></p>
+<div class="pre" role="group" aria-label="Who"><button type="button" data-len="7" aria-pressed="false">Newborn, 7 cm</button><button type="button" data-len="11" aria-pressed="false">Age 4, 11 cm</button><button type="button" data-len="15" aria-pressed="false">Woman, 15 cm</button><button type="button" data-len="17" aria-pressed="true">Man, 17 cm</button><button type="button" class="play" data-play="s3" aria-pressed="false">Play</button></div>
+<div class="fig" style="min-height:200px"><svg id="s3Svg" role="img" aria-label="A tube closed at the glottis and open at the lips, with the pressure patterns of its first three resonances"></svg></div>
+<div class="ctl"><label for="s3L">Tract length</label><input type="range" id="s3L" min="6" max="20" step="0.5" value="17"><output id="s3LO"></output></div>
+<div class="pre" role="group" aria-label="Speed of sound"><button type="button" data-c="343" aria-pressed="false">Room air, 343 m/s</button><button type="button" data-c="350" aria-pressed="true">Warm breath, 350 m/s</button></div>
+<div class="eq" id="s3Eq"></div>
+<div class="ms" id="s3Ms"></div>
+<p class="note">Toy assumptions: a uniform, lossless, straight tube, closed at one end and open at the other, with no end correction at the lips. The playback uses these three formants, a buzz at a pitch typical for the speaker, and fixed bandwidths. Real tracts bend, flare and narrow, which is how one tube makes every vowel.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band alt" id="lpc"><div class="wrap two">
+<div>
+<p class="part">Part 4</p>
+<h2>Predicting the next sample</h2>
+<p>In 1965 Bishnu Atal, a graduate student who also worked at Bell Labs, sat in a seminar on information theory and heard about predictive coding: send only the part of a signal you couldn't have guessed. Within a few years he and Manfred Schroeder at Bell Labs, and independently Fumitada Itakura and Shuzo Saito at NTT in Japan, had turned the idea on speech. Atal and Suzanne Hanauer's 1971 paper showed that a voice could be rebuilt from a handful of numbers per frame plus a pitch, and in 1978 Texas Instruments put the method on one chip inside the Speak & Spell toy.</p>
+<p>The idea is that the tube makes the waveform predictable. A resonance rings, so if you know the last few samples you can guess the next one well, just as you can guess the next word of "once upon a". The prediction is a weighted sum of the previous p samples. Whatever the guess gets wrong, the residual, is mostly the buzz, because the puffs from the vocal folds are the one thing the tube's past can't foresee.</p>
+<p>Turn the prediction around and you have a filter with only feedback, an all-pole filter. Its poles are the same poles <a href="/by-the-numbers/synthesis/#filters">Synthesis</a> uses for a resonant lowpass: each formant is a pair of poles, its frequency set by their angle and its sharpness by how close they sit to the unit circle. A rule of thumb asks for two poles per kilohertz of bandwidth plus two spare, so speech sampled at 16 kHz gets order 18 and the Speak & Spell, at 8 kHz, used 10.</p>
+<details class="aside"><summary>Aside: why the solution is cheap (Levinson's recursion)</summary><div>
+<p>Choosing the p weights to minimize the squared prediction error gives p equations in p unknowns. In general that costs about p³ operations to solve, the work of Gaussian elimination. But these equations have a special shape: the coefficient matrix holds the signal's autocorrelation, how similar the signal is to itself shifted by 0, 1, 2 samples, and so every diagonal holds a single repeated number. Mathematicians call that Toeplitz. Picture a sheet of graph paper where each row is the row above slid one square to the right.</p>
+<p>Norman Levinson showed in 1947, and James Durbin refined in 1960, that for such a matrix you can build the order-p answer from the order-(p − 1) answer with one small correction, like adding a floor to a building without touching the ones below. That brings the cost down to about p², 100 steps instead of 1,000 at order 10. The correction terms, called reflection coefficients, have a physical meaning: they describe how much sound bounces back at each joint of a tube made of short sections, which is why the Speak & Spell's filter is drawn as a lattice of such joints.</p>
+</div></details>
+</div>
+<div>
+<div class="tool">
+<div class="res"><span class="big" id="s4Big">0 dB</span><span class="tag" id="s4Tag">prediction gain</span></div>
+<p class="sub" id="s4Sub"></p>
+<div class="pre" role="group" aria-label="Vowel"><button type="button" data-lv="a" aria-pressed="true">ah</button><button type="button" data-lv="i" aria-pressed="false">ee</button><button type="button" data-lv="u" aria-pressed="false">oo</button><button type="button" class="play" data-play="s4v" aria-pressed="false">Play vowel</button><button type="button" class="play" data-play="s4r" aria-pressed="false">Play residual</button></div>
+<div class="fig"><svg id="s4Svg" role="img" aria-label="Spectrum of a vowel frame with the linear-prediction envelope on top"></svg></div>
+<div class="key"><span><i style="background:var(--line);height:8px"></i>frame spectrum</span><span><i style="background:var(--c5)"></i>LPC envelope</span><span><i style="background:var(--c1)"></i>true tube, with the buzz slope</span></div>
+<div class="ctl"><label for="s4P">Order, p</label><input type="range" id="s4P" min="2" max="24" step="1" value="18"><output id="s4PO"></output></div>
+<div class="fig sq" style="max-width:300px"><svg id="s4Z" role="img" aria-label="Poles of the fitted filter on the z-plane, inside the unit circle"></svg></div>
+<div class="ms" id="s4Ms"></div>
+<p class="note">Toy assumptions: one 32 ms frame of a synthesized vowel at 16 kHz, Hamming window, autocorrelation method, Levinson recursion, poles found numerically. The residual is the whole vowel run through the inverse filter: listen for a flat buzz with the vowel taken out. Low orders blur formants together; very high orders start fitting individual harmonics.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="vocoder"><div class="wrap two">
+<div>
+<p class="part">Part 5</p>
+<h2>Vocoders</h2>
+<p>Homer Dudley, a preacher's son from Virginia who had trained as a schoolteacher, began work on the vocoder at Bell Labs in October 1928. Telephone cables were scarce and transatlantic ones scarcer, and Dudley noticed that speech is a slow message riding on a fast carrier. The buzz changes quickly, but the tube changes only about as fast as you can move your tongue, so ten filters reporting the energy in ten bands, updated a few dozen times a second, capture most of what makes words words.</p>
+<p>The Voder was the same synthesis half played by hand. Bell Labs trained about twenty operators, and Helen Harper, who trained them, was noted for her skill; learning to talk with it took months, by some accounts a year. <span class="flag">sources differ</span> During the war the vocoder became SIGSALY, which reduced each call to twelve slowly varying channels, ten band energies plus pitch and voicing, cut each into six levels, and added a one-time random key pressed onto phonograph records. Its first official call ran between the Pentagon and London on 15 July 1943, and each terminal filled 40 racks.</p>
+<p>Musicians found the machine once the military let go of it. Wendy Carlos and Robert Moog built a ten-band vocoder for the choral finale of Beethoven's Ninth in <i>A Clockwork Orange</i> (1971), and Kraftwerk's <i>Autobahn</i> (1974) used one that engineers at Germany's national standards institute built for them. The musical vocoder swaps the carrier: the talker's band energies now shape a synth, so the synth speaks.</p>
+<p>How many bands do you need? In 1995 Robert Shannon and colleagues at the House Ear Institute replaced each band of speech with noise and kept only its envelope. With three or four bands, listeners in quiet got more than 90% of sentences right, a result that shaped cochlear implants. A decade later Fan-Gang Zeng's group showed the catch: in noise, or to tell who is talking, listeners need much finer detail. Try it in the tool with your own recording: four bands give a ghost that talks, sixteen a robot with an accent, and thirty-two start to sound like the person.</p>
+</div>
+<div>
+<div class="tool">
+<div class="res"><span class="big" id="s5Big">16</span><span class="tag" id="s5Tag">bands</span></div>
+<p class="sub" id="s5Sub"></p>
+<div class="pre" role="group" aria-label="Talker"><button type="button" data-mod="syn" aria-pressed="true">Synthesized talker</button><button type="button" data-mod="file" aria-pressed="false" id="s5UseFile" disabled>Your recording</button><label class="filebtn">Load a recording<input type="file" id="s5File" accept="audio/*"></label><button type="button" id="s5Forget" class="hide">Forget it</button></div>
+<div class="pre" role="group" aria-label="Carrier"><button type="button" data-car="chord" aria-pressed="true">Saw chord</button><button type="button" data-car="saw" aria-pressed="false">One saw</button><button type="button" data-car="noise" aria-pressed="false">Noise</button><button type="button" data-car="dry" aria-pressed="false">Talker, dry</button><button type="button" class="play" data-play="s5" aria-pressed="false">Play</button></div>
+<div class="fig"><svg id="s5Svg" role="img" aria-label="Vocoder band energies on a log-frequency axis"></svg></div>
+<div class="ctl"><label for="s5N">Bands</label><input type="range" id="s5N" min="4" max="32" step="1" value="16"><output id="s5NO"></output></div>
+<div class="ms" id="s5Ms"></div>
+<p class="privacy" id="s5Priv">This viewer blocks microphone access, so the live input is a file instead: a voice memo works. It is decoded inside this tab and never uploaded, recorded or kept; reloading the page forgets it.</p>
+<p class="note">Toy assumptions: bands spaced evenly in log frequency from 100 Hz to 8 kHz, one resonant bandpass per band on each side, and envelope followers that react in about 5 ms and decay in about 30 ms. The synthesized talker is wordless babble of vowels and hiss with speech-like rhythm and intonation; load a recording of yourself to test intelligibility for real.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band alt" id="pitch"><div class="wrap two">
+<div>
+<p class="part">Part 6</p>
+<h2>Finding the pitch</h2>
+<p>Pitch looks easy to measure: find the period, the time after which the waveform repeats, and invert it. The standard tool is autocorrelation. Slide a copy of the signal against itself and multiply; when the shift equals one period the copy lines up with the original and the product peaks. A voice at 120 Hz repeats every 8.3 ms, so the peak sits at a lag of about 400 samples at 48 kHz.</p>
+<p>The trouble is that a signal that repeats every period also repeats every two periods. Autocorrelation peaks at T, 2T, 3T, and noise or a shrinking window can make the wrong one win, which reads as an octave too low. Going the other way, a strong second harmonic, which happens whenever F1 sits on it, makes a bump at T/2 that can pass for the real thing and reads an octave high. Speech engineers spent decades on these octave errors.</p>
+<p>In 2002 Alain de Cheveigné at Ircam in Paris and Hideki Kawahara at Wakayama University published YIN, named, they wrote, for the interplay of autocorrelation and its opposite, cancellation. Instead of asking where the copy matches best, YIN asks where subtracting it leaves the least, then divides each dip by the average of the dips before it so that short lags can't cheat, and takes the first dip below a threshold. Across four speech databases its gross error rate was about 1%, a third of the best rival's.</p>
+<p>The stakes are set by the ear. In the most sensitive range, near 2 kHz, listeners can tell tones apart that differ by about 3 cents, under 0.2%, and some trained musicians do better. A tracker that wobbles by 10 cents is audible; one that jumps an octave is a disaster, and you can make both happen in the tool.</p>
+</div>
+<div>
+<div class="tool">
+<div class="res"><span class="big" id="s6Big">120.0 Hz</span><span class="tag" id="s6Tag">YIN estimate</span></div>
+<p class="sub" id="s6Sub"></p>
+<div class="pre" role="group" aria-label="Test signal"><button type="button" data-sig="clean" aria-pressed="true">Plain vowel</button><button type="button" data-sig="h2" aria-pressed="false">F1 on harmonic 2</button><button type="button" data-sig="miss" aria-pressed="false">No fundamental</button><button type="button" class="play" data-play="s6" aria-pressed="false">Play</button></div>
+<div class="fig s"><svg id="s6Wave" role="img" aria-label="40 milliseconds of the test waveform"></svg></div>
+<div class="fig"><svg id="s6Svg" role="img" aria-label="Autocorrelation and YIN's normalized difference against lag, with each method's pick marked"></svg></div>
+<div class="key"><span><i style="background:var(--c1)"></i>autocorrelation</span><span><i style="background:var(--c5)"></i>YIN difference, normalized</span><span><i style="background:var(--c2);height:8px;width:8px;border-radius:50%"></i>picks</span></div>
+<div class="ctl"><label for="s6F">True F0</label><input type="range" id="s6F" min="70" max="400" step="1" value="120"><output id="s6FO"></output></div>
+<div class="ctl"><label for="s6N">Noise</label><input type="range" id="s6N" min="0" max="100" step="1" value="10"><output id="s6NO"></output></div>
+<div class="ms" id="s6Ms"></div>
+<p class="note">Toy assumptions: a 40 ms window at 16 kHz, searched from 2 to 20 ms of lag (50 to 500 Hz). "Highest peak" is the naive rule: the tallest autocorrelation peak, normalized by overlap. YIN here uses the cumulative-mean normalization and a 0.1 threshold, with parabolic interpolation for sub-sample accuracy. Noise is white, given as a percentage of the signal's RMS.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="autotune"><div class="wrap two">
+<div>
+<p class="part">Part 7</p>
+<h2>Auto-Tune</h2>
+<p>Andy Hildebrand spent 1976 to 1989 in oil exploration, starting at Exxon, working on reflection seismology: set off a charge, record the echoes, and work out what rock lies kilometres down. The mathematics was autocorrelation and deconvolution, finding a repeating pattern in a noisy trace and undoing a filter, which is to say the mathematics of pitch and formants. He co-founded Landmark Graphics, which put seismic interpretation on a desktop workstation, left the oil industry for music school, and in 1990 founded the company that became Antares Audio Technologies.</p>
+<p>The story Hildebrand tells is that a colleague's wife joked that he should build her a box that would make her sing in tune. Audio engineers had considered real-time autocorrelation too expensive; his patent describes reusing most of each calculation when the next sample arrives. Auto-Tune shipped in 1997 and was meant to be inaudible, nudging a flat note up a few cents and leaving the voice alone.</p>
+<p>Then, in 1998, Mark Taylor and Brian Rawling produced Cher's "Believe" and turned the retune speed all the way down to zero. At zero, every note snaps to the nearest scale step the instant it drifts, so the natural glide between notes turns into a staircase and the voice yodels like a machine. Taylor at first told <i>Sound on Sound</i> that the effect came from a vocoder. Seven years later T-Pain built a career on the same setting, starting with "I'm Sprung", which reached number eight on the Billboard Hot 100 in 2005.</p>
+<p>Retune speed is a time constant, the same idea as the envelope times in <a href="/by-the-numbers/synthesis/#envelopes">Synthesis</a>. After a note drifts, the correction closes 63% of the gap in one time constant and 95% in three. Set it near 50 ms and the correction is quick enough to fix a scoop but slow enough to leave vibrato, which wobbles about 5 to 6 times a second; set it to zero and the vibrato goes too.</p>
+</div>
+<div>
+<div class="tool">
+<div class="res"><span class="big" id="s7Big">50 ms</span><span class="tag" id="s7Tag">retune time constant</span></div>
+<p class="sub" id="s7Sub"></p>
+<div class="pre" role="group" aria-label="Scale"><button type="button" data-scale="chrom" aria-pressed="false">Chromatic</button><button type="button" data-scale="maj" aria-pressed="true">C major</button><button type="button" data-scale="pent" aria-pressed="false">C minor pentatonic</button><button type="button" id="s7New">New take</button></div>
+<div class="fig tall"><svg id="s7Svg" role="img" aria-label="Pitch against time: the sung line and the corrected line, over a grid of scale notes"></svg></div>
+<div class="key"><span><i style="background:var(--muted)"></i>as sung</span><span><i style="background:var(--c5)"></i>after correction</span><span><i style="background:var(--c1);height:1px"></i>scale notes</span></div>
+<div class="ctl"><label for="s7R">Retune speed</label><input type="range" id="s7R" min="0" max="400" step="1" value="50"><output id="s7RO"></output></div>
+<div class="pre"><button type="button" class="play" data-play="s7o" aria-pressed="false">Play as sung</button><button type="button" class="play" data-play="s7c" aria-pressed="false">Play corrected</button><button type="button" data-r="0">Zero, the Believe setting</button></div>
+<div class="ms" id="s7Ms"></div>
+<p class="note">Toy assumptions: a synthesized singer with scoops into notes, 5.5 Hz vibrato of ±30 cents, and slow drift. Correction is a one-pole follower toward the nearest scale note, with its target chosen from a 30 ms average of the input. Antares does not publish its exact retune law, so treat the time constant as an analogy for the knob.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band alt" id="formant"><div class="wrap two">
+<div>
+<p class="part">Part 8</p>
+<h2>Pitch is not formants</h2>
+<p>In 1958 Ross Bagdasarian spent most of his last $200 on a tape recorder with a speed control, sang slowly into it at half speed, and played the tape back at normal speed. The result was the voice in "Witch Doctor", which went to number one, and later that year the Chipmunks. Doubling tape speed doubles every frequency in the recording, so the buzz goes up an octave and the formants go up with it.</p>
+<p>That second part is what makes the voice small. Formants doubled is the acoustic signature of a tube half as long, and Part 3 says a 17 cm tract halved is 8.5 cm, about the size of a newborn's. The ear hears a tiny creature where a grown man was singing. Real singers who go up an octave keep their tube, so their formants stay put while the harmonics slide underneath.</p>
+<p>To shift pitch like a singer, a processor has to move the buzz without moving the filter. The cleanest time-domain method is PSOLA, pitch-synchronous overlap-add, worked out by Eric Moulines and Francis Charpentier at France's national telecom lab around 1990. It cuts the voice into grains two periods long, centred on each glottal pulse, and lays them back down closer together or further apart. Each grain carries the tube's ringing from one puff, so the spacing sets the new pitch and the formants come along unchanged.</p>
+<p>The frequency-domain route starts from the phase vocoder, which James Flanagan and Roger Golden described at Bell Labs in 1966. It splits sound into thousands of narrow bands and can move them all, but it moves the envelope too unless you first estimate the envelope, often with the linear prediction of Part 4, divide it out, shift what remains, and multiply it back. Every "formant" knob on a modern pitch plug-in is a version of that bookkeeping.</p>
+</div>
+<div>
+<div class="tool">
+<div class="res"><span class="big" id="s8Big">×1.00</span><span class="tag" id="s8Tag">pitch</span></div>
+<p class="sub" id="s8Sub"></p>
+<div class="pre" role="group" aria-label="Presets"><button type="button" data-s8="12,12">Tape, +1 octave</button><button type="button" data-s8="12,0">Pitch only, +1 octave</button><button type="button" data-s8="0,5">Formants only, +5</button><button type="button" data-s8="-7,-7">Tape, down a fifth</button><button type="button" class="play" data-play="s8" aria-pressed="false">Play</button></div>
+<div class="fig"><svg id="s8Svg" role="img" aria-label="Spectrum: harmonics placed by pitch, envelope placed by formants"></svg></div>
+<div class="key"><span><i style="background:var(--c5)"></i>envelope, after</span><span><i style="background:var(--muted)"></i>envelope, before</span><span><i style="background:var(--c1);height:8px"></i>harmonics</span></div>
+<div class="ctl"><label for="s8P">Pitch shift</label><input type="range" id="s8P" min="-12" max="12" step="1" value="0"><output id="s8PO"></output></div>
+<div class="ctl"><label for="s8F">Formant shift</label><input type="range" id="s8F" min="-12" max="12" step="1" value="0"><output id="s8FO"></output></div>
+<div class="pre"><button type="button" id="s8Link" aria-pressed="false">Lock together, like tape</button></div>
+<div class="ms" id="s8Ms"></div>
+<p class="note">Toy assumptions: the starting voice is a synthesized man's "ah" at 115 Hz, so source and filter are separate by construction and moving them independently is free. With a real recording a processor must estimate both first, which is where PSOLA and the phase vocoder earn their keep and where their artifacts come from.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="harmonizer"><div class="wrap two">
+<div>
+<p class="part">Part 9</p>
+<h2>Harmonizers and the Prismizer</h2>
+<p>In 1975 Eventide in New Jersey released the H910 Harmonizer, built by its first engineer, Tony Agnello, and generally called the first commercial digital effects unit. It stored a short stretch of audio in memory and read it back faster or slower than it wrote, splicing to hide the jumps, so it could add a copy of a voice a third or a fifth away. An optional keyboard set the interval. Tony Visconti brought one to the sessions for David Bowie's <i>Low</i> and told Bowie and Brian Eno, in words this page won't print, that it messed with the fabric of time. Eventide reckons it sold for the equivalent of nearly $10,000 today.</p>
+<p>Stacking copies is chord arithmetic. Each semitone multiplies frequency by 2<sup>1/12</sup> ≈ 1.0595, so a voice shifted up 4 semitones is multiplied by 1.26 and one shifted up 7 by 1.50. Read the shifts mod 12 and a stack of harmonies is a shape on the chord clock from <a href="/chords/#numbers">Chords</a>: the sung note is one point, the keys you hold are the others, and each voice's shift is the distance between them.</p>
+<p>The Prismizer is the name Francis Farewell Starlite, who records as Francis and the Lights, gives to his own version of this idea. What is documented is thin, and it's worth being exact. In 2016 Justin Vernon of Bon Iver, who had Starlite staying at his house for about a year, said he saw him doing it with Antares Harmony Engine, a pitch-shifting plug-in, taking a trumpet line and making it sound like many more. The effect appeared that year on Chance the Rapper's <i>Coloring Book</i>, which Starlite worked on, on Frank Ocean's <i>Close to You</i>, and in related form on Bon Iver's <i>22, A Million</i>, where engineer Chris Messina built a hardware and software rig, nicknamed the Messina, so Vernon could play the harmonies from a keyboard live, which the existing software couldn't do without lag. Starlite's exact settings and signal chain are not public. <span class="flag">unverified details</span> The common description, pitch-shifted copies of the lead tuned hard to notes played on a MIDI keyboard, is what the tool models.</p>
+<p>The formant question from Part 8 matters here. A copy shifted up a fifth with its formants shifted too sounds like a smaller person singing along; with formants held, it sounds like the same person, more of them. That difference is a large part of why the stacked sound reads as one voice split into colours rather than a choir of strangers.</p>
+</div>
+<div>
+<div class="tool">
+<div class="res"><span class="big" id="s9Big">3</span><span class="tag" id="s9Tag">voices</span></div>
+<p class="sub" id="s9Sub"></p>
+<div class="ctl"><label for="s9L">Sung note</label><input type="range" id="s9L" min="45" max="64" step="1" value="52"><output id="s9LO"></output></div>
+<p class="cap" style="margin-top:0">Tap keys to choose the harmony notes, up to six. The teal underline marks the sung note.</p>
+<div class="kb" id="s9Kb" role="group" aria-label="Harmony keys"></div>
+<div class="pre" role="group" aria-label="Chord presets"><button type="button" data-ch="0,4,7">Major</button><button type="button" data-ch="0,3,7">Minor</button><button type="button" data-ch="0,2,7">Sus2</button><button type="button" data-ch="0,4,7,11">Major 7</button><button type="button" data-ch="-5,0,4,9">Spread 6th</button><button type="button" id="s9Keep" aria-pressed="true">Formants held</button><button type="button" class="play" data-play="s9" aria-pressed="false">Play</button></div>
+<div class="fig sq"><svg id="s9Clock" role="img" aria-label="Chord clock: twelve pitch classes in a circle, with the sung note and harmony notes marked"></svg></div>
+<div style="overflow-x:auto"><table id="s9Tbl"></table></div>
+<p class="note">Toy assumptions: each voice is the same synthesized "ah", hard-tuned to its key, with a few cents of random detune and its own slow vibrato so the stack doesn't phase. Chords are built relative to the sung note's octave. "Formants held" keeps every voice's tube the same length; off, each voice's formants move with its pitch, like tape.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band alt" id="practice"><div class="wrap">
+<h2>Practice: guess first, then check</h2>
+<p>Commit to an answer before you press anything. Both games pick a new example each round and keep score until you leave the page.</p>
+<div class="q">
+<div class="card game">
+<h3>Name the vowel</h3>
+<p>A man's vowel from Peterson and Barney's table, given only as two numbers. Which word is it?</p>
+<p class="bigq" id="g1Q"></p>
+<div class="ans" role="group" aria-label="Your answer" id="g1Ans"></div>
+<p class="out" id="g1Out" aria-live="polite">Pick a word.</p>
+<div class="pre"><button type="button" class="play" data-play="g1" aria-pressed="false">Hear it</button><button type="button" id="g1New">Next vowel</button></div>
+</div>
+<div class="card game">
+<h3>How far off?</h3>
+<p>A sung note, then the same note after a bad pitch correction. Guess how many cents it lands from the first.</p>
+<div class="pre"><button type="button" class="play" data-play="g2" aria-pressed="false">Play the pair</button><button type="button" id="g2New">New pair</button></div>
+<div class="ans" role="group" aria-label="Your answer"><button type="button" data-g2="5">About 5¢</button><button type="button" data-g2="15">About 15¢</button><button type="button" data-g2="30">About 30¢</button><button type="button" data-g2="60">About 60¢</button></div>
+<p class="out" id="g2Out" aria-live="polite">Listen first, then answer.</p>
+</div>
+</div>
+<h3>Four quick guesses</h3>
+<div class="q q2">
+<details class="pq"><summary>A man and a woman both sing A3, 220 Hz, on "ah". Whose F1 is higher?</summary><p>Usually hers, by roughly 15 to 20%. Same pitch, same vowel, but her tract is shorter, so every formant sits higher. Peterson and Barney's "ah" averaged 730 Hz for the men and 850 Hz for the women. Pitch and formants are separate dials.</p></details>
+<details class="pq"><summary>Tape speed up by a factor of 1.5. How long does the singer's vocal tract now seem?</summary><p>17 cm ÷ 1.5 ≈ 11 cm, the length of a four-year-old's. Every formant rose by the same factor, and formants scale as one over length.</p></details>
+<details class="pq"><summary>Auto-Tune at a 100 ms time constant. A note starts 40 cents flat. How flat is it after 300 ms?</summary><p>Three time constants close 95% of the gap, so about 2 cents flat: 40 × e<sup>−3</sup> ≈ 2.0. That's below what most ears catch.</p></details>
+<details class="pq"><summary>A harmony voice is shifted up 7 semitones and its formants are not held. By what factor did its apparent tract shrink?</summary><p>By 2<sup>7/12</sup> ≈ 1.50, so a 17 cm tube sounds like 11.3 cm. That's the chipmunk creeping into a harmonizer with formant correction switched off.</p></details>
+</div>
+</div></section>
+
+<section class="band" id="changed"><div class="wrap two">
+<div>
+<h2>What changed</h2>
+<p>For sixty years voice processing meant estimating the two parts explicitly, a pitch and an envelope, and changing one. Neural networks have dissolved that boundary. In 2016 DeepMind's WaveNet generated speech sample by sample from learned statistics, with no buzz and no tube anywhere in the model, and the word "vocoder" quietly changed meaning: in speech research it now usually names the network that turns a spectrogram back into a waveform.</p>
+<p>The same machinery made cloning cheap. Microsoft's VALL-E, announced in January 2023, imitated an unseen speaker from a three-second sample. A year later, after fake robocalls imitating President Biden's voice before the New Hampshire primary, the US Federal Communications Commission ruled on 8 February 2024 that AI-generated voices count as "artificial" under the 1991 robocall law, which makes such calls illegal without consent. The ethical question for producers is older than the law. A voice is part of a person's identity and livelihood, which is why consent mattered when imitation took a talented mimic, and why it matters more now that it takes three seconds of audio.</p>
+<p>The source-filter picture still runs most of what musicians touch. Real-time formant shifting, once a studio luxury, now ships in cheap plug-ins, and the Prismizer shows that the most interesting results often come from hard-tuning and stacking old tools in a new order rather than from new math.</p>
+</div>
+<ol class="tl">
+<li><b>1939</b><div><strong>The Voder</strong><p>Dudley's synthesis half, played by hand at the World's Fairs in New York and San Francisco.</p></div></li>
+<li><b>1943</b><div><strong>SIGSALY</strong><p>A 12-channel vocoder plus one-time keys on vinyl secures Allied calls.</p></div></li>
+<li><b>1960</b><div><strong>Fant's source-filter theory</strong><p><i>Acoustic Theory of Speech Production</i> gives the buzz-and-tube picture its mathematics.</p></div></li>
+<li><b>1966</b><div><strong>Phase vocoder</strong><p>Flanagan and Golden split sound into bands with phase, the ancestor of every time-stretch.</p></div></li>
+<li><b>1971</b><div><strong>LPC and <i>A Clockwork Orange</i></strong><p>Atal and Hanauer publish linear prediction of speech; Carlos and Moog put a vocoder in the cinema.</p></div></li>
+<li><b>1975</b><div><strong>Eventide H910</strong><p>Digital pitch shifting in a rack.</p></div></li>
+<li><b>1978</b><div><strong>Speak & Spell</strong><p>The first single-chip speech synthesizer, a 10-pole LPC lattice.</p></div></li>
+<li><b>1997</b><div><strong>Auto-Tune</strong><p>Real-time pitch correction from seismic mathematics; "Believe" follows in 1998.</p></div></li>
+<li><b>2002</b><div><strong>YIN</strong><p>A pitch tracker with a third of the gross errors of its rivals.</p></div></li>
+<li><b>2016</b><div><strong>WaveNet and the Prismizer</strong><p>Speech generated by a neural net; stacked hard-tuned harmonies on <i>Coloring Book</i>.</p></div></li>
+<li><b>2024</b><div><strong>FCC ruling</strong><p>AI-voice robocalls fall under the 1991 law.</p></div></li>
+</ol>
+</div></section>
+
+<section class="band alt" id="open"><div class="wrap">
+<h2>Open questions</h2>
+<div class="q">
+<div class="card"><h3>What makes a voice yours?</h3><p>Pitch and tract length separate men, women and children, but they don't separate you from your sibling. Breathiness, the shape of each glottal pulse, the way you move between vowels and your rhythm all matter, and nobody has a short list of numbers that pins down a speaker the way F1 and F2 pin down a vowel. Cloning systems sidestep the question by learning from examples, which works without telling us what they learned.</p></div>
+<div class="card"><h3>Can we still tell a synthetic voice?</h3><p>Detection is an arms race. The ASVspoof challenges, run since 2015, keep producing detectors that work well on the generators they were trained against and worse on new ones. Watermarking generated audio at the source is the other approach, and it only helps when every generator cooperates.</p></div>
+<div class="card"><h3>How much of the theory survives?</h3><p>Neural vocoders sound better than source-filter models, yet the networks that work best often borrow the old structure, feeding in pitch or building in filters. Whether that is a crutch or a sign that buzz and tube are the right description is still argued.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="reading"><div class="wrap">
+<h2>Further reading</h2>
+<div class="books">
+<p><b>Dave Tompkins, <i>How to Wreck a Nice Beach</i> (Melville House, 2010).</b> A history of the vocoder from Dudley and SIGSALY to Kraftwerk, Afrika Bambaataa and hip-hop, told by a music journalist who spent years in the archives. Digressive and funny; the best book on the human side of this page.</p>
+<p><b>Johan Sundberg, <i>The Science of the Singing Voice</i> (Northern Illinois University Press, 1987).</b> The singer's formant and much more, by the man who measured it. Clear on the acoustics, careful about what the data can and can't say.</p>
+<p><b>Gunnar Fant, <i>Acoustic Theory of Speech Production</i> (Mouton, 1960).</b> The source. Dense and mathematical, but the early chapters on tubes and resonances are readable with high-school physics and a pencil.</p>
+<p><b>Lawrence Rabiner and Ronald Schafer, <i>Digital Processing of Speech Signals</i> (Prentice-Hall, 1978).</b> The engineer's textbook for linear prediction, pitch tracking and vocoders. Their later <i>Theory and Applications of Digital Speech Processing</i> (2010) updates it.</p>
+<p><b>Julius O. Smith III, online books at Stanford's CCRMA.</b> Free, precise treatments of the vocoder, the Voder, digital filters and the phase vocoder, written for people who build audio software.</p>
+</div>
+</div></section>
+
+<section class="band alt" id="sources"><div class="wrap">
+<h2>Sources</h2>
+<ul class="src">
+<li><a href="https://www.nationalacademies.org/read/12884/chapter/15">National Academy of Engineering memorial tribute: Gunnar Fant</a>, Speech Transmission Laboratory 1951, <i>Acoustic Theory</i> 1960</li>
+<li><a href="https://en.wikipedia.org/wiki/Source%E2%80%93filter_model">Source–filter model</a>, Fant's use of Chiba and Kajiyama's X-ray work</li>
+<li><a href="https://auditory.org/mhonarc/2000/msg00402.html">AUDITORY list, table after Baken (1987), <i>Clinical Measurement of Speech and Voice</i></a>, F0 ranges</li>
+<li><a href="https://www.sydney.edu.au/content/dam/corporate/documents/faculty-of-medicine-and-health/research/research-centres/sydney-voice-lab/acoustic-analysis-normative-data-reference-sheet-20250416_v4.0-sydney-voice-lab.pdf.coredownload.pdf">Sydney Voice Lab norms, after Leung et al. (2022)</a>, mean F0 115 and 199 Hz</li>
+<li><a href="https://en.wikipedia.org/wiki/Speech_tempo">Speech tempo</a>, 9.4 to 13.8 sounds per second</li>
+<li><a href="https://typeset.io/pdf/control-methods-used-in-a-study-of-the-vowels-k1a1fn2a0d.pdf">Peterson and Barney (1952), JASA 24:175</a>; <a href="https://www.fon.hum.uva.nl/praat/manual/Create_formant_table__Peterson___Barney_1952_.html">Praat: the P&amp;B table, 1,520 vowels</a>; <a href="https://www.cs.princeton.edu/courses/archive/spr99/cs325/formants.html">male means</a></li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3432912">Clopper and others, on P&amp;B as a benchmark</a></li>
+<li><a href="https://ncvs.org/tutorials/the-singers-formant/">NCVS: the singer's formant, Björling, orchestra spectrum</a>; <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2763406">clustering of F3 to F5</a>; <a href="https://www.speech.kth.se/qpsr/1995/1995_36_2-3_083-096.pdf">Sundberg (1995), the singer's formant revisited</a></li>
+<li><a href="https://www.nats.org/_Library/Kennedy_JOS_Files_2013/JOS-044-4-1988-011.pdf">Sundberg (1988), 17.5 cm tube at 500, 1500, 2500 Hz</a></li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2597712">Vorperian and Kent (2007), tract 6 to 8 cm at birth, 15 and 18 cm in adults</a>; <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2669667">Vorperian et al. (2009)</a>, Fitch and Giedd (1999) on puberty</li>
+<li><a href="https://www.pdn.cam.ac.uk/system/files/documents/TWPBSA04.pdf">Cambridge CNBH: Fitch and Giedd (1999), MRI</a></li>
+<li><a href="https://www.csd.uoc.gr/~hy474/bibliography/LinearPredictionHistory.pdf">Atal (2006), The history of linear prediction, IEEE Signal Processing Magazine</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Linear_predictive_coding">Linear predictive coding</a>, Itakura and Saito 1966, Atal and Schroeder 1967</li>
+<li><a href="https://people.engr.tamu.edu/rgutier/web_courses/cpsc689_s07/atalHanauer1971lpc.pdf">Atal and Hanauer (1971), JASA 50:637</a></li>
+<li><a href="https://www.wikipedia.org/wiki/Levinson_recursion">Levinson recursion</a>, Levinson 1947, Durbin 1960; <a href="https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/06e8ddb9555ede1b094f5dc9d17ea254_lec13.pdf">MIT 6.341 lecture 13</a></li>
+<li><a href="https://spectrum.ieee.org/chip-hall-of-fame-texas-instruments-tmc0281-speech-synthesizer">IEEE Spectrum: TMC0281, first single-chip speech synthesizer (1978)</a>; <a href="https://xeroxparcarchive.computerhistory.org/ivy/speech/synth/SynthDocs.dm!3_/.synth.bravo.html">Xerox PARC: the ten-pole lattice used in the Speak &amp; Spell</a></li>
+<li><a href="https://ccrma.stanford.edu/~jos/pasp05/Dudley_s_Vocoder.html">J.O. Smith: Dudley's vocoder, October 1928; Voder training about a year</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Voder">Voder</a>, ten band-pass filters, twenty operators trained by Helen Harper, months of practice</li>
+<li><a href="https://www.technologyreview.com/2003/11/01/274977/vocal-codes/amp/">MIT Technology Review: Vocal codes</a>; <a href="https://www.wikipedia.org/wiki/Homer_Dudley">Homer Dudley</a></li>
+<li><a href="https://nsa.gov/about/cryptologic-heritage/historical-figures-publications/publications/wwii/sigsaly-story">NSA: The SIGSALY story</a>, 40 racks, over 50 tons, 15 July 1943; <a href="https://media.defense.gov/2021/Jul/13/2002761542/-1/-1/0/SIGSALY.PDF">Boone and Peterson</a>, twelve channels, six levels</li>
+<li><a href="https://www.Wikipedia.org/wiki/Robotic_voice_effects">Robotic voice effects</a>, Carlos and Moog's ten-band vocoder; <a href="https://www.npr.org/2010/05/13/126781688/the-vocoder-from-speech-scrambling-to-robot-rock">NPR (2010)</a></li>
+<li><a href="https://www.musicradar.com/tutorials/music-theory-songwriting/they-inhabited-the-future-of-their-time-but-they-sound-historical-to-me-now-a-music-professor-breaks-down-the-theory-behind-kraftwerks-autobahn">MusicRadar: Kraftwerk's vocoder built by PTB Braunschweig engineers</a></li>
+<li><a href="https://www.cns.nyu.edu/events/earclub/artfiles/Shannon1995.pdf">Shannon et al. (1995), Science 270:303</a>; <a href="https://escholarship.org/content/qt1tn280m7/qt1tn280m7.pdf?t=lnpwiv">Zeng et al. (2005), PNAS</a></li>
+<li><a href="https://cagnazzo.wp.imt.fr/files/2013/05/2002_JASA_YIN.pdf">de Cheveigné and Kawahara (2002), YIN, JASA 111:1917</a>, name, 0.1 threshold, 1.03% gross error</li>
+<li><a href="https://arxiv.org/pdf/2307.00084">The human auditory system and audio (2023)</a>, about 3 cents near 2 kHz</li>
+<li><a href="https://ece.illinois.edu/news/alumni-news/field-report/4430">ECE Illinois: Hildebrand joined Exxon in 1976</a>; <a href="https://web.archive.org/web/20160505065617/http://thump.vice.com/en_ca/article/how-an-oil-engineer-created-auto-tune-and-changed-music-forever">Vice: oil industry 1976 to 1989</a>; <a href="https://explorer.aapg.org/story/articleid/2104/from-rocks-to-rock-his-ideas-sound-good">AAPG Explorer</a>, Landmark Graphics</li>
+<li><a href="https://britannica.com/technology/Auto-Tune">Britannica: Auto-Tune</a>, Jupiter Systems 1990, the 1995 NAMM lunch where a woman joked about a box to sing in tune; <a href="https://en.wikipedia.org/wiki/Auto-Tune">Auto-Tune</a>, autocorrelation thought impractical, the patent's reuse</li>
+<li><a href="https://www.soundonsound.com/techniques/recording-cher-believe">Sound on Sound (1999): Recording Cher's "Believe"</a>; <a href="https://www.antarestech.com/blog/chers-believe-turns-20-song-helped-bring-auto-tune-mainstream">Antares: retune speed at zero</a>; <a href="https://www.production-expert.com/production-expert-1/is-vocal-tuning-becoming-less-relevant">Production Expert: the vocoder cover story</a></li>
+<li><a href="https://en.wikipedia.org/wiki/I%27m_Sprung">I'm Sprung</a>, number 8, 2005</li>
+<li><a href="https://en.wikipedia.org/wiki/Witch_Doctor_(song)">Witch Doctor</a>; <a href="https://www.pressherald.com/?p=7240866">Press Herald: $190 of his last $200</a></li>
+<li><a href="https://researchportal.ip-paris.fr/en/publications/pitch-synchronous-waveform-processing-techniques-for-text-to-spee/">Moulines and Charpentier (1990), Speech Communication 9:453</a>; <a href="https://www.Wikipedia.org/wiki/Phase_vocoder">Phase vocoder</a>, Flanagan and Golden (1966)</li>
+<li><a href="https://www.eventideaudio.com/products/rackmount/pitch-delay/h910-rackmount">Eventide: H910</a>, Tony Agnello; <a href="https://www.eventideaudio.com/?p=95879">Eventide: nearly $10,000 equivalent</a>; <a href="https://valhalladsp.com/2010/05/07/early-pitch-shifting-the-eventide-h910-harmonizer/">Valhalla DSP: Visconti, <i>Low</i></a></li>
+<li><a href="https://www.thecurrent.org/feature/2016/09/03/justin-vernon-shares-the-stories-behind-bon-ivers-new-album-22-a-million">The Current (2016): Vernon on Starlite and Harmony Engine</a>; <a href="https://wmagazine.com/story/the-engineer-behind-bon-ivers-22-a-million-clears-up-any-confusion-about-its-high-tech-sound">W Magazine (2016): Chris Messina and the Messina</a>; <a href="https://en.wikipedia.org/wiki/Francis_and_the_Lights">Francis and the Lights</a></li>
+<li><a href="https://arxiv.org/abs/1609.03499">van den Oord et al. (2016), WaveNet</a>; <a href="https://arxiv.org/pdf/2301.02111">Wang et al. (2023), VALL-E</a></li>
+<li><a href="https://www.npr.org/2024/02/08/1230052884/the-fcc-says-ai-voices-in-robocalls-are-illegal">NPR: The FCC says AI voices in robocalls are illegal</a>; <a href="https://jolt.law.harvard.edu/digest/fcc-cracks-down-on-ai-powered-robocalls">Harvard JOLT digest</a></li>
+<li>Klatt (1980), Software for a cascade/parallel formant synthesizer, JASA 67:971</li>
+</ul>
+<p class="verified">Last verified: 26 November 2026. Every figure on the page was recomputed in the page's own code.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<p class="note">Every tool is a deliberately small model with its assumptions written underneath. Audio starts only when you press a button, runs through a limiter, and never leaves this tab. No real artist's voice is imitated and no recordings or lyrics are reproduced.</p>
+<p class="more"><span class="grp">Music</span><a href="/chords/">Chords</a><a href="/by-the-numbers/rhythm/">Rhythm</a><a href="/by-the-numbers/blues/">Blues</a><a href="/by-the-numbers/jazz-harmony/">Jazz Harmony</a><a href="/by-the-numbers/synthesis/">Synthesis</a><a href="/by-the-numbers/midi/">MIDI</a><span class="grp">Software</span><a href="/by-the-numbers/queues/">Queues</a><a href="/by-the-numbers/postgres/">Postgres</a><span class="grp">Infrastructure</span><a href="/by-the-numbers/the-grid/">The Grid</a><a href="/by-the-numbers/data-centers/">Data Centers</a><span class="grp">Earth</span><a href="/by-the-numbers/hurricanes/">Hurricanes</a><a href="/by-the-numbers/earthquakes/">Earthquakes</a><span class="grp">Startups</span><a href="/by-the-numbers/founder-equity/">Founder Equity</a></p>
+</div></section>
+<footer class="site-foot gutter"><div class="wrap">
+  <p>&copy; 2026 Ashita AI</p>
+  <p><a href="https://github.com/ashita-ai" target="_blank" rel="noopener">GitHub</a> &middot; <a href="/contact/">Contact</a></p>
+</div></footer>
+<script>
+{
+const $=id=>document.getElementById(id);
+const TAU=Math.PI*2;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmt=(x,d=0)=>Number(x).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const hz=x=>fmt(Math.round(x))+' Hz';
+const khz=x=>x>=1000?fmt(x/1000,1)+' kHz':fmt(Math.round(x))+' Hz';
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const cents=r=>1200*Math.log2(r);
+const kl=(f,W)=>W<520?(f>=1000?(f%1000?(f/1000).toFixed(1):f/1000)+'k':String(f)):khz(f);
+const NOTE=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
+const nn=m=>NOTE[((m%12)+12)%12]+(Math.floor(m/12)-1);
+const m2f=m=>440*Math.pow(2,(m-69)/12);
+const S=(c)=>`style="${c}"`;
+const pressGroup=(sel,btn)=>document.querySelectorAll(sel).forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+let seed=7;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*v)};
+
+/* ---------- Peterson and Barney (1952) group means: F1, F2, F3 ---------- */
+const PB={
+m:{i:[270,2290,3010],ɪ:[390,1990,2550],ɛ:[530,1840,2480],æ:[660,1720,2410],ɑ:[730,1090,2440],ɔ:[570,840,2410],ʊ:[440,1020,2240],u:[300,870,2240],ʌ:[640,1190,2390],ɝ:[490,1350,1690]},
+w:{i:[310,2790,3310],ɪ:[430,2480,3070],ɛ:[610,2330,2990],æ:[860,2050,2850],ɑ:[850,1220,2810],ɔ:[590,920,2710],ʊ:[470,1160,2680],u:[370,950,2670],ʌ:[760,1400,2780],ɝ:[500,1640,1960]},
+c:{i:[370,3200,3730],ɪ:[530,2730,3600],ɛ:[690,2610,3570],æ:[1010,2320,3320],ɑ:[1030,1370,3170],ɔ:[680,1060,3180],ʊ:[560,1410,3310],u:[430,1170,3260],ʌ:[850,1590,3360],ɝ:[560,1820,2160]}};
+const WORD={i:'heed',ɪ:'hid',ɛ:'head',æ:'had',ɑ:'hod',ɔ:'hawed',ʊ:'hood',u:"who'd",ʌ:'hud',ɝ:'heard'};
+const GF0={m:130,w:220,c:265};
+const BW=[80,100,140,250,300];
+const ext=F=>[F[0],F[1],F[2],F[3]||F[2]+1000,F[4]||F[2]+2000];
+
+/* ---------- DSP helpers ---------- */
+function blep(t,dt){if(t<dt){t/=dt;return t+t-t*t-1}if(t>1-dt){t=(t-1)/dt;return t*t+t+t+1}return 0}
+function resMag(f,F,bw,sr){const R=Math.exp(-Math.PI*bw/sr),b=2*R*Math.cos(TAU*F/sr),c=-R*R,a=1-b-c,w=TAU*f/sr;
+  const re=1-b*Math.cos(w)-c*Math.cos(2*w),im=b*Math.sin(w)+c*Math.sin(2*w);return Math.abs(a)/Math.hypot(re,im)}
+function tract(f,F,B,sr=48000){let m=1;for(let i=0;i<F.length;i++)m*=resMag(f,F[i],B[i],sr);return m}
+const db=x=>20*Math.log10(Math.max(x,1e-12));
+function fft(re,im){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
+  for(let len=2;len<=n;len<<=1){const a=-TAU/len,wr=Math.cos(a),wi=Math.sin(a);for(let i=0;i<n;i+=len){let cr=1,ci=0;for(let k=0;k<len/2;k++){const ur=re[i+k],ui=im[i+k],vr=re[i+k+len/2]*cr-im[i+k+len/2]*ci,vi=re[i+k+len/2]*ci+im[i+k+len/2]*cr;re[i+k]=ur+vr;im[i+k]=ui+vi;re[i+k+len/2]=ur-vr;im[i+k+len/2]=ui-vi;const t=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=t}}}}
+function biquadBP(fc,Q,sr){const w=TAU*fc/sr,al=Math.sin(w)/(2*Q),a0=1+al;return{b0:al/a0,b2:-al/a0,a1:-2*Math.cos(w)/a0,a2:(1-al)/a0,z1:0,z2:0}}
+function bq(f,x){const y=f.b0*x+f.z1;f.z1=-f.a1*y+f.z2;f.z2=f.b2*x-f.a2*y;return y}
+
+/* ---------- a source-filter voice ---------- */
+class Voice{
+  constructor(o={}){this.sr=48000;this.ph=Math.random();this.f0=o.f0||120;this.tf0=this.f0;
+    this.F=ext(o.F||PB.m.ɑ);this.tF=this.F.slice();this.B=(o.B||BW).slice();this.tB=this.B.slice();
+    this.r=[0,1,2,3,4].map(()=>({a:0,b:0,c:0,y1:0,y2:0}));this.g=1;this.amp=1;this.cnt=0;this.glide=o.glide??0.03;this.fglide=o.fglide??0.03;
+    this.vd=o.vd??8;this.vr=o.vr||5.2;this.vph=Math.random();this.asp=o.asp??0.01;this.raw=false;this.lk=null}
+  init(sr){this.sr=sr;this.cnt=0;this.F=this.tF.slice();this.B=this.tB.slice();this.f0=this.tf0;for(const r of this.r){r.y1=r.y2=0}this.lk=null;this.upd()}
+  set(F,f0,now){if(F)this.tF=ext(F);if(f0)this.tf0=f0;if(now){this.F=this.tF.slice();this.f0=this.tf0}}
+  upd(){const sr=this.sr,k=this.glide>0?1-Math.exp(-32/(sr*this.glide)):1,kf=this.fglide>0?1-Math.exp(-32/(sr*this.fglide)):1;
+    for(let i=0;i<5;i++){this.F[i]+=(this.tF[i]-this.F[i])*k;this.B[i]+=(this.tB[i]-this.B[i])*k;
+      const r=this.r[i],f=Math.min(this.F[i],sr*0.45),R=Math.exp(-Math.PI*this.B[i]/sr);r.b=2*R*Math.cos(TAU*f/sr);r.c=-R*R;r.a=1-r.b-r.c}
+    this.f0+=(this.tf0-this.f0)*kf;
+    const key=this.F[0]*7+this.F[1]*3+this.F[2]+this.f0*11+this.B[0];
+    if(this.lk===null||Math.abs(key-this.lk)/key>0.004){this.lk=key;this.g=this.raw?1:voiceGain(this.f0,this.F,this.B,sr)}}
+  tick(){if(--this.cnt<=0){this.cnt=32;this.upd()}
+    let f=this.f0;if(this.vd){this.vph+=this.vr/this.sr;f*=Math.pow(2,this.vd/1200*Math.sin(TAU*this.vph))}
+    const dt=f/this.sr;let p=this.ph+dt;if(p>=1)p-=1;this.ph=p;
+    let x=2*p-1-blep(p,dt);if(this.asp)x+=this.asp*(Math.random()*2-1);
+    if(this.raw)return x*0.22*this.amp;
+    for(let i=0;i<5;i++){const r=this.r[i],y=r.a*x+r.b*r.y1+r.c*r.y2;r.y2=r.y1;r.y1=y;x=y}
+    return x*this.g*this.amp}
+}
+function voiceGain(f0,F,B,sr){let s=0;const nmax=Math.min(90,Math.floor(sr*0.45/f0));for(let n=1;n<=nmax;n++){const a=0.6366/n*tract(n*f0,F,B,sr);s+=a*a/2}return 0.2/Math.sqrt(s+1e-12)}
+
+/* ---------- audio engine: one ScriptProcessor, master gain, limiter ---------- */
+const AU={ac:null,proc:null,gain:null,lim:null,src:null,id:null,sr:48000};
+let silentEl=null;
+function unlockIOS(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  try{if(!silentEl){const n=800,b=new Uint8Array(44+n*2),v=new DataView(b.buffer),w=(o,s)=>{for(let i=0;i<s.length;i++)b[o+i]=s.charCodeAt(i)};
+    w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,16000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+    let bin='';b.forEach(x=>{bin+=String.fromCharCode(x)});silentEl=new Audio('data:audio/wav;base64,'+btoa(bin));silentEl.loop=true;silentEl.setAttribute('playsinline','')}
+    const p=silentEl.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+function audio(){try{
+  if(!AU.ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;AU.ac=new A();unlockIOS();AU.sr=AU.ac.sampleRate;
+    AU.gain=AU.ac.createGain();AU.lim=AU.ac.createDynamicsCompressor();
+    AU.lim.threshold.value=-6;AU.lim.knee.value=0;AU.lim.ratio.value=20;AU.lim.attack.value=0.002;AU.lim.release.value=0.12;
+    AU.gain.connect(AU.lim);AU.lim.connect(AU.ac.destination);setVol();
+    AU.proc=AU.ac.createScriptProcessor(1024,0,2);
+    AU.proc.onaudioprocess=e=>{const L=e.outputBuffer.getChannelData(0),R=e.outputBuffer.getChannelData(1),n=L.length,s=AU.src;
+      if(!s){L.fill(0);R.fill(0);return}
+      for(let i=0;i<n;i++){let v=s.tick();if(!(v===v))v=0;v=v>1?1:v<-1?-1:v;L[i]=v;R[i]=v}
+      if(s.done)setTimeout(stop,0)}}
+  if(AU.ac.state!=='running')AU.ac.resume();return AU.ac}catch(e){return null}}
+function setVol(){if(AU.gain){const v=$('vol').value/100;AU.gain.gain.setTargetAtTime(0.9*v*v,AU.ac.currentTime,0.02)}}
+$('vol').addEventListener('input',setVol);
+const SRC={};
+function play(id){const a=audio();if(!a)return;if(AU.id===id){stop();return}
+  const s=SRC[id];s.done=false;s.init(AU.sr);AU.src=s;AU.id=id;try{AU.proc.connect(AU.gain)}catch(e){}syncPlay();loop()}
+function stop(){AU.src=null;AU.id=null;try{AU.proc&&AU.proc.disconnect()}catch(e){}syncPlay()}
+function syncPlay(){document.querySelectorAll('[data-play]').forEach(b=>{const on=b.dataset.play===AU.id;b.setAttribute('aria-pressed',String(on));b.textContent=on?'Stop':b.dataset.label})}
+document.querySelectorAll('[data-play]').forEach(b=>{b.dataset.label=b.textContent;b.addEventListener('click',()=>play(b.dataset.play))});
+$('stopAll').addEventListener('click',stop);
+let looping=false;
+function loop(){if(looping)return;looping=true;const f=()=>{if(!AU.id){looping=false;frame();return}frame();requestAnimationFrame(f)};requestAnimationFrame(f)}
+function frame(){heroHead();s7Head();if(AU.id==='s5')drawS5()}
+
+/* ---------- svg plumbing ---------- */
+const DRAW={};
+function fig(id,fn){const s=$(id);DRAW[id]=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=fn(W,H)};new ResizeObserver(()=>DRAW[id]()).observe(s)}
+const redraw=id=>DRAW[id]&&DRAW[id]();
+const ln=(x1,y1,x2,y2,st)=>`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" ${S(st)}/>`;
+const tx=(x,y,t,cls='',anc='start',st='')=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anc}" class="${cls}" ${st?S(st):''}>${t}</text>`;
+const path=(pts,st)=>pts.length?`<path d="M${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join('L')}" ${S('fill:none;'+st)}/>`:'';
+const ms=(id,items)=>{$(id).innerHTML=items.map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('')};
+const bind=(id,fn,f=v=>v)=>{const el=$(id),o=$(id+'O');const u=()=>{if(o)o.textContent=f(+el.value);fn(+el.value)};el.addEventListener('input',u);return u};
+
+/* ====================== HERO SPECTROGRAM ====================== */
+const HV=['i','ɛ','ɑ','ɔ','u','i'],HL=['ee','eh','ah','aw','oo'],HD=0.8,HT=4.0;
+function lerpF(a,b,u){return a.map((x,i)=>x*Math.pow(b[i]/x,u))}
+function heroTraj(t){t=((t%HT)+HT)%HT;const s=Math.min(4,Math.floor(t/HD)),u=t/HD-s;let w=u<0.45?0:(u-0.45)/0.55;w=w*w*(3-2*w);
+  return{F:lerpF(ext(PB.m[HV[s]]),ext(PB.m[HV[s+1]]),w),f0:118+14*Math.sin(TAU*t/HT)+4*Math.sin(TAU*t*1.3)}}
+const HS={fs:16000,N:512,hop:80,img:null,frames:0,bins:161};
+(function heroCompute(){const fs=HS.fs,len=Math.round(HT*fs),v=new Voice({glide:0,fglide:0,vd:0,asp:0.004});v.init(fs);const x=new Float32Array(len);
+  for(let i=0;i<len;i++){if(i%32===0){const q=heroTraj(i/fs);v.set(q.F,q.f0,true)}x[i]=v.tick()}
+  const N=HS.N,WN=256,frames=Math.floor((len-WN)/HS.hop),bins=HS.bins,M=new Float32Array(frames*bins),win=new Float32Array(WN);for(let i=0;i<WN;i++)win[i]=0.5-0.5*Math.cos(TAU*i/(WN-1));
+  let mx=-1e9;const re=new Float64Array(N),im=new Float64Array(N);
+  for(let f=0;f<frames;f++){for(let i=0;i<N;i++){re[i]=i<WN?x[f*HS.hop+i]*win[i]:0;im[i]=0}fft(re,im);for(let b=0;b<bins;b++){const d=10*Math.log10(re[b]*re[b]+im[b]*im[b]+1e-12);M[f*bins+b]=d;if(d>mx)mx=d}}
+  const stops=[[15,18,48],[52,24,70],[110,42,104],[195,103,167],[238,196,226],[255,246,251]];
+  const ramp=t=>{t=clamp(t,0,1)*(stops.length-1);const i=Math.min(stops.length-2,Math.floor(t)),u=t-i;return stops[i].map((c,k)=>c+(stops[i+1][k]-c)*u)};
+  const cv=document.createElement('canvas');cv.width=frames;cv.height=bins;const cx=cv.getContext('2d'),id=cx.createImageData(frames,bins);
+  for(let f=0;f<frames;f++)for(let b=0;b<bins;b++){const t=Math.pow(clamp((M[f*bins+b]-mx+55)/55,0,1),1.25),c=ramp(t),o=((bins-1-b)*frames+f)*4;id.data[o]=c[0];id.data[o+1]=c[1];id.data[o+2]=c[2];id.data[o+3]=255}
+  cx.putImageData(id,0,0);HS.img=cv;HS.frames=frames})();
+const HP={l:46,r:8,t:24,b:22};
+function heroDraw(){const cvs=$('heroCv'),svg=$('heroSvg'),W=cvs.clientWidth,H=cvs.clientHeight;if(!W)return;const dpr=Math.min(2,devicePixelRatio||1);
+  cvs.width=Math.round(W*dpr);cvs.height=Math.round(H*dpr);const c=cvs.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle='#0f1230';c.fillRect(0,0,W,H);
+  const pw=W-HP.l-HP.r,ph=H-HP.t-HP.b;c.imageSmoothingEnabled=true;c.drawImage(HS.img,HP.l,HP.t,pw,ph);
+  const X=t=>HP.l+t/HT*pw,Y=f=>HP.t+ph*(1-f/5000);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);let s='';
+  for(let k=1;k<=4;k++){s+=ln(HP.l,Y(k*1000),HP.l+4,Y(k*1000),'stroke:#d7dbe8');s+=tx(HP.l-4,Y(k*1000)+4,k+' kHz','n','end')}
+  for(let k=0;k<=4;k++)s+=tx(X(k*HT/4)+(k===4?-2:k?0:2),H-6,(k)+' s','n',k===4?'end':k?'middle':'start');
+  for(let j=0;j<3;j++){const pts=[];for(let t=0;t<=HT+1e-9;t+=0.02)pts.push([X(t),Y(heroTraj(Math.min(t,HT-1e-6)).F[j])]);s+=path(pts,'stroke:#fff;stroke-opacity:.75;stroke-width:1.3;stroke-dasharray:4 4')}
+  const fe=heroTraj(HT-0.2).F;['F1','F2','F3'].forEach((n,j)=>{s+=tx(X(HT)-4,Y(fe[j])-6,n,'k','end','fill:#fff')});
+  HL.forEach((n,i)=>{s+=tx(X(i*HD+0.18),HP.t-8,n,'','middle','fill:#f0c8e3;font-weight:600')});
+  s+=`<line id="heroHead" x1="0" x2="0" y1="${HP.t}" y2="${HP.t+ph}" style="stroke:#fff;stroke-width:1.5;display:none"/>`;svg.innerHTML=s}
+new ResizeObserver(heroDraw).observe($('heroCv'));
+const heroSrc={v:new Voice({glide:0.004,fglide:0.004,vd:0,asp:0.006}),t:0,n:0,init(sr){this.sr=sr;this.t=0;this.n=0;const q=heroTraj(0);this.v.set(q.F,q.f0,true);this.v.init(sr)},
+  tick(){if(this.n++%32===0){const q=heroTraj(this.t);this.v.set(q.F,q.f0)}this.t+=1/this.sr;if(this.t>=HT)this.t-=HT;return this.v.tick()},pos(){return this.t/HT}};
+SRC.hero=heroSrc;
+function heroHead(){const h=$('heroHead');if(!h)return;if(AU.id!=='hero'||reduce){h.style.display='none';return}const W=$('heroCv').clientWidth,x=HP.l+heroSrc.pos()*(W-HP.l-HP.r);h.setAttribute('x1',x);h.setAttribute('x2',x);h.style.display=''}
+
+/* ====================== PART 1: SOURCE AND FILTER ====================== */
+const s1={f0:120,F:[730,1090,2440],raw:false};const s1v=new Voice({vd:6});SRC.s1=s1v;
+function s1Sync(){s1v.raw=s1.raw;s1v.lk=null;s1v.set(s1.F,s1.f0)}
+fig('s1Svg',(W,H)=>{const l=34,r=8,t=10,b=24,pw=W-l-r,ph=H-t-b,fmax=4000,X=f=>l+f/fmax*pw,Y=d=>t+ph*(-d/50);let s='';
+  for(let d=0;d>=-50;d-=10)s+=ln(l,Y(d),W-r,Y(d),'stroke:var(--line)')+tx(l-4,Y(d)+4,d,'n','end');
+  for(let f=0;f<=4000;f+=1000)s+=tx(X(f),H-6,f?kl(f,W):'0','n',f?(f===4000?'end':'middle'):'start');
+  const F=ext(s1.F),nmax=Math.floor(fmax/s1.f0);let pk=-1e9;const out=[];
+  for(let n=1;n<=nmax;n++){const d=s1.raw?0:db(tract(n*s1.f0,F,BW));out.push(d+db(1/n));}
+  pk=Math.max(...out);const tm=Math.max(...Array.from({length:200},(_,i)=>db(tract(i*20+10,F,BW))));
+  const bw=Math.max(1.5,Math.min(5,pw/nmax*0.35));
+  for(let n=1;n<=nmax;n++){const x=X(n*s1.f0),d0=db(1/n);s+=`<rect x="${(x-bw).toFixed(1)}" y="${Y(d0).toFixed(1)}" width="${(2*bw).toFixed(1)}" height="${(Y(-50)-Y(d0)).toFixed(1)}" ${S('fill:var(--line)')}/>`;
+    const d=Math.max(-50,out[n-1]-pk);s+=`<rect x="${(x-bw*0.45).toFixed(1)}" y="${Y(d).toFixed(1)}" width="${(0.9*bw).toFixed(1)}" height="${(Y(-50)-Y(d)).toFixed(1)}" ${S('fill:var(--c1)')}/>`}
+  if(!s1.raw){const pts=[];for(let f=20;f<=fmax;f+=10)pts.push([X(f),Y(Math.max(-52,db(tract(f,F,BW))-tm))]);s+=path(pts,'stroke:var(--c5);stroke-width:2.2');
+    ['F1','F2','F3'].forEach((n,j)=>{if(F[j]<fmax-80)s+=tx(X(F[j]),t+12,n,'k','middle')})}
+  return s});
+function s1Text(){const f0=s1.f0,F1=s1.F[0],n=Math.floor(F1/f0),lo=n*f0,hi=(n+1)*f0,near=Math.abs(F1-lo)<Math.abs(F1-hi)?n:n+1;
+  $('s1Big').textContent=hz(f0);$('s1Tag').textContent=s1.raw?'buzz, no tube':'buzz through the tube';
+  let sub=`Harmonics every ${hz(f0)}. `;
+  if(s1.raw)sub+='With no tube, each harmonic is simply quieter than the one below it, and every vowel sounds the same.';
+  else if(f0>F1*0.6)sub+=`At this pitch the first harmonic sits at or above F1, so the tube's lowest peak is barely sampled. This is why sopranos' vowels blur on high notes.`;
+  else sub+=`F1 at ${hz(F1)} falls between harmonics ${n||1} and ${n+1} (${hz(lo||f0)} and ${hz(hi)}); harmonic ${near||1} is nearest the peak.`;
+  $('s1Sub').textContent=sub;
+  const F=ext(s1.F),nmax=Math.floor(4000/f0);let best=1,bv=-1e9;for(let k=1;k<=nmax;k++){const d=(s1.raw?0:db(tract(k*f0,F,BW)))+db(1/k);if(d>bv){bv=d;best=k}}
+  ms('s1Ms',[[fmt(nmax),'harmonics below 4 kHz'],['No. '+best+', '+hz(best*f0),'loudest harmonic out'],[fmt(F1/f0,1)+'×','F1 divided by F0']])}
+function s1All(){s1Text();redraw('s1Svg');s1Sync()}
+const S1P={a:[730,1090,2440],i:[270,2290,3010],u:[300,870,2240]};
+document.querySelectorAll('[data-s1]').forEach(b=>b.addEventListener('click',()=>{pressGroup('[data-s1]',b);const k=b.dataset.s1;s1.raw=k==='raw';if(!s1.raw){s1.F=S1P[k].slice();['s1F1','s1F2','s1F3'].forEach((id,j)=>{$(id).value=s1.F[j];$(id+'O').textContent=hz(s1.F[j])})}s1All()}));
+bind('s1F0',v=>{s1.f0=v;s1All()},hz)();
+['s1F1','s1F2','s1F3'].forEach((id,j)=>bind(id,v=>{s1.F[j]=v;if(s1.raw){s1.raw=false;pressGroup('[data-s1]',null)}s1All()},hz)());
+
+/* ====================== PART 2: VOWEL CHART ====================== */
+const s2={grp:'m',F1:640,F2:1190,sing:false};const s2v=new Voice({vd:10});SRC.s2=s2v;
+const S2R={f1:[200,1100],f2:[600,3400]};
+function nearest(F1,F2,g){let best=null,bd=1e9;for(const k in PB[g]){const [a,b]=PB[g][k],d=Math.hypot(Math.log(F1/a),Math.log(F2/b));if(d<bd){bd=d;best=k}}return best}
+function s2F(){const k=nearest(s2.F1,s2.F2,s2.grp),F3=PB[s2.grp][k][2];let F=[s2.F1,s2.F2,F3,F3+1000,F3+2000],B=BW.slice();
+  if(s2.sing){F=[s2.F1,s2.F2,Math.max(2600,s2.F2+250),Math.max(2900,s2.F2+550),Math.max(3200,s2.F2+850)];B=[80,100,70,80,100]}return{F,B,k}}
+function s2Sync(){const q=s2F();s2v.tF=q.F;s2v.tB=q.B;s2v.tf0=GF0[s2.grp]}
+let s2Geo=null;
+fig('s2Svg',(W,H)=>{const l=44,r=10,t=26,b=34,pw=W-l-r,ph=H-t-b;
+  const X=f=>l+pw*(Math.log(S2R.f2[1]/f)/Math.log(S2R.f2[1]/S2R.f2[0])),Y=f=>t+ph*(Math.log(f/S2R.f1[0])/Math.log(S2R.f1[1]/S2R.f1[0]));
+  s2Geo={l,r,t,b,pw,ph,X,Y};let s='';
+  [250,400,600,800,1000].forEach(f=>{s+=ln(l,Y(f),W-r,Y(f),'stroke:var(--line)')+tx(l-5,Y(f)+4,f,'n','end')});
+  [700,1000,1500,2000,3000].forEach(f=>{s+=ln(X(f),t,X(f),t+ph,'stroke:var(--line)')+tx(X(f),t+ph+15,fmt(f),'n','middle')});
+  s+=tx(l,12,'F1, Hz (jaw opens downward)','','start')+tx(W-r,H-4,'F2, Hz (tongue moves back to the right) →','','end');
+  const cols={m:'var(--c1)',w:'var(--c2)',c:'var(--c3)'};
+  for(const g of ['m','w','c'])if(g!==s2.grp)for(const k in PB[g]){const [a,c]=PB[g][k];s+=`<circle cx="${X(c).toFixed(1)}" cy="${Y(a).toFixed(1)}" r="3" ${S(`fill:${cols[g]};opacity:.35`)}/>`}
+  const near=nearest(s2.F1,s2.F2,s2.grp);
+  for(const k in PB[s2.grp]){const [a,c]=PB[s2.grp][k],on=k===near;s+=`<circle cx="${X(c).toFixed(1)}" cy="${Y(a).toFixed(1)}" r="${on?6:4.5}" ${S(`fill:${cols[s2.grp]}`)}/>`+tx(X(c)+8,Y(a)+4,k+(W>460?' '+WORD[k]:''),on?'k':'')}
+  s+=`<circle cx="${X(s2.F2).toFixed(1)}" cy="${Y(s2.F1).toFixed(1)}" r="12" ${S('fill:none;stroke:var(--c5);stroke-width:3')}/><circle cx="${X(s2.F2).toFixed(1)}" cy="${Y(s2.F1).toFixed(1)}" r="2.5" ${S('fill:var(--c5)')}/>`;
+  s+=tx(W-r,t-10,`<tspan ${S('fill:var(--c1)')}>● men</tspan>  <tspan ${S('fill:var(--c2)')}>● women</tspan>  <tspan ${S('fill:var(--c3)')}>● children</tspan>`,'','end');
+  return s});
+function orcLevel(f){const o=Math.log2(f/450);return o>0?-9*o:4*o}
+fig('s2Orc',(W,H)=>{const l=34,r=8,t=10,b=22,pw=W-l-r,ph=H-t-b,f0=100,f1=5000,X=f=>l+pw*Math.log(f/f0)/Math.log(f1/f0),Y=d=>t+ph*(-(d)/60);let s='';
+  s+=`<rect x="${X(2500).toFixed(1)}" y="${t}" width="${(X(3500)-X(2500)).toFixed(1)}" height="${ph}" ${S('fill:var(--c5);opacity:.09')}/>`;
+  for(let d=0;d>=-60;d-=20)s+=ln(l,Y(d),W-r,Y(d),'stroke:var(--line)')+tx(l-4,Y(d)+4,d,'n','end');
+  [100,300,1000,3000].forEach(f=>{s+=tx(X(f),H-6,kl(f,W),'n','middle')});
+  const q=s2F(),f0v=GF0[s2.grp];const env=f=>db(tract(f,q.F,q.B))+db(f0v/f);
+  let mx=-1e9;for(let f=100;f<=5000;f*=1.02)mx=Math.max(mx,env(f));const off=-8-mx;
+  const po=[],pv=[];for(let f=100;f<=5000;f*=1.02){po.push([X(f),Y(Math.max(-62,orcLevel(f)))]);pv.push([X(f),Y(clamp(env(f)+off,-62,2))])}
+  s+=path(po,'stroke:var(--muted);stroke-width:2;stroke-dasharray:5 4')+path(pv,'stroke:var(--c1);stroke-width:2.2');
+  s+=tx(X(3000),t+12,'2.5 to 3.5 kHz','','middle');return s});
+function s2Text(){const q=s2F(),k=q.k,g=s2.grp,[a,b]=PB[g][k];
+  $('s2Big').textContent=k;$('s2Tag').textContent='nearest: '+WORD[k];
+  $('s2Sub').textContent=`F1 ${hz(s2.F1)}, F2 ${hz(s2.F2)}. The ${({m:'men',w:'women',c:'children'})[g]}'s mean for ${WORD[k]} is ${hz(a)} and ${hz(b)}, ${fmt(Math.abs(cents(s2.F1/a))/100,1)} and ${fmt(Math.abs(cents(s2.F2/b))/100,1)} semitones away.`;
+  const env=f=>db(tract(f,q.F,q.B))+db(GF0[g]/f);let mx=-1e9;for(let f=100;f<=5000;f*=1.02)mx=Math.max(mx,env(f));
+  let dv=-1e9,dO=0;for(let f=2500;f<=3500;f+=20){const v=env(f)-mx-8;if(v>dv){dv=v;dO=orcLevel(f)}}
+  const diff=dv-dO;
+  ms('s2Ms',[[(diff>=0?'+':'')+fmt(diff,0)+' dB','voice against orchestra, 2.5 to 3.5 kHz peak'],[hz(GF0[g]),'playback pitch'],[s2.sing?'on':'off','singer\'s formant']])}
+function s2All(){s2Text();redraw('s2Svg');redraw('s2Orc');s2Sync()}
+function s2Pick(e){const sv=$('s2Svg'),r=sv.getBoundingClientRect(),G=s2Geo;if(!G)return;const x=e.clientX-r.left,y=e.clientY-r.top;
+  const u=clamp((x-G.l)/G.pw,0,1),w=clamp((y-G.t)/G.ph,0,1);s2.F2=Math.round(S2R.f2[1]*Math.pow(S2R.f2[0]/S2R.f2[1],u));s2.F1=Math.round(S2R.f1[0]*Math.pow(S2R.f1[1]/S2R.f1[0],w));s2All()}
+{const sv=$('s2Svg');let drag=false;sv.addEventListener('pointerdown',e=>{drag=true;try{sv.setPointerCapture(e.pointerId)}catch(_){}s2Pick(e)});
+  sv.addEventListener('pointermove',e=>{if(drag)s2Pick(e)});const end=()=>{drag=false};sv.addEventListener('pointerup',end);sv.addEventListener('pointercancel',end);
+  sv.addEventListener('keydown',e=>{const k=e.key;if(!/Arrow/.test(k))return;e.preventDefault();const st=e.shiftKey?4:1;
+    if(k==='ArrowUp')s2.F1=Math.round(clamp(s2.F1/Math.pow(1.02,st),200,1100));if(k==='ArrowDown')s2.F1=Math.round(clamp(s2.F1*Math.pow(1.02,st),200,1100));
+    if(k==='ArrowLeft')s2.F2=Math.round(clamp(s2.F2*Math.pow(1.02,st),600,3400));if(k==='ArrowRight')s2.F2=Math.round(clamp(s2.F2/Math.pow(1.02,st),600,3400));s2All()})}
+document.querySelectorAll('[data-grp]').forEach(b=>b.addEventListener('click',()=>{pressGroup('[data-grp]',b);const old=nearest(s2.F1,s2.F2,s2.grp);s2.grp=b.dataset.grp;s2All()}));
+$('s2Sing').addEventListener('click',()=>{s2.sing=!s2.sing;$('s2Sing').setAttribute('aria-pressed',String(s2.sing));s2All()});
+s2All();
+
+/* ====================== PART 3: TUBE ====================== */
+const s3={L:17,c:350};const s3v=new Voice({vd:8});SRC.s3=s3v;
+const tubeF=(L,c,n)=>(2*n-1)*c/(4*L/100);
+function s3F0(L){const P=[[7,420],[11,260],[15,200],[17,115],[20,100]];if(L<=7)return 420;for(let i=0;i<P.length-1;i++)if(L<=P[i+1][0]){const u=(L-P[i][0])/(P[i+1][0]-P[i][0]);return P[i][1]+u*(P[i+1][1]-P[i][1])}return 100}
+fig('s3Svg',(W,H)=>{const lab=W>=460,l=12,top=26,th=Math.min(110,H-(lab?60:76)),maxw=W-l-12-(lab?96:0),tw=maxw*s3.L/20,x0=l,x1=l+tw,cy=top+th/2;let s='';
+  s+=`<rect x="${x0}" y="${top}" width="${tw.toFixed(1)}" height="${th}" rx="6" ${S('fill:color-mix(in srgb,var(--c5) 8%,transparent);stroke:var(--muted);stroke-width:1.5')}/>`;
+  s+=`<rect x="${x0-3}" y="${top-6}" width="7" height="${th+12}" rx="2" ${S('fill:var(--ink)')}/>`;
+  const cols=['var(--c1)','var(--c2)','var(--c3)'];
+  for(let n=1;n<=3;n++){const pts=[];for(let i=0;i<=80;i++){const u=i/80;pts.push([x0+u*tw,cy-(th/2-10)*Math.cos((2*n-1)*Math.PI*u/2)])}s+=path(pts,`stroke:${cols[n-1]};stroke-width:2.4`)}
+  s+=tx(x0,top-10,'vocal folds, closed','','start')+tx(Math.max(x1,150),top+th+18,'lips, open','','end')+tx(x0+8,top+th+18,`${fmt(s3.L,1)} cm`,'n','start');
+  for(let n=1;n<=3;n++){const f=tubeF(s3.L,s3.c,n);if(lab)s+=tx(x1+14,cy-28+28*(n-1)+4,`F${n} ${hz(f)}`,'k','start',`fill:${cols[n-1]}`);else s+=tx(l+(W-24)*(n-1)/3,top+th+44,`F${n} ${hz(f)}`,'k','start',`fill:${cols[n-1]}`)}
+  return s});
+function s3All(){const L=s3.L,c=s3.c,F=[1,2,3].map(n=>tubeF(L,c,n));
+  $('s3Big').textContent=hz(F[0]);$('s3Tag').textContent='F1 of a '+fmt(L,1)+' cm tube';
+  const ratio=17/L;$('s3Sub').textContent=`Formants every ${hz(c/(2*L/100))}. ${Math.abs(ratio-1)<0.01?'This is the adult-man reference.':`Every formant is ${fmt(ratio,2)}× a 17 cm tube's, because frequency scales as one over length.`}`;
+  $('s3Eq').innerHTML=F.map((f,i)=>`F${i+1} = ${2*i+1} × ${c} / (4 × ${fmt(L/100,3)}) = ${fmt(Math.round(f))} Hz`).join('<br>');
+  ms('s3Ms',[[fmt(4*L,0)+' cm','wavelength of F1, four tube lengths'],[hz(c/(2*L/100)),'spacing between formants'],[hz(s3F0(L)),'playback pitch for this size']]);
+  redraw('s3Svg');const F5=[1,2,3,4,5].map(n=>Math.min(7000,tubeF(L,c,n)));s3v.tF=F5;s3v.tB=[90,110,150,250,300];s3v.tf0=s3F0(L)}
+const s3u=bind('s3L',v=>{s3.L=v;document.querySelectorAll('[data-len]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.len===v)));s3All()},v=>fmt(v,1)+' cm');
+document.querySelectorAll('[data-len]').forEach(b=>b.addEventListener('click',()=>{$('s3L').value=b.dataset.len;s3u()}));
+document.querySelectorAll('[data-c]').forEach(b=>b.addEventListener('click',()=>{pressGroup('[data-c]',b);s3.c=+b.dataset.c;s3All()}));
+s3u();
+
+/* ====================== PART 4: LINEAR PREDICTION ====================== */
+const LP={fs:16000,len:8192,buf:{},res:{},vowel:'a',p:18};
+const LPV={a:PB.m.ɑ,i:PB.m.i,u:PB.m.u};
+function lpSynth(k){if(LP.buf[k])return LP.buf[k];const fs=LP.fs,v=new Voice({F:LPV[k],f0:125,glide:0,fglide:0,vd:0,asp:0});v.init(fs);v.lk=null;const n=LP.len*2,x=new Float32Array(n);for(let i=0;i<n;i++)x[i]=v.tick();return LP.buf[k]=x.slice(LP.len)}
+function levinson(r,p){const a=new Float64Array(p+1);a[0]=1;let E=r[0];const ks=[];for(let i=1;i<=p;i++){let acc=r[i];for(let j=1;j<i;j++)acc+=a[j]*r[i-j];const k=-acc/E;ks.push(k);const na=a.slice();for(let j=1;j<i;j++)na[j]=a[j]+k*a[i-j];na[i]=k;a.set(na);E*=1-k*k}return{a,E,ks}}
+function roots(a){const p=a.length-1;let z=[];for(let i=0;i<p;i++){const ang=TAU*(i+0.25)/p;z.push([0.9*Math.cos(ang),0.9*Math.sin(ang)])}
+  const ev=(zr,zi)=>{let rr=1,ri=0;for(let k=1;k<=p;k++){const t=rr*zr-ri*zi;ri=rr*zi+ri*zr;rr=t+a[k]}return[rr,ri]};
+  for(let it=0;it<400;it++){let mv=0;for(let i=0;i<p;i++){const [nr,ni]=ev(z[i][0],z[i][1]);let dr=1,di=0;for(let j=0;j<p;j++)if(j!==i){const xr=z[i][0]-z[j][0],xi=z[i][1]-z[j][1],t=dr*xr-di*xi;di=dr*xi+di*xr;dr=t}
+    const m=dr*dr+di*di||1e-30,qr=(nr*dr+ni*di)/m,qi=(ni*dr-nr*di)/m;z[i][0]-=qr;z[i][1]-=qi;mv=Math.max(mv,Math.abs(qr)+Math.abs(qi))}if(mv<1e-12)break}return z}
+function lpAnalyze(){const x=lpSynth(LP.vowel),N=512,st=2048,w=new Float64Array(N);for(let i=0;i<N;i++)w[i]=x[st+i]*(0.54-0.46*Math.cos(TAU*i/(N-1)));
+  const r=new Float64Array(25);for(let k=0;k<=24;k++){let s=0;for(let i=k;i<N;i++)s+=w[i]*w[i-k];r[k]=s}
+  const L=levinson(r,LP.p),z=roots(Array.from(L.a));const re=new Float64Array(1024),im=new Float64Array(1024);for(let i=0;i<N;i++)re[i]=w[i];fft(re,im);
+  const spec=[];for(let b=0;b<=512;b++)spec.push(10*Math.log10(re[b]*re[b]+im[b]*im[b]+1e-12));
+  const env=[];for(let b=0;b<=512;b++){const om=Math.PI*b/512;let ar=0,ai=0;for(let k=0;k<=LP.p;k++){ar+=L.a[k]*Math.cos(om*k);ai-=L.a[k]*Math.sin(om*k)}env.push(10*Math.log10(L.E/(ar*ar+ai*ai)))}
+  const forms=z.filter(q=>q[1]>1e-6).map(q=>({f:Math.atan2(q[1],q[0])*LP.fs/TAU,bw:-Math.log(Math.hypot(q[0],q[1]))*LP.fs/Math.PI})).filter(q=>q.f>90&&q.bw<500).sort((a,b)=>a.f-b.f);
+  LP.cur={spec,env,z,forms,gain:10*Math.log10(r[0]/L.E),a:L.a,E:L.E}}
+function lpResidual(){const key=LP.vowel+LP.p;if(LP.res[key])return LP.res[key];const x=lpSynth(LP.vowel),a=LP.cur.a,y=new Float32Array(x.length);let ey=0;
+  for(let n=0;n<x.length;n++){let s=0;for(let k=0;k<a.length;k++){const i=n-k;s+=a[k]*(i>=0?x[i]:x[i+x.length])}y[n]=s;ey=Math.max(ey,Math.abs(s))}const g=0.7/(ey||1e-12);for(let n=0;n<y.length;n++)y[n]*=g;return LP.res[key]=y}
+fig('s4Svg',(W,H)=>{const C=LP.cur,l=34,r=8,t=10,b=24,pw=W-l-r,ph=H-t-b,X=b2=>l+b2/512*pw,Y=d=>t+ph*(-d/70);let s='';
+  for(let d=0;d>=-70;d-=10)s+=ln(l,Y(d),W-r,Y(d),'stroke:var(--line)')+tx(l-4,Y(d)+4,d,'n','end');
+  for(let k=0;k<=8;k+=2)s+=tx(X(k*64),H-6,k?(W<520?k+'k':k+' kHz'):'0','n',k?(k===8?'end':'middle'):'start');
+  const ms1=Math.max(...C.spec),me=Math.max(...C.env),F=ext(LPV[LP.vowel]);const tr=[];for(let b2=1;b2<=512;b2++)tr.push(db(tract(b2/512*8000,F,BW,16000)*125/(b2/512*8000)));const mt=Math.max(...tr);
+  s+=path(C.spec.map((d,i)=>[X(i),Y(Math.max(-72,d-ms1))]),'stroke:var(--muted);stroke-opacity:.55;stroke-width:1');
+  s+=path(tr.map((d,i)=>[X(i+1),Y(Math.max(-72,d-mt))]),'stroke:var(--c1);stroke-width:1.6;stroke-dasharray:5 4');
+  s+=path(C.env.map((d,i)=>[X(i),Y(Math.max(-72,d-me))]),'stroke:var(--c5);stroke-width:2.4');return s});
+fig('s4Z',(W,H)=>{const C=LP.cur,R=Math.min(W,H)/2-26,cx=W/2,cy=H/2;let s=`<circle cx="${cx}" cy="${cy}" r="${R}" ${S('fill:none;stroke:var(--muted);stroke-width:1.2')}/>`;
+  s+=ln(cx-R-8,cy,cx+R+8,cy,'stroke:var(--line)')+ln(cx,cy-R-8,cx,cy+R+8,'stroke:var(--line)');
+  s+=tx(cx+R+2,cy-6,'0 Hz','n','end')+tx(cx-R-2,cy-6,'8 kHz','n','start')+tx(cx,cy-R-10,'4 kHz','n','middle');
+  const F=ext(LPV[LP.vowel]);F.slice(0,3).forEach((f,i)=>{const rr=Math.exp(-Math.PI*BW[i]/16000),th=TAU*f/16000;[1,-1].forEach(sg=>{s+=`<circle cx="${(cx+R*rr*Math.cos(th)).toFixed(1)}" cy="${(cy-sg*R*rr*Math.sin(th)).toFixed(1)}" r="6" ${S('fill:none;stroke:var(--c1);stroke-width:1.8')}/>`});s+=tx(cx+R*rr*Math.cos(th)*0.8,cy-R*rr*Math.sin(th)*0.8+4,'F'+(i+1),'k','middle')});
+  C.z.forEach(q=>{const x=cx+R*q[0],y=cy-R*q[1];s+=`<path d="M${x-4},${y-4}L${x+4},${y+4}M${x-4},${y+4}L${x+4},${y-4}" ${S('stroke:var(--c5);stroke-width:2.2')}/>`});
+  return s});
+function s4All(){lpAnalyze();const C=LP.cur,F=LPV[LP.vowel];$('s4Big').textContent=fmt(C.gain,1)+' dB';$('s4Tag').textContent='prediction gain at order '+LP.p;
+  const pct=100*Math.pow(10,-C.gain/10);$('s4Sub').textContent=`The residual carries ${pct<1?pct.toPrecision(2):fmt(pct,1)}% of the frame's energy: the rest was predictable from the previous ${LP.p} samples. Rule of thumb at 16 kHz: order 18.`;
+  const est=[0,1,2].map(i=>C.forms[i]?hz(C.forms[i].f):'none');ms('s4Ms',[[est[0],'estimated F1, true '+hz(F[0])],[est[1],'estimated F2, true '+hz(F[1])],[est[2],'estimated F3, true '+hz(F[2])],[fmt(C.z.length)+' poles',fmt(Math.floor(C.z.length/2))+' resonances at most']]);
+  redraw('s4Svg');redraw('s4Z');if(AU.id==='s4r')SRC.s4r.buf=lpResidual()}
+function lpPlayer(getBuf){return{buf:null,ph:0,init(sr){this.buf=getBuf();this.ph=0;this.step=LP.fs/sr},tick(){const b=this.buf,n=b.length,i=Math.floor(this.ph),u=this.ph-i,v=b[i%n]*(1-u)+b[(i+1)%n]*u;this.ph+=this.step;if(this.ph>=n)this.ph-=n;return v*0.9}}}
+SRC.s4v=lpPlayer(()=>lpSynth(LP.vowel));SRC.s4r=lpPlayer(()=>lpResidual());
+bind('s4P',v=>{LP.p=v;s4All()},v=>String(v))();
+document.querySelectorAll('[data-lv]').forEach(b=>b.addEventListener('click',()=>{pressGroup('[data-lv]',b);LP.vowel=b.dataset.lv;s4All();if(AU.id==='s4v')SRC.s4v.buf=lpSynth(LP.vowel)}));
+
+/* ====================== PART 5: VOCODER ====================== */
+const s5={N:16,car:'chord',mod:'syn',file:null,fileName:'',env:new Float32Array(32)};
+function babble(sr){const len=Math.round(sr*6.4),x=new Float32Array(len),v=new Voice({glide:0.025,fglide:0.05,vd:0,asp:0.004});v.init(sr);seed=11;
+  const keys=Object.keys(PB.m),ev=[];let t=0.15;while(t<6.1){const n=4+Math.floor(rnd()*4),t0=t;for(let s=0;s<n&&t<6.1;s++){if(rnd()<0.45)ev.push({k:'f',t,d:0.06+rnd()*0.05,typ:Math.floor(rnd()*3)}),t+=0.06;const d=0.13+rnd()*0.12;ev.push({k:'v',t,d,vw:keys[Math.floor(rnd()*keys.length)],acc:rnd()<0.3});t+=d+0.035}
+    const t1=t;ev.filter(e=>e.k==='v'&&e.t>=t0).forEach(e=>{e.f0=150-50*(e.t-t0)/Math.max(0.5,t1-t0)+(e.acc?22:0)});t+=0.32}
+  const hp=[biquadBP(6000,1.2,sr),biquadBP(3500,1.5,sr),biquadBP(1800,0.8,sr)];let ei=0;
+  for(let i=0;i<len;i++){const ts=i/sr;let a=0,fr=0,typ=0;for(let j=Math.max(0,ei-3);j<Math.min(ev.length,ei+4);j++){const e=ev[j];if(ts>=e.t&&ts<e.t+e.d){const u=(ts-e.t)/e.d,env=Math.min(1,u/0.12,(1-u)/0.2);if(e.k==='v'){a=env;if(i%32===0)v.set(PB.m[e.vw],e.f0)}else{fr=env;typ=e.typ}ei=j}}
+    v.amp=a;let y=v.tick();if(fr>0)y+=fr*0.5*bq(hp[typ],Math.random()*2-1);else bq(hp[typ],0);x[i]=y}
+  return x}
+const VC={bank:null,N:0,sr:0};
+function vcBuild(sr){const N=s5.N,lo=100,hi=8000,bands=[];for(let k=0;k<N;k++){const fl=lo*Math.pow(hi/lo,k/N),fh=lo*Math.pow(hi/lo,(k+1)/N),fc=Math.sqrt(fl*fh),Q=fc/(fh-fl);bands.push({fc,fl,fh,m:biquadBP(fc,Q,sr),c:biquadBP(fc,Q,sr),em:0,ec:0})}VC.bank=bands;VC.N=N;VC.sr=sr}
+const s5Src={buf:null,ph:0,carPh:[0,0,0,0],agc:0.01,ag:1,init(sr){this.sr=sr;this.buf=s5.mod==='file'&&s5.file?s5.file:(this.syn&&this.syn.sr===sr?this.syn.x:(this.syn={sr,x:babble(sr)}).x);this.ph=0;vcBuild(sr);this.aA=1-Math.exp(-1/(sr*0.005));this.aR=1-Math.exp(-1/(sr*0.03));this.aC=1-Math.exp(-1/(sr*0.02))},
+  tick(){const b=this.buf;if(!b)return 0;const m=b[this.ph];this.ph=(this.ph+1)%b.length;if(VC.N!==s5.N)vcBuild(this.sr);
+    if(s5.car==='dry'){for(const B of VC.bank){const y=bq(B.m,m),e=Math.abs(y);B.em+=(e>B.em?this.aA:this.aR)*(e-B.em)}return m*0.9}
+    let c=0;const sr=this.sr;
+    if(s5.car==='noise')c=Math.random()*2-1;
+    else{const fs=s5.car==='saw'?[110]:[110,130.81,164.81,220];for(let j=0;j<fs.length;j++){const dt=fs[j]/sr;let p=this.carPh[j]+dt;if(p>=1)p-=1;this.carPh[j]=p;c+=(2*p-1-blep(p,dt))/fs.length*1.5}}
+    let out=0;for(const B of VC.bank){const ym=bq(B.m,m),yc=bq(B.c,c),e=Math.abs(ym),ec=Math.abs(yc);B.em+=(e>B.em?this.aA:this.aR)*(e-B.em);B.ec+=this.aC*(ec-B.ec);out+=yc*B.em/(B.ec+0.002)}
+    out*=0.25;this.agc+=0.00005*(out*out-this.agc);const tg=Math.min(6,0.12/Math.sqrt(this.agc+1e-9));this.ag+=0.0005*(tg-this.ag);return Math.tanh(out*this.ag*1.2)*0.8}};
+SRC.s5=s5Src;
+fig('s5Svg',(W,H)=>drawS5Str(W,H));
+function drawS5(){const s=$('s5Svg'),W=s.clientWidth,H=s.clientHeight;if(W)s.innerHTML=drawS5Str(W,H)}
+function drawS5Str(W,H){const l=34,r=8,t=10,b=24,pw=W-l-r,ph=H-t-b,X=f=>l+pw*Math.log(f/100)/Math.log(80),Y=d=>t+ph*(-d/60);let s='';
+  for(let d=0;d>=-60;d-=20)s+=ln(l,Y(d),W-r,Y(d),'stroke:var(--line)')+tx(l-4,Y(d)+4,d,'n','end');
+  [100,300,1000,3000,8000].forEach(f=>{s+=tx(X(f),H-6,kl(f,W),'n',f===100?'start':f===8000?'end':'middle')});
+  const N=s5.N,live=AU.id==='s5'&&VC.bank&&VC.N===N;let mx=1e-9;if(live)for(const B of VC.bank)mx=Math.max(mx,B.em);
+  for(let k=0;k<N;k++){const fl=100*Math.pow(80,k/N),fh=100*Math.pow(80,(k+1)/N),x0=X(fl)+0.8,x1=X(fh)-0.8;
+    const d=live?clamp(db(VC.bank[k].em/mx),-60,0):-60;const y=Y(d);
+    s+=`<rect x="${x0.toFixed(1)}" y="${t}" width="${Math.max(0.5,x1-x0).toFixed(1)}" height="${ph}" ${S(`fill:var(--c5);opacity:${k%2?.05:.1}`)}/>`;
+    if(live)s+=`<rect x="${x0.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(0.5,x1-x0).toFixed(1)}" height="${(Y(-60)-y).toFixed(1)}" ${S('fill:var(--c1)')}/>`}
+  if(!live)s+=tx(l+pw/2,t+ph/2,'Press Play to see each band\'s energy','','middle');return s}
+function s5All(){const N=s5.N,oc=Math.log2(80)/N;$('s5Big').textContent=N;$('s5Tag').textContent=N===1?'band':'bands';
+  $('s5Sub').textContent=`Each band spans ${fmt(oc,2)} octave, about ${fmt(oc*12,1)} semitones. ${N<=4?'This is the regime where Shannon\'s listeners still understood most sentences in quiet.':N<=10?'Dudley\'s vocoder and SIGSALY used ten.':N<=20?'Typical of hardware music vocoders.':'Fine enough that the talker starts to sound like a person.'}`;
+  const f=100*Math.pow(80,0.5/N);ms('s5Ms',[[fmt(oc,2)+' oct','width of each band'],[khz(f),'centre of the lowest band'],[s5.mod==='file'?'yours':'babble','talker']]);redraw('s5Svg')}
+bind('s5N',v=>{s5.N=v;s5All()},v=>String(v))();
+document.querySelectorAll('[data-car]').forEach(b=>b.addEventListener('click',()=>{pressGroup('[data-car]',b);s5.car=b.dataset.car}));
+document.querySelectorAll('[data-mod]').forEach(b=>b.addEventListener('click',()=>{if(b.disabled)return;pressGroup('[data-mod]',b);s5.mod=b.dataset.mod;s5All();if(AU.id==='s5'){s5Src.buf=s5.mod==='file'&&s5.file?s5.file:s5Src.syn.x;s5Src.ph=0}}));
+$('s5File').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const a=audio();if(!a){$('s5Priv').textContent='This browser has no Web Audio, so the recording could not be decoded.';return}
+  f.arrayBuffer().then(ab=>new Promise((res,rej)=>{const p=a.decodeAudioData(ab,res,rej);if(p&&p.then)p.then(res,rej)})).then(buf=>{const n=Math.min(buf.length,Math.round(buf.sampleRate*60)),x=new Float32Array(n);
+    for(let c=0;c<buf.numberOfChannels;c++){const d=buf.getChannelData(c);for(let i=0;i<n;i++)x[i]+=d[i]/buf.numberOfChannels}let pk=0;for(let i=0;i<n;i++)pk=Math.max(pk,Math.abs(x[i]));if(pk>0)for(let i=0;i<n;i++)x[i]*=0.7/pk;
+    s5.file=x;s5.fileName=f.name;const ub=$('s5UseFile');ub.disabled=false;ub.textContent='Your recording ('+fmt(n/buf.sampleRate,1)+' s)';$('s5Forget').classList.remove('hide');ub.click();e.target.value=''})
+  .catch(()=>{$('s5Priv').textContent='That file could not be decoded. Try a WAV, MP3 or M4A voice memo.';e.target.value=''})});
+$('s5Forget').addEventListener('click',()=>{s5.file=null;const ub=$('s5UseFile');ub.disabled=true;ub.textContent='Your recording';$('s5Forget').classList.add('hide');document.querySelector('[data-mod="syn"]').click()});
+
+/* ====================== PART 6: PITCH ====================== */
+const s6={f0:120,nz:10,sig:'clean'};
+function s6Params(){const F=s6.sig==='h2'?[2*s6.f0,2300,2900,3500,4500]:ext(PB.m.ɑ),B=s6.sig==='h2'?[40,100,140,250,300]:BW,start=s6.sig==='miss'?3:1;return{F,B,start}}
+function s6Amps(fs){const {F,B,start}=s6Params(),A=[];for(let n=1;n*s6.f0<7000;n++)A.push(n<start?0:tract(n*s6.f0,F,B,fs)/n);return A}
+function s6Signal(){const fs=16000,n=640,A=s6Amps(fs);seed=Math.round(s6.f0*7+s6.nz*13+(s6.sig.length*101));const ph=A.map(()=>rnd()*TAU*0.2);const x=new Float64Array(n);
+  for(let i=0;i<n;i++){let s=0;for(let k=0;k<A.length;k++)if(A[k])s+=A[k]*Math.sin(TAU*(k+1)*s6.f0*i/fs+ph[k]);x[i]=s}
+  let e=0;for(let i=0;i<n;i++)e+=x[i]*x[i];const rms=Math.sqrt(e/n);for(let i=0;i<n;i++)x[i]+=s6.nz/100*rms*Math.sqrt(3)*(rnd()*2-1);return x}
+function s6Analyze(){const x=s6Signal(),W=320,tmin=32,tmax=320,fs=16000,r=new Float64Array(tmax+1),d=new Float64Array(tmax+1),dn=new Float64Array(tmax+1);
+  for(let t=0;t<=tmax;t++){let s=0,q=0;for(let i=0;i<W;i++){s+=x[i]*x[i+t];const df=x[i]-x[i+t];q+=df*df}r[t]=s;d[t]=q}
+  dn[0]=1;let run=0;for(let t=1;t<=tmax;t++){run+=d[t];dn[t]=d[t]*t/(run||1e-12)}
+  let best=-1e9,nt=tmin;for(let t=tmin+1;t<tmax;t++)if(r[t]>r[t-1]&&r[t]>=r[t+1]&&r[t]>best){best=r[t];nt=t}
+  let yt=-1;for(let t=tmin;t<tmax;t++){if(dn[t]<0.1){while(t+1<tmax&&dn[t+1]<dn[t])t++;yt=t;break}}
+  if(yt<0){let mv=1e9;for(let t=tmin;t<tmax;t++)if(dn[t]<mv){mv=dn[t];yt=t}}
+  const par=(arr,t)=>{if(t<=0||t>=tmax)return t;const a=arr[t-1],b=arr[t],c=arr[t+1],den=a-2*b+c;return den?t+0.5*(a-c)/den:t};
+  const yf=fs/par(dn,yt),nf=fs/par(r,nt);return{x,r,dn,yt,nt,yf,nf,fs,tmin,tmax}}
+const s6Src={tab:new Float32Array(2048),ph:0,init(sr){this.sr=sr;this.ph=0;this.build()},build(){const A=s6Amps(48000),T=this.tab;T.fill(0);for(let k=0;k<A.length;k++)if(A[k])for(let i=0;i<2048;i++)T[i]+=A[k]*Math.sin(TAU*(k+1)*i/2048);let e=0;for(let i=0;i<2048;i++)e+=T[i]*T[i];const g=0.2/Math.sqrt(e/2048);for(let i=0;i<2048;i++)T[i]*=g},
+  tick(){this.ph+=s6.f0/this.sr;if(this.ph>=1)this.ph-=1;const p=this.ph*2048,i=Math.floor(p),u=p-i,T=this.tab;return T[i&2047]*(1-u)+T[(i+1)&2047]*u+0.2*s6.nz/100*Math.sqrt(3)*(Math.random()*2-1)}};
+SRC.s6=s6Src;
+fig('s6Wave',(W,H)=>{const x=s6.cur.x,l=8,r=8,mx=Math.max(...x.map(Math.abs))||1;const pts=[];for(let i=0;i<x.length;i++)pts.push([l+(W-l-r)*i/(x.length-1),H/2-(H/2-10)*x[i]/mx]);
+  let s=ln(l,H/2,W-r,H/2,'stroke:var(--line)')+path(pts,'stroke:var(--ink);stroke-width:1.2');const T=16000/s6.f0;for(let k=0;k*T<640;k++){const xx=l+(W-l-r)*k*T/639;s+=ln(xx,6,xx,H-6,'stroke:var(--c3);stroke-opacity:.45;stroke-dasharray:3 3')}
+  s+=tx(W-r,14,'40 ms; teal lines mark each true period','','end');return s});
+fig('s6Svg',(W,H)=>{const C=s6.cur,l=34,r=8,t=12,b=26,pw=W-l-r,ph=H-t-b,X=tau=>l+pw*tau/C.tmax,Y=v=>t+ph*(1-(v+1)/3);let s='';
+  [-1,0,1,2].forEach(v=>{s+=ln(l,Y(v),W-r,Y(v),'stroke:var(--line)')+tx(l-4,Y(v)+4,v,'n','end')});
+  for(let ms2=0;ms2<=20;ms2+=5)s+=tx(X(ms2*16),H-6,ms2+' ms','n',ms2?ms2===20?'end':'middle':'start');
+  s+=ln(l,Y(0.1),W-r,Y(0.1),'stroke:var(--c5);stroke-dasharray:2 4');s+=tx(W-r,Y(0.1)-4,'threshold 0.1','','end');
+  s+=`<rect x="${l}" y="${t}" width="${(X(C.tmin)-l).toFixed(1)}" height="${ph}" ${S('fill:var(--muted);opacity:.08')}/>`;
+  const T=16000/s6.f0;for(let k=1;k*T<=C.tmax;k++)s+=ln(X(k*T),t,X(k*T),t+ph,'stroke:var(--c3);stroke-opacity:.45;stroke-dasharray:3 3')+tx(X(k*T)+3,t+12,k===1?'T':k+'T','n','start');
+  if(T/2>C.tmin)s+=tx(X(T/2),t+12,'T/2','n','middle');
+  const r0=C.r[0]||1;s+=path(Array.from(C.r,(v,i)=>[X(i),Y(v/r0)]),'stroke:var(--c1);stroke-width:1.8');
+  s+=path(Array.from(C.dn,(v,i)=>[X(i),Y(Math.min(2,v))]),'stroke:var(--c5);stroke-width:1.8');
+  s+=`<circle cx="${X(C.nt).toFixed(1)}" cy="${Y(C.r[C.nt]/r0).toFixed(1)}" r="5.5" ${S('fill:var(--c2)')}/>`+`<circle cx="${X(C.yt).toFixed(1)}" cy="${Y(Math.min(2,C.dn[C.yt])).toFixed(1)}" r="5.5" ${S('fill:var(--c2)')}/>`;
+  return s});
+function s6All(){s6.cur=s6Analyze();const C=s6.cur,ey=cents(C.yf/s6.f0),en=cents(C.nf/s6.f0),word=e=>Math.abs(e)<50?`off by ${e>=0?'+':''}${fmt(e,1)} cents`:Math.abs(e-1200)<150?'an octave high':Math.abs(e+1200)<150?'an octave low':Math.abs(e+1902)<150?'an octave and a fifth low':Math.abs(e+2400)<150?'two octaves low':`off by ${fmt(e/100,1)} semitones`;
+  $('s6Big').textContent=fmt(C.yf,1)+' Hz';$('s6Tag').textContent='YIN, '+word(ey);
+  $('s6Sub').textContent=`True F0 ${hz(s6.f0)}, a period of ${fmt(1000/s6.f0,2)} ms. The highest-peak rule says ${fmt(C.nf,1)} Hz, ${word(en)}.${s6.sig==='miss'?' The first two harmonics are gone, yet both methods can still find the period, as your ear does.':''}`;
+  ms('s6Ms',[[fmt(C.yf,1)+' Hz','YIN'],[fmt(C.nf,1)+' Hz','highest peak'],[fmt(16000/s6.f0,1),'true period in samples at 16 kHz']]);redraw('s6Wave');redraw('s6Svg');if(AU.id==='s6')s6Src.build()}
+bind('s6F',v=>{s6.f0=v;s6All()},hz)();
+bind('s6N',v=>{s6.nz=v;s6All()},v=>v+'%')();
+document.querySelectorAll('[data-sig]').forEach(b=>b.addEventListener('click',()=>{pressGroup('[data-sig]',b);s6.sig=b.dataset.sig;s6All()}));
+
+/* ====================== PART 7: AUTO-TUNE ====================== */
+const SC={chrom:[0,1,2,3,4,5,6,7,8,9,10,11],maj:[0,2,4,5,7,9,11],pent:[0,3,5,7,10]};
+const s7={tau:50,scale:'maj',dt:0.005,inp:null,out:null,T:5.2};
+function s7Take(){seed=(Math.random()*1e9)>>>0;const notes=[60,62,64,67,64,62,60,65,64,62,60],dur=[.45,.4,.5,.7,.4,.4,.55,.5,.4,.4,.5];const n=Math.round(s7.T/s7.dt),p=new Float64Array(n),mask=new Uint8Array(n);s7.mask=mask;
+  let t0=0.1,idx=[];notes.forEach((m,i)=>{idx.push([t0,m]);t0+=dur[i]});let drift=0,dv=0;
+  for(let i=0;i<n;i++){const t=i*s7.dt;let k=0;while(k+1<idx.length&&idx[k+1][0]<=t)k++;const [ts,m]=idx[k],u=Math.max(0,t-ts);mask[i]=u>0.15?1:0;
+    const prev=k?idx[k-1][1]:m;const glide=u<0.06?(prev-m)*100*(1-u/0.06):0;const scoop=-(k?75:120)*(1-Math.exp(-u/0.02))*Math.exp(-u/0.09);
+    const vib=30*Math.min(1,Math.max(0,(u-0.15)/0.2))*Math.sin(TAU*5.5*u);dv+=(gauss()*3-dv*0.05);drift+=dv*s7.dt*4;drift*=0.995;
+    p[i]=m*100+glide+scoop+vib+clamp(drift,-30,30)+8}s7.inp=p;s7Correct()}
+function s7Correct(){const p=s7.inp,n=p.length,o=new Float64Array(n),sc=SC[s7.scale],a=s7.tau>0?1-Math.exp(-s7.dt/(s7.tau/1000)):1;let c=0,avg=p[0];
+  for(let i=0;i<n;i++){avg+=(p[i]-avg)*(1-Math.exp(-s7.dt/0.03));const m=avg/100;let best=0,bd=1e9;for(let o2=Math.floor(m)-13;o2<=Math.ceil(m)+13;o2++){if(!sc.includes(((o2%12)+12)%12))continue;const d=Math.abs(o2-m);if(d<bd){bd=d;best=o2}}
+    c+=a*((best*100-p[i])-c);o[i]=p[i]+c}s7.out=o}
+const s7Err=arr=>{const sc=SC[s7.scale];let s=0,k=0;for(let i=0;i<arr.length;i++){if(!s7.mask[i])continue;const m=arr[i]/100;let bd=1e9;for(let o2=Math.floor(m)-1;o2<=Math.ceil(m)+1;o2++)if(sc.includes(((o2%12)+12)%12))bd=Math.min(bd,Math.abs(o2-m));s+=bd*100;k++}return s/k};
+fig('s7Svg',(W,H)=>{const l=40,r=8,t=10,b=24,pw=W-l-r,ph=H-t-b,lo=57.5,hi=68.5,X=tt=>l+pw*tt/s7.T,Y=c=>t+ph*(1-(c/100-lo)/(hi-lo));let s='';const sc=SC[s7.scale];
+  for(let m=58;m<=68;m++){const on=sc.includes(m%12);s+=ln(l,Y(m*100),W-r,Y(m*100),on?'stroke:var(--c1);stroke-opacity:.55;stroke-width:1':'stroke:var(--line);stroke-dasharray:2 4');if(on||W>520)s+=tx(l-5,Y(m*100)+4,nn(m),'n','end',on?'':'opacity:.6')}
+  for(let k=0;k<=5;k++)s+=tx(X(k),H-6,k+' s','n',k?'middle':'start');
+  const step=Math.max(1,Math.floor(s7.inp.length/pw/1.5));const pi=[],po=[];for(let i=0;i<s7.inp.length;i+=step){pi.push([X(i*s7.dt),Y(s7.inp[i])]);po.push([X(i*s7.dt),Y(s7.out[i])])}
+  s+=path(pi,'stroke:var(--muted);stroke-width:1.6;stroke-opacity:.85')+path(po,'stroke:var(--c5);stroke-width:2.4');
+  s+=`<line id="s7Head" y1="${t}" y2="${t+ph}" x1="0" x2="0" style="stroke:var(--ink);stroke-width:1.2;display:none"/>`;return s});
+function s7All(){s7Correct();const tau=s7.tau,ei=s7Err(s7.inp),eo=s7Err(s7.out),w=TAU*5.5*tau/1000,keep=tau>0?w/Math.hypot(1,w):0;
+  $('s7Big').textContent=fmt(tau)+' ms';$('s7Tag').textContent=tau===0?'instant: the Believe setting':'retune time constant';
+  $('s7Sub').textContent=`On held notes, the average distance from the nearest scale note is ${fmt(ei,0)} cents as sung and ${fmt(eo,0)} cents after. ${tau===0?'Every glide between notes has become a jump, and the vibrato is gone.':tau<25?'Fast enough to flatten most of the vibrato.':tau<150?'Drift is pulled in; most of the vibrato survives.':'Slow: scoops and drift come through largely untouched.'}`;
+  ms('s7Ms',[[fmt(keep*100,0)+'%','of the 5.5 Hz vibrato kept'],[fmt(3*tau)+' ms','to close 95% of a gap'],[tau?fmt(1000/(TAU*tau),1)+' Hz':'none','slowest wobble it lets through']]);redraw('s7Svg')}
+const s7u=bind('s7R',v=>{s7.tau=v;s7All()},v=>v+' ms');
+document.querySelectorAll('[data-scale]').forEach(b=>b.addEventListener('click',()=>{pressGroup('[data-scale]',b);s7.scale=b.dataset.scale;s7All()}));
+$('s7New').addEventListener('click',()=>{s7Take();s7All()});document.querySelector('[data-r]').addEventListener('click',()=>{$('s7R').value=0;s7u()});
+function s7Player(which){return{v:new Voice({F:PB.w.ɑ,glide:0.02,fglide:0,vd:0,asp:0.006}),t:0,n:0,init(sr){this.sr=sr;this.t=0;this.n=0;this.v.init(sr)},
+  tick(){const arr=which==='o'?s7.inp:s7.out;if(this.n++%16===0){const i=Math.min(arr.length-1,Math.floor(this.t/s7.dt));this.v.tf0=m2f(arr[i]/100);this.v.f0=this.v.tf0}
+    this.t+=1/this.sr;if(this.t>=s7.T)this.t=0;const e=Math.min(1,this.t/0.05,(s7.T-this.t)/0.08);this.v.amp=Math.max(0,e);return this.v.tick()},pos(){return this.t/s7.T}}}
+SRC.s7o=s7Player('o');SRC.s7c=s7Player('c');
+function s7Head(){const h=$('s7Head');if(!h)return;if((AU.id!=='s7o'&&AU.id!=='s7c')||reduce){h.style.display='none';return}const W=$('s7Svg').clientWidth,x=40+(W-48)*SRC[AU.id].pos();h.setAttribute('x1',x);h.setAttribute('x2',x);h.style.display=''}
+s7Take();s7u();
+
+/* ====================== PART 8: PITCH VS FORMANT ====================== */
+const s8={p:0,f:0,link:false,base:115,F:ext(PB.m.ɑ)};const s8v=new Voice({vd:8});SRC.s8=s8v;
+fig('s8Svg',(W,H)=>{const l=34,r=8,t=10,b=24,pw=W-l-r,ph=H-t-b,fmax=5000,X=f=>l+f/fmax*pw,Y=d=>t+ph*(-d/50);let s='';
+  for(let d=0;d>=-50;d-=10)s+=ln(l,Y(d),W-r,Y(d),'stroke:var(--line)')+tx(l-4,Y(d)+4,d,'n','end');
+  for(let f=0;f<=5000;f+=1000)s+=tx(X(f),H-6,f?kl(f,W):'0','n',f?(f===5000?'end':'middle'):'start');
+  const rp=Math.pow(2,s8.p/12),rf=Math.pow(2,s8.f/12),F0=s8.F,F1=F0.map(x=>x*rf),B1=BW.map(x=>x*rf),f0=s8.base*rp;
+  const e0=f=>db(tract(f,F0,BW)*100/f),e1=f=>db(tract(f,F1,B1)*100/f);let m0=-1e9,m1=-1e9;for(let f=20;f<=fmax;f+=10){m0=Math.max(m0,e0(f));m1=Math.max(m1,e1(f))}
+  const h=[];for(let n=1;n*f0<=fmax;n++)h.push(e1(n*f0));const mh=m1;const bw=Math.max(1.2,Math.min(4,pw/(fmax/f0)*0.3));
+  h.forEach((d,i)=>{const x=X((i+1)*f0),y=Y(Math.max(-50,d-mh));s+=`<rect x="${(x-bw).toFixed(1)}" y="${y.toFixed(1)}" width="${(2*bw).toFixed(1)}" height="${(Y(-50)-y).toFixed(1)}" ${S('fill:var(--c1)')}/>`});
+  const p0=[],p1=[];for(let f=20;f<=fmax;f+=10){p0.push([X(f),Y(Math.max(-52,e0(f)-m0))]);p1.push([X(f),Y(Math.max(-52,e1(f)-m1))])}
+  s+=path(p0,'stroke:var(--muted);stroke-width:1.6;stroke-dasharray:5 4')+path(p1,'stroke:var(--c5);stroke-width:2.4');return s});
+function s8All(){const rp=Math.pow(2,s8.p/12),rf=Math.pow(2,s8.f/12),Lp=17/rf,f0=s8.base*rp;
+  const who=Lp<9?'about a newborn\'s':Lp<12.5?'a small child\'s':Lp<16?'an adult woman\'s or a teenager\'s':Lp<19?'an adult man\'s':'longer than most men\'s';
+  $('s8Big').textContent='×'+fmt(rp,2);$('s8Tag').textContent=`pitch, formants ×${fmt(rf,2)}`;
+  $('s8Sub').textContent=`F0 ${hz(f0)}. The formants imply a ${fmt(Lp,1)} cm tract, ${who}. ${s8.p===s8.f&&s8.p!==0?'Pitch and formants moved together, exactly what changing tape speed does.':s8.f===0&&s8.p!==0?'The tube is unchanged, the way a singer moves between notes.':''}`;
+  ms('s8Ms',[[hz(f0),'new F0'],[hz(s8.F[0]*rf),'new F1'],[fmt(Lp,1)+' cm','apparent tract length'],[fmt(s8.F[0]*rf/f0,1),'harmonics below F1']]);redraw('s8Svg');
+  s8v.tF=s8.F.map(x=>x*rf);s8v.tB=BW.map(x=>x*rf);s8v.tf0=f0}
+const s8pu=bind('s8P',v=>{s8.p=v;if(s8.link){s8.f=v;$('s8F').value=v;$('s8FO').textContent=(v>0?'+':'')+v+' st'}s8All()},v=>(v>0?'+':'')+v+' st');
+const s8fu=bind('s8F',v=>{s8.f=v;if(s8.link&&v!==s8.p){s8.link=false;$('s8Link').setAttribute('aria-pressed','false')}s8All()},v=>(v>0?'+':'')+v+' st');
+$('s8Link').addEventListener('click',()=>{s8.link=!s8.link;$('s8Link').setAttribute('aria-pressed',String(s8.link));if(s8.link){$('s8F').value=s8.p;s8fu();s8.link=true;$('s8Link').setAttribute('aria-pressed','true')}});
+document.querySelectorAll('[data-s8]').forEach(b=>b.addEventListener('click',()=>{const [p,f]=b.dataset.s8.split(',').map(Number);s8.link=false;$('s8Link').setAttribute('aria-pressed','false');$('s8P').value=p;s8pu();$('s8F').value=f;s8fu()}));
+s8pu();s8fu();
+
+/* ====================== PART 9: HARMONIZER ====================== */
+const s9={lead:52,held:new Set([52,56,59]),keep:true};
+const PURE={0:[1,1],1:[16,15],2:[9,8],3:[6,5],4:[5,4],5:[4,3],6:[45,32],7:[3,2],8:[8,5],9:[5,3],10:[9,5],11:[15,8]};
+{const kb=$('s9Kb');let h='';for(let m=48;m<=71;m++){const blk=[1,3,6,8,10].includes(m%12);h+=`<button type="button" data-k="${m}" class="${blk?'blk':''}" aria-pressed="false" aria-label="${nn(m)}">${nn(m)}</button>`}kb.innerHTML=h;
+  kb.querySelectorAll('[data-k]').forEach(b=>b.addEventListener('click',()=>{const m=+b.dataset.k;if(s9.held.has(m))s9.held.delete(m);else if(s9.held.size<6)s9.held.add(m);s9All()}))}
+const s9Src={vs:[],init(sr){this.sr=sr;this.build();this.vs.forEach(v=>v.init(sr))},build(){const keys=s9Keys();const old=this.vs;this.vs=keys.map((m,i)=>{const v=old[i]||new Voice({vd:10});v.vr=4.6+0.35*i;v.vd=10;return v});s9Tune();if(this.sr)this.vs.forEach((v,i)=>{if(!old[i])v.init(this.sr)})},
+  tick(){let s=0;for(const v of this.vs)s+=v.tick();return s/Math.sqrt(Math.max(1,this.vs.length))*0.9}};
+function s9Keys(){const k=[...s9.held].sort((a,b)=>a-b);return k.length?k:[s9.lead]}
+function s9Tune(){const keys=s9Keys(),lf=m2f(s9.lead);s9Src.vs.forEach((v,i)=>{const m=keys[i];if(m===undefined)return;const f=m2f(m)*Math.pow(2,(((i*37)%7)-3)/1200);const rf=s9.keep?1:f/lf;v.tF=ext(PB.m.ɑ).map(x=>x*rf);v.tB=BW.map(x=>x*rf);v.tf0=f;v.lk=null})}
+SRC.s9=s9Src;
+fig('s9Clock',(W,H)=>{const R=Math.min(W,H)/2-30,cx=W/2,cy=H/2,P=k=>{const a=TAU*k/12-Math.PI/2;return[cx+R*Math.cos(a),cy+R*Math.sin(a)]};let s=`<circle cx="${cx}" cy="${cy}" r="${R}" ${S('fill:none;stroke:var(--line);stroke-width:1.5')}/>`;
+  const pcs=[...new Set(s9Keys().map(m=>m%12))].sort((a,b)=>a-b);
+  if(pcs.length>1)s+=`<polygon points="${pcs.map(k=>P(k).map(v=>v.toFixed(1)).join(',')).join(' ')}" ${S('fill:color-mix(in srgb,var(--c5) 16%,transparent);stroke:var(--c5);stroke-width:2')}/>`;
+  for(let k=0;k<12;k++){const [x,y]=P(k),on=pcs.includes(k),ld=k===s9.lead%12,[lx,ly]=[cx+(R+18)*Math.cos(TAU*k/12-Math.PI/2),cy+(R+18)*Math.sin(TAU*k/12-Math.PI/2)];
+    if(ld)s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="12" ${S('fill:none;stroke:var(--c3);stroke-width:3')}/>`;
+    s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${on?7:3.5}" ${S(on?'fill:var(--c5)':'fill:var(--muted)')}/>`+tx(lx,ly+4,NOTE[k],on||ld?'k':'','middle')}
+  s+=tx(cx,cy+4,'sung: '+nn(s9.lead),'n','middle');return s});
+function s9All(){document.querySelectorAll('#s9Kb [data-k]').forEach(b=>{const m=+b.dataset.k;b.setAttribute('aria-pressed',String(s9.held.has(m)));b.classList.toggle('lead',m===s9.lead)});
+  const keys=s9Keys(),lf=m2f(s9.lead);let maxs=0;
+  const rows=keys.map(m=>{const n=m-s9.lead,r=Math.pow(2,n/12),pc=((n%12)+12)%12,oc=Math.floor(n/12),pr=PURE[pc][0]/PURE[pc][1]*Math.pow(2,oc),dev=cents(r/pr);if(Math.abs(n)>Math.abs(maxs))maxs=n;
+    return`<tr><td>${nn(m)}</td><td class="r">${n>0?'+':''}${n}</td><td class="r">×${fmt(r,3)}</td><td class="r">${n===0?'sung':PURE[pc][0]*(oc>=0?Math.pow(2,oc):1)+'/'+PURE[pc][1]*(oc<0?Math.pow(2,-oc):1)}</td><td class="r">${n===0?'0':(dev>0?'+':'')+fmt(dev,1)}¢</td><td class="r">${fmt(17/(s9.keep?1:r),1)} cm</td></tr>`}).join('');
+  $('s9Tbl').innerHTML=`<thead><tr><th>Note</th><th class="r">Shift, st</th><th class="r">Ratio</th><th class="r">Pure</th><th class="r">Off pure</th><th class="r">Tract</th></tr></thead><tbody>${rows}</tbody>`;
+  $('s9Big').textContent=keys.length;$('s9Tag').textContent=keys.length===1?'voice':'voices';const rm=Math.pow(2,maxs/12);
+  $('s9Sub').textContent=`Sung note ${nn(s9.lead)}, ${hz(lf)}. Largest shift ${maxs>0?'+':''}${maxs} semitones, ×${fmt(rm,2)}. ${s9.keep?'With formants held, every copy keeps a 17 cm tube.':`With formants moving, the farthest copy sounds like a ${fmt(17/rm,1)} cm tube.`}`;
+  redraw('s9Clock');s9Src.build()}
+const s9u=bind('s9L',v=>{const d=v-s9.lead;s9.lead=v;s9.held=new Set([...s9.held].map(m=>m+d).filter(m=>m>=48&&m<=71));s9All()},nn);
+document.querySelectorAll('[data-ch]').forEach(b=>b.addEventListener('click',()=>{s9.held=new Set(b.dataset.ch.split(',').map(n=>s9.lead+ +n).filter(m=>m>=48&&m<=71));s9All()}));
+$('s9Keep').addEventListener('click',()=>{s9.keep=!s9.keep;$('s9Keep').setAttribute('aria-pressed',String(s9.keep));$('s9Keep').textContent=s9.keep?'Formants held':'Formants move';s9All()});
+s9u();
+
+/* ====================== PRACTICE ====================== */
+const g1={k:'ʌ',score:0,n:0,done:false};const g1v=new Voice({vd:8});
+SRC.g1={t:0,init(sr){this.sr=sr;this.t=0;g1v.set(PB.m[g1.k],130,true);g1v.init(sr)},tick(){this.t+=1/this.sr;g1v.amp=Math.min(1,this.t/0.04,(1.4-this.t)/0.1);if(this.t>1.4){this.done=true;return 0}return g1v.tick()}};
+function g1New(){const keys=Object.keys(PB.m);let k;do{k=keys[Math.floor(Math.random()*keys.length)]}while(k===g1.k);g1.k=k;g1.done=false;const [a,b]=PB.m[k];$('g1Q').textContent=`F1 ${fmt(a)} Hz · F2 ${fmt(b)} Hz`;
+  const opts=new Set([k]);while(opts.size<4)opts.add(keys[Math.floor(Math.random()*keys.length)]);const arr=[...opts].sort(()=>Math.random()-0.5);
+  $('g1Ans').innerHTML=arr.map(o=>`<button type="button" data-g1="${o}">${WORD[o]}</button>`).join('');$('g1Out').textContent=g1.n?`Score ${g1.score} of ${g1.n}. Pick a word.`:'Pick a word.';
+  $('g1Ans').querySelectorAll('[data-g1]').forEach(b=>b.addEventListener('click',()=>{if(g1.done)return;g1.done=true;g1.n++;const ok=b.dataset.g1===g1.k;if(ok)g1.score++;const [a2,b2]=PB.m[g1.k];
+    const why=(a2<400?'Low F1 means a closed jaw':a2>620?'High F1 means an open jaw':'A middling F1 means a half-open jaw')+'; '+(b2>1700?'high F2 means the tongue is forward.':b2<1100?'low F2 means the tongue is back.':'a middling F2 puts the tongue near the centre.');
+    $('g1Out').innerHTML=`<b class="${ok?'ok':'no'}">${ok?'Right.':'Not quite.'}</b> It's ${WORD[g1.k]} (${g1.k}). ${why} Score ${g1.score} of ${g1.n}.`}))}
+$('g1New').addEventListener('click',g1New);g1New();
+const g2={off:30,score:0,n:0,done:false};const g2v=new Voice({F:PB.w.ɑ,vd:0,fglide:0});
+SRC.g2={t:0,init(sr){this.sr=sr;this.t=0;g2v.set(PB.w.ɑ,220,true);g2v.init(sr)},tick(){const t=this.t;this.t+=1/this.sr;if(t>2.05){this.done=true;return 0}
+  const on=t<0.85?Math.min(1,t/0.04,(0.85-t)/0.06):t>1.15?Math.min(1,(t-1.15)/0.04,(2.0-t)/0.06):0;g2v.amp=Math.max(0,on);g2v.tf0=g2v.f0=220*(t>1?Math.pow(2,g2.off/1200):1);return g2v.tick()}};
+function g2New(){const opts=[5,15,30,60];g2.mag=opts[Math.floor(Math.random()*4)];g2.off=g2.mag*(Math.random()<0.5?-1:1);g2.done=false;$('g2Out').textContent=g2.n?`Score ${g2.score} of ${g2.n}. Listen, then answer.`:'Listen first, then answer.'}
+document.querySelectorAll('[data-g2]').forEach(b=>b.addEventListener('click',()=>{if(g2.done)return;g2.done=true;g2.n++;const ok=+b.dataset.g2===g2.mag;if(ok)g2.score++;
+  $('g2Out').innerHTML=`<b class="${ok?'ok':'no'}">${ok?'Right.':'Not quite.'}</b> The second note was ${g2.mag} cents ${g2.off>0?'sharp':'flat'}, a frequency ratio of ${fmt(Math.pow(2,g2.off/1200),4)}. Score ${g2.score} of ${g2.n}.`}));
+$('g2New').addEventListener('click',g2New);g2New();
+
+/* initial draws for every tool */
+s1All();
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1008 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Queues by the Numbers | Ashita AI</title>
+<link rel="icon" href="/assets/images/favicon.ico">
+<link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
+<meta name="description" content="Systems do not fall over when they are full. They fall over when they are busy. Work out queueing from a few formulas and watch simulations agree.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<style>
+
+:root{color-scheme:light;
+--paper:#f5f6f0;--card:#fbfbf8;
+--ink:#141824;--muted:#555a6c;
+--line:#dad7cf;
+--indigo:#4350b6;
+--navy:#2c4a6e;--night:#0a0e21;
+--c1:#4856bd;--c2:#c25237;
+--terra:#a7391e;--ochre:#915c08;
+--soft:#f6e4dc}
+
+
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font:16.5px/1.62 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:700;letter-spacing:-.022em;line-height:1.08;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(38px,6vw,60px)}
+h2{font-size:clamp(26px,3.3vw,36px)}
+h3{font-size:19px;letter-spacing:-.01em;margin-top:1.5em}
+p,ul,ol{max-width:68ch;margin:0 0 1em}
+ul,ol{padding-left:1.2em}
+li{margin-bottom:.45em}
+a{color:var(--indigo);text-underline-offset:3px}
+code,.mono,.big,output,.stat b,.kv dd,.eq,td{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+.band{padding-block:clamp(32px,4.5vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.series{font-size:14px;font-weight:600;color:var(--indigo);margin:0 0 10px}
+.series a{text-decoration:none}
+.hero{padding-bottom:22px}
+.htop{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px 52px;align-items:end}
+.thesis{font-size:19px;line-height:1.5;margin:0 0 10px}
+.howto{font-size:15px;color:var(--muted);margin:0}
+.howto i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c2);vertical-align:0}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 22px}
+.stat{border-top:2px solid var(--ink);padding-top:8px}
+.stat b{display:block;font-size:clamp(22px,2.5vw,29px);font-weight:500;white-space:nowrap}
+.stat span{display:block;font-size:14px;line-height:1.42;color:var(--muted)}
+.nightband{background:var(--night);color:#e8ebf3;padding:18px max(5vw,16px) 16px;border-block:1px solid #292d3d}
+.ihead{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px}
+.ihead .big{color:#e08a6c}
+.ihead .sub{color:#a5aabb}
+#qcv{display:block;width:100%;height:190px;margin-top:6px}
+.dial{position:relative;padding-bottom:30px}
+.dial input{accent-color:#d26a49}
+.ticks{position:absolute;left:0;right:0;bottom:0;height:28px;font:13px "JetBrains Mono",monospace;color:#a5aabb}
+.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap;top:4px}
+.ticks span::before{content:"";position:absolute;left:50%;top:-8px;height:6px;border-left:1px solid #4a5070}
+.ilab{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:#a5aabb}
+.nightband p{font-size:14px;color:#a5aabb;margin:0;max-width:none}
+nav.toc{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+nav.toc .wrap{display:flex;gap:2px;overflow-x:auto;padding:7px 0;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;font-size:15px;padding:8px 11px;border-radius:8px;color:var(--muted)}
+nav.toc a:hover,nav.toc a.on{color:var(--ink);background:var(--card)}
+nav.toc a.on{box-shadow:inset 0 -2px 0 var(--indigo)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:clamp(24px,4vw,56px);align-items:start}
+.alt{background:transparent}
+.tool{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,2.2vw,22px)}
+.tool+.tool{margin-top:18px}
+.tool h3{margin-top:0}
+.res{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}
+.big{font-size:clamp(34px,4.6vw,50px);font-weight:500;letter-spacing:-.03em;line-height:1.05;white-space:nowrap}
+.big.sim{color:var(--terra)}
+.tag{font-weight:600}
+.sub{color:var(--muted);font-size:15px}
+.cap{font-size:13.5px;color:var(--muted);margin:12px 0 0}
+.fig{position:relative;min-height:270px;margin-top:4px}
+.fig.s{min-height:190px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,system-ui,sans-serif;fill:var(--muted);paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+svg .g{stroke:var(--line)}
+.ctl{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 6.4em;align-items:center;gap:2px 12px}
+.ctl label{font-size:15px}
+.ctl output{text-align:right;font-size:15px;white-space:nowrap}
+input[type=range]{width:100%;height:40px;accent-color:var(--c2);cursor:pointer;margin:0}
+.pre{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 6px}
+button{font:500 14.5px Inter,system-ui,sans-serif;min-height:40px;padding:0 13px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--indigo)}
+button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+button.go{background:var(--indigo);color:#fff;border-color:var(--indigo)}
+:focus-visible{outline:2px solid var(--indigo);outline-offset:2px}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:10px 14px;margin:8px 0}
+.nums label{display:block;font-size:13.5px;color:var(--muted);margin-bottom:3px}
+input[type=number],textarea{width:100%;font:16px "JetBrains Mono",ui-monospace,monospace;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+input[readonly]{border-style:dashed;color:var(--indigo)}
+textarea{min-height:150px;resize:vertical;line-height:1.45}
+.eq{font-size:16px;background:var(--card);border-left:3px solid var(--ink);padding:10px 14px;border-radius:0 8px 8px 0;margin:0 0 1em;overflow-x:auto;white-space:nowrap;max-width:68ch}
+.math{border:1px dashed var(--muted);border-radius:10px;padding:12px 14px;font-size:15.5px;margin:0 0 1em;max-width:68ch}
+details.aside{border-left:3px solid var(--line);padding:2px 0 2px 14px;margin:0 0 1em;max-width:68ch;font-size:15.5px}
+details.aside summary{cursor:pointer;font-weight:600;color:var(--indigo);min-height:32px;display:flex;align-items:center}
+details.aside[open] summary{margin-bottom:6px}
+.note{font-size:14.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin:12px 0 0}
+.flag{display:inline-block;font-size:12.5px;font-weight:600;line-height:1.5;padding:0 8px;border-radius:999px;border:1px solid currentColor;color:var(--ochre);white-space:nowrap;vertical-align:1px}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:8px 16px;margin:10px 0 0}
+.kv div{border-top:1px solid var(--line);padding-top:6px}
+.kv dt{font-size:13.5px;color:var(--muted);line-height:1.35}
+.kv dd{margin:0;font-size:17px;white-space:nowrap}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13.5px;color:var(--muted);margin-top:4px}
+.key i{display:inline-block;width:18px;border-top:2.5px solid var(--ink);vertical-align:middle;margin-right:6px}
+.key i.d{border-top:2px dashed var(--c1)}
+.key i.o{width:9px;height:9px;border:0;border-radius:50%;background:var(--c2)}
+.key i.y{border-top:3px solid var(--c2)}
+.tbl{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal;font-family:Inter,system-ui,sans-serif}
+th{font-weight:600;color:var(--muted);font-size:13.5px}
+td small{color:var(--terra);font-size:13px}
+.rows{display:grid;gap:6px;margin-top:10px}
+.row{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) 4.8em;gap:10px;align-items:center;font-size:14.5px}
+.bar{height:16px;background:color-mix(in srgb,var(--line) 60%,transparent);border-radius:3px;position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--ink);border-radius:3px}
+.row.hot .bar i{background:var(--c1)}
+.row.simr .bar i{background:var(--c2)}
+.row.you .bar i{background:repeating-linear-gradient(90deg,var(--muted) 0 6px,transparent 6px 9px)}
+.row em{font-style:normal;text-align:right;font-family:"JetBrains Mono",monospace;white-space:nowrap}
+.verdict{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--soft);font-size:15px}
+.lessons{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-bottom:28px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:15px 17px}
+.card h3{margin:0 0 6px}
+.card p{font-size:15.5px;margin:0}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:16px;padding:12px 0;border-top:1px solid var(--line);margin:0}
+.tl b{font:500 22px/1.2 "JetBrains Mono",monospace;color:var(--indigo)}
+.tl p{margin:0;font-size:15.5px}
+.tl strong{display:block}
+.books p{margin-bottom:.9em}
+.src{font-size:15px;columns:2 340px;column-gap:40px;padding-left:1.1em}
+.src li{break-inside:avoid}
+.pq{font-size:17px;font-weight:600;margin:0 0 8px}
+.guess{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:8px 0}
+.guess div{flex:1 1 9em}
+.guess label{display:block;font-size:13.5px;color:var(--muted);margin-bottom:3px}
+footer{background:var(--night);color:#a5aabb;font-size:14.5px}
+footer a{color:#9cadf1}
+footer .snav{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 12px;padding:0;list-style:none}
+footer .snav li{margin:0}
+footer .snav b{color:#e8ebf3;font-weight:600}
+footer p{margin:0 0 6px;max-width:none}
+@media(max-width:860px){.two,.htop{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.ctl{grid-template-columns:minmax(0,1fr) 6.4em}.ctl input{grid-column:1/-1;grid-row:2}.row{grid-template-columns:minmax(0,8.5em) minmax(0,1fr) 4.6em}.stats{gap:14px 16px}.stat b{font-size:20px}table{font-size:13px}th,td{padding:6px 4px}.ticks{font-size:12px}.ticks span:nth-child(odd):not(:last-child){display:none}.thesis{font-size:17.5px}}
+
+/* ---- site integration ---- */
+:root{--paper:#F5F6F0;--card:#FFFFFF;--line:#D8DAD0;--accent:#2C4A6E;--crumb:#2C4A6E;
+--font-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+html{scroll-padding-top:64px}
+body{padding-top:env(safe-area-inset-top,0px)}
+a{color:var(--accent)}
+h1,h2,h3{font-family:var(--font-mono);font-weight:600;letter-spacing:-.02em;line-height:1.25;font-stretch:100%}
+h1{font-size:clamp(26px,5vw,36px)}
+h2{font-size:clamp(20px,3.4vw,24px)}
+h3{font-size:17px;letter-spacing:-.01em}
+.band{border-top:1px solid var(--line)}
+.hero{border-top:0}
+.crumb{font:500 12px/1.4 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--crumb);margin:0 0 12px;max-width:none}
+.crumb a{color:inherit;text-decoration:underline}
+nav.toc{top:env(safe-area-inset-top,0px)}
+.site-nav{max-width:1240px;margin:0 auto;padding:1rem 0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.site-nav img{height:64px;width:auto;display:block}
+.site-nav ul{list-style:none;margin:0 0 0 auto;padding:0;display:flex;gap:1.5rem;flex-wrap:wrap;max-width:none}
+.site-nav li{margin:0}
+.site-nav a{color:#000;font-family:var(--font-mono);font-size:14px;font-weight:500;text-decoration:underline}
+.site-nav a:hover{color:var(--accent)}
+footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px solid #000;padding-block:2rem;margin-top:0}
+.site-foot .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px}
+.site-foot p{margin:0;max-width:none}
+.site-foot a{color:var(--accent)}
+.gutter{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.more{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;max-width:none}
+.more .grp{font:500 12px/1 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#555);flex-basis:100%;margin-top:10px}
+.more .grp:first-child{margin-top:0}
+
+/* dark panels keep the artifact's dark palette inside, on the light site */
+.nightband{--paper:#0a0e21;--card:#15192b;--ink:#e8ebf3;--muted:#a5aabb;--line:#292d3d;--indigo:#9cadf1;--c1:#7c89e7;--c2:#d26a49;--terra:#e08a6c;--ochre:#d6a456;--soft:#2a1d22;--crumb:#9cadf1;width:min(1240px,calc(100% - 32px));margin:14px auto;border:0!important;border-radius:14px}
+.nightband{background:var(--night)}
+</style>
+</head>
+<body>
+<header class="gutter"><div class="site-nav">
+  <a href="/" style="border:none"><img src="/assets/images/ashita.jpg" alt="Ashita AI"></a>
+  <ul>
+    <li><a href="/">Home</a></li>
+    <li><a href="/projects/">Projects</a></li>
+    <li><a href="/blog/">Blog</a></li>
+    <li><a href="/by-the-numbers/">By the Numbers</a></li>
+    <li><a href="/about/">About</a></li>
+    <li><a href="/contact/">Contact</a></li>
+  </ul>
+</div></header>
+
+<header class="band hero">
+<div class="wrap">
+<p class="crumb"><a href="/by-the-numbers/">By the Numbers</a> / Queues</p>
+<div class="htop">
+<div>
+<h1>Queues by the Numbers</h1>
+<p class="thesis">Systems don't fall over when they're full. They fall over when they're busy, and busy starts a lot earlier than you'd think.</p>
+<p class="howto">This page works it out from a handful of formulas. Every chart puts the formula, in ink, next to a small simulation running in your browser, as <i></i> terracotta dots, so you can watch where the math holds and where it quietly stops working.</p>
+</div>
+<div class="stats">
+<div class="stat"><b>2.25×</b><span>More waiting at 90% busy than at 80%. Your 4-minute supermarket line becomes 9 minutes.</span></div>
+<div class="stat"><b>63%</b><span>Requests that hit a slow server when they fan out to 100 servers that are each slow 1% of the time.</span></div>
+<div class="stat"><b>64×</b><span>Database attempts from one click when 3 layers each try 4 times. A chain letter, forwarded three times.</span></div>
+<div class="stat"><b>24×</b><span>Faster tail for Google's BigTable after sending backup requests at 10 ms: 1,800 ms down to 74 ms, for 2% more traffic (Dean and Barroso, 2013).</span></div>
+</div>
+</div>
+</div>
+</header>
+<div class="nightband" aria-live="polite">
+<div class="wrap">
+<div class="ihead"><span class="big" id="hW">4.0×</span><span class="sub" id="hSub"></span></div>
+<canvas id="qcv" role="img" aria-label="Animated single-server queue with a trace of queue length over the last 30 seconds"></canvas>
+<div class="ilab"><span>Arrivals</span><span id="hNow"></span><span>Server</span></div>
+<div class="dial">
+<label for="hrho" style="font-size:14px;color:#a5aabb">Utilization ρ: <output id="hrhoO" style="color:#fff"></output></label>
+<input type="range" id="hrho" min="0.1" max="0.97" step="0.01" value="0.8">
+<div class="ticks" id="hticks"></div>
+</div>
+<p>This is one checkout. Shoppers arrive at random and take a random time to serve, slowed down so you can watch. The scale under the slider is the average wait in service times. Drag past 90% and keep an eye on the line.</p>
+</div>
+</div>
+<nav class="toc" aria-label="Sections"><div class="wrap"><a href="#little">Little's Law</a><a href="#stick">Hockey stick</a><a href="#servers">Many servers</a><a href="#tail">Tail and fan-out</a><a href="#scale">Scaling limits</a><a href="#overload">Overload</a><a href="#bursts">Bursts</a><a href="#practice">Practice</a><a href="#changed">What changed</a><a href="#sources">Sources</a></div></nav>
+
+<section class="band" id="little"><div class="wrap two">
+<div>
+<h2>Little's Law: count what's inside</h2>
+<p>Here is a trick that works on almost anything with a line. Count how fast things arrive and how long each one stays. Multiply, and you know how many are inside.</p>
+<div class="eq">L = λ · W</div>
+<p>A supermarket that lets in two shoppers a minute, each staying fifteen minutes, holds thirty shoppers on average. You don't need to know the layout, how many tills are open or who is holding up the deli counter. A service handling 2,000 queries a second, each holding a database connection for 4 ms, keeps eight connections busy. Same arithmetic.</p>
+<p>People leaned on this for decades before anyone proved it. John Little, the first doctoral student in operations research in the United States, was a young professor at the Case Institute of Technology in Cleveland when he published the proof in 1961. Until then it was a formula that kept turning up in specific queue models, with no general proof. He lived to 96.</p>
+<div class="math"><b>Why it works.</b> Draw every request as a bar from when it arrives to when it leaves, like the figure on the right. At any moment, the number of bars you cut through is how many are inside. Now add up the area of all the bars. You can sum it column by column (average number inside × time) or bar by bar (number of requests × average time each). It's the same area either way, so the two have to match.</div>
+<p>The catch is that it only talks about averages. Multiply p99 latency by the request rate and you get nothing useful. Count only what actually got in: if you're shedding load, rejected requests never took up any room. And measure over a long window on a system that isn't growing. While a backlog is building, the formula describes the past, not what the next request will face. The agent preset shows this: 90-second tasks measured over a 48-second window don't add up.</p>
+<p>You can draw the box anywhere. Around the waiting line alone, it gives you the average line length. Around the servers alone, it gives you how many are busy, which is utilization. That's the number the rest of this page is about.</p>
+</div>
+<div class="tool" aria-live="polite">
+<div class="res"><span class="big" id="ltBig">8</span><span class="tag" id="ltTag">in flight on average</span></div>
+<div class="sub" id="ltSub"></div>
+<div class="pre" role="group" aria-label="Solve for"><button data-solve="L" aria-pressed="true">Solve for L</button><button data-solve="lam" aria-pressed="false">Solve for λ</button><button data-solve="W" aria-pressed="false">Solve for W</button></div>
+<div class="nums">
+<div><label for="ltLam">λ, arrivals per second</label><input type="number" id="ltLam" min="0" step="any" value="2000"></div>
+<div><label for="ltW">W, time in system (ms)</label><input type="number" id="ltW" min="0" step="any" value="4"></div>
+<div><label for="ltL">L, in flight</label><input type="number" id="ltL" min="0" step="any" value="8" readonly></div>
+</div>
+<div class="pre"><button data-lt="2000,4">Postgres pool: 2,000 qps × 4 ms</button><button data-lt="0.8333,90000">Agents: 50/min × 90 s</button><button data-lt="1200,250">API: 1,200/s × 250 ms</button><button data-lt="0.0333,900000">Supermarket: 2/min × 15 min</button></div>
+<p class="cap">One sample path. Bars are requests: ink arrived inside the window, indigo were already in flight. Bottom: L(t).</p>
+<div class="fig" id="ltFig"><svg id="ltSvg" role="img" aria-label="Sample path: each request as a bar, and number in flight over time"></svg></div>
+<div class="key"><span><i></i>L(t)</span><span><i class="y"></i>time-average L, measured</span><span><i class="d"></i>λ × W, formula</span></div>
+<dl class="kv" id="ltKv"></dl>
+<div class="pre"><button id="ltNew">New sample path</button></div>
+<p class="note">Toy assumptions: Poisson arrivals, time in system lognormal with the mean W you set (coefficient of variation 1), unlimited concurrency. The identity does not care about any of these. The window holds about 40 arrivals so edge effects stay visible; when W is long compared with the window, the measured numbers drift apart, which is the window's fault, not the law's.</p>
+</div>
+</div></section>
+
+<section class="band alt" id="stick"><div class="wrap two">
+<div>
+<h2>Why the line explodes near 100%</h2>
+<p>You've felt this at the supermarket. The store gets a little busier and the line gets a lot longer. That isn't bad luck. For one checkout with shoppers arriving at random, the average wait in line, counted in service times, is</p>
+<div class="eq">W<sub>q</sub> / τ = ρ / (1 − ρ)</div>
+<p>where ρ (rho) is the share of time the cashier is busy. Try a few values. Half busy, you wait one service time. At 80%, four. At 90%, nine. At 99%, ninety-nine.</p>
+<p>So the step from 80% to 90% more than doubles the wait. The last ten points of utilization cost more than the first eighty, which is why a database at 95% isn't efficient. It's one bad minute away from a very long line.</p>
+<p>Randomness is the other ingredient. In 1961, the same year as Little's proof, John Kingman, a Cambridge mathematician just out of his undergraduate degree, showed how much it matters. (He went on to run the University of Bristol.) His approximation works for any pattern of arrivals and service:</p>
+<div class="eq">W<sub>q</sub> ≈ ρ/(1−ρ) · (c<sub>a</sub>² + c<sub>s</sub>²)/2 · τ</div>
+<p>The two c² terms measure how uneven things are: the gaps between arrivals, and the time each job takes. Random is 1 and clockwork is 0. Because they multiply the utilization term, smoothing things out works like adding capacity. Split long queries from short ones, or spread out bursty clients, and the line shrinks as if you'd bought hardware. If everything were perfectly regular there would be no line at all, even at 99% busy. Nothing real works that way, but it tells you where the waiting comes from.</p>
+<p>One thing never changes: going from 80% to 90% still multiplies the wait by 2.25, however uneven things are. Variability moves the whole curve up or down. It doesn't change the shape.</p>
+<details class="aside"><summary>Where Kingman's formula stops working</summary>
+<p>It's built for busy systems. It is exact for the fully random case, and whenever arrivals are random it matches the exact Pollaczek–Khinchine result. With non-random arrivals at moderate load it can be well off: set c<sub>a</sub>² to 0 or 4 at 50% and compare the dots with the curve. It also only gives you the average. Near saturation the wait is roughly exponential with that average, so p99 is about 4.6 times the mean there <span class="flag">heavy traffic only</span>.</p>
+</details>
+</div>
+<div class="tool" aria-live="polite">
+<div class="res"><span class="big" id="hsBig">4.0τ</span><span class="tag">mean wait in queue, Kingman</span></div>
+<div class="sub" id="hsSub"></div>
+<p class="cap">Mean wait in queue, in service times, against utilization</p>
+<div class="fig" id="hsFig"><svg id="hsSvg" role="img" aria-label="Mean queueing delay versus utilization: Kingman curve, M/M/1 reference and simulated points"></svg></div>
+<div class="key"><span><i></i>Kingman</span><span><i class="d"></i>M/M/1 reference</span><span><i class="o"></i>simulated, ±2 s.e.</span></div>
+<div class="ctl"><label for="hsR">Utilization ρ</label><input type="range" id="hsR" min="0.1" max="0.97" step="0.01" value="0.8"><output id="hsRO"></output></div>
+<div class="ctl"><label for="hsA">Arrival c<sub>a</sub>²</label><input type="range" id="hsA" min="0" max="4" step="0.25" value="1"><output id="hsAO"></output></div>
+<div class="ctl"><label for="hsS">Service c<sub>s</sub>²</label><input type="range" id="hsS" min="0" max="4" step="0.25" value="1"><output id="hsSO"></output></div>
+<div class="pre"><button data-hs="1,1">Random (M/M/1)</button><button data-hs="1,0">Fixed-cost work (M/D/1)</button><button data-hs="1,3">Mixed query costs</button><button data-hs="4,1">Bursty clients</button><button data-hs="0,0">Clockwork (D/D/1)</button></div>
+<p class="note">Toy assumptions: one first-come-first-served server, mean service time 1, gaps and service times drawn from gamma distributions with the chosen c² (0 means constant). Each dot averages 150,000 to 400,000 simulated customers after a 10% warm-up. Error bars come from 20 batch means; they are wide near saturation because the queue has a long memory there.</p>
+</div>
+</div></section>
+
+<section class="band" id="servers"><div class="wrap two">
+<div>
+<h2>One shared line beats many short ones</h2>
+<p>Ever notice that the other line always moves faster? With three checkouts, it usually does. The chance that yours is the fastest is only one in three.</p>
+<p>Airport security gets around this with one long snake feeding every lane. It looks worse and works far better. With 8 lanes, 80% busy and a minute per traveler, the shared snake averages about 17 seconds of waiting. Eight separate lines average four minutes, fourteen times longer, because with one line no lane sits idle while people are stuck behind a slow traveler next door.</p>
+<p>The math behind this comes from Copenhagen. In 1908 the Copenhagen Telephone Company hired a schoolteacher named Agner Krarup Erlang. Its chief engineer, Johan Jensen (the Jensen of Jensen's inequality), had met him through the Danish mathematical society, and he put Erlang in charge of a new lab. By 1909 Erlang had shown that phone calls arrive at random in exactly the sense this page uses. By 1917 he had formulas for how many lines and operators an exchange needed, which is the same question as how many database connections your service needs.</p>
+<div class="eq">W<sub>q</sub> = C(c, a) / (cμ − λ)</div>
+<p>Here c is the number of servers, a is how many are busy on average (Little's Law again) and C is Erlang's formula for the chance you have to wait at all. Bigger pools can also run hotter for the same wait, which is why huge call centers look so efficient.</p>
+<div class="math"><b>Where Erlang's formula comes from, without the matrix.</b> Think of the number of people in the system as a row of states: 0, 1, 2 and so on. Each state leaks to the next one up at the arrival rate and to the next one down at the rate the busy servers finish. Textbooks find the steady state as an eigenvector of a big matrix, but you don't need one. Picture a row of water tanks joined by pipes. Once things settle, each pipe carries the same flow both ways, so each tank's level is the one before it times a simple ratio. Fill them left to right, scale so the water adds up to 1, and Erlang's C is the share sitting in tanks c and above.</div>
+<p>Software builds separate lines by accident all the time: a connection pool per pod, a worker pool per shard, sticky routing, a thread pool per tenant. The fixes are a shared dispatcher, sending each job to the shortest line, or checking two lines at random and picking the shorter. A shared line has one requirement. The work has to be interchangeable, or one slow kind of job blocks everyone behind it.</p>
+<h3>Sizing a connection pool</h3>
+<p>A connection pool is Erlang's telephone exchange with connections instead of operators. Hold time is everything between checking a connection out and handing it back: the query, the network round trips and any application code that runs inside the transaction. Little's Law gives you the floor (rate × hold time), and Erlang adds the headroom so checkouts rarely wait.</p>
+<p>The ceiling usually comes from a rule of thumb on the PostgreSQL wiki that HikariCP's docs made famous: (core_count × 2) + effective_spindle_count. It's easy to misuse. It counts connections on the database server across every app instance, so 20 pods with pools of 10 are already asking for 200. It means physical cores, not hyperthreads. The spindle part dates from spinning disks, and HikariCP's own page says nobody has worked out how it holds on SSDs. It also ignores time a connection sits idle while your app thinks, which raises the floor without raising the ceiling. Use it as a place to start benchmarking, not as an answer.</p>
+<p>If the floor ends up above the ceiling, a bigger pool won't save you. It just moves the line out of the pool, where it's cheap and you can see it, into the database, where it turns into lock and CPU contention. Shorten the hold time or get a bigger database. The Postgres page covers what each connection costs the server in its <a href="/by-the-numbers/postgres/#conns">Connections section</a>.</p>
+<details class="aside"><summary>One more sizing rule: pool deadlock</summary>
+<p>If one thread can hold several connections at once, the pool needs at least T<sub>n</sub> × (C<sub>m</sub> − 1) + 1 of them, where T<sub>n</sub> is the number of threads and C<sub>m</sub> is the most connections one thread holds at the same time. Any fewer and every thread can end up holding some connections while it waits for one more.</p>
+</details>
+</div>
+<div>
+<div class="tool" aria-live="polite">
+<h3>One shared line or many separate ones</h3>
+<div class="res"><span class="big" id="mcBig">14×</span><span class="tag">longer average wait with separate lines</span></div>
+<p class="cap">Mean wait in service times (log scale) against utilization</p>
+<div class="fig" id="mcFig"><svg id="mcSvg" role="img" aria-label="Mean wait for one shared queue versus separate queues, against utilization"></svg></div>
+<div class="key"><span><i></i>shared, Erlang C</span><span><i class="d"></i>separate, one M/M/1 each</span><span><i class="o"></i>simulated</span></div>
+<div class="ctl"><label for="mcC">Servers c</label><input type="range" id="mcC" min="1" max="32" step="1" value="8"><output id="mcCO"></output></div>
+<div class="ctl"><label for="mcR">Utilization ρ</label><input type="range" id="mcR" min="0.3" max="0.97" step="0.01" value="0.8"><output id="mcRO"></output></div>
+<div class="tbl"><table id="mcTbl"></table></div>
+<p class="note">Formula on top, <span style="color:var(--terra)">simulated</span> underneath. Toy assumptions: Poisson arrivals, exponential service with mean τ, first come first served. Separate lines each get a random share of arrivals, like random load balancing over per-pod pools. 100,000 simulated customers each.</p>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Pool sizing: floor and ceiling</h3>
+<div class="nums">
+<div><label for="ps1">Queries/s, whole fleet</label><input type="number" id="ps1" min="1" step="any" value="2000"></div>
+<div><label for="ps2">Hold time per checkout (ms)</label><input type="number" id="ps2" min="0.01" step="any" value="4"></div>
+<div><label for="ps3">App instances</label><input type="number" id="ps3" min="1" step="1" value="12"></div>
+<div><label for="ps4">DB physical cores</label><input type="number" id="ps4" min="1" step="1" value="8"></div>
+<div><label for="ps5">Effective spindles</label><input type="number" id="ps5" min="0" step="1" value="0"></div>
+<div><label for="ps6">p99 checkout wait target (ms)</label><input type="number" id="ps6" min="0.01" step="any" value="2"></div>
+</div>
+<div class="pre"><button data-ps="2000,4,12,8,0,2">Healthy OLTP</button><button data-ps="2000,40,12,8,0,2">App logic inside transactions</button><button data-ps="300,5,40,4,0,2">Many small pods</button></div>
+<div class="rows" id="psRows"></div>
+<p class="verdict" id="psV"></p>
+<p class="note">Floor: Erlang C, treating connections as servers with exponential hold times, smallest pool meeting the p99 checkout target. Per-instance pools assume even load balancing and at least one connection per instance. Ceiling: (2 × cores) + spindles, the PostgreSQL wiki starting point. Both are toy models; benchmark around them.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band alt" id="tail"><div class="wrap two">
+<div>
+<h2>Fan-out turns rare slowness into the normal case</h2>
+<p>Drive across town through 100 traffic lights, each red only 1% of the time. You'll still stop at least once on 63% of trips. A request that has to hear back from 100 servers makes the same drive.</p>
+<div class="eq">P(at least one slow) = 1 − (1 − p)<sup>n</sup></div>
+<p>The 63% isn't a quirk of these particular numbers. Whenever the fan-out is the inverse of the slow rate (100 servers at 1%, or 1,000 at 0.1%), the answer settles near 1 − 1/e, about 63%.</p>
+<p>In February 2013 two senior Google engineers, Jeff Dean and Luiz André Barroso, wrote this up as "The Tail at Scale." Their point was that a big system can't get rid of slowness any more than a city can get rid of red lights, so it has to be built to live with it. They described a few ways:</p>
+<ul>
+<li><b>Hedged requests.</b> Send a backup copy after a short delay and take whichever answer arrives first. In their BigTable test, reading 1,000 keys spread over 100 servers, hedging after 10 ms cut the p99.9 from 1,800 ms to 74 ms for about 2% more requests.</li>
+<li><b>Tied requests.</b> Queue the request on two servers at once; whichever starts first tells the other to drop it. On a mostly idle cluster the median fell 16% and the p99.9 nearly 40%.</li>
+<li><b>Micro-partitions and canaries.</b> Use many more partitions than machines, so load can move in small pieces, and try a request on one or two servers before sending it to all of them.</li>
+</ul>
+<p>All of this assumes slowness comes from the server, not the request. A backup request rescues a server that's paused for garbage collection or stuck next to a noisy neighbor. It does nothing for a query that's simply expensive, because that query is slow on every copy. Hedge it and you double the load at the worst possible moment. Move the last slider to watch the formula and the simulation split apart. Hedges are extra traffic too, so cap them (gRPC's retry throttling covers hedges) and cancel the loser.</p>
+</div>
+<div class="tool" aria-live="polite">
+<div class="res"><span class="big" id="taBig">63%</span><span class="tag">of requests hit a slow server</span></div>
+<div class="sub" id="taSub"></div>
+<p class="cap">Share of requests touching at least one slow shard, against fan-out (shards, log scale)</p>
+<div class="fig" id="taFig"><svg id="taSvg" role="img" aria-label="Probability of at least one slow shard versus fan-out"></svg></div>
+<div class="key"><span><i></i>no hedging</span><span><i class="d"></i>with hedging, independent slowness</span><span><i class="o"></i>simulated</span></div>
+<div class="ctl"><label for="taN">Fan-out n</label><input type="range" id="taN" min="0" max="3" step="0.01" value="2"><output id="taNO"></output></div>
+<div class="ctl"><label for="taP">Shard slow, p</label><input type="range" id="taP" min="-3" max="-1" step="0.01" value="-2"><output id="taPO"></output></div>
+<div class="ctl"><label for="taD">Hedge after</label><input type="range" id="taD" min="0" max="60" step="1" value="10"><output id="taDO"></output></div>
+<div class="ctl"><label for="taF">Slowness caused by the request</label><input type="range" id="taF" min="0" max="1" step="0.05" value="0"><output id="taFO"></output></div>
+<div class="tbl"><table id="taTbl"></table></div>
+<p class="verdict" id="taCliff" hidden>Hedged p99 sits on a cliff here. About 1% of requests hit a shard that is slow on both copies (n·p² ≈ 1%), so p99 can land anywhere from tens of milliseconds to over 500 ms depending on a handful of samples. Read the "slower than 100 ms" row instead; percentiles near a step in the distribution are just as fragile on production dashboards.</p>
+<p class="note">Formula on top, <span style="color:var(--terra)">simulated</span> underneath. Toy assumptions: a normal shard answers in about 5 ms (lognormal, σ = 0.4); a slow one takes 0.5 to 1.5 s, echoing the paper's one-second example. Request latency is the slowest shard. A hedge goes to an independent replica; with "caused by the request" above 0, that share of slow shards are slow on the replica too. Formula columns assume independence. Simulation: up to 5,000 requests.</p>
+</div>
+</div></section>
+
+<section class="band" id="scale"><div class="wrap two">
+<div>
+<h2>Why more workers can make things slower</h2>
+<p>In 1967 IBM's Gene Amdahl made an argument that still ends design meetings. If part of a job has to run one step at a time, no amount of parallel hardware gets you past it. Picture a kitchen where every plate passes one inspector. Hire more cooks and the inspector becomes the restaurant's speed limit.</p>
+<p>Amdahl's curve flattens out, but it never goes down, and real systems do go down. Neil Gunther, a performance analyst, ran into this while modeling tightly coupled Unix multiprocessors and added a second cost: keeping everyone in sync. Think of a team where everyone has to talk to everyone. Ten people means 45 conversations; twenty means 190. He set it out in full in his 2007 book <i>Guerrilla Capacity Planning</i> as the Universal Scalability Law:</p>
+<div class="eq">X(N) = λN / (1 + σ(N−1) + κN(N−1))</div>
+<p>σ (sigma) is contention: waiting for something shared, like a lock, a hot row or a single writer. κ (kappa) is the cost of staying in sync: cache lines bouncing between cores, locks changing hands, nodes invalidating each other's copies. If κ is above zero at all, the curve has a peak at N* = √((1 − σ)/κ). Past that point, adding workers lowers throughput. The PostgreSQL wiki describes this exact shape for database connections, a climb, a knee and then a fall, and it's the other reason the pool ceiling above exists.</p>
+<p>You can fit the law to a handful of load-test results. Rearranged, it becomes a simple quadratic, N/X(N) = (1/λ)(1 + σ(N−1) + κN(N−1)), so an ordinary least-squares fit gives you λ, σ and κ. Paste your own numbers into the tool.</p>
+<div class="math"><b>Least squares, in plain terms.</b> Each measured point pulls the curve toward itself. The fit picks the three knob settings that make the total squared miss as small as possible. At that setting, nudging any one knob no longer helps, which gives you three balance conditions, one per knob. Three equations, three unknowns, solved like a simultaneous-equations problem from school.</div>
+<p>Be careful with the fit. If your data stops before the knee, κ and the peak are guesses, and the tool will say so. Fitting it this way gives the low-N points extra weight. A negative σ means things got better than linear, usually because caches warmed up. And the law describes rather than diagnoses: it tells you there's a syncing cost, not where it lives.</p>
+</div>
+<div class="tool" aria-live="polite">
+<div class="res"><span class="big" id="usBig">N* ≈ 32</span><span class="tag">peak concurrency</span></div>
+<div class="sub" id="usSub"></div>
+<p class="cap">Throughput against concurrency</p>
+<div class="fig" id="usFig"><svg id="usSvg" role="img" aria-label="Measured throughput with fitted USL and Amdahl curves"></svg></div>
+<div class="key"><span><i class="o"></i>measured</span><span><i></i>USL fit</span><span><i class="d"></i>Amdahl fit (κ = 0)</span></div>
+<div class="pre" id="usSets"></div>
+<label for="usData" style="font-size:14px;color:var(--muted)">Your data: one "N throughput" pair per line</label>
+<textarea id="usData" spellcheck="false"></textarea>
+<dl class="kv" id="usKv"></dl>
+<p class="verdict" id="usWarn" hidden></p>
+<p class="note">The preset datasets are synthetic samples generated from known σ and κ plus 3% noise, so you can check how well the fit recovers them. Paste your own load-test results to replace them.</p>
+</div>
+</div></section>
+
+<section class="band alt" id="overload"><div class="wrap two">
+<div>
+<h2>Overload: when retries keep a system down</h2>
+<p>Here's the strangest failure on this page. A server can be 100% busy and 0% useful.</p>
+<p>It goes like this. Something knocks the system over for a moment: a traffic spike, or a few seconds of lost capacity. Requests start timing out, so clients retry. The server still finishes the abandoned originals, which means it spends all its time on work nobody is waiting for, while the retries keep the line full. Then the trigger goes away and the system stays down. Nathan Bronson and three colleagues named this a metastable failure at HotOS in 2021. A year later, Lexiang Huang and colleagues took apart 22 of them across 11 organizations, and cited AWS's outage of 7 December 2021 as a fresh case. The simulation on the right fails the same way, and you can try the fixes on it.</p>
+<p>Retries also multiply on the way down the stack, like a chain letter. If each of d layers tries r + 1 times, one click can turn into (r + 1)<sup>d</sup> attempts at the bottom. Google's SRE book counts 64 database attempts for three layers that each try four times. AWS's Builders' Library counts 243 for five layers that each try three times. Retries are great for one-off glitches. They're poison during overload, because they add load at the exact moment there's none to spare.</p>
+<p>The fixes the industry has settled on over the last fifteen years:</p>
+<ul>
+<li><b>Retry budgets.</b> Limit retries as a share of all traffic, not per request. gRPC stops retrying (and hedging) once too many recent calls have failed, and AWS SDKs have used a token bucket for retries since 2016.</li>
+<li><b>Drop expired work.</b> Pass deadlines along so a server can skip requests whose client has already given up.</li>
+<li><b>Controlled delay.</b> Facebook's version of CoDel: once the line hasn't been empty for 100 ms, anything that has waited more than 5 ms gets dropped. Those numbers worked across a wide range of their services, and CoDel itself (Nichols and Jacobson, 2012) uses the same 5 ms and 100 ms for network routers.</li>
+<li><b>Adaptive LIFO.</b> Serve the newest request first once a backlog forms, since the oldest ones have probably timed out. In the simulation it brings goodput back fast but leaves thousands of stale requests sitting in the line. Pair it with controlled delay and watch the peak queue drop.</li>
+<li><b>Small queues.</b> The SRE book suggests queues no bigger than half the thread pool, and notes that Gmail often runs servers with no queue at all.</li>
+<li><b>Adaptive concurrency limits.</b> Netflix in 2018 and Uber's Cinnamon in 2023 borrow an idea from TCP Vegas: watch latency and let it tell you how many requests to have in flight.</li>
+<li><b>Backpressure.</b> Tell callers to slow down instead of buffering their work: bounded channels, consumers that pull, a 429 with Retry-After.</li>
+</ul>
+</div>
+<div>
+<div class="tool" aria-live="polite">
+<h3>Retry amplification</h3>
+<div class="res"><span class="big" id="raBig">64×</span><span class="tag">attempts at the bottom layer</span></div>
+<div class="sub" id="raSub"></div>
+<div class="ctl"><label for="raR">Retries per layer r</label><input type="range" id="raR" min="0" max="5" step="1" value="3"><output id="raRO"></output></div>
+<div class="ctl"><label for="raD">Layers d</label><input type="range" id="raD" min="1" max="8" step="1" value="3"><output id="raDO"></output></div>
+<div class="pre"><button data-ra="3,3">SRE book: 3 layers, 4 tries</button><button data-ra="2,5">AWS: 5 layers, 3 tries</button></div>
+<div class="rows" id="raRows"></div>
+<p class="note">Worst case, when every attempt fails. The budget line assumes each layer caps retries at 10% of its traffic, a common style of budget; check your own library's rule.</p>
+</div>
+<div class="tool" aria-live="polite">
+<h3>A metastable failure, simulated</h3>
+<div class="res"><span class="big sim" id="msBig">0%</span><span class="tag" id="msTag"></span></div>
+<div class="sub" id="msSub"></div>
+<p class="cap">Requests per second over a 40 s run. Shaded: the capacity dip.</p>
+<div class="fig" id="msFig"><svg id="msSvg" role="img" aria-label="Offered attempts and goodput over time, with a capacity dip"></svg></div>
+<div class="key"><span><i class="y"></i>goodput, simulated (answered before timeout)</span><span><i class="d"></i>attempts offered</span><span><i></i>capacity</span></div>
+<div class="pre" role="group" aria-label="Defences"><button data-ms="budget" aria-pressed="false">Retry budget</button><button data-ms="expire" aria-pressed="false">Drop expired</button><button data-ms="codel" aria-pressed="false">Controlled delay</button><button data-ms="lifo" aria-pressed="false">Adaptive LIFO</button></div>
+<div class="ctl"><label for="msL">Load</label><input type="range" id="msL" min="0.5" max="0.95" step="0.05" value="0.8"><output id="msLO"></output></div>
+<div class="ctl"><label for="msR">Retries</label><input type="range" id="msR" min="0" max="4" step="1" value="2"><output id="msRO"></output></div>
+<div class="ctl"><label for="msT">Client timeout</label><input type="range" id="msT" min="50" max="1000" step="50" value="200"><output id="msTO"></output></div>
+<div class="ctl"><label for="msC">Capacity in dip</label><input type="range" id="msC" min="0" max="0.9" step="0.05" value="0.4"><output id="msCO"></output></div>
+<div class="ctl"><label for="msU">Dip length</label><input type="range" id="msU" min="0" max="10" step="0.5" value="4"><output id="msUO"></output></div>
+<p class="note">Toy assumptions: one server, 1,000 requests/s capacity (exponential service, 1 ms mean), Poisson users, a retry 0 to 20 ms after a timeout or a fast rejection. The server finishes abandoned requests unless "Drop expired" is on. Retry budget: 0.1 token per new request, bucket of 10. Controlled delay: once the queue has been non-empty for 100 ms, shed anything that waited over 5 ms. The dip starts at 8 s.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="bursts"><div class="wrap two">
+<div>
+<h2>Bursts: same average, much longer line</h2>
+<p>An airport checkpoint that screens 600 people an hour has an easy morning when they trickle in and an awful one when four tour buses pull up at once. Same number of people. The difference is how they arrive, and most capacity plans assume the gentle version: random, independent arrivals, which the textbooks call Poisson.</p>
+<p>Agent workloads are tour buses by design <span class="flag">framing</span>. One planning step fires off a batch of tool calls, lookups or queries within a few milliseconds, then goes quiet while the model thinks. Real LLM traffic already looks lumpy. BurstGPT, built from 10.31 million requests to Azure OpenAI services over 213 days, traced memory-related failures in serving systems back to short bursts. ServeGen (2025) found that the Poisson model often fits poorly.</p>
+<p>The simplest tour bus is a batch of b requests arriving together, with the batches themselves arriving at random. The average rate and utilization don't change. The exact average wait does:</p>
+<div class="eq">W<sub>q</sub> / τ = ρ(b+1) / (2(1−ρ)) + (b−1)/2</div>
+<p>At 70% busy, batches of eight wait 14 service times on average, six times what a Poisson plan predicts. Some of that you pay even on an idle server, because the last person off the bus waits for the seven ahead. That part comes from the burst, not the load, so no amount of spare capacity removes it. Shaping does: add jitter, cap how many calls each agent can have in flight, or give each agent a token bucket.</p>
+<details class="aside"><summary>Where the formula comes from, and what it leaves out</summary>
+<p>Treat each bus as one big job whose size is the sum of b service times, apply the Pollaczek–Khinchine formula to the buses, then add the average wait behind your own busmates, (b−1)/2 service times. Set b = 1 and you get back the ordinary single-checkout result.</p>
+<p>Real bursts vary in size and spread out over a few milliseconds, so identical, simultaneous batches are the pessimistic simple case. Bursts that line up across agents (the same schedule, prompt template or upstream event) are worse than independent ones, and no single-queue formula sees that. LLM calls also vary enormously in how long they take, because output length varies, which raises c<sub>s</sub>² on top.</p>
+</details>
+</div>
+<div class="tool" aria-live="polite">
+<div class="res"><span class="big" id="buBig">6.0×</span><span class="tag">the wait a Poisson plan predicts</span></div>
+<div class="sub" id="buSub"></div>
+<p class="cap">The same mean rate, two ways</p>
+<div class="fig s" id="buStripFig"><svg id="buStrip" role="img" aria-label="Arrival timelines: Poisson arrivals spread out versus the same number of arrivals in batches"></svg></div>
+<p class="cap">Mean wait in queue, in service times, against utilization</p>
+<div class="fig" id="buFig"><svg id="buSvg" role="img" aria-label="Mean queueing delay for Poisson and batch arrivals versus utilization"></svg></div>
+<div class="key"><span><i></i>batches, exact</span><span><i class="d"></i>Poisson reference (M/M/1)</span><span><i class="o"></i>simulated</span></div>
+<div class="ctl"><label for="buR">Utilization ρ</label><input type="range" id="buR" min="0.1" max="0.95" step="0.01" value="0.7"><output id="buRO"></output></div>
+<div class="ctl"><label for="buB">Burst size b</label><input type="range" id="buB" min="1" max="32" step="1" value="8"><output id="buBO"></output></div>
+<dl class="kv" id="buKv"></dl>
+<p class="note">Toy assumptions: one first-come-first-served server, exponential service with mean τ, batches of exactly b arriving together, batch arrivals Poisson. 150,000 simulated requests per dot.</p>
+</div>
+</div></section>
+
+<section class="band alt" id="practice"><div class="wrap">
+<h2>Practice: guess first, then run it</h2>
+<p>Queue math is easy to underestimate, so check your gut. Commit to a number first. The reveal runs the formula and a fresh simulation side by side.</p>
+<div class="two" style="margin-top:18px">
+<div class="tool" aria-live="polite">
+<p class="pq" id="pq1Q"></p>
+<div class="pre" role="group" aria-label="Utilization"><button data-p1="0.8" aria-pressed="false">80% busy</button><button data-p1="0.9" aria-pressed="true">90% busy</button><button data-p1="0.95" aria-pressed="false">95% busy</button></div>
+<div class="guess"><div><label for="p1g">Your p99 guess (ms)</label><input type="number" id="p1g" min="0" step="any" placeholder="e.g. 50"></div><button class="go" id="p1go">Run the simulation</button></div>
+<div id="p1out" hidden>
+<div class="res"><span class="big" id="p1Big"></span><span class="tag" id="p1Tag"></span></div>
+<div class="rows" id="p1Rows"></div>
+<p class="verdict" id="p1V"></p>
+</div>
+<p class="note">One server, Poisson arrivals, exponential service with a 10 ms mean. Response time is wait plus service; in this model it is exponential with mean τ/(1−ρ), so its p99 is ln(100) ≈ 4.6 times that mean. Simulation: 1,000,000 requests.</p>
+</div>
+<div class="tool" aria-live="polite">
+<p class="pq" id="pq2Q"></p>
+<div class="guess"><div><label for="p2g">Your guess (attempts)</label><input type="number" id="p2g" min="0" step="1" placeholder="e.g. 12"></div><button class="go" id="p2go">Reveal</button><button id="p2new">New stack</button></div>
+<div id="p2out" hidden>
+<div class="res"><span class="big" id="p2Big"></span><span class="tag" id="p2Tag"></span></div>
+<div class="rows" id="p2Rows"></div>
+<p class="verdict" id="p2V"></p>
+</div>
+<p class="note">Worst case: the database is down, so every attempt at every layer fails and every layer spends its full retry allowance on each call it receives.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="changed"><div class="wrap">
+<h2>What the last fifteen years taught us</h2>
+<div class="lessons">
+<div class="card"><h3>Utilization targets are variability targets</h3><p>"Run at 70%" means nothing without c². Smoothing arrivals and separating work classes is capacity you get without buying hardware.</p></div>
+<div class="card"><h3>Design for the tail, then the fan-out</h3><p>Every fan-out multiplies the chance of meeting a p99. Budget latency per hop from the end-to-end percentile, and hedge only server-caused slowness.</p></div>
+<div class="card"><h3>Bound everything</h3><p>Queues, retries, in-flight requests and pools all need explicit limits. An unbounded queue is a latency bomb with a delayed fuse.</p></div>
+<div class="card"><h3>Retries are load</h3><p>Budget them globally, add jitter, and retry at one layer only. Per-request retry counts multiply across layers.</p></div>
+<div class="card"><h3>Overload is a state, not a level</h3><p>Metastable systems stay broken after the trigger is gone. Test recovery from a dip, not just peak throughput, and shed or drop stale work.</p></div>
+<div class="card"><h3>Static limits rot</h3><p>Capacity changes with every deploy, cache state and neighbour. Limits that track latency have replaced hand-tuned constants at Netflix and Uber.</p></div>
+</div>
+<div class="two">
+<div>
+<h3 style="margin-top:0">Timeline</h3>
+<ol class="tl">
+<li><b>2012</b><p><strong>CoDel</strong>Nichols and Jacobson control queue delay rather than queue length; published as RFC 8289 (Experimental) in 2018.</p></li>
+<li><b>2013</b><p><strong>The Tail at Scale</strong>Dean and Barroso make tail tolerance a design goal: hedged and tied requests, micro-partitions.</p></li>
+<li><b>2015</b><p><strong>Fail at Scale; backoff with jitter</strong>Facebook publishes controlled delay, adaptive LIFO and client concurrency caps. AWS shows jitter cuts contention from synchronized retries.</p></li>
+<li><b>2016</b><p><strong>SRE book; SDK retry buckets</strong>Google's cascading-failures chapter: retry budgets, 64× amplification, small queues. AWS SDKs gain token-bucket retry limits.</p></li>
+<li><b>2017</b><p><strong>gRPC retry design</strong>Retry and hedging policies ship with built-in throttling.</p></li>
+<li><b>2018</b><p><strong>Adaptive concurrency limits</strong>Netflix open-sources limits derived from TCP congestion control.</p></li>
+<li><b>2021</b><p><strong>Metastable failures</strong>Bronson and colleagues name the pattern and its sustaining effects.</p></li>
+<li><b>2022</b><p><strong>Metastable failures in the wild</strong>22 incidents across 11 organizations, written as AWS's December 2021 outage unfolded.</p></li>
+<li><b>2023</b><p><strong>Cinnamon</strong>Uber runs TCP-Vegas-style adaptive concurrency across a wide range of services.</p></li>
+<li><b>2024 to 2025</b><p><strong>LLM traffic is bursty</strong>BurstGPT and ServeGen trace production LLM serving and find arrivals that Poisson models poorly.</p></li>
+</ol>
+</div>
+<div>
+<h3 style="margin-top:0" id="open">Open questions</h3>
+<div class="lessons" style="grid-template-columns:minmax(0,1fr);gap:12px">
+<div class="card"><h3>What arrival model fits agents?</h3><p>One decision spawns a tree of calls with heavy-tailed service times. Batch-Poisson is a first cut; there is no standard model yet <span class="flag">open</span>.</p></div>
+<div class="card"><h3>Predicting metastability</h3><p>Bronson and colleagues called a systematic defence against unknown metastable failures an open problem. A 2026 preprint offers a causal characterization and a prediction methodology; whether it becomes tooling is open.</p></div>
+<div class="card"><h3>Admission control for unequal work</h3><p>CoDel-style control assumes requests of similar cost. LLM calls and analytical queries differ by orders of magnitude, so delay alone is a weak signal <span class="flag">framing</span>.</p></div>
+<div class="card"><h3>Many small pools</h3><p>A database or branch per agent means many small separate pools: the expensive configuration from the many-servers section, multiplied. Shared poolers help only if the work is interchangeable <span class="flag">framing</span>.</p></div>
+<div class="card"><h3>Autoscaling versus the hockey stick</h3><p>Near ρ = 1 queues build in seconds while scale-out takes minutes. How much headroom a given scale-out lag requires is still answered by load tests rather than formulas <span class="flag">framing</span>.</p></div>
+</div>
+</div>
+</div>
+<h3 id="reading">Further reading</h3>
+<div class="books">
+<p><b>Mor Harchol-Balter, <i>Performance Modeling and Design of Computer Systems: Queueing Theory in Action</i> (Cambridge University Press, 2013).</b> The book that brings queueing theory back to computer science. It is organized around puzzles a systems designer actually faces, such as one fast machine or n slow ones, and its exercises are where the counterintuitive lessons live.</p>
+<p><b>Neil J. Gunther, <i>Guerrilla Capacity Planning</i> (Springer, 2007).</b> The full presentation of the Universal Scalability Law, written for people who plan capacity three months ahead with whatever data they have. Read chapters 4 to 6 before fitting your own load tests.</p>
+<p><b>Betsy Beyer, Chris Jones, Jennifer Petoff and Niall Richard Murphy (eds.), <i>Site Reliability Engineering</i> (O'Reilly, 2016).</b> Chapter 22, on cascading failures, is the clearest practitioner account of retry budgets, queue sizing and load shedding, and it is free to read online.</p>
+<p><b>Leonard Kleinrock, <i>Queueing Systems, Volume 1: Theory</i> (Wiley, 1975).</b> The classic graduate text from UCLA, with birth-death chains, M/G/1 and G/G/1 worked through step by step. Dense, but the classic M/M/c and M/G/1 results on this page are derived in it.</p>
+</div>
+</div></section>
+
+<section class="band alt" id="sources"><div class="wrap">
+<h2>Sources</h2>
+<ul class="src">
+<li><a href="https://doi.org/10.1287/opre.9.3.383">Little (1961), A Proof for the Queuing Formula: L = λW, Operations Research 9(3)</a></li>
+<li><a href="https://pubsonline.informs.org/do/10.1287/orms.2025.01.10/full/">INFORMS (2025), Tribute to John D.C. Little</a></li>
+<li><a href="https://www.informs.org/Explore/History-of-O.R.-Excellence/Biographical-Profiles/Little-John-D.-C">INFORMS biographical profile: John D.C. Little</a></li>
+<li><a href="https://people.cs.umass.edu/~emery/classes/cmpsci691st/readings/OS/Littles-Law-50-Years-Later.pdf">Little (2011), Little's Law as Viewed on Its 50th Anniversary</a></li>
+<li><a href="https://doi.org/10.1017/S0305004100036094">Kingman (1961), The single server queue in heavy traffic</a></li>
+<li><a href="https://mathshistory.st-andrews.ac.uk/Biographies/Kingman/">MacTutor: John Kingman</a></li>
+<li><a href="https://arxiv.org/abs/2206.09844">Boon, Janssen, van Leeuwaarden (2022), heavy-traffic limit of the G/G/1 wait</a></li>
+<li><a href="https://www.informs.org/Explore/History-of-O.R.-Excellence/Biographical-Profiles/Erlang-Agner-Krarup">INFORMS biographical profile: Agner Krarup Erlang</a></li>
+<li><a href="https://wiki.postgresql.org/wiki/Number_Of_Database_Connections">PostgreSQL wiki: Number Of Database Connections</a></li>
+<li><a href="https://github.com/brettwooldridge/HikariCP/wiki/About-Pool-Sizing">HikariCP wiki: About Pool Sizing</a></li>
+<li><a href="https://cacm.acm.org/research/the-tail-at-scale/">Dean and Barroso (2013), The Tail at Scale, CACM 56(2)</a></li>
+<li>Amdahl (1967), Validity of the single processor approach to achieving large scale computing capabilities, AFIPS</li>
+<li><a href="https://doi.org/10.1007/978-3-540-31010-5">Gunther (2007), Guerrilla Capacity Planning, Springer</a></li>
+<li><a href="https://arxiv.org/abs/0808.1431">Gunther, A General Theory of Computational Scalability Based on Rational Functions</a></li>
+<li><a href="https://sre.google/sre-book/addressing-cascading-failures/">Google SRE book, ch. 22: Addressing Cascading Failures</a></li>
+<li><a href="https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/">Amazon Builders' Library: Timeouts, retries, and backoff with jitter</a></li>
+<li><a href="https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/">Brooker (2015), Exponential Backoff and Jitter</a></li>
+<li><a href="https://grpc.io/docs/guides/retry/">gRPC retry guide and retry throttling</a></li>
+<li><a href="https://pure.psu.edu/en/publications/metastable-failures-in-distributed-systems/">Bronson et al. (2021), Metastable Failures in Distributed Systems, HotOS</a></li>
+<li><a href="https://www.usenix.org/conference/osdi22/presentation/huang-lexiang">Huang et al. (2022), Metastable Failures in the Wild, OSDI</a></li>
+<li><a href="https://arxiv.org/abs/2606.00942">Characterizing Metastable Faults and Failures (2026 preprint)</a></li>
+<li><a href="https://queue.acm.org/detail.cfm?id=2839461">Maurer (2015), Fail at Scale, ACM Queue</a></li>
+<li><a href="https://queue.acm.org/detail.cfm?id=2209336">Nichols and Jacobson (2012), Controlling Queue Delay</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8289.html">RFC 8289: Controlled Delay Active Queue Management</a></li>
+<li><a href="https://netflixtechblog.medium.com/performance-under-load-3e6fa9a60581">Netflix (2018), Performance Under Load</a></li>
+<li><a href="https://www.uber.com/blog/cinnamon-auto-tuner-adaptive-concurrency-in-the-wild/">Uber (2023), Cinnamon Auto-Tuner</a></li>
+<li><a href="https://arxiv.org/abs/2401.17644">Wang et al., BurstGPT: A Real-World Workload Dataset to Optimize LLM Serving Systems</a></li>
+<li><a href="https://arxiv.org/abs/2505.09999">ServeGen (2025): Workload Characterization of LLM Serving in Production</a></li>
+<li><a href="https://www.cs.cmu.edu/~harchol/PerformanceModeling/book.html">Harchol-Balter (2013), Performance Modeling and Design of Computer Systems</a></li>
+<li>Kleinrock (1975), Queueing Systems, Volume 1: Theory, Wiley</li>
+</ul>
+</div></section>
+<section class="band"><div class="wrap">
+<p class="note">Every simulation runs in your browser with a fixed random seed, so the same settings give the same dots. Interpretive or uncertain claims carry a flag.</p>
+<p class="more"><span class="grp">Music</span><a href="/chords/">Chords</a><a href="/by-the-numbers/rhythm/">Rhythm</a><a href="/by-the-numbers/blues/">Blues</a><a href="/by-the-numbers/jazz-harmony/">Jazz Harmony</a><a href="/by-the-numbers/synthesis/">Synthesis</a><a href="/by-the-numbers/midi/">MIDI</a><a href="/by-the-numbers/voice/">Voice</a><span class="grp">Software</span><a href="/by-the-numbers/postgres/">Postgres</a><span class="grp">Infrastructure</span><a href="/by-the-numbers/the-grid/">The Grid</a><a href="/by-the-numbers/data-centers/">Data Centers</a><span class="grp">Earth</span><a href="/by-the-numbers/hurricanes/">Hurricanes</a><a href="/by-the-numbers/earthquakes/">Earthquakes</a><span class="grp">Startups</span><a href="/by-the-numbers/founder-equity/">Founder Equity</a></p>
+</div></section>
+<footer class="site-foot gutter"><div class="wrap">
+  <p>&copy; 2026 Ashita AI</p>
+  <p><a href="https://github.com/ashita-ai" target="_blank" rel="noopener">GitHub</a> &middot; <a href="/contact/">Contact</a></p>
+</div></footer>
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=(x,d=0)=>Number.isFinite(x)?x.toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d}):'∞';
+const sg=x=>!Number.isFinite(x)?'∞':x===0?'0':Math.abs(x)>=100?fmt(x):Math.abs(x)>=1?fmt(x,1):fmt(x,2);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const later=(fn,ms)=>{let h;return()=>{clearTimeout(h);h=setTimeout(fn,ms)}};
+const rng=seed=>{let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}};
+const expo=(r,m)=>-m*Math.log(1-r());
+const normal=r=>{let u=0;while(u===0)u=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*r())};
+const gam=(r,k)=>{if(k<1)return gam(r,k+1)*Math.pow(r()||1e-12,1/k);const d=k-1/3,c=1/Math.sqrt(9*d);for(;;){let x,v;do{x=normal(r);v=1+c*x}while(v<=0);v=v*v*v;const u=r();if(u<1-0.0331*x*x*x*x||Math.log(u)<0.5*x*x+d*(1-v+Math.log(v)))return d*v}};
+const draw=(r,m,v)=>v<1e-9?m:Math.abs(v-1)<1e-9?expo(r,m):gam(r,1/v)*m*v;
+const nice=(a,b,n)=>{const raw=(b-a)/n,p=10**Math.floor(Math.log10(raw)),f=raw/p,st=(f<1.5?1:f<3?2:f<7?5:10)*p,o=[];for(let v=Math.ceil(a/st-1e-9)*st;v<=b+1e-9;v+=st)o.push(+v.toPrecision(10));return o};
+let clipN=0;
+const chart=(svg,o)=>{
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return null;
+  const m={l:o.ml||44,r:o.mr||14,t:10,b:30};
+  const Lx=o.logx?Math.log10:v=>v,Ly=o.logy?Math.log10:v=>v;
+  const X=x=>m.l+(Lx(x)-Lx(o.x0))/(Lx(o.x1)-Lx(o.x0))*(W-m.l-m.r);
+  const Y=y=>H-m.b-(Ly(y)-Ly(o.y0))/(Ly(o.y1)-Ly(o.y0))*(H-m.t-m.b);
+  const id='cl'+(++clipN);
+  let s=`<defs><clipPath id="${id}"><rect x="${m.l-6}" y="${m.t-6}" width="${W-m.l-m.r+12}" height="${H-m.t-m.b+12}"/></clipPath></defs>`;
+  const yt=o.yt||nice(o.y0,o.y1,H<230?3:5);
+  for(const v of yt){const y=Y(v).toFixed(1);s+=`<line class="g" x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}"/><text x="${m.l-7}" y="${+y+4}" text-anchor="end">${o.yl?o.yl(v):fmt(v,v%1?1:0)}</text>`}
+  let xt=o.xt;if(W<520&&xt.length>5)xt=xt.filter((_,i)=>i%2===0);
+  xt.forEach((v,i)=>{const x=X(v);const a=x>W-m.r-20?'end':x<m.l+16?'start':'middle';s+=`<text x="${x.toFixed(1)}" y="${H-m.b+19}" text-anchor="${a}">${o.xl?o.xl(v):fmt(v)}</text>`});
+  return{W,H,X,Y,m,s,clip:id};
+};
+const path=(pts,X,Y)=>pts.filter(p=>Number.isFinite(p[1])).map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('');
+const pct=v=>Math.round(v*100)+'%';
+const observe=(el,fn)=>{const ro=new ResizeObserver(()=>fn());ro.observe(el);return ro};
+
+/* ---------- hero: live M/M/1 ---------- */
+const cv=$('qcv'),cx=cv.getContext('2d');
+const TV=0.3,hr=rng(11);
+const hq={rho:0.8,q:[],srv:null,out:[],t:0,next:0,last:0,vis:true,acc:0,hist:[],ht:0};
+const sizeCv=()=>{const d=devicePixelRatio||1;cv.width=cv.clientWidth*d;cv.height=cv.clientHeight*d;cx.setTransform(d,0,0,d,0,0)};
+const heroStep=dt=>{
+  hq.t+=dt;const lam=hq.rho/TV;
+  while(hq.next<=hq.t){hq.q.push({x:-12});hq.next+=expo(hr,1/lam)}
+  if(hq.srv&&hq.srv.end<=hq.t){hq.out.push({x:hq.srv.x,a:1});hq.srv=null}
+  if(!hq.srv&&hq.q.length){const d=hq.q.shift();d.end=hq.t+expo(hr,TV);hq.srv=d}
+  while(hq.ht<=hq.t){hq.hist.push(hq.q.length);hq.ht+=0.1;if(hq.hist.length>300)hq.hist.shift()}
+};
+for(let i=0;i<300;i++)heroStep(0.1);
+const heroDraw=(dt,stat)=>{
+  const W=cv.clientWidth,H=cv.clientHeight;if(!W)return;
+  cx.clearRect(0,0,W,H);
+  const y=H*0.74,sx=W-60,gap=W<500?12:15,rad=W<500?4.5:5.5,maxV=Math.floor((sx-40)/gap);
+  if(!stat&&hq.hist.length>1){const top=22,bh=H*0.74-24-top-14,hm=Math.max(8,...hq.hist),n=hq.hist.length,xs=i=>i/(300-1)*W;
+    cx.fillStyle='rgba(210,106,73,.25)';cx.strokeStyle='#d26a49';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(xs(0),top+bh);
+    hq.hist.forEach((v,i)=>cx.lineTo(xs(i),top+bh-v/hm*bh));cx.lineTo(xs(n-1),top+bh);cx.closePath();cx.fill();
+    cx.beginPath();hq.hist.forEach((v,i)=>i?cx.lineTo(xs(i),top+bh-v/hm*bh):cx.moveTo(xs(i),top+bh-v/hm*bh));cx.stroke();
+    cx.strokeStyle='#292d3d';cx.beginPath();cx.moveTo(0,top+bh+.5);cx.lineTo(W,top+bh+.5);cx.stroke();
+    cx.fillStyle='#a5aabb';cx.font='13px Inter,system-ui,sans-serif';cx.textAlign='left';cx.fillText('Queue length, last 30 s (peak '+Math.max(...hq.hist)+')',0,13)}
+  cx.strokeStyle='#292d3d';cx.lineWidth=1;cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke();
+  cx.fillStyle='#15192b';cx.strokeStyle='#5d6380';cx.beginPath();if(cx.roundRect)cx.roundRect(sx-22,y-24,44,48,6);else cx.rect(sx-22,y-24,44,48);cx.fill();cx.stroke();
+  const qs=stat?Array.from({length:Math.round(hq.rho*hq.rho/(1-hq.rho))},()=>({})):hq.q;
+  qs.forEach((d,i)=>{const tx=sx-34-Math.min(i,maxV)*gap;if(stat||d.x===undefined)d.x=tx;else d.x+=(tx-d.x)*Math.min(1,dt*9);
+    if(i<=maxV){cx.fillStyle='#d26a49';cx.beginPath();cx.arc(d.x,y,rad,0,7);cx.fill()}});
+  if(qs.length>maxV+1){cx.fillStyle='#e8ebf3';cx.font='600 13px "JetBrains Mono",monospace';cx.textAlign='left';cx.fillText('+'+(qs.length-maxV-1)+' more',6,y+22)}
+  if(hq.srv||stat){cx.fillStyle='#ffffff';cx.beginPath();cx.arc(sx,y,rad+1.5,0,7);cx.fill();if(hq.srv)hq.srv.x=sx}
+  hq.out=hq.out.filter(o=>{o.x+=dt*160;o.a-=dt*1.4;if(o.a<=0||o.x>W)return false;cx.globalAlpha=Math.max(0,o.a);cx.fillStyle='#a5aabb';cx.beginPath();cx.arc(o.x,y,rad,0,7);cx.fill();cx.globalAlpha=1;return true});
+  if(!stat){hq.acc+=dt;if(hq.acc>0.25){hq.acc=0;$('hNow').textContent='Waiting now: '+hq.q.length}}
+  else $('hNow').textContent='Average queue shown (motion reduced)';
+};
+let raf=0;
+const loop=ts=>{const dt=Math.min(0.1,(ts-(hq.last||ts))/1000);hq.last=ts;heroStep(dt);heroDraw(dt,false);raf=hq.vis&&!RM.matches?requestAnimationFrame(loop):0};
+const start=()=>{if(RM.matches){heroDraw(0,true);return}if(!raf&&hq.vis){hq.last=0;raf=requestAnimationFrame(loop)}};
+const heroText=()=>{const r=hq.rho;$('hrhoO').textContent=pct(r);$('hW').textContent=sg(r/(1-r))+'×';
+  $('hSub').textContent=`service times spent waiting, on average. The line averages ${sg(r*r/(1-r))} people.`;if(RM.matches)heroDraw(0,true)};
+$('hrho').addEventListener('input',e=>{hq.rho=+e.target.value;heroText()});
+const tk=$('hticks'),hmin=0.1,hmax=0.97;
+tk.innerHTML=[[0.5,'50%:1×'],[0.8,'80%:4×'],[0.9,'90%:9×'],[0.95,'95%:19×']].map(([v,l])=>{const p=(v-hmin)/(hmax-hmin);return`<span style="left:calc(${p} * (100% - 20px) + 10px)">${l}</span>`}).join('');
+new IntersectionObserver(es=>{hq.vis=es[0].isIntersecting;if(hq.vis)start()}).observe(cv);
+observe(cv,()=>{sizeCv();heroDraw(0,RM.matches)});
+RM.addEventListener?.('change',()=>{heroText();start()});
+heroText();
+
+/* ---------- 1. Little's Law ---------- */
+const lt={solve:'L',seed:3};
+const r4=x=>+(+x).toPrecision(4);
+const ltRead=()=>{let lam=+$('ltLam').value,W=+$('ltW').value,L=+$('ltL').value;
+  if(lt.solve==='L'){L=lam*W/1000;$('ltL').value=r4(L)}else if(lt.solve==='lam'){lam=W>0?L/(W/1000):0;$('ltLam').value=r4(lam)}else{W=lam>0?L/lam*1000:0;$('ltW').value=r4(W)}
+  return{lam,W,L}};
+const msF=ms=>ms>=60000?sg(ms/60000)+' min':ms>=1000?sg(ms/1000)+' s':sg(ms)+' ms';
+const ltSvg=$('ltSvg');
+const ltDraw=()=>{
+  const{lam,W,L}=ltRead();
+  $('ltBig').textContent=sg(L);
+  $('ltSub').textContent=`${sg(lam)} arrivals/s × ${msF(W)} in the system = ${sg(L)} in flight on average`;
+  const kv=$('ltKv');
+  if(!(lam>0&&W>0)){ltSvg.innerHTML='';kv.innerHTML='';return}
+  const r=rng(lt.seed),Ws=W/1000,T=40/lam,back=Math.min(5*Ws,4000/lam),s2=Math.log(2),mu=Math.log(Ws)-s2/2;
+  const reqs=[];for(let t=-back+expo(r,1/lam);t<T;t+=expo(r,1/lam)){const w=Math.exp(mu+Math.sqrt(s2)*normal(r));if(t+w>0)reqs.push({a:t,w})}
+  let area=0,n=0,sumW=0;const ev=[];let L0=0;
+  for(const q of reqs){const s=Math.max(0,q.a),e=Math.min(T,q.a+q.w);area+=Math.max(0,e-s);if(q.a>=0){n++;sumW+=q.w;ev.push([q.a,1])}else L0++;if(q.a+q.w<T)ev.push([q.a+q.w,-1])}
+  ev.sort((x,y)=>x[0]-y[0]);
+  const Lbar=area/T,lh=n/T,Wh=n?sumW/n:0,edge=Lbar>0?(lh*Wh/Lbar-1):0;
+  kv.innerHTML=[['Time-average L, measured',sg(Lbar)],['λ̂ × Ŵ, measured',sg(lh*Wh)],['λ × W, formula',sg(L)],['Edge effect',(edge>=0?'+':'')+fmt(edge*100,1)+'%']].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+  const c=chart(ltSvg,{x0:0,x1:T,y0:0,y1:1,xt:[0,T/4,T/2,3*T/4,T],xl:v=>msF(v*1000),yt:[]});if(!c)return;
+  const top=c.m.t,bh=(c.H-c.m.b-top)*0.55,lt0=top+bh+12,lhgt=c.H-c.m.b-lt0;
+  const rows=reqs.length,rh=bh/Math.max(rows,1);let s=c.s+`<g clip-path="url(#${c.clip})">`;
+  reqs.forEach((q,i)=>{const x0=c.X(Math.max(0,q.a)),x1=c.X(Math.min(T,q.a+q.w));s+=`<rect x="${x0.toFixed(1)}" y="${(top+i*rh).toFixed(1)}" width="${Math.max(1,x1-x0).toFixed(1)}" height="${Math.max(0.8,rh*0.7).toFixed(2)}" fill="${q.a>=0?'var(--ink)':'var(--c1)'}"/>`});
+  let cur=L0,mx=L0;const pts=[[0,cur]];for(const[t,d]of ev){pts.push([t,cur]);cur+=d;pts.push([t,cur]);mx=Math.max(mx,cur)}pts.push([T,cur]);
+  const ym=Math.max(mx,Lbar,L)*1.1||1,Yl=v=>lt0+lhgt-v/ym*lhgt;
+  s+=`<path d="${pts.map((p,i)=>(i?'L':'M')+c.X(p[0]).toFixed(1)+','+Yl(p[1]).toFixed(1)).join('')}" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`;
+  s+=`<line x1="${c.m.l}" x2="${c.W-c.m.r}" y1="${Yl(Lbar)}" y2="${Yl(Lbar)}" stroke="var(--c2)" stroke-width="3"/><line x1="${c.m.l}" x2="${c.W-c.m.r}" y1="${Yl(L)}" y2="${Yl(L)}" stroke="var(--c1)" stroke-width="2" stroke-dasharray="5 4"/></g>`;
+  s+=`<line class="g" x1="${c.m.l}" x2="${c.W-c.m.r}" y1="${lt0+lhgt}" y2="${lt0+lhgt}"/><text x="${c.m.l-7}" y="${lt0+lhgt+4}" text-anchor="end">0</text><text x="${c.m.l-7}" y="${Yl(ym/1.1)+4}" text-anchor="end">${sg(ym/1.1)}</text><text x="${c.m.l+4}" y="${lt0+12}">L(t)</text>`;
+  ltSvg.innerHTML=s;
+};
+document.querySelectorAll('[data-solve]').forEach(b=>b.addEventListener('click',()=>{lt.solve=b.dataset.solve;document.querySelectorAll('[data-solve]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  [['L','ltL'],['lam','ltLam'],['W','ltW']].forEach(([k,id])=>$(id).readOnly=k===lt.solve);ltDraw()}));
+['ltLam','ltW','ltL'].forEach(id=>$(id).addEventListener('input',ltDraw));
+document.querySelectorAll('[data-lt]').forEach(b=>b.addEventListener('click',()=>{const[l,w]=b.dataset.lt.split(',');
+  $('ltLam').value=l;$('ltW').value=w;$('ltL').value=r4(l*w/1000);if(lt.solve!=='L')document.querySelector('[data-solve="L"]').click();else ltDraw()}));
+$('ltNew').addEventListener('click',()=>{lt.seed++;ltDraw()});
+observe(ltSvg,ltDraw);
+
+/* ---------- 2. hockey stick ---------- */
+const hs={rho:0.8,ca:1,cs:1,sim:new Map(),tok:0};
+const king=(r,a,s)=>r/(1-r)*(a+s)/2;
+const simGG1=(rho,ca,cs,n,seed)=>{const r=rng(seed);let w=0;const warm=n/10|0,nb=20,per=Math.floor((n-warm)/nb),bm=[];let bs=0,bc=0;
+  for(let i=0;i<n;i++){if(i>=warm){bs+=w;bc++;if(bc===per){bm.push(bs/per);bs=0;bc=0}}w=Math.max(0,w+draw(r,1,cs)-draw(r,1/rho,ca))}
+  const m=bm.reduce((a,b)=>a+b,0)/bm.length,sd=Math.sqrt(bm.reduce((a,b)=>a+(b-m)**2,0)/(bm.length-1));return{m,se:sd/Math.sqrt(bm.length)}};
+const hsPts=()=>[...new Set([0.3,0.5,0.65,0.75,0.8,0.85,0.9,0.95,hs.rho])].sort((a,b)=>a-b);
+const hsKey=r=>`${r}|${hs.ca}|${hs.cs}`;
+const hsRun=()=>{const tok=++hs.tok,pts=hsPts();let i=0;
+  const step=()=>{if(tok!==hs.tok)return;while(i<pts.length&&hs.sim.has(hsKey(pts[i])))i++;if(i>=pts.length){hsDraw();return}
+    const r=pts[i],n=r>=0.9?400000:150000;hs.sim.set(hsKey(r),simGG1(r,hs.ca,hs.cs,n,1000+Math.round(r*100)));i++;hsDraw();setTimeout(step,0)};step()};
+const hsSvg=$('hsSvg');
+const hsDraw=()=>{
+  const{rho,ca,cs}=hs,k=king(rho,ca,cs),cur=hs.sim.get(hsKey(rho));
+  $('hsRO').textContent=pct(rho);$('hsAO').textContent=fmt(ca,2);$('hsSO').textContent=fmt(cs,2);
+  $('hsBig').textContent=sg(k)+'τ';
+  const s8=hs.sim.get(hsKey(0.8)),s9=hs.sim.get(hsKey(0.9));
+  $('hsSub').textContent=`Simulated ${cur?sg(cur.m)+' ± '+sg(2*cur.se):'(running)'} · M/M/1 at this ρ ${sg(rho/(1-rho))}τ · 80%→90%: ×2.25 by formula`+(s8&&s9&&s8.m>0?`, ×${fmt(s9.m/s8.m,2)} simulated`:'');
+  const ymax=clamp(Math.max(king(Math.max(0.95,Math.min(rho,0.97)),ca,cs),2)*1.1,2,150);
+  const c=chart(hsSvg,{x0:0,x1:1,y0:0,y1:ymax,xt:[0,0.2,0.4,0.6,0.8,1],xl:v=>pct(v)});if(!c)return;
+  let s=c.s+`<rect x="${c.X(0.8)}" y="${c.m.t}" width="${c.X(0.9)-c.X(0.8)}" height="${c.H-c.m.b-c.m.t}" fill="var(--c2)" opacity=".08"/><g clip-path="url(#${c.clip})">`;
+  const kp=[],mp=[];for(let r=0;r<=0.995;r+=0.005){kp.push([r,king(r,ca,cs)]);mp.push([r,r/(1-r)])}
+  s+=`<path d="${path(mp,c.X,c.Y)}" fill="none" stroke="var(--c1)" stroke-width="2" stroke-dasharray="6 5"/><path d="${path(kp,c.X,c.Y)}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`;
+  s+=`<line x1="${c.X(rho)}" x2="${c.X(rho)}" y1="${c.m.t}" y2="${c.H-c.m.b}" stroke="var(--c2)" stroke-width="1"/>`;
+  for(const r of hsPts()){const p=hs.sim.get(hsKey(r));if(!p)continue;const x=c.X(r);s+=`<line x1="${x}" x2="${x}" y1="${c.Y(p.m+2*p.se)}" y2="${c.Y(Math.max(0,p.m-2*p.se))}" stroke="var(--c2)" stroke-width="2"/><circle cx="${x}" cy="${c.Y(p.m)}" r="${r===rho?6:4.5}" fill="var(--c2)"/>`}
+  s+=`</g><text x="${c.X(0.8)-6}" y="${c.m.t+14}" text-anchor="end">80 to 90%</text>`;
+  hsSvg.innerHTML=s;
+};
+const hsGo=later(hsRun,140);
+const hsIn=()=>{hs.rho=+$('hsR').value;hs.ca=+$('hsA').value;hs.cs=+$('hsS').value;hsDraw();hsGo()};
+['hsR','hsA','hsS'].forEach(id=>$(id).addEventListener('input',hsIn));
+document.querySelectorAll('[data-hs]').forEach(b=>b.addEventListener('click',()=>{const[a,s]=b.dataset.hs.split(',');$('hsA').value=a;$('hsS').value=s;hsIn()}));
+observe(hsSvg,hsDraw);hsIn();
+
+/* ---------- 3a. shared vs separate ---------- */
+const erlC=(c,a)=>{if(a>=c)return 1;let B=1;for(let k=1;k<=c;k++)B=a*B/(k+a*B);return c*B/(c-a*(1-B))};
+const mmc=(c,rho)=>{const C=erlC(c,c*rho);return{pw:C,mean:C/(c*(1-rho)),p99:C>0.01?Math.log(C/0.01)/(c*(1-rho)):0}};
+const mm1=rho=>({pw:rho,mean:rho/(1-rho),p99:rho>0.01?Math.log(rho/0.01)/(1-rho):0});
+const simC=(c,rho,n,seed,shared)=>{const r=rng(seed),free=new Float64Array(c),w=new Float64Array(n);let t=0;
+  for(let i=0;i<n;i++){t+=expo(r,1/(c*rho));let k=0;if(shared){for(let j=1;j<c;j++)if(free[j]<free[k])k=j}else k=Math.floor(r()*c);const st=Math.max(t,free[k]);w[i]=st-t;free[k]=st+expo(r,1)}
+  const ws=w.slice(n/10|0).sort();let sum=0,pos=0;for(const x of ws){sum+=x;if(x>1e-12)pos++}return{pw:pos/ws.length,mean:sum/ws.length,p99:ws[Math.floor(ws.length*0.99)]}};
+const mc={c:8,rho:0.8,simS:null,simP:null,tok:0};
+const mcSvg=$('mcSvg');
+const mcDraw=()=>{
+  const{c,rho}=mc,S=mmc(c,rho),P=mm1(rho);
+  $('mcCO').textContent=c;$('mcRO').textContent=pct(rho);
+  $('mcBig').textContent=c===1?'1×':(S.mean>0?fmt(P.mean/S.mean,P.mean/S.mean<10?1:0)+'×':'∞');
+  const ss=mc.simS,sp=mc.simP,cell=(f,v,d)=>`${f}<br><small>${v===null?'…':v}</small>`;
+  $('mcTbl').innerHTML=`<thead><tr><th></th><th>Shared queue</th><th>${c} separate</th></tr></thead><tbody>`+
+   [['Chance of waiting',x=>pct(x.pw)],['Mean wait',x=>sg(x.mean)+'τ'],['p99 wait',x=>sg(x.p99)+'τ']].map(([l,f])=>`<tr><td>${l}</td><td>${cell(f(S),ss?f(ss):null)}</td><td>${cell(f(P),sp?f(sp):null)}</td></tr>`).join('')+'</tbody>';
+  const c2=chart(mcSvg,{x0:0.3,x1:1,y0:0.001,y1:100,logy:true,yt:[0.001,0.01,0.1,1,10,100],yl:v=>v<0.01?'0.001':v<1?String(v):fmt(v),xt:[0.3,0.4,0.5,0.6,0.7,0.8,0.9,1],xl:v=>pct(v)});if(!c2)return;
+  let s=c2.s+`<g clip-path="url(#${c2.clip})">`;const a=[],b=[];for(let r=0.3;r<=0.99;r+=0.005){a.push([r,Math.max(1e-4,mmc(c,r).mean)]);b.push([r,mm1(r).mean])}
+  s+=`<path d="${path(b,c2.X,c2.Y)}" fill="none" stroke="var(--c1)" stroke-width="2" stroke-dasharray="6 5"/><path d="${path(a,c2.X,c2.Y)}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`;
+  s+=`<line x1="${c2.X(rho)}" x2="${c2.X(rho)}" y1="${c2.m.t}" y2="${c2.H-c2.m.b}" stroke="var(--c2)"/>`;
+  if(ss&&ss.mean>0)s+=`<circle cx="${c2.X(rho)}" cy="${c2.Y(Math.max(1e-3,ss.mean))}" r="5.5" fill="var(--c2)"/>`;
+  if(sp)s+=`<circle cx="${c2.X(rho)}" cy="${c2.Y(sp.mean)}" r="5.5" fill="var(--c2)"/>`;
+  mcSvg.innerHTML=s+'</g>';
+};
+const mcRun=later(()=>{const t=++mc.tok;setTimeout(()=>{if(t!==mc.tok)return;mc.simS=simC(mc.c,mc.rho,100000,7,true);mc.simP=simC(mc.c,mc.rho,100000,8,false);mcDraw()},0)},140);
+const mcIn=()=>{mc.c=+$('mcC').value;mc.rho=+$('mcR').value;mc.simS=mc.simP=null;mcDraw();mcRun()};
+['mcC','mcR'].forEach(id=>$(id).addEventListener('input',mcIn));
+observe(mcSvg,mcDraw);mcIn();
+
+/* ---------- 3b. pool sizing ---------- */
+const minPool=(lam,h,tgt)=>{const a=lam*h/1000;for(let c=Math.max(1,Math.floor(a)+1);c<a+5000;c++){const C=erlC(c,a),p99=C>0.01?Math.log(C/0.01)/(c-a)*h:0;if(p99<=tgt)return c}return Infinity};
+const psDraw=()=>{
+  const v=[1,2,3,4,5,6].map(i=>+$('ps'+i).value),[lam,h,k,cores,sp,tgt]=v;
+  if(!(lam>0&&h>0&&k>=1&&tgt>0)){$('psRows').innerHTML='';$('psV').textContent='Enter positive values.';return}
+  const a=lam*h/1000,shared=minPool(lam,h,tgt),per=Math.max(1,minPool(lam/k,h,tgt)),tot=per*Math.round(k),ceil=2*cores+sp;
+  const rows=[['Busy on average (λ × hold)',a,0],['Shared pooler needs',shared,0],[`${Math.round(k)} pools of ${per} need`,tot,1],['DB ceiling, 2×cores + spindles',ceil,0]];
+  const mx=Math.max(...rows.map(r=>r[1]).filter(Number.isFinite))*1.05;
+  $('psRows').innerHTML=rows.map(([l,x,hot])=>`<div class="row${hot?' hot':''}"><span>${l}</span><div class="bar"><i style="width:${Number.isFinite(x)?(x/mx*100).toFixed(1):100}%"></i></div><em>${Number.isFinite(x)?(x%1?fmt(x,1):fmt(x)):'∞'}</em></div>`).join('');
+  let msg;
+  if(shared>ceil)msg=`The floor (${shared}) is above the ceiling (${ceil}). A bigger pool will not help: the database is the bottleneck. Shorten hold time, which is ${fmt(h,1)} ms per checkout, or add database capacity.`;
+  else if(tot>ceil)msg=`A shared pooler fits under the ceiling (${shared} ≤ ${ceil}), but ${Math.round(k)} per-instance pools need ${tot} in total. Separate queues cost ${fmt(tot/shared,1)}× the connections. Use a shared pooler or route fewer instances to this database.`;
+  else msg=`Comfortable: ${shared} connections through a shared pooler, or ${per} per instance (${tot} total), all under the ceiling of ${ceil}. Leave the rest of max_connections for admin and migrations.`;
+  $('psV').textContent=msg;
+};
+for(let i=1;i<=6;i++)$('ps'+i).addEventListener('input',psDraw);
+document.querySelectorAll('[data-ps]').forEach(b=>b.addEventListener('click',()=>{b.dataset.ps.split(',').forEach((x,i)=>$('ps'+(i+1)).value=x);psDraw()}));
+psDraw();
+
+/* ---------- 4. tail and hedging ---------- */
+const erf=x=>{const s=Math.sign(x);x=Math.abs(x);const t=1/(1+0.3275911*x);return s*(1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x))};
+const MED=5,SIG=0.4;
+const Fb=t=>t<=0?0:0.5*(1+erf((Math.log(t/MED))/(SIG*Math.SQRT2)));
+const Fs=t=>clamp((t-500)/1000,0,1);
+const F=(t,p)=>(1-p)*Fb(t)+p*Fs(t);
+const Fh=(t,p,d)=>d>0?1-(1-F(t,p))*(1-F(t-d,p)):F(t,p);
+const quant=(G,q)=>{let lo=0,hi=3000;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(G(m)<q)lo=m;else hi=m}return hi};
+const ta={n:100,p:0.01,d:10,f:0,sim:null,tok:0};
+const taSim=()=>{const{n,p,d,f}=ta,r=rng(21),R=clamp(Math.floor(1.2e6/n),400,5000),a=new Float64Array(R),b=new Float64Array(R);let any=0,hed=0;
+  const base=()=>MED*Math.exp(SIG*normal(r)),slow=()=>500+1000*r();
+  for(let i=0;i<R;i++){let m1=0,m2=0,hit=false;for(let j=0;j<n;j++){const sl=r()<p,L1=sl?slow():base();if(sl)hit=true;let t=L1;
+    if(d>0&&L1>d){hed++;const L2=sl&&r()<f?slow():(r()<p?slow():base());t=Math.min(L1,d+L2)}
+    if(L1>m1)m1=L1;if(t>m2)m2=t}a[i]=m1;b[i]=m2;if(hit)any++}
+  a.sort();b.sort();const q=(x,z)=>x[Math.min(x.length-1,Math.floor(x.length*z))],ov=x=>{let c=0;for(const v of x)if(v>100)c++;return c/x.length};
+  return{any:any/R,p50:q(a,.5),p99:q(a,.99),o100:ov(a),h50:q(b,.5),h99:q(b,.99),h100:ov(b),extra:hed/(R*n),R}};
+const taSvg=$('taSvg');
+const taDraw=()=>{
+  const{n,p,d,f}=ta,pf=1-Math.pow(1-p,n),sm=ta.sim;
+  $('taNO').textContent=fmt(n);$('taPO').textContent=fmt(p*100,p<0.01?2:1)+'%';$('taDO').textContent=d?d+' ms':'off';$('taFO').textContent=pct(f);
+  $('taBig').textContent=fmt(pf*100,pf<0.1?1:0)+'%';
+  $('taSub').textContent=`1 − (1 − ${fmt(p*100,2)}%)^${n}. Simulated: ${sm?fmt(sm.any*100,1)+'% of '+fmt(sm.R)+' requests':'running'}.`;
+  const G=t=>Math.pow(F(t,p),n),Gh=t=>Math.pow(Fh(t,p,d),n),ms=x=>x>=1000?fmt(x/1000,2)+' s':fmt(x,x<10?1:0)+' ms',sv=x=>sm?ms(x):'…';
+  const P1=x=>fmt(x*100,x<0.1?2:1)+'%',cl=(f,v)=>`${f}<br><small>${v||'…'}</small>`;
+  const rows=[['Median',[ms(quant(G,.5)),sm&&sv(sm.p50)],[ms(quant(Gh,.5)),sm&&sv(sm.h50)]],['p99',[ms(quant(G,.99)),sm&&sv(sm.p99)],[ms(quant(Gh,.99)),sm&&sv(sm.h99)]],
+    ['Slower than 100 ms',[P1(1-G(100)),sm&&P1(sm.o100)],[P1(1-Gh(100)),sm&&P1(sm.h100)]],['Extra requests',['0%','0%'],[P1(1-F(d,p)),sm&&P1(sm.extra)]]];
+  $('taTbl').innerHTML=`<thead><tr><th>Request latency</th><th>No hedge</th><th>${d?'Hedged at '+d+' ms':'Hedging off'}</th></tr></thead><tbody>`+rows.map(r=>`<tr><td>${r[0]}</td><td>${cl(...r[1])}</td><td>${d?cl(...r[2]):'n/a'}</td></tr>`).join('')+'</tbody>';
+  const pb=p*(f+(1-f)*p),cliff=d>0&&d<500&&n*pb>0.004&&n*pb<0.03;
+  $('taCliff').hidden=!cliff;
+  const c=chart(taSvg,{x0:1,x1:1000,logx:true,y0:0,y1:1,yt:[0,0.25,0.5,0.75,1],yl:v=>pct(v),xt:[1,10,100,1000],xl:v=>fmt(v)});if(!c)return;
+  const pe=d>0&&d<500?p*(f+(1-f)*p):p;let s=c.s+`<g clip-path="url(#${c.clip})">`;const A=[],B=[];
+  for(let e=0;e<=3.0001;e+=0.02){const k=10**e;A.push([k,1-Math.pow(1-p,k)]);B.push([k,1-Math.pow(1-pe,k)])}
+  if(d>0)s+=`<path d="${path(B,c.X,c.Y)}" fill="none" stroke="var(--c1)" stroke-width="2" stroke-dasharray="6 5"/>`;
+  s+=`<path d="${path(A,c.X,c.Y)}" fill="none" stroke="var(--ink)" stroke-width="2.5"/><line x1="${c.X(n)}" x2="${c.X(n)}" y1="${c.m.t}" y2="${c.H-c.m.b}" stroke="var(--c2)"/>`;
+  if(sm)s+=`<circle cx="${c.X(n)}" cy="${c.Y(sm.any)}" r="6" fill="var(--c2)"/>`;
+  taSvg.innerHTML=s+'</g>';
+};
+const taRun=later(()=>{const t=++ta.tok;setTimeout(()=>{if(t!==ta.tok)return;ta.sim=taSim();taDraw()},0)},160);
+const taIn=()=>{ta.n=Math.max(1,Math.round(10**+$('taN').value));ta.p=10**+$('taP').value;ta.d=+$('taD').value;ta.f=+$('taF').value;ta.sim=null;taDraw();taRun()};
+['taN','taP','taD','taF'].forEach(id=>$(id).addEventListener('input',taIn));
+observe(taSvg,taDraw);taIn();
+
+/* ---------- 5. USL fit ---------- */
+const solve=(A,y)=>{const n=y.length,M=A.map((r,i)=>[...r,y[i]]);for(let i=0;i<n;i++){let p=i;for(let k=i+1;k<n;k++)if(Math.abs(M[k][i])>Math.abs(M[p][i]))p=k;[M[i],M[p]]=[M[p],M[i]];if(Math.abs(M[i][i])<1e-14)return null;
+  for(let k=i+1;k<n;k++){const q=M[k][i]/M[i][i];for(let j=i;j<=n;j++)M[k][j]-=q*M[i][j]}}const x=Array(n).fill(0);for(let i=n-1;i>=0;i--){let s=M[i][n];for(let j=i+1;j<n;j++)s-=M[i][j]*x[j];x[i]=s/M[i][i]}return x};
+const lsq=(rows,y)=>{const k=rows[0].length,A=[...Array(k)].map((_,i)=>[...Array(k)].map((_,j)=>rows.reduce((s,r)=>s+r[i]*r[j],0))),b=[...Array(k)].map((_,i)=>rows.reduce((s,r,t)=>s+r[i]*y[t],0));return solve(A,b)};
+const usl=(N,l,s,k)=>l*N/(1+s*(N-1)+k*N*(N-1));
+const SETS=[['OLTP database',950,0.05,0.0009,[1,2,4,8,12,16,24,32,48,64,96]],['Lock-heavy service',400,0.15,0.004,[1,2,3,4,6,8,12,16,24,32]],['Stateless, near-linear',200,0.01,0.00002,[1,2,4,8,16,32,64,128]],['Stops before the peak',950,0.05,0.0009,[1,2,4,6,8,12,16]]];
+const mkSet=i=>{const[,l,s,k,Ns]=SETS[i],r=rng(50+i);return Ns.map(N=>N+' '+Math.round(usl(N,l,s,k)*(1+0.03*normal(r)))).join('\n')};
+$('usSets').innerHTML=SETS.map((s,i)=>`<button data-us="${i}" aria-pressed="${i===0}">${s[0]} <span class="flag">sample</span></button>`).join('');
+$('usData').value=mkSet(0);let usCur=0;
+const usSvg=$('usSvg');
+const usDraw=()=>{
+  const pts=$('usData').value.split('\n').map(l=>l.trim().split(/[\s,;]+/).map(Number)).filter(p=>p.length>=2&&p[0]>0&&p[1]>0);
+  const kv=$('usKv'),warn=$('usWarn');warn.hidden=true;
+  if(new Set(pts.map(p=>p[0])).size<3){$('usBig').textContent='n/a';$('usSub').textContent='Need at least three distinct N values.';kv.innerHTML='';usSvg.innerHTML='';return}
+  const f=lsq(pts.map(([N])=>[1,N-1,N*(N-1)]),pts.map(([N,X])=>N/X)),g=lsq(pts.map(([N])=>[1,N-1]),pts.map(([N,X])=>N/X));
+  if(!f||f[0]<=0){$('usBig').textContent='n/a';$('usSub').textContent='The fit failed; check the data.';return}
+  const lam=1/f[0],sig=f[1]/f[0],kap=f[2]/f[0],aL=g&&g[0]>0?1/g[0]:NaN,aS=g?g[1]/g[0]:NaN;
+  const maxN=Math.max(...pts.map(p=>p[0])),maxX=Math.max(...pts.map(p=>p[1]));
+  const Ns=kap>0&&sig<1?Math.sqrt((1-sig)/kap):Infinity,Xp=Number.isFinite(Ns)?usl(Ns,lam,sig,kap):NaN;
+  const r2=fn=>{const m=pts.reduce((s,p)=>s+p[1],0)/pts.length;let a=0,b=0;for(const[N,X]of pts){a+=(X-fn(N))**2;b+=(X-m)**2}return 1-a/b};
+  $('usBig').textContent=Number.isFinite(Ns)?'N* ≈ '+fmt(Ns):'No peak';
+  $('usSub').textContent=Number.isFinite(Ns)?`Peak ≈ ${fmt(Xp)}/s. Past N*, more concurrency lowers throughput.`:'κ ≤ 0: no retrograde region in this data.';
+  kv.innerHTML=[['λ, one-worker rate',fmt(lam,0)+'/s'],['σ, contention',fmt(sig,4)],['κ, coherency',kap.toExponential(2)],['R², USL vs Amdahl',fmt(r2(N=>usl(N,lam,sig,kap)),3)+' vs '+fmt(r2(N=>usl(N,aL,aS,0)),3)]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+  if(usCur!==null){const t=SETS[usCur];kv.innerHTML+=`<div><dt>Generated with</dt><dd>σ ${t[2]}, κ ${t[3]}</dd></div>`}
+  if(Number.isFinite(Ns)&&maxN<0.7*Ns){warn.hidden=false;warn.textContent=`Your data stop at N = ${maxN}, well before the fitted peak at ${fmt(Ns)}. Treat κ and N* as an order of magnitude.`}
+  const xm=Math.max(maxN,Number.isFinite(Ns)&&Ns<3*maxN?Ns*1.3:0)*1.05,ym=Math.max(maxX,Number.isFinite(Xp)?Xp:0)*1.18;
+  const c=chart(usSvg,{x0:0,x1:xm,y0:0,y1:ym,xt:nice(0,xm,5),ml:52,yl:v=>v>=1000?fmt(v/1000,v%1000?1:0)+'k':fmt(v)});if(!c)return;
+  let s=c.s+`<g clip-path="url(#${c.clip})">`;const U=[],A=[],I=[];for(let i=0;i<=200;i++){const N=Math.max(1,xm*i/200);U.push([N,usl(N,lam,sig,kap)]);if(g)A.push([N,usl(N,aL,aS,0)]);I.push([N,lam*N])}
+  s+=`<path d="${path(I,c.X,c.Y)}" fill="none" stroke="var(--line)" stroke-width="1.5"/><path d="${path(A,c.X,c.Y)}" fill="none" stroke="var(--c1)" stroke-width="2" stroke-dasharray="6 5"/><path d="${path(U,c.X,c.Y)}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`;
+  if(Number.isFinite(Ns)&&Ns<xm)s+=`<line x1="${c.X(Ns)}" x2="${c.X(Ns)}" y1="${c.Y(Xp)}" y2="${c.H-c.m.b}" stroke="var(--ink)" stroke-dasharray="2 3"/><text x="${c.X(Ns)+6}" y="${c.Y(Xp)-8}">N*</text>`;
+  s+=pts.map(([N,X])=>`<circle cx="${c.X(N).toFixed(1)}" cy="${c.Y(X).toFixed(1)}" r="5" fill="var(--c2)"/>`).join('');
+  usSvg.innerHTML=s+'</g>';
+};
+$('usSets').addEventListener('click',e=>{const b=e.target.closest('[data-us]');if(!b)return;usCur=+b.dataset.us;$('usData').value=mkSet(usCur);document.querySelectorAll('[data-us]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));usDraw()});
+$('usData').addEventListener('input',()=>{usCur=null;document.querySelectorAll('[data-us]').forEach(x=>x.setAttribute('aria-pressed','false'))});$('usData').addEventListener('input',later(usDraw,200));
+observe(usSvg,usDraw);
+
+/* ---------- 6a. retry amplification ---------- */
+const raDraw=()=>{const r=+$('raR').value,d=+$('raD').value,tot=(r+1)**d;$('raRO').textContent=r;$('raDO').textContent=d;
+  $('raBig').textContent=fmt(tot)+'×';$('raSub').textContent=`(${r} + 1)^${d}. With a 10% retry budget at each layer: 1.1^${d} = ${fmt(1.1**d,2)}×.`;
+  const lm=Math.log(Math.max(2,tot));$('raRows').innerHTML=[...Array(d)].map((_,i)=>{const v=(r+1)**(i+1);return`<div class="row${i===d-1?' hot':''}"><span>Layer ${i+1}${i===d-1?', bottom':''}</span><div class="bar"><i style="width:${(Math.log(v)/lm*100||1).toFixed(1)}%"></i></div><em>${fmt(v)}×</em></div>`}).join('')};
+['raR','raD'].forEach(id=>$(id).addEventListener('input',raDraw));
+document.querySelectorAll('[data-ra]').forEach(b=>b.addEventListener('click',()=>{const[r,d]=b.dataset.ra.split(',');$('raR').value=r;$('raD').value=d;raDraw()}));
+raDraw();
+
+/* ---------- 6b. metastable simulation ---------- */
+const ms={budget:false,expire:false,codel:false,lifo:false,tok:0,res:null};
+const msSim=o=>{
+  const r=rng(77),MU=1000,LAM=o.load*MU,DUR=40,D0=8,D1=8+o.dip,T=o.T/1000,BK=0.5,NB=DUR/BK;
+  const off=new Float64Array(NB),good=new Float64Array(NB);let maxQ=0,users=0,attempts=0;
+  const H=[];const push=(t,k,x)=>{H.push({t,k,x});let i=H.length-1;while(i>0){const p=(i-1)>>1;if(H[p].t<=H[i].t)break;[H[p],H[i]]=[H[i],H[p]];i=p}};
+  const pop=()=>{const top=H[0],last=H.pop();if(H.length){H[0]=last;let i=0;for(;;){const a=2*i+1,b=a+1;let m=i;if(a<H.length&&H[a].t<H[m].t)m=a;if(b<H.length&&H[b].t<H[m].t)m=b;if(m===i)break;[H[m],H[i]]=[H[i],H[m]];i=m}}return top};
+  const Q=[];let qh=0,busy=false,qStart=0,tokens=10;
+  const qlen=()=>Q.length-qh;
+  const cap=t=>t>=D0&&t<D1?o.cap:1;
+  const send=(t,u)=>{u.tries++;attempts++;const a={u,sent:t,ab:false,fin:false};const b=Math.floor(t/BK);if(b<NB)off[b]++;if(qlen()===0)qStart=t;Q.push(a);if(qlen()>maxQ)maxQ=qlen();push(t+T,2,a);if(!busy)serve(t)};
+  const fail=(t,u)=>{if(u.done)return;if(u.tries<=o.retries&&(!o.budget||tokens>=1)){if(o.budget)tokens-=1;push(t+0.02*r(),3,u)}else u.done=true};
+  const serve=t=>{
+    while(qlen()>0){const long=t-qStart>0.1;let a;
+      if(o.lifo&&long)a=Q.pop();else a=Q[qh++];
+      if(qh>4096&&qh*2>Q.length){Q.splice(0,qh);qh=0}
+      if(qlen()===0)qStart=t;
+      if(o.expire&&a.ab)continue;
+      if(o.codel&&long&&t-a.sent>0.005){if(!a.ab){a.fin=true;fail(t,a.u)}continue}
+      busy=true;push(t+expo(r,1/(MU*cap(t))),1,a);return}
+    busy=false};
+  push(expo(r,1/LAM),0,null);
+  let guard=0;
+  while(H.length&&guard++<3e6){const e=pop(),t=e.t;if(t>DUR)break;
+    if(e.k===0){users++;if(o.budget)tokens=Math.min(10,tokens+0.1);send(t,{tries:0,done:false});push(t+expo(r,1/LAM),0,null)}
+    else if(e.k===1){const a=e.x;if(!a.ab&&!a.fin){a.fin=true;a.u.done=true;const b=Math.floor(t/BK);if(b<NB)good[b]++}busy=false;serve(t)}
+    else if(e.k===2){const a=e.x;if(!a.fin){a.ab=true;fail(t,a.u)}}
+    else if(e.k===3){if(!e.x.done)send(t,e.x)}}
+  for(let i=0;i<NB;i++){off[i]/=BK;good[i]/=BK}
+  return{off,good,maxQ,LAM,D0,D1,DUR,BK,NB,att:attempts/Math.max(1,users),cap};
+};
+const msSvg=$('msSvg');
+const msDraw=()=>{
+  const R=ms.res;if(!R)return;const{off,good,LAM,D0,D1,DUR,BK,NB}=R;
+  const pre=good.slice(Math.floor(2/BK),Math.floor(D0/BK)).reduce((a,b)=>a+b,0)/((D0-2)/BK)/LAM;
+  const lastN=Math.floor(8/BK),fin=good.slice(NB-lastN).reduce((a,b)=>a+b,0)/lastN/LAM;
+  let rec=-1;for(let i=Math.ceil(D1/BK);i+3<NB;i++){if(good[i]>=0.9*LAM&&good[i+1]>=0.9*LAM&&good[i+2]>=0.9*LAM&&good[i+3]>=0.9*LAM){rec=i*BK;break}}
+  $('msBig').textContent=pct(Math.min(fin,1));
+  $('msTag').textContent=rec>=0?'goodput, last 8 s: recovered':fin<0.5?'goodput, last 8 s: stuck (metastable)':'goodput, last 8 s: degraded';
+  $('msSub').textContent=(rec>=0?`Back to 90% of demand ${fmt(Math.max(0,rec-D1),1)} s after the dip ended. `:fin<0.5?`The dip ended at ${fmt(D1,1)} s; the overload did not. `:'')+`Before the dip: ${pct(pre)} of demand. Peak queue ${fmt(R.maxQ)}. Attempts per user request: ${fmt(R.att,2)}.`;
+  const ym=Math.max(1200,...off)*1.08,c=chart(msSvg,{x0:0,x1:DUR,y0:0,y1:ym,xt:[0,10,20,30,40],xl:v=>v+' s',ml:50,yl:v=>v>=1000?fmt(v/1000,v%1000?1:0)+'k':fmt(v)});if(!c)return;
+  let s=c.s+`<rect x="${c.X(D0)}" y="${c.m.t}" width="${Math.max(0,c.X(D1)-c.X(D0))}" height="${c.H-c.m.b-c.m.t}" fill="var(--c2)" opacity=".1"/><g clip-path="url(#${c.clip})">`;
+  const P=a=>Array.from(a,(v,i)=>[(i+0.5)*BK,v]);
+  s+=`<path d="M${c.X(0)},${c.Y(1000)}H${c.X(D0)}V${c.Y(1000*R.cap(D0))}H${c.X(D1)}V${c.Y(1000)}H${c.X(DUR)}" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`;
+  s+=`<path d="${path(P(off),c.X,c.Y)}" fill="none" stroke="var(--c1)" stroke-width="2" stroke-dasharray="6 5"/><path d="${path(P(good),c.X,c.Y)}" fill="none" stroke="var(--c2)" stroke-width="3"/>`;
+  s+=`<line x1="${c.m.l}" x2="${c.W-c.m.r}" y1="${c.Y(LAM)}" y2="${c.Y(LAM)}" stroke="var(--ink)" stroke-dasharray="1 4"/><text x="${c.W-c.m.r-4}" y="${c.Y(LAM)-6}" text-anchor="end">demand</text>`;
+  msSvg.innerHTML=s+'</g>';
+};
+const msRun=later(()=>{const t=++ms.tok;setTimeout(()=>{if(t!==ms.tok)return;
+  ms.res=msSim({load:+$('msL').value,retries:+$('msR').value,T:+$('msT').value,cap:+$('msC').value,dip:+$('msU').value,budget:ms.budget,expire:ms.expire,codel:ms.codel,lifo:ms.lifo});msDraw()},0)},150);
+const msIn=()=>{$('msLO').textContent=pct(+$('msL').value);$('msRO').textContent=$('msR').value;$('msTO').textContent=$('msT').value+' ms';$('msCO').textContent=pct(+$('msC').value);$('msUO').textContent=fmt(+$('msU').value,1)+' s';msRun()};
+['msL','msR','msT','msC','msU'].forEach(id=>$(id).addEventListener('input',msIn));
+document.querySelectorAll('[data-ms]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.ms;ms[k]=!ms[k];b.setAttribute('aria-pressed',String(ms[k]));msIn()}));
+observe(msSvg,msDraw);msIn();
+
+/* ---------- 7. bursty arrivals ---------- */
+const wB=(r,b)=>r*(b+1)/(2*(1-r))+(b-1)/2;
+const simB=(rho,b,n,seed)=>{const r=rng(seed);let w=0,ps=0,s=0,c=0;const warm=n/10|0;for(let i=0;i<n;i++){const a=i%b===0?expo(r,b/rho):0;if(i>0)w=Math.max(0,w+ps-a);ps=expo(r,1);if(i>=warm){s+=w;c++}}return s/c};
+const bu={rho:0.7,b:8,sim:new Map(),tok:0};
+const buPts=()=>[...new Set([0.3,0.5,0.6,0.7,0.8,0.9,bu.rho])].sort((a,b)=>a-b);
+const buRun=()=>{const tok=++bu.tok,pts=buPts();let i=0;const step=()=>{if(tok!==bu.tok)return;while(i<pts.length&&bu.sim.has(pts[i]+'|'+bu.b))i++;if(i>=pts.length)return;const r=pts[i];
+  bu.sim.set(r+'|'+bu.b,simB(r,bu.b,r>=0.85?600000:150000,300+Math.round(r*100)));i++;buDraw();setTimeout(step,0)};step()};
+const buStrip=$('buStrip'),buSvg=$('buSvg');
+const buDraw=()=>{
+  const{rho,b}=bu,P=rho/(1-rho),B=wB(rho,b),sm=bu.sim.get(rho+'|'+b);
+  $('buRO').textContent=pct(rho);$('buBO').textContent=b;
+  $('buBig').textContent=fmt(B/P,B/P<10?1:0)+'×';
+  $('buSub').textContent=`Poisson plan: ${sg(P)}τ. Bursts of ${b}: ${sg(B)}τ, simulated ${sm!==undefined?sg(sm)+'τ':'(running)'}.`+(P<=(b-1)/2?` The burst-mate wait alone, ${sg((b-1)/2)}τ, already exceeds the plan, so no amount of spare capacity gets back to it; only shaping the burst does.`:'');
+  const k=(b+1)/2,m=(b-1)/2,rp=P>m?(P-m)/(k+P-m):NaN;
+  $('buKv').innerHTML=[['Load per server that keeps the Poisson-planned wait',Number.isFinite(rp)?pct(rp):'not reachable'],['Paid even when idle, (b−1)/2',sg(m)+'τ']].map(([a,v])=>`<div><dt>${a}</dt><dd>${v}</dd></div>`).join('');
+  const W=buStrip.clientWidth,H=buStrip.clientHeight;
+  if(W&&H){const r=rng(9),n=Math.max(b*6,48),Tw=n,x=t=>4+(t/Tw)*(W-12);let s=`<text x="0" y="13">Poisson: one at a time</text><text x="0" y="${H*0.52}">Batches of ${b}, same mean rate</text>`;
+    const y1=H*0.3,y2=H*0.94;s+=`<line class="g" x1="0" x2="${W}" y1="${y1}" y2="${y1}"/><line class="g" x1="0" x2="${W}" y1="${y2}" y2="${y2}"/>`;
+    for(let t=expo(r,1);t<Tw;t+=expo(r,1))s+=`<line x1="${x(t).toFixed(1)}" x2="${x(t).toFixed(1)}" y1="${y1-12}" y2="${y1+12}" stroke="var(--ink)" stroke-width="1.5"/>`;
+    const dot=Math.min(4.5,(H*0.32)/(b+1)/2.1);for(let t=expo(r,b);t<Tw;t+=expo(r,b)){for(let j=0;j<b;j++)s+=`<circle cx="${x(t).toFixed(1)}" cy="${(y2-dot-1-j*dot*2.1).toFixed(1)}" r="${dot.toFixed(1)}" fill="var(--c2)"/>`}
+    buStrip.innerHTML=s}
+  const ymax=clamp(wB(Math.max(0.9,Math.min(rho,0.95)),b)*1.1,3,400),c=chart(buSvg,{x0:0,x1:1,y0:0,y1:ymax,xt:[0,0.2,0.4,0.6,0.8,1],xl:v=>pct(v)});if(!c)return;
+  let s=c.s+`<g clip-path="url(#${c.clip})">`;const A=[],Bp=[];for(let r=0.005;r<=0.99;r+=0.005){A.push([r,r/(1-r)]);Bp.push([r,wB(r,b)])}
+  s+=`<path d="${path(A,c.X,c.Y)}" fill="none" stroke="var(--c1)" stroke-width="2" stroke-dasharray="6 5"/><path d="${path(Bp,c.X,c.Y)}" fill="none" stroke="var(--ink)" stroke-width="2.5"/><line x1="${c.X(rho)}" x2="${c.X(rho)}" y1="${c.m.t}" y2="${c.H-c.m.b}" stroke="var(--c2)"/>`;
+  for(const r of buPts()){const v=bu.sim.get(r+'|'+b);if(v!==undefined)s+=`<circle cx="${c.X(r)}" cy="${c.Y(v)}" r="${r===rho?6:4.5}" fill="var(--c2)"/>`}
+  buSvg.innerHTML=s+'</g>';
+};
+const buGo=later(buRun,140);
+const buIn=()=>{bu.rho=+$('buR').value;bu.b=+$('buB').value;buDraw();buGo()};
+['buR','buB'].forEach(id=>$(id).addEventListener('input',buIn));
+observe(buSvg,buDraw);observe(buStrip,buDraw);buIn();
+
+
+/* ---------- practice ---------- */
+const TAU=10,p1={rho:0.9};
+const p1Q=()=>{$('pq1Q').textContent=`A query takes ${TAU} ms on average. The database is ${pct(p1.rho)} busy, with requests arriving at random. What is the p99 response time?`};
+document.querySelectorAll('[data-p1]').forEach(b=>b.addEventListener('click',()=>{p1.rho=+b.dataset.p1;document.querySelectorAll('[data-p1]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('p1out').hidden=true;p1Q()}));
+const logRows=(el,rows)=>{const mx=Math.max(...rows.map(r=>r[1]));const L=v=>clamp(Math.log10(Math.max(v,1))/Math.log10(Math.max(mx,10)),0.01,1);
+  el.innerHTML=rows.map(([l,v,c])=>`<div class="row ${c||''}"><span>${l}</span><div class="bar"><i style="width:${(L(v)*100).toFixed(1)}%"></i></div><em>${fmt(v,v%1&&v<10?1:0)}</em></div>`).join('')};
+$('p1go').addEventListener('click',()=>{
+  const g=+$('p1g').value,rho=p1.rho,r=rng(4242+Math.round(rho*100)),n=1000000,resp=new Float64Array(n);let w=0,ps=0;
+  for(let i=0;i<n;i++){const a=expo(r,TAU/rho);if(i>0)w=Math.max(0,w+ps-a);ps=expo(r,TAU);resp[i]=w+ps}
+  const xs=resp.slice(n/10|0).sort(),q=z=>xs[Math.floor(xs.length*z)],mean=TAU/(1-rho),p99=Math.log(100)*mean,med=Math.log(2)*mean,s99=q(.99);
+  $('p1Big').textContent=fmt(p99)+' ms';$('p1Tag').textContent=`p99 by formula; simulated ${fmt(s99)} ms`;
+  const rows=[['Service time',TAU,''],['Median, formula',med,''],['Mean, formula',mean,''],['p99, formula',p99,'hot'],['p99, simulated',s99,'simr']];
+  if(g>0)rows.splice(1,0,['Your guess',g,'you']);
+  logRows($('p1Rows'),rows);
+  let v=`At ${pct(rho)} busy the p99 is ${fmt(p99/TAU)} service times, and the median alone is ${fmt(med/TAU,1)}. `;
+  if(!(g>0))v+='Enter a guess first to score it.';
+  else if(Math.abs(g/p99-1)<=0.25)v+=`Your guess was within ${fmt(Math.abs(g/p99-1)*100)}% of the formula. Well calibrated.`;
+  else if(g<p99)v+=`Your guess was ${fmt(p99/g,1)}× too low. It is easy to anchor on the ${TAU} ms service time; the queue, not the query, sets the tail.`;
+  else v+=`Your guess was ${fmt(g/p99,1)}× too high: pessimism is rarer than optimism here, but the tail is still exponential, not unbounded.`;
+  $('p1V').textContent=v;$('p1out').hidden=false});
+const p2={d:3,r:3},p2r=rng(99);
+const p2Q=()=>{$('pq2Q').textContent=p2.d===3?`Your gateway, your service and its data-access layer each make up to ${p2.r+1} attempts per call (${p2.r} retries). The database is down. How many attempts reach it from one user click?`:`A stack of ${p2.d} layers, each making up to ${p2.r+1} attempts per call (${p2.r} retries). The bottom dependency is down. How many attempts reach it from one user click?`};
+$('p2go').addEventListener('click',()=>{const g=+$('p2g').value,t=(p2.r+1)**p2.d;
+  $('p2Big').textContent=fmt(t);$('p2Tag').textContent=`attempts: (${p2.r} + 1)^${p2.d}, ${fmt(t-1)} more than the one the user meant`;
+  const rows=[...Array(p2.d)].map((_,i)=>[`Layer ${i+1}${i===p2.d-1?', bottom':''}`,(p2.r+1)**(i+1),i===p2.d-1?'hot':'']);if(g>0)rows.push(['Your guess',g,'you']);
+  logRows($('p2Rows'),rows);
+  let v=g>0?(g===t?'Exactly right. ':g<t?`Your guess was ${fmt(t/g,1)}× too low. A common slip is to add the retries (${p2.r*p2.d}) instead of multiplying the attempts. `:`Your guess was ${fmt(g/t,1)}× too high. `):'Enter a guess first to score it. ';
+  v+=`With a 10% retry budget at each layer the worst case falls to ${fmt(1.1**p2.d,2)}× instead.`;
+  $('p2V').textContent=v;$('p2out').hidden=false});
+$('p2new').addEventListener('click',()=>{let d,r;do{d=2+Math.floor(p2r()*4);r=1+Math.floor(p2r()*4)}while(d===p2.d&&r===p2.r);p2.d=d;p2.r=r;$('p2g').value='';$('p2out').hidden=true;p2Q()});
+p1Q();p2Q();
+/* ---------- nav highlight ---------- */
+const links=[...document.querySelectorAll('nav.toc a')];
+const nio=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}},{rootMargin:'-40% 0px -55% 0px'});
+links.forEach(a=>{const s=document.querySelector(a.getAttribute('href'));if(s)nio.observe(s)});
+}
+</script>
+
+</body>
+</html>

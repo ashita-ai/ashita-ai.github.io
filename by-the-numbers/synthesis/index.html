@@ -1,0 +1,1056 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Synthesis by the Numbers | Ashita AI</title>
+<link rel="icon" href="/assets/images/favicon.ico">
+<link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
+<meta name="description" content="A synth note is a recipe of sine waves. Work out what the filter, FM, unison and bit depth do to that recipe.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<style>
+
+:root{color-scheme:light;
+--paper:#f5f6f0;--card:#fbfbf8;
+--ink:#141824;--muted:#555a6c;
+--line:#dad7cf;
+--indigo:#4350b6;
+--navy:#2c4a6e;--night:#0a0e21;
+--c1:#4856bd;--c2:#c25237;--c3:#008e95;
+--c4:#d09033;--c5:#a5458a;--c6:#4e9a52;
+--terra-t:#a7391e;--teal-t:#00747a;--ochre-t:#915c08;--plum-t:#913378;--sage-t:#2f7434;
+--res:#a7391e;--warn:#915c08;
+--alt:#eceef4;--t3:#00747a;--t4:#915c08;--t5:#913378}
+
+
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{margin:0;background:var(--paper);color:var(--ink);font:16.5px/1.62 "Inter",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:""JetBrains Mono"",system-ui,sans-serif;font-variation-settings:"wdth" 118;font-weight:800;line-height:1.06;letter-spacing:-.02em;text-wrap:balance;margin:0 0 .45em}
+h1{font-size:clamp(38px,6vw,60px)}
+h2{font-size:clamp(28px,3.8vw,42px)}
+h3{font-size:19px;letter-spacing:-.01em;line-height:1.2;margin-top:1.4em}
+p,ul,ol{margin:0 0 1em;max-width:66ch}
+a{color:var(--indigo)}
+.m,code,.eq{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.m{font-size:.9em;white-space:nowrap}
+.band{padding-block:clamp(32px,4.5vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.alt{background:transparent}
+.hero{background:var(--night);color:#e8ebf3;padding-bottom:28px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:center}
+.series{font-size:15px;color:#9cadf1;margin:0 0 8px}
+.hero p{color:#c9cde0}
+.hero .thesis{font-size:19px;line-height:1.5;color:#eef0f8}
+.hero a{color:#9cadf1}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;margin-top:22px}
+.stats div{border-top:1px solid #2e3552;padding-top:8px}
+.stats b{display:block;font:500 25px/1.15 "JetBrains Mono",monospace;color:#fff;white-space:nowrap}
+.stats span{display:block;font-size:14px;line-height:1.4;color:#a9aec4;margin-top:3px}
+.scope{position:relative;min-height:400px;border-radius:14px;background:#05070f;border:1px solid #232a45;overflow:hidden}
+.scope svg{position:absolute;inset:0;width:100%;height:100%}
+.scope .cap{position:absolute;left:16px;top:12px;font:13px "JetBrains Mono",monospace;color:#c9cde0;z-index:1}
+nav.toc{position:sticky;top:0;z-index:20;background:var(--night);border-top:1px solid #1b2240;display:flex;align-items:center;gap:10px;padding:8px max(5vw,16px)}
+nav.toc .links{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1 1 auto}
+nav.toc .links::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;color:#e1e7fd;text-decoration:none;font-size:15px;padding:9px 13px;border-radius:999px;border:1px solid #2a3150}
+nav.toc a:hover,nav.toc a:focus-visible,nav.toc a.on{background:#222a6a;outline:none;border-color:#5769d1}
+.amp{display:flex;align-items:center;gap:8px;flex:none;color:#e1e7fd;font-size:14px}
+.amp input[type=range]{width:96px;height:36px;accent-color:#9cadf1}
+.amp button{min-height:36px;padding:0 12px;background:#141a42;color:#fff;border-color:#313c91}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);align-items:start}
+.tool{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,2.2vw,22px)}
+.tool+.tool{margin-top:18px}
+.res{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;margin-bottom:2px}
+.big{font:500 clamp(32px,4.6vw,48px)/1 "JetBrains Mono",monospace;letter-spacing:-.03em;white-space:nowrap;color:var(--res)}
+.tag{font-weight:600}
+.sub{color:var(--muted);font-size:15px;margin-bottom:6px}
+.walk{font-size:15px;margin:8px 0 2px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--c2) 8%,var(--card));max-width:none}
+.ctl{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 7.6em;align-items:center;gap:4px 12px;margin:2px 0}
+.ctl label{font-size:15px}
+.ctl output{text-align:right;font:500 14.5px "JetBrains Mono",monospace;white-space:nowrap}
+input[type=range]{width:100%;height:44px;accent-color:var(--c2);cursor:pointer;margin:0}
+input[type=range]:focus-visible,button:focus-visible,select:focus-visible,input[type=checkbox]:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--indigo);outline-offset:2px}
+.pre{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 6px}
+button{font:500 15px "Inter",sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;touch-action:manipulation}
+button:hover{border-color:var(--indigo)}
+button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+button.play{background:var(--c2);border-color:var(--c2);color:#fff;font-weight:600;min-width:7.5em}
+button.play[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.chk{display:flex;align-items:center;gap:8px;font-size:15px;min-height:40px}
+.chk input{width:20px;height:20px;accent-color:var(--c2)}
+.fig{position:relative;min-height:260px;margin-top:8px}
+.fig.s{min-height:150px}
+.fig.xs{min-height:120px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px "Inter",sans-serif;fill:var(--muted);paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+.eq{font-size:14.5px;line-height:1.7;background:var(--paper);border-left:3px solid var(--c2);padding:10px 14px;border-radius:0 8px 8px 0;margin:0 0 1em;overflow-x:auto;white-space:nowrap;max-width:66ch}
+aside.deriv{border:1px solid var(--line);border-radius:12px;padding:12px 16px 4px;margin:0 0 1.2em;max-width:66ch;background:var(--card)}
+aside.deriv h3{font-size:16px;margin:0 0 .5em;font-family:"Inter",sans-serif;letter-spacing:0;font-variation-settings:normal;font-weight:700}
+aside.deriv p{font-size:15.5px}
+aside.deriv .eq{background:var(--paper)}
+.math{background:color-mix(in srgb,var(--c1) 8%,var(--paper));border-radius:10px;padding:12px 14px;font-size:15.5px;margin:0 0 1em;max-width:66ch}
+.note{font-size:14.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin-top:12px;max-width:none}
+.note b{color:var(--ink)}
+.unc{display:inline-block;font-size:12.5px;font-weight:600;padding:0 8px;border-radius:999px;background:color-mix(in srgb,var(--c4) 18%,var(--card));color:var(--warn);border:1px solid color-mix(in srgb,var(--c4) 55%,var(--card));white-space:nowrap;line-height:1.6;vertical-align:1px}
+.rows{display:grid;gap:5px;margin-top:8px}
+.row{display:grid;grid-template-columns:7.5em minmax(0,1fr) 5.6em;gap:10px;align-items:center;font-size:14.5px}
+.bar{height:14px;background:var(--line);border-radius:3px;position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--c1);border-radius:3px}
+.row em{font:500 13.5px "JetBrains Mono",monospace;font-style:normal;text-align:right;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.tl{list-style:none;margin:0;padding:0;max-width:none}
+.tl li{display:grid;grid-template-columns:4.4em minmax(0,1fr);gap:16px;padding:12px 0;border-top:1px solid var(--line)}
+.tl b{font:500 20px/1.2 "JetBrains Mono",monospace;color:var(--res)}
+.tl p{margin:0;font-size:15.5px}
+.tl strong{display:block}
+.q{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.q2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card h3{margin-top:0}
+.card p{font-size:15.5px;margin:0 0 .6em}
+.card p:last-child{margin-bottom:0}
+.game .ans{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.game .out{font-size:15.5px;min-height:1.6em;margin:0}
+.game .out.ok b{color:var(--sage-t)}
+.game .out.no b{color:var(--res)}
+
+
+details.pq{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px}
+details.pq summary{cursor:pointer;font-weight:600;list-style:none}
+details.pq summary::-webkit-details-marker{display:none}
+details.pq summary::after{content:"Reveal";display:inline-block;margin-left:10px;font-size:13px;font-weight:600;color:var(--indigo);border:1px solid var(--line);border-radius:999px;padding:1px 10px}
+details.pq[open] summary::after{content:"Hide"}
+details.pq p{margin:.7em 0 0;font-size:15.5px}
+.books{columns:2 380px;column-gap:40px}
+section ul{padding-left:1.2em}
+section li{margin-bottom:.45em}
+.books p{margin:0 0 1em;break-inside:avoid}
+.books b{font-weight:700}
+.src{font-size:15px;columns:2 340px;column-gap:40px;max-width:none}
+.src li{margin-bottom:6px;break-inside:avoid}
+.verified{font:500 14px "JetBrains Mono",monospace;color:var(--muted)}
+footer{background:var(--night);color:#a9aec4;font-size:14.5px}
+footer nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+footer nav a{color:#e1e7fd;text-decoration:none;border:1px solid #2a3150;border-radius:999px;padding:8px 13px;font-size:14.5px}
+footer nav a:hover,footer nav a:focus-visible{background:#222a6a;outline:none}
+footer nav a[aria-current=page]{background:#e1e7fd;color:#0a0e21;border-color:#e1e7fd}
+footer p{margin:0 0 .5em}
+.split2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:900px){.two,.hero .wrap{grid-template-columns:minmax(0,1fr)}.scope{min-height:300px}}
+@media(max-width:600px){.amp label span{display:none}.amp input[type=range]{width:70px}}
+@media(max-width:480px){.ctl{grid-template-columns:minmax(0,1fr) 7.6em}.ctl input{grid-column:1/-1;grid-row:2;height:36px}.row{grid-template-columns:6em minmax(0,1fr) 5em}.stats b{font-size:21px}.split2{grid-template-columns:minmax(0,1fr)}.tl li{grid-template-columns:3.6em minmax(0,1fr);gap:10px}.tl b{font-size:17px}}
+
+/* ---- site integration ---- */
+:root{--paper:#F5F6F0;--card:#FFFFFF;--line:#D8DAD0;--accent:#2C4A6E;--crumb:#2C4A6E;
+--font-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+html{scroll-padding-top:64px}
+body{padding-top:env(safe-area-inset-top,0px)}
+a{color:var(--accent)}
+h1,h2,h3{font-family:var(--font-mono);font-weight:600;letter-spacing:-.02em;line-height:1.25;font-stretch:100%}
+h1{font-size:clamp(26px,5vw,36px)}
+h2{font-size:clamp(20px,3.4vw,24px)}
+h3{font-size:17px;letter-spacing:-.01em}
+.band{border-top:1px solid var(--line)}
+.hero{border-top:0}
+.crumb{font:500 12px/1.4 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--crumb);margin:0 0 12px;max-width:none}
+.crumb a{color:inherit;text-decoration:underline}
+nav.toc{top:env(safe-area-inset-top,0px)}
+.site-nav{max-width:1240px;margin:0 auto;padding:1rem 0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.site-nav img{height:64px;width:auto;display:block}
+.site-nav ul{list-style:none;margin:0 0 0 auto;padding:0;display:flex;gap:1.5rem;flex-wrap:wrap;max-width:none}
+.site-nav li{margin:0}
+.site-nav a{color:#000;font-family:var(--font-mono);font-size:14px;font-weight:500;text-decoration:underline}
+.site-nav a:hover{color:var(--accent)}
+footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px solid #000;padding-block:2rem;margin-top:0}
+.site-foot .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px}
+.site-foot p{margin:0;max-width:none}
+.site-foot a{color:var(--accent)}
+.gutter{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.more{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;max-width:none}
+.more .grp{font:500 12px/1 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#555);flex-basis:100%;margin-top:10px}
+.more .grp:first-child{margin-top:0}
+
+/* dark panels keep the artifact's dark palette inside, on the light site */
+header.hero{--paper:#0a0e21;--card:#15192b;--ink:#e8ebf3;--muted:#a5aabb;--line:#292d3d;--indigo:#9cadf1;--c1:#7c89e7;--c2:#d26a49;--c3:#00a7ae;--c4:#c6903a;--c5:#c367a7;--c6:#5daa61;--res:#e0805f;--warn:#d9a54c;--alt:#0f1428;--t3:#00a7ae;--t4:#c6903a;--t5:#c367a7;--crumb:#9cadf1;width:min(1240px,calc(100% - 32px));margin:14px auto;border:0!important;border-radius:14px}
+header.hero{background:var(--night)}
+</style>
+</head>
+<body>
+<header class="gutter"><div class="site-nav">
+  <a href="/" style="border:none"><img src="/assets/images/ashita.jpg" alt="Ashita AI"></a>
+  <ul>
+    <li><a href="/">Home</a></li>
+    <li><a href="/projects/">Projects</a></li>
+    <li><a href="/blog/">Blog</a></li>
+    <li><a href="/by-the-numbers/">By the Numbers</a></li>
+    <li><a href="/about/">About</a></li>
+    <li><a href="/contact/">Contact</a></li>
+  </ul>
+</div></header>
+
+<header class="band hero">
+<div class="wrap">
+<div>
+<p class="crumb"><a href="/by-the-numbers/">By the Numbers</a> / Synthesis</p>
+<h1>Synthesis by the Numbers</h1>
+<p class="thesis">A synth note is a recipe of sine waves. Every module on the panel, from the filter to FM to unison, changes that recipe in a way you can work out with arithmetic.</p>
+<p><a href="/chords/">Chords</a> covers the space between notes. This page stays inside one. Every tool plays when you tap it, never before.</p>
+<div class="stats">
+<div><b>8.95%</b><span>How far a sharp edge overshoots, with 10 harmonics or 10 million: a hand's width on a one-metre step</span></div>
+<div><b>k = 4</b><span>Feedback where a Moog ladder starts to sing on its own, like a mic howling once the PA beats the room</span></div>
+<div><b>6.02 dB</b><span>Range each bit adds. 16 bits give 65,536 steps: a 65-metre tape measure marked in millimetres</span></div>
+<div><b>$20M+</b><span>What FM earned Stanford from Yamaha by 1994, about the price of 10,000 DX7s</span></div>
+</div>
+</div>
+<div class="scope" role="img" aria-label="Oscilloscope view: a waveform built up from its harmonics, with the harmonic amplitudes as bars below"><div class="cap" id="scopeCap">Saw, 1 partial</div><svg id="scopeSvg"></svg></div>
+</div>
+</header>
+<nav class="toc" aria-label="Sections and audio">
+<div class="links"><a href="#recipes">Recipes</a><a href="#filters">Filters</a><a href="#envelopes">Envelopes</a><a href="#fm">FM</a><a href="#digital">Digital</a><a href="#unison">Unison</a><a href="#practice">Practice</a><a href="#changed">Changed</a><a href="#open">Questions</a><a href="#reading">Reading</a><a href="#sources">Sources</a></div>
+<div class="amp"><label for="vol"><span>Volume</span></label><input id="vol" type="range" min="0" max="100" value="40" aria-label="Master volume"><button id="stopAll" type="button" aria-label="Stop all sound">Stop</button></div>
+</nav>
+
+<section class="band" id="recipes"><div class="wrap two">
+<div>
+<h2>Every waveform is a recipe of sine waves</h2>
+<p>In 1898 the physicist Albert Michelson and his colleague Samuel Stratton built a machine that added up 80 sine waves and drew the total. That October Michelson raised a question in <i>Nature</i> about what such sums do at a sudden jump. Josiah Willard Gibbs answered in December, got it slightly wrong, and corrected himself the next April: right next to a jump, the sum always overshoots. Henry Wilbraham had shown the same thing in 1848, in a paper almost nobody read.</p>
+<p>The overshoot is 8.95% of the jump. On a one-metre step, that's a hand's width. The odd part is that it never gets smaller. Add ten times as many sine waves and the spike gets ten times narrower, but it stays exactly as tall. Slide Partials up to 64 in the tool and watch the readout settle at 8.95% instead of falling toward zero.</p>
+<p>Each sine wave in the recipe is a harmonic, a whole-number multiple of the note's frequency. The classic synth waves differ only in which harmonics they use and how loud each one is:</p>
+<ul>
+<li><b>Saw:</b> every harmonic, with harmonic n at 1/n of the fundamental, so harmonic 10 is a tenth as loud. That works out to 6 dB quieter per octave, which is why a saw sounds bright.</li>
+<li><b>Square:</b> only the odd harmonics, at the same 1/n. Losing the even ones gives it a hollow, clarinet-like sound.</li>
+<li><b>Triangle:</b> odd harmonics at 1/n², so they fade twice as fast. It sounds like a sine with a slight edge, and because it has no jump, it has no overshoot.</li>
+</ul>
+<aside class="deriv" aria-label="The three recipes">
+<h3>The three recipes</h3>
+<div class="eq">saw      = (2/π) Σ sin(nωt)/n          every n<br>square   = (4/π) Σ sin(nωt)/n          odd n<br>triangle = (8/π²) Σ (−1)ᵏ sin(nωt)/n²   odd n = 2k+1</div>
+<p>The overshoot limit is (1/π)·Si(π) − ½ = 0.0895 of the jump, where Si is the sine integral.</p>
+</aside>
+<div class="math"><b>Fourier analysis is a change of basis.</b> The same 2,048 samples can be described in two coordinate systems: "the value at each instant" or "how much of each sine". Think of a smoothie. You can describe it by sip (time) or by recipe (fruit amounts). To find the strawberry amount, you taste against a pure strawberry reference: multiply the signal by one sine and average. That is a dot product, a similarity score. The sines are orthogonal, meaning each reference ignores every other fruit, so you can measure each amount independently and the recipe rebuilds the smoothie exactly. The DFT matrix is just the stack of those reference sines, one per row.</div>
+<p>Harmonics also explain why some intervals sound smooth: when two notes share harmonics, they blend. <a href="/chords/#freq">Chords</a> covers that side.</p>
+</div>
+<div>
+<div class="tool">
+<div class="res"><span class="big" id="addBig">0%</span><span class="tag" id="addTag">overshoot of the jump</span></div>
+<div class="sub" id="addSub"></div>
+<div class="pre" role="group" aria-label="Waveform"><button type="button" data-shape="saw" aria-pressed="true">Saw</button><button type="button" data-shape="square" aria-pressed="false">Square</button><button type="button" data-shape="tri" aria-pressed="false">Triangle</button><button type="button" class="play" data-play="add" aria-pressed="false">Play</button></div>
+<div class="fig"><svg id="addSvg" role="img" aria-label="Two periods of the partial sum against the ideal wave, with harmonic amplitudes below"></svg></div>
+<div class="ctl"><label for="addN">Partials</label><input type="range" id="addN" min="1" max="64" step="1" value="12"><output id="addNO"></output></div>
+<div class="ctl"><label for="addF">Pitch</label><input type="range" id="addF"><output id="addFO"></output></div>
+<h3 style="margin-top:12px">Overshoot as you add partials</h3>
+<div class="fig s"><svg id="gibSvg" role="img" aria-label="Overshoot percentage versus number of partials, levelling at 8.95 percent"></svg></div>
+<p class="note"><b>Toy assumptions.</b> Ideal Fourier partial sums, played from a wavetable built from exactly the partials drawn. Partials above half the sample rate are left out of the sound and greyed in the bars. Overshoot is measured on a 4,000-point grid next to the jump.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band alt" id="filters"><div class="wrap two">
+<div>
+<h2>A filter removes harmonics, and the Moog ladder fights back</h2>
+<p>In the summer of 1964, Robert Moog was in a workshop in Trumansburg, New York, building voltage-controlled circuits for the composer Herb Deutsch. At the same time in California, Don Buchla was building modules for the San Francisco Tape Music Center, paid for partly by a $500 grant.</p>
+<p>They took different routes. Buchla shaped the sound at the oscillator. Moog started with a bright wave and cut it down with a filter. (Some argue this east-coast, west-coast split gets overstated.) That filter is the only part of his synthesizer Moog patented. He filed in October 1966.</p>
+<p>Turn a Moog's resonance all the way up and the filter starts to sing on its own: a sine wave at the cutoff, with nothing going in. It happens when the feedback gain, k, reaches 4. It's the same thing as a microphone howling once the PA is turned up past what the room soaks up.</p>
+<p>The simplest filter is one resistor and one capacitor, called a one-pole lowpass. Above the cutoff it halves the signal every octave, which is 6 dB per octave. It can't resonate, because one pole can only delay a signal by a quarter of a cycle.</p>
+<p>Moog's ladder stacks four of those stages, so it cuts four times as steeply: 24 dB per octave. Then it feeds the output back to the input, flipped upside down. At the cutoff, each stage lets through 71% of the signal and delays it by an eighth of a cycle. After four stages, a quarter of the signal is left and it's half a cycle late, which is the same as upside down. Flip it again on the way back and it lines up with the input. Multiply it by 4 and it exactly replaces what the four stages lost.</p>
+<aside class="deriv" aria-label="Why k equals 4">
+<h3>The arithmetic of k = 4</h3>
+<div class="eq">one stage at cutoff:   G = 1/(1+j) = 0.707 ∠ −45°<br>four stages:          G⁴ = 0.25 ∠ −180° = −1/4<br>loop with feedback k: H = G⁴ / (1 + k·G⁴) = (−1/4) / (1 − k/4)</div>
+<p>The denominator reaches zero at k = 4: the loop returns exactly what it receives, and the filter rings forever as a sine at cutoff.</p>
+</aside>
+<p>Resonance costs you bass. The low end comes through at 1/(1 + k) of its level, so at full resonance it drops to a fifth, 14 dB down. That's the thin, quiet bottom you hear when you crank resonance on a ladder. Some designs add makeup gain to cover it, and the tool has a toggle so you can hear both.</p>
+<div class="math"><b>Eigenvalues as a swing.</b> Write the ladder as four coupled equations, x′ = A·x + b·u. The matrix A is a "who pushes whom" table: each capacitor is pulled by the one before it, and the first is pulled back by the last through k. Its eigenvalues are the filter's poles: s = ω<sub>c</sub>(−1 + k<sup>1/4</sup>·e<sup>jπ(2m+1)/4</sup>). Picture a swing. The real part of an eigenvalue is friction, how fast the ringing dies; the imaginary part is how fast it swings. Raising k is pushing the swing at the right moment. At k = 4 two poles land on ±jω<sub>c</sub>: the push exactly cancels the friction.</div>
+<p>Real transistors don't stay perfectly linear. Each pair in the ladder bends loud signals along a smooth curve called tanh instead of clipping them. That's why a self-oscillating Moog settles at a steady volume instead of getting louder forever. Antti Huovilainen's 2004 model put a tanh in every stage. The toy here keeps just the one at the input.</p>
+</div>
+<div>
+<div class="tool">
+<div class="res"><span class="big" id="filBig">0 dB</span><span class="tag" id="filTag">resonant peak</span></div>
+<div class="sub" id="filSub"></div>
+<div class="pre" role="group" aria-label="Filter type"><button type="button" data-fmode="1" aria-pressed="false">One-pole, 6 dB/oct</button><button type="button" data-fmode="4" aria-pressed="true">Ladder, 24 dB/oct</button><button type="button" class="play" data-play="fil" aria-pressed="false">Play</button></div>
+<div class="fig"><svg id="bodeSvg" role="img" aria-label="Bode magnitude plot of the filter, gain in decibels against frequency"></svg></div>
+<div class="fig xs"><svg id="phaseSvg" role="img" aria-label="Bode phase plot of the filter"></svg></div>
+<div class="ctl"><label for="filFc">Cutoff</label><input type="range" id="filFc"><output id="filFcO"></output></div>
+<div class="ctl"><label for="filK">Resonance k</label><input type="range" id="filK"><output id="filKO"></output></div>
+<div class="ctl"><label for="filDr">Drive</label><input type="range" id="filDr"><output id="filDrO"></output></div>
+<label class="chk"><input type="checkbox" id="filComp"> Passband makeup gain, × (1 + k)</label>
+<div class="pre" role="group" aria-label="Filter presets"><button type="button" data-fpre="300,1.5,1">Warm bass</button><button type="button" data-fpre="900,3.6,1.6">Squelch</button><button type="button" data-fpre="660,4.15,1">Self-oscillate</button><button type="button" data-fpre="1800,2.4,4">Overdriven</button></div>
+<h3 style="margin-top:10px">The tanh at the ladder input</h3>
+<div class="split2">
+<div class="fig s"><svg id="tanhSvg" role="img" aria-label="tanh transfer curve at the current drive"></svg></div>
+<div class="rows" id="tanhRows"></div>
+</div>
+<p class="note"><b>Toy assumptions.</b> The Bode plot is the linear model above, with ω<sub>c</sub> as the stage cutoff. The sound is a 110 Hz anti-aliased saw through a 2× oversampled ladder: four trapezoidal one-poles, a tanh at the input, and a one-sample delay in the feedback. That delay adds phase lag, so the toy self-oscillates early: at 48 kHz, near k = 3.97 at 100 Hz, 3.84 at 660 Hz and 3.55 at 2 kHz, instead of 4. Fixing that is what zero-delay-feedback filters are for (see History).</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="envelopes"><div class="wrap two">
+<div>
+<h2>An envelope is a capacitor filling up</h2>
+<p>Herb Deutsch wanted notes that didn't just switch on and off. So Moog wired a doorbell button to the synthesizer and used a capacitor to hold the voltage and let it leak away slowly. Later, a second switch under each key replaced the doorbell.</p>
+<p>In 1965 Vladimir Ussachevsky, who ran the Columbia-Princeton Electronic Music Center, asked for four stages, which he called T1, T2, Esus and T3. ARP later renamed them attack, decay, sustain and release: the ADSR you know.</p>
+<p>A capacitor doesn't fill at a steady rate. It fills fast at first and slows down as it gets close. After one time constant, written τ, it's 63% of the way there. After five, it's within 1%.</p>
+<p>So what does "attack 10 ms" on your synth actually mean? Makers don't agree, and manuals rarely say. It could be τ, the time to 90%, or the time to 99%. Many analog circuits charge toward a target above the peak and stop when they reach it, which gives a punchy attack in a fixed time. Pick a convention in the tool and watch the same 10 ms draw different curves. <span class="unc">Conventions vary by maker</span></p>
+<p>The curve also explains how releases sound. An exponential fade drops the same 8.7 dB every τ, and because your ear hears loudness on a log scale, that sounds like a smooth, even fade. A linear fade looks neat on a voltage plot but falls off a cliff at the end. Halfway through it's only 6 dB down, and the last tenth of the time covers everything below −20 dB. That's why linear releases seem to hang and then vanish.</p>
+<div class="math"><b>Why exponential.</b> The capacitor's current is proportional to how far it still has to go: dv/dt = (target − v)/τ. Picture filling a bathtub where the tap slows as the water rises. The rule "the rate is proportional to the gap" is the simplest linear differential equation there is, and its only solution is an exponential.</div>
+<p>An LFO is the same idea on a loop, with no key involved, usually somewhere between 0.1 and 20 Hz. Hertz and tempo are the same scale: a 2 Hz LFO is a quarter note at 120 BPM, the conversion <a href="/by-the-numbers/rhythm/#tempo">Rhythm</a> works through. Speed an LFO up past about 20 Hz and it stops sounding like wobble. That's the next section.</p>
+</div>
+<div>
+<div class="tool">
+<div class="res"><span class="big" id="envBig">0 ms</span><span class="tag" id="envTag">time constant τ</span></div>
+<div class="sub" id="envSub"></div>
+<div class="pre" role="group" aria-label="Attack convention"><button type="button" data-conv="tau" aria-pressed="true">Time = τ</button><button type="button" data-conv="p90" aria-pressed="false">Time to 90%</button><button type="button" data-conv="p99" aria-pressed="false">Time to 99%</button><button type="button" data-conv="over" aria-pressed="false">Overshoot target</button><button type="button" data-conv="lin" aria-pressed="false">Linear</button></div>
+<div class="fig s"><svg id="envLin" role="img" aria-label="Envelope amplitude over time"></svg></div>
+<div class="fig s"><svg id="envDb" role="img" aria-label="Envelope level in decibels over time"></svg></div>
+<div class="legend"><span><i style="background:var(--c2)"></i>Chosen curve</span><span><i style="background:var(--muted)"></i>Linear ramps, same times</span></div>
+<div class="ctl"><label for="envA">Attack</label><input type="range" id="envA"><output id="envAO"></output></div>
+<div class="ctl"><label for="envD">Decay</label><input type="range" id="envD"><output id="envDO"></output></div>
+<div class="ctl"><label for="envS">Sustain</label><input type="range" id="envS"><output id="envSO"></output></div>
+<div class="ctl"><label for="envR">Release</label><input type="range" id="envR"><output id="envRO"></output></div>
+<div class="ctl"><label for="lfoR">LFO rate</label><input type="range" id="lfoR"><output id="lfoRO"></output></div>
+<div class="ctl"><label for="lfoD">Vibrato depth</label><input type="range" id="lfoD"><output id="lfoDO"></output></div>
+<div class="pre"><button type="button" class="play" id="envGate" aria-pressed="false">Hold to play</button><button type="button" data-epre="10,300,0.6,400">Pluck-ish</button><button type="button" data-epre="400,800,0.8,1500">Pad</button><button type="button" data-epre="2,80,0,80">Click</button></div>
+<p class="note"><b>Toy assumptions.</b> Single-segment RC curves; decay and release use the same convention as attack, without overshoot. "Overshoot target" charges toward 1.5× the peak and ends the attack at the peak, so the stated time is 1.1τ; its decay and release use time = τ. Hold the button (or Space while it has focus) to gate a 220 Hz saw; release to hear the release stage.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band alt" id="fm"><div class="wrap two">
+<div>
+<h2>FM: two sine waves, a whole spectrum</h2>
+<p>One evening in the autumn of 1967, John Chowning, a percussionist and composer, was using the big computer in Stanford's Artificial Intelligence Laboratory to make sounds that seemed to move around a room. He tried vibrato, then kept making it faster and deeper, far past anything a cellist could play. At some point the wobble got too fast to hear as wobble, and the note turned into a new sound with a new colour. He later called it "a discovery of the ear."</p>
+<p>No American instrument maker wanted it, so Stanford licensed the patent to Yamaha. Meanwhile Stanford let Chowning go from its faculty. He came back in 1975 as a research associate. A couple of years later the University of California offered him a full professorship, and Stanford hired him back with tenure. He says it was the only time Stanford had let a junior professor go and then rehired him. The patent went on to earn Stanford more than $20 million. <span class="unc">Year he was let go not documented</span></p>
+<p>FM needs one number besides the two frequencies: the index, I, which says how hard the modulator pushes the carrier's pitch around. At I = 0 you hear a plain sine. Raise it and new frequencies appear on both sides of the carrier, at C ± M, C ± 2M and so on. Their levels rise and fall as I grows, and at I = 2.4 the carrier itself goes silent. Put the index on an envelope and each note starts bright and darkens as it fades. That's Chowning's brass.</p>
+<p>The ratio C:M decides whether you hear a pitch. If it's a ratio of small whole numbers, every new frequency lands on a harmonic of one note. 1:1 gives every harmonic, like a saw. 1:2 gives only the odd ones, like a square. If it isn't, as with 1:√2, the frequencies don't line up under any note, and you get bells, gongs and clangs.</p>
+<aside class="deriv" aria-label="FM sidebands and Carson's rule">
+<h3>Sidebands and bandwidth</h3>
+<div class="eq">sin(2πCt + I·sin 2πMt) = Σ Jₙ(I)·sin(2π(C + nM)t),  n = −∞…∞</div>
+<p>Jₙ is the Bessel function of order n. Sidebands below 0 Hz reflect back with inverted phase and mix with the positive ones. If C:M = N₁:N₂ in lowest terms, every partial is a multiple of C/N₁. Carson's rule, from 1922 radio engineering, estimates the bandwidth as B ≈ 2M(I + 1). It usually captures about 98% of the power; by this page's own calculation it dips to about 96% near I = 6, 7 and 8.</p>
+</aside>
+<p>A Digitone is this idea in a box: four operators in eight algorithms, a ratio knob and an envelope on each operator, and a filter after them. The DX7 had six operators and 32 algorithms. Both actually do phase modulation, which gives the same result with sine waves and behaves better with feedback. Turning a fast pulse into a pitch is the same jump <a href="/by-the-numbers/rhythm/#pitch">Rhythm</a> makes with clicks.</p>
+</div>
+<div>
+<div class="tool">
+<div class="res"><span class="big" id="fmBig">0 Hz</span><span class="tag">Carson bandwidth</span></div>
+<div class="sub" id="fmSub"></div>
+<div class="fig"><svg id="fmSvg" role="img" aria-label="FM sideband spectrum with the Carson bandwidth shaded"></svg></div>
+<div class="legend"><span><i style="background:var(--c2)"></i>In phase</span><span><i style="background:var(--c1)"></i>Inverted phase</span><span><i style="background:color-mix(in srgb,var(--c4) 55%,transparent)"></i>Carson band</span></div>
+<div class="pre" role="group" aria-label="C to M ratio presets"><button type="button" data-cm="1,1,3">1:1 brassy</button><button type="button" data-cm="1,2,2">1:2 hollow</button><button type="button" data-cm="1,3,1.5">1:3</button><button type="button" data-cm="1,1.4142,4">1:√2 clang</button><button type="button" data-cm="1,1.4,8">1:1.4 bell</button></div>
+<div class="ctl"><label for="fmI">Index I</label><input type="range" id="fmI"><output id="fmIO"></output></div>
+<div class="ctl"><label for="fmM">M ratio</label><input type="range" id="fmM"><output id="fmMO"></output></div>
+<div class="ctl"><label for="fmC">Carrier</label><input type="range" id="fmC"><output id="fmCO"></output></div>
+<label class="chk"><input type="checkbox" id="fmEnv" checked> Index follows the amplitude envelope (Chowning's brass trick)</label>
+<div class="pre" role="group" aria-label="Note shape"><button type="button" data-fshape="strike" aria-pressed="true">Strike</button><button type="button" data-fshape="hold" aria-pressed="false">Sustain</button><button type="button" class="play" data-play="fm" aria-pressed="false">Play</button></div>
+<h3 style="margin-top:10px">Sideband levels Jₙ(I)</h3>
+<div class="fig s"><svg id="besSvg" role="img" aria-label="Bessel functions J0 to J3 against modulation index with the current index marked"></svg></div>
+<p class="note"><b>Toy assumptions.</b> Two sine operators, phase-modulation form, no feedback. Levels are signed Jₙ(I) with reflected negative-frequency sidebands summed in. With the envelope option on, the effective index scales with loudness, so the strike starts bright and darkens as it fades.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="digital"><div class="wrap two">
+<div>
+<h2>Digital: what sampling folds back</h2>
+<p>Yamaha's DX7 went on sale in May 1983 for $1,995. Yamaha did no major advertising in its first year, and orders still passed 150,000. Moog had sold about 12,000 Minimoogs in eleven years. Yamaha's sound designers reportedly had less than four days to make all 128 presets.</p>
+<p>For most musicians, the DX7 was the first synth that worked out every sample of its sound as numbers. That came with two rules every digital synth still lives by.</p>
+<p>The first rule: a digital system can only make frequencies below half its sample rate. That limit is called the Nyquist frequency. The CD's 44.1 kHz rate came from videotape, of all places. Early digital recorders stored audio on video cassettes, three samples per line of the picture, and 245 lines × 60 fields × 3 samples = 44,100 samples a second. Half of that, 22.05 kHz, is just above the roughly 20 kHz limit of young ears.</p>
+<p>A frequency above Nyquist doesn't vanish. It folds back down and lands somewhere unrelated to the note. A naive digital saw, the kind you'd write as 2·phase − 1, has a perfectly sharp edge, so its harmonics go on forever and most of them fold. Play a rising sweep and the folded copies slide down while the note goes up. That's the "birdie" sound of cheap digital oscillators. The tool walks through one note in detail.</p>
+<p>There are two common fixes. Oversampling runs the oscillator two or four times faster, filters out what's too high, and then throws away the extra samples. BLEP methods round off each sharp edge just enough to stop the folding. Eli Brandt's minBLEP (2001) looks the rounding up in a table. Vesa Välimäki and Antti Huovilainen's polyBLEP (2007) works it out with a short formula, cheap enough to run on every voice.</p>
+<p>The second rule is about loudness. Each extra bit doubles the number of steps a converter can represent, which adds 6.02 dB of range. Sixteen bits give 65,536 steps, like a tape measure 65 metres long, marked in millimetres.</p>
+<aside class="deriv" aria-label="Bits and decibels">
+<h3>Where 6.02 dB comes from</h3>
+<div class="eq">20·log₁₀ 2 = 6.02 dB per bit<br>ideal SNR, full-scale sine = 6.02·N + 1.76 dB<br>16 bits: 98.1 dB    24 bits: 146.2 dB</div>
+</aside>
+<p>Analog has its own problem: drift. A VCO turns a voltage into a pitch using a transistor, and transistors change with temperature. An uncompensated one drifts about 4 cents per octave for every degree it warms up. Under stage lights, 5 degrees is enough to put a note three octaves above the tuning point off by about 60 cents, more than half a semitone. That's why old synths need to warm up before you tune them, and why people now ask software emulations to add the drift back.</p>
+<aside class="deriv" aria-label="Drift arithmetic">
+<h3>The drift arithmetic</h3>
+<p>The exponential converter's scale is the thermal voltage kT/q, 25.9 mV at 300 K, or 17.9 mV per octave. Warm it by 1 K and the scale shrinks by 1/300, about 3,300 ppm, so a note n octaves from the tuning point moves 1200·n/300 = 4n cents.</p>
+</aside>
+</div>
+<div>
+<div class="tool">
+<div class="res"><span class="big" id="digBig">0 dB</span><span class="tag">aliased energy, relative to the harmonics</span></div>
+<div class="sub" id="digSub"></div>
+<p class="walk" id="digWalk"></p>
+<div class="fig"><svg id="digSvg" role="img" aria-label="Measured spectrum of the digital saw up to Nyquist with true harmonics and aliases marked"></svg></div>
+<div class="legend"><span><i style="background:var(--c1)"></i>True harmonics</span><span><i style="background:var(--c2)"></i>Predicted aliases (naive)</span><span><i style="background:var(--muted)"></i>Measured spectrum</span></div>
+<div class="pre" role="group" aria-label="Oscillator method"><button type="button" data-meth="naive" aria-pressed="true">Naive</button><button type="button" data-meth="blep" aria-pressed="false">polyBLEP</button><button type="button" data-meth="os2" aria-pressed="false">2× oversampled</button><button type="button" data-meth="os4" aria-pressed="false">4× oversampled</button></div>
+<div class="pre" role="group" aria-label="Sample rate"><button type="button" data-fs="44100" aria-pressed="false">44.1 kHz</button><button type="button" data-fs="48000" aria-pressed="true">48 kHz</button><button type="button" class="play" data-play="dig" aria-pressed="false">Play</button><label class="chk"><input type="checkbox" id="digSweep"> Sweep pitch</label></div>
+<div class="ctl"><label for="digF">Pitch</label><input type="range" id="digF"><output id="digFO"></output></div>
+<div class="ctl"><label for="digB">Bit depth</label><input type="range" id="digB" min="3" max="24" step="1" value="24"><output id="digBO"></output></div>
+<p class="note"><b>Toy assumptions.</b> The spectrum is an 8,192-point FFT (Blackman-Harris window) of the selected method at the selected rate. "Aliased energy" is everything more than 4 bins from a true harmonic, so it includes folded copies above 20 kHz. Oversampling uses a 64-tap windowed-sinc decimator, so some alias leaks through its transition band. Audio runs at your device's rate (<span id="ctxRate">set on first tap</span>).</p>
+</div>
+<div class="tool">
+<div class="res"><span class="big" id="drBig">0¢</span><span class="tag">pitch error from warm-up</span></div>
+<div class="sub" id="drSub"></div>
+<div class="ctl"><label for="drT">Warm-up</label><input type="range" id="drT"><output id="drTO"></output></div>
+<div class="ctl"><label for="drO">Octaves from tuning point</label><input type="range" id="drO"><output id="drOO"></output></div>
+<div class="ctl"><label for="drC">Compensation</label><input type="range" id="drC"><output id="drCO"></output></div>
+<div class="pre"><button type="button" class="play" data-play="drift" aria-pressed="false">Play vs. reference</button></div>
+<p class="note"><b>Toy assumptions.</b> An uncompensated exponential converter at 300 K, where only the thermal voltage changes; the matched pair cancels the saturation-current drift. Compensation scales the error down linearly, as a tempco resistor or heated chip would. Real VCOs also drift from capacitors and op-amp offsets. The sound is two saws: an ideal reference and the drifted one, so the error becomes beating.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band alt" id="unison"><div class="wrap two">
+<div>
+<h2>Detune: beating on purpose</h2>
+<p>In 2010 Adam Szabo, a student at KTH in Stockholm, wrote a whole thesis about one oscillator: the supersaw in Roland's JP-8000 (1996 or early 1997, sources differ), often called simply "the trance sound." He recorded the synth and took the sound apart. Roland had said it was seven saw waves. Szabo found they were spaced unevenly, weren't band-limited, and went through what looks like a highpass filter.</p>
+<p>Two oscillators a few cents apart don't sound like two notes. They sound like one note that swells and fades as the two waves drift in and out of line. The swell rate is the difference between their frequencies. Seven cents apart at A4 (440 Hz), that's 1.8 times a second, about the pulse of a song at 107 BPM.</p>
+<p>Cents measure a ratio, so the same detune beats faster on higher notes. It also beats faster on the higher harmonics of a single note: harmonic n is n times the frequency, so its two copies are n times as far apart. That's why a detuned saw shimmers at the top while the bottom swells slowly. You can hear the same kind of beating between two notes under "Hear the difference" in <a href="/chords/#sound">Chords</a>.</p>
+<aside class="deriv" aria-label="Beat frequency">
+<h3>The beat formula</h3>
+<div class="eq">beat = f·(2^(c/1200) − 1) ≈ f·c/1731   (Hz, for c cents)</div>
+<p>7 cents at 440 Hz: 1.78 Hz. At A2 (110 Hz): 0.45 Hz.</p>
+</aside>
+<p>As quoted from Szabo's thesis, the seven voices sit at about −202, −112, −34, 0, +34, +104 and +177 cents with Detune all the way up. Because the gaps are uneven, the beats never line up into one obvious pulse. And because the voices start at random points in their cycles, they add up more slowly than you'd expect: seven saws are only √7 times as loud as one, about 8.5 dB.</p>
+</div>
+<div>
+<div class="tool">
+<div class="res"><span class="big" id="uniBig">0 Hz</span><span class="tag" id="uniTag">beat, outer pair</span></div>
+<div class="sub" id="uniSub"></div>
+<div class="fig s"><svg id="uniSvg" role="img" aria-label="Loudness of the stacked voices over two seconds showing the beating"></svg></div>
+<div class="rows" id="uniRows"></div>
+<div class="pre" role="group" aria-label="Spread pattern"><button type="button" data-spread="even" aria-pressed="false">Even spread</button><button type="button" data-spread="szabo" aria-pressed="true">JP-8000 pattern</button><button type="button" class="play" data-play="uni" aria-pressed="false">Play</button></div>
+<div class="ctl"><label for="uniN">Voices</label><input type="range" id="uniN" min="1" max="7" step="1" value="7"><output id="uniNO"></output></div>
+<div class="ctl"><label for="uniD">Spread</label><input type="range" id="uniD"><output id="uniDO"></output></div>
+<div class="ctl"><label for="uniM">Side level</label><input type="range" id="uniM"><output id="uniMO"></output></div>
+<div class="ctl"><label for="uniF">Pitch</label><input type="range" id="uniF"><output id="uniFO"></output></div>
+<div class="pre"><button type="button" data-upre="2,3.5,100,440,even">Two VCOs, 7¢ apart</button><button type="button" data-upre="3,12,80,220,even">Three, ±12¢</button><button type="button" data-upre="7,30,70,220,szabo">Supersaw, light</button><button type="button" data-upre="7,177,80,220,szabo">Supersaw, max</button></div>
+<p class="note"><b>Toy assumptions.</b> Spread is the cents of the highest voice. The JP-8000 pattern scales Szabo's seven measured offsets linearly so the highest voice sits at the spread (the real Detune fader is nonlinear) and uses the middle voices first when there are fewer than seven. Voices are anti-aliased saws with random start phase; the loudness trace uses their first 8 harmonics. No highpass.</p>
+</div>
+</div>
+</div></section>
+
+
+<section class="band" id="practice"><div class="wrap">
+<h2>Practice: guess first, then check</h2>
+<p>Make your guess before you press anything. The two listening tests pick a new example each round and keep score until you leave the page.</p>
+<div class="q">
+<div class="card game" id="gFM">
+<h3>Harmonic or bell?</h3>
+<p>An FM tone with a random C:M ratio. Could you hum its pitch, or does it clang?</p>
+<div class="pre"><button type="button" class="play" data-play="pfm" aria-pressed="false">Play tone</button><button type="button" id="gFMnew">New tone</button></div>
+<div class="ans" role="group" aria-label="Your answer"><button type="button" data-gfm="h">Harmonic</button><button type="button" data-gfm="b">Bell</button></div>
+<p class="out" id="gFMout" aria-live="polite">Listen first, then answer.</p>
+</div>
+<div class="card game" id="gFL">
+<h3>Name the slope</h3>
+<p>A 110 Hz saw through a filter sweeping from 100 Hz to 8 kHz and back, with no resonance. Is it 1, 2 or 4 stages deep?</p>
+<div class="pre"><button type="button" class="play" data-play="pfl" aria-pressed="false">Play sweep</button><button type="button" id="gFLnew">New sweep</button></div>
+<div class="ans" role="group" aria-label="Your answer"><button type="button" data-gfl="1">6 dB/oct</button><button type="button" data-gfl="2">12 dB/oct</button><button type="button" data-gfl="4">24 dB/oct</button></div>
+<p class="out" id="gFLout" aria-live="polite">Listen first, then answer.</p>
+</div>
+</div>
+<h3>Four quick guesses</h3>
+<div class="q q2">
+<details class="pq"><summary>You raise a square wave from 64 partials to 640. What happens to its 8.95% overshoot?</summary><p>Nothing. The spike gets about ten times narrower and stays 8.95% of the jump. Only its width shrinks, which is why band-limited oscillators still ring a little at every edge.</p></details>
+<details class="pq"><summary>Chowning's bell preset uses C:M = 1:1.4. Harmonic or not?</summary><p>Technically harmonic. 1:1.4 is 5:7, so every partial is a multiple of C/5. With C at 220 Hz that's a 44 Hz fundamental with most of its harmonics missing, so your ear hears a clang, not a pitch.</p></details>
+<details class="pq"><summary>Two saws 7 cents apart, at A2 and then at A4. How much faster is the beating at A4?</summary><p>Four times faster: 1.78 Hz against 0.45 Hz. Cents are a ratio, so the gap in hertz grows with pitch, and A4 is two octaves (four times the frequency) above A2.</p></details>
+<details class="pq"><summary>Going from 16-bit to 24-bit audio, how much dynamic range do you gain?</summary><p>8 bits × 6.02 dB = 48 dB, from 98 dB to 146 dB for a full-scale sine. That's 256 times finer steps, far more than any room or microphone can use.</p></details>
+</div>
+</div></section>
+
+<section class="band alt" id="changed"><div class="wrap two">
+<div>
+<h2>What changed</h2>
+<p>For its first twenty years the synthesizer was analog circuits, sold by the thousand. The DX7 turned it into arithmetic and sold by the hundred thousand. Most of the forty years since have gone into making that arithmetic sound like the old circuits: getting rid of aliasing, closing feedback loops without a delay, and lately, learning circuits straight from recordings.</p>
+</div>
+<ol class="tl" id="tl"></ol>
+</div></section>
+
+<section class="band" id="open"><div class="wrap">
+<h2>Open questions</h2>
+<div class="q" id="qs"></div>
+</div></section>
+
+<section class="band alt" id="reading"><div class="wrap">
+<h2>Further reading</h2>
+<div class="books">
+<p><b>Trevor Pinch and Frank Trocco, <i>Analog Days</i> (Harvard University Press, 2002).</b> How the Moog synthesizer came to be, told through interviews with Moog, Buchla and the musicians around them. If you want to know why synths look the way they do, start here. It reads like a story, not a spec sheet.</p>
+<p><b>John Chowning and David Bristow, <i>FM Theory and Applications</i> (Yamaha Music Foundation, 1986).</b> FM explained by the man who found it, written for DX7 owners. It covers the ratios, the algorithms and the Bessel tables, and most of its patches still work on a Digitone.</p>
+<p><b>Curtis Roads, <i>The Computer Music Tutorial</i> (MIT Press, 1996; second edition 2023).</b> The standard reference on digital synthesis, from oscillators and sampling to physical modeling. It's huge, but you can read any chapter on its own.</p>
+<p><b>Vadim Zavalishin, <i>The Art of VA Filter Design</i> (Native Instruments, free PDF).</b> How to turn an analog filter circuit into code without the one-sample delay that throws off this page's ladder. It's math-heavy, and the clearest explanation of zero-delay feedback around.</p>
+<p><b>Mark Vail, <i>The Synthesizer</i> (Oxford University Press, 2014).</b> A hands-on guide to synthesis and playing technique from a long-time <i>Keyboard</i> magazine writer, with plenty of history and interviews along the way.</p>
+</div>
+</div></section>
+
+<section class="band" id="sources"><div class="wrap">
+<h2>Sources</h2>
+<ul class="src">
+<li><a href="https://en.wikipedia.org/wiki/Gibbs_phenomenon">Gibbs phenomenon</a> and <a href="https://mathworld.wolfram.com/Wilbraham-GibbsConstant.html">Wilbraham-Gibbs constant</a> (8.95%, 1.17898)</li>
+<li><a href="https://patents.google.com/patent/US3475623">Moog, US 3,475,623</a>, filed Oct 10, 1966, issued Oct 28, 1969</li>
+<li><a href="https://ccrma.stanford.edu/~jos/Mohonk05/The_Moog_VCF_1966.html">J.O. Smith, The Moog VCF</a>, four one-poles with feedback</li>
+<li><a href="https://ccrma.stanford.edu/~stilti/papers/Welcome.html">Stilson and Smith (1996)</a>, Analyzing the Moog VCF; Alias-free synthesis of classic analog waveforms (ICMC)</li>
+<li><a href="http://dafx2020.mdw.ac.at/proceedings/papers/DAFx2020_paper_70.pdf">Werner and McClellan (2020), Moog Ladder Filter Generalizations based on State Variable Filters, DAFx-20</a>, k = 4 is the edge of stability; passband gain 0.2 (-14 dB) there</li>
+<li><a href="https://dafx.de/paper-archive/2004/P_061.PDF">Huovilainen (2004)</a>, Non-linear digital implementation of the Moog ladder filter, DAFx</li>
+<li><a href="https://www.allaboutcircuits.com/technical-articles/characterizing-the-moog-filter/">All About Circuits: characterizing the Moog filter</a></li>
+<li><a href="https://www.dafx.de/paper-archive/2026/papers/DAFx26_paper_29.pdf">Oyama (2026)</a>, Quantifying nonlinear behavior in digital Moog ladder filters, DAFx26</li>
+<li><a href="https://www.soundonsound.com/techniques/sound-synthesis-part-2">Sound On Sound: Sound Synthesis, Part 2 (envelopes and gates)</a>; <a href="https://en.wikipedia.org/wiki/Envelope_(music)">Envelope (music)</a>, Moog's capacitor EG</li>
+<li><a href="https://web.eecs.umich.edu/~fessler/course/100/misc/chowning-73-tso.pdf">Chowning (1973)</a>, The Synthesis of Complex Audio Spectra by Means of Frequency Modulation, JAES 21(7)</li>
+<li><a href="https://uspto.report/patent/grant/4018121">Chowning, US 4,018,121</a>, filed May 2, 1975, issued Apr 19, 1977</li>
+<li><a href="https://web.stanford.edu/group/OTL/documents/0302_su94.pdf">Stanford Office of Technology Licensing newsletter (summer 1994)</a>, over $20 million, second all-time royalty earner</li>
+<li><a href="https://ccrma.stanford.edu/~aj/archives/tech/FM.html">CCRMA archive</a>, Stanford-Yamaha FM license dated 19 Mar 1975</li>
+<li><a href="https://en.wikipedia.org/wiki/Yamaha_DX7">Yamaha DX7</a>; <a href="https://usa.yamaha.com/products/contents/music_production/synth_50th/history/chapter002.html">Yamaha synth history, chapter 2</a></li>
+<li><a href="https://ccrma.stanford.edu/~jos/sasp/Frequency_Modulation_FM_Synthesis.html">J.O. Smith: FM synthesis</a>, FM as phase modulation</li>
+<li><a href="https://www.soundonsound.com/reviews/elektron-digitone">Sound On Sound: Elektron Digitone</a>; <a href="https://perfectcircuit.com/signal/elektron-digitone-ii-review">Perfect Circuit: Digitone II</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Carson_bandwidth_rule">Carson bandwidth rule</a>; <a href="https://www.allaboutcircuits.com/technical-articles/three-methods-for-estimating-the-transmission-bandwidth-of-fm-signals/">All About Circuits: FM bandwidth</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Quantization_(signal_processing)">Quantization (signal processing)</a>, SQNR = 6.02N + 1.76 dB for a full-scale sine</li>
+<li><a href="https://mac.kaist.ac.kr/pubs/ValimakiPeknenNam-jasa2012.pdf">Välimäki, Pekonen, Nam (2012)</a>, BLEP history incl. Brandt's minBLEP; <a href="https://manuscript.isc.ac/Inventory/49/1195065.htm">Välimäki and Huovilainen (2007)</a>, polyBLEP</li>
+<li><a href="https://www.schmitzbits.de/descript.txt">Schmitz: exponential converter tempco</a>, −3,300 ppm/°C</li>
+<li><a href="https://en.wikipedia.org/wiki/Nord_Lead">Nord Lead</a>, "virtual analog", 1995</li>
+<li><a href="https://www.perfectcircuit.com/signal/super-saw-history">Perfect Circuit: supersaw history</a>; <a href="https://gist.github.com/audionerd/fe50790b7601cba65ddd855caffb05ad">SuperCollider supersaw code using Szabo's (2010) KTH detune offsets</a> (original PDF offline)</li>
+<li><a href="https://www.discodsp.net/VAFilterDesign_2.1.2.pdf">Zavalishin, The Art of VA Filter Design</a>, topology-preserving transform and ZDF</li>
+<li><a href="https://arxiv.org/abs/2001.04643">Engel et al. (2020)</a>, DDSP, ICLR</li>
+<li><a href="https://www.yamaha.com/en/about/innovation/collection/detail/2025">Yamaha: VL1</a> (1993); <a href="https://ccrma.stanford.edu/~jos/book2000/Digital_Waveguide_Models_I.html">J.O. Smith</a>, US debut NAMM 1994</li>
+<li><a href="https://en.wikipedia.org/wiki/Minimoog">Minimoog</a>, 1970 to 1981, over 12,000 made</li>
+<li><a href="https://archive.onshow.iadt.ie/wp-content/uploads/sites/6/2021/04/Murphy_Kieran-Y4-thesis-final.pdf">Murphy (2021)</a>, undergraduate A/B listening test, analog vs digital</li>
+<li><a href="https://www.gje.com/resources/the-moog-how-the-synthesiser-gave-j-s-bach-his-first-platinum-record/">GJE: the ladder was the only part Moog patented</a>; EMS diode ladder</li>
+<li><a href="https://zenodo.org/records/1429384">Gibbs, letter to <i>Nature</i> 59 (Dec 1898)</a>; correction in <i>Nature</i> 59 (Apr 1899)</li>
+<li><a href="https://artsandculture.google.com/story/1wXBjHt_6YypuA">Bob Moog Foundation: Moog and Deutsch, summer 1964, Trumansburg</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Don_Buchla">Don Buchla</a>: Tape Music Center commission, $500 Rockefeller grant</li>
+<li><a href="https://www.gearnews.com/breaking-news-east-coast-and-west-coast-synthesis-is-a-lie/">Gearnews on Marc Doty: the east/west coast story is overstated</a></li>
+<li><a href="https://yamahasynth.com/learn/synth%20-programming/fm101-discovering-digital-fm-john-chowning-remembers/">Yamaha: Chowning remembers</a>, autumn 1967 in the AI Lab; <a href="https://news.mit.edu/2012/composing-for-loudspeakers-computer-music-pioneer-john-chowning-at-mit">MIT News (2012)</a>, "a discovery of the ear"</li>
+<li><a href="https://www.mixonline.com/recording/talk-john-chowning-377270">Mix: Talk with John Chowning</a>, let go and rehired with tenure; <a href="https://www.mixonline.com/?p=90083">Mix, part 2</a>, research associate in 1975</li>
+<li><a href="https://www.soundonsound.com/node/4918442">Sound On Sound, Synth Secrets</a>: American makers passed on FM</li>
+<li><a href="https://www.gearnews.com/40-years-of-the-dx7-ring-those-fm-bells/">Gearnews: 40 years of the DX7</a>, no major advertising in year one</li>
+<li><a href="https://en.wikipedia.org/wiki/44,100_Hz">44,100 Hz</a>, videotape origin of the CD rate</li>
+</ul>
+<p class="verified">Last verified: 26 November 2026</p>
+</div></section>
+<section class="band"><div class="wrap">
+<p class="note">Every tool is a deliberately small model, labelled with its assumptions. Claims where sources disagree are marked.</p>
+<p class="more"><span class="grp">Music</span><a href="/chords/">Chords</a><a href="/by-the-numbers/rhythm/">Rhythm</a><a href="/by-the-numbers/blues/">Blues</a><a href="/by-the-numbers/jazz-harmony/">Jazz Harmony</a><a href="/by-the-numbers/midi/">MIDI</a><a href="/by-the-numbers/voice/">Voice</a><span class="grp">Software</span><a href="/by-the-numbers/queues/">Queues</a><a href="/by-the-numbers/postgres/">Postgres</a><span class="grp">Infrastructure</span><a href="/by-the-numbers/the-grid/">The Grid</a><a href="/by-the-numbers/data-centers/">Data Centers</a><span class="grp">Earth</span><a href="/by-the-numbers/hurricanes/">Hurricanes</a><a href="/by-the-numbers/earthquakes/">Earthquakes</a><span class="grp">Startups</span><a href="/by-the-numbers/founder-equity/">Founder Equity</a></p>
+</div></section>
+<footer class="site-foot gutter"><div class="wrap">
+  <p>&copy; 2026 Ashita AI</p>
+  <p><a href="https://github.com/ashita-ai" target="_blank" rel="noopener">GitHub</a> &middot; <a href="/contact/">Contact</a></p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const TAU=Math.PI*2;
+const fmt=(x,d=0)=>Number(x).toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
+const hz=f=>!f?'0 Hz':f>=1000?fmt(f/1000,f>=10000?1:2)+' kHz':fmt(f,f<100?1:0)+' Hz';
+const db=x=>20*Math.log10(Math.max(x,1e-12));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NS=v=>(v<0?'−':'')+Math.abs(v);
+const sgn=(x,d=1)=>(x<0?'−':x>0?'+':'')+fmt(Math.abs(x),d);
+
+/* ---------- shared chart helper (draws at real pixel size) ---------- */
+function frame(svg,o){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return null;
+  const m=Object.assign({l:44,r:12,t:10,b:26},o.m||{});
+  const lx=o.xlog?v=>Math.log(v):v=>v;
+  const X=x=>m.l+(lx(x)-lx(o.x0))/(lx(o.x1)-lx(o.x0))*(W-m.l-m.r);
+  const Y=y=>H-m.b-(y-o.y0)/(o.y1-o.y0)*(H-m.t-m.b);
+  let s='';
+  const yt=o.yt||[];
+  for(const v of yt){s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" style="stroke:var(--line)"/><text x="${m.l-6}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end">${o.yl?o.yl(v):NS(v)}</text>`}
+  let xt=o.xt||[];if(W<520&&xt.length>4)xt=xt.filter((v,i)=>i%2===0||i===xt.length-1);
+  xt.forEach((v,i)=>{const an=i===xt.length-1?'end':i===0?'start':'middle';s+=`<text x="${X(v).toFixed(1)}" y="${H-7}" text-anchor="${an}">${o.xl?o.xl(v):v}</text>`});
+  return {W,H,X,Y,m,s};
+}
+const pth=(pts,X,Y)=>pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('');
+function observe(svg,fn){const ro=new ResizeObserver(()=>fn());ro.observe(svg);return ro}
+
+/* ---------- slider binding ---------- */
+function slider(id,sp){
+  const el=$(id),out=$(id+'O');
+  const toV=p=>sp.log?sp.min*Math.pow(sp.max/sp.min,p/1000):sp.min+(sp.max-sp.min)*p/1000;
+  const toP=v=>sp.log?1000*Math.log(v/sp.min)/Math.log(sp.max/sp.min):1000*(v-sp.min)/(sp.max-sp.min);
+  if(!sp.native){el.min=0;el.max=1000;el.step=1}
+  const get=()=>{let v=sp.native?+el.value:toV(+el.value);return sp.q?sp.q(v):v};
+  const show=()=>{out.textContent=sp.f(get())};
+  el.addEventListener('input',()=>{show();sp.on&&sp.on(get())});
+  const set=v=>{el.value=sp.native?v:Math.round(toP(v));show()};
+  set(sp.val);
+  return {get,set};
+}
+function chips(sel,attr,on){
+  const bs=[...document.querySelectorAll(sel)];
+  bs.forEach(b=>b.addEventListener('click',()=>{bs.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));on(b.dataset[attr])}));
+}
+
+/* ---------- FFT (radix 2, in place) ---------- */
+function fft(re,im){
+  const n=re.length;
+  for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]]}}
+  for(let len=2;len<=n;len<<=1){const a=-TAU/len,wr=Math.cos(a),wi=Math.sin(a);
+    for(let i=0;i<n;i+=len){let cr=1,ci=0;for(let k=0;k<len/2;k++){const ur=re[i+k],ui=im[i+k],vr=re[i+k+len/2]*cr-im[i+k+len/2]*ci,vi=re[i+k+len/2]*ci+im[i+k+len/2]*cr;re[i+k]=ur+vr;im[i+k]=ui+vi;re[i+k+len/2]=ur-vr;im[i+k+len/2]=ui-vi;const t=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=t}}}
+}
+
+/* ---------- Bessel J_n(x), series with enough terms for x <= 12 ---------- */
+function besselJ(n,x){
+  const sg=n<0&&(n%2)?-1:1;n=Math.abs(n);
+  let sum=0,term=Math.pow(x/2,n);for(let k=1;k<=n;k++)term/=k;
+  for(let k=0;k<80;k++){sum+=term;term*=-(x*x/4)/((k+1)*(k+1+n));if(Math.abs(term)<1e-16&&k>x)break}
+  return sg*sum;
+}
+
+/* ---------- polyBLEP ---------- */
+function blep(t,dt){if(t<dt){t/=dt;return t+t-t*t-1}if(t>1-dt){t=(t-1)/dt;return t*t+t+t+1}return 0}
+
+/* ---------- audio engine: one ScriptProcessor, master gain, limiter ---------- */
+const AU={ac:null,proc:null,gain:null,lim:null,src:null,id:null,sr:48000};
+let silentEl=null;
+function unlockIOS(){
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  try{if(!silentEl){const n=800,b=new Uint8Array(44+n*2),v=new DataView(b.buffer),w=(o,s)=>{for(let i=0;i<s.length;i++)b[o+i]=s.charCodeAt(i)};
+    w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,16000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+    let bin='';b.forEach(x=>{bin+=String.fromCharCode(x)});silentEl=new Audio('data:audio/wav;base64,'+btoa(bin));silentEl.loop=true;silentEl.setAttribute('playsinline','')}
+    const p=silentEl.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}
+}
+function audio(){
+  try{
+    if(!AU.ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;AU.ac=new A();unlockIOS();AU.sr=AU.ac.sampleRate;
+      AU.gain=AU.ac.createGain();AU.lim=AU.ac.createDynamicsCompressor();
+      AU.lim.threshold.value=-4;AU.lim.knee.value=0;AU.lim.ratio.value=20;AU.lim.attack.value=0.002;AU.lim.release.value=0.1;
+      AU.gain.connect(AU.lim);AU.lim.connect(AU.ac.destination);setVol();
+      AU.proc=AU.ac.createScriptProcessor(1024,0,2);
+      AU.proc.onaudioprocess=e=>{const L=e.outputBuffer.getChannelData(0),R=e.outputBuffer.getChannelData(1),n=L.length,s=AU.src;
+        if(!s){L.fill(0);R.fill(0);return}
+        for(let i=0;i<n;i++){const v=s.tick();L[i]=v;R[i]=v}};
+      $('ctxRate').textContent=fmt(AU.sr)+' Hz';}
+    if(AU.ac.state!=='running')AU.ac.resume();
+    return AU.ac;
+  }catch(e){return null}
+}
+function setVol(){if(AU.gain){const v=$('vol').value/100;AU.gain.gain.setTargetAtTime(0.5*v*v,AU.ac.currentTime,0.02)}}
+$('vol').addEventListener('input',setVol);
+const SRC={};
+function play(id){
+  const a=audio();if(!a)return;
+  if(AU.id===id){stop();return}
+  SRC[id].init(AU.sr);AU.src=SRC[id];AU.id=id;
+  try{AU.proc.connect(AU.gain)}catch(e){}
+  syncPlay();
+}
+function stop(){AU.src=null;AU.id=null;try{AU.proc&&AU.proc.disconnect()}catch(e){}syncPlay()}
+function syncPlay(){document.querySelectorAll('[data-play]').forEach(b=>{const on=b.dataset.play===AU.id;b.setAttribute('aria-pressed',String(on));b.textContent=on?'Stop':(b.dataset.label||(b.dataset.label=b.textContent))})}
+document.querySelectorAll('[data-play]').forEach(b=>{b.dataset.label=b.textContent;b.addEventListener('click',()=>play(b.dataset.play))});
+$('stopAll').addEventListener('click',stop);
+
+/* ======================= HERO SCOPE ======================= */
+const scopeSvg=$('scopeSvg');
+const SHAPES={
+  saw:{name:'Saw',amp:n=>2/Math.PI/n,has:n=>true},
+  square:{name:'Square',amp:n=>n%2?4/Math.PI/n:0,has:n=>n%2===1},
+  tri:{name:'Triangle',amp:n=>n%2?8/Math.PI/Math.PI*(((n-1)/2)%2?-1:1)/(n*n):0,has:n=>n%2===1}
+};
+function partialSum(shape,N,t){/* N = count of nonzero partials */
+  const S=SHAPES[shape];let s=0,c=0;for(let n=1;c<N;n++){if(!S.has(n))continue;s+=S.amp(n)*Math.sin(TAU*n*t);c++}return s;
+}
+function maxHarm(shape,N){return shape==='saw'?N:2*N-1}
+let scT0=performance.now(),scVis=true;
+function drawScope(now){
+  const W=scopeSvg.clientWidth,H=scopeSvg.clientHeight;if(!W||!H)return;
+  const order=['saw','square','tri'];
+  let shape='saw',N=24;
+  if(!reduce){const t=(((now-scT0)/1000)%21+21)%21,k=Math.floor(t/7),u=t%7;shape=order[k];N=Math.max(1,Math.min(30,Math.floor(1+u*u*0.9)))}
+  const top=40,wh=H*0.58,mid=top+wh/2,amp=wh*0.38,bx0=20,bx1=W-20,base=H-22,bh=H-top-wh-40;
+  let g='';
+  for(let i=1;i<8;i++){const x=bx0+(bx1-bx0)*i/8;g+=`<line x1="${x}" x2="${x}" y1="${top}" y2="${top+wh}" stroke="#141a33"/>`}
+  for(let i=0;i<=4;i++){const y=top+wh*i/4;g+=`<line x1="${bx0}" x2="${bx1}" y1="${y}" y2="${y}" stroke="${i===2?'#222a4a':'#141a33'}"/>`}
+  let p='';const M=Math.min(600,Math.floor(W));
+  for(let i=0;i<=M;i++){const t=i/M*2;const y=partialSum(shape,N,t);p+=(i?'L':'M')+(bx0+(bx1-bx0)*i/M).toFixed(1)+','+(mid-amp*y).toFixed(1)}
+  g+=`<path d="${p}" fill="none" stroke="#d26a49" stroke-width="2.4" stroke-linejoin="round"/>`;
+  const hmax=40,bw=(bx1-bx0)/hmax;
+  for(let n=1;n<=hmax;n++){const a=Math.abs(SHAPES[shape].amp(n))/(shape==='tri'?8/Math.PI/Math.PI:4/Math.PI);const on=SHAPES[shape].has(n)&&(shape==='saw'?n<=N:n<=2*N-1);
+    if(a>0)g+=`<rect x="${(bx0+(n-1)*bw+1).toFixed(1)}" y="${(base-a*bh).toFixed(1)}" width="${Math.max(1,bw-2).toFixed(1)}" height="${(a*bh).toFixed(1)}" fill="${on?'#9cadf1':'#262d4a'}"/>`}
+  g+=`<text x="${bx0}" y="${H-6}" style="fill:#a9aec4;stroke:#05070f">harmonic 1</text><text x="${bx1}" y="${H-6}" text-anchor="end" style="fill:#a9aec4;stroke:#05070f">40</text>`;
+  scopeSvg.innerHTML=g;
+  $('scopeCap').textContent=`${SHAPES[shape].name}, ${N} partial${N>1?'s':''} (up to harmonic ${maxHarm(shape,N)})`;
+}
+function scopeLoop(now){if(scVis&&!document.hidden)drawScope(now);if(!reduce)requestAnimationFrame(scopeLoop)}
+const scIO=new IntersectionObserver(e=>{scVis=e[0].isIntersecting});scIO.observe(scopeSvg);
+const scRO=observe(scopeSvg,()=>drawScope(performance.now()));
+if(!reduce)requestAnimationFrame(scopeLoop);
+
+/* ======================= 1. ADDITIVE ======================= */
+const ADD={shape:'saw',N:12,f0:110,table:new Float32Array(4096),dirty:true};
+const gibCache={};
+function overshoot(shape,N){
+  if(shape==='tri'){/* max error vs ideal over a period, as % of peak-to-peak */
+    let e=0;for(let i=0;i<=1000;i++){const t=i/1000,ideal=t<0.25?4*t:t<0.75?2-4*t:4*t-4;e=Math.max(e,Math.abs(partialSum('tri',N,t)-ideal))}return e/2*100}
+  let mx=-9,at=0;const span=Math.min(0.25,6/(maxHarm(shape,N)+1));
+  for(let i=1;i<=4000;i++){const t=span*i/4000,v=partialSum(shape,N,t);if(v>mx){mx=v;at=t}}
+  return (mx-1)/2*100;
+}
+function gibCurve(shape){if(gibCache[shape])return gibCache[shape];const a=[];for(let N=1;N<=64;N++)a.push([N,overshoot(shape,N)]);return gibCache[shape]=a}
+function buildTable(){
+  const nyq=(AU.sr||48000)/2,T=ADD.table,L=T.length;T.fill(0);let c=0;
+  for(let n=1;c<ADD.N;n++){if(!SHAPES[ADD.shape].has(n))continue;c++;if(n*ADD.f0>=nyq)continue;const a=SHAPES[ADD.shape].amp(n);for(let i=0;i<L;i++)T[i]+=a*Math.sin(TAU*n*i/L)}
+  let m=0;for(let i=0;i<L;i++)m=Math.max(m,Math.abs(T[i]));if(m>0)for(let i=0;i<L;i++)T[i]/=m;ADD.dirty=false;
+}
+SRC.add={ph:0,init(){this.ph=0;buildTable()},tick(){if(ADD.dirty)buildTable();const T=ADD.table,L=T.length;this.ph+=ADD.f0/AU.sr;if(this.ph>=1)this.ph-=1;const x=this.ph*L,i=x|0,f=x-i;return 0.35*(T[i]+(T[(i+1)&(L-1)]-T[i])*f)}};
+const addSvg=$('addSvg'),gibSvg=$('gibSvg');
+function drawAdd(){
+  const sh=ADD.shape,N=ADD.N,hm=maxHarm(sh,N),os=overshoot(sh,N);
+  $('addBig').textContent=sgn(os,2).replace(/^\+/,'')+'%';
+  $('addTag').textContent=sh==='tri'?'largest error, % of peak-to-peak':os<0?'peak still short of the target':'overshoot of the jump';
+  const nyq=(AU.sr||48000)/2,above=Math.max(0,Math.ceil(nyq/ADD.f0));
+  $('addSub').textContent=(sh==='tri'?'No jump, so no overshoot. The error just keeps shrinking. ':'Heads for 8.95% as you add partials. The spike gets narrower, never shorter. ')+`Highest harmonic ${hm} = ${hz(hm*ADD.f0)}.`+(hm*ADD.f0>=nyq?` Harmonics above ${hz(nyq)} are left out of the sound.`:'');
+  const W=addSvg.clientWidth,H=addSvg.clientHeight;if(W&&H){
+    const wh=H*0.66,mL=36,mR=10,X=t=>mL+(W-mL-mR)*t/2,Y=v=>10+(wh-10)/2*(1-v/1.3);
+    let s='';
+    [-1,0,1].forEach(v=>{s+=`<line x1="${mL}" x2="${W-mR}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--line)"/><text x="${mL-6}" y="${Y(v)+4}" text-anchor="end">${NS(v)}</text>`});
+    let ip='';const ideal=t=>{const u=t%1;return sh==='saw'?1-2*u:sh==='square'?(u<0.5?1:-1):(u<0.25?4*u:u<0.75?2-4*u:4*u-4)};
+    const M=Math.min(900,Math.floor(W*1.5));let pp='';
+    for(let i=0;i<=M;i++){const t=i/M*2;ip+=(i?'L':'M')+X(t).toFixed(1)+','+Y(ideal(t+1e-9)).toFixed(1);pp+=(i?'L':'M')+X(t).toFixed(1)+','+Y(partialSum(sh,N,t)).toFixed(1)}
+    s+=`<path d="${ip}" fill="none" style="stroke:var(--muted)" stroke-width="1.4" stroke-dasharray="4 4"/><path d="${pp}" fill="none" style="stroke:var(--c2)" stroke-width="2.4" stroke-linejoin="round"/>`;
+    if(sh!=='tri'){s+=`<line x1="${mL}" x2="${W-mR}" y1="${Y(1.17898)}" y2="${Y(1.17898)}" style="stroke:var(--c1)" stroke-dasharray="2 4"/><text x="${W-mR}" y="${Y(1.17898)-6}" text-anchor="end" style="fill:var(--indigo)">8.95% limit</text>`}
+    const bTop=wh+14,bBot=H-18,hmax=Math.max(hm,8),bw=(W-mL-mR)/hmax,maxA=Math.abs(SHAPES[sh].amp(1));
+    for(let n=1;n<=hmax;n++){const a=Math.abs(SHAPES[sh].amp(n));if(!a||n>hm)continue;const h=(bBot-bTop)*a/maxA,al=n*ADD.f0>=nyq;
+      s+=`<rect x="${(mL+(n-1)*bw+bw*0.15).toFixed(1)}" y="${(bBot-h).toFixed(1)}" width="${Math.max(1,bw*0.7).toFixed(1)}" height="${Math.max(1,h).toFixed(1)}" style="fill:${al?'var(--line)':'var(--c1)'}"/>`}
+    s+=`<text x="${mL}" y="${H-3}">harmonic 1</text><text x="${W-mR}" y="${H-3}" text-anchor="end">${hmax}</text>`;
+    addSvg.innerHTML=s}
+  const c=frame(gibSvg,{x0:1,x1:64,y0:sh==='tri'?0:0,y1:sh==='tri'?12:10,yt:sh==='tri'?[0,4,8,12]:[0,5,10],yl:v=>v+'%',xt:[1,16,32,48,64],xl:v=>v+(v===64?' partials':''),m:{l:40}});
+  if(c){let s=c.s;const pts=gibCurve(sh);
+    if(sh!=='tri')s+=`<line x1="${c.X(1)}" x2="${c.X(64)}" y1="${c.Y(8.949)}" y2="${c.Y(8.949)}" style="stroke:var(--c1)" stroke-dasharray="3 4"/>`;
+    s+=`<path d="${pth(pts.map(p=>[p[0],Math.max(0,p[1])]),c.X,c.Y)}" fill="none" style="stroke:var(--c2)" stroke-width="2.2"/><circle cx="${c.X(N)}" cy="${c.Y(Math.max(0,os))}" r="5" style="fill:var(--res);stroke:var(--card)" stroke-width="2"/>`;
+    gibSvg.innerHTML=s}
+}
+chips('[data-shape]','shape',v=>{ADD.shape=v;ADD.dirty=true;drawAdd()});
+slider('addN',{native:true,val:12,f:v=>v,on:v=>{ADD.N=v;ADD.dirty=true;drawAdd()}});
+slider('addF',{min:55,max:880,log:true,val:110,q:v=>Math.round(v),f:v=>v+' Hz',on:v=>{ADD.f0=v;ADD.dirty=true;drawAdd()}});
+observe(addSvg,drawAdd);observe(gibSvg,drawAdd);
+
+/* ======================= 2. FILTERS ======================= */
+const FIL={mode:4,fc:800,k:3.2,drive:1,comp:false};
+function Hlad(w,k,mode){/* w normalized to cutoff */ const re=1,im=w;const d=re*re+im*im;let gr=re/d,gi=-im/d;
+  if(mode===1)return [gr,gi];
+  let r=gr,i=gi;for(let s=1;s<4;s++){const t=r*gr-i*gi;i=r*gi+i*gr;r=t}
+  const dr=1+k*r,di=k*i,dd=dr*dr+di*di;return [(r*dr+i*di)/dd,(i*dr-r*di)/dd];}
+const bodeSvg=$('bodeSvg'),phaseSvg=$('phaseSvg'),tanhSvg=$('tanhSvg');
+function drawFil(){
+  const {mode,fc,k}=FIL,kk=mode===1?0:k,comp=FIL.comp&&mode===4?1+kk:1;
+  const dc=db(comp/(1+kk));
+  const cut=Hlad(1,kk,mode),cm=db(Math.hypot(...cut)*comp);
+  let peak=-1e9,pf=0;for(let i=0;i<=800;i++){const w=Math.pow(10,-2+3*i/800),h=Hlad(w,kk,mode),m=db(Math.hypot(...h)*comp);if(m>peak){peak=m;pf=w}}
+  if(mode===1){$('filBig').textContent='−3.0 dB';$('filTag').textContent='at cutoff, no resonance possible';
+    $('filSub').textContent=`One pole: −6.02 dB/oct above ${hz(fc)}, phase −45° at cutoff, never more than −90°. Resonance needs feedback around at least two poles.`}
+  else if(kk>=4){$('filBig').textContent='Oscillating';$('filTag').textContent='loop gain ≥ 1';
+    $('filSub').textContent=`k/4 = ${fmt(kk/4,3)}: the loop gives back at least what it gets, so the filter sings a sine near ${hz(fc)} and tanh keeps it from growing. Bass is ${sgn(dc,1)} dB.`}
+  else{$('filBig').textContent=sgn(peak,1)+' dB';$('filTag').textContent='resonant peak';
+    $('filSub').textContent=`Peak at ${hz(pf*fc)} · loop gain at cutoff k/4 = ${fmt(kk/4,3)} · each stage 0.707 ∠ −45° · DC gain ${sgn(dc,1)} dB${FIL.comp?' with makeup':''} · gain at cutoff ${sgn(cm,1)} dB`}
+  const c=frame(bodeSvg,{x0:20,x1:20000,xlog:true,y0:-60,y1:36,yt:[-60,-40,-20,0,20],yl:v=>NS(v)+' dB',xt:[20,100,1000,10000,20000],xl:v=>v>=1000?v/1000+'k':v,m:{l:50}});
+  if(c){let s=c.s;
+    const curve=(m,kv,cls,w)=>{const pts=[];for(let i=0;i<=400;i++){const f=20*Math.pow(1000,i/400),h=Hlad(f/fc,kv,m);pts.push([f,Math.max(-60,Math.min(36,db(Math.hypot(...h)*(m===4&&FIL.comp?1+kv:1))))])}return `<path d="${pth(pts,c.X,c.Y)}" fill="none" style="stroke:${cls}" stroke-width="${w}"/>`};
+    s+=`<line x1="${c.X(fc)}" x2="${c.X(fc)}" y1="${c.Y(36)}" y2="${c.Y(-60)}" style="stroke:var(--muted)" stroke-dasharray="3 4"/>`;
+    if(mode===4)s+=curve(1,0,'var(--c1)',1.6);
+    s+=curve(mode,kk>=4?3.995:kk,'var(--c2)',2.6);
+    const lab=mode===4?'−24 dB/oct':'−6 dB/oct',lf=Math.min(fc*8,14000);
+    s+=`<text x="${c.X(lf)}" y="${c.Y(Math.max(-56,mode===4?-24*Math.log2(lf/fc)+6:-6*Math.log2(lf/fc)-6))}" text-anchor="middle" style="fill:var(--res)">${lab}</text>`;
+    if(mode===4)s+=`<text x="${c.X(25)}" y="${c.Y(-58)+2}" style="fill:var(--indigo)">blue: one pole, same cutoff</text>`;
+    bodeSvg.innerHTML=s}
+  const p=frame(phaseSvg,{x0:20,x1:20000,xlog:true,y0:-360,y1:0,yt:[0,-180,-360],yl:v=>NS(v)+'°',xt:[],m:{l:50,b:8}});
+  if(p){let s=p.s,pts=[],prev=0,off=0;
+    for(let i=0;i<=400;i++){const f=20*Math.pow(1000,i/400),h=Hlad(f/fc,mode===1?0:0,mode);let a=Math.atan2(h[1],h[0])*180/Math.PI;if(mode===4){const g=Hlad(f/fc,0,1);a=4*Math.atan2(g[1],g[0])*180/Math.PI}pts.push([f,a])}
+    s+=`<text x="${p.X(25)}" y="${p.Y(-300)}">${mode===4?'phase of the four stages, open loop':'phase'}</text><path d="${pth(pts,p.X,p.Y)}" fill="none" style="stroke:var(--c1)" stroke-width="2"/><line x1="${p.X(fc)}" x2="${p.X(fc)}" y1="${p.Y(0)}" y2="${p.Y(-360)}" style="stroke:var(--muted)" stroke-dasharray="3 4"/><circle cx="${p.X(fc)}" cy="${p.Y(mode===4?-180:-45)}" r="4.5" style="fill:var(--indigo)"/><text x="${p.X(fc)+8}" y="${p.Y(mode===4?-180:-45)-6}">${mode===4?'4 stages: −180° at cutoff':'−45° at cutoff'}</text>`;
+    phaseSvg.innerHTML=s}
+  drawTanh();
+}
+function drawTanh(){
+  const d=FIL.drive;const t=frame(tanhSvg,{x0:-2,x1:2,y0:-1.1,y1:1.1,yt:[-1,0,1],xt:[-2,0,2],xl:v=>NS(v),m:{l:28}});
+  if(t){let s=t.s,pts=[],lin=[];for(let i=0;i<=200;i++){const x=-2+4*i/200;pts.push([x,Math.tanh(d*x)]);lin.push([x,Math.max(-1.1,Math.min(1.1,d*x))])}
+    s+=`<path d="${pth(lin,t.X,t.Y)}" fill="none" style="stroke:var(--muted)" stroke-dasharray="3 4"/><path d="${pth(pts,t.X,t.Y)}" fill="none" style="stroke:var(--c2)" stroke-width="2.4"/>`;tanhSvg.innerHTML=s}
+  /* harmonics of tanh(d*sin) by direct DFT */
+  const N=512,h=[0,0,0,0,0,0];for(let i=0;i<N;i++){const y=Math.tanh(d*Math.sin(TAU*i/N));for(let k=1;k<=5;k+=2)h[k]+=y*Math.sin(TAU*k*i/N)}
+  const r3=db(Math.abs(h[3])/Math.abs(h[1])),r5=db(Math.abs(h[5])/Math.abs(h[1]));
+  $('tanhRows').innerHTML=[['Drive',fmt(d,1)+'×',Math.min(1,d/4)],['3rd harmonic',fmt(r3,0)+' dB',Math.max(0,1+r3/80)],['5th harmonic',fmt(r5,0)+' dB',Math.max(0,1+r5/80)]].map(([a,b,w])=>`<div class="row"><span>${a}</span><div class="bar"><i style="width:${(w*100).toFixed(0)}%"></i></div><em>${b}</em></div>`).join('')+'<p class="sub" style="margin-top:6px">Odd harmonics only: tanh is symmetric. Levels for a full-scale sine.</p>';
+}
+const fcS=slider('filFc',{min:40,max:12000,log:true,val:800,q:v=>Math.round(v),f:hz,on:v=>{FIL.fc=v;drawFil()}});
+const kS=slider('filK',{min:0,max:4.4,val:3.2,f:v=>fmt(v,2),on:v=>{FIL.k=v;drawFil()}});
+const drS=slider('filDr',{min:0.2,max:6,log:true,val:1,f:v=>fmt(v,1)+'×',on:v=>{FIL.drive=v;drawFil()}});
+$('filComp').addEventListener('change',e=>{FIL.comp=e.target.checked;drawFil()});
+chips('[data-fmode]','fmode',v=>{FIL.mode=+v;drawFil()});
+document.querySelectorAll('[data-fpre]').forEach(b=>b.addEventListener('click',()=>{const[f,k,d]=b.dataset.fpre.split(',').map(Number);FIL.fc=f;FIL.k=k;FIL.drive=d;fcS.set(f);kS.set(k);drS.set(d);
+  if(FIL.mode!==4){FIL.mode=4;document.querySelectorAll('[data-fmode]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.fmode==='4')))}drawFil()}));
+SRC.fil={init(){this.ph=0;this.z=[0,0,0,0];this.y4=0},tick(){
+  const sr=AU.sr,dt=110/sr;this.ph+=dt;if(this.ph>=1)this.ph-=1;const saw=2*this.ph-1-blep(this.ph,dt);
+  const xin=0.6*saw*FIL.drive+(Math.random()-0.5)*1e-6,G=Math.tan(Math.PI*Math.min(FIL.fc,0.4*sr)/(2*sr)),a=G/(1+G),k=FIL.mode===4?FIL.k:0,z=this.z,ns=FIL.mode===4?4:1;let x=0;
+  for(let o=0;o<2;o++){x=Math.tanh(xin-k*this.y4);for(let st=0;st<ns;st++){const v=a*(x-z[st]),y=v+z[st];z[st]=y+v;x=y}this.y4=FIL.mode===4?x:0}
+  return 0.5*x*(FIL.comp&&FIL.mode===4?1+k:1)/Math.max(1,FIL.drive*0.6)}};
+observe(bodeSvg,drawFil);observe(phaseSvg,drawFil);observe(tanhSvg,drawTanh);
+
+/* ======================= 3. ENVELOPES ======================= */
+const ENV={conv:'tau',A:10,D:300,S:0.6,R:400,lfo:5,dep:0};
+const CONV={tau:{f:1,name:'the time constant itself'},p90:{f:Math.log(10),name:'the time to 90%'},p99:{f:Math.log(100),name:'the time to 99%'},over:{f:Math.log(3),name:'the time to peak, charging toward 1.5×'},lin:{f:1,name:'linear'}};
+function tauOf(ms){return ms/CONV[ENV.conv].f}
+function tauD(ms){return ms/(ENV.conv==='over'?1:CONV[ENV.conv].f)}
+function envCurve(dtms,holdms,linear){/* returns [t,v] samples */
+  const out=[],A=ENV.A,D=ENV.D,S=ENV.S,R=ENV.R,c=ENV.conv;let v=0,stage=0,t=0,relStart=0,relV=0;
+  const ta=tauOf(A),td=tauD(D),tr=tauD(R),lin=linear||c==='lin';const total=holdms+R*(lin?1.15:CONV[c].f>1?1.6:7);
+  for(t=0;t<=total;t+=dtms){
+    if(t<holdms){
+      if(stage===0){if(lin){v+=dtms/Math.max(A,0.01);if(v>=1){v=1;stage=1}}
+        else{const tgt=c==='over'?1.5:1;v+=(tgt-v)*(1-Math.exp(-dtms/ta));if(c==='over'?v>=1:v>=0.999){v=Math.min(v,1);stage=1}}}
+      else{if(lin){v=Math.max(S,v-(1-S)*dtms/Math.max(D,0.01))}else v+=(S-v)*(1-Math.exp(-dtms/td))}
+      relV=v;relStart=t;
+    }else{if(lin)v=Math.max(0,v-relV*dtms/Math.max(R,0.01));else v*=Math.exp(-dtms/tr)}
+    out.push([t,v]);
+  }
+  return out;
+}
+const envLin=$('envLin'),envDb=$('envDb');
+function drawEnv(){
+  const c=ENV.conv,ta=tauOf(ENV.A),hold=Math.max(ENV.A*(c==='lin'?1:CONV[c].f>1?1.2:5)+ENV.D*1.5,ENV.A+ENV.D)+60;
+  if(c==='lin'){$('envBig').textContent=fmt(ENV.A,ENV.A<10?1:0)+' ms';$('envTag').textContent='straight ramp';
+    $('envSub').textContent=`Linear: reaches the top exactly at ${fmt(ENV.A,1)} ms. Release halfway point is only −6 dB; the last 10% of the release covers everything below −20 dB.`}
+  else{$('envBig').textContent=fmt(ta,ta<10?2:0)+' ms';$('envTag').textContent='time constant τ';
+    const t99=c==='over'?ta*Math.log(3):ta*Math.log(100);
+    $('envSub').textContent=`"Attack ${fmt(ENV.A,ENV.A<10?1:0)} ms" read as ${CONV[c].name}. ${c==='over'?'Peak reached at ':'99% at '}${fmt(t99,1)} ms. Release falls 8.69 dB per τ: −60 dB after ${fmt(6.908*tauD(ENV.R),0)} ms.`}
+  const dt=Math.max(0.02,(hold+ENV.R*7)/1500);
+  const pts=envCurve(dt,hold,false),lpts=envCurve(dt,hold,true);
+  const tmax=Math.max(pts[pts.length-1][0],lpts[lpts.length-1][0]);
+  const xl=v=>v>=1000?fmt(v/1000,1)+' s':fmt(v,0)+' ms';
+  const xt=[0,tmax/4,tmax/2,3*tmax/4,tmax].map(v=>Math.round(v));
+  const a=frame(envLin,{x0:0,x1:tmax,y0:0,y1:1.05,yt:[0,0.5,1],yl:v=>v,xt,xl,m:{l:40}});
+  if(a){let s=a.s;s+=`<line x1="${a.X(hold)}" x2="${a.X(hold)}" y1="${a.Y(1.05)}" y2="${a.Y(0)}" style="stroke:var(--muted)" stroke-dasharray="3 4"/><text x="${a.X(hold)+5}" y="${a.Y(1.0)}">key up</text>`;
+    s+=`<path d="${pth(lpts,a.X,a.Y)}" fill="none" style="stroke:var(--muted)" stroke-width="1.5"/><path d="${pth(pts,a.X,a.Y)}" fill="none" style="stroke:var(--c2)" stroke-width="2.4"/>`;envLin.innerHTML=s}
+  const b=frame(envDb,{x0:0,x1:tmax,y0:-80,y1:0,yt:[0,-20,-40,-60,-80],yl:v=>NS(v)+' dB',xt,xl,m:{l:52}});
+  if(b){const tdb=p=>p.map(q=>[q[0],Math.max(-80,db(q[1]))]);let s=b.s;
+    s+=`<path d="${pth(tdb(lpts),b.X,b.Y)}" fill="none" style="stroke:var(--muted)" stroke-width="1.5"/><path d="${pth(tdb(pts),b.X,b.Y)}" fill="none" style="stroke:var(--c2)" stroke-width="2.4"/>`;envDb.innerHTML=s}
+}
+chips('[data-conv]','conv',v=>{ENV.conv=v;drawEnv()});
+const msf=v=>v>=1000?fmt(v/1000,2)+' s':fmt(v,v<10?1:0)+' ms';
+const eA=slider('envA',{min:1,max:3000,log:true,val:10,f:msf,on:v=>{ENV.A=v;drawEnv()}});
+const eD=slider('envD',{min:5,max:4000,log:true,val:300,f:msf,on:v=>{ENV.D=v;drawEnv()}});
+const eS=slider('envS',{min:0,max:1,val:0.6,f:v=>v<0.001?'0 (−∞ dB)':fmt(v*100,0)+'% ('+fmt(db(v),1)+' dB)',on:v=>{ENV.S=v;drawEnv()}});
+const eR=slider('envR',{min:5,max:6000,log:true,val:400,f:msf,on:v=>{ENV.R=v;drawEnv()}});
+slider('lfoR',{min:0.1,max:20,log:true,val:5,f:v=>fmt(v,v<1?2:1)+' Hz · '+msf(1000/v),on:v=>{ENV.lfo=v}});
+slider('lfoD',{min:0,max:100,val:0,q:v=>Math.round(v),f:v=>v+'¢',on:v=>{ENV.dep=v}});
+document.querySelectorAll('[data-epre]').forEach(b=>b.addEventListener('click',()=>{const[a,d,s,r]=b.dataset.epre.split(',').map(Number);Object.assign(ENV,{A:a,D:d,S:s,R:r});eA.set(a);eD.set(d);eS.set(s);eR.set(r);drawEnv()}));
+SRC.env={init(){this.ph=0;this.lp=0;this.v=0;this.st=0;this.gate=false;this.rv=0},tick(){
+  const sr=AU.sr,dtm=1000/sr,c=ENV.conv,lin=c==='lin';
+  if(this.gate){if(this.st===0){if(lin){this.v+=dtm/ENV.A;if(this.v>=1){this.v=1;this.st=1}}else{const tg=c==='over'?1.5:1;this.v+=(tg-this.v)*(1-Math.exp(-dtm/tauOf(ENV.A)));if(c==='over'?this.v>=1:this.v>=0.999){this.v=Math.min(1,this.v);this.st=1}}}
+    else{if(lin)this.v=Math.max(ENV.S,this.v-(1-ENV.S)*dtm/ENV.D);else this.v+=(ENV.S-this.v)*(1-Math.exp(-dtm/tauD(ENV.D)))}this.rv=this.v}
+  else{if(lin)this.v=Math.max(0,this.v-this.rv*dtm/ENV.R);else this.v*=Math.exp(-dtm/tauD(ENV.R))}
+  this.lp+=ENV.lfo/sr;if(this.lp>=1)this.lp-=1;const f=220*Math.pow(2,ENV.dep*Math.sin(TAU*this.lp)/1200),dt=f/sr;
+  this.ph+=dt;if(this.ph>=1)this.ph-=1;return 0.4*this.v*(2*this.ph-1-blep(this.ph,dt))}};
+const gateBtn=$('envGate');
+function gate(on){if(on){if(AU.id!=='env'){const a=audio();if(!a)return;SRC.env.init();AU.src=SRC.env;AU.id='env';try{AU.proc.connect(AU.gain)}catch(e){}syncPlay()}SRC.env.st=0;SRC.env.gate=true;gateBtn.setAttribute('aria-pressed','true')}
+  else{SRC.env.gate=false;gateBtn.setAttribute('aria-pressed','false')}}
+gateBtn.addEventListener('pointerdown',e=>{e.preventDefault();try{gateBtn.setPointerCapture(e.pointerId)}catch(x){}gate(true)});
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>gateBtn.addEventListener(ev,()=>gate(false)));
+gateBtn.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();gate(true)}});
+gateBtn.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();gate(false)}});
+gateBtn.addEventListener('contextmenu',e=>e.preventDefault());
+observe(envLin,drawEnv);observe(envDb,drawEnv);
+
+/* ======================= 4. FM ======================= */
+const FM={C:1,M:1,I:3,fc:220,env:true,shape:'strike'};
+function ratFrac(x){for(let q=1;q<=16;q++){const p=Math.round(x*q);if(p>0&&Math.abs(p/q-x)<1e-3)return [p,q]}return null}
+function gcd(a,b){return b?gcd(b,a%b):a}
+const fmSvg=$('fmSvg'),besSvg=$('besSvg');
+function drawFM(){
+  const fc=FM.fc,fm=fc*FM.M/FM.C,I=FM.I,B=2*(I+1)*fm,nmax=Math.ceil(I)+6;
+  $('fmBig').textContent=hz(B);
+  const Nc=Math.floor(I+1);let pin=besselJ(0,I)**2;for(let n=1;n<=Nc;n++)pin+=2*besselJ(n,I)**2;
+  const r=ratFrac(FM.M/FM.C);let harm;
+  if(r){const n2=r[0],n1=r[1],g=gcd(n1,n2),N1=n1/g;harm=`C:M ≈ ${n1/g}:${n2/g}, harmonic: fundamental ${hz(fc/N1)}`}else harm='inharmonic: no common fundamental';
+  $('fmSub').textContent=`M = ${hz(fm)} · ${Nc} sideband pair${Nc>1?'s':''} inside Carson hold ${fmt(pin*100,1)}% of the power · carrier J₀ = ${fmt(besselJ(0,I),3)} · ${harm}`;
+  /* build spectrum with reflection */
+  const comp=new Map();for(let n=-nmax;n<=nmax;n++){let f=fc+n*fm,a=besselJ(n,I);if(f<0){f=-f;a=-a}const key=Math.round(f*1000)/1000;comp.set(key,(comp.get(key)||0)+a)}
+  const fmax=Math.max(fc+(I+3)*fm,fc*2);
+  const c=frame(fmSvg,{x0:0,x1:fmax,y0:0,y1:1,yt:[0,0.5,1],yl:v=>v,xt:[0,fmax/2,fmax].map(Math.round),xl:v=>hz(v),m:{l:34}});
+  if(c){let s=c.s;const lo=Math.max(0,fc-B/2),hi=fc+B/2;
+    s+=`<rect x="${c.X(lo)}" y="${c.Y(1)}" width="${Math.max(0,c.X(Math.min(hi,fmax))-c.X(lo))}" height="${c.Y(0)-c.Y(1)}" style="fill:color-mix(in srgb,var(--c4) 16%,transparent)"/>`;
+    for(const [f,a] of comp){if(f>fmax||Math.abs(a)<0.002)continue;const x=c.X(f).toFixed(1);s+=`<line x1="${x}" x2="${x}" y1="${c.Y(0)}" y2="${c.Y(Math.min(1,Math.abs(a)))}" style="stroke:${a>=0?'var(--c2)':'var(--c1)'}" stroke-width="3" stroke-linecap="round"/>`}
+    s+=`<text x="${c.X(fc)}" y="${c.Y(1)+12}" text-anchor="middle">C</text>`;
+    fmSvg.innerHTML=s}
+  const b=frame(besSvg,{x0:0,x1:12,y0:-0.5,y1:1,yt:[-0.5,0,0.5,1],yl:v=>NS(v),xt:[0,3,6,9,12],xl:v=>'I = '+v,m:{l:36}});
+  if(b){let s=b.s;const cols=['var(--c1)','var(--c2)','var(--c3)','var(--c4)'],tcols=['var(--indigo)','var(--res)','var(--t3)','var(--t4)'];
+    for(let n=0;n<4;n++){const pts=[];for(let i=0;i<=240;i++){const x=12*i/240;pts.push([x,besselJ(n,x)])}s+=`<path d="${pth(pts,b.X,b.Y)}" fill="none" style="stroke:${cols[n]}" stroke-width="${n?1.6:2.4}"/>`;
+      const lx=[0.4,1.6,3.0,4.3][n];s+=`<text x="${b.X(lx)}" y="${b.Y(besselJ(n,lx))-7}" style="fill:${tcols[n]}">J${'₀₁₂₃'[n]}</text>`}
+    s+=`<line x1="${b.X(Math.min(12,I))}" x2="${b.X(Math.min(12,I))}" y1="${b.Y(1)}" y2="${b.Y(-0.5)}" style="stroke:var(--ink)" stroke-dasharray="3 3"/>`;besSvg.innerHTML=s}
+}
+const fmIS=slider('fmI',{min:0,max:12,val:3,f:v=>fmt(v,2),on:v=>{FM.I=v;drawFM()}});
+const fmMS=slider('fmM',{min:0.25,max:7,log:true,val:1,q:v=>Math.round(v*1000)/1000,f:v=>'1 : '+fmt(v,3),on:v=>{FM.M=v;drawFM()}});
+slider('fmC',{min:55,max:880,log:true,val:220,q:v=>Math.round(v),f:v=>v+' Hz',on:v=>{FM.fc=v;drawFM()}});
+document.querySelectorAll('[data-cm]').forEach(b=>b.addEventListener('click',()=>{const[c,m,i]=b.dataset.cm.split(',').map(Number);FM.C=c;FM.M=m;FM.I=i;fmMS.set(m);fmIS.set(i);drawFM()}));
+$('fmEnv').addEventListener('change',e=>{FM.env=e.target.checked});
+chips('[data-fshape]','fshape',v=>{FM.shape=v});
+SRC.fm={init(){this.pc=0;this.pm=0;this.t=0},tick(){
+  const sr=AU.sr,fm=FM.fc*FM.M/FM.C;this.t+=1/sr;let e=1;
+  if(FM.shape==='strike'){const p=this.t%1.6;e=Math.min(1,p/0.004)*Math.exp(-p/0.45)}
+  const I=FM.env?FM.I*e:FM.I;this.pc+=FM.fc/sr;this.pm+=fm/sr;this.pc-=Math.floor(this.pc);this.pm-=Math.floor(this.pm);
+  return 0.35*e*Math.sin(TAU*this.pc+I*Math.sin(TAU*this.pm))}};
+observe(fmSvg,drawFM);observe(besSvg,drawFM);
+
+/* ======================= 5. DIGITAL ======================= */
+const DIG={meth:'naive',fs:48000,f0:1760,bits:24,sweep:false};
+function lowpassFIR(taps,fcN){const h=new Float64Array(taps),M=taps-1;let s=0;for(let i=0;i<taps;i++){const x=i-M/2,w=0.42-0.5*Math.cos(TAU*i/M)+0.08*Math.cos(2*TAU*i/M);h[i]=(x===0?2*fcN:Math.sin(TAU*fcN*x)/(Math.PI*x))*w;s+=h[i]}for(let i=0;i<taps;i++)h[i]/=s;return h}
+const FIR={2:lowpassFIR(64,0.45/2),4:lowpassFIR(64,0.45/4)};
+function makeOsc(meth){/* returns stateful generator(f, fs) */
+  let ph=0;const os=meth==='os2'?2:meth==='os4'?4:1,h=os>1?FIR[os]:null,buf=h?new Float64Array(h.length):null;let bi=0;
+  return (f,fs)=>{
+    if(os===1){const dt=f/fs;ph+=dt;if(ph>=1)ph-=1;let s=2*ph-1;if(meth==='blep')s-=blep(ph,dt);return s}
+    const dt=f/(fs*os);let y=0;for(let k=0;k<os;k++){ph+=dt;if(ph>=1)ph-=1;buf[bi]=2*ph-1;bi=(bi+1)%buf.length}
+    for(let j=0;j<h.length;j++)y+=h[j]*buf[(bi+j)%buf.length];return y};
+}
+function noteName(f){const m=69+12*Math.log2(f/440),r=Math.round(m);if(Math.abs(m-r)>0.05)return '';return ' ('+['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'][r%12]+(Math.floor(r/12)-1)+')'}
+const quant=(s,b)=>{if(b>=24)return s;const q=Math.pow(2,b-1);return Math.round(s*0.9*q)/q};
+const digSvg=$('digSvg');
+function bh4(N){const w=new Float64Array(N);for(let i=0;i<N;i++){const x=TAU*i/(N-1);w[i]=0.35875-0.48829*Math.cos(x)+0.14128*Math.cos(2*x)-0.01168*Math.cos(3*x)}return w}
+const WIN=bh4(8192);
+function drawDig(){
+  const {fs,f0,meth,bits}=DIG,nyq=fs/2,N=8192,gen=makeOsc(meth);
+  for(let i=0;i<400;i++)gen(f0,fs);
+  const re=new Float64Array(N),im=new Float64Array(N);for(let i=0;i<N;i++)re[i]=quant(gen(f0,fs),bits)*WIN[i];
+  fft(re,im);const mag=new Float64Array(N/2);let pk=0;for(let i=0;i<N/2;i++){mag[i]=re[i]*re[i]+im[i]*im[i];pk=Math.max(pk,mag[i])}
+  const bin=fs/N,isH=new Uint8Array(N/2);const nh=Math.floor((nyq-1)/f0);
+  for(let n=1;n<=nh;n++){const c=Math.round(n*f0/bin);for(let j=c-4;j<=c+4;j++)if(j>0&&j<N/2)isH[j]=1}
+  let ph=0,pa=0;for(let i=2;i<N/2;i++){if(isH[i])ph+=mag[i];else pa+=mag[i]}
+  const ar=pa>0?10*Math.log10(pa/ph):-200;
+  $('digBig').textContent=ar<-100?'< −100 dB':sgn(ar,1)+' dB';
+  const first=nh+1,ff=first*f0,fold=Math.abs(ff-fs*Math.round(ff/fs)),snr=6.02*bits+1.76;
+  $('digSub').textContent=`${bits} bits: ideal SNR 6.02 × ${bits} + 1.76 = ${fmt(snr,1)} dB.`;
+  $('digWalk').textContent=`Walkthrough: at ${fmt(f0)} Hz${noteName(f0)} and ${fmt(fs/1000,1).replace('.0','')} kHz, ${nh} harmonics fit below Nyquist (${hz(nyq)}). Harmonic ${first} sits at ${hz(ff)} and folds to |${fmt(ff)} − ${fmt(fs*Math.round(ff/fs))}| = ${hz(fold)}, a frequency unrelated to the note. `+(meth==='naive'?`The whole folded tail measures ${ar<-100?'below −100':sgn(ar,1)} dB against the true harmonics.`:`With ${meth==='blep'?'polyBLEP':meth==='os2'?'2× oversampling':'4× oversampling'} the folded energy measures ${ar<-100?'below −100':sgn(ar,1)} dB.`);
+  const c=frame(digSvg,{x0:0,x1:nyq,y0:-120,y1:0,yt:[0,-40,-80,-120],yl:v=>NS(v)+' dB',xt:[0,nyq/4,nyq/2,3*nyq/4,nyq].map(Math.round),xl:v=>v?fmt(v/1000,v%1000?1:0)+'k':'0',m:{l:52}});
+  if(c){let s=c.s,p='';const step=Math.max(1,Math.floor((N/2)/c.W/1.5));
+    for(let i=1;i<N/2;i+=step){let m=0;for(let j=i;j<i+step&&j<N/2;j++)m=Math.max(m,mag[j]);const y=Math.max(-120,10*Math.log10(m/pk+1e-20));p+=(p?'L':'M')+c.X(i*bin).toFixed(1)+','+c.Y(y).toFixed(1)}
+    s+=`<path d="${p}" fill="none" style="stroke:var(--muted)" stroke-width="1"/>`;
+    for(let n=1;n<=nh;n++){const x=c.X(n*f0).toFixed(1),y=c.Y(Math.max(-120,db(1/n)));s+=`<circle cx="${x}" cy="${(y-6).toFixed(1)}" r="3" style="fill:var(--indigo)"/>`}
+    if(meth==='naive'){for(let n=nh+1;n<=nh+60;n++){const f=n*f0,fo=Math.abs(f-fs*Math.round(f/fs));const y=c.Y(Math.max(-120,db(1/n)));s+=`<circle cx="${c.X(fo).toFixed(1)}" cy="${(y-6).toFixed(1)}" r="2.6" style="fill:var(--res)"/>`}}
+    s+=`<text x="${c.X(nyq)}" y="${c.Y(-8)}" text-anchor="end">Nyquist ${hz(nyq)}</text>`;
+    digSvg.innerHTML=s}
+}
+chips('[data-meth]','meth',v=>{DIG.meth=v;SRC.dig.reset=true;drawDig()});
+chips('[data-fs]','fs',v=>{DIG.fs=+v;drawDig()});
+slider('digF',{min:110,max:5000,log:true,val:1760,q:v=>Math.round(v),f:hz,on:v=>{DIG.f0=v;drawDig()}});
+slider('digB',{native:true,val:24,f:v=>v+' bit',on:v=>{DIG.bits=v;drawDig()}});
+$('digSweep').addEventListener('change',e=>{DIG.sweep=e.target.checked});
+SRC.dig={init(){this.g=makeOsc(DIG.meth);this.t=0;this.reset=false},tick(){
+  if(this.reset){this.g=makeOsc(DIG.meth);this.reset=false}
+  this.t+=1/AU.sr;const f=DIG.sweep?100*Math.pow(40,(this.t%6)/6):DIG.f0;
+  return 0.3*quant(this.g(f,AU.sr),DIG.bits)}};
+observe(digSvg,drawDig);
+
+const DR={T:5,oct:3,comp:0};
+function drawDrift(){const c=DR.oct*1200*(1-300/(300+DR.T))*(1-DR.comp/100);
+  $('drBig').textContent=fmt(c,1)+'¢';
+  $('drSub').textContent=`At 440 Hz this beats against the reference ${fmt(440*(Math.pow(2,c/1200)-1),2)} times a second. Rule of thumb: about 4 cents per octave per kelvin, uncompensated.`;
+  DR.cents=c}
+slider('drT',{min:0,max:15,val:5,f:v=>fmt(v,1)+' K',on:v=>{DR.T=v;drawDrift()}});
+slider('drO',{min:0,max:5,val:3,f:v=>fmt(v,1),on:v=>{DR.oct=v;drawDrift()}});
+slider('drC',{min:0,max:100,val:0,q:v=>Math.round(v),f:v=>v+'%',on:v=>{DR.comp=v;drawDrift()}});
+SRC.drift={init(){this.a=0;this.b=0.37},tick(){const sr=AU.sr,f1=440,f2=440*Math.pow(2,DR.cents/1200),d1=f1/sr,d2=f2/sr;this.a+=d1;if(this.a>=1)this.a-=1;this.b+=d2;if(this.b>=1)this.b-=1;
+  return 0.2*((2*this.a-1-blep(this.a,d1))+(2*this.b-1-blep(this.b,d2)))}};
+
+/* ======================= 6. UNISON ======================= */
+const SZ=[0.88997686,0.93711560,0.98047643,1.0,1.01991221,1.06216538,1.10745242];
+const UNI={N:7,spread:30,mix:0.7,f0:220,mode:'szabo'};
+function uniRatios(){
+  const N=UNI.N;if(N===1)return [1];
+  if(UNI.mode==='even'){const r=[];for(let i=0;i<N;i++){const c=UNI.spread*(i-(N-1)/2)/((N-1)/2);r.push(Math.pow(2,c/1200))}return r}
+  const order=[3,4,2,5,1,6,0].slice(0,N).sort((a,b)=>a-b),top=Math.max(...order.map(i=>SZ[i])),s=(Math.pow(2,UNI.spread/1200)-1)/(top-1);return order.map(i=>1+(SZ[i]-1)*s);
+}
+const uniSvg=$('uniSvg');let uniPh=null;
+function seeded(n){let s=12345;return Array.from({length:n},()=>(s=s*16807%2147483647)/2147483647)}
+function drawUni(){
+  const r=uniRatios(),f0=UNI.f0,N=r.length;
+  const sorted=[...r].sort((a,b)=>a-b),outer=f0*(sorted[N-1]-sorted[0]);let adj=Infinity;for(let i=1;i<N;i++)adj=Math.min(adj,f0*(sorted[i]-sorted[i-1]));
+  $('uniBig').textContent=N>1?fmt(outer,outer<10?2:1)+' Hz':'0 Hz';
+  $('uniTag').textContent=N>1?'beat, outer pair':'one voice, no beating';
+  const cents=r.map(x=>1200*Math.log2(x)).sort((a,b)=>a-b);
+  $('uniSub').textContent=N>1?`Voices at ${cents.map(c=>sgn(c,Math.abs(c)<10&&Math.abs(c-Math.round(c))>0.05?1:0)).join(', ')} cents. Slowest beat between neighbours ${fmt(adj,2)} Hz. Random-phase level ≈ ${sgn(10*Math.log10(1+(N-1)*UNI.mix*UNI.mix),1)} dB over one saw.`:'Add voices to hear beating.';
+  const rows=[1,2,4,8].map(n=>[`Harmonic ${n}`,n*outer]);const mx=Math.max(1e-9,8*outer);
+  $('uniRows').innerHTML=rows.map(([a,b])=>`<div class="row"><span>${a}</span><div class="bar"><i style="width:${(b/mx*100).toFixed(1)}%"></i></div><em>${fmt(b,b<10?2:1)} Hz</em></div>`).join('');
+  /* loudness trace: first 8 harmonics of each saw, 2 s */
+  const sr=Math.max(4000,24*f0),L=Math.floor(2*sr),ph=seeded(N),win=Math.floor(sr*0.012),w=[];
+  const gains=r.map(x=>Math.abs(x-1)<1e-9?1:UNI.mix);
+  let acc=0,cnt=0,mxv=0;
+  for(let i=0;i<L;i++){const t=i/sr;let s=0;for(let v=0;v<N;v++){const f=f0*r[v];for(let h=1;h<=8;h++)s+=gains[v]*Math.sin(TAU*(h*f*t+h*ph[v]))/h}acc+=s*s;cnt++;if(cnt===win){const rm=Math.sqrt(acc/cnt);w.push([t,rm]);mxv=Math.max(mxv,rm);acc=0;cnt=0}}
+  const c=frame(uniSvg,{x0:0,x1:2,y0:0,y1:1.05,yt:[0,0.5,1],yl:v=>v,xt:[0,0.5,1,1.5,2],xl:v=>v+' s',m:{l:34}});
+  if(c){let s=c.s;const pts=w.map(p=>[p[0],p[1]/mxv]);s+=`<path d="${pth(pts,c.X,c.Y)}" fill="none" style="stroke:var(--c2)" stroke-width="2"/>`;uniSvg.innerHTML=s}
+}
+let uniT=0;const uniLater=()=>{clearTimeout(uniT);uniT=setTimeout(drawUni,40)};
+const uN=slider('uniN',{native:true,val:7,f:v=>v,on:v=>{UNI.N=v;uniLater()}});
+const uD=slider('uniD',{min:0,max:200,val:30,q:v=>Math.round(v*2)/2,f:v=>fmt(v,v%1?1:0)+'¢',on:v=>{UNI.spread=v;uniLater()}});
+const uM=slider('uniM',{min:0,max:1,val:0.7,f:v=>fmt(v*100,0)+'%',on:v=>{UNI.mix=v;uniLater()}});
+const uF=slider('uniF',{min:55,max:880,log:true,val:220,q:v=>Math.round(v),f:v=>v+' Hz',on:v=>{UNI.f0=v;uniLater()}});
+chips('[data-spread]','spread',v=>{UNI.mode=v;uniLater()});
+document.querySelectorAll('[data-upre]').forEach(b=>b.addEventListener('click',()=>{const q=b.dataset.upre.split(','),[n,d,m,f]=q.map(Number);Object.assign(UNI,{N:n,spread:d,mix:m/100,f0:f,mode:q[4]});document.querySelectorAll('[data-spread]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.spread===q[4])));uN.set(n);uD.set(d);uM.set(m/100);uF.set(f);drawUni()}));
+SRC.uni={init(){this.ph=seeded(7).map(x=>x)},tick(){const r=uniRatios(),sr=AU.sr;let s=0,gs=0;
+  for(let v=0;v<r.length;v++){const dt=UNI.f0*r[v]/sr;let p=this.ph[v]+dt;if(p>=1)p-=1;this.ph[v]=p;const g=Math.abs(r[v]-1)<1e-9?1:UNI.mix;s+=g*(2*p-1-blep(p,dt));gs+=g*g}
+  return 0.3*s/Math.sqrt(Math.max(gs,1e-9))}};
+observe(uniSvg,drawUni);
+
+/* ======================= 7. HISTORY + OPEN QUESTIONS ======================= */
+const TL=[
+['1964','Moog and Buchla','Moog builds voltage-controlled modules with Herb Deutsch in Trumansburg, New York; Buchla designs modules for the San Francisco Tape Music Center.'],
+['1965','Four stages','Ussachevsky specifies an envelope with T1, T2, Esus and T3. ARP later renames them ADSR.'],
+['1966','Moog files the ladder','Patent 3,475,623, filed Oct 10, 1966, issued Oct 28, 1969. EMS later built a diode ladder to work around it.'],
+['1967','Chowning hears FM','On the mainframe in Stanford\'s AI Lab, vibrato pushed too fast to hear as wobble turns into a new sound.'],
+['1970','Minimoog Model D','Ladder filter and three VCOs in a box sold through music stores. Over 12,000 made through 1981.'],
+['1973','The FM paper','"The Synthesis of Complex Audio Spectra by Means of Frequency Modulation", JAES 21(7).'],
+['1975','Stanford licenses FM to Yamaha','Stanford\'s archive holds a license agreement dated 19 Mar 1975; other sources say 1973 or 1974. <span class="unc">Sources disagree</span> The patent, US 4,018,121, issued Apr 19, 1977.'],
+['1979','Audio on videotape','Sony\'s PCM-1600 records digital audio as video; its 44.1 kHz becomes the CD rate.'],
+['1983','DX7','May 1983, $1,995: six operators, 32 algorithms, 16 voices, and the first synth to sell more than 100,000 units. <span class="unc">Totals vary: 150k to 200k+</span>'],
+['1993','Physical modeling','Yamaha VL1, released in 1993 and shown in the US at NAMM in 1994, plays waveguide models instead of oscillators.'],
+['1995','"Virtual analog"','Clavia\'s Nord Lead coins the term: analog subtractive synthesis computed on DSPs.'],
+['1996','Analysis meets DSP','Stilson and Smith publish a digital analysis of the Moog VCF and band-limited impulse-train oscillators.'],
+['1997','Supersaw','Roland JP-8000: seven detuned saws in one oscillator. <span class="unc">Year varies: 1996 or 1997</span>'],
+['2001','minBLEP','Brandt: minimum-phase band-limited steps, including alias-free hard sync.'],
+['2004','Nonlinear ladder','Huovilainen models the tanh in every ladder stage.'],
+['2007','polyBLEP','Välimäki and Huovilainen: a closed-form two-sample correction with no table.'],
+['2012','Zero-delay feedback','Zavalishin\'s <i>The Art of VA Filter Design</i> popularizes delay-free filter loops. <span class="unc">Year approximate</span>'],
+['2018','Digitone','Elektron: four-operator FM in eight algorithms, with a subtractive filter after it. Digitone II follows in 2024.'],
+['2020','DDSP','Engel and colleagues make oscillators and filters differentiable, so neural networks can drive classic DSP.']];
+$('tl').innerHTML=TL.map(([y,h,p])=>`<li><b>${y}</b><p><strong>${h}</strong>${p}</p></li>`).join('');
+const QS=[
+['Zero-delay feedback, but at what cost?','The one-sample delay in a simple digital feedback loop is why the ladder on this page starts singing early. A zero-delay-feedback filter solves the loop exactly at every sample. For a clean, linear filter that\'s cheap algebra. Put tanh inside the loop and it becomes a small equation to solve over and over, often with Newton\'s method, and how long that takes depends on the signal. How much accuracy to buy with CPU per voice is still a judgment call.'],
+['Can a neural network learn a circuit?','One approach trains a network on recordings and treats the circuit as a black box. Another, DDSP, keeps real oscillators and filters and only learns how to turn the knobs. Both still struggle with aliasing inside the learned parts, with knob settings nobody recorded, and with running in real time. A 2026 DAFx paper points out that digital ladder filters are still mostly judged on their linear response, which misses the nonlinear behaviour that makes them sound like ladders.'],
+['What do people actually hear as "analog"?','The usual suspects are oscillators that start each note at a random point in their cycle, slow drift, small differences between voices, filter saturation and noise. I couldn\'t find a large, peer-reviewed blind test. The evidence I found is small: an undergraduate A/B test in which listeners couldn\'t pick out the analog synth, plus magazine polls. <span class="unc">Thin evidence</span>'],
+['Is aliasing sometimes the point?','Szabo found that the JP-8000\'s saws weren\'t band-limited. Some of a much-loved sound may be exactly what modern, cleaner oscillators remove, which makes "more accurate" a strange goal.']];
+$('qs').innerHTML=QS.map(([h,p])=>`<div class="card"><h3>${h}</h3><p>${p}</p></div>`).join('');
+
+
+/* ======================= PRACTICE ======================= */
+const PFM={c:220,m:1,h:true,score:[0,0]};
+const HR=[1,2,3,0.5,1.5,4],BR=[Math.SQRT2,Math.E,(1+Math.sqrt(5))/2,Math.PI,Math.sqrt(3)];
+const BN={[Math.SQRT2]:'√2',[Math.E]:'e',[(1+Math.sqrt(5))/2]:'φ',[Math.PI]:'π',[Math.sqrt(3)]:'√3'};
+function newPFM(){PFM.h=Math.random()<0.5;const L=PFM.h?HR:BR;let m;do{m=L[Math.floor(Math.random()*L.length)]}while(m===PFM.m&&L.length>1);PFM.m=m;PFM.c=Math.round(170+Math.random()*120);PFM.done=false;
+  document.querySelectorAll('[data-gfm]').forEach(b=>b.setAttribute('aria-pressed','false'));setOut('gFMout','',PFM.score,'Listen first, then answer.');if(AU.id==='pfm')SRC.pfm.init()}
+function setOut(id,cls,sc,txt){const o=$(id);o.className='out'+(cls?' '+cls:'');o.innerHTML=txt+(sc[1]?` <span class="sub">(${sc[0]} of ${sc[1]})</span>`:'')}
+SRC.pfm={init(){this.pc=0;this.pm=0;this.t=0},tick(){const sr=AU.sr;this.t+=1/sr;const p=this.t%1.8,e=Math.min(1,p/0.003)*Math.exp(-p/0.55);
+  this.pc+=PFM.c/sr;this.pm+=PFM.c*PFM.m/sr;this.pc-=Math.floor(this.pc);this.pm-=Math.floor(this.pm);return 0.35*e*Math.sin(TAU*this.pc+5*e*Math.sin(TAU*this.pm))}};
+document.querySelectorAll('[data-gfm]').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('[data-gfm]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  const ok=(b.dataset.gfm==='h')===PFM.h;if(!PFM.done){PFM.score[1]++;if(ok)PFM.score[0]++;PFM.done=true}
+  const r=ratFrac(PFM.m);let why;
+  if(PFM.h){const g=gcd(r[1],r[0]);why=`C:M was ${r[1]/g}:${r[0]/g}, so every partial is a multiple of ${hz(PFM.c/(r[1]/g))}.`}
+  else why=`C:M was 1:${BN[PFM.m]}, an irrational ratio, so the partials share no fundamental.`;
+  setOut('gFMout',ok?'ok':'no',PFM.score,`<b>${ok?'Right.':'Not this time.'}</b> ${why}`)}));
+$('gFMnew').addEventListener('click',newPFM);
+const PFL={n:4,score:[0,0]};
+function newPFL(){const L=[1,2,4];let n;do{n=L[Math.floor(Math.random()*3)]}while(n===PFL.n);PFL.n=n;PFL.done=false;
+  document.querySelectorAll('[data-gfl]').forEach(b=>b.setAttribute('aria-pressed','false'));setOut('gFLout','',PFL.score,'Listen first, then answer.');if(AU.id==='pfl')SRC.pfl.init()}
+SRC.pfl={init(){this.ph=0;this.t=0;this.z=[0,0,0,0]},tick(){const sr=AU.sr,dt=110/sr;this.t+=1/sr;this.ph+=dt;if(this.ph>=1)this.ph-=1;
+  const u=(this.t%4)/4,tri=u<0.5?2*u:2-2*u,fc=100*Math.pow(80,tri),G=Math.tan(Math.PI*fc/sr),a=G/(1+G);let x=0.6*(2*this.ph-1-blep(this.ph,dt));
+  for(let k=0;k<PFL.n;k++){const v=a*(x-this.z[k]),y=v+this.z[k];this.z[k]=y+v;x=y}return 0.5*x}};
+document.querySelectorAll('[data-gfl]').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('[data-gfl]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  const ok=+b.dataset.gfl===PFL.n;if(!PFL.done){PFL.score[1]++;if(ok)PFL.score[0]++;PFL.done=true}
+  setOut('gFLout',ok?'ok':'no',PFL.score,`<b>${ok?'Right.':'Not this time.'}</b> It was ${PFL.n} stage${PFL.n>1?'s':''}, ${6*PFL.n} dB per octave. A steeper slope removes the harmonics above the cutoff more completely, so the sweep sounds darker at the bottom and more vocal as it opens.`)}));
+$('gFLnew').addEventListener('click',newPFL);
+newPFM();newPFL();
+
+/* nav highlight */
+const links=[...document.querySelectorAll('nav.toc .links a')];
+const navIO=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}})},{rootMargin:'-40% 0px -55% 0px'});
+document.querySelectorAll('section[id]').forEach(s=>navIO.observe(s));
+
+drawAdd();drawFil();drawEnv();drawFM();drawDig();drawDrift();drawUni();
+}
+</script>
+
+</body>
+</html>

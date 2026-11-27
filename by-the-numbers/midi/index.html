@@ -1,0 +1,966 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MIDI by the Numbers | Ashita AI</title>
+<link rel="icon" href="/assets/images/favicon.ico">
+<link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
+<meta name="description" content="A MIDI cable carries 3,125 bytes a second and every value stops at 127. Those two numbers explain chords that smear and what MIDI 2.0 changed.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<style>
+
+:root{color-scheme:light;
+--paper:#f5f6f0;--card:#fbfbf8;
+--ink:#141824;--muted:#555a6c;
+--line:#dad7cf;
+--indigo:#4350b6;
+--navy:#2c4a6e;--night:#0a0e21;
+--c1:#4856bd;--c2:#c25237;
+--c3:#008e95;--c4:#d09033;
+--c5:#a5458a;--c6:#4e9a52;
+--terra-t:#a7391e;--teal-t:#00747a;--ochre-t:#915c08;--plum-t:#913378;--sage-t:#2f7434}
+
+
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font:16.5px/1.62 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"JetBrains Mono",system-ui,sans-serif;font-stretch:92%;font-weight:700;line-height:1.08;letter-spacing:-.01em;text-wrap:balance;margin:0 0 .45em}
+h1{font-size:clamp(40px,6.4vw,60px)}
+h2{font-size:clamp(28px,3.6vw,38px)}
+h3{font-size:19.5px;margin-top:1.4em}
+p,ul,ol{margin:0 0 1em;max-width:68ch}
+ul{padding-left:1.2em}li{margin-bottom:.35em}
+a{color:var(--indigo);text-underline-offset:2px}
+:focus-visible{outline:2px solid var(--indigo);outline-offset:2px}
+code,.m{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:.88em;font-variant-numeric:tabular-nums}
+.m{white-space:nowrap}
+code{overflow-wrap:anywhere}
+.band{padding:clamp(32px,4.5vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.alt{background:transparent}
+.series{font-size:14px;font-weight:600;color:var(--teal-t);margin:0 0 .5em}
+.series a{color:inherit}
+.hero{padding-bottom:20px}
+.deck{font-size:19px;line-height:1.5;max-width:62ch}
+.stamp{font-size:14px;color:var(--muted);margin:.4em 0 0}
+.wireband{background:var(--night);color:#e8ebf3;padding:18px max(5vw,16px) 16px;border-block:1px solid transparent}
+.wireband .fig{min-height:250px;margin-top:0}
+.wirecap{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:6px}
+.wirecap p{font:500 13.5px "JetBrains Mono",monospace;margin:0;color:#a5aabb;max-width:none;flex:1 1 320px}
+.wireband button{background:#00a7ae;color:#0a0e21;border-color:#00a7ae;font-weight:600}
+.wireband button:hover{border-color:#e8ebf3}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 24px}
+.stats div{border-top:2px solid var(--ink);padding-top:10px}
+.stats b{display:block;font:500 clamp(24px,3vw,32px)/1.15 "JetBrains Mono",monospace;white-space:nowrap;letter-spacing:-.02em}
+.stats span{display:block;font-size:14.5px;line-height:1.45;color:var(--muted);margin-top:4px}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}}
+.toc{position:sticky;top:0;z-index:10;background:var(--paper);border-block:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:6px max(5vw,16px)}
+.toc .links{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1}
+.toc .links::-webkit-scrollbar{display:none}
+.toc a{flex:none;color:var(--ink);text-decoration:none;font-size:15px;padding:8px 12px;border-radius:999px;border:1px solid var(--line)}
+.toc a:hover,.toc a:focus-visible{background:var(--card);border-color:var(--c3);outline:none}
+.audio{flex:none;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.audio input[type=range]{width:80px;height:40px}
+.audio button{min-height:40px;padding:0 12px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:start}
+@media(max-width:960px){.two{grid-template-columns:minmax(0,1fr)}}
+.tool{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.4vw,24px)}
+.tool+.tool{margin-top:18px}
+.tool h3{margin-top:0}
+.src{font-size:14px;color:var(--muted);border-left:3px solid var(--c3);padding-left:10px;margin-bottom:1.3em}
+.res{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;margin-bottom:4px}
+.big{font:500 clamp(34px,5vw,50px)/1.05 "JetBrains Mono",monospace;letter-spacing:-.04em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tag{font-weight:600;color:var(--teal-t)}
+.tag.bad{color:var(--terra-t)}
+.sub{color:var(--muted);font-size:15px}
+.ctl{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 6.6em;align-items:center;gap:4px 12px;margin:2px 0}
+.ctl label{font-size:15px}
+.ctl output{text-align:right;font:500 14px "JetBrains Mono",monospace;white-space:nowrap}
+input[type=range]{width:100%;height:40px;accent-color:var(--c3);cursor:pointer;margin:0}
+input[type=number],input[type=text],select{font:500 16px "JetBrains Mono",monospace;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px}
+input[type=number]{width:8em}
+input[type=text]{width:100%}
+select{font-family:Inter,sans-serif;max-width:100%}
+button{font:500 15px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--c3)}
+button[aria-pressed=true]{background:var(--ink)!important;color:var(--paper);border-color:var(--ink)}
+button:disabled{opacity:.45;cursor:default}
+.play{background:var(--c3)!important;color:#fff;border-color:var(--c3);font-weight:600}
+
+
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chips button{min-height:40px;padding:0 11px;font:500 14px Inter,sans-serif}
+.chips.mono button{font:500 13.5px "JetBrains Mono",monospace}
+.pre{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 6px;align-items:center}
+.lbl{font-size:13px;font-weight:600;color:var(--muted);margin-top:10px}
+.fig{position:relative;min-height:220px;margin-top:10px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+svg text{font:12.5px Inter,sans-serif;fill:var(--muted)}
+svg .mono{font-family:"JetBrains Mono",monospace}
+.wireband svg text{fill:#a5aabb}
+.math{background:color-mix(in srgb,var(--c3) 10%,var(--paper));border-radius:10px;padding:12px 14px;font-size:15.5px;margin:0 0 1em;max-width:68ch}
+.eq{font:500 14px/1.6 "JetBrains Mono",monospace;background:var(--card);border-left:3px solid var(--c3);padding:9px 12px;border-radius:0 8px 8px 0;margin:0 0 1em;overflow-wrap:anywhere}
+details.aside{border:1px solid var(--line);border-radius:10px;margin:0 0 1em;max-width:68ch;background:var(--card)}
+details.aside summary{cursor:pointer;padding:12px 14px;font-weight:600;font-size:15px;list-style-position:inside}
+details.aside summary span{font-weight:400;color:var(--muted)}
+details.aside>div{padding:0 14px 6px;font-size:15px}
+details.aside .eq{background:var(--paper)}
+.note{font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin:12px 0 0;max-width:none}
+.unc{display:inline-block;font:600 11.5px Inter,sans-serif;color:var(--ochre-t);border:1px solid currentColor;border-radius:999px;padding:0 7px;vertical-align:1px;white-space:nowrap}
+.rows{display:grid;gap:5px;margin-top:8px}
+.row{display:grid;grid-template-columns:7.5em minmax(0,1fr) 6.4em;gap:10px;align-items:center;font-size:14px}
+.row em{font:500 13px "JetBrains Mono",monospace;text-align:right;white-space:nowrap;font-style:normal}
+.bar{height:16px;background:color-mix(in srgb,var(--line) 70%,transparent);border-radius:4px;position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--c3);border-radius:4px}
+.bar i.bad{background:var(--c2)}.bar i.c1{background:var(--c1)}.bar i.c4{background:var(--c4)}.bar i.c5{background:var(--c5)}
+.bar b{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink)}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;font-size:14.5px;margin:8px 0 0}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;text-align:right;font:500 14px "JetBrains Mono",monospace;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted);margin-top:6px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;background:var(--c);vertical-align:-1px}
+.bytes{display:grid;gap:4px;margin-top:8px}
+.byte{display:grid;grid-template-columns:3em 7.6em minmax(0,1fr);gap:10px;align-items:baseline;font-size:14px;border-top:1px solid var(--line);padding-top:4px}
+.byte b{font:500 15px "JetBrains Mono",monospace}
+.byte code{font-size:14px;letter-spacing:.04em;white-space:nowrap}
+.byte code i{font-style:normal;color:var(--teal-t);font-weight:700}
+.byte span{color:var(--muted)}
+.byte.err span{color:var(--terra-t)}
+.grid16{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:2px;margin-top:8px;touch-action:manipulation}
+.grid16 i{display:block;aspect-ratio:1;border-radius:2px;background:var(--c);cursor:pointer;opacity:.85}
+.grid16 i.sel{outline:2px solid var(--ink);outline-offset:1px;opacity:1}
+.mpe{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:3px;margin-top:6px}
+.mpe i{display:grid;place-items:center;height:34px;border-radius:5px;background:color-mix(in srgb,var(--line) 70%,transparent);font:500 12px "JetBrains Mono",monospace;font-style:normal;color:var(--muted)}
+.mpe i.on{background:var(--c3);color:#fff}
+.mpe i.two{background:var(--c2);color:#fff}
+.tbl{width:100%;border-collapse:collapse;font-size:14.5px;margin:6px 0 1em}
+.tbl th,.tbl td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl th{font-size:13px;color:var(--muted);font-weight:600}
+.tbl td:first-child{font-weight:600}
+.tbl .m{white-space:normal}
+.practice{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.pq{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px}
+.pq h3{margin-top:0}
+.pq .ask{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.reveal{border-top:1px solid var(--line);margin-top:12px;padding-top:12px;font-size:15px}
+.reveal b.ans{font:500 26px "JetBrains Mono",monospace;color:var(--teal-t);display:block}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:4.8em minmax(0,1fr);gap:16px;padding:12px 0;border-top:1px solid var(--line)}
+.tl b{font:500 22px/1.15 "JetBrains Mono",monospace;color:var(--teal-t)}
+.tl b small{display:block;font:500 13px Inter,sans-serif;color:var(--muted)}
+.tl li.next b{color:var(--ochre-t)}
+.tl p{margin:0;font-size:15px}
+.q{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:10px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card h3{margin-top:0;font-size:18px}
+.card p{font-size:15px;margin:0}
+.books{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:14px 32px}
+.books p{font-size:15.5px}
+.srcs{font-size:14.5px;columns:2 340px;column-gap:40px;padding-left:1.1em}
+.srcs li{margin-bottom:6px;break-inside:avoid}
+.verified{font:500 14px "JetBrains Mono",monospace;color:var(--teal-t);margin-top:1.2em}
+.midibox{border:1px dashed var(--line);border-radius:10px;padding:12px 14px;margin-top:14px}
+.midibox p{font-size:14.5px;margin:.3em 0}
+footer{background:var(--night);color:#a5aabb;font-size:14px}
+footer nav{display:flex;flex-wrap:wrap;gap:8px 10px;margin:10px 0 14px}
+footer nav a{color:#e8ebf3;text-decoration:none;border:1px solid #292d3d;border-radius:999px;padding:8px 13px;font-size:14.5px}
+footer nav a:hover{border-color:#00a7ae}
+footer nav a[aria-current]{background:#e8ebf3;color:#0a0e21}
+footer b{color:#e8ebf3}
+@media(max-width:600px){
+ .tbl.stack thead{display:none}.tbl.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}
+ .tbl.stack td{border:0;padding:2px 0 2px 7em;display:flow-root;font-weight:400}
+ .tbl.stack td::before{content:attr(data-l);float:left;width:6.6em;margin-left:-7em;color:var(--muted);font-size:13px;font-weight:600;line-height:1.9}
+ .tbl.stack td:first-child{padding-left:0;font-weight:600;font-size:15.5px}.tbl.stack td:first-child::before{content:none}
+ .audio .vl{display:none}.audio input[type=range]{width:56px}
+}
+@media(max-width:520px){.ctl{grid-template-columns:minmax(0,1fr) 6.4em}.ctl input{grid-column:1/-1;grid-row:2}.row{grid-template-columns:6.2em minmax(0,1fr) 5.8em}.deck{font-size:17.5px}.byte{grid-template-columns:2.6em minmax(0,1fr)}.byte span{grid-column:1/-1}.mpe i{height:28px;font-size:10px}}
+
+/* ---- site integration ---- */
+:root{--paper:#F5F6F0;--card:#FFFFFF;--line:#D8DAD0;--accent:#2C4A6E;--crumb:#2C4A6E;
+--font-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+html{scroll-padding-top:64px}
+body{padding-top:env(safe-area-inset-top,0px)}
+a{color:var(--accent)}
+h1,h2,h3{font-family:var(--font-mono);font-weight:600;letter-spacing:-.02em;line-height:1.25;font-stretch:100%}
+h1{font-size:clamp(26px,5vw,36px)}
+h2{font-size:clamp(20px,3.4vw,24px)}
+h3{font-size:17px;letter-spacing:-.01em}
+.band{border-top:1px solid var(--line)}
+.hero{border-top:0}
+.crumb{font:500 12px/1.4 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--crumb);margin:0 0 12px;max-width:none}
+.crumb a{color:inherit;text-decoration:underline}
+nav.toc{top:env(safe-area-inset-top,0px)}
+.site-nav{max-width:1240px;margin:0 auto;padding:1rem 0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.site-nav img{height:64px;width:auto;display:block}
+.site-nav ul{list-style:none;margin:0 0 0 auto;padding:0;display:flex;gap:1.5rem;flex-wrap:wrap;max-width:none}
+.site-nav li{margin:0}
+.site-nav a{color:#000;font-family:var(--font-mono);font-size:14px;font-weight:500;text-decoration:underline}
+.site-nav a:hover{color:var(--accent)}
+footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px solid #000;padding-block:2rem;margin-top:0}
+.site-foot .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px}
+.site-foot p{margin:0;max-width:none}
+.site-foot a{color:var(--accent)}
+.gutter{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.more{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;max-width:none}
+.more .grp{font:500 12px/1 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#555);flex-basis:100%;margin-top:10px}
+.more .grp:first-child{margin-top:0}
+
+/* dark panels keep the artifact's dark palette inside, on the light site */
+.wireband{--paper:#0a0e21;--card:#15192b;--ink:#e8ebf3;--muted:#a5aabb;--line:#292d3d;--indigo:#9cadf1;--c1:#7c89e7;--c2:#d26a49;--c3:#00a7ae;--c4:#c6903a;--c5:#c367a7;--c6:#5daa61;--terra-t:#e0876a;--teal-t:#3cc4ca;--ochre-t:#d9a858;--plum-t:#d98bc2;--sage-t:#7cc47f;--crumb:#9cadf1;width:min(1240px,calc(100% - 32px));margin:14px auto;border:0!important;border-radius:14px}
+.wireband{background:var(--night)}
+</style>
+</head>
+<body>
+<header class="gutter"><div class="site-nav">
+  <a href="/" style="border:none"><img src="/assets/images/ashita.jpg" alt="Ashita AI"></a>
+  <ul>
+    <li><a href="/">Home</a></li>
+    <li><a href="/projects/">Projects</a></li>
+    <li><a href="/blog/">Blog</a></li>
+    <li><a href="/by-the-numbers/">By the Numbers</a></li>
+    <li><a href="/about/">About</a></li>
+    <li><a href="/contact/">Contact</a></li>
+  </ul>
+</div></header>
+
+<header class="band hero" id="top">
+<div class="wrap">
+<p class="crumb"><a href="/by-the-numbers/">By the Numbers</a> / MIDI</p>
+<h1>MIDI by the Numbers</h1>
+<p class="deck">A MIDI cable carries 3,125 bytes a second, and every value on it stops at 127. Those two numbers, fixed in 1983, explain why chords smear, why filter sweeps zipper and why there are sixteen channels. They also explain what MIDI 2.0 had to change.</p>
+<p class="stamp">Covers MIDI 1.0 (1983), MPE (2018) and MIDI 2.0 as revised in June 2023, plus transports through Network MIDI 2.0 (2024). Work in progress is as of November 2026. Nothing plays until you tap it.</p>
+</div>
+</header>
+<div class="wireband" aria-label="A note-on message drawn as bits on the wire">
+<div class="wrap">
+<div class="fig" id="heroFig"><svg id="heroSvg" role="img" aria-label="Thirty bits over 0.96 milliseconds: status byte 90, data byte 3C, data byte 64, each framed by a start bit and a stop bit"></svg></div>
+<div class="wirecap"><button type="button" id="heroPlay">Send it</button><p id="heroCap">Note on, channel 1, middle C, velocity 100: three bytes, thirty bits, 0.96 ms. Shaded columns are start and stop bits; the bright bit 7 of each byte marks status (1) or data (0).</p></div>
+</div>
+</div>
+<div class="band" style="padding-block:22px 30px">
+<div class="wrap stats">
+<div><b>3,125 B/s</b><span>The whole cable. A late-1990s 56k dial-up modem was nearly twice as fast.</span></div>
+<div><b>0.96 ms</b><span>One note-on. In that time sound travels 33 cm, about a ruler's length.</span></div>
+<div><b>128</b><span>Values per knob. Sweep a filter across your hearing and each step is nearly a semitone.</span></div>
+<div><b>45 s</b><span>To send one second of CD-quality mono audio over a MIDI cable.</span></div>
+</div>
+</div>
+<nav class="toc" aria-label="Sections"><div class="links"><a href="#wire">Wire</a><a href="#budget">Timing</a><a href="#res">Resolution</a><a href="#sizes">Sizes</a><a href="#transport">Transport</a><a href="#midi2">MPE and 2.0</a><a href="#practice">Practice</a><a href="#changes">What changed</a><a href="#open">Open questions</a><a href="#reading">Reading</a><a href="#sources">Sources</a></div>
+<div class="audio"><label class="vl" for="vol">Volume</label><input type="range" id="vol" min="0" max="100" value="55" aria-label="Master volume"><button type="button" id="stopAll">Stop</button></div></nav>
+
+<!-- 1 WIRE -->
+<section class="band" id="wire"><div class="wrap two">
+<div>
+<h2>A byte takes 320 microseconds, and its top bit is a flag</h2>
+<p class="src">MIDI 1.0 Specification (1983) · <a href="https://www.muzines.co.uk/articles/midi-an-introduction/8352">Trask, Home &amp; Studio Recording (1985)</a> · <a href="https://midi.org/?p=1120">MIDI Association history, ch. 6</a> · <a href="https://midi.org/wp-content/uploads/wpforo/default_attachments/1709416667-ca33-MIDI-10-Electrical-Specification-Update.pdf">CA-033 electrical update (2014)</a></p>
+<p>In late October 1981 Dave Smith of Sequential Circuits, the company behind the Prophet-5, brought a modest proposal to an Audio Engineering Society convention in Los Angeles. He and Chet Wood wanted synthesizers from different companies to talk over one cheap serial cable. Their Universal Synthesizer Interface sent note on and note off at 19.2 kbaud, and not much else.</p>
+<p>Three months later, at a meeting of manufacturers during the January 1982 NAMM show, it changed in two ways. The speed went up to 31.25 kbaud, and every input got an optocoupler: a tiny LED shining on a light sensor. The two instruments never share an electrical ground, so the cable can't carry hum. Your synth's MIDI In is, electrically, a lamp.</p>
+<p>Why 31,250? Nobody wrote it down. It is 1 MHz divided by 32, which a 1982 circuit could make from a cheap crystal and a counter, and that's the accepted guess. Each byte goes out as 10 bits, a start bit, 8 data bits and a stop bit, so the cable moves 3,125 bytes a second. That is one byte every 320 microseconds.</p>
+<p><b>Why everything stops at 127.</b> MIDI spends one of each byte's 8 bits on a flag. If the top bit is 1 (values 128 to 255), the byte is a <b>status byte</b>, and it says what message is starting. If the top bit is 0 (values 0 to 127), it's a <b>data byte</b>: a note, a velocity, a knob position. A receiver that drops a byte, or gets plugged in mid-song, waits for the next status byte and is back in step. The cost is that every value gets 7 bits, and 7 bits count to 127.</p>
+<p><b>Running status.</b> A note-on is three bytes: <code>90</code> (note on, channel 1), the note, the velocity. Data can't be mistaken for status, so a sender may skip a status byte that repeats the last one, and the second note of a chord costs two bytes. That's also why many keyboards send note off as a note-on with velocity 0. The status stays the same, so the saving survives.</p>
+<details class="aside"><summary>From the spec <span>· bit order, current loop, the arithmetic</span></summary><div>
+<p>The interface is asynchronous at 31.25 kbaud ±1%, with one start bit, eight data bits sent least significant bit first, and one stop bit, and no parity. The line is a 5 mA current loop; logical 0 is current on, so the start bit lights the receiver's optocoupler LED. A 2014 update added 3.3 V signalling for modern chips without changing the timing.</p>
+<div class="eq">byte time = 10 bits / 31,250 bit/s = 320 µs<br>capacity  = 31,250 / 10 = 3,125 bytes/s<br>note-on   = 3 × 0.32 = 0.96 ms; under running status 2 × 0.32 = 0.64 ms<br>31,250 Hz = 1,000,000 Hz / 32</div>
+<p><b>Sanity check</b>: a 56k modem moved 56,000 bits a second, 1.8 times MIDI's 31,250. A page of plain text is about 3,000 bytes, so a MIDI cable moves roughly a page a second, and this page's own HTML would take about half a minute.</p>
+</div></details>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Type a message, see it on the wire</h3>
+<div class="lbl">Presets</div>
+<div class="chips" id="wPre"></div>
+<label class="lbl" for="wHex" style="display:block">Bytes in hex</label>
+<input type="text" id="wHex" value="90 3C 64" spellcheck="false" autocomplete="off" inputmode="text">
+<div class="res" style="margin-top:12px"><span class="big" id="wBig">0.96 ms</span><span class="tag" id="wTag">on the wire</span></div>
+<div class="sub" id="wSub"></div>
+<div class="fig" style="min-height:150px"><svg id="wSvg" role="img" aria-label="Bit-level drawing of the message"></svg></div>
+<div class="legend"><span style="--c:var(--c4)">start and stop bits</span><span style="--c:var(--c3)">bit 7: 1 = status, 0 = data</span></div>
+<div class="bytes" id="wBytes"></div>
+<div class="pre"><button type="button" id="wSend" hidden>Send to MIDI out</button><span class="sub" id="wSendMsg"></span></div>
+<p class="note">Toy assumptions: bytes separated by spaces, and several messages may follow one another. Bits are drawn in the order they leave the transmitter, least significant first, with the idle line high. The drawing ignores the ±1% clock tolerance. Sending to real hardware needs the optional MIDI connection in the Transport section.</p>
+</div>
+</div></section>
+
+<!-- 2 TIMING BUDGET -->
+<section class="band alt" id="budget"><div class="wrap two">
+<div>
+<h2>Every chord you play over MIDI is a strum</h2>
+<p class="src"><a href="https://midi.org/?p=132">Craig Anderton, Brief History of MIDI</a> · <a href="https://freight.cargo.site/m/H1949149285114778900366307963575/Moore-RichardF_The-Dysfunctions-of-MIDI_1988.pdf">Moore (1988), The Dysfunctions of MIDI</a> · <a href="https://web.archive.org/web/20251125004643/https://www.lim.di.unimi.it/IEEE/MIDI/SOT3.HTM">MIDI 1.0: real-time messages and running status</a></p>
+<p>Not everyone thought 31.25 kbaud was enough. Tom Oberheim, whose own system already linked a drum machine, sequencer and synth over a fast parallel bus, worried MIDI would be too slow. Dave Rossum of E-mu asked over dinner why they didn't just use Ethernet, which already existed and cost about $10 to add. Smith wanted something simpler: an interface so cheap that no manufacturer could say no. Five years later the computer musician F. Richard Moore published "The Dysfunctions of MIDI", and speed was near the top of his complaints.</p>
+<p>Here is what he meant. Press a six-note chord and your keyboard sends six messages, one after another, down one wire. With running status the first note lands after 0.96 ms and the last after 4.2 ms, so the chord is really a strum 3.2 ms long. You don't hear it, because a note has to move several milliseconds before most listeners notice it is out of place (<a href="/by-the-numbers/rhythm/#swing">Rhythm, Part 2</a>).</p>
+<p>The chord rarely has the wire to itself, though. Clock, a knob you're turning, aftertouch: everything queues on the same cable, one byte at a time. Clock bytes may cut in anywhere, even between the two data bytes of a note, because tempo can't wait (<a href="/by-the-numbers/rhythm/#tempo">Rhythm, Part 1</a> explains MIDI's 24 pulses per beat). Everything else waits its turn. The cable is a one-lane road, and <a href="/by-the-numbers/queues/#stick">Queues</a> shows what happens as one fills: delay grows like ρ/(1−ρ), gently at first and then all at once.</p>
+<p><b>MPE fills it fastest.</b> MPE gives each note its own channel, so every note needs its own status byte and running status never helps. Then each finger you hold streams pitch bend, a timbre controller and pressure, 8 bytes per update. Ten fingers updating 39 times a second use the entire cable.</p>
+<details class="aside"><summary>The derivation <span>· smear, saturation, MPE</span></summary><div>
+<div class="eq">n-note chord, running status: last note lands at 0.96 + 0.64(n − 1) ms<br>smear (first to last) = 0.64(n − 1) ms; without running status 0.96(n − 1)<br>clock at 120 BPM = 24 × 2 = 48 bytes/s = 1.5% of the cable<br>one MPE finger = 3 (bend) + 3 (CC74) + 2 (pressure) = 8 bytes per update<br>10 fingers saturate at 3,125 / (8 × 10) = 39 updates/s</div>
+<p>Running status is lost whenever another status byte intervenes, so a controller message sent mid-chord costs the next note its saving too. Clock and other real-time bytes do not cancel running status.</p>
+</div></details>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Strike a chord on a busy cable</h3>
+<div class="res"><span class="big" id="bBig">3.2 ms</span><span class="tag" id="bTag">smear, first note to last</span></div>
+<div class="sub" id="bSub"></div>
+<div class="pre"><button type="button" class="play" id="bPlay">Play chord</button><button type="button" id="bSlow">Play 10× slower</button></div>
+<div class="ctl"><label for="bN">Notes in chord</label><input type="range" id="bN" min="1" max="12" step="1" value="6"><output id="bNO"></output></div>
+<div class="lbl">Encoding</div>
+<div class="chips" id="bEnc"></div>
+<div class="ctl"><label for="bClk">MIDI clock</label><input type="range" id="bClk" min="0" max="200" step="1" value="0"><output id="bClkO"></output></div>
+<div class="ctl"><label for="bKn">Knobs turning</label><input type="range" id="bKn" min="0" max="8" step="1" value="0"><output id="bKnO"></output></div>
+<div class="ctl"><label for="bFi">Held MPE fingers</label><input type="range" id="bFi" min="0" max="10" step="1" value="0"><output id="bFiO"></output></div>
+<div class="ctl"><label for="bRate">Update rate</label><input type="range" id="bRate" min="10" max="400" step="5" value="100"><output id="bRateO"></output></div>
+<div class="pre"><button type="button" data-bp="0">Bare chord</button><button type="button" data-bp="1">Live rig</button><button type="button" data-bp="2">MPE player</button><button type="button" data-bp="3">Overloaded</button></div>
+<div class="lbl">Cable load</div>
+<div class="rows" id="bLoad"></div>
+<div class="lbl">One strike, byte by byte (each note's arrival marked)</div>
+<div class="fig" style="min-height:190px"><svg id="bSvg" role="img" aria-label="Timeline of bytes on the cable after the chord is struck"></svg></div>
+<div class="legend"><span style="--c:var(--c3)">chord notes</span><span style="--c:var(--c4)">clock</span><span style="--c:var(--c1)">knobs (CC)</span><span style="--c:var(--c5)">MPE expression</span></div>
+<p class="note">Toy assumptions: all chord notes are queued at the same instant, in key order. Each knob sends one control change per update; each held MPE finger sends pitch bend, CC74 and channel pressure per update on its own channel. Streams are periodic with random phase, and the readout is the median of 300 random strikes (the 95th percentile is in the line above). Clock bytes pre-empt at byte boundaries; everything else is first in, first out. When the offered load passes 100%, the delay shown is after one second of playing and keeps growing.</p>
+</div>
+</div></section>
+
+<!-- 3 RESOLUTION -->
+<section class="band" id="res"><div class="wrap two">
+<div>
+<h2>128 steps is plenty for a key and coarse for a filter</h2>
+<p class="src"><a href="https://midi.org/summary-of-midi-1-0-messages">MIDI Association, summary of MIDI 1.0 messages</a> · <a href="https://www.muzines.co.uk/articles/running-status/457">Music Technology on controller traffic</a> · <a href="https://arxiv.org/pdf/2307.00084">The Human Auditory System and Audio (2023)</a></p>
+<p>The people who wrote MIDI 1.0 knew 7 bits wouldn't always do, so they left two doors open. Pitch bend got 14 bits from day one, sent as two data bytes with the centre at 8,192. And the first 32 controllers got partners, numbers 32 to 63, to carry a fine half, so a knob could send 16,384 steps. Most hardware knobs still send only the coarse half <span class="unc">common practice, not a survey</span>.</p>
+<p>Whether 128 is enough depends on what it moves. Spread 128 steps across a filter's cutoff from 20 Hz to 20 kHz and each step jumps 0.94 semitone, almost a whole key. Pitch bend has the opposite problem. At its default range of ±2 semitones one 14-bit step is 0.024 cent, more than a hundred times finer than a typical best-case listener can hear (about 3 cents).</p>
+<p>Coarse steps make <b>zipper noise</b>. Each jump in a cutoff or a volume is a tiny click, so a slow sweep turns into a staircase you can hear. It is worst with a lot of resonance, like the Moog ladder in <a href="/by-the-numbers/synthesis/#filters">Synthesis, Part 2</a>. Synths hide it by smoothing each new value over a few milliseconds, trading the stairs for a little lag.</p>
+<p><b>The two limits meet.</b> Finer values cost bytes. A 14-bit controller pair costs 4 bytes per update even with running status, so a DIN cable can deliver at most 781 updates a second. A two-second 14-bit sweep therefore carries about 1,560 values. The rest exist on paper, but the cable can't deliver them in time.</p>
+<div class="math"><b>Cents, as a ruler.</b> A cent is a hundredth of a semitone, so an octave is 1,200 cents. Think of the keyboard as a ruler marked in millimetres where each key is 10 cm wide. A typical best-case listener resolves about 3 mm. Seven-bit filter steps are 9.4 cm, nearly a key; 14-bit pitch-bend steps at ±2 semitones are about a fortieth of a millimetre.</div>
+<details class="aside"><summary>The derivation <span>· filter steps, bend steps, cable limits</span></summary><div>
+<div class="eq">20 Hz → 20 kHz = log₂(1000) = 9.97 octaves = 119.6 semitones<br>7-bit step = 119.6 / 127 = 0.94 semitone; 14-bit step = 119.6 / 16,383 = 0.73 cent<br>bend step = 100 × range / 8,192 cents (8,192 steps from centre to the bottom)<br>±2 → 0.024 ¢ · ±48 → 0.59 ¢ · coarse byte only, ±2 → 3.1 ¢, ±48 → 75 ¢<br>14-bit CC pair under running status = 4 bytes → 3,125 / 4 = 781 updates/s</div>
+</div></details>
+</div>
+<div>
+<div class="tool" aria-live="polite">
+<h3>Sweep a filter with a controller</h3>
+<div class="res"><span class="big" id="zBig">0.57</span><span class="tag" id="zTag">semitone per step</span></div>
+<div class="sub" id="zSub"></div>
+<div class="pre"><button type="button" class="play" id="zPlay">Play sweep</button></div>
+<div class="lbl">Resolution</div>
+<div class="chips" id="zRes"></div>
+<div class="lbl">Synth smoothing</div>
+<div class="chips" id="zSm"></div>
+<div class="ctl"><label for="zT">Sweep time</label><input type="range" id="zT" min="0.5" max="8" step="0.5" value="3"><output id="zTO"></output></div>
+<div class="fig" style="min-height:200px"><svg id="zSvg" role="img" aria-label="Cutoff against time for the first eighth of the sweep"></svg></div>
+<p class="note">Toy assumptions: a 110 Hz sawtooth through a resonant low-pass (Q 8), cutoff mapped exponentially from 100 Hz to 6.4 kHz (six octaves), swept up then down. Updates arrive as fast as a DIN cable allows under running status (1,562 per second for 7-bit, 781 for a 14-bit pair). MIDI 2.0 is drawn as a continuous ramp because 32-bit steps are far below anything audible. Smoothing is a one-pole slew.</p>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Pitch bend: cents per step</h3>
+<div class="ctl"><label for="pbR">Bend range ±</label><input type="range" id="pbR" min="1" max="96" step="1" value="2"><output id="pbRO"></output></div>
+<div class="rows" id="pbRows"></div>
+<p class="sub" id="pbSub" style="margin-top:8px"></p>
+<p class="note">Bars are on a log scale. The black tick is 3 cents, about the best pitch discrimination for a steady tone near 2 kHz; above 1 kHz an ordinary listener needs about 10 cents. "Coarse byte only" is a sender or receiver that ignores the low byte.</p>
+</div>
+</div>
+</div></section>
+
+<!-- 4 SIZES -->
+<section class="band alt" id="sizes"><div class="wrap two">
+<div>
+<h2>Sixteen channels are four leftover bits</h2>
+<p class="src"><a href="https://www.historyofinformation.com/detail.php?id=5004">History of Information, on the naming</a> · <a href="https://midi.org/summary-of-midi-1-0-messages">MIDI 1.0 message summary</a> · <a href="https://www.muzines.co.uk/articles/the-new-standard/211">Chris Meyer on the Sample Dump Standard (1986)</a> · <a href="https://www.nosuch.com/mostly-midi/archive/sample.dump">SDS packet format</a></p>
+<p>The name came last. Roland's founder Ikutaro Kakehashi, who had been pushing for a common interface since 1981, liked Universal Musical Interface: UMI, pronounced "you-me". Smith thought that was a little corny. He did like "instrument" better than "synthesizer", so he proposed Musical Instrument Digital Interface.</p>
+<p>The number of channels was settled inside the status byte. After the flag there are 7 bits left. MIDI uses 3 for the message type (note on, control change, pitch bend and so on) and 4 for the channel, and 4 bits count to 16. The first USI draft had 8 channels. Smith asked for 16 in July 1982, because the Prophet 10 would need ten voices, and four bits was what the byte could spare.</p>
+<p>Lay out all 256 byte values and the budget is tight. Data takes half of them. Seven channel messages on sixteen channels take 112. That leaves 16 values for the whole system: clock, start, stop and a few more. The map in the tool shows every one.</p>
+<p>The same 7 bits give 128 note numbers. Note 0 is a C at 8.2 Hz, below hearing, and note 127 is a G at 12.5 kHz, more than three octaves wider than a piano. <a href="/chords/#freq">Chords, Part 3</a> turns note numbers into hertz.</p>
+<p><b>SysEx is the escape hatch.</b> Anything that doesn't fit goes in a System Exclusive message: <code>F0</code>, a maker's ID (Sequential got 01, Roland 41), as many data bytes as you like, then <code>F7</code>. Each of those bytes still keeps its top bit clear, so 8-bit data has to be repacked, usually 7 bytes into 8, a 14% tax.</p>
+<p><b>Sending a sample.</b> The 1986 Sample Dump Standard, which grew out of Sequential's work on its Prophet 2000 sampler, moves audio this way: 3 bytes per 16-bit sample, 120 data bytes per packet. One second of CD-quality mono audio takes 45 seconds to send, so the cable runs 45 times slower than the sound it carries.</p>
+<details class="aside"><summary>The derivation <span>· byte budget, note range, sample dumps</span></summary><div>
+<div class="eq">data bytes 00–7F = 128 · channel status 80–EF = 7 × 16 = 112 · system F0–FF = 16<br>f(m) = 440 × 2^((m − 69)/12): f(0) = 8.18 Hz, f(127) = 12,543.9 Hz<br>SDS: 120 data bytes per 127-byte packet; 16-bit sample = 3 bytes → 40 per packet<br>44,100 samples → 1,103 packets → 140,102 bytes with header → 44.8 s</div>
+<p>The time ignores the handshake: in closed-loop mode the receiver acknowledges each packet, which makes the real transfer slower still.</p>
+</div></details>
+</div>
+<div>
+<div class="tool" aria-live="polite">
+<h3>The byte map: all 256 values</h3>
+<div class="grid16" id="gMap" aria-hidden="true"></div>
+<div class="legend" style="margin-top:8px"><span style="--c:var(--c1)">data 00–7F</span><span style="--c:var(--c3)">note on/off</span><span style="--c:var(--c6)">other channel messages</span><span style="--c:var(--c4)">system common, SysEx</span><span style="--c:var(--c5)">real-time</span></div>
+<div class="ctl" style="margin-top:8px"><label for="gV">Byte value</label><input type="range" id="gV" min="0" max="255" step="1" value="144"><output id="gVO"></output></div>
+<div class="res"><span class="big" id="gBig" style="font-size:clamp(28px,4vw,40px)">90</span><span class="tag" id="gTag"></span></div>
+<div class="sub" id="gSub"></div>
+</div>
+<div class="tool" aria-live="polite">
+<h3>How long does a dump take?</h3>
+<div class="lbl">What you are sending</div>
+<div class="chips" id="dKind"></div>
+<div class="ctl"><label for="dS" id="dSL">Size</label><input type="range" id="dS" min="0" max="100" step="1" value="50"><output id="dSO"></output></div>
+<div class="res"><span class="big" id="dBig">0 s</span><span class="tag" id="dTag">on a DIN cable</span></div>
+<dl class="kv" id="dKv"></dl>
+<p class="note">Toy assumptions: an otherwise empty cable, no handshake pauses, and SDS at 44.1 kHz, 16-bit, mono. Packed 8-bit data uses the common scheme of one byte of high bits per seven data bytes.</p>
+</div>
+</div>
+</div></section>
+
+<!-- 5 TRANSPORT -->
+<section class="band" id="transport"><div class="wrap two">
+<div>
+<h2>Faster cables, shakier timing</h2>
+<p class="src"><a href="http://openmuse.org/noncpl/MIDIWAVE-ICMC2001.pdf">System-Level MIDI Performance Testing, ICMC 2001</a> · <a href="https://www.nime.org/proceedings/2019/nime2019_paper006.pdf">Wang, Mulder and Wanderley, NIME 2019</a> · <a href="https://www.nime.org/proceedings/2016/nime2016_paper0005.pdf">McPherson et al., NIME 2016</a> · <a href="https://docs.silabs.com/bluetooth/2.13/bluetooth-code-examples-applications/midi-over-ble">BLE-MIDI connection interval</a> · <a href="https://gearnews.com/?p=206818">Network MIDI 2.0 latency claim</a></p>
+<p>In 2001 a team testing MIDI interfaces on Windows 98 sent pulses round trip through five of them. The new USB interfaces did two to three times worse than the older cards, in both delay and wobble. Faster hardware had made the timing less steady, and the reason hasn't gone away.</p>
+<p>USB at full speed carries bits 384 times faster than a MIDI cable, but the computer collects its data in 1 ms frames. A note can sit for up to a millisecond waiting for the next frame. Bluetooth LE is coarser: data moves only at connection events, every 7.5 to 15 ms. A DIN cable has no frames at all. A byte goes out the moment the wire is free.</p>
+<p><b>Latency and jitter are different problems.</b> Latency is the average delay, and players adjust to it the way an organist adjusts to pipes at the far end of a church. Jitter is the wobble from note to note, and that is what makes a groove feel loose. Bluetooth MIDI stamps every message with the millisecond it was sent, so a careful receiver can hold each note for a fixed delay and play it on its stamp. It gives up a few milliseconds of latency to preserve the original timing.</p>
+<p>Nothing was measured on real hardware for this page. The table collects published measurements and marks which numbers are spec arithmetic, which were measured, and which are the MIDI Association's own figures. If your browser has Web MIDI and you have a cable from a MIDI output back to an input, the box under the tool will measure yours.</p>
+<table class="tbl stack">
+<thead><tr><th>Transport</th><th>What sets the timing</th><th>Latency, jitter</th><th>Basis</th></tr></thead>
+<tbody>
+<tr><td>5-pin DIN (or TRS)</td><td data-l="Timing">Serial bytes, 320 µs each</td><td data-l="Numbers"><span class="m">0.96 ms</span> per note-on; jitter only from queueing</td><td data-l="Basis">Spec arithmetic</td></tr>
+<tr><td>USB MIDI 1.0, full speed</td><td data-l="Timing">1 ms frames, 4-byte event packets</td><td data-l="Numbers"><span class="m">4.1 ms ± 0.4</span> end to end (a Teensy, NIME 2019)</td><td data-l="Basis">Measured</td></tr>
+<tr><td>USB MIDI into Max or Pd, with audio</td><td data-l="Timing">Frames plus audio buffer</td><td data-l="Numbers">Jitter above 1 ms in every setup tested (NIME 2016)</td><td data-l="Basis">Measured</td></tr>
+<tr><td>Bluetooth LE MIDI</td><td data-l="Timing">Connection interval 7.5–15 ms, 13-bit ms timestamps</td><td data-l="Numbers"><span class="m">7.5 ms ± 1.8</span> minimal to <span class="m">19.1 ms ± 2.7</span> in a custom interface (NIME 2019)</td><td data-l="Basis">Measured</td></tr>
+<tr><td>Network MIDI 2.0, Wi-Fi</td><td data-l="Timing">UDP packets of UMP, forward error correction</td><td data-l="Numbers">About <span class="m">5 ms</span> with clear line of sight</td><td data-l="Basis">Standards-body claim</td></tr>
+</tbody></table>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Hi-hats through each transport</h3>
+<div class="res"><span class="big" id="tBig">0.96 ms</span><span class="tag" id="tTag">mean latency</span></div>
+<div class="sub" id="tSub"></div>
+<div class="pre"><button type="button" class="play" id="tPlay" aria-pressed="false">Play</button><span class="sub">Left ear: perfect clock. Right ear: through the transport.</span></div>
+<div class="lbl">Transport</div>
+<div class="chips" id="tKind"></div>
+<div class="lbl" id="tCiL">BLE connection interval</div>
+<div class="chips mono" id="tCi"></div>
+<div class="ctl"><label for="tBpm">Tempo (16ths)</label><input type="range" id="tBpm" min="80" max="180" step="1" value="120"><output id="tBpmO"></output></div>
+<div class="lbl">Delay of 2,000 simulated notes</div>
+<div class="fig" style="min-height:170px"><svg id="tSvg" role="img" aria-label="Histogram of simulated delays"></svg></div>
+<p class="note">Toy assumptions: the frame or connection wait is uniform, which is exact for an event arriving at a random moment. The fixed overheads are estimates, not measurements: 1 ms of driver time for USB full speed, 0.5 ms for high speed, 2 ms of radio and stack time for BLE. "Timestamps used" plays each note one connection interval plus that overhead late, at its stamped millisecond. Nothing here models the operating system's scheduler or audio buffers, which add to every row in real life.</p>
+<div class="midibox" id="mBox">
+<b>Measure your own interface (optional)</b>
+<p>Uses Web MIDI, which asks your permission and works in Chrome, Edge and Firefox but not Safari. Connect a cable from a MIDI output to an input, then run 50 notes through the loop.</p>
+<div class="pre"><button type="button" id="mConnect">Connect MIDI</button><span class="sub" id="mStatus">Not connected. Nothing on this page needs it.</span></div>
+<div id="mPorts" hidden>
+<div class="pre"><label class="sub" for="mOut">Out</label><select id="mOut"></select><label class="sub" for="mIn">In</label><select id="mIn"></select></div>
+<div class="pre"><button type="button" id="mRun">Run 50-note loopback</button></div>
+<dl class="kv" id="mKv"></dl>
+</div>
+</div>
+</div>
+</div></section>
+
+<!-- 6 MPE AND MIDI 2.0 -->
+<section class="band alt" id="midi2"><div class="wrap two">
+<div>
+<h2>MIDI 2.0 keeps 128 notes and widens everything else</h2>
+<p class="src"><a href="https://midi.org/?p=390">MPE ratified (2018)</a> · <a href="https://midi.org/community/midi-specifications/how-midi-mpe-pitch-bend-works">MPE pitch bend defaults</a> · <a href="https://midi.org/the-state-of-midi-2-0-high-resolution-performance-and-the-rise-of-profiles-update-feb-2026">State of MIDI 2.0, Feb 2026</a> · <a href="https://midi.org/?p=442">June 2023 core updates</a> · <a href="https://blogs.windows.com/windowsexperience/2026/02/17/making-music-with-midi-just-got-a-real-boost-in-windows-11/">Windows MIDI Services (2026)</a></p>
+<p>By the 2010s a new kind of controller wanted to bend each finger on its own. The ROLI Seaboard, Moog's Animoog and Apple's Logic got there with a trick: give every sounding note its own channel, so a channel-wide message like pitch bend becomes a per-note message. On January 28, 2018 the MIDI Manufacturers Association made the trick official as MPE, MIDI Polyphonic Expression.</p>
+<p>MPE splits the 16 channels into zones. Each zone has a manager channel and up to 15 member channels, so it can bend at most 15 notes separately. Member channels default to a bend range of ±48 semitones, which works out to 0.59 cent per step, still five times finer than the best ear. Pitch was never the weak spot. The other two dimensions, timbre on CC74 and pressure, are still 128 steps.</p>
+<p><b>MIDI 2.0 changes the box, not the notes.</b> Adopted on February 20, 2020, it sends messages as Universal MIDI Packets of 32, 64, 96 or 128 bits. A note-on gets 16-bit velocity, 65,536 levels. Controllers, pressure and pitch bend get 32 bits, about 4.3 billion steps, and they can be aimed at one note, so no note needs a channel of its own. There are still exactly 128 note numbers.</p>
+<p><b>Devices can talk back.</b> A MIDI 1.0 cable only ever carried data one way. With MIDI-CI two devices ask each other what they can do, and through property exchange a synth can hand over its patch list and parameters as JSON. Sixteen groups of sixteen channels give 256 channels on one connection.</p>
+<p>The new packets need new wires. USB MIDI 2.0 arrived in 2020, and Network MIDI 2.0, over Ethernet and Wi-Fi, in November 2024. A 5-pin cable still carries MIDI 1.0 bytes, though MIDI-CI can talk across it in SysEx. A June 2023 revision deprecated the original handshake in favour of simpler endpoint discovery. Operating systems followed: Apple's Core MIDI from iOS 14, Android 13 over USB, Linux 6.5, and Windows 11, where Windows MIDI Services became generally available in February 2026.</p>
+<p><b>Still coming.</b> The MIDI Association says a Bluetooth LE transport for MIDI 2.0 is in the works and wants the W3C to adopt a Web MIDI 2.0 API. Drum and DAW-control profiles and the SMF2 container format were described in February 2026 as on the way. A Piano Profile, which pins down how velocity and pedals behave, shipped in 2026.</p>
+<details class="aside"><summary>The derivation <span>· resolution and size</span></summary><div>
+<div class="eq">MPE member bend: 100 × 48 / 8,192 = 0.59 ¢/step<br>MIDI 2.0 velocity: 2¹⁶ = 65,536 · controllers: 2³² = 4,294,967,296<br>note-on: 3 bytes (MIDI 1.0) vs 8 bytes (MIDI 2.0 UMP), 2.7× larger<br>channels: 16 groups × 16 = 256</div>
+<p>Seven-bit pressure mapped linearly to amplitude jumps 6 dB between its two quietest non-zero values (1 → 2), which is why soft swells step audibly even when loud ones sound smooth.</p>
+</div></details>
+</div>
+<div>
+<div class="tool" aria-live="polite">
+<h3>The same gesture at 1.0 and 2.0 resolution</h3>
+<div class="lbl">Gesture</div>
+<div class="chips" id="gGest"></div>
+<div class="res"><span class="big" id="eBig">0</span><span class="tag" id="eTag"></span></div>
+<div class="sub" id="eSub"></div>
+<div class="pre"><button type="button" class="play" id="ePlay1">Play at 1.0</button><button type="button" class="play" id="ePlay2">Play at 2.0</button></div>
+<div class="fig" style="min-height:200px"><svg id="eSvg" role="img" aria-label="The gesture as MIDI 1.0 steps and as a MIDI 2.0 line"></svg></div>
+<div class="legend"><span style="--c:var(--c2)">MIDI 1.0 values</span><span style="--c:var(--c3)">MIDI 2.0 values</span></div>
+<dl class="kv" id="eKv"></dl>
+<p class="note">Toy assumptions: a two-second gesture sampled 100 times a second. The chart zooms on the part of the gesture where steps are largest. Brightness maps CC74 exponentially to a cutoff from 100 Hz to 6.4 kHz; pressure maps linearly to amplitude. Byte counts are for the update messages only.</p>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Channel rotation in MPE</h3>
+<div class="ctl"><label for="rN">Notes held</label><input type="range" id="rN" min="1" max="20" step="1" value="6"><output id="rNO"></output></div>
+<div class="mpe" id="rCells" aria-hidden="true"></div>
+<p class="sub" id="rSub" style="margin-top:8px"></p>
+</div>
+</div>
+</div></section>
+
+<!-- PRACTICE -->
+<section class="band" id="practice"><div class="wrap">
+<h2>Practice: predict, then reveal</h2>
+<p>Guess first, then reveal. The answers come from the same code as the tools above.</p>
+<div class="practice" id="pr"></div>
+</div></section>
+
+<!-- WHAT CHANGED -->
+<section class="band alt" id="changes"><div class="wrap two">
+<div>
+<h2>What changed, and what is coming</h2>
+<p class="src"><a href="https://midi.org/historical-early-midi-documents-uncovered">MIDI Association, early documents</a> · <a href="https://midi.org/midi-news">MIDI news</a> · <a href="https://source.android.com/docs/core/audio/midi">Android MIDI</a> · <a href="https://docs.kernel.org/6.5/sound/designs/midi-2.0.html">MIDI 2.0 on Linux</a></p>
+<p>For 37 years almost nothing touched the two founding numbers. New connectors (USB in 1999, Bluetooth LE in 2014-15, TRS jacks in 2018) carried the same bytes over different wires, and MPE in 2018 reused channels instead of widening anything. MIDI 2.0 is the first revision to make a value bigger. It did that by adding a new packet format, and the old byte stream still runs beside it. The ochre entries at the end are announced but not finished.</p>
+<p>In 2013 Smith and Kakehashi shared a Technical Grammy for MIDI. Smith said the two of them had made the design royalty-free so that every manufacturer would adopt it. As one newspaper put it, he never made a dime from it. Kakehashi died in 2017 and Smith in 2022.</p>
+</div>
+<ol class="tl" id="tl"></ol>
+</div></section>
+
+<!-- OPEN QUESTIONS -->
+<section class="band" id="open"><div class="wrap">
+<h2>Open questions</h2>
+<p>Status is as of November 2026. Cards marked "my reading" summarise announcements rather than a published result.</p>
+<div class="q" id="qs"></div>
+</div></section>
+
+<!-- FURTHER READING -->
+<section class="band alt" id="reading"><div class="wrap">
+<h2>Further reading</h2>
+<div class="books">
+<p><b>Gareth Loy, "Musicians Make a Standard: The MIDI Phenomenon"</b> (Computer Music Journal 9:4, 1985). Written two years after the spec, by a researcher who could see both its genius and its limits. Loy explains the message set, then asks what a standard designed for keyboard players would cost composers and researchers, and many of his worries about speed and resolution are the ones MIDI 2.0 finally answered.</p>
+<p><b>F. Richard Moore, "The Dysfunctions of MIDI"</b> (Computer Music Journal 12:1, 1988). The classic critique. Moore works through the bandwidth arithmetic on this page, the resolution that continuous gestures need, and the keyboard-centred view of music, and argues that the limits are musical rather than merely technical. Read it beside Section 2's tool and decide how much of his case still stands.</p>
+<p><b>Paul D. Lehrman and Tim Tully, <i>MIDI for the Professional</i></b> (Amsco, 1993). The long-time college textbook, practical about messages, running status, SysEx and studio setups. Lehrman's free 2017 booklet <i>What is MIDI?</i>, adapted from it, is the quickest good introduction.</p>
+<p><b>The MIDI Association, "The History of MIDI"</b> (midi.org, online). A chapter-by-chapter history built from the early meeting notes, letters and draft specifications, including the 1981 AES paper, the Japanese committee meetings and the first NAMM demonstration. Uneven as prose but rich in primary documents.</p>
+</div>
+</div></section>
+
+<section class="band" id="sources"><div class="wrap">
+<h2>Sources</h2>
+<ul class="srcs">
+<li><a href="https://aes2.org/publications/elibrary-page/?id=11909">Smith and Wood (1981), The 'USI', or Universal Synthesizer Interface, AES Convention 70, paper 1845</a></li>
+<li><a href="https://midi.org/?p=1120">MIDI Association, History chapter 6: MIDI begins 1981–1983</a></li>
+<li><a href="https://midi.org/historical-early-midi-documents-uncovered">MIDI Association, early MIDI documents (August 5, 1983 spec)</a></li>
+<li><a href="https://www.muzines.co.uk/articles/midi-an-introduction/8352">Trask (1985), MIDI: An Introduction, Home &amp; Studio Recording</a>: 19.2 kbaud USI, January 1982 changes</li>
+<li><a href="https://web.uvic.ca/~aschloss/course_mat/MU307/MUS307_MATERIALS/Loy_MIDI%20standard.pdf">Loy (1985), Musicians Make a Standard, Computer Music Journal</a>: 1 MHz / 32</li>
+<li><a href="https://www.cs.cmu.edu/~music/cmp/archives/cmsip/readings/davids-midi-spec.htm">MIDI 1.0 serial protocol summary</a> and <a href="https://web.archive.org/web/20160906153330/http://www.lim.di.unimi.it:80/IEEE/MIDI/OVER.HTM">IEEE MIDI overview</a>: 31,250 baud, 10 bits, 320 µs, LSB first</li>
+<li><a href="https://web.archive.org/web/20251125004643/https://www.lim.di.unimi.it/IEEE/MIDI/SOT3.HTM">MIDI 1.0: system real-time messages</a> and <a href="https://web.archive.org/web/20250701170448/https://people.carleton.edu/~jellinge/m108f13/pages/00Reference/MIDIspecification.pdf">MIDI 1.0 Specification text</a>: running status, real-time interleaving</li>
+<li><a href="https://midi.org/summary-of-midi-1-0-messages">MIDI Association, Summary of MIDI 1.0 messages</a>: status bytes, pitch bend, active sensing, SysEx framing; <a href="https://midi.org/SysExIDtable">MIDI Association SysEx ID table</a> (Sequential 01; Roland 41 is in AMEI's 40H-5FH block)</li>
+<li><a href="https://midi.org/wp-content/uploads/wpforo/default_attachments/1709416667-ca33-MIDI-10-Electrical-Specification-Update.pdf">CA-033, MIDI 1.0 Electrical Specification Update (2014)</a></li>
+<li><a href="https://midi.org/?p=132">Craig Anderton, Brief History of MIDI</a>: Oberheim, Rossum, "It worked!"</li>
+<li><a href="https://cdm.link/2012/12/grammy-for-midi-creators-dave-smith-ikutaro-kakehashi-first-connection-mystery-solved/">CDM (2012), first connection: Prophet-600 and Jupiter-6</a></li>
+<li><a href="https://collection.sciencemuseumgroup.org.uk/objects/co8809113/sequential-circuits-prophet-600-6-voice-polyphonic-analogue-synthesizer">Science Museum Group, Prophet-600</a></li>
+<li><a href="https://www.theregister.com/2013/08/19/midi_spec_1_is_30_happy_birthday_musical_instrument_digital_interface/?page=2">The Register (2013), MIDI at 30</a>: Prophet-600 shipping December 1982, spec August 1983</li>
+<li><a href="https://www.historyofinformation.com/detail.php?id=5004">History of Information</a>: the naming of MIDI</li>
+<li><a href="https://midi.org/?p=176">MIDI Association, 55th Technical GRAMMY Award (February 9, 2013)</a></li>
+<li><a href="https://eastbayexpress.com/?p=48339">East Bay Express (2013), The MIDI Gets Its Due</a>: royalty-free to ensure adoption</li>
+<li><a href="https://www.fastcompany.com/1682623/a-belated-honor-for-dave-smith-the-man-with-midi-touch">Fast Company (2013), A Belated Honor for Dave Smith</a></li>
+<li><a href="https://freight.cargo.site/m/H1949149285114778900366307963575/Moore-RichardF_The-Dysfunctions-of-MIDI_1988.pdf">Moore (1988), The Dysfunctions of MIDI, Computer Music Journal 12(1)</a></li>
+<li><a href="https://www.muzines.co.uk/articles/the-new-standard/211">Meyer (1986), The New Standard: MIDI Sample Dump Standard, Music Technology</a></li>
+<li><a href="https://www.nosuch.com/mostly-midi/archive/sample.dump">Sample Dump Standard packet format</a></li>
+<li><a href="https://arxiv.org/pdf/2307.00084">The Human Auditory System and Audio (2023)</a>: pitch JND about 3 cents near 2 kHz</li>
+<li><a href="https://www.wikipedia.org/wiki/Differential_threshold">Just-noticeable difference</a>: about 10 cents for sines above 1 kHz</li>
+<li><a href="http://openmuse.org/noncpl/MIDIWAVE-ICMC2001.pdf">System-Level MIDI Performance Testing (ICMC 2001)</a></li>
+<li><a href="https://www.nime.org/proceedings/2019/nime2019_paper006.pdf">Wang, Mulder and Wanderley (2019), Practical Considerations for MIDI over BLE, NIME</a></li>
+<li><a href="https://www.nime.org/proceedings/2016/nime2016_paper0005.pdf">McPherson, Jack and Moro (2016), Action-Sound Latency, NIME</a></li>
+<li><a href="https://ftp.icm.edu.pl/Linux/alsa/manuals/usb/midi10.pdf">USB Device Class Definition for MIDI Devices 1.0 (1999)</a></li>
+<li><a href="https://amei-music.github.io/midi2.0-docs/amei-pdf/USB-MIDI_v2_0.pdf">USB Device Class Definition for MIDI Devices 2.0 (2020)</a></li>
+<li><a href="https://docs.silabs.com/bluetooth/2.13/bluetooth-code-examples-applications/midi-over-ble">Silicon Labs, MIDI over BLE</a>: 15 ms limit, Apple's 11.25 ms, 13-bit timestamp</li>
+<li><a href="https://devzone.nordicsemi.com/guides/short-range-guides/b/bluetooth-low-energy/posts/midi-over-bluetooth-le">Nordic, MIDI over Bluetooth LE</a>: 7.5 ms minimum interval</li>
+<li><a href="https://midi.org/midi-over-bluetooth-low-energy-ble-midi">MIDI Association, BLE-MIDI specification</a></li>
+<li><a href="https://midi.org/?p=584">MIDI Association, TRS adapter specification (RP-054)</a></li>
+<li><a href="https://midi.org/?p=390">MIDI Association, MPE ratified January 28, 2018</a></li>
+<li><a href="https://midi.org/community/midi-specifications/how-midi-mpe-pitch-bend-works">MPE pitch bend sensitivity defaults (±48, ±2)</a></li>
+<li><a href="https://midi.org/the-mma-adopts-8-new-midi-2-0-specifications">MMA adopts MIDI 2.0 core specifications (February 20, 2020)</a></li>
+<li><a href="https://midi.org/the-state-of-midi-2-0-high-resolution-performance-and-the-rise-of-profiles-update-feb-2026">The State of MIDI 2.0, update February 2026</a></li>
+<li><a href="https://midi.org/?p=6489">MIDI Association, Universal MIDI Packet essentials</a></li>
+<li><a href="https://www.moforte.com/wp-content/uploads/2021/04/MIDI-2.0.pdf">moForte, MIDI 2.0 overview</a>: 16 groups, 256 channels</li>
+<li><a href="https://amei-music.github.io/midi2.0-docs/amei-pdf/M2-101-UM_v1-2_MIDI-CI_Specification.pdf">M2-101-UM MIDI-CI v1.2 (June 2023)</a>: protocol negotiation deprecated</li>
+<li><a href="https://midi.org/?p=4322">Network MIDI 2.0 (UDP) overview, ratified November 2024</a></li>
+<li><a href="https://gearnews.com/?p=206818">Gearnews (2025), Network MIDI 2.0</a>: about 5 ms over Wi-Fi</li>
+<li><a href="https://developer.apple.com/documentation/coremidi/incorporating-midi-2-into-your-apps">Apple, Incorporating MIDI 2 into your apps</a></li>
+<li><a href="https://source.android.com/docs/core/audio/midi">Android Open Source Project, MIDI</a>: MIDI 2.0 over USB from Android 13</li>
+<li><a href="https://docs.kernel.org/6.5/sound/designs/midi-2.0.html">Linux 6.5 documentation, MIDI 2.0 on Linux</a></li>
+<li><a href="https://blogs.windows.com/windowsexperience/2026/02/17/making-music-with-midi-just-got-a-real-boost-in-windows-11/">Microsoft (2026), Windows MIDI Services general availability</a></li>
+<li><a href="https://midi.org/midi-news">MIDI Association news</a>: Piano Profile, SMF2, Music China 2026</li>
+<li><a href="https://caniuse.com/midi">Can I use: Web MIDI API</a>: Chrome, Edge and Firefox; not Safari. <a href="https://developer.chrome.com/blog/web-midi-permission-prompt">Chrome, Web MIDI permission prompt</a>: permission required</li>
+<li><a href="https://mma.pages.tufts.edu/emid/WhatIsMIDI2017.pdf">Lehrman (2017), What is MIDI?</a></li>
+</ul>
+<p class="verified">Last verified: 2026-11-26</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<p class="note">The tools are deliberately simple models with their assumptions stated beside them. Wire arithmetic is exact for MIDI 1.0 on a 5-pin cable; transport overheads are estimates unless the table marks them as measured. Audio runs on Web Audio in your browser and starts only when you tap.</p>
+<p class="more"><span class="grp">Music</span><a href="/chords/">Chords</a><a href="/by-the-numbers/rhythm/">Rhythm</a><a href="/by-the-numbers/blues/">Blues</a><a href="/by-the-numbers/jazz-harmony/">Jazz Harmony</a><a href="/by-the-numbers/synthesis/">Synthesis</a><a href="/by-the-numbers/voice/">Voice</a><span class="grp">Software</span><a href="/by-the-numbers/queues/">Queues</a><a href="/by-the-numbers/postgres/">Postgres</a><span class="grp">Infrastructure</span><a href="/by-the-numbers/the-grid/">The Grid</a><a href="/by-the-numbers/data-centers/">Data Centers</a><span class="grp">Earth</span><a href="/by-the-numbers/hurricanes/">Hurricanes</a><a href="/by-the-numbers/earthquakes/">Earthquakes</a><span class="grp">Startups</span><a href="/by-the-numbers/founder-equity/">Founder Equity</a></p>
+</div></section>
+<footer class="site-foot gutter"><div class="wrap">
+  <p>&copy; 2026 Ashita AI</p>
+  <p><a href="https://github.com/ashita-ai" target="_blank" rel="noopener">GitHub</a> &middot; <a href="/contact/">Contact</a></p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=(x,d=0)=>Number(x).toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
+const sig=(x,n=2)=>{if(!isFinite(x))return '∞';if(x===0)return '0';const d=Math.max(0,n-1-Math.floor(Math.log10(Math.abs(x))));return fmt(x,Math.min(d,8))};
+const hx=v=>v.toString(16).toUpperCase().padStart(2,'0');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const BT=0.32;
+function chipset(el,items,sel,on){el.innerHTML='';const bs=items.map((t,i)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.setAttribute('aria-pressed',String(i===sel));b.addEventListener('click',()=>{bs.forEach((x,j)=>x.setAttribute('aria-pressed',String(j===i)));on(i)});el.appendChild(b);return b});return bs}
+function observe(el,fn){const ro=new ResizeObserver(()=>fn());ro.observe(el);return ro}
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+/* ---------- audio ---------- */
+const A={ac:null,master:null,live:new Set(),silent:null};
+function unlockIOS(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ try{if(!A.silent){const n=800,b=new Uint8Array(44+n*2),v=new DataView(b.buffer),w=(o,s)=>{for(let i=0;i<s.length;i++)b[o+i]=s.charCodeAt(i)};
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,16000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  let s='';b.forEach(x=>{s+=String.fromCharCode(x)});A.silent=new Audio('data:audio/wav;base64,'+btoa(s));A.silent.loop=true}
+  const p=A.silent.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+function ctx(){try{if(!A.ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;A.ac=new C();unlockIOS();
+  A.master=A.ac.createGain();setVol();const comp=A.ac.createDynamicsCompressor();comp.threshold.value=-12;comp.ratio.value=4;A.master.connect(comp);comp.connect(A.ac.destination);
+  const len=A.ac.sampleRate,buf=A.ac.createBuffer(1,len,A.ac.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;A.noise=buf}
+  if(A.ac.state==='suspended')A.ac.resume();return A.ac}catch(e){return null}}
+function setVol(){if(A.master){const v=$('vol').value/100;A.master.gain.value=v*v*0.9}}
+$('vol').addEventListener('input',setVol);
+function track(n,stopAt){A.live.add(n);n.onended=()=>A.live.delete(n);try{n.stop(stopAt)}catch(e){}}
+function stopAll(){A.live.forEach(n=>{try{n.stop()}catch(e){}});A.live.clear();timers.forEach(clearTimeout);timers.length=0;hat.on=false;clearTimeout(hat.tm);$('tPlay').setAttribute('aria-pressed','false');$('tPlay').textContent='Play'}
+const timers=[];
+$('stopAll').addEventListener('click',stopAll);
+const mtof=m=>440*Math.pow(2,(m-69)/12);
+function pluck(t,m,dur=1.2,vel=0.8,pan=0){const ac=A.ac;const o=ac.createOscillator(),o2=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain();
+ o.type='sawtooth';o2.type='triangle';o.frequency.value=mtof(m);o2.frequency.value=mtof(m)*1.003;f.type='lowpass';f.Q.value=1.2;
+ f.frequency.setValueAtTime(5000,t);f.frequency.exponentialRampToValueAtTime(700,t+0.5);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.16*vel,t+0.002);g.gain.exponentialRampToValueAtTime(0.0008,t+dur);
+ let out=g;if(pan&&ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=pan;g.connect(p);out=p}
+ o.connect(f);o2.connect(f);f.connect(g);out.connect(A.master);o.start(t);o2.start(t);track(o,t+dur+0.05);track(o2,t+dur+0.05)}
+function tick(t,pan,acc){const ac=A.ac;const s=ac.createBufferSource();s.buffer=A.noise;const f=ac.createBiquadFilter();f.type='highpass';f.frequency.value=7000;const g=ac.createGain();
+ g.gain.setValueAtTime(acc?0.5:0.3,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.035);let out=g;
+ if(ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=pan;g.connect(p);out=p}
+ s.connect(f);f.connect(g);out.connect(A.master);s.start(t,Math.random()*0.5);track(s,t+0.05)}
+
+/* ---------- Web MIDI (opt-in) ---------- */
+const MI={acc:null,out:null,inp:null};
+
+/* ---------- message parsing ---------- */
+const TYPES={8:'Note off',9:'Note on',10:'Poly pressure',11:'Control change',12:'Program change',13:'Channel pressure',14:'Pitch bend'};
+const SYS={0xF0:'SysEx start',0xF1:'MTC quarter frame',0xF2:'Song position',0xF3:'Song select',0xF4:'undefined',0xF5:'undefined',0xF6:'Tune request',0xF7:'SysEx end',0xF8:'Timing clock',0xF9:'undefined',0xFA:'Start',0xFB:'Continue',0xFC:'Stop',0xFD:'undefined',0xFE:'Active sensing',0xFF:'System reset'};
+function nData(s){if(s<0xF0){const t=s>>4;return(t===12||t===13)?1:2}return({0xF1:1,0xF2:2,0xF3:1})[s]||0}
+function statusDesc(s){if(s<0x80)return null;if(s<0xF0)return `${TYPES[s>>4]}, channel ${(s&15)+1}`;return SYS[s]}
+function parse(str){const toks=str.trim().split(/[\s,]+/).filter(Boolean);const out=[];let bad=null;
+ for(const t of toks){if(!/^(0x)?[0-9a-f]{1,2}$/i.test(t)){bad=t;break}out.push(parseInt(t.replace(/^0x/i,''),16))}
+ const rows=[];let st=null,need=0,idx=0,inSx=false,running=null;
+ out.forEach((b,i)=>{let role,err=false;
+  if(b>=0xF8){role=`status: ${SYS[b]} (real-time, may appear anywhere)`}
+  else if(b>=0x80){if(need>0&&!inSx){err=true;role=`status: ${statusDesc(b)} (previous message was ${need} byte${need>1?'s':''} short)`}
+   else role='status: '+statusDesc(b);
+   if(b===0xF0){inSx=true;need=0;st=b;running=null}else if(b===0xF7){if(!inSx){err=true;role='SysEx end without a start'}inSx=false;st=null}
+   else{inSx=false;st=b;need=nData(b);idx=0;running=b<0xF0?b:null}}
+  else{let rsNote='';
+   if(!inSx&&need===0&&running!==null){st=running;need=nData(running);idx=0;rsNote=' (running status: no status byte needed)'}
+   if(inSx)role=`data: ${b} (SysEx payload${i>0&&out[i-1]===0xF0?', manufacturer ID':''})`;
+   else if(need>0){idx++;need--;const t=st>>4;let name='value';
+    if(t===8||t===9||t===10)name=idx===1?'note':'velocity';else if(t===11)name=idx===1?'controller':'value';else if(t===12)name='program';else if(t===13)name='pressure';else if(t===14)name=idx===1?'bend LSB':'bend MSB';else if(st===0xF2)name=idx===1?'position LSB':'position MSB';
+    if(t===9&&idx===2&&b===0)name='velocity 0 = note off';
+    role=`data: ${name} ${b}${rsNote}`}
+   else{err=true;role=`data ${b} with no status before it`}}
+  rows.push({b,role,err})});
+ return {bytes:out,rows,bad}}
+
+/* ---------- hero wire ---------- */
+const HERO=[0x90,0x3C,0x64];
+function bitsOf(bytes){const bits=[];bytes.forEach((b,i)=>{bits.push({v:0,k:'f',byte:i});for(let j=0;j<8;j++)bits.push({v:(b>>j)&1,k:j===7?'flag':'d',byte:i,j});bits.push({v:1,k:'f',byte:i})});return bits}
+function drawWire(svg,bytes,opt={}){const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const dark=opt.dark;
+ const bits=bitsOf(bytes),nb=bits.length,L=W<480?6:12,R=W<480?6:12,top=opt.labels?34:16,bot=H-(opt.ruler?34:18);const cw=(W-L-R)/nb;
+ const ink=dark?'#e8ebf3':'var(--ink)',teal=dark?'#00a7ae':'var(--c3)',och=dark?'#c6903a':'var(--c4)';
+ let s='';const yH=top+6,yL=bot-6;
+ bits.forEach((b,i)=>{const x=L+i*cw;if(b.k==='f')s+=`<rect x="${x}" y="${top}" width="${cw}" height="${bot-top}" fill="${och}" opacity="${dark?0.28:0.22}"/>`;
+  if(b.k==='flag')s+=`<rect x="${x}" y="${top}" width="${cw}" height="${bot-top}" fill="${teal}" opacity="${dark?0.35:0.22}"/>`});
+ let d=`M${L-8},${yH}`,py=yH;bits.forEach((b,i)=>{const x=L+i*cw,y=b.v?yH:yL;d+=` L${x.toFixed(1)},${py} L${x.toFixed(1)},${y} L${(x+cw).toFixed(1)},${y}`;py=y});d+=` L${W-2},${py}`;
+ s+=`<path d="${d}" fill="none" stroke="${ink}" stroke-width="2" stroke-linejoin="round"/>`;
+ bytes.forEach((v,i)=>{const x0=L+i*10*cw,x1=x0+10*cw;s+=`<line x1="${x1}" x2="${x1}" y1="${top-4}" y2="${bot+4}" stroke="${dark?'#292d3d':'var(--line)'}"/>`;
+  if(opt.labels){const lab=i===0?`${hx(v)} status`:(opt.names?`${hx(v)} ${opt.names[i]}`:hx(v));s+=`<text x="${(x0+x1)/2}" y="${top-12}" text-anchor="middle" class="mono" style="font-size:${W<480?11:13}px;fill:${dark?'#e8ebf3':'var(--ink)'}">${esc(cw*10>60?lab:hx(v))}</text>`}});
+ if(opt.bitLabels&&cw>=16)bits.forEach((b,i)=>{const x=L+i*cw+cw/2;const t=b.k==='f'?(i%10===0?'S':'P'):'D'+b.j;s+=`<text x="${x}" y="${bot+14}" text-anchor="middle" class="mono" style="font-size:10px">${t}</text>`});
+ if(opt.ruler){for(let k=0;k<=bytes.length;k++){const x=L+k*10*cw;s+=`<text x="${x}" y="${H-6}" text-anchor="${k===0?'start':k===bytes.length?'end':'middle'}" class="mono" style="font-size:11.5px">${fmt(k*0.32,2)} ms</text>`}}
+ if(opt.cursor!=null){const x=L+opt.cursor*(W-L-R);s+=`<line x1="${x}" x2="${x}" y1="${top-6}" y2="${bot+6}" stroke="${teal}" stroke-width="3"/>`}
+ svg.innerHTML=s}
+const hero={cur:null};
+const drawHero=()=>drawWire($('heroSvg'),HERO,{dark:true,labels:true,ruler:true,bitLabels:true,names:[null,'note 60','velocity 100'],cursor:hero.cur});
+observe($('heroFig'),drawHero);
+$('heroPlay').addEventListener('click',()=>{const ac=ctx();const dur=1.92;
+ const land=()=>{hero.cur=null;drawHero();if(ac)pluck(ac.currentTime+0.01,60,1.6,0.9)};
+ if(RM.matches){land();return}
+ const t0=performance.now();const step=()=>{const f=(performance.now()-t0)/1000/dur;if(f>=1){land();return}hero.cur=f;drawHero();requestAnimationFrame(step)};requestAnimationFrame(step);
+ $('heroCap').textContent='Slowed 2,000 times: the cursor takes 1.92 s to cross 0.96 ms of wire. The synth can act only when the last bit of the velocity byte arrives.'});
+
+/* ---------- 1 WIRE TOOL ---------- */
+const WPRE=[['Note on','90 3C 64'],['Note off (vel 0)','90 3C 00'],['Mod wheel','B0 01 40'],['Program','C0 05'],['Bend centre','E0 00 40'],['Pressure','D0 50'],['Clock','F8'],['Chord, running status','90 3C 64 40 64 43 64'],['SysEx identity','F0 7E 7F 06 01 F7']];
+chipset($('wPre'),WPRE.map(p=>p[0]),0,i=>{$('wHex').value=WPRE[i][1];wire()});
+function wire(){const P=parse($('wHex').value);const n=P.bytes.length;const ms=n*BT;
+ if(P.bad){$('wBig').textContent='?';$('wTag').textContent='not hex';$('wTag').className='tag bad';$('wSub').textContent=`"${P.bad}" is not a byte. Use two hex digits per byte, such as 90 3C 64.`;$('wSvg').innerHTML='';$('wBytes').innerHTML='';return}
+ $('wBig').textContent=n?sig(ms,ms<10?2:3)+' ms':'0 ms';$('wTag').textContent='on the wire';$('wTag').className='tag';
+ const first=P.bytes[0];let rs='';
+ if(first>=0x80&&first<0xF0&&n===1+nData(first))rs=` Repeated with the same status, running status cuts it to ${nData(first)} byte${nData(first)>1?'s':''}, ${fmt(nData(first)*BT,2)} ms.`;
+ $('wSub').textContent=`${n} byte${n===1?'':'s'}, ${n*10} bits, ${fmt(n/3125*100,2)}% of one second of cable.${rs}`;
+ $('wBytes').innerHTML=P.rows.map(r=>{const bin=r.b.toString(2).padStart(8,'0');return `<div class="byte${r.err?' err':''}"><b>${hx(r.b)}</b><code><i>${bin[0]}</i>${bin.slice(1)}</code><span>${esc(r.role)}</span></div>`}).join('');
+ wireDraw.bytes=P.bytes.slice(0,24);wireDraw();
+ $('wSend').disabled=!(MI.out&&n)}
+const wireDraw=()=>{const b=wireDraw.bytes||[];if(!b.length){$('wSvg').innerHTML='';return}drawWire($('wSvg'),b,{labels:true,ruler:b.length<=6,bitLabels:b.length<=3})};
+$('wHex').addEventListener('input',wire);observe($('wSvg'),wireDraw);
+$('wSend').addEventListener('click',()=>{const P=parse($('wHex').value);if(!MI.out||P.bad||!P.bytes.length)return;try{MI.out.send(P.bytes);$('wSendMsg').textContent=`Sent ${P.bytes.length} bytes.`}catch(e){$('wSendMsg').textContent='The port refused it: '+e.message}});
+
+/* ---------- 2 TIMING BUDGET ---------- */
+const B={n:6,rs:true,mpe:false,bpm:0,kn:0,fi:0,rate:100};
+const encBtns=chipset($('bEnc'),['Running status','Full status bytes','MPE (a channel per note)'],0,i=>{B.rs=i===0;B.mpe=i===2;budget()});
+function load(p){const clk=p.bpm?p.bpm*24/60:0,kn=p.kn*p.rate*(p.rs?2:3),fi=p.fi*p.rate*8;return {clk,kn,fi,tot:clk+kn+fi,rho:(clk+kn+fi)/3125}}
+function rng(seed){let s=seed>>>0;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+function trial(p,R,keepLog){const Ld=load(p);const warm=Ld.rho>=1?1000:300;const t0=warm;const ev=[];
+ if(p.rate>0){const P=1000/p.rate;
+  for(let k=0;k<p.kn;k++){let t=R()*P;while(t<t0){ev.push({t,st:0xB0,len:3,kind:1});t+=P}}
+  for(let f=0;f<p.fi;f++){let t=R()*P;const ch=5+f;while(t<t0){ev.push({t,st:0xE0|ch,len:3,kind:3},{t,st:0xB0|ch,len:3,kind:3},{t,st:0xD0|ch,len:2,kind:3});t+=P}}}
+ ev.sort((a,b)=>a.t-b.t);
+ for(let i=0;i<p.n;i++)ev.push({t:t0,st:p.mpe?(0x90|((i%15)+1)):0x90,len:3,kind:0,note:i});
+ const Pc=p.bpm?60000/(p.bpm*24):Infinity;let nc=p.bpm?R()*Pc:Infinity;
+ let t=0,ei=0,cur=null,left=0,last=null,done=0;const comp=new Array(p.n),log=[];
+ let guard=0;
+ while(done<p.n&&guard++<200000){
+  if(nc<=t){if(keepLog&&t>=t0-1.5)log.push([t,4]);t+=BT;nc+=Pc;continue}
+  if(cur){if(keepLog&&t>=t0-1.5)log.push([t,cur.kind]);t+=BT;left--;if(left===0){if(cur.kind===0){comp[cur.note]=t-t0;done++}cur=null}continue}
+  if(ei<ev.length&&ev[ei].t<=t){cur=ev[ei++];let len=cur.len;if(p.rs&&last===cur.st)len--;last=cur.st;left=len;continue}
+  const nxt=Math.min(ei<ev.length?ev[ei].t:Infinity,nc);if(!isFinite(nxt))break;t=nxt}
+ return {comp,log,t0}}
+let bRes=null;
+function budget(){const L=load(B);$('bNO').textContent=B.n;$('bClkO').textContent=B.bpm?B.bpm+' BPM':'off';$('bKnO').textContent=B.kn;$('bFiO').textContent=B.fi;$('bRateO').textContent=B.rate+' Hz';
+ const R=rng(12345+B.n*7+B.bpm*13+B.kn*17+B.fi*19+B.rate*23+(B.rs?1:0)+(B.mpe?2:0));const N=300;const sm=[],lastA=[],per=Array.from({length:B.n},()=>[]);let ex=null;
+ for(let k=0;k<N;k++){const r=trial(B,R,k===0);if(k===0)ex=r;const c=r.comp;const mn=Math.min(...c),mx=Math.max(...c);sm.push(mx-mn);lastA.push(mx);c.forEach((v,i)=>per[i].push(v))}
+ const med=a=>{const s=[...a].sort((x,y)=>x-y);return s[Math.floor(s.length/2)]},p95=a=>{const s=[...a].sort((x,y)=>x-y);return s[Math.floor(s.length*0.95)]};
+ const sMed=med(sm),sP=p95(sm),lMed=med(lastA),fMed=med(per[0]);
+ bRes={per:per.map(med),ex};
+ $('bBig').textContent=sig(sMed,sMed<10?2:3)+' ms';
+ const sat=L.rho>=1;$('bTag').textContent=sat?'smear, and the cable is saturated':'smear, first note to last';$('bTag').className='tag'+(sat||sMed>6?' bad':'');
+ const thr=sMed>6?' That is past the 6 ms threshold for hearing a shift in an even run.':(B.n>1?` That is ${fmt(sMed/6*100)}% of the 6 ms threshold for hearing a timing shift.`:'');
+ $('bSub').textContent=`First note lands ${sig(fMed,2)} ms after the strike, the last ${sig(lMed,2)} ms after; 95th-percentile smear ${sig(sP,2)} ms.`+(sat?` Offered load is ${fmt(L.rho*100)}% of capacity, so the backlog grows ${fmt(L.tot-3125)} bytes every second.`:thr);
+ const rows=[['Clock',L.clk,'c4'],['Knobs',L.kn,'c1'],['MPE fingers',L.fi,'c5'],['Total',L.tot,L.rho>=1?'bad':'']];
+ $('bLoad').innerHTML=rows.map(([n,v,c])=>`<div class="row"><span>${n}</span><div class="bar"><i class="${c}" style="width:${Math.min(100,v/3125*100)}%"></i></div><em>${fmt(v/3125*100,1)}%</em></div>`).join('');
+ drawBudget()}
+function drawBudget(){const svg=$('bSvg');const W=svg.clientWidth,H=svg.clientHeight;if(!W||!bRes)return;const ex=bRes.ex;
+ const mx=Math.max(1,...ex.comp)*1.04;const L=W<480?34:46,Rr=10,top=8,stripH=26,x=t=>L+(t/mx)*(W-L-Rr);
+ const col=['var(--c3)','var(--c1)','','var(--c5)','var(--c4)'];let s='';
+ s+=`<text x="${L-6}" y="${top+stripH/2+4}" text-anchor="end">bytes</text>`;
+ ex.log.forEach(([t,k])=>{const tt=t-ex.t0;if(tt+BT<0||tt>mx)return;const x0=Math.max(L,x(tt)),x1=Math.min(W-Rr,x(tt+BT));s+=`<rect x="${x0}" y="${top}" width="${Math.max(0.6,x1-x0-0.4)}" height="${stripH}" fill="${col[k]}"/>`});
+ const rows=ex.comp.length,rowH=Math.max(5,Math.min(12,(H-top-stripH-34)/rows)),y0=top+stripH+10;
+ ex.comp.forEach((c,i)=>{const y=y0+i*rowH;s+=`<rect x="${L}" y="${y}" width="${Math.max(1,x(c)-L)}" height="${rowH-2}" rx="2" fill="var(--c3)" opacity=".28"/><circle cx="${x(c)}" cy="${y+rowH/2-1}" r="${Math.min(4,rowH/2)}" fill="var(--c3)"/>`});
+ if(rows>1)s+=`<text x="${L-6}" y="${y0+rows*rowH/2+3}" text-anchor="end">notes</text>`;
+ const yA=y0+rows*rowH+6;s+=`<line x1="${L}" x2="${W-Rr}" y1="${yA}" y2="${yA}" stroke="var(--line)"/>`;
+ const room=(W-L-Rr)/(W<480?44:56);const stp=[0.5,1,2,5,10,20,50,100,200,500,1000].find(v=>mx/v<=room)||2000;
+ for(let v=0;v<=mx;v+=stp){s+=`<line x1="${x(v)}" x2="${x(v)}" y1="${yA}" y2="${yA+4}" stroke="var(--muted)"/><text x="${x(v)}" y="${yA+16}" text-anchor="middle" class="mono" style="font-size:11px">${fmt(v,stp<1?1:0)}</text>`}
+ s+=`<text x="${W-Rr}" y="${yA+30}" text-anchor="end">ms after the strike</text>`;
+ if(6<mx)s+=`<line x1="${x(6)}" x2="${x(6)}" y1="${y0-4}" y2="${yA}" stroke="var(--c2)" stroke-dasharray="3 3"/><text x="${x(6)+4}" y="${y0+6}" style="fill:var(--terra-t)">6 ms</text>`;
+ svg.innerHTML=s}
+observe($('bSvg'),drawBudget);
+[['bN','n'],['bClk','bpm'],['bKn','kn'],['bFi','fi'],['bRate','rate']].forEach(([id,k])=>$(id).addEventListener('input',e=>{B[k]=+e.target.value;budget()}));
+const BP=[{n:6,rs:true,mpe:false,bpm:0,kn:0,fi:0,rate:100},{n:6,rs:true,mpe:false,bpm:120,kn:2,fi:0,rate:100},{n:4,rs:false,mpe:true,bpm:120,kn:0,fi:3,rate:100},{n:6,rs:true,mpe:false,bpm:180,kn:8,fi:2,rate:200}];
+document.querySelectorAll('[data-bp]').forEach(b=>b.addEventListener('click',()=>{Object.assign(B,BP[+b.dataset.bp]);$('bN').value=B.n;$('bClk').value=B.bpm;$('bKn').value=B.kn;$('bFi').value=B.fi;$('bRate').value=B.rate;
+ encBtns.forEach((x,j)=>x.setAttribute('aria-pressed',String(j===(B.mpe?2:B.rs?0:1))));budget()}));
+const CH=[48,52,55,60,64,67,72,76,79,84,88,91];
+function playChord(scale){const ac=ctx();if(!ac||!bRes)return;const t=ac.currentTime+0.05;bRes.per.forEach((c,i)=>pluck(t+c*scale/1000,CH[i],1.6,0.7))}
+$('bPlay').addEventListener('click',()=>playChord(1));$('bSlow').addEventListener('click',()=>playChord(10));
+
+/* ---------- 3 RESOLUTION ---------- */
+const Z={res:0,sm:0,T:3};
+const ZRES=[{n:'7-bit CC',lv:128,cap:1562.5},{n:'14-bit CC pair',lv:16384,cap:781.25},{n:'MIDI 2.0, 32-bit',lv:2**32,cap:Infinity}];
+const ZSM=[0,0.005,0.03];
+chipset($('zRes'),ZRES.map(r=>r.n),0,i=>{Z.res=i;zip()});
+chipset($('zSm'),['None','5 ms','30 ms'],0,i=>{Z.sm=i;zip()});
+const F0=100,OCT=6,fcOf=u=>F0*Math.pow(2,OCT*u);
+function zParams(r=Z.res,T=Z.T){const R=ZRES[r];const vals=Math.floor(Math.min(R.lv,R.cap*T));const steps=Math.max(1,vals-1);return {vals,steps,semi:OCT*12/steps,ms:T*1000/steps}}
+function zip(){$('zTO').textContent=fmt(Z.T,1)+' s';const p=zParams();const R=ZRES[Z.res];
+ if(Z.res===2){$('zBig').textContent='≈0';$('zTag').textContent='continuous to the ear';$('zSub').textContent=`About 4.3 billion steps, so a step moves the cutoff ${sig(OCT*1200/2**32,2)} cent. MIDI 2.0 needs USB or a network; it does not run on a 5-pin cable.`}
+ else{$('zBig').textContent=sig(p.semi,2);$('zTag').textContent=p.semi>=0.1?'semitone per step':'semitone per step, inaudible';
+  const capTxt=R.lv>R.cap*Z.T?` The cable limits it: ${fmt(R.lv)} levels exist, but a DIN cable delivers only ${fmt(R.cap,0)} updates a second, so this sweep carries ${fmt(p.vals)} values.`:'';
+  $('zSub').textContent=`${fmt(p.steps)} steps over ${fmt(Z.T,1)} s, one every ${sig(p.ms,2)} ms.${capTxt}`}
+ drawZip()}
+function drawZip(){const svg=$('zSvg');const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const L=W<480?40:50,Rr=10,top=10,bot=H-30;const win=Z.T/8;
+ const fmax=fcOf(1/8),x=t=>L+t/win*(W-L-Rr),y=f=>bot-(Math.log2(f/F0))/(Math.log2(fmax/F0))*(bot-top);
+ let s='';[F0,Math.round(Math.sqrt(F0*fmax)),Math.round(fmax)].forEach(f=>{s+=`<line x1="${L}" x2="${W-Rr}" y1="${y(f)}" y2="${y(f)}" stroke="var(--line)"/><text x="${L-6}" y="${y(f)+4}" text-anchor="end" class="mono" style="font-size:11px">${f}</text>`});
+ const p=zParams();const tau=ZSM[Z.sm];let d='',dS='';const N=Math.min(2000,Math.ceil(W*2));let sm=0;
+ for(let i=0;i<=N;i++){const t=win*i/N;const u=t/Z.T;let q=Z.res===2?u:Math.floor(u*p.steps)/p.steps;const target=Math.log2(fcOf(q));
+  if(i===0)sm=target;else if(tau>0){sm+=(target-sm)*(1-Math.exp(-(win/N)/tau))}else sm=target;
+  d+=(i?'L':'M')+x(t).toFixed(1)+','+y(Math.pow(2,sm)).toFixed(1)}
+ s+=`<path d="${d}" fill="none" stroke="${Z.res===2?'var(--c3)':'var(--c2)'}" stroke-width="2"/>`;
+ s+=`<text x="${L}" y="${H-6}" class="mono" style="font-size:11px">0</text><text x="${W-Rr}" y="${H-6}" text-anchor="end">first ${fmt(win*1000)} ms of the sweep (cutoff, Hz)</text>`;
+ svg.innerHTML=s}
+observe($('zSvg'),drawZip);
+$('zT').addEventListener('input',e=>{Z.T=+e.target.value;zip()});
+function sweepSound(res,T,sm,startAt){const ac=A.ac;const t0=startAt||ac.currentTime+0.06;const o=ac.createOscillator();o.type='sawtooth';o.frequency.value=110;
+ const f=ac.createBiquadFilter();f.type='lowpass';f.Q.value=8;const g=ac.createGain();g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(0.13,t0+0.03);g.gain.setValueAtTime(0.13,t0+2*T-0.05);g.gain.linearRampToValueAtTime(0,t0+2*T);
+ o.connect(f);f.connect(g);g.connect(A.master);f.frequency.setValueAtTime(F0,t0);
+ const p=zParams(res,T);const tau=ZSM[sm];
+ if(res===2||p.steps>6000){f.frequency.exponentialRampToValueAtTime(fcOf(1),t0+T);f.frequency.exponentialRampToValueAtTime(F0,t0+2*T)}
+ else{for(let k=1;k<=p.steps;k++){const v=fcOf(k/p.steps),t=t0+k*T/p.steps;tau?f.frequency.setTargetAtTime(v,t,tau):f.frequency.setValueAtTime(v,t)}
+  for(let k=p.steps-1;k>=0;k--){const v=fcOf(k/p.steps),t=t0+T+(p.steps-k)*T/p.steps;tau?f.frequency.setTargetAtTime(v,t,tau):f.frequency.setValueAtTime(v,t)}}
+ o.start(t0);track(o,t0+2*T+0.05)}
+$('zPlay').addEventListener('click',()=>{if(!ctx())return;sweepSound(Z.res,Z.T,Z.sm)});
+function pbend(){const R=+$('pbR').value;$('pbRO').textContent=R+' semitones';
+ const rows=[['Coarse byte only',100*R/64,'bad'],['14-bit (MIDI 1.0)',100*R/8192,'c4'],['32-bit (MIDI 2.0)',100*R/2**31,'']];
+ const lo=-7,hi=3,w=v=>Math.max(1,(Math.log10(v)-lo)/(hi-lo)*100),j=(Math.log10(3)-lo)/(hi-lo)*100;
+ $('pbRows').innerHTML=rows.map(([n,v,c])=>`<div class="row"><span>${n}</span><div class="bar"><i class="${c}" style="width:${w(v)}%"></i><b style="left:${j}%"></b></div><em>${sig(v,2)} ¢</em></div>`).join('');
+ const c14=100*R/8192;$('pbSub').textContent=c14<3?`At ±${R}, a 14-bit step is ${fmt(3/c14,c14>0.3?1:0)} times finer than 3 cents, so bend is smooth. A device that reads only the coarse byte jumps ${sig(100*R/64,2)} cents at a time${100*R/64>3?', which you can hear':''}.`:`At ±${R}, even a 14-bit step is ${sig(c14,2)} cents, coarse enough to hear on a slow bend.`}
+$('pbR').addEventListener('input',pbend);
+
+/* ---------- 4 SIZES ---------- */
+function role(v){if(v<0x80)return['data','var(--c1)'];if(v<0xA0)return['note','var(--c3)'];if(v<0xF0)return['chan','var(--c6)'];if(v<0xF8)return['sys','var(--c4)'];return['rt','var(--c5)']}
+$('gMap').innerHTML=Array.from({length:256},(_,v)=>`<i data-v="${v}" style="--c:${role(v)[1]}" title="${hx(v)}"></i>`).join('');
+$('gMap').addEventListener('click',e=>{const v=e.target.dataset&&e.target.dataset.v;if(v!=null){$('gV').value=v;gmap()}});
+function gmap(){const v=+$('gV').value;$('gVO').textContent=`${v} · ${hx(v)}`;document.querySelectorAll('#gMap i').forEach(i=>i.classList.toggle('sel',+i.dataset.v===v));
+ $('gBig').textContent=hx(v);const bin=v.toString(2).padStart(8,'0');
+ if(v<0x80){$('gTag').textContent='data byte';$('gSub').textContent=`Binary ${bin}. Top bit clear, so this is a value, ${v}, one of 128 possible: a note number, a velocity, a controller position.`}
+ else if(v<0xF0){$('gTag').textContent=TYPES[v>>4];$('gSub').textContent=`Binary ${bin.slice(0,4)} ${bin.slice(4)}: type ${bin.slice(1,4)} (${TYPES[v>>4]}) and channel nibble ${bin.slice(4)}, which is channel ${(v&15)+1} of 16. ${nData(v)} data byte${nData(v)>1?'s':''} follow.`}
+ else if(v<0xF8){$('gTag').textContent=SYS[v];$('gSub').textContent=`Binary ${bin}. A system common message for every device on the cable, no channel. ${v===0xF0?'Opens System Exclusive: a manufacturer ID and any number of data bytes follow until F7.':v===0xF7?'Closes System Exclusive.':SYS[v]==='undefined'?'Reserved and never assigned.':nData(v)+' data byte'+(nData(v)===1?'':'s')+' follow.'}`}
+ else{$('gTag').textContent=SYS[v];$('gSub').textContent=`Binary ${bin}. A one-byte real-time message, allowed anywhere, even between the bytes of another message.${SYS[v]==='undefined'?' This one is reserved and unused.':''}`}}
+$('gV').addEventListener('input',gmap);
+const D={k:0,s:50};
+const DK=[{n:'Patch or settings (7-bit)'},{n:'8-bit data, packed'},{n:'Audio sample (SDS)'}];
+chipset($('dKind'),DK.map(d=>d.n),0,i=>{D.k=i;dump()});
+function dump(){const s=+$('dS').value;let kv=[],bytes,label;
+ if(D.k===2){const sec=Math.pow(10,-1+s/100*2.78);const n=Math.round(sec*44100);const pk=Math.ceil(n/40);bytes=pk*127+21;label=`${sig(sec,2)} s of audio`;$('dSL').textContent='Audio length';
+  kv=[['Samples',fmt(n)],['Packets of 127 bytes',fmt(pk)],['Bytes on the wire',fmt(bytes)],['Cable seconds per audio second',fmt(bytes*BT/1000/sec,1)]]}
+ else{const raw=Math.round(Math.pow(10,1.5+s/100*5));$('dSL').textContent='Data size';const pay=D.k===1?Math.ceil(raw*8/7):raw;bytes=pay+5;label=bytesLabel(raw);
+  kv=[['Payload',bytesLabel(raw)],['Bytes on the wire',fmt(bytes)],['Overhead',sig((bytes/raw-1)*100,2)+'%']]}
+ $('dSO').textContent=label;const sec=bytes*BT/1000;$('dBig').textContent=durLabel(sec);
+ kv.push(['Compared with a 3½-minute song',sec>=210?fmt(sec/210,1)+' songs':fmt(sec/210*100,sec<2?2:0)+'% of one']);
+ $('dKv').innerHTML=kv.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}
+const bytesLabel=b=>b<1000?fmt(b)+' B':b<1e6?sig(b/1000,2)+' KB':sig(b/1e6,2)+' MB';
+const durLabel=s=>s<1?sig(s*1000,2)+' ms':s<120?sig(s,2)+' s':s<7200?sig(s/60,2)+' min':sig(s/3600,2)+' h';
+$('dS').addEventListener('input',dump);
+
+/* ---------- 5 TRANSPORT ---------- */
+const T={k:0,ci:1,bpm:120};
+const TK=['5-pin DIN','USB full speed','USB high speed','BLE, timestamps ignored','BLE, timestamps used'];
+const CIS=[7.5,11.25,15];
+chipset($('tKind'),TK,0,i=>{T.k=i;trans()});
+chipset($('tCi'),CIS.map(c=>c+' ms'),1,i=>{T.ci=i;trans()});
+function lat(R){const ci=CIS[T.ci];switch(T.k){case 0:return 0.96;case 1:return 1+R();case 2:return 0.5+R()*0.125;case 3:return 2+R()*ci;default:return 2+ci+R()}}
+let tS=[];
+function trans(){$('tBpmO').textContent=T.bpm+' BPM';$('tCiL').hidden=$('tCi').hidden=T.k<3;
+ const R=rng(777+T.k*31+T.ci*7);tS=Array.from({length:2000},()=>lat(R));const m=tS.reduce((a,b)=>a+b,0)/tS.length;const sd=Math.sqrt(tS.reduce((a,b)=>a+(b-m)**2,0)/tS.length);
+ const so=[...tS].sort((a,b)=>a-b),pp=so[so.length-1]-so[0];
+ $('tBig').textContent=sig(m,2)+' ms';$('tTag').textContent='mean latency';
+ const six=T.bpm?60000/T.bpm/4:125;
+ $('tSub').textContent=pp<0.01?'No jitter from the transport itself: every note-on takes exactly 0.96 ms. Queueing behind other traffic (Timing section) is the only source.':`Jitter: standard deviation ${sig(sd,2)} ms, spread ${sig(pp,2)} ms peak to peak, ${fmt(pp/six*100,1)}% of a 16th note at this tempo.`;
+ drawTrans()}
+function drawTrans(){const svg=$('tSvg');const W=svg.clientWidth,H=svg.clientHeight;if(!W||!tS.length)return;const L=12,Rr=12,top=8,bot=H-28;const mx=Math.max(4,Math.ceil(Math.max(...tS)+0.5));
+ const nb=Math.min(80,Math.floor((W-L-Rr)/5)),bw=mx/nb,h=new Array(nb).fill(0);tS.forEach(v=>{h[Math.min(nb-1,Math.floor(v/bw))]++});const hm=Math.max(...h);
+ const x=v=>L+v/mx*(W-L-Rr);let s='';
+ h.forEach((c,i)=>{if(!c)return;const hh=c/hm*(bot-top);s+=`<rect x="${x(i*bw)+0.5}" y="${bot-hh}" width="${Math.max(1,x(bw)-L-1)}" height="${hh}" fill="var(--c3)"/>`});
+ s+=`<line x1="${L}" x2="${W-Rr}" y1="${bot}" y2="${bot}" stroke="var(--line)"/>`;
+ const stp=mx>20?5:mx>8?2:1;for(let v=0;v<=mx;v+=stp)s+=`<text x="${x(v)}" y="${bot+15}" text-anchor="middle" class="mono" style="font-size:11px">${v}</text>`;
+ s+=`<text x="${W-Rr}" y="${H-2}" text-anchor="end">delay, ms</text>`;svg.innerHTML=s}
+observe($('tSvg'),drawTrans);
+$('tBpm').addEventListener('input',e=>{T.bpm=+e.target.value;trans()});
+const hat={on:false,next:0,i:0,R:rng(99)};
+function hatLoop(){if(!hat.on)return;const ac=A.ac;const six=60/T.bpm/4;
+ while(hat.next<ac.currentTime+0.25){const t=hat.next;const acc=hat.i%4===0;tick(t,-0.85,acc);tick(t+lat(hat.R)/1000,0.85,acc);hat.next+=six;hat.i++}
+ clearTimeout(hat.tm);hat.tm=setTimeout(hatLoop,60)}
+$('tPlay').addEventListener('click',()=>{if(hat.on){stopAll();return}const ac=ctx();if(!ac)return;hat.on=true;hat.next=ac.currentTime+0.08;hat.i=0;$('tPlay').setAttribute('aria-pressed','true');$('tPlay').textContent='Stop';hatLoop()});
+/* Web MIDI connection */
+$('mConnect').addEventListener('click',async()=>{const st=$('mStatus');
+ if(!navigator.requestMIDIAccess){st.textContent='This browser has no Web MIDI (Safari and iOS do not support it). Everything else on the page works without it.';return}
+ st.textContent='Asking for permission…';
+ try{MI.acc=await navigator.requestMIDIAccess({sysex:false});
+  const fill=()=>{const outs=[...MI.acc.outputs.values()],ins=[...MI.acc.inputs.values()];
+   $('mOut').innerHTML=outs.map((p,i)=>`<option value="${i}">${esc(p.name||'Output '+(i+1))}</option>`).join('');
+   $('mIn').innerHTML=ins.map((p,i)=>`<option value="${i}">${esc(p.name||'Input '+(i+1))}</option>`).join('');
+   MI.out=outs[+$('mOut').value||0]||null;MI.inp=ins[+$('mIn').value||0]||null;
+   $('mPorts').hidden=false;st.textContent=`Connected: ${outs.length} output${outs.length===1?'':'s'}, ${ins.length} input${ins.length===1?'':'s'}.`;
+   $('wSend').hidden=false;wire()};
+  fill();MI.acc.onstatechange=fill;
+  $('mOut').onchange=()=>{MI.out=[...MI.acc.outputs.values()][+$('mOut').value]||null;wire()};
+  $('mIn').onchange=()=>{MI.inp=[...MI.acc.inputs.values()][+$('mIn').value]||null}}
+ catch(e){st.textContent=`MIDI access was refused (${e.name||'error'}). The page may be embedded somewhere that blocks it, or permission was declined. Everything else works without it.`}});
+$('mRun').addEventListener('click',()=>{if(!MI.out||!MI.inp){$('mStatus').textContent='Choose an output and an input first.';return}
+ const sent=new Map(),got=[];const inp=MI.inp;$('mRun').disabled=true;$('mKv').innerHTML='';
+ inp.onmidimessage=e=>{const d=e.data;if(d.length>=3&&(d[0]&0xF0)===0x90&&d[2]>0&&sent.has(d[1])){got.push(e.timeStamp-sent.get(d[1]));sent.delete(d[1])}};
+ let k=0;const go=()=>{if(k>=50){timers.push(setTimeout(finish,400));return}const n=30+k;const now=performance.now();sent.set(n,now);try{MI.out.send([0x90,n,64]);MI.out.send([0x80,n,0],now+20)}catch(e){}k++;timers.push(setTimeout(go,60))};
+ const finish=()=>{inp.onmidimessage=null;$('mRun').disabled=false;
+  if(!got.length){$('mKv').innerHTML=`<dt>Notes returned</dt><dd>0 of 50</dd>`;$('mStatus').textContent='Nothing came back. Check that the cable runs from the chosen output to the chosen input.';return}
+  const m=got.reduce((a,b)=>a+b,0)/got.length,sd=Math.sqrt(got.reduce((a,b)=>a+(b-m)**2,0)/got.length),so=[...got].sort((a,b)=>a-b);
+  $('mKv').innerHTML=[['Notes returned',`${got.length} of 50`],['Mean round trip',sig(m,2)+' ms'],['Standard deviation',sig(sd,2)+' ms'],['Min, max',`${sig(so[0],2)}, ${sig(so[so.length-1],2)} ms`]].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+  $('mStatus').textContent='Round trip includes the browser, the operating system and the interface in both directions, so it is an upper bound on any one link.'};
+ go()});
+
+/* ---------- 6 MPE AND 2.0 ---------- */
+const G={g:1};
+const GEST=[
+ {n:'Slide a semitone (MPE bend)',big:v=>sig(v,2),unit:'cent per step at ±48',steps:171,one:u=>Math.floor(u*100/0.5859375)*0.5859375/100,zoom:0.08,yl:'cents',ys:100,
+  sub:'MPE bend at ±48 semitones moves 0.59 cent per 14-bit step, five times finer than the best ear. Here MIDI 1.0 was already good enough.',biggest:0.5859375},
+ {n:'Brightness swell (CC74)',big:v=>sig(v,2),unit:'semitone of cutoff per step',steps:127,one:u=>Math.floor(u*127)/127,zoom:0.12,yl:'cutoff',ys:1,
+  sub:'CC74 has 128 values. Over six octaves of cutoff each step is 0.57 semitone, and on a resonant filter the staircase is audible.',biggest:72/127},
+ {n:'Pressure fade-in (loudness)',big:v=>sig(v,2),unit:'dB, the biggest step',steps:127,one:u=>Math.floor(u*127)/127,zoom:0.06,yl:'level',ys:1,
+  sub:'Linear 7-bit pressure jumps 6 dB from value 1 to value 2, as big as halving the distance to a speaker; the loud end steps are under 0.1 dB.',biggest:20*Math.log10(2)}];
+chipset($('gGest'),GEST.map(g=>g.n),1,i=>{G.g=i;gest()});
+function gest(){const g=GEST[G.g];$('eBig').textContent=g.big(g.biggest);$('eTag').textContent=g.unit;$('eSub').textContent=g.sub;
+ const upd=200,len=G.g===2?2:3;const b1=len+(upd-1)*(len-1),b2=upd*8;
+ $('eKv').innerHTML=[['Distinct values, MIDI 1.0',fmt(G.g===0?16384:g.steps+1)+(G.g===0?' (171 in this slide)':'')],['Distinct values, MIDI 2.0','4,294,967,296'],['Bytes for 200 updates, MIDI 1.0',fmt(b1)+' (running status)'],['Bytes for 200 updates, MIDI 2.0 UMP',fmt(b2)],['Time on a DIN cable, MIDI 1.0',fmt(b1*BT,0)+' ms of 2,000']].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+ drawGest()}
+function drawGest(){const svg=$('eSvg');const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const g=GEST[G.g];const L=W<480?14:20,Rr=10,top=10,bot=H-26;const z=g.zoom;
+ const x=u=>L+u/z*(W-L-Rr),y=v=>bot-(v/z)*(bot-top);let d1='',d2='';const N=Math.min(1600,W*2);
+ for(let i=0;i<=N;i++){const u=z*i/N;d1+=(i?'L':'M')+x(u).toFixed(1)+','+y(g.one(u)).toFixed(1);if(i===0||i===N)d2+=(i?'L':'M')+x(u).toFixed(1)+','+y(u).toFixed(1)}
+ let s=`<line x1="${L}" x2="${W-Rr}" y1="${bot}" y2="${bot}" stroke="var(--line)"/>`;
+ s+=`<path d="${d2}" stroke="var(--c3)" stroke-width="2.5" fill="none"/><path d="${d1}" stroke="var(--c2)" stroke-width="2" fill="none"/>`;
+ s+=`<text x="${L}" y="${H-6}">start</text><text x="${W-Rr}" y="${H-6}" text-anchor="end">first ${fmt(z*100)}% of the gesture (${fmt(z*2000)} ms)</text>`;svg.innerHTML=s}
+observe($('eSvg'),drawGest);
+function playGest(v2){const ac=ctx();if(!ac)return;const g=G.g,T=2,t0=ac.currentTime+0.06;const q=u=>v2?u:GEST[g].one(u);const steps=v2?0:GEST[g].steps;
+ if(g===0){const o=ac.createOscillator();o.type='sine';const gn=ac.createGain();gn.gain.setValueAtTime(0,t0);gn.gain.linearRampToValueAtTime(0.18,t0+0.05);gn.gain.setValueAtTime(0.18,t0+T-0.05);gn.gain.linearRampToValueAtTime(0,t0+T);
+  const f0=440;o.frequency.setValueAtTime(f0,t0);if(v2)o.frequency.exponentialRampToValueAtTime(f0*Math.pow(2,1/12),t0+T);else for(let k=1;k<=171;k++)o.frequency.setValueAtTime(f0*Math.pow(2,q(k/171+1e-9)/12),t0+k*T/171);
+  o.connect(gn);gn.connect(A.master);o.start(t0);track(o,t0+T+0.05);return}
+ if(g===1){sweepSoundSingle(v2,T,t0);return}
+ const o=ac.createOscillator();o.type='sawtooth';o.frequency.value=220;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=2000;const gn=ac.createGain();gn.gain.setValueAtTime(0,t0);
+ if(v2)gn.gain.linearRampToValueAtTime(0.25,t0+T);else for(let k=1;k<=127;k++)gn.gain.setValueAtTime(0.25*k/127,t0+k*T/127);
+ gn.gain.setValueAtTime(v2?0.25:0.25,t0+T);gn.gain.linearRampToValueAtTime(0,t0+T+0.05);o.connect(f);f.connect(gn);gn.connect(A.master);o.start(t0);track(o,t0+T+0.1)}
+function sweepSoundSingle(v2,T,t0){const ac=A.ac;const o=ac.createOscillator();o.type='sawtooth';o.frequency.value=110;const f=ac.createBiquadFilter();f.type='lowpass';f.Q.value=8;const g=ac.createGain();
+ g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(0.13,t0+0.03);g.gain.setValueAtTime(0.13,t0+T-0.05);g.gain.linearRampToValueAtTime(0,t0+T);f.frequency.setValueAtTime(F0,t0);
+ if(v2)f.frequency.exponentialRampToValueAtTime(fcOf(1),t0+T);else for(let k=1;k<=127;k++)f.frequency.setValueAtTime(fcOf(k/127),t0+k*T/127);
+ o.connect(f);f.connect(g);g.connect(A.master);o.start(t0);track(o,t0+T+0.05)}
+$('ePlay1').addEventListener('click',()=>playGest(false));$('ePlay2').addEventListener('click',()=>playGest(true));
+function rot(){const n=+$('rN').value;$('rNO').textContent=n;const c=new Array(15).fill(0);for(let i=0;i<n;i++)c[i%15]++;
+ $('rCells').innerHTML=c.map((k,i)=>`<i class="${k>=2?'two':k?'on':''}">${k>=2?k+'×':i+2}</i>`).join('');
+ $('rSub').textContent=n<=15?`${n} note${n>1?'s':''} on ${n} member channel${n>1?'s':''} (2 to ${n+1}) of the lower zone, so each bends on its own. MIDI 2.0 would address all of them on one channel by note number.`:`${n} notes but only 15 member channels: ${n-15} channel${n-15>1?'s':''} now carry two notes, and a bend on either moves both. MIDI 2.0 per-note pitch bend has no such limit below 128 notes per channel.`}
+$('rN').addEventListener('input',rot);
+
+/* ---------- PRACTICE ---------- */
+const PQ=[
+ {id:'p1',h:'A six-note chord',p:'Running status on, nothing else on the cable. How many milliseconds separate the first note\'s arrival from the last?',unit:'ms',ans:3.2,txt:'The first note takes 0.96 ms and each of the other five adds 0.64 ms, so the last lands at 4.16 ms and the smear is 5 × 0.64 = 3.2 ms. Without running status it would be 4.8 ms. Try it in the Timing tool.'},
+ {id:'p2',h:'Which sweep is 14-bit?',p:'Both sweep a resonant filter over three seconds each way. One sends 128 values, the other a 14-bit pair at the cable\'s limit. Listen, then pick.',ab:true},
+ {id:'p3',h:'One second of sound',p:'A 1986 sample dump of one second of 16-bit, 44.1 kHz mono audio, over an empty DIN cable. How many seconds does it take?',unit:'s',ans:44.8,txt:'44,100 samples at 3 bytes each, 40 per 127-byte packet: 1,103 packets and about 140,000 bytes, so 44.8 s before any handshaking. The cable is 45 times slower than real time.'},
+ {id:'p4',h:'Ten expressive fingers',p:'Each held finger on an MPE controller sends pitch bend, CC74 and pressure per update. At how many updates per second do ten fingers fill a DIN cable?',unit:'Hz',ans:39,txt:'Each update is 3 + 3 + 2 = 8 bytes, so ten fingers need 80 bytes per update and 3,125 / 80 = 39 updates per second. Controllers like this usually send far faster, which is why they live on USB.'}];
+$('pr').innerHTML=PQ.map(q=>`<div class="pq" id="${q.id}"><h3>${q.h}</h3><p>${q.p}</p>${q.ab?`<div class="pre"><button type="button" class="play" data-ab="0">Play A</button><button type="button" class="play" data-ab="1">Play B</button></div><div class="ask"><button type="button" data-pick="0" aria-pressed="false">A is 14-bit</button><button type="button" data-pick="1" aria-pressed="false">B is 14-bit</button></div>`:`<div class="ask"><label class="sub" for="${q.id}g">Your guess (${q.unit})</label><input type="number" id="${q.id}g" step="any" min="0" inputmode="decimal"><button type="button" data-rev>Reveal</button></div>`}<div class="reveal" hidden></div></div>`).join('');
+let AB=Math.random()<0.5?0:1;
+PQ.forEach(q=>{const el=$(q.id),box=el.querySelector('.reveal');
+ if(q.ab){el.querySelectorAll('[data-ab]').forEach(b=>b.addEventListener('click',()=>{if(!ctx())return;const isFine=+b.dataset.ab===AB;sweepSound(isFine?1:0,3,0)}));
+  el.querySelectorAll('[data-pick]').forEach(b=>b.addEventListener('click',()=>{el.querySelectorAll('[data-pick]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const ok=+b.dataset.pick===AB;
+   box.innerHTML=`<b class="ans">${AB?'B':'A'}</b><p style="margin:.4em 0 0">${ok?'Right. ':'Not this time. '}The 7-bit sweep steps 0.57 semitone of cutoff 127 times each way, about every 24 ms; with resonance each step is a small click. The 14-bit sweep sends 2,343 values each way, limited by the cable, and sounds smooth. <button type="button" data-new>New pair</button></p>`;box.hidden=false;
+   box.querySelector('[data-new]').addEventListener('click',()=>{AB=Math.random()<0.5?0:1;box.hidden=true;el.querySelectorAll('[data-pick]').forEach(x=>x.setAttribute('aria-pressed','false'))})}));return}
+ el.querySelector('[data-rev]').addEventListener('click',()=>{const g=parseFloat($(q.id+'g').value);let v='';if(isFinite(g)){const r=g/q.ans;v=Math.abs(r-1)<=0.15?'Close. ':r<1?`You guessed ${fmt(g,1)}, low by ${fmt(1/r,1)}×. `:`You guessed ${fmt(g,1)}, high by ${fmt(r,1)}×. `}
+  box.innerHTML=`<b class="ans">${fmt(q.ans,q.ans%1?1:0)} ${q.unit}</b><p style="margin:.4em 0 0">${v}${q.txt}</p>`;box.hidden=false})});
+
+/* ---------- TIMELINE, OPEN QUESTIONS ---------- */
+const TL=[
+ ['1981','Oct–Nov','Smith and Wood present the Universal Synthesizer Interface to the AES in New York: note on and off at 19.2 kbaud.'],
+ ['1982','January','Manufacturers meeting at NAMM raise the speed to 31.25 kbaud and add opto-isolation.'],
+ ['1982','late','Bob Moog announces MIDI in Keyboard magazine; the Prophet-600, the first instrument with MIDI, ships in December.'],
+ ['1983','January','First public connection at NAMM: a Prophet-600 plays a Roland Jupiter-6.'],
+ ['1983','August','MIDI 1.0 specification, dated August 5, registered by the International MIDI Association.'],
+ ['1986','January','Sample Dump Standard approved: samples over SysEx in 127-byte packets.'],
+ ['1999','November','USB MIDI 1.0 device class: each message in a 4-byte packet, 16 virtual cables per endpoint.'],
+ ['2013','Feb 9','Smith and Kakehashi receive a Technical Grammy for MIDI.'],
+ ['2014','','Electrical update adds 3.3 V signalling; timing unchanged.'],
+ ['2015','','Bluetooth LE MIDI specification, with millisecond timestamps.'],
+ ['2018','Jan 28','MPE ratified; in July, a standard wiring for TRS jacks.'],
+ ['2020','Feb 20','MIDI 2.0 core specifications and the Universal MIDI Packet; USB MIDI 2.0 follows in May.'],
+ ['2022','','Android 13 supports MIDI 2.0 over USB.'],
+ ['2023','June','Core revision deprecates protocol negotiation and adds function blocks; later that year Linux 6.5 adds UMP support.'],
+ ['2024','November','Network MIDI 2.0 over UDP, for Ethernet and Wi-Fi.'],
+ ['2026','February','Windows MIDI Services generally available on Windows 11, with MIDI 2.0 and multi-client ports; Network MIDI 2.0 and BLE transports in preview or planned.'],
+ ['2026','','Piano Profile released with AMEI; working MIDI 2.0 interoperability shown at SUPERBOOTH26 and Music China.'],
+ ['Next','in work','A Bluetooth LE transport for MIDI 2.0; drum and DAW-control profiles; the SMF2 file container.',1],
+ ['Next','proposed','A Web MIDI 2.0 API, which the MIDI Association wants the W3C to adopt. Safari still has no Web MIDI at all.',1]];
+$('tl').innerHTML=TL.map(([y,m,t,n])=>`<li${n?' class="next"':''}><b>${y}<small>${m}</small></b><p>${t}</p></li>`).join('');
+const QS=[
+ ['Will hardware leave the 5-pin cable?','MIDI 2.0 messages need USB or a network, yet DIN and TRS jacks remain on most new synths. Whether high-resolution control reaches pedalboards and modular gear, or stays between computers and USB controllers, is open. <span class="unc">my reading</span>'],
+ ['Does 32-bit resolution matter after smoothing?','Synths already slew incoming 7-bit values, and above roughly 14 bits steps are below hearing for every parameter on this page. The practical gain of 32 bits may be headroom for mapping curves rather than audible smoothness. No published listening test turned up in researching this page.'],
+ ['How much jitter can a groove absorb?','Isolated clicks reveal 6 ms shifts, but listeners missed up to 30 ms inside grooves (Rhythm, Part 2). How 1 ms of USB jitter, or up to a connection interval (about 11 ms) of BLE jitter, is heard inside real music, rather than click tracks, has little direct data.'],
+ ['Can a radio feel like a cable?','BLE timestamps remove most jitter at the cost of a connection interval of latency. A BLE transport for MIDI 2.0 is being written; whether it can shorten that wait is not yet public.'],
+ ['Will browsers speak MIDI 2.0?','Web MIDI is still MIDI 1.0 bytes, and Safari has never shipped it. A Web MIDI 2.0 API would have to carry packets and discovery safely behind a permission prompt.'],
+ ['Will profiles succeed where General MIDI did?','Profiles let a device announce that it behaves like a piano or a drum kit. Their value depends on adoption by both ends, which is the same bet MIDI won in 1983. <span class="unc">my reading</span>']];
+$('qs').innerHTML=QS.map(([h,p])=>`<div class="card"><h3>${h}</h3><p>${p}</p></div>`).join('');
+
+/* ---------- init ---------- */
+wire();budget();zip();pbend();gmap();dump();trans();gest();rot();
+}
+</script>
+
+</body>
+</html>

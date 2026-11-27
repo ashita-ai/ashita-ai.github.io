@@ -1,0 +1,990 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Postgres by the Numbers | Ashita AI</title>
+<link rel="icon" href="/assets/images/favicon.ico">
+<link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
+<meta name="description" content="Postgres runs on a handful of numbers: an 8 KiB page, a 23-byte row header, a 32-bit transaction counter. Work each one out from the source.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<style>
+
+:root{color-scheme:light;
+--paper:#f5f6f0;--card:#fbfbf8;
+--ink:#141824;--muted:#555a6c;
+--line:#dad7cf;
+--indigo:#4350b6;
+--navy:#2c4a6e;--night:#0a0e21;
+--c1:#4856bd;--c2:#c25237;
+--c3:#008e95;--c4:#d09033;
+--c5:#a5458a;--c6:#4e9a52;
+--terra-t:#a7391e;--teal-t:#00747a;--ochre-t:#915c08;--plum-t:#913378;--sage-t:#2f7434}
+
+
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font:16.5px/1.62 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"JetBrains Mono",system-ui,sans-serif;font-weight:700;line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0 0 .45em}
+h1{font-size:clamp(38px,6vw,56px)}
+h2{font-size:clamp(28px,3.6vw,38px)}
+h3{font-size:19px;letter-spacing:-.01em;margin-top:1.4em}
+p,ul,ol{margin:0 0 1em;max-width:68ch}
+ul{padding-left:1.2em}li{margin-bottom:.35em}
+a{color:var(--indigo);text-underline-offset:2px}
+:focus-visible{outline:2px solid var(--indigo);outline-offset:2px}
+code,.m{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:.88em;font-variant-numeric:tabular-nums}
+code{overflow-wrap:anywhere}
+.band{padding:clamp(32px,4.5vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.alt{background:transparent}
+.series{font-size:14px;font-weight:600;color:var(--sage-t);margin:0 0 .5em}
+.series a{color:inherit}
+.hero{padding-bottom:20px}
+.deck{font-size:19px;line-height:1.5;max-width:62ch}
+.stamp{font-size:14px;color:var(--muted);margin:.4em 0 0}
+.pageband{background:var(--night);color:#e8ebf3;padding:18px max(5vw,16px) 14px;border-block:1px solid transparent}
+.pageband .fig{min-height:230px}
+.pagecap{font:500 13.5px "JetBrains Mono",monospace;margin:6px 0 0;max-width:none;color:#a5aabb}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 24px}
+.stats div{border-top:2px solid var(--ink);padding-top:10px}
+.stats b{display:block;font:500 clamp(24px,3vw,32px)/1.15 "JetBrains Mono",monospace;white-space:nowrap;letter-spacing:-.02em}
+.stats span{display:block;font-size:14.5px;line-height:1.45;color:var(--muted);margin-top:4px}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}}
+.toc{position:sticky;top:0;z-index:10;background:var(--paper);border-block:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px);scrollbar-width:none}
+.toc::-webkit-scrollbar{display:none}
+.toc a{flex:none;color:var(--ink);text-decoration:none;font-size:15px;padding:9px 13px;border-radius:999px;border:1px solid var(--line)}
+.toc a:hover,.toc a:focus-visible{background:var(--card);border-color:var(--c6);outline:none}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:start}
+@media(max-width:960px){.two{grid-template-columns:minmax(0,1fr)}}
+.tool{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.4vw,24px)}
+.tool+.tool{margin-top:18px}
+.tool h3{margin-top:0}
+.src{font-size:14px;color:var(--muted);border-left:3px solid var(--c6);padding-left:10px;margin-bottom:1.3em}
+.res{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;margin-bottom:4px}
+.big{font:500 clamp(34px,5vw,50px)/1.05 "JetBrains Mono",monospace;letter-spacing:-.04em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tag{font-weight:600;color:var(--sage-t)}
+.tag.bad{color:var(--terra-t)}
+.sub{color:var(--muted);font-size:15px}
+.ctl{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 6.4em;align-items:center;gap:4px 12px;margin:2px 0}
+.ctl label{font-size:15px}
+.ctl output{text-align:right;font:500 14px "JetBrains Mono",monospace;white-space:nowrap}
+input[type=range]{width:100%;height:40px;accent-color:var(--c6);cursor:pointer;margin:0}
+input[type=number]{width:8em;font:500 16px "JetBrains Mono",monospace;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px}
+.pre{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 6px}
+button{font:500 15px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--c6)}
+button[aria-pressed=true]{background:var(--ink)!important;color:var(--paper);border-color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chips button{min-height:40px;padding:0 11px;font:500 14px "JetBrains Mono",monospace}
+.cols{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;min-height:44px;align-items:center}
+.cols button{min-height:36px;font:500 13px "JetBrains Mono",monospace;padding:0 10px}
+.cols button::after{content:" ×";color:var(--muted)}
+.lbl{font-size:13px;font-weight:600;color:var(--muted);margin-top:10px}
+.fig{position:relative;min-height:250px;margin-top:10px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+svg text{font:13px Inter,sans-serif;fill:var(--muted);paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+.pageband svg text{stroke:none;fill:#e8ebf3}
+.math{background:color-mix(in srgb,var(--c6) 11%,var(--paper));border-radius:10px;padding:12px 14px;font-size:15.5px;margin:0 0 1em;max-width:68ch}
+.eq{font:500 14px/1.6 "JetBrains Mono",monospace;background:var(--card);border-left:3px solid var(--c6);padding:9px 12px;border-radius:0 8px 8px 0;margin:0 0 1em;overflow-wrap:anywhere}
+details.aside{border:1px solid var(--line);border-radius:10px;margin:0 0 1em;max-width:68ch;background:var(--card)}
+details.aside summary{cursor:pointer;padding:12px 14px;font-weight:600;font-size:15px;list-style-position:inside}
+details.aside summary span{font-weight:400;color:var(--muted)}
+details.aside>div{padding:0 14px 6px;font-size:15px}
+details.aside .eq{background:var(--paper)}
+.note{font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin:12px 0 0;max-width:none}
+.unc{display:inline-block;font:600 11.5px Inter,sans-serif;color:var(--ochre-t);border:1px solid currentColor;border-radius:999px;padding:0 7px;vertical-align:1px;white-space:nowrap}
+.rows{display:grid;gap:5px;margin-top:8px}
+.row{display:grid;grid-template-columns:8.5em minmax(0,1fr) 6.2em;gap:10px;align-items:center;font-size:14px}
+.row em{font:500 13px "JetBrains Mono",monospace;text-align:right;white-space:nowrap;font-style:normal}
+.bar{height:16px;background:color-mix(in srgb,var(--line) 70%,transparent);border-radius:4px;position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--c6);border-radius:4px}
+.bar i.bad{background:var(--c2)}.bar i.ink{background:var(--ink)}.bar i.c1{background:var(--c1)}.bar i.c4{background:var(--c4)}
+.row.on{font-weight:600}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;font-size:14.5px;margin:8px 0 0}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;text-align:right;font:500 14px "JetBrains Mono",monospace;white-space:nowrap}
+.strip{display:flex;height:34px;border-radius:6px;overflow:hidden;margin-top:8px;border:1px solid var(--line)}
+.strip i{display:block;height:100%;min-width:1px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted);margin-top:6px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;background:var(--c);vertical-align:-1px}
+.practice{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.pq{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px}
+.pq h3{margin-top:0}
+.pq .ask{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.reveal{border-top:1px solid var(--line);margin-top:12px;padding-top:12px;font-size:15px}
+.reveal b.ans{font:500 26px "JetBrains Mono",monospace;color:var(--sage-t);display:block}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:16px;padding:12px 0;border-top:1px solid var(--line)}
+.tl b{font:500 22px/1.15 "JetBrains Mono",monospace;color:var(--sage-t)}
+.tl b small{display:block;font:500 13px Inter,sans-serif;color:var(--muted)}
+.tl p{margin:0;font-size:15px}
+.q{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:10px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card p{font-size:15px;margin:0}
+.books{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:14px 32px}
+.books p{font-size:15.5px}
+.srcs{font-size:14.5px;columns:2 340px;column-gap:40px;padding-left:1.1em}
+.srcs li{margin-bottom:6px;break-inside:avoid}
+.verified{font:500 14px "JetBrains Mono",monospace;color:var(--sage-t);margin-top:1.2em}
+footer{background:var(--night);color:#a5aabb;font-size:14px}
+footer nav{display:flex;flex-wrap:wrap;gap:8px 10px;margin:10px 0 14px}
+footer nav a{color:#e8ebf3;text-decoration:none;border:1px solid #292d3d;border-radius:999px;padding:8px 13px;font-size:14.5px}
+footer nav a:hover{border-color:#5daa61}
+footer nav a[aria-current]{background:#e8ebf3;color:#0a0e21}
+footer b{color:#e8ebf3}
+@media(max-width:520px){.ctl{grid-template-columns:minmax(0,1fr) 6.2em}.ctl input{grid-column:1/-1;grid-row:2}.row{grid-template-columns:6.6em minmax(0,1fr) 5.6em}.deck{font-size:17.5px}}
+
+/* ---- site integration ---- */
+:root{--paper:#F5F6F0;--card:#FFFFFF;--line:#D8DAD0;--accent:#2C4A6E;--crumb:#2C4A6E;
+--font-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+html{scroll-padding-top:64px}
+body{padding-top:env(safe-area-inset-top,0px)}
+a{color:var(--accent)}
+h1,h2,h3{font-family:var(--font-mono);font-weight:600;letter-spacing:-.02em;line-height:1.25;font-stretch:100%}
+h1{font-size:clamp(26px,5vw,36px)}
+h2{font-size:clamp(20px,3.4vw,24px)}
+h3{font-size:17px;letter-spacing:-.01em}
+.band{border-top:1px solid var(--line)}
+.hero{border-top:0}
+.crumb{font:500 12px/1.4 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--crumb);margin:0 0 12px;max-width:none}
+.crumb a{color:inherit;text-decoration:underline}
+nav.toc{top:env(safe-area-inset-top,0px)}
+.site-nav{max-width:1240px;margin:0 auto;padding:1rem 0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.site-nav img{height:64px;width:auto;display:block}
+.site-nav ul{list-style:none;margin:0 0 0 auto;padding:0;display:flex;gap:1.5rem;flex-wrap:wrap;max-width:none}
+.site-nav li{margin:0}
+.site-nav a{color:#000;font-family:var(--font-mono);font-size:14px;font-weight:500;text-decoration:underline}
+.site-nav a:hover{color:var(--accent)}
+footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px solid #000;padding-block:2rem;margin-top:0}
+.site-foot .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px}
+.site-foot p{margin:0;max-width:none}
+.site-foot a{color:var(--accent)}
+.gutter{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.more{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;max-width:none}
+.more .grp{font:500 12px/1 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#555);flex-basis:100%;margin-top:10px}
+.more .grp:first-child{margin-top:0}
+
+/* dark panels keep the artifact's dark palette inside, on the light site */
+.pageband{--paper:#0a0e21;--card:#15192b;--ink:#e8ebf3;--muted:#a5aabb;--line:#292d3d;--indigo:#9cadf1;--c1:#7c89e7;--c2:#d26a49;--c3:#00a7ae;--c4:#c6903a;--c5:#c367a7;--c6:#5daa61;--terra-t:#e0876a;--teal-t:#3cc4ca;--ochre-t:#d9a858;--plum-t:#d98bc2;--sage-t:#7cc47f;--crumb:#9cadf1;width:min(1240px,calc(100% - 32px));margin:14px auto;border:0!important;border-radius:14px}
+.pageband{background:var(--night)}
+</style>
+</head>
+<body>
+<header class="gutter"><div class="site-nav">
+  <a href="/" style="border:none"><img src="/assets/images/ashita.jpg" alt="Ashita AI"></a>
+  <ul>
+    <li><a href="/">Home</a></li>
+    <li><a href="/projects/">Projects</a></li>
+    <li><a href="/blog/">Blog</a></li>
+    <li><a href="/by-the-numbers/">By the Numbers</a></li>
+    <li><a href="/about/">About</a></li>
+    <li><a href="/contact/">Contact</a></li>
+  </ul>
+</div></header>
+
+<header class="band hero">
+<div class="wrap">
+<p class="crumb"><a href="/by-the-numbers/">By the Numbers</a> / Postgres</p>
+<h1>Postgres by the Numbers</h1>
+<p class="deck">Postgres runs on a handful of numbers: an 8 KiB page, a 23-byte row header, a 32-bit transaction counter, a price of 4.0 for a random read. Learn those and most production surprises stop being surprises. This page works each one out from the source and gives you a calculator to push on it.</p>
+<p class="stamp">Version: <b>PostgreSQL 19.0</b>, released 2026-11-19, the current major release. Constants read from <a href="https://github.com/postgres/postgres/tree/REL_19_STABLE/src/include">REL_19_STABLE src/include</a> at commit <code>f53b834</code> (2026-11-25, after the 19.0 tag; no constant on this page differs). Defaults assume a 64-bit build with 8 KiB pages.</p>
+</div>
+</header>
+<div class="pageband" aria-label="Animated heap page">
+<div class="wrap">
+<div class="fig" id="heroFig"><svg id="heroSvg" role="img" aria-label="An 8,192-byte heap page: a 24-byte header, line pointers growing from the front, rows growing from the back, free space between pd_lower and pd_upper"></svg></div>
+<p class="pagecap" id="heroCap"></p>
+</div>
+</div>
+<div class="band" style="padding-block:22px 30px">
+<div class="wrap stats">
+<div><b>8,192 B</b><span>One page. Postgres never reads or writes anything smaller. A 1 TB table is about 120 million of them.</span></div>
+<div><b>28 B</b><span>What a row costs before it holds any data. In a table of two bigints, that is more than the data.</span></div>
+<div><b>2,032 B</b><span>The row size where Postgres starts moving data out of line. About 350 words of English.</span></div>
+<div><b>2<sup>31</sup></b><span>Transaction IDs of history Postgres can see. At 10,000 writes a second, they last two and a half days.</span></div>
+</div>
+</div>
+<nav class="toc" aria-label="Sections"><a href="#pages">Pages</a><a href="#btree">B-trees</a><a href="#mvcc">MVCC</a><a href="#wal">WAL</a><a href="#planner">Planner</a><a href="#conns">Connections</a><a href="#branch">Branching</a><a href="#practice">Practice</a><a href="#changes">What changed</a><a href="#open">Open questions</a><a href="#reading">Reading</a><a href="#sources">Sources</a></nav>
+
+<!-- 1 PAGES -->
+<section class="band" id="pages"><div class="wrap two">
+<div>
+<h2>Every row costs 28 bytes before it holds anything</h2>
+<p class="src">PG 19 · <a href="https://github.com/postgres/postgres/blob/REL_19_STABLE/src/include/storage/bufpage.h">storage/bufpage.h</a> · <a href="https://github.com/postgres/postgres/blob/REL_19_STABLE/src/include/storage/itemid.h">storage/itemid.h</a> · <a href="https://github.com/postgres/postgres/blob/REL_19_STABLE/src/include/access/htup_details.h">access/htup_details.h</a> · <a href="https://github.com/postgres/postgres/blob/REL_19_STABLE/src/include/access/heaptoast.h">access/heaptoast.h</a></p>
+<p>Start with an empty row: no columns, no data. It still takes 28 bytes. That is a 23-byte header, padded to 24, plus a 4-byte pointer that tells the page where the row lives.</p>
+<p>That sounds like nothing until you multiply it. At 10 billion rows it comes to 280 GB, about sixty DVDs of pure bookkeeping. In a table of two bigints, the bookkeeping is bigger than the 16 bytes of data it describes.</p>
+<h3>Where the header came from</h3>
+<p>In 1986 Michael Stonebraker and Lawrence Rowe at Berkeley published the design for POSTGRES. The name meant "after Ingres," the database they had built before it. One of its stranger ideas was that the database would never overwrite a row. Each row would carry the ID of the transaction that created it and the one that deleted it, so old versions stayed readable. Postgres still works this way forty years later, and those IDs are most of the header.</p>
+<h3>How a page fills up</h3>
+<p>Tables and indexes both live in 8 KiB pages. A page is the smallest thing Postgres reads, writes, caches or logs.</p>
+<p>A page fills from both ends. Row pointers grow forward from a 24-byte page header, and rows grow backward from the end. When the two meet, the page is full. The animation at the top of this page shows it happening.</p>
+<h3>Column order matters</h3>
+<p>Each column has to start at an address its type can read in one step. An 8-byte column, like a bigint or a timestamp, starts at a multiple of 8. Put a 1-byte boolean in front of it and you lose 7 bytes to padding. Then the whole row is rounded up to a multiple of 8.</p>
+<div class="math"><b>Think of a parking lot.</b> An 8-byte column is a truck that may only park in spots numbered 0, 8, 16 and so on. Park a one-byte bool first and the truck behind it skips seven spots. Ordering columns from widest alignment to narrowest parks the trucks before the motorbikes. That is all "column tetris" means.</div>
+<p>Reordering costs nothing. Load "Badly ordered events" in the tool, then press "Reorder for alignment." The same columns fit 15% more rows per page.</p>
+<h3>Big rows get TOASTed</h3>
+<p>Rows bigger than about a quarter of a page get special treatment. Past 2,032 bytes, Postgres compresses the largest values. If that is not enough, it moves them to a side table and leaves a short pointer behind. The mechanism is called TOAST, short for The Oversized-Attribute Storage Technique. In 19 its default compression switched from pglz to lz4, which the release notes call the more efficient of the two.</p>
+<details class="aside"><summary>From the source <span>· the byte inventories and the derivations</span></summary><div>
+<p><b>Page header</b> (<code>PageHeaderData</code>, 24 bytes): <code>pd_lsn</code> 8, <code>pd_checksum</code> 2, <code>pd_flags</code> 2, <code>pd_lower</code>, <code>pd_upper</code> and <code>pd_special</code> 2 each, <code>pd_pagesize_version</code> 2, <code>pd_prune_xid</code> 4. Heap pages have no special space; B-tree pages use 16 bytes of it.</p>
+<p><b>Line pointer</b> (<code>ItemIdData</code>, 4 bytes): a 15-bit offset, a 2-bit state and a 15-bit length.</p>
+<p><b>Row header</b> (<code>HeapTupleHeaderData</code>, 23 bytes): <code>t_xmin</code>, <code>t_xmax</code> and <code>t_cid</code>/<code>t_xvac</code> at 4 each, <code>t_ctid</code> 6, two 2-byte infomasks, and the 1-byte <code>t_hoff</code>. Data starts at <code>t_hoff</code>, MAXALIGNed to 24. The null bitmap begins at byte 23, so with up to 8 columns it fits in the padding; with 9 to 72 columns, a NULL pushes <code>t_hoff</code> to 32.</p>
+<p><b>Alignment</b> (<code>typalign</code> in <code>pg_type.dat</code>): 8 for <code>int8</code>, <code>float8</code> and <code>timestamptz</code>; 4 for <code>int4</code> and <code>date</code>; 2 for <code>int2</code>; 1 for <code>bool</code> and <code>uuid</code>. A variable-length value with at most 126 bytes of payload gets a 1-byte header and no alignment; a longer one gets a 4-byte header and 4-byte alignment.</p>
+<div class="eq">MaxHeapTuplesPerPage = (8192 − 24) / (24 + 4) = 291<br>MaxHeapTupleSize = 8192 − MAXALIGN(24 + 4) = 8,160<br>TOAST_TUPLE_THRESHOLD = MAXALIGN_DOWN((8192 − MAXALIGN(24 + 4·4)) / 4) = 2,032<br>TOAST_MAX_CHUNK_SIZE = 2032 − 24 − 4 − 4 − 4 = 1,996</div>
+<p><b>TOAST</b>: the toaster works until the row fits <code>TOAST_TUPLE_TARGET</code> (2,032 unless <code>toast_tuple_target</code> is set). Each moved value leaves an 18-byte pointer and is stored as 1,996-byte chunks, four chunk rows per TOAST page. The lz4 default applies when the server is built with LZ4 (<code>toast_compression.h</code>).</p>
+<p><b>Smil check</b>: 10 × 10<sup>9</sup> rows × 28 B = 2.8 × 10<sup>11</sup> B = 280 GB; a single-layer DVD holds 4.7 GB, so about 60 of them.</p>
+</div></details>
+</div>
+<div>
+<div class="tool" aria-live="polite">
+<div class="res"><span class="big" id="rpV">0</span><span class="tag">rows per page</span></div>
+<div class="sub" id="rpSub"></div>
+<div class="lbl">Columns, in order (tap one to remove it)</div>
+<div class="cols" id="colList"></div>
+<div class="lbl">Add a column</div>
+<div class="chips" id="addCols"></div>
+<div class="ctl"><label for="txLen">text payload</label><input type="range" id="txLen" min="0" max="400" step="1" value="24"><output id="txLenO"></output></div>
+<div class="ctl"><label for="jsLen">jsonb payload</label><input type="range" id="jsLen" min="0" max="12000" step="50" value="300"><output id="jsLenO"></output></div>
+<div class="ctl"><label for="ff">fillfactor</label><input type="range" id="ff" min="10" max="100" step="5" value="100"><output id="ffO"></output></div>
+<div class="pre"><button type="button" data-tp="0">Badly ordered events</button><button type="button" data-tp="1">Join table</button><button type="button" data-tp="2">Fat jsonb row</button><button type="button" id="reorder">Reorder for alignment</button></div>
+<div class="lbl">One row, byte by byte</div>
+<div class="strip" id="tupStrip" role="img" aria-label="Row byte layout"></div>
+<div class="legend"><span style="--c:var(--ink)">header</span><span style="--c:var(--c6)">column data</span><span style="--c:var(--c1)">TOAST pointer</span><span style="--c:var(--c2)">alignment padding</span></div>
+<div class="lbl">Where one page's 8,192 bytes go</div>
+<div class="rows" id="pageRows"></div>
+<dl class="kv" id="toastKv"></dl>
+<dl class="kv" id="scaleKv"></dl>
+<p class="note">Toy assumptions: every column non-null; <code>numeric</code> stored as a 9-byte short varlena (an 8-byte payload, up to about 12 digits); text and jsonb payloads incompressible, so the toaster goes straight to out-of-line storage; a freshly loaded page with no dead rows.</p>
+</div>
+</div>
+</div></section>
+
+<!-- 2 BTREE -->
+<section class="band alt" id="btree"><div class="wrap two">
+<div>
+<h2>A billion rows, four page reads</h2>
+<p class="src">PG 19 · <a href="https://github.com/postgres/postgres/blob/REL_19_STABLE/src/include/access/nbtree.h">access/nbtree.h</a> · <a href="https://github.com/postgres/postgres/blob/REL_19_STABLE/src/include/access/itup.h">access/itup.h</a> · <a href="https://github.com/postgres/postgres/blob/REL_19_STABLE/src/backend/access/nbtree/README">nbtree/README</a> · <a href="https://github.com/postgres/postgres/blob/REL_19_STABLE/src/include/optimizer/cost.h">optimizer/cost.h</a></p>
+<p>Look up one row in a billion-row table by its bigint primary key. Postgres reads four index pages and one table page, and usually only the last one or two come from disk.</p>
+<h3>Fanout does the work</h3>
+<p>An index entry on a bigint key costs 20 bytes, so one page holds a few hundred of them. Each level of the tree multiplies the reach by that much again.</p>
+<div class="math"><b>Think of a phone tree.</b> If every person calls 284 others, one round reaches 284 people, two rounds reach 80,000, and three reach 23 million. Put 366 rows behind each of those last callers and four levels cover 8 billion.</div>
+<p>Four levels reach 8.4 billion rows, and ten billion needs a fifth. Growing from a million rows to a billion adds just one level.</p>
+<h3>Where B-trees came from</h3>
+<p>Rudolf Bayer and Edward McCreight came up with the B-tree in 1970 at Boeing's research labs, and they never settled in print what the B stands for. Postgres uses a 1981 refinement by Philip Lehman and S. Bing Yao that lets readers keep walking the tree while writers split pages. The first sentence of the README in Postgres's B-tree source folder says so.</p>
+<h3>Why depth rarely matters</h3>
+<p>The top of the tree is tiny. In a billion-row bigint index, everything above the leaves fits in under 100 MB, so it stays in memory. A lookup usually pays for one leaf page and one table page from storage. Set the cache size in the tool and watch which levels miss.</p>
+<h3>When Postgres skips the index</h3>
+<p>The planner prices a random page read at 4.0 and a sequential one at 1.0. That is the <code>random_page_cost</code> setting. The docs explain that real random reads cost far more than 4×, but most of them are expected to hit cache.</p>
+<p>SSDs closed most of the gap between random and sequential reads, and many people set <code>random_page_cost</code> between 1.1 and 2.0 on fast local SSDs <span class="unc">practice, not docs</span>. That is a bigger change than it looks. At 4.0, an index scan wins only when you want less than about 0.56% of the table. At 1.1 it wins up to about 2%.</p>
+<details class="aside"><summary>From the source <span>· entry sizes, fill factors, depth formula</span></summary><div>
+<p>A B-tree entry is an 8-byte <code>IndexTupleData</code> (a 6-byte heap address plus 2 bytes of <code>t_info</code>) followed by the key, MAXALIGNed, plus a 4-byte line pointer. Each page loses 24 bytes to its header and 16 to <code>BTPageOpaqueData</code> (sibling links, level, flags, cycle ID). An <code>int8</code> key costs 16 + 4 = 20 bytes, so a full page holds 8,152 / 20 ≈ 407.</p>
+<p><code>CREATE INDEX</code> fills leaves to <code>BTREE_DEFAULT_FILLFACTOR</code> = 90 and inner pages to <code>BTREE_NONLEAF_FILLFACTOR</code> = 70, and ascending inserts split at the same targets. Random inserts settle leaves near 69% full, the ln 2 result for random B-tree insertion. Suffix truncation (12) keeps inner keys short; deduplication (13) stores repeated keys once. The largest entry is <code>BTMaxItemSize</code> = 2,704 bytes.</p>
+<div class="eq">leaf fanout (int8, 90%) = ⌊(8152 − 819) / 20⌋ = 366<br>inner fanout (int8, 70%) = ⌊(8152 − 2457) / 20⌋ = 284<br>4 levels hold at most 366 × 284³ ≈ 8.4 × 10⁹ rows<br>levels = 1 + ⌈log₂₈₄(N / 366)⌉</div>
+</div></details>
+</div>
+<div class="tool" aria-live="polite">
+<div class="res"><span class="big" id="btV">0</span><span class="tag">levels</span></div>
+<div class="sub" id="btSub"></div>
+<div class="lbl">Key</div>
+<div class="chips" id="btKeys"></div>
+<div class="lbl">Page fill</div>
+<div class="chips" id="btFill"></div>
+<div class="ctl"><label for="btN">rows</label><input type="range" id="btN" min="3" max="12" step="0.1" value="9"><output id="btNO"></output></div>
+<div class="ctl"><label for="btC">cache for this index</label><input type="range" id="btC" min="-2" max="3" step="0.05" value="0"><output id="btCO"></output></div>
+<div class="rows" id="btRows"></div>
+<h3 style="margin-top:22px">Index scan or full scan?</h3>
+<div class="res"><span class="big" id="xoV" style="font-size:clamp(28px,4vw,40px)">0</span><span class="tag">of rows: break-even selectivity</span></div>
+<div class="ctl"><label for="rpc">random_page_cost</label><input type="range" id="rpc" min="1" max="10" step="0.1" value="4"><output id="rpcO"></output></div>
+<div class="sub" id="xoSub"></div>
+<p class="note">Toy assumptions: one key column, unique keys (no deduplication), every level filled evenly. Break-even uses 100 rows per table page, one filter condition, and an uncorrelated index where each matching row costs a random page, ignoring the planner's correction for pages read twice. The real planner moves toward sequential cost as <code>pg_stats.correlation</code> approaches ±1.</p>
+</div>
+</div></section>
+
+<!-- 3 MVCC -->
+<section class="band" id="mvcc"><div class="wrap two">
+<div>
+<h2>Every update leaves a dead row behind, and the cleanup has a deadline</h2>
+<p class="src">PG 19 · <a href="https://github.com/postgres/postgres/blob/REL_19_STABLE/src/backend/postmaster/autovacuum.c">postmaster/autovacuum.c</a> · <a href="https://github.com/postgres/postgres/blob/REL_19_STABLE/src/backend/access/transam/varsup.c">access/transam/varsup.c</a> · <a href="https://github.com/postgres/postgres/blob/REL_19_STABLE/src/include/c.h">c.h</a> · <a href="https://www.postgresql.org/docs/19/routine-vacuuming.html">docs: routine vacuuming</a> · <a href="https://www.postgresql.org/docs/release/19.0/">19 release notes</a></p>
+<p>On 20 July 2015, Sentry was down for most of the US working day because its database had run out of transaction IDs. In February 2019 the same wall hobbled Mailchimp's Mandrill for about 40 hours, after a hashing imbalance sent extra writes to one shard of its Postgres store.</p>
+<p>Both outages trace back to the 1986 design from the first section.</p>
+<h3>Every update writes a new row</h3>
+<p>Postgres never overwrites a row, so an <code>UPDATE</code> writes a new version and marks the old one dead. The dead row keeps its space until vacuum clears it.</p>
+<p>Vacuum is older than Postgres itself. Stonebraker's 1987 storage design included a background process he called the vacuum cleaner. Its job was to move old row versions off magnetic disk onto write-once optical disks, so you could query the database's past. The optical archive never made it into Postgres. The vacuum did, and it picked up a second job: protecting the transaction counter.</p>
+<h3>The counter that runs out</h3>
+<p>Every write gets a 32-bit transaction ID, and only about 2.1 billion of them can count as "the past" at once. At 10,000 write transactions a second, that lasts two and a half days. Read-only queries don't use IDs. Every write does, and so does every subtransaction that writes.</p>
+<div class="math"><b>Think of a clock face.</b> Transaction IDs sit on a clock with 2<sup>32</sup> ticks. From wherever the hand points now, the half behind it is the past and the half ahead is the future. A row stamped more than half a turn ago would flip into the future and vanish from every query. Freezing marks a row as visible to everyone, which takes it off the clock. The limits in the tool are alarms set just before the half-turn. <a href="/chords/#numbers">Chords by the Numbers</a> does the same wraparound arithmetic with twelve notes.</div>
+<p>Vacuum can only freeze rows that nothing still needs to see. A transaction left open for days, a replication slot nobody reads, or a forgotten prepared transaction will hold freezing back. Vacuum keeps running and gets nowhere, which is how a healthy-looking database ends up refusing writes. Switch the tool to "Freezing blocked" to watch the countdown.</p>
+<h3>When vacuum runs</h3>
+<p>Autovacuum visits a table once its dead rows pass 20% of the table, plus 50. On a 10-billion-row table that meant waiting for 2 billion dead rows, so Postgres 18 capped the trigger at 100 million. Try your own table sizes in the second tool.</p>
+<h3>Updates that skip the cleanup</h3>
+<p>Some updates make almost no mess. If you don't change an indexed column and the new version fits on the same page, Postgres does a HOT (heap-only tuple) update. It adds no index entries, and Postgres can clean it up by tidying that one page. Pages fill all the way by default, so leaving room with a lower <code>fillfactor</code> is how you earn HOT updates.</p>
+<p>In 19 the first warning comes when 100 million IDs are left, up from 40 million. 19 also adds parallel autovacuum, which is off by default (<code>autovacuum_max_parallel_workers</code> is 0 in the source), and a scoring system that decides which tables autovacuum visits first.</p>
+<details class="aside"><summary>From the source <span>· every limit, trigger and default</span></summary><div>
+<dl class="kv">
+<dt>autovacuum_freeze_max_age: forced anti-wraparound vacuum</dt><dd>200,000,000</dd>
+<dt>vacuum_freeze_table_age: vacuum turns aggressive</dt><dd>150,000,000</dd>
+<dt>vacuum_freeze_min_age: freeze rows older than</dt><dd>50,000,000</dd>
+<dt>vacuum_failsafe_age (since 14)</dt><dd>1,600,000,000</dd>
+<dt>Warnings begin: 100M left (40M before 19)</dt><dd>2,047,483,647</dd>
+<dt>New IDs refused: 3M left</dt><dd>2,144,483,647</dd>
+</dl>
+<div class="eq" style="margin-top:12px">vacuum when dead rows &gt; min(50 + 0.2 × reltuples, 100,000,000)<br>analyze when changed rows &gt; 50 + 0.1 × reltuples<br>insert vacuum when inserts &gt; 1,000 + 0.2 × reltuples × unfrozen fraction</div>
+<p><code>TransactionId</code> is a <code>uint32</code> (<code>c.h</code>); the wrap limit is the oldest frozen ID plus 2<sup>31</sup> − 1, and the warn and stop limits sit 100,000,000 and 3,000,000 below it (<code>varsup.c</code>). Defaults run three autovacuum workers (up to 16 slots since 18), with a 2 ms cost delay for every 200 cost units. The visibility map's all-frozen bit (9.6) lets aggressive vacuums skip frozen pages, and 18 added eager freezing of all-visible pages during normal vacuums, capped by <code>vacuum_max_eager_freeze_failure_rate</code> = 0.03. HOT also tolerates changes to columns covered only by BRIN indexes, since 16.</p>
+<p><b>Smil check</b>: 2<sup>31</sup> / 10,000 per second = 214,748 s ≈ 2.5 days.</p>
+</div></details>
+</div>
+<div>
+<div class="tool" aria-live="polite">
+<div class="res"><span class="big" id="xV">0</span><span class="tag" id="xTag"></span></div>
+<div class="sub" id="xSub"></div>
+<div class="fig"><svg id="xSvg" role="img" aria-label="Oldest transaction ID age over time with wraparound limits"></svg></div>
+<div class="chips" id="xMode"></div>
+<div class="ctl"><label for="xr">IDs per second</label><input type="range" id="xr" min="0" max="6" step="0.05" value="3.3"><output id="xrO"></output></div>
+<div class="ctl"><label for="xf">freeze_max_age</label><input type="range" id="xf" min="100" max="2000" step="50" value="200"><output id="xfO"></output></div>
+<div class="ctl"><label for="xd">aggressive vacuum takes</label><input type="range" id="xd" min="0" max="2.3" step="0.05" value="0.8"><output id="xdO"></output></div>
+<div class="pre"><button type="button" data-xp="1000,200,4,0">Busy OLTP</button><button type="button" data-xp="30000,200,24,0">Hot and huge</button><button type="button" data-xp="5000,200,6,1">Forgotten replication slot</button></div>
+<p class="note">Toy assumptions: one table holds the cluster's oldest frozen ID; IDs burn at a constant rate; a vacuum that starts at age A finishes with the table frozen up to its start ID minus <code>vacuum_freeze_min_age</code> (50M), so age drops to 50M plus whatever burned while it ran. "Blocked" means something holds back the horizon, so vacuum runs but cannot advance.</p>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Trigger and HOT headroom</h3>
+<div class="ctl"><label for="avN">reltuples</label><input type="range" id="avN" min="3" max="10.5" step="0.05" value="8"><output id="avNO"></output></div>
+<div class="ctl"><label for="avS">scale_factor</label><input type="range" id="avS" min="0" max="0.5" step="0.01" value="0.2"><output id="avSO"></output></div>
+<div class="ctl"><label for="hR">row size on page</label><input type="range" id="hR" min="32" max="1000" step="8" value="120"><output id="hRO"></output></div>
+<div class="ctl"><label for="hF">heap fillfactor</label><input type="range" id="hF" min="50" max="100" step="5" value="90"><output id="hFO"></output></div>
+<dl class="kv" id="avKv"></dl>
+<p class="note">Row size is the padded row, header included. HOT headroom counts new versions that fit in the space fillfactor left free, before the page has to be tidied; each needs its row plus a 4-byte pointer.</p>
+</div>
+</div>
+</div></section>
+
+<!-- 4 WAL -->
+<section class="band alt" id="wal"><div class="wrap two">
+<div>
+<h2>One small change, 8 KiB of log</h2>
+<p class="src">PG 19 · <a href="https://github.com/postgres/postgres/blob/REL_19_STABLE/src/include/access/xlogrecord.h">access/xlogrecord.h</a> · <a href="https://github.com/postgres/postgres/blob/REL_19_STABLE/src/backend/access/transam/xlog.c">access/transam/xlog.c</a> · <a href="https://github.com/postgres/postgres/blob/REL_19_STABLE/src/include/pg_config_manual.h">pg_config_manual.h</a> · <a href="https://www.postgresql.org/docs/19/wal-configuration.html">docs: WAL configuration</a></p>
+<p>Change 120 bytes in a row and Postgres can write 8 KiB to its log, nearly 70 times more. It happens on the first change to each page after a checkpoint. Later changes to that page cost only themselves, until the next checkpoint starts the count again.</p>
+<h3>Why it copies the whole page</h3>
+<p>The 1987 POSTGRES design had no write-ahead log at all. It never overwrote data, so Stonebraker reasoned there was nothing to replay after a crash. Postgres added a write-ahead log later, and with it a problem the old design never had: torn pages.</p>
+<p>An operating system can write an 8 KiB page as two 4 KiB pieces. If the power fails between them, the page is half old and half new, and no log record can repair that. So after each checkpoint, Postgres logs a full copy of every page the first time it changes, and recovery starts from that clean copy.</p>
+<p>That means log volume depends mostly on how many different pages you touch between checkpoints, and much less on how many changes you make.</p>
+<div class="math"><b>Think of darts on a board.</b> Throw r·T darts at H squares and you hit about H(1 − e<sup>−rT/H</sup>) of them. Early in a checkpoint cycle almost every dart finds a fresh square, so almost every update pays for a whole page. Once the darts outnumber the squares, most land on squares already hit, and the cost per update falls.</div>
+<h3>The trade-off</h3>
+<p>Longer gaps between checkpoints mean less log but slower recovery. Recovery starts from the last checkpoint that finished, and each checkpoint spreads its writes over 90% of the gap. So a crash at the worst moment replays almost two gaps' worth of log.</p>
+<p>The 5-minute timer usually isn't what sets the gap. The default <code>max_wal_size</code> of 1 GB triggers a checkpoint after about 520 MB of log (33 segments of 16 MiB). In the tool's default workload, that forces a checkpoint every 13 seconds.</p>
+<h3>Commits wait for the disk</h3>
+<p>By default, a commit doesn't return until its log is on disk. On storage that takes 1 ms to flush, one connection can't commit more than about a thousand times a second. Many connections do better, because one flush covers every commit waiting behind it. Turning <code>synchronous_commit</code> off removes the wait. A crash can then lose the last fraction of a second of commits, but it can't corrupt anything.</p>
+<details class="aside"><summary>From the source <span>· defaults, trigger point, record sizes</span></summary><div>
+<div class="eq">checkpoint_timeout 5 min · max_wal_size 1 GB · checkpoint_completion_target 0.9<br>checkpoint when log since last reaches CheckPointSegments − 1 segments, where CheckPointSegments = ⌊max_wal_size / (1 + 0.9)⌋ = 33 segments of 16 MiB ≈ 528 MiB (xlog.c)<br>wal_segment_size 16 MiB · XLOG_BLCKSZ 8 KiB · XLogRecord header 24 B</div>
+<p>The free space between <code>pd_lower</code> and <code>pd_upper</code> is left out of a full-page image, and <code>wal_compression</code> can shrink the rest; in 19, <code>on</code> picks the best method available rather than always pglz. 19 also reports full-page-image bytes in <code>pg_stat_wal</code> and in <code>EXPLAIN (ANALYZE, WAL)</code>. <code>commit_delay</code> (microseconds, default 0) can hold a flush briefly once at least <code>commit_siblings</code> (5) other transactions are active. With synchronous commit off, the loss window is at most 3 × <code>wal_writer_delay</code>, which defaults to 200 ms.</p>
+<p><b>Smil check</b>: (8,192 + 120) / 120 ≈ 69.</p>
+</div></details>
+</div>
+<div class="tool" aria-live="polite">
+<div class="res"><span class="big" id="wV">0</span><span class="tag">log written</span></div>
+<div class="sub" id="wSub"></div>
+<div class="fig" style="min-height:300px"><svg id="wSvg" role="img" aria-label="Log rate and worst-case recovery time against checkpoint interval"></svg></div>
+<div class="legend"><span style="--c:var(--c6)">log rate (top)</span><span style="--c:var(--c2)">worst-case redo time (bottom)</span><span style="--c:var(--muted)">dots: the effective checkpoint interval</span></div>
+<div class="ctl"><label for="wr">updates per second</label><input type="range" id="wr" min="1" max="5" step="0.05" value="3.7"><output id="wrO"></output></div>
+<div class="ctl"><label for="wh">hot set</label><input type="range" id="wh" min="-1" max="3.3" step="0.05" value="1.7"><output id="whO"></output></div>
+<div class="ctl"><label for="wt">checkpoint_timeout</label><input type="range" id="wt" min="0" max="7" step="1" value="3"><output id="wtO"></output></div>
+<div class="ctl"><label for="wm">max_wal_size</label><input type="range" id="wm" min="0" max="8" step="1" value="0"><output id="wmO"></output></div>
+<div class="ctl"><label for="wy">redo speed</label><input type="range" id="wy" min="20" max="1000" step="10" value="150"><output id="wyO"></output></div>
+<div class="ctl"><label for="wl">flush latency</label><input type="range" id="wl" min="-1.7" max="1.3" step="0.05" value="0"><output id="wlO"></output></div>
+<div class="ctl"><label for="wn">committing connections</label><input type="range" id="wn" min="1" max="256" step="1" value="16"><output id="wnO"></output></div>
+<dl class="kv" id="wKv"></dl>
+<p class="note">Toy assumptions: updates land uniformly on the hot set; each log record, header included, is 120 bytes; each full-page image costs 8,192 bytes (hole removal and compression make it smaller); index pages ignored; one transaction per update. The curves show the timer alone; the dots include the max_wal_size trigger. Redo speed varies by an order of magnitude with cache state and storage, so measure your own.</p>
+</div>
+</div></section>
+
+<!-- 5 PLANNER -->
+<section class="band" id="planner"><div class="wrap two">
+<div>
+<h2>Planner mistakes multiply, so big joins run on guesses</h2>
+<p class="src">PG 19 · <a href="https://github.com/postgres/postgres/blob/REL_19_STABLE/src/include/optimizer/cost.h">optimizer/cost.h</a> · <a href="https://github.com/postgres/postgres/blob/REL_19_STABLE/src/include/utils/selfuncs.h">utils/selfuncs.h</a> · <a href="https://github.com/postgres/postgres/blob/REL_19_STABLE/src/backend/optimizer/path/costsize.c">optimizer/path/costsize.c</a> · <a href="https://www.postgresql.org/docs/19/row-estimation-examples.html">docs: row estimation</a></p>
+<p>Ask Postgres for rows where <code>city = 'SF' AND state = 'CA'</code>. It knows 1% of rows have city SF and 2% have state CA. It assumes the two are unrelated, multiplies, and expects 0.02%. The real answer is 1%, so the estimate is off by 50×, and every join above that step inherits the mistake.</p>
+<h3>Guessing is an old habit</h3>
+<p>In 1979 Patricia Selinger and her team at IBM's San Jose lab described how System R picked a query plan: estimate the cost of each option and take the cheapest. Every serious SQL optimizer still works this way. When a column had no index to tell System R about its values, it guessed that an equality test kept 1 row in 10. Postgres's fallback guess is 1 in 200, and both systems guess that an inequality keeps a third.</p>
+<h3>Why errors snowball</h3>
+<p>One bad guess is survivable. The trouble is that a join's estimate is built by multiplying the estimates beneath it. If each of ten joins is off by 2× in the same direction, the estimate at the top is off by about 1,000×.</p>
+<div class="math"><b>Think of a staircase and a drunk walk.</b> Logarithms turn multiplication into addition. If every join is wrong by the same factor in the same direction, the error climbs a staircase, one equal step per join. If errors point up or down at random, the error wanders like someone who can't walk a straight line: it drifts away more slowly, growing with the square root of the number of joins. Either way, the plan near the top is chosen from numbers that can be badly wrong.</div>
+<p>This isn't theoretical. In 2015 Viktor Leis and colleagues tested real optimizers, Postgres included. Every one routinely produced large errors that grew with the number of joins, and those errors hurt plans far more than any flaw in the cost formulas.</p>
+<h3>What you can do</h3>
+<p><code>CREATE STATISTICS</code> tells the planner that two columns move together, like city and state, but only within one table. For everything else, 19 adds <code>pg_plan_advice</code>, a module that lets you pin or nudge plan choices when you can't fix the estimates. 19 also turns JIT compilation off by default, because the cost estimates that switched it on turned out to be unreliable.</p>
+<details class="aside"><summary>From the source <span>· cost constants and default selectivities</span></summary><div>
+<p>Costs are counted in units of one sequential page read: <code>seq_page_cost</code> 1.0, <code>random_page_cost</code> 4.0, <code>cpu_tuple_cost</code> 0.01, <code>cpu_index_tuple_cost</code> 0.005, <code>cpu_operator_cost</code> 0.0025, <code>parallel_setup_cost</code> 1000, <code>parallel_tuple_cost</code> 0.1, <code>effective_cache_size</code> 4 GB.</p>
+<div class="eq">seq scan = relpages × seq_page_cost + reltuples × (cpu_tuple_cost + quals × cpu_operator_cost)<br>10,000 pages, 1M rows, 1 qual → 10,000 + 1,000,000 × 0.0125 = 22,500</div>
+<p>Without usable statistics (<code>selfuncs.h</code>): equality 0.005, inequality 1/3, range 0.005, pattern match 0.005, 200 distinct values. With statistics, estimates come from each column's most-common-values list and histogram, sized by <code>default_statistics_target</code> = 100. An equijoin's selectivity is about 1 / max(nd<sub>1</sub>, nd<sub>2</sub>). Past <code>join_collapse_limit</code> = 8 the planner stops reordering explicit joins, and at <code>geqo_threshold</code> = 12 FROM items it switches to a genetic search.</p>
+</div></details>
+</div>
+<div class="tool" aria-live="polite">
+<div class="res"><span class="big" id="pV">0</span><span class="tag bad" id="pTag"></span></div>
+<div class="sub" id="pSub"></div>
+<div class="fig"><svg id="pSvg" role="img" aria-label="Estimate error against number of joins"></svg></div>
+<div class="legend"><span style="--c:var(--c2)">same direction</span><span style="--c:var(--c1)">random direction, 95th percentile</span></div>
+<div class="chips" id="pMode"></div>
+<div class="ctl"><label for="pk">joins</label><input type="range" id="pk" min="0" max="12" step="1" value="5"><output id="pkO"></output></div>
+<div class="ctl"><label for="pq">error per estimate</label><input type="range" id="pq" min="1" max="10" step="0.1" value="2"><output id="pqO"></output></div>
+<div class="ctl"><label for="pt">true rows at the top</label><input type="range" id="pt" min="0" max="7" step="0.1" value="5"><output id="ptO"></output></div>
+<div class="pre"><button type="button" data-pp="1.3,0">Good statistics</button><button type="button" data-pp="3,0">Default guesses</button><button type="button" data-pp="1,0,50">One correlated pair</button><button type="button" data-pp="4,1">Noisy, unbiased</button></div>
+<p class="note">Toy assumptions: each join's estimate is off by the same factor q. "Same direction" multiplies q<sup>k</sup>. "Random direction" makes each factor q or 1/q with equal odds and reports the 95th-percentile spread, exp(1.645·√k·ln q). The correlated-pair preset puts a 50-fold underestimate at the scan and makes every join above it accurate, so the 50 is simply inherited.</p>
+</div>
+</div></section>
+
+<!-- 6 CONNECTIONS -->
+<section class="band alt" id="conns"><div class="wrap two">
+<div>
+<h2>Every connection is a process, and memory adds up fast</h2>
+<p class="src">PG 19 · <a href="https://github.com/postgres/postgres/blob/REL_19_STABLE/src/backend/utils/misc/guc_parameters.dat">utils/misc/guc_parameters.dat</a> · <a href="https://www.postgresql.org/docs/19/runtime-config-resource.html">docs: resource consumption</a> · <a href="/by-the-numbers/queues/#servers">Queues by the Numbers: pool sizing</a></p>
+<p>Open 500 connections and have each one run a query with three sorts. At the default 4 MB per sort, that is 6 GB of memory before Postgres counts anything else.</p>
+<h3>Where the memory goes</h3>
+<p>Postgres starts a separate operating-system process for every connection. Each process keeps its own caches of table and catalog details and its own query plans. How much that takes depends on how many tables it touches <span class="unc">no fixed figure in the docs</span>.</p>
+<p>On top of that, <code>work_mem</code> is a budget for each sort or hash step, in each process, rather than a limit per query. A query with three such steps can use three budgets. Hash steps get double, and parallel workers are separate processes with budgets of their own. Going over a budget spills to disk instead of failing, so one big query is rarely the problem. The total across every process is.</p>
+<h3>How many connections are actually busy?</h3>
+<p>In 1961 John Little proved that the average number of jobs inside a system equals how fast they arrive times how long each one stays, whatever the arrival pattern. <a href="/by-the-numbers/queues/#little">Queues by the Numbers</a> gives the law its own section. For Postgres it answers the question every connection pool raises: how many connections are doing work right now?</p>
+<div class="math"><b>Think of a highway.</b> Cars on the road equal cars entering per hour times the hours each one spends driving (<a href="https://en.wikipedia.org/wiki/Little%27s_law">L = λW</a>). At 2,000 queries a second, each spending 5 ms, 10 queries are in flight on average. A pool is a row of checkout lanes. With a few more lanes than that average, short bursts wait briefly. With far more lanes than CPU cores, every lane slows down, because the cashiers share the same processors.</div>
+<p>The answer is usually far fewer than are open. Most clients sit idle between queries, so a connection pooler in transaction mode can serve thousands of them through a few dozen server processes. <a href="/by-the-numbers/queues/#servers">Queues by the Numbers</a> sizes a pool from both ends. The floor keeps checkouts from waiting. The ceiling is about twice the database's cores, and past it extra connections just fight each other. The second tool here gives the floor for one pool.</p>
+<details class="aside"><summary>From the source <span>· memory defaults and the worst-case sum</span></summary><div>
+<div class="eq">worst case ≈ shared_buffers + connections × (private + Σ steps × work_mem × (hash ? 2 : 1) × (1 + workers))</div>
+<p><code>work_mem</code> 4 MB; <code>hash_mem_multiplier</code> 2.0 (since 15); <code>max_parallel_workers_per_gather</code> 2; <code>max_connections</code> 100; <code>shared_buffers</code> 128 MB; <code>maintenance_work_mem</code> 64 MB. In 19, <code>max_locks_per_transaction</code> doubled from 64 to 128, and because the lock table is now sized differently, matching an old capacity means doubling an old setting. Measure a backend's real footprint with <code>pg_backend_memory_contexts</code> or its proportional set size, since resident size double-counts shared buffers.</p>
+<p><b>Smil check</b>: 500 × 3 × 4 MB = 6,000 MB ≈ 6 GB.</p>
+</div></details>
+</div>
+<div>
+<div class="tool" aria-live="polite">
+<div class="res"><span class="big" id="mV">0</span><span class="tag" id="mTag"></span></div>
+<div class="sub" id="mSub"></div>
+<div class="rows" id="mRows"></div>
+<div class="ctl"><label for="mc">connections</label><input type="range" id="mc" min="1" max="3.7" step="0.05" value="2.3"><output id="mcO"></output></div>
+<div class="ctl"><label for="mw">work_mem</label><input type="range" id="mw" min="0" max="10" step="1" value="2"><output id="mwO"></output></div>
+<div class="ctl"><label for="ms">sort steps per query</label><input type="range" id="ms" min="0" max="8" step="1" value="2"><output id="msO"></output></div>
+<div class="ctl"><label for="mh">hash steps per query</label><input type="range" id="mh" min="0" max="8" step="1" value="1"><output id="mhO"></output></div>
+<div class="ctl"><label for="mp">parallel workers</label><input type="range" id="mp" min="0" max="8" step="1" value="0"><output id="mpO"></output></div>
+<div class="ctl"><label for="mb">private per process</label><input type="range" id="mb" min="1" max="50" step="1" value="5"><output id="mbO"></output></div>
+<div class="ctl"><label for="mr">server RAM</label><input type="range" id="mr" min="2" max="10" step="1" value="6"><output id="mrO"></output></div>
+<p class="note">Toy assumptions: every connection runs the same query at the same moment and fills every budget, which is the worst case, not the usual one. <code>shared_buffers</code> is set to 25% of RAM. The 5 MB private baseline is a placeholder <span class="unc">varies widely</span>.</p>
+</div>
+<div class="tool" aria-live="polite">
+<h3>How big a pool?</h3>
+<div class="res"><span class="big" id="lV" style="font-size:clamp(28px,4vw,40px)">0</span><span class="tag">queries in flight (L = λW)</span></div>
+<div class="ctl"><label for="lq">queries per second</label><input type="range" id="lq" min="1" max="5" step="0.05" value="3.3"><output id="lqO"></output></div>
+<div class="ctl"><label for="lw">time in database</label><input type="range" id="lw" min="-1" max="3" step="0.05" value="0.7"><output id="lwO"></output></div>
+<div class="ctl"><label for="lp">pool size</label><input type="range" id="lp" min="1" max="200" step="1" value="16"><output id="lpO"></output></div>
+<div class="ctl"><label for="lc">server cores</label><input type="range" id="lc" min="2" max="128" step="2" value="8"><output id="lcO"></output></div>
+<dl class="kv" id="lKv"></dl>
+<p class="note">Toy assumptions: an M/M/c queue, with random arrivals, exponential service times and each pooled connection as a server. It assumes query time does not grow with concurrency, which stops being true once active connections outnumber the cores doing the work. <a href="/by-the-numbers/queues/#servers">Queues by the Numbers</a> adds fleets of app instances and a p99 target.</p>
+</div>
+</div>
+</div></section>
+
+<!-- 7 BRANCH -->
+<section class="band" id="branch"><div class="wrap two">
+<div>
+<h2>A branch costs only what changes after the fork</h2>
+<p class="src">Generic model · <a href="https://www.postgresql.org/docs/19/runtime-config-resource.html">docs: file_copy_method</a> · <a href="https://openzfs.github.io/openzfs-docs/Performance%20and%20Tuning/Workload%20Tuning.html">OpenZFS performance tuning (recordsize)</a> · <a href="https://www.postgresql.org/docs/19/storage-page-layout.html">docs: page layout</a> · <a href="https://www.postgresql.org/docs/19/wal-reliability.html">docs: WAL reliability</a></p>
+<p>Copy a 1 TB database in under a second. Since Postgres 18 you can: set <code>file_copy_method = clone</code> and run <code>CREATE DATABASE</code> with <code>STRATEGY = FILE_COPY</code> on a filesystem that supports cloning. It takes about the same fraction of a second for a gigabyte as for a terabyte, because nothing is copied until someone writes.</p>
+<p>That is copy-on-write. A new branch shares every block with its parent and costs nothing at first. Each write to a shared block gives the writer its own copy. Storage grows with the number of different blocks changed since the fork. For overwrites of shared blocks, a branch can never grow past the size of the data it shares with its parent. New rows add new blocks on top of that.</p>
+<h3>The copy unit sets the price</h3>
+<p>Postgres writes 8 KiB pages. If your storage copies in 8 KiB units, a page write costs 8 KiB. If it copies 128 KiB records, a common filesystem default, one random page write copies 128 KiB. That is sixteen times as much, until every record in the working set has been copied once. Appending new rows barely notices, because new pages fill new units in order.</p>
+<div class="math"><b>Think of socks in drawers.</b> Every write grabs one random sock. The number of different socks touched is the dart formula from the WAL section, U(1 − e<sup>−n/U</sup>) for U units and n writes. Now say each drawer holds 16 socks and you pay for whole drawers. At first every grab costs 16 socks. Once every drawer has been opened, both ways cost the whole dresser and the difference disappears.</div>
+<h3>Postgres writes more than you do</h3>
+<p>Each of these counts as a change on a branch, even though your app never asked for it:</p>
+<ul>
+<li><b>Hint bits.</b> The first read after a commit may note the commit on the page and dirty it. A read-only query can make a branch grow.</li>
+<li><b>Checksums.</b> <code>initdb</code> has turned on data checksums by default since 18. That logs the first hint-bit change to each page after a checkpoint as a full-page copy.</li>
+<li><b>Vacuum and freezing</b> rewrite pages your app never touched.</li>
+<li><b>Checkpoints</b> flush every changed page in memory, so writes that only reached the buffer cache still land on storage.</li>
+</ul>
+<p>A plain filesystem snapshot of a running database is safe only if it captures the data directory and the log at the same instant. Otherwise, wrap it in <code>pg_backup_start</code> and <code>pg_backup_stop</code>.</p>
+</div>
+<div class="tool" aria-live="polite">
+<div class="res"><span class="big" id="bV">0</span><span class="tag" id="bTag">branch storage</span></div>
+<div class="sub" id="bSub"></div>
+<div class="fig"><svg id="bSvg" role="img" aria-label="Branch storage against time since fork for different copy units"></svg></div>
+<div class="legend"><span style="--c:var(--c6)">8 KiB page copies</span><span style="--c:var(--c2)">chosen copy unit, if larger</span><span style="--c:var(--c1)">change records only</span></div>
+<div class="lbl">Copy unit</div>
+<div class="chips" id="bGran"></div>
+<div class="lbl">Write pattern</div>
+<div class="chips" id="bPat"></div>
+<div class="ctl"><label for="bh">hot set</label><input type="range" id="bh" min="0" max="4" step="0.05" value="2"><output id="bhO"></output></div>
+<div class="ctl"><label for="bw">page writes per second</label><input type="range" id="bw" min="0" max="5" step="0.05" value="2.7"><output id="bwO"></output></div>
+<div class="ctl"><label for="bt">time since fork</label><input type="range" id="bt" min="0" max="5.113" step="0.01" value="3.16"><output id="btO"></output></div>
+<div class="chips" id="bPar"><button type="button" aria-pressed="false">Parent also writing</button></div>
+<dl class="kv" id="bKv"></dl>
+<p class="note">Toy assumptions: each page write hits one uniformly random page of the hot set (or a new page, for appends); copy units line up with pages; units smaller than 8 KiB behave like 8 KiB because PostgreSQL rewrites whole pages; the change-record line assumes 150 bytes per write and never rebuilds pages. "Parent also writing" assumes the parent changes the same hot set at the same rate, independently.</p>
+</div>
+</div></section>
+
+<!-- PRACTICE -->
+<section class="band alt" id="practice"><div class="wrap">
+<h2>Practice: predict, then reveal</h2>
+<p>Guess first, then reveal. The answers come from the same code as the calculators above, so you can go back and see how each one was worked out.</p>
+<div class="practice" id="pr"></div>
+</div></section>
+
+<!-- WHAT CHANGED -->
+<section class="band" id="changes"><div class="wrap two">
+<div>
+<h2>What changed, release by release</h2>
+<p class="src">Release notes for each major version: <a href="https://www.postgresql.org/docs/release/">postgresql.org/docs/release</a> · <a href="https://www.postgresql.org/docs/release/19.0/">19.0</a> · <a href="https://www.postgresql.org/docs/release/18.0/">18.0</a></p>
+<p>Most of the numbers on this page are older than the features built around them. The 8 KiB page and the 32-bit transaction ID are old design choices that the project has kept. HOT updates, the freeze map, deduplication, the vacuum failsafe, the autovacuum cap and async I/O all work around those limits. None of them removes one.</p>
+<p>19 keeps the pattern. It adds <code>REPACK</code> to replace <code>VACUUM FULL</code> and <code>CLUSTER</code> (both stay for compatibility), and its concurrent mode rebuilds a table without blocking reads or writes. The row format doesn't change.</p>
+</div>
+<ol class="tl" id="tl"></ol>
+</div></section>
+
+<!-- OPEN QUESTIONS -->
+<section class="band alt" id="open"><div class="wrap">
+<h2>Open questions</h2>
+<p>None of these shipped in 19. This is where things stand in November 2026. Cards marked "my reading" summarize mailing-list and commitfest activity, not a release note.</p>
+<div class="q" id="qs"></div>
+</div></section>
+
+<!-- FURTHER READING -->
+<section class="band" id="reading"><div class="wrap">
+<h2>Further reading</h2>
+<div class="books">
+<p><b>Egor Rogov, <i>PostgreSQL 14 Internals</i></b> (Postgres Professional, 2023). The closest thing to a field guide to the code. It covers pages, MVCC, vacuum, the buffer cache, WAL, locking and every index type, and traces each one down to the structures in this page's asides. The English PDF is free; a Russian edition updated for version 18 appeared in 2026.</p>
+<p><b>Hironobu Suzuki, <i>The Internals of PostgreSQL</i></b> (interdb.jp, online). A free, heavily illustrated tour. It is especially good on heap pages, concurrency control and the query processor, and its diagrams show what this page's byte lists only describe.</p>
+<p><b>Martin Kleppmann and Chris Riccomini, <i>Designing Data-Intensive Applications</i>, 2nd edition</b> (O'Reilly, 2026). Read this to see where Postgres sits among other databases. It compares log-structured and page-oriented storage, snapshot isolation and replication, and explains the trade-offs behind each.</p>
+<p><b>Joseph Hellerstein, "Looking Back at Postgres"</b> (2019). A short essay from inside the Berkeley project. It covers which of Stonebraker's ideas lasted, which were dropped, and how a research prototype became the database most of us run.</p>
+</div>
+</div></section>
+
+<section class="band alt" id="sources"><div class="wrap">
+<h2>Sources</h2>
+<ul class="srcs">
+<li><a href="https://www.postgresql.org/docs/release/19.0/">PostgreSQL 19.0 release notes (2026-11-19)</a></li>
+<li><a href="https://www.postgresql.org/docs/release/18.0/">PostgreSQL 18.0 release notes (2025-09-25)</a></li>
+<li><a href="https://github.com/postgres/postgres/blob/REL_19_STABLE/src/include/storage/bufpage.h">src/include/storage/bufpage.h</a>: PageHeaderData, SizeOfPageHeaderData</li>
+<li><a href="https://github.com/postgres/postgres/blob/REL_19_STABLE/src/include/storage/itemid.h">src/include/storage/itemid.h</a>: ItemIdData bitfields</li>
+<li><a href="https://github.com/postgres/postgres/blob/REL_19_STABLE/src/include/access/htup_details.h">src/include/access/htup_details.h</a>: HeapTupleHeaderData, MaxHeapTuplesPerPage, MaxHeapTupleSize</li>
+<li><a href="https://github.com/postgres/postgres/blob/REL_19_STABLE/src/include/access/heaptoast.h">src/include/access/heaptoast.h</a>: TOAST threshold and chunk size</li>
+<li><a href="https://github.com/postgres/postgres/blob/REL_19_STABLE/src/include/varatt.h">src/include/varatt.h</a> and <a href="https://github.com/postgres/postgres/blob/REL_19_STABLE/src/include/access/detoast.h">access/detoast.h</a>: varlena headers, TOAST pointer size</li>
+<li><a href="https://github.com/postgres/postgres/blob/REL_19_STABLE/src/include/access/toast_compression.h">src/include/access/toast_compression.h</a>: default TOAST compression</li>
+<li><a href="https://github.com/postgres/postgres/blob/REL_19_STABLE/src/include/catalog/pg_type.dat">src/include/catalog/pg_type.dat</a>: typlen and typalign</li>
+<li><a href="https://github.com/postgres/postgres/blob/REL_19_STABLE/src/include/access/nbtree.h">src/include/access/nbtree.h</a>: BTPageOpaqueData, fill factors, BTMaxItemSize</li>
+<li><a href="https://github.com/postgres/postgres/blob/REL_19_STABLE/src/backend/access/nbtree/README">src/backend/access/nbtree/README</a>: the Lehman and Yao lineage</li>
+<li><a href="https://github.com/postgres/postgres/blob/REL_19_STABLE/src/include/access/itup.h">src/include/access/itup.h</a>: IndexTupleData</li>
+<li><a href="https://github.com/postgres/postgres/blob/REL_19_STABLE/src/include/optimizer/cost.h">src/include/optimizer/cost.h</a>: planner cost defaults</li>
+<li><a href="https://github.com/postgres/postgres/blob/REL_19_STABLE/src/include/utils/selfuncs.h">src/include/utils/selfuncs.h</a>: default selectivities</li>
+<li><a href="https://github.com/postgres/postgres/blob/REL_19_STABLE/src/include/c.h">src/include/c.h</a>: TransactionId is uint32</li>
+<li><a href="https://github.com/postgres/postgres/blob/REL_19_STABLE/src/backend/access/transam/varsup.c">src/backend/access/transam/varsup.c</a>: wrap, warn and stop limits</li>
+<li><a href="https://github.com/postgres/postgres/blob/REL_19_STABLE/src/backend/postmaster/autovacuum.c">src/backend/postmaster/autovacuum.c</a>: vacuum and insert thresholds</li>
+<li><a href="https://github.com/postgres/postgres/blob/REL_19_STABLE/src/backend/access/transam/xlog.c">src/backend/access/transam/xlog.c</a>: checkpoint distance from max_wal_size</li>
+<li><a href="https://github.com/postgres/postgres/blob/REL_19_STABLE/src/include/access/xlogrecord.h">src/include/access/xlogrecord.h</a>: XLogRecord</li>
+<li><a href="https://github.com/postgres/postgres/blob/REL_19_STABLE/src/backend/utils/misc/guc_parameters.dat">src/backend/utils/misc/guc_parameters.dat</a>: setting defaults, including autovacuum_max_parallel_workers = 0 and file_copy_method</li>
+<li><a href="https://www.postgresql.org/docs/19/storage-page-layout.html">Docs 19: database page layout</a></li>
+<li><a href="https://www.postgresql.org/docs/19/storage-toast.html">Docs 19: TOAST</a></li>
+<li><a href="https://www.postgresql.org/docs/19/routine-vacuuming.html">Docs 19: routine vacuuming</a></li>
+<li><a href="https://www.postgresql.org/docs/19/runtime-config-query.html">Docs 19: query planning configuration</a></li>
+<li><a href="https://www.postgresql.org/docs/19/wal-configuration.html">Docs 19: WAL configuration</a></li>
+<li><a href="https://www.postgresql.org/docs/19/runtime-config-resource.html">Docs 19: resource consumption</a></li>
+<li><a href="https://www.postgresql.org/docs/19/row-estimation-examples.html">Docs 19: row estimation examples</a></li>
+<li><a href="https://dsf.berkeley.edu/papers/ERL-M87-06.pdf">Stonebraker (1987), The Design of the POSTGRES Storage System</a></li>
+<li><a href="https://vldb.org/dblp/db/conf/sigmod/StonebrakerR86.html">Stonebraker and Rowe (1986), The Design of POSTGRES, SIGMOD</a></li>
+<li><a href="https://arxiv.org/abs/1901.01973">Hellerstein (2019), Looking Back at Postgres</a></li>
+<li><a href="https://blog.sentry.io/transaction-id-wraparound-in-postgres">Sentry (2015), Transaction ID Wraparound in Postgres</a></li>
+<li><a href="https://mailchimp.com/what-we-learned-from-the-recent-mandrill-outage/">Mailchimp (2019), What We Learned from the Recent Mandrill Outage</a></li>
+<li><a href="https://courses.cs.washington.edu/courses/cse444/25wi/papers/selinger79.pdf">Selinger et al. (1979), Access Path Selection in a Relational Database Management System</a></li>
+<li><a href="https://www.vldb.org/pvldb/vol9/p204-leis.pdf">Leis et al. (2015), How Good Are Query Optimizers, Really? PVLDB 9(3)</a></li>
+<li><a href="https://thebuild.com/blog/all-your-gucs-in-a-row-file_copy_method/">Christophe Pettus, file_copy_method</a></li>
+<li><a href="https://github.com/brettwooldridge/HikariCP/wiki/About-Pool-Sizing">HikariCP wiki: About Pool Sizing</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Little%27s_law">Little's law</a></li>
+<li><a href="https://openzfs.github.io/openzfs-docs/Performance%20and%20Tuning/Workload%20Tuning.html">OpenZFS: performance tuning, recordsize</a></li>
+<li><a href="https://postgrespro.com/community/books/internals">Rogov, PostgreSQL 14 Internals (free PDF)</a></li>
+<li><a href="https://www.interdb.jp/pg/">Suzuki, The Internals of PostgreSQL</a></li>
+</ul>
+<p class="verified">Last verified: 2026-11-26</p>
+</div></section>
+<section class="band"><div class="wrap">
+<p class="note">The calculators are deliberately simple models with their assumptions stated beside them. The constants are exact for a default PostgreSQL 19 build on a 64-bit platform.</p>
+<p class="more"><span class="grp">Music</span><a href="/chords/">Chords</a><a href="/by-the-numbers/rhythm/">Rhythm</a><a href="/by-the-numbers/blues/">Blues</a><a href="/by-the-numbers/jazz-harmony/">Jazz Harmony</a><a href="/by-the-numbers/synthesis/">Synthesis</a><a href="/by-the-numbers/midi/">MIDI</a><a href="/by-the-numbers/voice/">Voice</a><span class="grp">Software</span><a href="/by-the-numbers/queues/">Queues</a><span class="grp">Infrastructure</span><a href="/by-the-numbers/the-grid/">The Grid</a><a href="/by-the-numbers/data-centers/">Data Centers</a><span class="grp">Earth</span><a href="/by-the-numbers/hurricanes/">Hurricanes</a><a href="/by-the-numbers/earthquakes/">Earthquakes</a><span class="grp">Startups</span><a href="/by-the-numbers/founder-equity/">Founder Equity</a></p>
+</div></section>
+<footer class="site-foot gutter"><div class="wrap">
+  <p>&copy; 2026 Ashita AI</p>
+  <p><a href="https://github.com/ashita-ai" target="_blank" rel="noopener">GitHub</a> &middot; <a href="/contact/">Contact</a></p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=(x,d=0)=>Number(x).toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
+const al=(x,a)=>Math.ceil(x/a)*a;
+const ald=(x,a)=>Math.floor(x/a)*a;
+const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+const human=(b,d=1)=>{const u=['B','KiB','MiB','GiB','TiB','PiB'];let i=0;while(Math.abs(b)>=1024&&i<u.length-1){b/=1024;i++}return fmt(b,i?d:0)+' '+u[i]};
+const si=(v,d=0)=>{const u=['B','kB','MB','GB','TB','PB','EB'];let i=0;while(v>=1000&&i<6){v/=1000;i++}return fmt(v,d)+' '+u[i]};
+const big=n=>n>=1e12?fmt(n/1e12,1)+' T':n>=1e9?fmt(n/1e9,n>=1e10?0:1)+' B':n>=1e6?fmt(n/1e6,n>=1e7?0:1)+' M':n>=1e4?fmt(n/1e3,0)+' k':fmt(n,0);
+const dur=s=>s<1?fmt(s*1000,0)+' ms':s<120?fmt(s,s<10?1:0)+' s':s<7200?fmt(s/60,s<600?1:0)+' min':s<172800?fmt(s/3600,1)+' h':s<63072000?fmt(s/86400,s<864000?1:0)+' days':fmt(s/31557600,1)+' years';
+
+/* ===== constants: PostgreSQL 19, default 64-bit build ===== */
+const K={BLCKSZ:8192,PH:24,LP:4,TH:23,BTOPQ:16,ITUP:8};
+K.MAXTUP=Math.floor((K.BLCKSZ-K.PH)/(al(K.TH,8)+K.LP));
+K.MAXHEAPTUP=K.BLCKSZ-al(K.PH+K.LP,8);
+K.TOAST=ald((K.BLCKSZ-al(K.PH+4*K.LP,8))/4,8);
+K.CHUNK=K.TOAST-al(K.TH,8)-4-4-4;
+K.TPTR=2+16;
+K.BTMAX=ald((K.BLCKSZ-al(K.PH+3*K.LP,8)-al(K.BTOPQ,8))/3,8)-8;
+K.XWRAP=2**31-1;K.XWARN=K.XWRAP-100e6;K.XSTOP=K.XWRAP-3e6;K.FAILSAFE=1.6e9;K.FMIN=50e6;
+window.PGK=K;
+
+/* ===== shared helpers ===== */
+const chart=(svg,o)=>{
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return null;
+  const m=Object.assign({l:52,r:14,t:12,b:30},o.m||{});
+  const tx=o.xlog?Math.log10:v=>v,ty=o.ylog?Math.log10:v=>v;
+  const X=v=>m.l+(tx(v)-tx(o.x0))/(tx(o.x1)-tx(o.x0))*(W-m.l-m.r);
+  const Y=v=>H-m.b-(ty(v)-ty(o.y0))/(ty(o.y1)-ty(o.y0))*(H-m.t-m.b);
+  let s='';const narrow=W<440;
+  (o.yt||[]).forEach(v=>{s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--line)"/><text x="${m.l-6}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end">${o.yl?o.yl(v):fmt(v)}</text>`});
+  const xt=(o.xt||[]).filter((v,i,a)=>!narrow||i%2===0||i===a.length-1);
+  xt.forEach((v,i)=>{const an=i===xt.length-1?'end':i===0?'start':'middle';s+=`<text x="${X(v).toFixed(1)}" y="${H-8}" text-anchor="${an}">${o.xl?o.xl(v):fmt(v)}</text>`});
+  return{W,H,X,Y,m,s,narrow};
+};
+const path=(pts,X,Y)=>pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('');
+const dot=(x,y,c)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6.5" fill="${c}" stroke="var(--card)" stroke-width="3"/>`;
+const chipset=(el,labels,i0,on)=>{el.innerHTML=labels.map((l,i)=>`<button type="button" aria-pressed="${i===i0}">${l}</button>`).join('');const bs=[...el.children];bs.forEach((b,i)=>b.addEventListener('click',()=>{bs.forEach((x,j)=>x.setAttribute('aria-pressed',String(i===j)));on(i)}));return bs};
+const watch=(svg,fn)=>{const ro=new ResizeObserver(fn);ro.observe(svg);return ro};
+
+/* ===== hero page strip ===== */
+const heroSvg=$('heroSvg'),HERO_T=152;
+let heroN=reduce?34:0;
+const heroMax=Math.floor((K.BLCKSZ-K.PH)/(HERO_T+K.LP));
+const HC={edge:'#e8ebf3',hdr:'#5daa61',lp:'#3f7a43',row:'#f5f6f0',rowh:'#4e9a52',arc:'#9cadf1'};
+const drawHero=()=>{
+  const W=heroSvg.clientWidth,H=heroSvg.clientHeight;if(!W||!H)return;
+  const n=heroN,pl=4,pr=4,y0=Math.round(H*0.24),bh=Math.round(H*0.42);
+  const X=b=>pl+b/K.BLCKSZ*(W-pl-pr);
+  const low=K.PH+K.LP*n,up=K.BLCKSZ-HERO_T*n;
+  let s=`<defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#e8ebf3" stroke-opacity=".18" stroke-width="2"/></pattern></defs>`;
+  s+=`<rect x="${X(0)}" y="${y0}" width="${X(K.BLCKSZ)-X(0)}" height="${bh}" fill="url(#hatch)" stroke="${HC.edge}" stroke-opacity=".7" stroke-width="1.5" rx="3"/>`;
+  s+=`<rect x="${X(0)}" y="${y0}" width="${Math.max(2,X(K.PH)-X(0))}" height="${bh}" fill="${HC.hdr}"/>`;
+  if(n){s+=`<rect x="${X(K.PH)}" y="${y0}" width="${Math.max(1,X(low)-X(K.PH))}" height="${bh}" fill="${HC.lp}"/>`;
+    const lpw=X(K.LP)-X(0);if(lpw>=1.6)for(let i=1;i<n;i++){const x=X(K.PH+i*K.LP).toFixed(1);s+=`<line x1="${x}" x2="${x}" y1="${y0}" y2="${y0+bh}" stroke="#0a0e21" stroke-width=".8"/>`}}
+  for(let i=0;i<n;i++){const b1=K.BLCKSZ-HERO_T*i,b0=b1-HERO_T,x0=X(b0),x1=X(b1);
+    s+=`<rect x="${(x0+.6).toFixed(1)}" y="${y0+1}" width="${Math.max(1,x1-x0-1.2).toFixed(1)}" height="${bh-2}" fill="${HC.row}"/>`;
+    s+=`<rect x="${(x0+.6).toFixed(1)}" y="${y0+1}" width="${Math.max(.8,X(b0+24)-x0-.6).toFixed(1)}" height="${bh-2}" fill="${HC.rowh}"/>`}
+  if(n){const lx=X(low-2),tx=(X(up)+X(up+HERO_T))/2,top=y0-Math.min(26,H*0.12);
+    s+=`<path d="M${lx.toFixed(1)},${y0} C${lx.toFixed(1)},${top} ${tx.toFixed(1)},${top} ${tx.toFixed(1)},${y0}" fill="none" stroke="${HC.arc}" stroke-width="1.6" stroke-dasharray="4 3"/>`}
+  const narrow=W<560,ly=y0-10-Math.min(26,H*0.12);
+  s+=`<text x="${X(0)}" y="${ly}" font-weight="600">header 24 B</text>`;
+  s+=`<text x="${X(K.BLCKSZ)}" y="${ly}" text-anchor="end" font-weight="600">${narrow?'← rows':'← rows, padded to 8, from the end'}</text>`;
+  if(up-low>1500)s+=`<text x="${((X(low)+X(up))/2).toFixed(1)}" y="${y0+bh/2+5}" text-anchor="middle" font-weight="600">free ${fmt(up-low)} B</text>`;
+  const by=y0+bh+20;
+  s+=(narrow?'':`<text x="${X(0)}" y="${by}">0</text>`)+`<text x="${X(K.BLCKSZ)}" y="${by}" text-anchor="end">8192</text>`;
+  const pxl=Math.max(X(low),narrow?60:40),pxu=Math.min(X(up),W-(narrow?66:48));
+  s+=`<line x1="${X(low)}" x2="${X(low)}" y1="${y0+bh}" y2="${by+12}" stroke="#e8ebf3"/><text x="${pxl+4}" y="${by+16}" font-family="JetBrains Mono,monospace">pd_lower ${low}</text>`;
+  s+=`<line x1="${X(up)}" x2="${X(up)}" y1="${y0+bh}" y2="${by+34}" stroke="#e8ebf3"/><text x="${pxu-4}" y="${by+38}" text-anchor="end" font-family="JetBrains Mono,monospace">pd_upper ${up}</text>`;
+  heroSvg.innerHTML=s;
+  $('heroCap').textContent=`${n} rows of ${HERO_T} B (24 header + 128 data) · pointers ${n*4} B · free ${fmt(up-low)} B · this page holds ${heroMax}`;
+};
+watch(heroSvg,drawHero);
+if(!reduce){let hold=0;setInterval(()=>{if(heroN<heroMax){heroN++;drawHero()}else if(++hold>25){hold=0;heroN=0;drawHero()}},110)}
+
+/* ===== 1. row layout ===== */
+const TY={bool:{len:1,a:1},int2:{len:2,a:2},int4:{len:4,a:4},date:{len:4,a:4},int8:{len:8,a:8},float8:{len:8,a:8},timestamptz:{len:8,a:8},uuid:{len:16,a:1},numeric:{v:1,fix:8},text:{v:1},jsonb:{v:1}};
+const datum=(t,opt,toasted)=>{const T=TY[t];if(!T.v)return{b:T.len,a:T.a};if(toasted)return{b:K.TPTR,a:1,tp:1};
+  const n=T.fix!=null?T.fix:t==='text'?opt.tx:opt.js;return n+1<=127?{b:n+1,a:1,pay:n}:{b:n+4,a:4,pay:n}};
+const layout=(cols,opt,toasted=new Set())=>{
+  const segs=[{k:'hdr',b:K.TH}];let off=K.TH;const hoff=al(K.TH,8);if(hoff>off)segs.push({k:'pad',b:hoff-off});off=hoff;let pads=hoff-K.TH;
+  cols.forEach((c,i)=>{const d=datum(c,opt,toasted.has(i));const p=al(off,d.a)-off;if(p){segs.push({k:'pad',b:p});pads+=p}segs.push({k:d.tp?'tp':'col',b:d.b,name:c});off+=p+d.b});
+  const tlen=off,item=al(tlen,8);if(item>tlen){segs.push({k:'pad',b:item-tlen});pads+=item-tlen}
+  return{segs,tlen,item,pads};
+};
+const toastify=(cols,opt)=>{
+  let tz=new Set(),L=layout(cols,opt,tz);const moved=[];
+  while(L.tlen>K.TOAST){let best=-1,bb=0;cols.forEach((c,i)=>{if(tz.has(i)||!TY[c].v||c==='numeric')return;const d=datum(c,opt,false);if(d.b>K.TPTR&&d.b>bb){bb=d.b;best=i}});
+    if(best<0)break;tz.add(best);moved.push({i:best,c:cols[best],pay:datum(cols[best],opt,false).pay});L=layout(cols,opt,tz)}
+  return{L,moved};
+};
+const rowsPerPage=(item,ff)=>{const reserve=Math.floor(K.BLCKSZ*(100-ff)/100);return Math.max(1,Math.min(K.MAXTUP,Math.floor((K.BLCKSZ-K.PH-reserve)/(item+K.LP))))};
+const order=c=>{const T=TY[c];return T.v?(c==='numeric'?1:0):T.a*100+T.len};
+const reorderCols=cs=>cs.map((c,i)=>[c,i]).sort((a,b)=>order(b[0])-order(a[0])||a[1]-b[1]).map(x=>x[0]);
+window.PGM={layout,toastify,rowsPerPage,reorderCols};
+const TPRE=[{c:['bool','int8','bool','timestamptz','int4','uuid','bool','int2','timestamptz','text'],tx:24,js:300,ff:100},{c:['int8','int8','timestamptz'],tx:24,js:300,ff:100},{c:['int8','timestamptz','text','jsonb'],tx:60,js:6000,ff:100}];
+let cols=TPRE[0].c.slice();
+const colList=$('colList');
+$('addCols').innerHTML=Object.keys(TY).map(t=>`<button type="button" data-add="${t}">+ ${t}</button>`).join('');
+$('addCols').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b||cols.length>=24)return;cols.push(b.dataset.add);drawT()});
+colList.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;cols.splice(+b.dataset.i,1);drawT()});
+const COLC={hdr:'var(--ink)',col:'var(--c6)',tp:'var(--c1)',pad:'var(--c2)'};
+const drawT=()=>{
+  const opt={tx:+$('txLen').value,js:+$('jsLen').value},ff=+$('ff').value;
+  $('txLenO').textContent=opt.tx+' B';$('jsLenO').textContent=fmt(opt.js)+' B';$('ffO').textContent=ff+'%';
+  colList.innerHTML=cols.length?cols.map((c,i)=>`<button type="button" data-i="${i}" aria-label="Remove ${c}">${c}</button>`).join(''):'<span class="sub">No columns: header only.</span>';
+  const raw=layout(cols,opt),{L,moved}=toastify(cols,opt),k=rowsPerPage(L.item,ff);
+  $('rpV').textContent=fmt(k);
+  const colPad=L.pads-(al(K.TH,8)-K.TH);
+  $('rpSub').textContent=`row ${L.tlen} B, padded to ${L.item} B, plus a 4 B pointer · ${colPad} B of alignment padding per row · ${k===K.MAXTUP?'capped at 291 rows':'limited by space'}`;
+  $('tupStrip').innerHTML=L.segs.map(s=>`<i style="flex:${s.b} 0 0;background:${COLC[s.k]};${s.k==='pad'?'':'border-right:1px solid var(--card)'}" title="${s.name||s.k} ${s.b} B"></i>`).join('');
+  $('tupStrip').setAttribute('aria-label',`Row layout: ${L.segs.map(s=>(s.name||s.k)+' '+s.b+' bytes').join(', ')}`);
+  const hdrB=k*al(K.TH,8),dataB=k*(L.item-al(K.TH,8))-k*colPad,padB=k*colPad,lpB=k*K.LP,used=K.PH+lpB+k*L.item,reserve=Math.floor(K.BLCKSZ*(100-ff)/100),free=K.BLCKSZ-used;
+  const R=[['page header',K.PH,'ink'],['line pointers',lpB,'ink'],['row headers',hdrB,'c1'],['column data',dataB,''],['alignment pad',padB,'bad'],['fillfactor reserve',Math.min(reserve,free),'c4'],['unusable tail',Math.max(0,free-reserve),'bad']];
+  $('pageRows').innerHTML=R.map(([n,b,c])=>`<div class="row"><span>${n}</span><div class="bar"><i class="${c}" style="width:${(b/K.BLCKSZ*100).toFixed(2)}%"></i></div><em>${fmt(b)} B</em></div>`).join('');
+  let kv='';
+  if(raw.tlen>K.TOAST){kv+=`<dt>Raw row</dt><dd>${fmt(raw.tlen)} B &gt; ${fmt(K.TOAST)}</dd>`;
+    moved.forEach(m=>{const ch=Math.ceil(m.pay/K.CHUNK);kv+=`<dt>${m.c} moved to TOAST</dt><dd>${ch} chunk${ch>1?'s':''}, ${Math.ceil(ch/4)} page${ch>4?'s':''}</dd>`});
+    kv+=`<dt>Row after toasting</dt><dd>${fmt(L.tlen)} B</dd>`}
+  else kv+=`<dt>Room before TOAST starts</dt><dd>${fmt(K.TOAST-L.tlen)} B</dd>`;
+  $('toastKv').innerHTML=kv;
+  const N=1e10,tbl=Math.ceil(N/k)*K.BLCKSZ,ov=N*(al(K.TH,8)+K.LP+colPad);
+  $('scaleKv').innerHTML=`<dt>At 10 billion rows: table size</dt><dd>${si(tbl,1)}</dd><dt>of which headers, pointers and padding</dt><dd>${si(ov,0)}</dd>`;
+};
+['txLen','jsLen','ff'].forEach(i=>$(i).addEventListener('input',drawT));
+document.querySelectorAll('[data-tp]').forEach(b=>b.addEventListener('click',()=>{const p=TPRE[+b.dataset.tp];cols=p.c.slice();$('txLen').value=p.tx;$('jsLen').value=p.js;$('ff').value=p.ff;drawT()}));
+$('reorder').addEventListener('click',()=>{cols=reorderCols(cols);drawT()});
+
+/* ===== 2. b-tree ===== */
+const BK=[['int4',4],['int8',8],['uuid',16],['timestamptz',8],['text ~20 chars',21],['(int8, int8)',16]];
+const BF=[['bulk build or ascending: 90 / 70',90,70],['random inserts: ~69%',69,69]];
+const btree=(N,key,lf,inf)=>{const E=al(K.ITUP+key,8)+K.LP,usable=K.BLCKSZ-K.PH-K.BTOPQ;
+  const cap=f=>Math.floor((usable-Math.floor(K.BLCKSZ*(100-f)/100))/E);const lc=cap(lf),ic=cap(inf);
+  const lv=[Math.max(1,Math.ceil(N/lc))];while(lv[lv.length-1]>1)lv.push(Math.ceil(lv[lv.length-1]/ic));return{E,lc,ic,lv:lv.reverse()}};
+window.PGM.btree=btree;
+let bk=1,bf=0;
+chipset($('btKeys'),BK.map(x=>x[0]),bk,i=>{bk=i;drawB()});
+chipset($('btFill'),BF.map(x=>x[0]),bf,i=>{bf=i;drawB()});
+const xover=rpc=>{const R=100;return(1+R*(0.01+0.0025))/(R*(rpc+0.005+0.01+0.0025))};
+window.PGM.xover=xover;
+const drawB=()=>{
+  const N=Math.round(10**+$('btN').value),cache=10**+$('btC').value*2**30,rpc=+$('rpc').value;
+  $('btNO').textContent=big(N);$('btCO').textContent=human(cache,cache<2**30?0:1);$('rpcO').textContent=rpc.toFixed(1);
+  const r=btree(N,BK[bk][1],BF[bf][1],BF[bf][2]);
+  let acc=0,unc=0;const mx=Math.max(...r.lv);
+  $('btRows').innerHTML=r.lv.map((p,i)=>{acc+=p*K.BLCKSZ;const c=acc<=cache;if(!c)unc++;const nm=r.lv.length===1?'root = leaf':i===0?'root':i===r.lv.length-1?'leaves':'inner '+i;
+    return`<div class="row${c?'':' on'}"><span>${nm}${c?'':' · miss'}</span><div class="bar"><i class="${c?'':'bad'}" style="width:${Math.max(1.5,Math.log10(p+1)/Math.log10(mx+1)*100).toFixed(1)}%"></i></div><em>${human(p*K.BLCKSZ)}</em></div>`}).join('');
+  $('btV').textContent=r.lv.length;
+  $('btSub').textContent=`${r.E} B per entry incl. pointer · leaf fanout ${r.lc}, inner ${r.ic} · ${fmt(r.lv[r.lv.length-1])} leaf pages · a lookup reads ${unc} uncached index page${unc===1?'':'s'} + 1 table page`;
+  const x=xover(rpc);$('xoV').textContent=fmt(x*100,x<0.01?2:1)+'%';
+  $('xoSub').textContent=`Below this share of the table, an uncorrelated index scan is estimated cheaper. At 4.0 it is ${fmt(xover(4)*100,2)}%; at 1.1 it is ${fmt(xover(1.1)*100,2)}%, almost four times as wide.`;
+};
+['btN','btC','rpc'].forEach(i=>$(i).addEventListener('input',drawB));
+
+/* ===== 3. xid age ===== */
+const xidSim=(rate,fma,Dh,blocked,horizonS)=>{
+  const D=Dh*3600,pts=[[0,K.FMIN]];let t=0,a=K.FMIN,peak=a,cycles=0;
+  if(blocked){const tEnd=(K.XSTOP-a)/rate;pts.push([Math.min(tEnd,horizonS),a+rate*Math.min(tEnd,horizonS)]);return{pts,peak:K.XSTOP,tStop:tEnd}}
+  while(t<horizonS&&cycles<400){const trig=Math.max(0,(fma-a)/rate);t+=trig;a=Math.max(a,fma);pts.push([t,a]);t+=D;a+=rate*D;pts.push([t,a]);peak=Math.max(peak,a);
+    if(a>=K.XSTOP)return{pts,peak,tStop:t-(a-K.XSTOP)/rate};a=K.FMIN+rate*D;pts.push([t,a]);cycles++}
+  return{pts,peak,tStop:Infinity};
+};
+window.PGM.xidSim=xidSim;
+const xSvg=$('xSvg');let xBlocked=false;
+chipset($('xMode'),['Freezing works','Freezing blocked'],0,i=>{xBlocked=i===1;drawX()});
+const drawX=()=>{
+  const rate=10**+$('xr').value,fma=+$('xf').value*1e6,Dh=10**+$('xd').value;
+  $('xrO').textContent=big(rate)+'/s';$('xfO').textContent=fmt(fma/1e6)+'M';$('xdO').textContent=Dh<10?fmt(Dh,1)+' h':fmt(Dh)+' h';
+  const tTrig=(fma-K.FMIN)/rate;
+  const horizon=xBlocked?(K.XSTOP-K.FMIN)/rate*1.04:Math.max(tTrig*3.2+Dh*3600*3,3600);
+  const r=xidSim(rate,fma,Dh,xBlocked,horizon);
+  if(xBlocked){$('xV').textContent=dur(r.tStop);$('xTag').textContent='until the database refuses writes';$('xTag').className='tag bad';
+    $('xSub').textContent=`anti-wraparound vacuum at ${dur(tTrig)} (it runs but cannot advance) · failsafe at ${dur((K.FAILSAFE-K.FMIN)/rate)} · warnings at ${dur((K.XWARN-K.FMIN)/rate)}`}
+  else{const bad=r.tStop<Infinity,fs=r.peak>=K.FAILSAFE;$('xV').textContent=bad?dur(r.tStop):fmt(r.peak/1e6)+'M';$('xTag').textContent=bad?'until the stop limit: vacuum cannot keep up':'peak transaction ID age'+(fs?', failsafe engaged':'');$('xTag').className='tag'+(bad||fs?' bad':'');
+    $('xSub').textContent=`${fmt(r.peak/K.XSTOP*100,1)}% of the way to the stop limit · anti-wraparound vacuum every ~${dur(Math.max(Dh*3600,(fma-K.FMIN-rate*Dh*3600)/rate+Dh*3600))} · ${big(rate*Dh*3600)} IDs burned per vacuum`}
+  const c=chart(xSvg,{x0:0,x1:horizon,y0:0,y1:2.3e9,yt:[0,0.5e9,1e9,1.5e9,2e9],yl:v=>fmt(v/1e9,1)+'B',xt:[0,horizon/4,horizon/2,3*horizon/4,horizon],xl:v=>v===0?'0':dur(v),m:{l:40}});if(!c)return;
+  let s=c.s;
+  [[fma,'freeze_max_age','var(--c4)'],[K.FAILSAFE,'failsafe 1.6B','var(--c4)'],[K.XSTOP,'stop: 3M left','var(--c2)']].forEach(([v,l,col])=>{if(v>2.3e9)return;s+=`<line x1="${c.m.l}" x2="${c.W-c.m.r}" y1="${c.Y(v).toFixed(1)}" y2="${c.Y(v).toFixed(1)}" stroke="${col}" stroke-dasharray="5 4"/><text x="${c.W-c.m.r-4}" y="${(c.Y(v)-6).toFixed(1)}" text-anchor="end">${l}</text>`});
+  s+=`<path d="${path(r.pts.filter(p=>p[0]<=horizon),c.X,c.Y)}" fill="none" stroke="${xBlocked?'var(--c2)':'var(--c6)'}" stroke-width="3" stroke-linejoin="round"/>`;
+  xSvg.innerHTML=s;
+};
+['xr','xf','xd'].forEach(i=>$(i).addEventListener('input',drawX));
+document.querySelectorAll('[data-xp]').forEach(b=>b.addEventListener('click',()=>{const[r,f,d,bl]=b.dataset.xp.split(',').map(Number);$('xr').value=Math.log10(r);$('xf').value=f;$('xd').value=Math.log10(d);xBlocked=!!bl;[...$('xMode').children].forEach((x,j)=>x.setAttribute('aria-pressed',String(j===bl)));drawX()}));
+watch(xSvg,drawX);
+
+const avThresh=(N,sf)=>Math.min(50+sf*N,1e8);
+window.PGM.avThresh=avThresh;
+const hotRoom=(row,ff)=>{const k=rowsPerPage(row,ff),free=K.BLCKSZ-K.PH-k*(row+K.LP);return{k,free,upd:Math.floor(free/(row+K.LP))}};
+window.PGM.hotRoom=hotRoom;
+const drawAV=()=>{
+  const N=10**+$('avN').value,sf=+$('avS').value,row=+$('hR').value,ff=+$('hF').value;
+  $('avNO').textContent=big(N);$('avSO').textContent=sf.toFixed(2);$('hRO').textContent=row+' B';$('hFO').textContent=ff+'%';
+  const th=avThresh(N,sf),capped=50+sf*N>1e8,h=hotRoom(row,ff),h100=hotRoom(row,100);
+  $('avKv').innerHTML=`<dt>Dead rows before autovacuum</dt><dd>${big(th)}${capped?' (capped)':''}</dd><dt>As a share of the table</dt><dd>${fmt(th/N*100,th/N<0.01?3:1)}%</dd><dt>Analyze after changes</dt><dd>${big(50+0.1*N)}</dd><dt>Rows per page at insert</dt><dd>${h.k}</dd><dt>Free bytes left per page</dt><dd>${fmt(h.free)} B</dd><dt>HOT updates that fit before tidying</dt><dd>${h.upd} (vs ${h100.upd} at 100)</dd><dt>Extra table size for the headroom</dt><dd>+${fmt((h100.k/h.k-1)*100)}%</dd>`;
+};
+['avN','avS','hR','hF'].forEach(i=>$(i).addEventListener('input',drawAV));
+
+/* ===== 4. WAL ===== */
+const CKT=[30,60,120,300,600,900,1800,3600],MWS=[1,2,4,8,16,32,64,128,256];
+const walModel=(r,hotGiB,T,mwsGiB,rec)=>{
+  const Hp=hotGiB*2**30/K.BLCKSZ,fpiPerCycle=t=>Hp*(1-Math.exp(-r*t/Hp)),walIn=t=>r*rec*t+fpiPerCycle(t)*K.BLCKSZ;
+  const lim=mwsGiB*2**30/1.9;let Te=T;if(walIn(T)>lim){let lo=0,hi=T;for(let i=0;i<60;i++){const m=(lo+hi)/2;walIn(m)>lim?hi=m:lo=m}Te=lo}
+  const rate=walIn(Te)/Te,fpi=fpiPerCycle(Te)*K.BLCKSZ/Te,recB=r*rec;
+  return{Te,rate,fpi,recB,amp:rate/recB,replay:rate*Te*1.9,byWal:Te<T};
+};
+window.PGM.walModel=walModel;
+const wSvg=$('wSvg');
+const drawW=()=>{
+  const r=10**+$('wr').value,hot=10**+$('wh').value,T=CKT[+$('wt').value],mws=MWS[+$('wm').value],y=+$('wy').value*1e6,lat=10**+$('wl').value,nc=+$('wn').value,REC=120;
+  $('wrO').textContent=big(r)+'/s';$('whO').textContent=human(hot*2**30);$('wtO').textContent=dur(T);$('wmO').textContent=mws+' GB';$('wyO').textContent=$('wy').value+' MB/s';$('wlO').textContent=lat<1?fmt(lat*1000)+' µs':fmt(lat,1)+' ms';$('wnO').textContent=nc;
+  const w=walModel(r,hot,T,mws,REC);
+  $('wV').textContent=human(w.rate)+'/s';
+  $('wSub').textContent=`${fmt(w.fpi/w.rate*100)}% of it full-page images · ${fmt(w.amp,1)}× the bytes of the records alone · a checkpoint every ${dur(w.Te)}${w.byWal?', forced by max_wal_size':''}`;
+  const per=1000/lat;
+  $('wKv').innerHTML=`<dt>Worst-case log to replay</dt><dd>${human(w.replay)}</dd><dt>Worst-case redo time</dt><dd>${dur(w.replay/y)}</dd><dt>Commits/s, one connection</dt><dd>${big(per)}</dd><dt>Commits/s, ${nc} connections sharing flushes</dt><dd>≤ ${big(per*nc)}</dd><dt>Offered commit rate</dt><dd>${big(r)}/s${r>per*nc?' · over the ceiling':''}</dd>`;
+  const c=chart(wSvg,{x0:5,x1:3600,xlog:1,y0:0,y1:1,xt:[5,30,300,900,3600],xl:v=>dur(v),m:{l:56,t:16}});if(!c)return;
+  const ptsW=[],ptsR=[];for(let i=0;i<=60;i++){const t=5*720**(i/60),m=walModel(r,hot,t,1e6,REC);ptsW.push([t,m.rate]);ptsR.push([t,m.replay/y])}
+  const mw=Math.max(...ptsW.map(p=>p[1]))*1.1,mr=Math.max(...ptsR.map(p=>p[1]))*1.1;
+  const mid=c.m.t+(c.H-c.m.t-c.m.b)/2,gap=18;
+  const Yw=v=>mid-gap/2-v/mw*(mid-gap/2-c.m.t),Yr=v=>c.H-c.m.b-v/mr*(c.H-c.m.b-mid-gap/2);
+  let s=c.s;
+  [[Yw,mw,v=>human(v,0)+'/s'],[Yr,mr,v=>dur(v)]].forEach(([Yf,mx,lf])=>{[0,0.5,1].forEach(f=>{const v=mx/1.1*f;s+=`<line x1="${c.m.l}" x2="${c.W-c.m.r}" y1="${Yf(v).toFixed(1)}" y2="${Yf(v).toFixed(1)}" stroke="var(--line)"/><text x="${c.m.l-6}" y="${(Yf(v)+4).toFixed(1)}" text-anchor="end">${lf(v)}</text>`})});
+  s+=`<path d="${path(ptsW,c.X,Yw)}" fill="none" stroke="var(--c6)" stroke-width="3"/><path d="${path(ptsR,c.X,Yr)}" fill="none" stroke="var(--c2)" stroke-width="3"/>`;
+  const xm=Math.max(5,Math.min(3600,w.Te));
+  s+=`<line x1="${c.X(xm).toFixed(1)}" x2="${c.X(xm).toFixed(1)}" y1="${c.m.t}" y2="${c.H-c.m.b}" stroke="var(--muted)" stroke-dasharray="3 3"/>`;
+  s+=dot(c.X(xm),Yw(w.rate),'var(--c6)')+dot(c.X(xm),Yr(w.replay/y),'var(--c2)');
+  wSvg.innerHTML=s;
+};
+['wr','wh','wt','wm','wy','wl','wn'].forEach(i=>$(i).addEventListener('input',drawW));
+watch(wSvg,drawW);
+
+/* ===== 5. planner ===== */
+const pSvg=$('pSvg');let pRand=false,pBase=1;
+chipset($('pMode'),['Same direction','Random direction'],0,i=>{pRand=i===1;drawP()});
+const errAt=(k,q,rand)=>rand?Math.exp(1.645*Math.sqrt(k)*Math.log(q)):q**k;
+window.PGM.errAt=errAt;
+const drawP=()=>{
+  const k=+$('pk').value,q=+$('pq').value,tr=10**+$('pt').value;
+  $('pkO').textContent=k;$('pqO').textContent=fmt(q,1)+'×';$('ptO').textContent=big(tr);
+  const e=pBase*errAt(k,q,pRand);
+  $('pV').textContent='×'+(e>=1e4?big(e):fmt(e,e<10?1:0));
+  $('pTag').textContent=pRand?'95th-percentile error':'estimate error at the top';
+  const est=tr/e;
+  $('pSub').textContent=`The planner expects ${est<1?'1 row (rounded up)':big(Math.round(est))+' rows'} where ${big(tr)} arrive. ${est<=10&&tr>=1000?'Estimates this small invite nested loops, which then run '+big(tr)+' inner scans.':'Hash and merge joins tolerate this better than nested loops.'}`;
+  const ymax=10**Math.max(2,Math.ceil(Math.log10(pBase*Math.max(errAt(12,q,false),errAt(12,q,true),10)))),yt=[];for(let v=1;v<=ymax;v*=10**Math.max(1,Math.ceil(Math.log10(ymax)/5)))yt.push(v);
+  const c=chart(pSvg,{x0:0,x1:12,y0:1,y1:ymax,ylog:1,xt:[0,2,4,6,8,10,12],xl:v=>v+(v===12?' joins':''),yt,yl:v=>'×'+big(v)});if(!c)return;
+  const a=[],b=[];for(let i=0;i<=12;i++){a.push([i,pBase*errAt(i,q,false)]);b.push([i,pBase*errAt(i,q,true)])}
+  let s=c.s;
+  s+=`<path d="${path(b,c.X,c.Y)}" fill="none" stroke="var(--c1)" stroke-width="${pRand?3:2}" ${pRand?'':'stroke-dasharray="5 4"'}/>`;
+  s+=`<path d="${path(a,c.X,c.Y)}" fill="none" stroke="var(--c2)" stroke-width="${pRand?2:3}" ${pRand?'stroke-dasharray="5 4"':''}/>`;
+  s+=dot(c.X(k),c.Y(Math.min(ymax,e)),pRand?'var(--c1)':'var(--c2)');
+  pSvg.innerHTML=s;
+};
+['pk','pt'].forEach(i=>$(i).addEventListener('input',drawP));
+$('pq').addEventListener('input',()=>{pBase=1;drawP()});
+document.querySelectorAll('[data-pp]').forEach(b=>b.addEventListener('click',()=>{const[q,rd,base]=b.dataset.pp.split(',').map(Number);pBase=base||1;$('pq').value=q;pRand=!!rd;[...$('pMode').children].forEach((x,j)=>x.setAttribute('aria-pressed',String(j===rd)));drawP()}));
+watch(pSvg,drawP);
+
+/* ===== 6. memory and pools ===== */
+const memModel=o=>{const sb=o.ram*0.25,priv=o.conns*o.base,wb=o.conns*o.workers*o.base,sorts=o.conns*o.sorts*o.wm*(1+o.workers),hashes=o.conns*o.hashes*o.wm*2*(1+o.workers);return{sb,priv:priv+wb,sorts,hashes,total:sb+priv+wb+sorts+hashes}};
+window.PGM.memModel=memModel;
+const drawM=()=>{
+  const MB=2**20,conns=Math.round(10**+$('mc').value),wm=2**+$('mw').value*MB,sorts=+$('ms').value,hashes=+$('mh').value,workers=+$('mp').value,base=+$('mb').value*MB,ram=2**+$('mr').value*2**30;
+  $('mcO').textContent=fmt(conns);$('mwO').textContent=human(wm);$('msO').textContent=sorts;$('mhO').textContent=hashes;$('mpO').textContent=workers;$('mbO').textContent=$('mb').value+' MB';$('mrO').textContent=human(ram);
+  const m=memModel({conns,wm,sorts,hashes,workers,base,ram});
+  $('mV').textContent=human(m.total);$('mTag').textContent=m.total>ram?'worst case: over RAM':'worst case: fits';$('mTag').className='tag'+(m.total>ram?' bad':'');
+  $('mSub').textContent=`${fmt(m.total/ram*100)}% of ${human(ram)} RAM · ${fmt(conns*(1+workers))} processes · each query may claim ${human((sorts+hashes*2)*wm*(1+workers))} of work memory`;
+  const mx=Math.max(m.total,ram);
+  $('mRows').innerHTML=[['shared_buffers',m.sb,'ink'],['private, all processes',m.priv,'c1'],['sort budgets',m.sorts,''],['hash budgets',m.hashes,'c4'],['total',m.total,m.total>ram?'bad':''],['server RAM',ram,'ink']].map(([n,b,c])=>`<div class="row${n==='total'?' on':''}"><span>${n}</span><div class="bar"><i class="${c}" style="width:${(b/mx*100).toFixed(2)}%"></i></div><em>${human(b,0)}</em></div>`).join('');
+};
+['mc','mw','ms','mh','mp','mb','mr'].forEach(i=>$(i).addEventListener('input',drawM));
+const erlangC=(c,a)=>{if(a>=c)return 1;let B=1;for(let k=1;k<=c;k++)B=a*B/(k+a*B);return c*B/(c-a*(1-B))};
+window.PGM.erlangC=erlangC;
+const drawL=()=>{
+  const lam=10**+$('lq').value,W=10**+$('lw').value/1000,P=+$('lp').value,cores=+$('lc').value;
+  $('lqO').textContent=big(lam)+'/s';$('lwO').textContent=W<0.001?fmt(W*1e6)+' µs':fmt(W*1000,W<0.01?1:0)+' ms';$('lpO').textContent=P;$('lcO').textContent=cores;
+  const L=lam*W;$('lV').textContent=fmt(L,L<10?1:0);
+  const C=erlangC(P,L),wq=L>=P?Infinity:C/(P/W-lam);
+  let floor='>5000';for(let p=Math.max(1,Math.ceil(L));p<5000;p++)if(erlangC(p,L)<0.05){floor=p;break}
+  $('lKv').innerHTML=`<dt>Pool utilization</dt><dd>${L>=P?'saturated':fmt(L/P*100)+'%'}</dd><dt>Chance a query waits for a connection</dt><dd>${L>=P?'100%':fmt(C*100,C<0.01?2:1)+'%'}</dd><dt>Mean wait for a connection</dt><dd>${wq===Infinity?'unbounded':dur(wq)}</dd><dt>Floor: smallest pool with under 5% waiting</dt><dd>${floor}</dd><dt>Ceiling: about 2 × cores</dt><dd>${2*cores}</dd>`;
+};
+['lq','lw','lp','lc'].forEach(i=>$(i).addEventListener('input',drawL));
+
+/* ===== 7. branching ===== */
+const BG=[['8 KiB page',8],['16 KiB',16],['128 KiB records',128],['1 MiB',1024]];
+let bg=0,bApp=false,bPar=false;
+chipset($('bGran'),BG.map(x=>x[0]),bg,i=>{bg=i;drawBr()});
+chipset($('bPat'),['Random updates','Appends'],0,i=>{bApp=i===1;drawBr()});
+$('bPar').firstElementChild.addEventListener('click',e=>{bPar=!bPar;e.currentTarget.setAttribute('aria-pressed',String(bPar));drawBr()});
+const cow=(hotB,gKiB,n,app,sides)=>{const g=Math.max(8,gKiB)*1024;if(app)return sides*al(n*K.BLCKSZ,g);const U=Math.max(1,Math.floor(hotB/g));return sides*U*(1-Math.exp(-n/U))*g};
+window.PGM.cow=cow;
+const bSvg=$('bSvg');
+const drawBr=()=>{
+  const hot=10**+$('bh').value*2**30,w=10**+$('bw').value,t=Math.min(7776000,60*10**+$('bt').value),g=BG[bg][1],sides=bPar?2:1,REC=150;
+  $('bhO').textContent=human(hot);$('bwO').textContent=big(w)+'/s';$('btO').textContent=dur(t);
+  const n=w*t,v=cow(hot,g,n,bApp,sides),v8=cow(hot,8,n,bApp,sides),dl=sides*n*REC;
+  $('bV').textContent=human(v);
+  $('bSub').textContent=bApp?'appends fill new units in order, so the copy unit barely matters':`${fmt(Math.min(100,v/sides/hot*100),1)}% of the hot set copied · ${fmt(v/Math.max(1,v8),1)}× the cost of 8 KiB page copies`;
+  $('bKv').innerHTML=`<dt>Page writes since fork</dt><dd>${big(n)}</dd><dt>8 KiB page copies</dt><dd>${human(v8)}</dd><dt>Change records only (150 B each)</dt><dd>${human(dl)}</dd><dt>Full copy of the hot set, for scale</dt><dd>${human(hot)}</dd>`;
+  const t0=60,t1=7776000,ys=[];
+  const fn=(tt,gg)=>Math.max(1,cow(hot,gg,w*tt,bApp,sides));
+  const ymax=Math.max(fn(t1,g),fn(t1,8),sides*w*t1*REC,hot)*1.5,ymin=Math.max(1,Math.min(fn(t0,8),sides*w*t0*REC)/2);
+  const lo=Math.floor(Math.log10(ymin)),hi=Math.ceil(Math.log10(ymax)),step=Math.max(1,Math.ceil((hi-lo)/5));for(let e=lo;e<=hi;e+=step)ys.push(10**e);
+  const c=chart(bSvg,{x0:t0,x1:t1,xlog:1,y0:10**lo,y1:10**hi,ylog:1,xt:[60,3600,86400,604800,7776000],xl:v=>v===60?'1 min':v===3600?'1 h':v===86400?'1 day':v===604800?'1 week':'90 days',yt:ys,yl:v=>si(v)});if(!c)return;
+  const P=gg=>{const a=[];for(let i=0;i<=80;i++){const tt=t0*(t1/t0)**(i/80);a.push([tt,fn(tt,gg)])}return a};
+  const D=[];for(let i=0;i<=80;i++){const tt=t0*(t1/t0)**(i/80);D.push([tt,Math.max(1,sides*w*tt*REC)])}
+  let s=c.s;
+  s+=`<line x1="${c.m.l}" x2="${c.W-c.m.r}" y1="${c.Y(hot).toFixed(1)}" y2="${c.Y(hot).toFixed(1)}" stroke="var(--muted)" stroke-dasharray="4 4"/><text x="${c.m.l+6}" y="${(c.Y(hot)-6).toFixed(1)}">hot set</text>`;
+  s+=`<path d="${path(D,c.X,c.Y)}" fill="none" stroke="var(--c1)" stroke-width="2" stroke-dasharray="5 4"/>`;
+  s+=`<path d="${path(P(8),c.X,c.Y)}" fill="none" stroke="var(--c6)" stroke-width="${g>8?2:3}"/>`;
+  if(g>8)s+=`<path d="${path(P(g),c.X,c.Y)}" fill="none" stroke="var(--c2)" stroke-width="3"/>`;
+  s+=dot(c.X(t),c.Y(Math.max(10**lo,v)),g>8?'var(--c2)':'var(--c6)');
+  bSvg.innerHTML=s;
+};
+['bh','bw','bt'].forEach(i=>$(i).addEventListener('input',drawBr));
+watch(bSvg,drawBr);
+
+/* ===== practice ===== */
+const SCH=[['active bool, id int8, deleted bool, created_at timestamptz',['bool','int8','bool','timestamptz']],['id int8, created_at timestamptz, active bool, deleted bool',['int8','timestamptz','bool','bool']],['id int8, body text (200 bytes)',['int8','text']]];
+const rpFor=cs=>{const L=layout(cs,{tx:200,js:0});return{L,k:rowsPerPage(L.item,100)}};
+const bt10=btree(1e10,8,90,70),bt4max=366*284**3;
+const xStop10k=(K.XSTOP-K.FMIN)/1e4;
+const cowR=cow(100*2**30,128,500*3600,false,1)/cow(100*2**30,8,500*3600,false,1);
+const PQ=[
+{id:'q1',h:'Rows per page',p:'How many rows fit on one 8 KiB page for this schema, with no NULLs and default fillfactor?',chips:SCH.map((s,i)=>'Schema '+(i+1)),sch:true,
+ ans:i=>{const r=rpFor(SCH[i][1]);return{v:r.k,txt:`${SCH[i][0]}: each row is ${r.L.tlen} bytes${r.L.tlen<r.L.item?', padded to '+r.L.item:''}, plus a 4-byte pointer, so (8,192 − 24) / ${r.L.item+4} = ${r.k}. ${i===0?'Moving the bools to the end (schema 2) recovers '+(rpFor(SCH[1][1]).k-r.k)+' rows per page.':i===1?'The same four columns in the wrong order (schema 1) fit only '+rpFor(SCH[0][1]).k+'.':'The 200-byte text needs a 4-byte header and 4-byte alignment, because its payload is over 126 bytes.'}`}}},
+{id:'q2',h:'B-tree depth at 10 billion rows',p:'A freshly built index on a bigint primary key, 10 billion rows. How many levels, root to leaf?',opts:[3,4,5,6],
+ ans:()=>({v:bt10.lv.length,txt:`Leaves hold ${bt10.lc} entries and inner pages ${bt10.ic}, so four levels top out at ${fmt(bt4max/1e9,1)} billion rows. Ten billion needs a fifth level, and the new root has just ${bt10.lv[1]} children.`})},
+{id:'q3',h:'Days to the stop limit',p:'A database burns 10,000 transaction IDs a second, and a forgotten replication slot blocks freezing. Starting from a freshly frozen table, how many days until it refuses writes?',num:'days',
+ ans:()=>({v:+(xStop10k/86400).toFixed(1),txt:`It has about 2.09 billion IDs of headroom (2<sup>31</sup> − 3 million − 50 million), and 2.09 × 10⁹ / 10⁴ per second = ${fmt(xStop10k)} seconds, about ${fmt(xStop10k/86400,1)} days. The anti-wraparound vacuum fires after about 4 hours and cannot help.`})},
+{id:'q4',h:'Copy unit penalty',p:'A branch of a 100 GiB hot set takes 500 random page writes a second. After one hour, how many times more storage do 128 KiB copy units use than 8 KiB page copies?',num:'×',
+ ans:()=>({v:+cowR.toFixed(1),txt:`After an hour, 1.8 million writes have touched about 13% of the 8 KiB pages, roughly ${human(cow(100*2**30,8,500*3600,false,1))}. The same writes have hit about 89% of the 128 KiB records, ${human(cow(100*2**30,128,500*3600,false,1))}, so the penalty is ${fmt(cowR,1)}×, well short of the full 16× because records start being hit twice.`})}];
+window.PGM.practice=PQ.map(q=>q.ans(0).v);
+$('pr').innerHTML=PQ.map(q=>`<div class="pq" id="${q.id}"><h3>${q.h}</h3><p>${q.p}</p>${q.sch?`<div class="chips" data-sch></div><p class="m" data-schtxt style="font-size:13.5px"></p>`:''}<div class="ask">${q.opts?`<div class="chips" data-opts>${q.opts.map(o=>`<button type="button" aria-pressed="false" data-g="${o}">${o}</button>`).join('')}</div>`:`<label class="sub" for="${q.id}g">Your guess${q.num&&q.num!=='×'?' ('+q.num+')':''}</label><input type="number" id="${q.id}g" step="any" min="0" inputmode="decimal">`}<button type="button" data-rev>Reveal</button></div><div class="reveal" hidden aria-live="polite"></div></div>`).join('');
+PQ.forEach(q=>{
+  const el=$(q.id);let si=0,g=null;
+  if(q.sch){const box=el.querySelector('[data-sch]'),t=el.querySelector('[data-schtxt]');chipset(box,q.chips,0,i=>{si=i;t.textContent=SCH[i][0];el.querySelector('.reveal').hidden=true});t.textContent=SCH[0][0]}
+  if(q.opts)el.querySelectorAll('[data-g]').forEach(b=>b.addEventListener('click',()=>{g=+b.dataset.g;el.querySelectorAll('[data-g]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))}));
+  el.querySelector('[data-rev]').addEventListener('click',()=>{
+    const a=q.ans(si),inp=el.querySelector('input');const guess=q.opts?g:(inp&&inp.value!==''?+inp.value:null);
+    let verdict='';if(guess!=null){const r=guess/a.v;verdict=Math.abs(r-1)<0.1?'Within 10%. ':r>1?`You guessed ${fmt(guess,1)}, ${fmt(r,1)}× too high. `:`You guessed ${fmt(guess,1)}, ${fmt(1/r,1)}× too low. `}
+    const box=el.querySelector('.reveal');box.innerHTML=`<b class="ans">${fmt(a.v,q.num?1:0)}${q.num==='×'?'×':q.num==='days'?' days':''}</b><p style="margin:.4em 0 0">${verdict}${a.txt}</p>`;box.hidden=false});
+});
+
+/* ===== timeline and open questions ===== */
+const TL=[
+['8.3','2008','HOT updates; autovacuum on by default.'],
+['8.4','2009','Visibility map and a rewritten free space map.'],
+['9.0','2010','Streaming replication and hot standby.'],
+['9.1','2011','Synchronous replication; unlogged tables.'],
+['9.2','2012','Index-only scans, built on the visibility map.'],
+['9.4','2014','Logical decoding; jsonb; freezing sets flag bits instead of overwriting xmin.'],
+['9.6','2016','Parallel query; the freeze map, so aggressive vacuums skip frozen pages.'],
+['10','2017','Logical replication; declarative partitioning; extended statistics.'],
+['11','2018','JIT compilation through LLVM, off by default.'],
+['12','2019','JIT on by default; the table access method API; B-tree suffix truncation.'],
+['13','2020','B-tree deduplication; insert-driven autovacuum; incremental sort.'],
+['14','2021','Vacuum failsafe; LZ4 as an option for TOAST; checkpoint_completion_target default 0.9.'],
+['15','2022','MERGE; LZ4 and Zstandard WAL compression; hash_mem_multiplier default 2.0; WAL_LOG becomes the default CREATE DATABASE strategy.'],
+['16','2023','HOT allowed when only BRIN-indexed columns change; developer-only direct I/O; logical decoding on standbys.'],
+['17','2024','Vacuum memory rewritten, with no 1 GB cap; incremental base backups.'],
+['18','2025','Asynchronous I/O (io_method, default worker); B-tree skip scan; the autovacuum cap; eager freezing; checksums on by default; file_copy_method = clone; uuidv7.'],
+['19','2026','REPACK, including REPACK (CONCURRENTLY); parallel autovacuum (off by default) and table scoring; JIT off by default; lz4 default for TOAST; 64-bit multixact members; wraparound warnings at 100M; pg_plan_advice; logical replication of sequences.']];
+$('tl').innerHTML=TL.map(([v,y,p])=>`<li><b>${v}<small>${y}</small></b><p>${p}</p></li>`).join('');
+const QS=[
+['64-bit transaction IDs','Rows still store 32-bit xmin and xmax, so freezing remains mandatory. Version 19 widened multixact members to 64 bits, but widening row-level IDs means changing the on-disk format, and the long-running patch series has not landed.',1],
+['Undo-based storage','An engine that updates in place and keeps old versions in an undo log would remove most bloat and much of vacuum. The table access method API (12) makes this possible outside core, but the in-core attempt (zheap) stalled, and engines built outside core have needed changes to it.',1],
+['Direct I/O','Developer-only direct I/O arrived in 16, and the asynchronous I/O of 18 supplies the read-ahead that bypassing the operating system cache would need. Production direct I/O, with shared_buffers sized as most of RAM, is the step still open.',1],
+['Separating storage from compute','Core assumes a local storage manager writing ordinary files. Managed services replace that layer beneath the buffer manager, and core has no pluggable interface for it in 19.',1],
+['Threads instead of processes','A multi-year effort to run each connection as a thread would cut the cost of a connection and simplify shared state. Nothing user-visible landed in 19.',1],
+['Better estimates across joins','Extended statistics stop at one table. Version 19 gives you a way to pin plans (pg_plan_advice), not a way to fix the estimates. That tells you how hard the problem is.',0]];
+$('qs').innerHTML=QS.map(([h,p,u])=>`<div class="card"><h3 style="margin-top:0">${h}${u?' <span class="unc">my reading</span>':''}</h3><p>${p}</p></div>`).join('');
+
+drawT();drawB();drawAV();drawM();drawL();
+}
+</script>
+
+</body>
+</html>
