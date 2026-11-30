@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Randomness by the Numbers | Ashita AI</title>
+<link rel="icon" href="/assets/images/favicon.ico">
+<link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
+<meta name="description" content="See where bell curves, Poisson counts and heavy tails come from, and learn when an average stops meaning anything.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE No. 18 in By the Numbers: a lab notebook for a numerate friend. People first, then the process, then the shape, then the catch
+   IDEA a probability bench: every section runs a process and lets the exact formula arrive last, as an ink line over the pile
+   PICTURE a Galton board on a night panel, beads falling into a bell; one switch turns the pegs into multipliers and the pile into a lognormal
+   COLOUR series paper and ink, night panel; colour by family, fixed everywhere: counts indigo, sums teal, waiting sage, skew terracotta, belief plum;
+          simulation is a light tint of the family colour, the exact formula is always an ink line, both labeled
+   TYPE JetBrains Mono titles and numbers, Inter text, as across the series
+   LAYOUT light hero with copy and stats, night panel with the board; sticky section nav; prose beside a live tool; stack below 900px */
+:root{color-scheme:light;
+--paper:#F5F6F0;--card:#FFFFFF;--ink:#141824;--muted:#555a6c;--line:#D8DAD0;
+--indigo:#4350b6;--accent:#2C4A6E;--crumb:#2C4A6E;--night:#0a0e21;
+--c1:#4856bd;--c2:#c25237;--c3:#008e95;--c4:#b07410;--c5:#a5458a;--c6:#4e9a52;
+--terra-t:#a7391e;--teal-t:#00747a;--ochre-t:#915c08;--plum-t:#913378;--sage-t:#2f7434;
+--font-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+--fam:var(--c1);--famt:var(--indigo)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;padding-top:env(safe-area-inset-top,0px);background:var(--paper);color:var(--ink);font:16.5px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--font-mono);font-weight:600;letter-spacing:-.02em;line-height:1.25;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(26px,5vw,36px)}
+h2{font-size:clamp(20px,3.4vw,24px)}
+h3{font-size:17px;letter-spacing:-.01em;margin-top:1.4em}
+p{margin:0 0 1em;max-width:68ch}
+a{color:var(--accent);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--indigo);outline-offset:2px}
+.big,.ms b,output,.stats b,.tl b,.eq,.seed,.hro b,.tbl td{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+svg text.n{font-variant-numeric:tabular-nums}
+.band{border-top:1px solid var(--line);padding-block:clamp(32px,4.5vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.gutter{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.f-count{--fam:var(--c1);--famt:var(--indigo)}
+.f-sum{--fam:var(--c3);--famt:var(--teal-t)}
+.f-wait{--fam:var(--c6);--famt:var(--sage-t)}
+.f-skew{--fam:var(--c2);--famt:var(--terra-t)}
+.f-belief{--fam:var(--c5);--famt:var(--plum-t)}
+/* site shell */
+.site-nav{max-width:1240px;margin:0 auto;padding:1rem 0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.site-nav img{height:64px;width:auto;display:block}
+.site-nav ul{list-style:none;margin:0 0 0 auto;padding:0;display:flex;gap:1.5rem;flex-wrap:wrap;max-width:none}
+.site-nav li{margin:0}
+.site-nav a{color:#000;font-family:var(--font-mono);font-size:14px;font-weight:500;text-decoration:underline}
+.site-nav a:hover{color:var(--accent)}
+footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px solid #000;padding-block:2rem;margin-top:0}
+.site-foot .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.site-foot p{margin:0;max-width:none}
+.site-foot a{color:var(--accent)}
+.more{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;max-width:none}
+.more .grp{font:500 12px/1 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#555);flex-basis:100%;margin-top:10px}
+.more .grp:first-child{margin-top:0}
+/* hero */
+.hero{border-top:0;padding-top:clamp(20px,3vw,36px);padding-bottom:22px}
+.hero .top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:26px 44px;align-items:end}
+.crumb{font:500 12px/1.4 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--crumb);margin:0 0 12px;max-width:none}
+.crumb a{color:inherit;text-decoration:underline}
+.deck{font-size:18.5px;line-height:1.55;max-width:62ch}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 22px}
+.stats div{border-top:2px solid var(--ink);padding-top:8px}
+.stats b{display:block;font-weight:500;font-size:clamp(22px,2.5vw,29px);line-height:1.15;white-space:nowrap}
+.stats span{font-size:14px;color:var(--muted);display:block;line-height:1.42}
+/* night panel: the board keeps the dark palette inside the light site */
+.pageband{--paper:#0a0e21;--card:#15192b;--ink:#e8ebf3;--muted:#a5aabb;--line:#2f3768;--indigo:#9cadf1;--accent:#c4cff9;--fam:#9cadf1;
+background:var(--night);color:var(--ink);width:min(1240px,calc(100% - 32px));margin:14px auto;border-radius:14px;padding:clamp(14px,2.4vw,24px)}
+.board{position:relative;height:clamp(320px,40vw,470px)}
+.board canvas{position:absolute;inset:0;width:100%;height:100%}
+.heroctl{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:10px}
+.pageband button{background:#141a3a}
+.pageband button[aria-pressed=true]{background:#1d2552}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0}
+.seg button+button{border-left:1px solid var(--line)}
+.hro{display:flex;flex-wrap:wrap;gap:6px 26px;font-size:14px;color:var(--muted);margin-top:10px}
+.hro b{color:var(--ink);font-size:17px;margin-right:6px}
+.hnote{font-size:13.5px;color:var(--muted);margin:8px 0 0;max-width:none}
+.hkey{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13.5px;color:var(--muted);margin-top:6px}
+.hkey i{display:inline-block;width:14px;height:10px;border-radius:2px;vertical-align:middle;margin-right:6px}
+/* sticky section nav */
+.toc{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px);background:var(--paper);border-block:1px solid var(--line);scrollbar-width:thin}
+.toc a{flex:none;color:var(--ink);text-decoration:none;font-size:15px;padding:0 14px;min-height:44px;display:inline-flex;align-items:center;border-radius:999px;border:1px solid var(--line)}
+.toc a:hover,.toc a:focus-visible{background:var(--card);border-color:var(--accent)}
+.toc a.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--card)}
+/* layout */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:clamp(24px,4vw,56px);align-items:start}
+.two+.two{margin-top:clamp(28px,4vw,48px)}
+.part{font:600 13px/1.4 var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--famt);margin:0 0 6px}
+.tool{border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.4vw,24px);background:var(--card)}
+.tool h3:first-child,.tool .cap:first-child{margin-top:0}
+.cap{font-weight:600;font-size:15px;margin:0 0 8px}
+.res{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-bottom:6px}
+.big{font-weight:700;font-size:clamp(34px,5vw,50px);line-height:1;letter-spacing:-.03em;white-space:nowrap;color:var(--famt)}
+.tag{font-weight:600}
+.sub{font-size:15px;color:var(--muted);margin:0 0 6px;max-width:none}
+.ms{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.4em,1fr));gap:8px 14px;margin:8px 0 4px}
+.ms div{border-top:1px solid var(--line);padding-top:5px}
+.ms b{display:block;font-size:17px;line-height:1.25}
+.ms span{font-size:13.5px;color:var(--muted);line-height:1.35;display:block}
+.ctl{display:grid;grid-template-columns:minmax(0,9.8em) minmax(0,1fr) 6.2em;align-items:center;gap:4px 12px;margin:2px 0}
+.ctl label{font-size:15px}
+.ctl.sel{grid-template-columns:minmax(0,9.8em) minmax(0,1fr)}
+.ctl.sel select{width:100%}
+.ctl output{text-align:right;white-space:nowrap;font-weight:600;font-size:15px}
+input[type=range]{width:100%;height:44px;accent-color:var(--fam);cursor:pointer;margin:0}
+.pre{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+button,select{font:500 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+select{font-size:16px}
+button:hover{border-color:var(--fam)}
+button[aria-pressed=true]{border-color:var(--fam);box-shadow:inset 0 0 0 1px var(--fam)}
+button.go{background:color-mix(in srgb,var(--fam) 14%,var(--card));border-color:var(--fam);font-weight:600}
+[hidden]{display:none!important}
+/* charts */
+.fig{position:relative;min-height:250px;margin-top:10px}
+.fig.tall{min-height:320px}.fig.short{min-height:190px}.fig.strip{min-height:130px}
+.fig.sq{min-height:0;aspect-ratio:1/1;max-width:380px;margin-inline:auto}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,system-ui,sans-serif;fill:var(--muted);paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+svg text.n{font-family:var(--font-mono);font-size:12px}
+svg text.k{fill:var(--ink);font-weight:600}
+svg text.f{fill:var(--famt);font-weight:700}
+svg .ax{stroke:var(--line);stroke-width:1}
+svg .gr{stroke:var(--line);stroke-width:1;stroke-dasharray:2 4}
+svg .bar{fill:color-mix(in srgb,var(--fam) 34%,transparent);stroke:color-mix(in srgb,var(--fam) 70%,transparent);stroke-width:1}
+svg .ex{fill:none;stroke:var(--ink);stroke-width:2}
+svg .ex2{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-dasharray:6 5}
+svg .exd{fill:var(--ink)}
+svg .exo{fill:var(--card);stroke:var(--ink);stroke-width:2}
+svg .sim{fill:var(--fam)}
+svg .simline{fill:none;stroke:var(--fam);stroke-width:2}
+svg .hl{fill:none;stroke:var(--ink);stroke-width:2.5}
+svg .ref{stroke:var(--c4);stroke-width:4;stroke-linecap:round}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px;color:var(--muted);margin:6px 0 0}
+.key i{display:inline-block;width:16px;height:11px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.key .s i{background:color-mix(in srgb,var(--fam) 34%,transparent);border:1px solid color-mix(in srgb,var(--fam) 70%,transparent)}
+.key .e i{height:0;border-top:2px solid var(--ink);border-radius:0}
+.key .d i{height:0;border-top:2px dashed var(--ink);border-radius:0}
+.key .r i{height:4px;background:var(--c4)}
+.key .o i{width:11px;border-radius:50%;background:var(--card);border:2px solid var(--ink)}
+.note{font-size:14.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin:12px 0 0;max-width:none}
+.note b{color:var(--ink);font-weight:600}
+.seed{font-size:13px}
+.formula{border:1px solid var(--line);border-left:3px solid var(--fam);border-radius:0 10px 10px 0;background:var(--card);padding:14px 16px 4px;margin:0 0 1.2em;max-width:68ch}
+.formula .lab{font-size:13.5px;font-weight:600;color:var(--famt);margin:0 0 6px}
+.eq{font-size:16px;line-height:1.6;padding:2px 0 8px;overflow-x:auto;white-space:nowrap}
+.formula p{font-size:15.5px}
+.flag{display:inline-block;font-size:12px;font-weight:600;color:var(--ochre-t);border:1px solid currentColor;border-radius:999px;padding:0 7px;white-space:nowrap;vertical-align:1px}
+.seen{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:14px 28px;margin-top:clamp(24px,3vw,40px);border-top:2px solid var(--fam);padding-top:16px}
+.seen h3{margin:0}
+.seen p{margin:0 0 .6em;font-size:15.5px;max-width:80ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card h3{margin:0 0 6px}
+.card p{font-size:15.5px;margin:0}
+.grid10{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:3px;margin:8px 0 2px}
+.grid10 i{aspect-ratio:1;border-radius:3px;border:1.5px solid color-mix(in srgb,var(--fam) 70%,transparent);background:transparent}
+.grid10 i.h{background:color-mix(in srgb,var(--fam) 55%,transparent)}
+.grid10 i.run{outline:2.5px solid var(--ink);outline-offset:0}
+.tbl{width:100%;border-collapse:collapse;font-size:14.5px;margin:8px 0 0}
+.tbl th,.tbl td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.tbl thead th{font-weight:600;color:var(--muted);font-size:13.5px}
+.tbl td{font-size:13.5px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.chips button{font-size:14px}
+.tree{overflow-x:auto;margin-top:18px}
+.treein{position:relative;width:max(100%,680px);height:440px}
+.treein>svg{position:absolute;inset:0;width:100%;height:100%}
+.tree .edge{fill:none;stroke:var(--muted);stroke-width:1.6;opacity:.7}
+.tree .edge.on{stroke:var(--ink);stroke-width:3;opacity:1}
+.tree .hit{fill:none;stroke:transparent;stroke-width:22;cursor:pointer;pointer-events:stroke;outline:none}
+.tree .hit:focus-visible{stroke:color-mix(in srgb,var(--indigo) 45%,transparent)}
+.tree .node rect{stroke-width:1.5}
+.tree text.nd{font:600 13.5px Inter,system-ui,sans-serif;fill:var(--ink);stroke:none}
+.pq .opts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.pq button.ok{border-color:var(--teal-t);box-shadow:inset 0 0 0 2px var(--teal-t)}
+.pq button.no{border-color:var(--terra-t);box-shadow:inset 0 0 0 1px var(--terra-t)}
+.pq .ans{font-size:15.5px;border-top:1px solid var(--line);padding-top:10px}
+.pq .ans b{color:var(--teal-t)}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:18px;padding:13px 0;border-top:1px solid var(--line)}
+.tl b{font-size:21px;line-height:1.15;color:var(--indigo)}
+.tl p{margin:0;font-size:15.5px;max-width:72ch}
+.tl strong{display:block;margin-bottom:2px}
+.q{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
+.books p{max-width:72ch}
+.src{font-size:14.5px;columns:2 340px;column-gap:40px;padding-left:1.1em}
+.src li{margin-bottom:6px;break-inside:avoid;overflow-wrap:anywhere}
+.verified{font-size:14.5px;color:var(--muted)}
+main>.band:first-child{border-top:0}
+#series .note{border-top:0;padding-top:0;margin:0 0 16px}
+@media(max-width:900px){.two,.hero .top,.seen{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.board{height:330px}.hro{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}.grid10{grid-template-columns:repeat(10,minmax(0,1fr))}}
+@media(max-width:480px){.ctl.sel{grid-template-columns:minmax(0,1fr)}.ctl{grid-template-columns:minmax(0,1fr) 6.2em}.ctl input{grid-column:1/-1;grid-row:2}.stats b{font-size:20px}.deck{font-size:17px}body{font-size:16px}.tbl th,.tbl td{padding:5px 4px}}
+@media print{.site-nav,.toc,.pageband,.pre,.ctl,.chips,.opts{display:none}.band{padding-block:16px}.tool,.card,.fig,.formula{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="gutter"><div class="site-nav">
+  <a href="/" style="border:none"><img src="/assets/images/ashita.jpg" alt="Ashita AI"></a>
+  <ul>
+    <li><a href="/">Home</a></li>
+    <li><a href="/projects/">Projects</a></li>
+    <li><a href="/blog/">Blog</a></li>
+    <li><a href="/by-the-numbers/">By the Numbers</a></li>
+    <li><a href="/about/">About</a></li>
+    <li><a href="/contact/">Contact</a></li>
+  </ul>
+</div></header>
+
+<header class="band hero" id="top">
+<div class="wrap">
+<p class="crumb"><a href="/by-the-numbers/">By the Numbers</a> / Randomness</p>
+<div class="top">
+<div>
+<h1>Randomness by the Numbers</h1>
+<p class="deck">Most of what you know about chance rests on one number, the average. This page shows where the shapes of chance come from, and when the average stops telling you anything.</p>
+<p class="deck">Add many small pushes and you get a bell curve. Multiply them and you get a lopsided curve called the lognormal. Count rare, independent events and you get a Poisson. Let the big get bigger and you get a power law.</p>
+<p class="deck">Know the process and you know the shape. Know the shape and you know which statistics still work. The story starts in 1654, with a gambler's question that set Blaise Pascal and Pierre de Fermat writing letters.</p>
+</div>
+<div class="stats">
+<div><b>≈ 7</b><span>Longest run of heads or tails to expect in 100 fair flips. A run of six or more turns up 8 times in 10, far more often than people expect.</span></div>
+<div><b>10<sup>135</sup> yr</b><span>How often a 25-sigma day would come if returns were normal. The universe is 1.4 × 10<sup>10</sup> years old.</span></div>
+<div><b>109 vs 108.7</b><span>Prussian corps-years, out of 200, with no deaths from horse kicks: 109 counted, 108.7 predicted by the Poisson formula.</span></div>
+<div><b>1 in 15</b><span>Words in <i>Moby-Dick</i> that are "the". Just 96 different words make up half the book.</span></div>
+</div>
+</div>
+</div>
+</header>
+<div class="pageband">
+<div class="board" id="board"><canvas id="boardCv" role="img" aria-label="A Galton board. Beads fall through twelve rows of pegs and pile up in bins. In add mode each peg moves a bead left or right and the pile forms a bell. In multiply mode each peg multiplies the bead's value by 1.2 or divides it by 1.2, the pegs fan out unevenly and the pile leans into a lognormal."></canvas></div>
+<div class="heroctl">
+<div class="seg" role="group" aria-label="What each peg does"><button id="hAdd" aria-pressed="true">Pegs add</button><button id="hMul" aria-pressed="false">Pegs multiply</button></div>
+<button id="hDrop">Drop 500 beads</button><button id="hFast">Add 5,000 at once</button><button id="hClear">Clear</button>
+</div>
+<div class="hro" aria-live="polite" id="hRead"></div>
+<div class="hkey"><span><i style="background:#9cadf1"></i>beads, pegs add</span><span><i style="background:#e0805f"></i>beads, pegs multiply</span><span><i style="background:#e8ebf3;height:3px"></i>exact formula for this many beads</span></div>
+<p class="hnote">Twelve rows of pegs. Adding: each peg moves a bead one step left or right with equal chance, so the bins follow the binomial. Even with twelve rows, that is close to a bell. Multiplying: each peg multiplies the bead's value by 1.2 or divides it by 1.2. The bins are equal slices of value. The same coin flips now pile up lopsided, with the average above the middle. Toy assumptions: perfectly fair pegs, no bouncing between bins. Seeded, so the same clicks give the same pile.</p>
+</div>
+<nav class="toc" aria-label="Sections" id="toc"><a href="#coins">Coins</a><a href="#sums">Sums</a><a href="#poisson">Rare events</a><a href="#waiting">Waiting</a><a href="#products">Products</a><a href="#power">Power laws</a><a href="#cauchy">No average</a><a href="#student">Small samples</a><a href="#belief">Belief</a><a href="#family">Family tree</a><a href="#practice">Practice</a><a href="#changed">What changed</a><a href="#open">Open questions</a><a href="#reading">Reading</a><a href="#sources">Sources</a></nav>
+
+<main>
+<!-- 1 COINS -->
+<section class="band f-count" id="coins"><div class="wrap">
+<div class="two">
+<div>
+<p class="part">Part 1 · Counts</p>
+<h2>Coins and counts: the binomial</h2>
+<p>In 1654 a French writer and gambler named Antoine Gombaud, who called himself the Chevalier de Méré, brought Blaise Pascal a puzzle. It had beaten mathematicians since Luca Pacioli printed a version of it in 1494. Two players agree that the first to win a set number of rounds takes the pot, and then they are interrupted. How should they split the money?</p>
+<p>Pascal wrote to Pierre de Fermat, a lawyer in Toulouse who did mathematics for pleasure. Over that summer the two settled it by post.</p>
+<p>Pascal's opening letter is lost. In the earliest surviving letter from Pascal, dated 29 July 1654, he accepts Fermat's answer and offers a shorter method of his own. Fermat's reply to it is lost. By 24 August they were disputing whether Fermat's counting method worked for three players.</p>
+<p>Fermat's method was to list every case. Suppose one player needs two more wins and the other needs three.</p>
+<p>Four more rounds would settle it. So write down all 16 ways those rounds could fall and count how many each player wins. Split the pot in that ratio, 11 to 5.</p>
+<p>Pascal got the same answer by working backward from the end of the game, using the triangle of numbers that now carries his name. Mathematicians in China and Persia had drawn that triangle centuries before him.</p>
+<p>Strip a game down to one round and you have what is now called a Bernoulli trial, after Jacob Bernoulli: one try, two outcomes, a fixed chance <i>p</i> of success. Repeat the trial <i>n</i> times, with no round influencing the next, and count the successes. That count follows the <b>binomial distribution</b>.</p>
+<p>Fermat's insight is the whole idea. Every particular sequence with <i>k</i> successes is equally likely, so the shape comes from counting how many such sequences there are.</p>
+<p>The pile peaks near <i>n</i> × <i>p</i> and spreads only with the square root of <i>n</i>. Flip 10 fair coins and the head count typically strays about 1.6 from 5. Flip 1,000 and it strays about 16 from 500. That typical distance from the average is called the <b>standard deviation</b>.</p>
+<p>A hundred times the flips buys only ten times the spread, so the share of heads closes in on one half. Bernoulli proved this law of large numbers in <i>Ars Conjectandi</i>, published in 1713, eight years after he died.</p>
+<div class="formula"><p class="lab">The formula, read aloud</p>
+<div class="eq">P(<i>k</i> heads) = C(<i>n</i>, <i>k</i>) · <i>p</i><sup><i>k</i></sup> · (1 − <i>p</i>)<sup><i>n</i>−<i>k</i></sup></div>
+<p>The chance of exactly <i>k</i> successes has two parts. C(<i>n</i>, <i>k</i>) counts the orders the successes could come in. The rest is the chance of any one order: <i>k</i> successes at <i>p</i> each, and <i>n</i> − <i>k</i> failures at 1 − <i>p</i> each.</p>
+<p>Picture walking a grid of city blocks where every step goes east or north. Every route of <i>n</i> steps that ends <i>k</i> blocks east is equally likely, so all that matters is how many such routes exist. That count is C(<i>n</i>, <i>k</i>): of the 1,024 possible ten-flip sequences, 252 have exactly five heads.</p></div>
+</div>
+<div class="tool" id="t1">
+<p class="cap">Flip <i>n</i> coins, then do it again and again</p>
+<div class="res"><span class="big" id="s1Big">5.00</span><span class="tag">average heads per run</span></div>
+<p class="sub" id="s1Sub"></p>
+<div class="fig tall"><svg id="s1Svg" role="img" aria-label="Histogram of heads per run with the exact binomial probabilities as dots"></svg></div>
+<div class="key"><span class="s"><i></i>simulated runs</span><span class="o"><i></i>exact binomial</span></div>
+<div class="ctl"><label for="s1N">Coins per run</label><input type="range" id="s1N" min="1" max="60" step="1" value="10"><output id="s1NO"></output></div>
+<div class="ctl"><label for="s1P">Chance of heads</label><input type="range" id="s1P" min="0.05" max="0.95" step="0.05" value="0.5"><output id="s1PO"></output></div>
+<div class="ctl"><label for="s1R">Runs</label><input type="range" id="s1R" min="0" max="4" step="1" value="2"><output id="s1RO"></output></div>
+<div class="pre"><button class="go" id="s1Go">Watch it converge</button><button id="s1New">New sample</button></div>
+<p class="note"><b>Toy assumptions:</b> independent flips with a fixed chance of heads. Each run flips <i>n</i> coins and counts the heads; bars are the share of runs at each count, dots are the formula. <b>Check:</b> with 40,000 runs, the simulated counts pass a chi-square test against the formula (p &gt; 0.001) for 10, 20 and 50 coins. A chi-square test checks whether counts match a formula. <span class="seed" id="s1Seed"></span></p>
+</div>
+</div>
+
+<div class="two">
+<div>
+<h3>The surprise: real randomness is streaky</h3>
+<p>Ask people to invent a sequence of coin flips and they switch between heads and tails too often, as if the coin had to even out. Real coins have no memory.</p>
+<p>In 1991 the psychologists Maya Bar-Hillel and Willem Wagenaar reviewed decades of these experiments. They found the same habit nearly everywhere. People expect shorter runs than chance produces, and they write shorter runs too.</p>
+<p>In 100 fair flips the longest run of the same face averages about seven. The statistician Mark Schilling describes a classroom test, first run by Pál Révész.</p>
+<p>Half the class tosses a coin 200 times and half invents 200 tosses. The teacher sorts the papers by their longest run, because invented sequences almost always have runs that are too short. Schilling gets about 85% right.</p>
+<p>The same arithmetic sits under the long argument about the hot hand in basketball. In 1985 Thomas Gilovich, Robert Vallone and Amos Tversky found that players' shooting streaks were no longer than chance would produce. In 2018 Joshua Miller and Adam Sanjurjo showed that the usual way of counting streaks in short sequences is biased toward finding nothing, and the debate reopened. <span class="flag">contested</span></p>
+</div>
+<div class="tool">
+<p class="cap">100 flips, and the longest run in them</p>
+<div class="res"><span class="big" id="s1bBig">7</span><span class="tag">longest run this time</span></div>
+<p class="sub" id="s1bSub"></p>
+<div class="grid10" id="s1bGrid" role="img" aria-label="One hundred coin flips, heads filled, tails open, longest run outlined"></div>
+<div class="fig short"><svg id="s1bSvg" role="img" aria-label="Distribution of the longest run across many sequences of 100 flips, with the exact distribution"></svg></div>
+<div class="key"><span class="s"><i></i>10,000 simulated sequences</span><span class="o"><i></i>exact distribution</span></div>
+<div class="pre"><button class="go" id="s1bGo">Flip 100 again</button></div>
+<p class="note"><b>Toy assumptions:</b> a fair coin, flips independent; a run is a stretch of the same face, heads or tails. Filled squares are heads; the outline marks the longest run. The exact distribution comes from tracking the current run length flip by flip, the recursion Schilling describes. <b>Check:</b> 40,000 simulated sequences match it (chi-square p &gt; 0.001). <span class="seed" id="s1bSeed"></span></p>
+</div>
+</div>
+
+<div class="seen">
+<h3>Where you have seen this</h3>
+<div><p>Opinion polls are binomial counts. A poll of 1,000 people has a margin of error of about 3 points, and the margin shrinks only with the square root of the sample size. Factories count defective parts per batch the same way. The 30-year earthquake odds in <a href="/by-the-numbers/earthquakes/#odds">Earthquakes by the Numbers</a> can be read as a string of yearly trials, each with a small chance of a big one.</p></div>
+</div>
+</div></section>
+
+<!-- 2 SUMS -->
+<section class="band f-sum" id="sums"><div class="wrap">
+<div class="two">
+<div>
+<p class="part">Part 2 · Sums</p>
+<h2>Sums make bells: the normal curve</h2>
+<p>Abraham de Moivre reached London in his early twenties, a Protestant refugee from France, and never got the university post his talent deserved. He lived by tutoring mathematics and answering gamblers' questions.</p>
+<p>On 12 November 1733 he had a seven-page Latin paper printed for friends. In it he did something nobody had managed. He found a smooth curve that matches the binomial closely when the number of trials is large.</p>
+<p>It was the bell curve, 76 years before Carl Friedrich Gauss used it for errors in astronomy and got his name attached to it. Only two copies of de Moivre's paper are known to survive.</p>
+<p>Some 140 years later Francis Galton built a machine to show where the curve comes from. His quincunx, made to his design by the London instrument makers Tisley and Spiller in 1873 and now at University College London, pours lead shot through rows of pins. Each pin knocks a pellet left or right, and the pellets pile up in a bell. The board at the top of this page is a digital one.</p>
+<p>The reason is the <b>central limit theorem</b>. Add up many independent pushes, none of them dominating, and the total forgets what the pushes looked like. Coin flips, dice, uniform numbers and waiting times have wildly different shapes, but their sums all drift toward the same bell.</p>
+<p>To get the exact shape of a sum, you count every way the parts can land on each total. Two dice can land on 7 in six ways and on 2 in only one way. So 7 is the most common roll. Add more dice and those counts smooth into the bell.</p>
+<p>Two numbers fix the bell. The mean, or average, sets where it peaks. The standard deviation sets how wide it is. They give the familiar rule of thumb that about 68% of outcomes fall within one standard deviation of the mean, 95% within two and 99.7% within three.</p>
+<p>The rest is the tail: the far ends of the curve, where the rare, extreme values live. A <b>heavy tail</b> thins out more slowly than the bell's, so extremes come far more often. Most of the trouble on this page happens in the tails.</p>
+<div class="formula"><p class="lab">The formula, read aloud</p>
+<div class="eq"><i>f</i>(<i>x</i>) = 1 ⁄ (<i>σ</i>√(2π)) · e<sup>−(<i>x</i> − <i>μ</i>)² ⁄ (2<i>σ</i>²)</sup></div>
+<p>The height of the curve depends only on how many standard deviations <i>σ</i> the value <i>x</i> sits from the mean <i>μ</i>, and it falls with the square of that distance. One step out, the curve is at 61% of its peak; two steps, 14%; three, 1.1%; four, 0.03%. The constant in front makes the total area 1.</p></div>
+</div>
+<div class="tool">
+<p class="cap">Add up <i>k</i> random numbers, many times</p>
+<div class="res"><span class="big" id="s2Big">0.00</span><span class="tag">largest gap from the bell</span></div>
+<p class="sub" id="s2Sub"></p>
+<div class="fig tall"><svg id="s2Svg" role="img" aria-label="Histogram of sums with the normal curve of the same mean and spread"></svg></div>
+<div class="key"><span class="s"><i></i>20,000 simulated sums</span><span class="e"><i></i>exact normal curve, same mean and spread</span></div>
+<div class="ms" id="s2Ms"></div>
+<div class="ctl sel"><label for="s2Src">Each part is a</label><select id="s2Src"><option value="coin">coin: 0 or 1 (a Galton peg)</option><option value="die">die: 1 to 6</option><option value="unif">uniform: 0 to 1</option><option value="expo" selected>wait: exponential, mean 1</option></select></div>
+<div class="ctl"><label for="s2K">Parts added, k</label><input type="range" id="s2K" min="1" max="50" step="1" value="3"><output id="s2KO"></output></div>
+<div class="pre"><button id="s2Band" aria-pressed="false">Shade 68, 95, 99.7</button><button id="s2New">New sample</button></div>
+<p class="note"><b>Toy assumptions:</b> each sum adds <i>k</i> independent draws. The ink curve is the normal with the same mean and standard deviation as the sum. The largest gap is the biggest difference between the share of sums below any value and the bell's share (the Kolmogorov distance; dice and coins are compared at half-steps). <b>Check:</b> the samplers match the exact sum distributions (convolution for dice, the Irwin-Hall formula for uniforms, the gamma for waits) within the Kolmogorov-Smirnov (KS) limit at the 0.001 level. For waits the gap falls from 0.16 at <i>k</i> = 1 to 0.03 at <i>k</i> = 32, roughly as 1/√<i>k</i>. <span class="seed" id="s2Seed"></span></p>
+</div>
+</div>
+
+<div class="two">
+<div>
+<h3>The surprise: the theorem has fine print</h3>
+<p>The central limit theorem has one condition. Each push must have a finite variance. <b>Variance</b> is the standard deviation squared, one number for how widely the pushes scatter.</p>
+<p>Most physical pushes pass this test. Some processes throw out values so large, so often, that the variance is infinite. Then averages never settle and sums never turn into bells.</p>
+<p><a href="#cauchy">Part 7</a> builds one from a lighthouse.</p>
+<p>The fine print matters most in the tails, where models are used to price risk. In August 2007 quantitative hedge funds were taking heavy losses. Goldman Sachs's chief financial officer, David Viniar, told the <i>Financial Times</i>: "We were seeing things that were 25-standard deviation moves, several days in a row."</p>
+<p>Take him literally. A sigma is one standard deviation. If daily moves followed the bell, one 25-sigma day would come about once in 10<sup>135</sup> years. The universe is 1.4 × 10<sup>10</sup> years old.</p>
+<p>Several such days in a row are not bad luck. They show that the model's tails were far too thin.</p>
+<p>Kevin Dowd, John Cotter, Chris Humphrey and Margaret Woods later worked through the arithmetic. Their paper is called "How Unlucky is 25-Sigma?" The tool does the same sum for any number of sigmas. It also runs a heavy-tailed model for comparison.</p>
+</div>
+<div class="tool">
+<p class="cap">How rare is a <i>k</i>-sigma day?</p>
+<div class="res"><span class="big" id="s2bBig"></span><span class="tag" id="s2bTag">years between days this bad, if moves were normal</span></div>
+<p class="sub" id="s2bSub"></p>
+<div class="fig strip"><svg id="s2bSvg" role="img" aria-label="Log scale of waiting times from a human lifetime to the age of the universe, with markers for the normal and heavy-tailed answers"></svg></div>
+<div class="ctl"><label for="s2bK">Size of the day</label><input type="range" id="s2bK" min="1" max="25" step="0.5" value="25"><output id="s2bKO"></output></div>
+<div class="ms" id="s2bMs"></div>
+<p class="note"><b>Toy assumptions:</b> 252 trading days a year, days independent, losses only (one tail). "Heavy tails" means a Student's t distribution (see <a href="#student">Part 8</a>) with 3 degrees of freedom scaled to the same standard deviation, a common stand-in for daily returns. These shapes illustrate the arithmetic, not any real market, and this is not investment advice. <b>Check:</b> the normal tail comes from the incomplete gamma function and, beyond 8 sigma, from its asymptotic series; where both apply they agree to a millionth.</p>
+</div>
+</div>
+
+<div class="seen">
+<h3>Where you have seen this</h3>
+<div><p>The hurricane forecast cone in <a href="/by-the-numbers/hurricanes/#forecast">Hurricanes by the Numbers</a> is sized so that two-thirds of past track errors fall inside it, a one-sigma idea drawn on a map. The timing jitter in <a href="/by-the-numbers/rhythm/#groove">Rhythm</a> is drawn from the normal curve. In <a href="/by-the-numbers/synthesis/#unison">Synthesis</a>, detuned voices with random start phases add up like a random walk, more slowly than voices in step. Quetelet's chest measurements, in <a href="#practice">Practice</a>, are the classic real bell.</p></div>
+</div>
+</div></section>
+
+<!-- 3 POISSON -->
+<section class="band f-count" id="poisson"><div class="wrap">
+<div class="two">
+<div>
+<p class="part">Part 3 · Rare events</p>
+<h2>Rare events in a big crowd: the Poisson</h2>
+<p>Ladislaus Bortkiewicz was born in St Petersburg in 1868, trained in law and became one of the first people to treat statistics as a subject in its own right. In 1898 he published a short book, <i>Das Gesetz der kleinen Zahlen</i> (The Law of Small Numbers). Its most famous example is Prussian soldiers killed by horse kicks.</p>
+<p>He had the deaths for each army corps in each year from 1875 to 1894. In his best-known table, ten corps over 20 years, there were 122 deaths in 200 corps-years, an average of 0.61 deaths per corps per year. Most corps-years had none, some had one, a few had two, and once a corps lost four men. What struck Bortkiewicz was how closely the pile matched a formula Siméon-Denis Poisson had published in 1837.</p>
+<p>The <b>Poisson distribution</b> is the binomial taken to an extreme: a huge number of chances, each tiny, each independent of the others, with a steady average. Think of thousands of soldiers, each with a small chance of a fatal kick in a year. Or billions of atoms, each with a minute chance of decaying in the next second. You don't need to know how many chances there are, only the average count, <i>λ</i>.</p>
+<p>R. D. Clarke was an actuary at the Prudential when the V-1 flying bombs fell on London in 1944. Londoners often claimed that the hits fell in clusters, bunching in some districts and sparing others.</p>
+<p>Clarke took 144 square kilometers of south London, cut it into 576 squares of a quarter of a square kilometer each, and counted the 537 bombs that fell in them. If the bombs fell at random, Poisson's formula predicted 226.7 squares with no hits and 7.1 with four; he found 229 and 7.</p>
+<p>The shape has a single knob. With <i>λ</i> well below 1, the pile is mostly zeros. Around 4, it is a lopsided hump. Past about 20, it is close to a bell, because a Poisson count is itself a sum of many smaller counts.</p>
+<p>Its variance always equals its mean, which gives a quick test for pure chance: divide the variance of the counts by their mean and see whether you get about 1.</p>
+<div class="formula"><p class="lab">The formula, read aloud</p>
+<div class="eq">P(<i>k</i> events) = <i>λ</i><sup><i>k</i></sup> e<sup>−<i>λ</i></sup> ⁄ <i>k</i>!</div>
+<p>Out of <i>n</i> tiny chances of size <i>p</i>, there are about <i>n</i><sup><i>k</i></sup>/<i>k</i>! ways to pick which <i>k</i> come off, and each set comes off with chance <i>p</i><sup><i>k</i></sup>. Together that is <i>λ</i><sup><i>k</i></sup>/<i>k</i>!, since <i>λ</i> = <i>np</i>. Multiply by e<sup>−<i>λ</i></sup>, the chance that none of the rest come off.</p>
+<p>Raindrops on paving stones are the picture: in a light shower every stone gets its count from the same recipe, and the recipe needs only the average per stone. At Bortkiewicz's 0.61 it gives 54% of corps-years with no death, 33% with one and 10% with two.</p></div>
+<h3>The surprise: chance looks clumpy</h3>
+<p>Look at a random map in the tool and you will see clumps and holes: a square with four or five hits, a patch with none. Our eyes read those as a pattern. Psychologists call it the clustering illusion, and Clarke's analysis is the classic correction.</p>
+<p>Switch to clustered hits. The map may look much the same, but the numbers change. The variance now runs several times the mean, because hits arrive in groups.</p>
+<p>The test works in reverse too. Counts that vary more than Poisson allows are a clue that something links the events, such as contagion, a shared cause or a batch.</p>
+</div>
+<div class="tool">
+<p class="cap" id="s3Cap">Scatter 537 hits over 576 squares</p>
+<div class="res"><span class="big" id="s3Big">1.00</span><span class="tag">variance ÷ mean (about 1 for pure chance)</span></div>
+<p class="sub" id="s3Sub"></p>
+<div class="fig sq" id="s3MapBox"><svg id="s3Map" role="img" aria-label="Map of 576 squares with hits marked; squares shaded by number of hits"></svg></div>
+<div id="s3TblBox" hidden></div>
+<div class="fig short"><svg id="s3Svg" role="img" aria-label="Number of squares by hit count, with the Poisson prediction"></svg></div>
+<div class="key"><span class="s"><i></i>counted</span><span class="o"><i></i>Poisson formula with the same average</span></div>
+<div class="pre" role="group" aria-label="Data"><button id="s3Rand" aria-pressed="true">Random hits</button><button id="s3Clus" aria-pressed="false">Clustered hits</button><button id="s3V1" aria-pressed="false">Clarke's London, 1946</button><button id="s3Horse" aria-pressed="false">Bortkiewicz's corps, 1898</button><button id="s3Alpha" aria-pressed="false">Rutherford and Geiger, 1910</button></div>
+<div class="pre"><button id="s3New">New sample</button></div>
+<p class="note"><b>Toy assumptions:</b> random mode drops each hit anywhere with equal chance, independently. Clustered mode drops the same 537 hits around about 90 random centers, so the average density is the same but hits travel in groups. Real data: Clarke's squares, Bortkiewicz's 200 corps-years and Rutherford and Geiger's 2,608 eighth-minute counts of alpha particles from a radioactive source. <b>Check:</b> over the first 100 seeded maps, the counts per square pass chi-square tests against Poisson(0.932) (p = 0.980) and against the exact binomial (p = 0.947). On 95% of random maps, variance ÷ mean falls between 0.89 and 1.14. Clustered maps average 3.7. <span class="seed" id="s3Seed"></span></p>
+</div>
+</div>
+<div class="seen">
+<h3>Where you have seen this</h3>
+<div><p>Random arrivals at a checkout form a Poisson stream, the starting assumption behind most of <a href="/by-the-numbers/queues/#little">Queues by the Numbers</a>. Its <a href="/by-the-numbers/queues/#bursts">Bursts</a> section shows what happens when arrivals clump: the same average, a far longer line. <a href="/by-the-numbers/earthquakes/#odds">Earthquakes</a> sets the forgetful Poisson model of big quakes against one with memory. And William Gosset, of <a href="#student">Part 8</a>, rediscovered the formula in 1907 while counting yeast cells under a microscope at the Guinness brewery.</p></div>
+</div>
+</div></section>
+
+<!-- 4 WAITING -->
+<section class="band f-wait" id="waiting"><div class="wrap">
+<div class="two">
+<div>
+<p class="part">Part 4 · Waiting</p>
+<h2>Waiting: the exponential, gamma and Weibull</h2>
+<p>In 1909 Agner Krarup Erlang, a mathematician at the Copenhagen Telephone Company, published a short paper on telephone calls. Calls, he showed, behave like the horse kicks: many subscribers, each unlikely to pick up the phone in any given minute. Count calls per minute and you get a Poisson.</p>
+<p>Ask a different question, how long until the next call, and you get its twin, the <b>exponential distribution</b>. Erlang's work became the foundation of queueing theory, and the unit of telephone traffic carries his name.</p>
+<p>The exponential comes from a process with no memory. If an event has the same small chance of happening in every second, however long it has been, then waiting tells you nothing. A radioactive atom that has survived a thousand years is exactly as likely to decay this second as a fresh one.</p>
+<p>Wait for the <i>k</i>-th event instead of the first and you get the <b>gamma distribution</b>. Now let the chance per second change with age. It might rise as parts wear, or fall as early defects are found and removed. Then you get the <b>Weibull</b>, named for the Swedish engineer Waloddi Weibull, who promoted it in 1951.</p>
+<p>The exponential has no hump. It starts at its peak and slopes down forever. Most waits are short, but a few long ones pull the average up. The <b>median</b> wait, the middle one, is only 69% of the average.</p>
+<p>Its memorylessness is stranger still. Having waited 10 minutes for something that happens on average every 10 minutes, you can expect to wait another 10 minutes.</p>
+<div class="formula"><p class="lab">The formula, read aloud</p>
+<div class="eq">P(still waiting after <i>t</i>) = e<sup>−<i>t</i> ⁄ <i>m</i></sup></div>
+<p>The chance you are still waiting shrinks by the same fraction in every minute, whatever happened before, with <i>m</i> the mean wait. Radioactive half-life follows the same rule. With a 10-minute mean, a quarter of waits outlast 13.9 minutes and a tenth outlast 23. Because the rule never looks back, the chance of surviving another <i>t</i> minutes is the same after any delay.</p></div>
+<h3>The surprise: the bus you catch was late</h3>
+<p>Buses run every 10 minutes on average and you reach the stop at a random moment. Common sense says you wait 5 minutes, and you do only if the buses run like clockwork.</p>
+<p>Arrive at random and you are more likely to land in a long gap than a short one, because long gaps take up more of the clock. So the bus you catch is more often a late one. Your wait is half of a longer-than-average gap.</p>
+<p>If buses come at random, the gap you land in averages 20 minutes, twice the timetable, and your wait averages the full 10 minutes. Bunched buses are worse.</p>
+<p>Statisticians call this the <b>inspection paradox</b>. It appears whenever you sample by time or by crowd. A student's average class is bigger than the college's average class. The server your request hits is busier than the average server.</p>
+<div class="formula"><p class="lab">The formula, read aloud</p>
+<div class="eq">average wait = (<i>m</i> ⁄ 2) × (1 + <i>c</i>²)</div>
+<p>Your average wait is half the average gap <i>m</i>, scaled up by how uneven the gaps are. Here <i>c</i> is the standard deviation of the gaps divided by their mean: 0 for clockwork, 1 for random arrivals, 2 for badly bunched buses. Think of throwing a dart at the timeline. It hits each gap in proportion to the gap's length, so long gaps get more than their share of riders.</p></div>
+</div>
+<div class="tool">
+<p class="cap">A stop where buses average one every 10 minutes</p>
+<div class="res"><span class="big" id="s4Big">10.0</span><span class="tag">minutes, your average wait</span></div>
+<p class="sub" id="s4Sub"></p>
+<div class="fig strip"><svg id="s4Line" role="img" aria-label="Two hours of bus arrivals as ticks on a timeline, with riders as dots"></svg></div>
+<div class="fig short"><svg id="s4Svg" role="img" aria-label="Distribution of riders' waits with the exact formula"></svg></div>
+<div class="key"><span class="s"><i></i>50,000 simulated riders</span><span class="e"><i></i>exact wait distribution</span></div>
+<div class="ms" id="s4Ms"></div>
+<div class="pre" role="group" aria-label="How buses run"><button data-bus="clock" aria-pressed="false">Clockwork</button><button data-bus="sched" aria-pressed="false">Mostly on time</button><button data-bus="random" aria-pressed="true">Random</button><button data-bus="bunched" aria-pressed="false">Bunched</button><button id="s4New">New sample</button></div>
+<p class="note"><b>Toy assumptions:</b> 20,000 buses whose gaps follow a gamma distribution with a 10-minute mean. Clockwork has no variation; mostly on time has <i>c</i> = 0.5; random has <i>c</i> = 1; bunched has <i>c</i> = 2. 50,000 riders turn up at uniformly random times. The timeline shows the first two hours. The ink curve is the exact density of your wait: the chance a gap is still running at that point, divided by the mean gap. <b>Check:</b> every simulated mean falls within 4 standard errors of its formula, and the wait distributions pass a KS test at the 0.001 level. <span class="seed" id="s4Seed"></span></p>
+</div>
+</div>
+
+<div class="two">
+<div>
+<h3>Wear and tear: the Weibull and the bathtub</h3>
+<p>Reliability engineers have long drawn the life of a component as a bathtub. The failure rate starts high while manufacturing defects show themselves, settles onto a low, flat floor of random failures, then climbs a wall as parts wear out.</p>
+<p>Each piece of the tub is a Weibull, whose shape number sets how the failure rate changes with age. Below 1, the failure rate falls as the part ages. At 1, it stays flat, and you are back to the memoryless exponential. Above 1, it climbs.</p>
+<p>Backblaze, a backup company that publishes failure statistics on the drives in its data centers, tested the idea on its own fleet.</p>
+<p>Its 2013 data looked like a real bathtub. In their first 18 months, 5.1% of drives failed per year. From then to three years, 1.4% did. In the fourth year, 11.8% did.</p>
+<p>Then the bathtub stopped fitting. Backblaze revisited the analysis in 2021 and again in October 2025, with 317,230 drives at the close of the second quarter. Early failures had nearly vanished.</p>
+<p>The yearly failure rate now peaked at 4.25%, at ten years and three months. In the 2013 curve the peak was 13.73%, at about three years and three months. In 2021 it was 14.24%, at seven years and nine months.</p>
+<p>The company cautions that its buying, retirement, workload and fleet composition shape these curves. The bathtub is a model, and sometimes the data says the model is wrong.</p>
+</div>
+<div class="tool">
+<p class="cap">A fleet of 20,000 drives, watched for 12 years</p>
+<div class="res"><span class="big" id="s4bBig"></span><span class="tag">years, median drive life</span></div>
+<p class="sub" id="s4bSub"></p>
+<div class="fig tall"><svg id="s4bSvg" role="img" aria-label="Annualized failure rate by drive age in quarters, with the exact failure-rate curve"></svg></div>
+<div class="key"><span class="s"><i></i>simulated failures per drive-year</span><span class="e"><i></i>exact failure rate</span><span class="r" id="s4bRefKey"><i></i>Backblaze 2013</span></div>
+<div class="ms" id="s4bMs"></div>
+<div class="ctl"><label for="s4bE">Early failures</label><input type="range" id="s4bE" min="0" max="20" step="0.5" value="8"><output id="s4bEO"></output></div>
+<div class="ctl"><label for="s4bR">Random failures</label><input type="range" id="s4bR" min="0" max="5" step="0.1" value="1.5"><output id="s4bRO"></output></div>
+<div class="ctl"><label for="s4bW">Wear-out age</label><input type="range" id="s4bW" min="3" max="20" step="0.5" value="9"><output id="s4bWO"></output></div>
+<div class="pre"><button data-drv="classic">Classic bathtub</button><button data-drv="bb13">Backblaze 2013, roughly</button><button data-drv="bb25">Drives in 2025, roughly</button><button id="s4bNew">New sample</button></div>
+<p class="note"><b>Toy assumptions:</b> each drive fails from whichever of three independent causes strikes first. Early defects follow a Weibull with shape 0.4, and the slider sets their rate at three months. Random failures come at a constant rate. Wear follows a Weibull with shape 6, and the slider sets its scale. Bars are failures per drive-year in each quarter. The ink line is the exact failure rate. The orange marks are Backblaze's three 2013 rates, which a smooth model can only roughly follow because their step at three years is so sharp. <b>Check:</b> simulated failures in every quarter stay within 4 standard errors of the exact failure rate. <span class="seed" id="s4bSeed"></span></p>
+</div>
+</div>
+<div class="seen">
+<h3>Where you have seen this</h3>
+<div><p>In the M/M/1 model in <a href="/by-the-numbers/queues/#stick">Queues</a>, service times are exponential, so response time is exponential too. Its p99 is ln 100 ≈ 4.6 times the mean. <a href="/by-the-numbers/postgres/#conns">Postgres</a> sizes connection pools with the same model. <a href="/by-the-numbers/earthquakes/#odds">Earthquakes</a> asks whether a fault is memoryless like a bus at random, or keeps a rough schedule like the clockwork bus.</p></div>
+</div>
+</div></section>
+
+<!-- 5 PRODUCTS -->
+<section class="band f-skew" id="products"><div class="wrap">
+<div class="two">
+<div>
+<p class="part">Part 5 · Products</p>
+<h2>Products make skew: the lognormal</h2>
+<p>In 1879 Francis Galton, whose quincunx appeared in Part 2, complained to the Royal Society that the bell curve was being forced onto quantities it didn't fit. The bell says a deviation above the average must be matched by an equal one below. For things that can't go negative, that is absurd. Many things in nature, he argued, grow by proportion rather than by addition.</p>
+<p>At his request, Donald McAlister worked out the law of error for errors that multiply instead of add. His companion paper, "The Law of the Geometric Mean," described what we now call the lognormal.</p>
+<p>The process is simple. Something grows by a random percentage each step, the way a population, a firm or a file might: up 20% one year, down 10% the next. Multiply many such factors and the logarithm of the result is the sum of the logarithms of the factors. Sums make bells, so the log of the product is normal and the product itself is <b>lognormal</b>.</p>
+<p>In 1931 the French engineer Robert Gibrat built a theory of firm sizes on this "law of proportionate effect."</p>
+<p>The pattern turns up widely, though each example has its critics:</p>
+<ul>
+<li>In 1948 the ecologist Frank Preston showed that counts of individuals per species, binned on a doubling scale, form a bell.</li>
+<li>In 2001 Allen Downey examined 562 file systems and found file sizes close to lognormal. His model makes each new file an old one scaled by a random factor.</li>
+<li>Simple models of stock prices, including the one behind the Black-Scholes formula, assume prices are lognormal.</li>
+<li>The bulk of the income distribution is roughly lognormal. The very top follows a power law, the subject of the next section.</li>
+</ul>
+<p>The lognormal leans. Its peak sits to the left and its tail stretches far to the right, so the mean sits well above the median.</p>
+<p>Call the standard deviation of the log <i>σ</i>. Then the mean is e<sup><i>σ</i>²/2</sup> times the median. That is 1.13 times for <i>σ</i> = 0.5, 2.7 times for <i>σ</i> = 1.4 and 7.4 times for <i>σ</i> = 2.</p>
+<div class="formula"><p class="lab">The formula, read aloud</p>
+<div class="eq"><i>f</i>(<i>x</i>) = 1 ⁄ (<i>x σ</i>√(2π)) · e<sup>−(ln <i>x</i> − <i>μ</i>)² ⁄ (2<i>σ</i>²)</sup></div>
+<p>Take the logarithm of a lognormal quantity and you have a bell with mean <i>μ</i> and standard deviation <i>σ</i>. The extra 1/<i>x</i> in front stretches the right half of the bell much wider than the left. Equal steps in the log are bigger and bigger steps in the quantity.</p>
+<p>A slide rule shows the trick. It turns multiplication into addition by measuring lengths in logarithms. Logs turn products into sums, and sums make bells.</p></div>
+<h3>The surprise: an average almost nobody gets</h3>
+<p>Every factor in the tool averages exactly 1, so the average product stays at 1 however many steps you take. Yet set the swing to 60% and take 60 steps, and the median outcome falls to about 0.0175. About 91.7% of outcomes end below the average. A handful of huge winners hold the average up.</p>
+<p>So the arithmetic average of anything multiplicative is a poor guide to the typical case, whether the thing is a simulated portfolio, a population or a batch of startups. The average and the typical case have split apart. The median tells you what usually happens. Here it sits close to the geometric mean, the average you get by multiplying <i>n</i> values and taking the <i>n</i>th root.</p>
+</div>
+<div class="tool">
+<p class="cap">Multiply <i>k</i> random factors, many times</p>
+<div class="res"><span class="big" id="s5Big"></span><span class="tag">mean ÷ median</span></div>
+<p class="sub" id="s5Sub"></p>
+<div class="fig tall"><svg id="s5Svg" role="img" aria-label="Histogram of products with the lognormal curve; on the log axis, histogram of log products with the normal curve"></svg></div>
+<div class="key"><span class="s"><i></i>20,000 simulated products</span><span class="e"><i></i>matched lognormal approximation</span></div>
+<div class="ms" id="s5Ms"></div>
+<div class="ctl"><label for="s5K">Factors, k</label><input type="range" id="s5K" min="1" max="60" step="1" value="20"><output id="s5KO"></output></div>
+<div class="ctl"><label for="s5S">Swing per factor</label><input type="range" id="s5S" min="0.05" max="0.8" step="0.05" value="0.4"><output id="s5SO"></output></div>
+<div class="pre"><div class="seg" role="group" aria-label="Axis"><button id="s5Lin" aria-pressed="true">Ordinary axis</button><button id="s5Log" aria-pressed="false">Log axis</button></div><button id="s5New">New sample</button></div>
+<p class="note"><b>Toy assumptions:</b> each factor is drawn uniformly between 1 − swing and 1 + swing, so every factor averages exactly 1 and so does the product. The ink curve is a matched lognormal approximation whose log has <i>k</i> times the exact mean and variance of the log of one factor. On the ordinary axis the chart stops at the 95th percentile, because the tail runs far past it. <b>Check:</b> the log means and variances use the exact one-factor moments. The normal curve is a matched approximation, not the exact finite-product law. With 40,000 samples the departure at <i>k</i> = 10 is still detectable, while the fit improves as <i>k</i> grows. <span class="seed" id="s5Seed"></span></p>
+</div>
+</div>
+<div class="seen">
+<h3>Where you have seen this</h3>
+<div><p>The shard latencies in the <a href="/by-the-numbers/queues/#tail">Fan-out</a> section of Queues are drawn lognormal. So one slow shard sets the pace. In <a href="/by-the-numbers/founder-equity/#multiply">Founder Equity</a>, dilution is multiplication: your share after several rounds is a product of factors. Species counts, file sizes and the middle of the income distribution all lean this way.</p></div>
+</div>
+</div></section>
+
+<!-- 6 POWER LAWS -->
+<section class="band f-skew" id="power"><div class="wrap">
+<div class="two">
+<div>
+<p class="part">Part 6 · Power laws</p>
+<h2>The rich get richer: power laws</h2>
+<p>Vilfredo Pareto trained as an engineer, worked for an Italian railway and ran an ironworks. He turned to economics in middle age, and in 1893 he succeeded Léon Walras in the chair at Lausanne.</p>
+<p>In his <i>Cours d'économie politique</i> of 1896 and 1897, he plotted income-tax tables from many European states on log paper. He set the number of people earning more than <i>x</i> against <i>x</i>. Place after place, the points fell on nearly straight lines with slopes of about 1.5.</p>
+<p>The 80/20 rule came later. The quality engineer Joseph Juran attached Pareto's name to the idea of "the vital few" in the 1940s, and the label stuck.</p>
+<p>Two stories are repeated everywhere. In one, Pareto noticed that 20% of Italians owned 80% of the land. In the other, 20% of the pods in his garden held 80% of the peas. I could not find either in his own writing. <span class="flag">unverified</span></p>
+<p>A straight line on log paper is a <b>power law</b>: the share of things bigger than <i>x</i> falls as a fixed power of <i>x</i>. The linguist George Kingsley Zipf found the same thing in words. The second most common word appears about half as often as the first, the third about a third as often, and so on.</p>
+<p>I counted the words in a mirrored Project Gutenberg copy of <i>Moby-Dick</i>, with the ebook's front and back matter removed. It has 216,634 words in all and 17,376 different words.</p>
+<p>Rank them from most to least common. From the 10th word to the 1,000th, the straight line that comes closest to the points on log paper (a least-squares fit) has a slope of −1.08. That slope depends on how you split the words and which ranks you fit.</p>
+<p>Felix Auerbach noticed in 1913 that city populations line up the same way. Earthquakes do too, through the Gutenberg-Richter law: each step down in magnitude brings about ten times as many quakes, as <a href="/by-the-numbers/earthquakes/#frequency">Earthquakes by the Numbers</a> shows.</p>
+<p>The process most often blamed is <b>preferential attachment</b>: things grow in proportion to how big they already are. It has been found again and again:</p>
+<ul>
+<li>1925: the statistician G. Udny Yule, for the number of species in each genus.</li>
+<li>1955: Herbert Simon, for words and cities.</li>
+<li>1976: Derek de Solla Price, for citations.</li>
+<li>1999: Albert-László Barabási and Réka Albert, for links on the web.</li>
+</ul>
+<p>The sociologist Robert Merton called it the Matthew effect in 1968, after the gospel verse promising more to those who already have. The tool runs Simon's version. Each new item, such as a word use or a dollar, usually joins an existing pile, with bigger piles more likely to get it. With a small chance, it starts a new pile instead.</p>
+<p>A power law has no typical size. Double <i>x</i> and the share above it falls by the same factor wherever you start.</p>
+<p>The exponent <i>α</i> is the slope of that line on log paper. It decides which familiar statistics still work. At 2 or below, the variance is infinite. At 1 or below, even the mean is infinite.</p>
+<p>The 80/20 split corresponds to an <i>α</i> of 1.16. Pareto's 1.5 is gentler, with the top fifth holding 58%.</p>
+<div class="formula"><p class="lab">The formula, read aloud</p>
+<div class="eq">P(<i>X</i> ≥ <i>x</i>) = (<i>x</i> ⁄ <i>x</i><sub>min</sub>)<sup>−<i>α</i></sup></div>
+<p>Of everything at least <i>x</i><sub>min</sub> big, the share at least <i>x</i> big is the ratio <i>x</i> ⁄ <i>x</i><sub>min</sub> raised to the power −<i>α</i>. Double <i>x</i> and the share falls by 2<sup><i>α</i></sup>, a factor of 2.8 when <i>α</i> = 1.5. The drop is the same at every scale, so power laws are called scale-free. Nested dolls are a fair picture: open any one and the next has the same proportions, smaller by the same ratio.</p></div>
+<h3>The surprise: averages that never settle</h3>
+<p>When <i>α</i> is 2 or less, the variance of the whole population is infinite. So the variance of your sample never settles as you collect more data. One new record can outweigh everything before it.</p>
+<p>At 1 or less the population mean is infinite too, and the sample mean can wander just as wildly. More data does not guarantee stability, since the next point can always be the largest yet. <a href="#cauchy">Part 7</a> shows a running average refusing to settle.</p>
+</div>
+<div class="tool">
+<p class="cap">Let the big get bigger</p>
+<div class="res"><span class="big" id="s6Big"></span><span class="tag">tail exponent α</span></div>
+<p class="sub" id="s6Sub"></p>
+<div class="fig tall"><svg id="s6Svg" role="img" aria-label="Log-log plot of the share of units at least a given size, simulated and exact"></svg></div>
+<div class="key"><span class="s"><i></i>simulated units</span><span class="e"><i></i>exact (Yule-Simon)</span><span class="o" id="s6MobyKey"><i></i>Moby-Dick word counts, real</span></div>
+<div class="ms" id="s6Ms"></div>
+<div class="ctl"><label for="s6A">Chance of a newcomer</label><input type="range" id="s6A" min="0.02" max="0.7" step="0.01" value="0.2"><output id="s6AO"></output></div>
+<div class="ctl"><label for="s6N">Growth steps</label><input type="range" id="s6N" min="0" max="3" step="1" value="2"><output id="s6NO"></output></div>
+<div class="pre"><button id="s6Moby" aria-pressed="false">Compare Moby-Dick</button><button id="s6New">New sample</button></div>
+<p class="note"><b>Toy assumptions:</b> Simon's model. At each step, with the chosen chance, a newcomer appears with size 1. Otherwise a randomly chosen existing item (a word use, a dollar, a resident) is copied, so piles grow in proportion to their size. The exact curve is the Yule-Simon distribution, whose tail exponent is 1/(1 − chance). "Compare Moby-Dick" sets the newcomer chance to Melville's rate of new words, 8.0%, and overlays the real counts of all 17,376 different words in 216,634 words of text. The mirrored Project Gutenberg wrapper was removed, case was ignored, and words were split on the letters a–z with internal apostrophes. <b>Check:</b> at 200,000 steps the share of units of each size from 1 to 15 is within 4 standard errors of the formula for chances of 0.1, 0.3 and 0.5. The biggest units can run ahead of the long-run formula in shorter runs. The size of the excess is highly seed-dependent, so a small set of runs does not support fixed percentages. <span class="seed" id="s6Seed"></span></p>
+</div>
+</div>
+
+<div class="two">
+<div>
+<h3>The harder surprise: is it a power law at all?</h3>
+<p>For decades people found power laws the easy way. They plotted data on log paper and drew the least-squares line through the points. In 2009 Aaron Clauset, Cosma Shalizi and Mark Newman showed how badly that can go. Their method takes four steps:</p>
+<ol>
+<li>Find where the tail starts.</li>
+<li>Choose the exponent that makes the observed data most probable. This is called <b>maximum likelihood</b>.</li>
+<li>Test whether a power law is plausible at all.</li>
+<li>Check whether another shape, often a lognormal, fits as well or better.</li>
+</ol>
+<p>Of 24 data sets that had been held up as power laws, some passed and others were ruled out.</p>
+<p>Here is the trouble. A wide lognormal looks straight on log paper across several powers of ten. The two shapes differ only far out in the tail, and data is scarcest there.</p>
+<p>Run the tool with a few hundred points and the test usually can't choose. You need thousands before it can, and real data sets seldom come that clean.</p>
+<p>How universal power laws really are is still argued. In 2019 Anna Broido and Aaron Clauset tested nearly a thousand networks. They concluded that strongly scale-free networks are rare. For most, a lognormal fits as well as a power law or better. <span class="flag">contested</span></p>
+<p>Barabási and others replied that the tests demand a perfect form no real, finite network could show. What matters, they argued, is the mechanism and the heavy tail, not the exact fit. The skeptics' best case is that loose fitting made a pattern look universal. The defenders' is that growth with preferential attachment explains why so many tails are heavy, whatever the precise curve.</p>
+</div>
+<div class="tool">
+<p class="cap">Fit a power law and a lognormal to the same sample</p>
+<div class="res"><span class="big" id="s6bBig"></span><span class="tag" id="s6bTag"></span></div>
+<p class="sub" id="s6bSub"></p>
+<div class="fig tall"><svg id="s6bSvg" role="img" aria-label="Log-log plot of the tail of the sample with the fitted power law and lognormal"></svg></div>
+<div class="key"><span class="s"><i></i>sample tail</span><span class="e"><i></i>best power law</span><span class="d"><i></i>best lognormal</span></div>
+<div class="ms" id="s6bMs"></div>
+<div class="ctl"><label for="s6bN">Sample size</label><input type="range" id="s6bN" min="0" max="5" step="1" value="1"><output id="s6bNO"></output></div>
+<div class="pre" role="group" aria-label="True shape"><button id="s6bLN" aria-pressed="true">Truly lognormal</button><button id="s6bPL" aria-pressed="false">Truly power law</button><button id="s6bNew">New sample</button></div>
+<p class="note"><b>Toy assumptions:</b> the sample is drawn from a lognormal with log spread 2 or a Pareto with <i>α</i> = 1.5. Following Clauset, Shalizi and Newman, the tail starts where a power law fits best (smallest KS distance). The power law is fitted by maximum likelihood, and so is the lognormal, truncated at the same point. Vuong's likelihood-ratio test compares them. A p-value above 0.1 means the data can't tell them apart. <b>Check:</b> on the seeded 5,000 Pareto points the fitted exponent is 1.4885. On the seeded lognormal samples the test is inconclusive at 300 points and favors the lognormal at 3,000 points (p = 0.026). <span class="seed" id="s6bSeed"></span></p>
+</div>
+</div>
+<div class="seen">
+<h3>Where you have seen this</h3>
+<div><p>The Gutenberg-Richter law in <a href="/by-the-numbers/earthquakes/#frequency">Earthquakes</a> is a power law in the energy of quakes. Word frequencies, city sizes, citations, followers, company sizes and the top of the income distribution all have heavy tails. As the debate above shows, not all of them are strict power laws.</p></div>
+</div>
+</div></section>
+
+<!-- 7 CAUCHY -->
+<section class="band f-skew" id="cauchy"><div class="wrap">
+<div class="two">
+<div>
+<p class="part">Part 7 · No average</p>
+<h2>A distribution with no average: the Cauchy</h2>
+<p>In 1853 Augustin-Louis Cauchy and Irénée-Jules Bienaymé quarreled in the pages of the French Academy's <i>Comptes rendus</i> about the best way to fit a line through data. Cauchy produced a curve that broke the usual argument for least squares.</p>
+<p>Siméon-Denis Poisson had found the same curve in 1824, as an exception to Laplace's version of the central limit theorem. The statistician and historian Stephen Stigler has traced the story. The curve still carries Cauchy's name.</p>
+<p>The easiest way in is a puzzle the Cambridge physicist Stephen Gull set his first-year students in 1988. A lighthouse stands a mile off a long straight shore. It flashes at random moments, each time pointing in a random direction, and detectors along the shore record where each flash lands.</p>
+<p>Most flashes hit the beach near the point opposite the lighthouse, but a flash aimed almost parallel to the shore lands miles away. The position along the shore is the tangent of a random angle, and that has the <b>Cauchy distribution</b>.</p>
+<p>Now try to find the lighthouse by averaging the positions. It doesn't work. The average of 1,000 flashes is exactly as scattered as a single flash, because every so often a flash lands so far away that it drags the average with it.</p>
+<p>The central limit theorem needs a finite variance, and here even the mean does not exist. The median, by contrast, finds the lighthouse easily, because one wild flash can move the middle value only by one place.</p>
+<div class="formula"><p class="lab">The formula, read aloud</p>
+<div class="eq"><i>f</i>(<i>x</i>) = 1 ⁄ (π (1 + <i>x</i>²))</div>
+<p>Far from the center, the curve falls like 1 over <i>x</i> squared. A point 10 miles out is about a hundredth as likely as one at the center. On a chart it looks like a slightly wide bell.</p>
+<p>But for an average to exist, distance times likelihood must add up to something finite, and here it falls only like 1 over <i>x</i>. Adding those up is like adding 1 + 1/2 + 1/3 + 1/4 and so on: the terms shrink, yet the total grows without limit.</p></div>
+</div>
+<div class="tool">
+<p class="cap">Find the lighthouse by averaging</p>
+<div class="res"><span class="big" id="s7Big"></span><span class="tag">miles, running average of the flashes</span></div>
+<p class="sub" id="s7Sub"></p>
+<div class="fig strip"><svg id="s7Light" role="img" aria-label="A lighthouse a mile offshore with its recent flashes marked on the shore"></svg></div>
+<div class="fig tall"><svg id="s7Svg" role="img" aria-label="Running means of normal, Pareto and Cauchy samples against the number of draws, on a log scale"></svg></div>
+<div class="key"><span class="s"><i></i>running average, simulated</span><span class="e"><i></i>true center or mean</span><span class="d"><i></i>±2 standard errors (normal only)</span></div>
+<div class="ms" id="s7Ms"></div>
+<div class="pre"><button class="go" id="s7Go">Run 100,000 flashes</button><button id="s7New">New sample</button></div>
+<p class="note"><b>Toy assumptions:</b> the top panel draws from a normal with mean 0 and standard deviation 1. The middle panel draws from a Pareto with <i>α</i> = 1.5 and minimum 1, whose mean is 3 but whose variance is infinite. The bottom panel is the lighthouse, with flashes uniform in angle. Running averages are plotted at 205 points spaced approximately evenly on a log scale. <b>Check:</b> flash positions pass a KS test against the Cauchy. Averages of 1,000 flashes, repeated 3,000 times, are still standard Cauchy (KS at the 0.001 level). Averages of 1,000 normal draws narrow to a standard deviation of 0.032, as theory says. <span class="seed" id="s7Seed"></span></p>
+</div>
+</div>
+<div class="seen">
+<h3>Where you have seen this</h3>
+<div><p>Physicists call the same curve the Lorentzian: it is the shape of a sharp resonance and of many spectral lines. A strongly resonant filter, like the Moog ladder pushed toward self-oscillation in <a href="/by-the-numbers/synthesis/#filters">Synthesis</a>, has a peak of nearly this shape. And Student's t with one degree of freedom, a sample of two, is exactly Cauchy. The next section picks up from there.</p></div>
+</div>
+</div></section>
+
+<!-- 8 STUDENT -->
+<section class="band f-sum" id="student"><div class="wrap">
+<div class="two">
+<div>
+<p class="part">Part 8 · Small samples</p>
+<h2>Small samples: Student's t</h2>
+<p>William Sealy Gosset took a first in chemistry at Oxford. In 1899 he joined Arthur Guinness, Son and Co. in Dublin, which was hiring science graduates to put brewing on a scientific footing. His problem was small samples: a few plots of barley, a handful of malt tests. The large-sample theory of the day assumed you knew the standard deviation of your measurements, and with four or five numbers you don't.</p>
+<p>After two terms in Karl Pearson's laboratory at University College London in 1906 and 1907, Gosset published "The Probable Error of a Mean" in <i>Biometrika</i> in 1908, signed only "Student".</p>
+<p>The pseudonym was a condition of his job: according to the Oxford Dictionary of National Biography he was bound by his appointment not to publish under his own name. The often-told reason, that another Guinness employee had once published trade secrets, appears in many accounts but rests on thin documentation. <span class="flag">unverified detail</span></p>
+<p>Here is the process. You estimate the mean of a few measurements and also estimate their standard deviation from the same few numbers. Sometimes those numbers happen to sit close together. Then the estimated standard deviation comes out too small, and the mean looks more precise than it is.</p>
+<p>Gosset worked out how far the mean strays, measured in units of that shaky standard deviation. To check his algebra, he ran what may be the first sampling experiment in statistics. He wrote the measurements of 3,000 criminals on cards, shuffled them and dealt out 750 samples of four.</p>
+<p>The result, <b>Student's t</b>, looks like the normal curve with heavier tails, and how heavy depends on the degrees of freedom, one fewer than the sample size. With a sample of two it is the Cauchy. By about thirty it is hard to tell from the normal. Ronald Fisher later put Gosset's result into its modern form and gave it the letter t.</p>
+<div class="formula"><p class="lab">The formula, read aloud</p>
+<div class="eq"><i>t</i> = (<i style="font-family:Inter,sans-serif">x̄</i> − <i>μ</i>) ⁄ (<i>s</i> ⁄ √<i>n</i>)</div>
+<p>The standard error, <i>s</i> ⁄ √<i>n</i>, is how far a sample mean typically lands from the truth. The t statistic counts how many standard errors your sample mean <i>x̄</i> sits from the true mean <i>μ</i>. The catch is that <i>s</i> comes from the same <i>n</i> numbers.</p>
+<p>Think of measuring a room with a tape measure that stretches by a random amount each time. Some readings will look far off only because the tape was short that day. Those extra misses are the heavier tails.</p></div>
+<h3>The surprise: the 95% interval that isn't</h3>
+<p>Take 5 measurements and build the textbook interval: the mean plus or minus 1.96 standard errors. It catches the truth only 88% of the time. It misses about one time in eight, when it promises one in twenty. The honest interval for 5 measurements uses 2.78 instead of 1.96.</p>
+<p>So a study of 5 is much weaker than a study of 500. Its interval is 14 times as wide. The square-root rule alone would predict 10.</p>
+</div>
+<div class="tool">
+<p class="cap">Measure <i>n</i> things, compute t, repeat</p>
+<div class="res"><span class="big" id="s8Big"></span><span class="tag">of naive 95% intervals catch the truth</span></div>
+<p class="sub" id="s8Sub"></p>
+<div class="fig tall"><svg id="s8Svg" role="img" aria-label="Histogram of t statistics with Student's t curve and the normal curve"></svg></div>
+<div class="key"><span class="s"><i></i>20,000 simulated samples</span><span class="e"><i></i>exact Student's t</span><span class="d"><i></i>normal curve</span></div>
+<div class="ms" id="s8Ms"></div>
+<div class="ctl"><label for="s8N">Sample size, n</label><input type="range" id="s8N" min="2" max="30" step="1" value="5"><output id="s8NO"></output></div>
+<div class="pre"><button id="s8New">New sample</button></div>
+<p class="note"><b>Toy assumptions:</b> each sample is <i>n</i> independent draws from a normal distribution; the t statistic uses the sample's own standard deviation. The naive interval is the mean ± 1.96 standard errors. <b>Check:</b> at 30,000 samples, t statistics pass a KS test against Student's t for <i>n</i> = 3, 5 and 10. Coverage matches the exact value within sampling error (<i>n</i> = 5: simulated 87.76%, exact 87.84%). <span class="seed" id="s8Seed"></span></p>
+</div>
+</div>
+<div class="seen">
+<h3>Where you have seen this</h3>
+<div><p>You see it in every A/B test with a few dozen users, every pilot study and every early clinical result. The replication crisis is the harder version of the same lesson: many findings built on small samples looked different when rerun with large ones. Gosset also turns up in <a href="#poisson">Part 3</a>, counting yeast cells.</p></div>
+</div>
+</div></section>
+
+<!-- 9 BETA -->
+<section class="band f-belief" id="belief"><div class="wrap">
+<div class="two">
+<div>
+<p class="part">Part 9 · Belief</p>
+<h2>Belief about a rate: the beta</h2>
+<p>In 1814 Pierre-Simon Laplace published a popular book on probability, the <i>Essai philosophique sur les probabilités</i>. In it he asked how sure we can be that the sun will rise tomorrow. Put the dawn of history 5,000 years back, he wrote. Then the sun has risen on 1,826,213 days in a row, and we may bet 1,826,214 to 1 that it rises again.</p>
+<p>In the same passage he added that anyone who understands the mechanism of the solar system would be far more confident. The second half of the remark is usually left out, and he has been mocked for the first half ever since.</p>
+<p>Laplace's real question was about an unknown rate. A coin's bias, the chance a new treatment works, the share of visitors who click: you see successes and failures and want to know the underlying probability. Before any data he treated every rate from 0 to 1 as equally likely. Each observation then reweights the possibilities, favoring rates that make what you saw more likely.</p>
+<p>After <i>s</i> successes in <i>n</i> tries the result is a <b>beta distribution</b>.</p>
+<p>The tool builds it step by step. Draw a rate at random from your starting belief, simulate <i>n</i> trials at that rate, and keep the rate only if the simulated count of successes matches yours. Do that a few hundred thousand times.</p>
+<p>The rates you kept pile up into the beta, and the formula arrives as the ink line on top. The method is now called approximate Bayesian computation.</p>
+<p>The beta lives between 0 and 1. It starts flat, sharpens around the observed share as data arrives, and narrows roughly with the square root of the number of tries. With three successes in three tries, the chance of a fourth is 80% rather than the 100% the raw share suggests.</p>
+<div class="formula"><p class="lab">The formula, read aloud</p>
+<div class="eq">P(next try succeeds) = (<i>s</i> + 1) ⁄ (<i>n</i> + 2)</div>
+<p>Laplace's rule of succession: add one imaginary success and one imaginary failure to what you saw, then take the share. The full belief is a beta curve whose height at each rate <i>p</i> is proportional to <i>p</i><sup><i>s</i></sup> (1 − <i>p</i>)<sup><i>n</i>−<i>s</i></sup>, the chance of your record if the rate were <i>p</i>. A starting belief of beta(<i>a</i>, <i>b</i>) works like <i>a</i> − 1 earlier successes and <i>b</i> − 1 earlier failures.</p>
+<p>Think of a jar holding every possible coin, one for each bias. Each flip you see throws out the coins least likely to have produced it. The beta is what remains.</p></div>
+<h3>In plain words: Bayesian updating</h3>
+<p>Start with what you believe, weight every possibility by how well it explains the new evidence, and rescale so the weights add to one. With little data, your starting belief matters a great deal. With plenty, it hardly matters. So two people who start far apart end up agreeing after enough coin flips.</p>
+<p>The rule also says something about rare events: after a run of successes with no failures, the honest answer is "very likely next time," never "certain."</p>
+<p>An ideal reasoner holds a probability this way. People don't. Prospect theory, a model of how people actually choose under risk, finds that we treat small chances as bigger than they are and near-certainties as smaller. That helps explain why the same person buys lottery tickets and insurance.</p>
+</div>
+<div class="tool">
+<p class="cap">Watch a belief about a rate sharpen</p>
+<div class="res"><span class="big" id="s9Big"></span><span class="tag">chance the next try succeeds</span></div>
+<p class="sub" id="s9Sub"></p>
+<div class="fig tall"><svg id="s9Svg" role="img" aria-label="Belief about the underlying rate: accepted simulated rates as a histogram and the beta curve"></svg></div>
+<div class="key"><span class="s"><i></i>kept rates, simulated</span><span class="e"><i></i>exact beta</span><span class="r"><i></i>true rate (when revealed)</span></div>
+<div class="ms" id="s9Ms"></div>
+<div class="pre"><button id="s9S">+1 success</button><button id="s9F">+1 failure</button><button class="go" id="s9Ten">+10 tries at the hidden rate</button><button id="s9Reset">Start over</button></div>
+<div class="ctl sel"><label for="s9Prior">Starting belief</label><select id="s9Prior"><option value="1,1">Flat (Laplace)</option><option value="0.5,0.5">Jeffreys: beta(½, ½)</option><option value="10,10">Skeptical: probably near 50%</option></select></div>
+<div class="pre"><button id="s9Reveal" aria-pressed="false">Reveal the hidden rate</button><button id="s9Sun">Laplace's sunrise</button></div>
+<p class="note"><b>Toy assumptions:</b> independent tries with a fixed hidden rate, drawn fresh when you start over. The histogram is approximate Bayesian computation. Rates are drawn from the starting belief and kept when a simulated run of the same length gives the same number of successes. It switches off past 150 tries because matches get rare. <b>Check:</b> for 7 of 10, 0 of 3 and 15 of 20 under flat and skeptical starts, 4,000 kept rates pass a KS test against the beta (0.001 level). <span class="seed" id="s9Seed"></span></p>
+</div>
+</div>
+<div class="seen">
+<h3>Where you have seen this</h3>
+<div><p>A/B testing dashboards that report "probability B beats A" use the beta. So does any honest early-season batting average.</p>
+<p>Spam filters and language models use Laplace's add-one rule so that a word they have never seen is not treated as impossible. Unseen words are common. Of the 17,376 different words in <i>Moby-Dick</i>, 44% appear exactly once.</p></div>
+</div>
+</div></section>
+
+<!-- 10 FAMILY -->
+<section class="band" id="family"><div class="wrap">
+<p class="part">Part 10 · Family</p>
+<h2>The family tree</h2>
+<div class="two">
+<div>
+<p>In 1986 the statistician Lawrence Leemis published a chart of how common distributions turn into one another. In 2008 he and Jacquelyn McQueston expanded it to 76 distributions, 19 discrete and 57 continuous. Arrows join them for special cases, transformations, limits and Bayesian links. The chart shows that the textbook's separate chapters are one family.</p>
+<p>The tree here is a small corner of theirs, showing the distributions on this page and the roads between them.</p>
+<p>Sums lead to the normal. Limits of counts lead to the Poisson. Exponentials, powers and logs connect waiting to skew. Ratios and squares of bells give chi-square, t and the Cauchy.</p>
+<p>Tap any road to run it.</p>
+<p>The colors are the families used throughout the page: counts in indigo, sums and small samples in teal, waiting in green, skew and heavy tails in terracotta, belief in plum. The uniform, the raw material of every simulation here, is grey.</p>
+</div>
+<div class="tool" id="t10">
+<p class="cap" id="s10Title"></p>
+<p class="sub" id="s10Note"></p>
+<div class="res"><span class="big" id="s10Big"></span><span class="tag" id="s10Tag"></span></div>
+<div class="fig short"><svg id="s10Svg" role="img" aria-label="Mini simulation for the selected relationship, with the exact target distribution"></svg></div>
+<div class="key"><span class="s" id="s10KeyS"><i></i>20,000 simulated draws</span><span class="e"><i></i>exact target distribution</span></div>
+<div class="ctl" id="s10Ctl"><label for="s10P" id="s10PL"></label><input type="range" id="s10P"><output id="s10PO"></output></div>
+<p class="note"><b>Check:</b> at its default setting, every exact relationship passes a KS or chi-square test at the 0.001 level against its target. Limits are shown with their remaining gap, which shrinks as you move the slider. <span class="seed" id="s10Seed"></span></p>
+</div>
+</div>
+<div class="tree" id="s10Tree"><div class="treein"><svg id="s10TreeSvg" role="group" aria-label="Family tree of distributions. Each road is a button."></svg></div></div>
+<div class="chips" id="s10Chips" role="group" aria-label="Relationships"></div>
+</div></section>
+
+<!-- PRACTICE -->
+<section class="band" id="practice"><div class="wrap">
+<h2>Practice: which distribution made this?</h2>
+<p>Each round shows a sample from a hidden process, or a small real data set. Look at the shape, the summary numbers and, for positive data, the tail on log paper. Then guess. The answer comes with the reasoning a statistician would use.</p>
+<div class="two">
+<div class="tool pq" id="pq">
+<div class="res"><span class="big" id="pqBig"></span><span class="tag" id="pqTag"></span></div>
+<p class="sub" id="pqSub"></p>
+<div class="fig tall"><svg id="pqSvg" role="img" aria-label="Histogram or log-log tail of the mystery sample"></svg></div>
+<div class="pre"><div class="seg" role="group" aria-label="View"><button id="pqHist" aria-pressed="true">Histogram</button><button id="pqTail" aria-pressed="false">Tail on log paper</button></div></div>
+<div class="ms" id="pqMs"></div>
+<div class="opts" id="pqOpts" role="group" aria-label="Your guess"></div>
+<div class="ans" id="pqAns" aria-live="polite"></div>
+<div class="pre"><button class="go" id="pqNext">New mystery sample</button><button id="pqChest">Real: Quetelet's soldiers</button><button id="pqAlpha">Real: alpha particles</button><button id="pqMoby">Real: Moby-Dick words</button></div>
+<p class="note" id="pqNote">Score: 0 of 0. Mystery samples have 400 draws from one of eight shapes with settings chosen to be fair but not obvious.</p>
+</div>
+<div>
+<h3>What to look for</h3>
+<p>Whole numbers with a variance close to the mean point to a Poisson. Whole numbers with a ceiling and a variance below the mean point to a binomial. A symmetric hump whose mean and median agree and whose extremes stop within about four standard deviations is probably normal. Flat with hard edges is uniform.</p>
+<p>Skew is the next clue. A peak at zero with the mean roughly equal to the standard deviation, and the median about 69% of the mean, says exponential. A hump that leans right with the mean well above the median says lognormal, and its tail on log paper curves downward.</p>
+<p>A tail that runs straight on log paper, with a maximum far beyond everything else, suggests a power law. A symmetric center with wild outliers on both sides and a standard deviation that jumps around between samples suggests the Cauchy. With 400 points, as Part 6 showed, some of these are hard to call.</p>
+</div>
+</div>
+</div></section>
+
+<!-- CHANGED -->
+<section class="band" id="changed"><div class="wrap">
+<h2>What changed</h2>
+<ol class="tl">
+<li><b>1949</b><p><strong>Monte Carlo</strong>Metropolis and Ulam publish "The Monte Carlo Method." The idea grew from Ulam's solitaire question at Los Alamos and work with John von Neumann, Nicholas Metropolis and others on simulating neutron diffusion on the new ENIAC. Every tool on this page is a Monte Carlo simulation: it uses random numbers to estimate an answer.</p></li>
+<li><b>1979</b><p><strong>The bootstrap</strong>Bradley Efron showed that you can learn how much a statistic wobbles by resampling your own data with replacement, thousands of times, without a formula for its distribution. Cheap computing turned the shape of uncertainty from something you derive into something you can simulate.</p></li>
+<li><b>1999</b><p><strong>Networks and power laws</strong>Barabási and Albert's preferential-attachment paper set off a decade of finding power laws everywhere. A decade of checking them followed. Clauset, Shalizi and Newman's 2009 methods became the standard test, and Broido and Clauset's 2019 study reopened the question.</p></li>
+<li><b>2007</b><p><strong>Heavy tails, after the crash</strong>Viniar's 25-sigma remark and the financial crisis that followed discredited thin-tailed risk models in public. In 2016 the Basel Committee's revised market-risk rules dropped value-at-risk, which asks how often losses cross a cutoff. They use expected shortfall instead, which asks how bad the losses beyond the cutoff are.</p></li>
+<li><b>2025</b><p><strong>The bathtub leaks</strong>Backblaze's drive data, covering 317,230 drives at the close of the second quarter, no longer shows the classic bathtub. Early failures have nearly gone. The 4.25% peak has moved out to ten years and three months. A textbook shape turned out to depend on the fleet and its history.</p></li>
+</ol>
+</div></section>
+
+<!-- OPEN -->
+<section class="band" id="open"><div class="wrap">
+<h2>Open questions</h2>
+<div class="q">
+<div class="card"><h3>Telling tails apart</h3><p>The tail decides most of what matters, and the tail is where data is thinnest. Distinguishing a power law from a lognormal, or estimating a tail exponent near 2, can take more data than a field will ever have. Better methods help. Knowing the physical process that made the data often helps more.</p></div>
+<div class="card"><h3>Dependence and cascades</h3><p>Almost every shape on this page assumes independent events. Real risks are linked: defaults spread, aftershocks trigger aftershocks, panics feed on themselves. There are models of self-exciting processes, where each event raises the chance of the next, and of dependence in the tails. How to fit them reliably, and how much they would have helped in 2008, is still argued.</p></div>
+<div class="card"><h3>How universal are the laws?</h3><p>Power laws, lognormals and the bathtub are each claimed for far more phenomena than anyone has carefully tested. Which claims survive rigorous fitting, and whether the exact shape matters as long as the tail is heavy, are live questions.</p></div>
+<div class="card"><h3>Small samples, big claims</h3><p>Gosset solved the arithmetic of small samples in 1908. Getting fields to stop drawing confident conclusions from them is still unsolved. The mathematics is done. The incentives are the problem, as the replication crisis shows.</p></div>
+</div>
+</div></section>
+
+<!-- READING -->
+<section class="band books" id="reading"><div class="wrap">
+<h2>Further reading</h2>
+<p><b>David Salsburg, <i>The Lady Tasting Tea</i> (2001).</b> A history of twentieth-century statistics told through its people, Gosset and Fisher among them. Light on formulas and generous with stories.</p>
+<p><b>Stephen Stigler, <i>The History of Statistics: The Measurement of Uncertainty before 1900</i> (1986).</b> The scholarly account behind de Moivre, Laplace, Quetelet and Galton, including the corrected chest table used in Practice.</p>
+<p><b>Keith Devlin, <i>The Unfinished Game</i> (2008).</b> A close reading of one letter from Pascal to Fermat, and what followed from it.</p>
+<p><b>Nassim Nicholas Taleb, <i>The Black Swan</i> (2007) and <i>Statistical Consequences of Fat Tails</i> (2020).</b> A forceful case that thin-tailed models mislead about the events that matter most.</p>
+<p>Read him with his critics. The August 2007 issue of <i>The American Statistician</i> carried reviews by Robert Lund, by Peter Westfall and Joseph Hilbe, and by Aaron Brown, with a reply from Taleb. The reviews credited his central point. They objected to his overstatement and to his picture of what statisticians do.</p>
+<p><b>Michael Mitzenmacher, "A Brief History of Generative Models for Power Law and Lognormal Distributions" (2004).</b> A short, clear tour of why the two keep turning up together, prompted by the file-size debate.</p>
+<p><b>Lawrence Leemis's <a href="https://www.math.wm.edu/~leemis/chart/UDR/UDR.html">interactive distribution chart</a></b>, online at William &amp; Mary, is the full version of the family tree.</p>
+</div></section>
+
+<!-- SOURCES -->
+<section class="band" id="sources"><div class="wrap">
+<h2>Sources</h2>
+<ul class="src" id="srcList"></ul>
+<p class="verified">Last verified: 29 November 2026. Numbers on the page are computed in the page's own code or taken from the sources above. Claims I could not confirm are marked.</p>
+</div></section>
+</main>
+
+<section class="band" id="series"><div class="wrap">
+<p class="note">The tools are simple simulations. Each one states its toy assumptions and is checked against its exact formula in code before publishing.</p>
+<p class="more"><span class="grp">Music</span><a href="/chords/">Chords</a><a href="/by-the-numbers/rhythm/">Rhythm</a><a href="/by-the-numbers/blues/">Blues</a><a href="/by-the-numbers/jazz-harmony/">Jazz Harmony</a><a href="/by-the-numbers/synthesis/">Synthesis</a><a href="/by-the-numbers/midi/">MIDI</a><a href="/by-the-numbers/voice/">Voice</a><span class="grp">Software</span><a href="/by-the-numbers/queues/">Queues</a><a href="/by-the-numbers/postgres/">Postgres</a><span class="grp">Infrastructure</span><a href="/by-the-numbers/the-grid/">The Grid</a><a href="/by-the-numbers/data-centers/">Data Centers</a><span class="grp">Earth</span><a href="/by-the-numbers/hurricanes/">Hurricanes</a><a href="/by-the-numbers/earthquakes/">Earthquakes</a><a href="/by-the-numbers/turbulence/">Turbulence</a><span class="grp">Mathematics</span><a href="/by-the-numbers/riemann/">Riemann</a><span class="grp">Startups</span><a href="/by-the-numbers/founder-equity/">Founder Equity</a></p>
+</div></section>
+<footer class="site-foot gutter"><div class="wrap">
+  <p>&copy; 2026 Ashita AI</p>
+  <p><a href="https://github.com/ashita-ai" target="_blank" rel="noopener">GitHub</a> &middot; <a href="/contact/">Contact</a></p>
+</div></footer>
+<script>
+const MOBY_FF=[1,7655,2,2902,3,1658,4,912,5,660,6,488,7,347,8,317,9,235,10,182,11,177,12,169,13,110,14,103,15,98,16,82,17,77,18,67,19,68,20,49,21,35,22,40,23,28,24,40,25,31,26,33,27,30,28,26,29,29,30,21,31,21,32,23,33,16,34,19,35,11,36,21,37,21,38,18,39,13,40,16,41,12,42,8,43,7,44,13,45,7,46,14,47,3,48,9,49,9,50,10,51,7,52,9,53,8,54,8,55,6,56,9,57,3,58,5,59,3,60,4,61,5,62,2,63,4,64,8,65,4,66,3,67,4,68,1,69,9,70,3,71,1,72,4,73,6,74,3,75,2,76,10,77,2,78,2,79,5,80,8,82,3,84,5,86,3,87,7,88,4,89,5,90,4,91,4,92,3,94,2,95,3,96,3,97,3,98,3,99,1,100,1,101,2,102,2,103,1,105,1,107,2,108,1,110,2,112,2,113,3,114,2,115,2,116,2,117,1,118,1,119,2,120,2,121,1,122,1,123,2,124,1,127,1,128,2,129,3,130,3,131,1,132,1,133,2,134,1,135,1,136,3,137,2,138,1,143,1,147,1,148,1,149,3,150,1,152,1,153,1,155,1,156,5,159,1,160,1,163,1,165,2,166,1,167,2,170,1,175,1,176,1,178,1,179,2,182,1,183,2,185,1,188,1,190,1,191,1,194,1,195,1,199,2,205,4,206,1,207,1,208,1,210,1,212,1,214,1,215,1,216,1,220,1,222,1,223,1,226,1,228,1,230,1,232,1,233,1,236,1,238,1,239,2,242,1,244,1,245,2,247,1,249,2,253,1,254,1,263,1,269,2,270,2,271,1,277,1,281,2,283,2,292,1,298,2,299,1,302,1,305,1,306,1,307,2,308,2,309,1,310,1,312,1,322,1,327,1,332,1,333,1,334,1,344,1,345,1,347,1,370,1,376,2,379,1,384,1,392,1,402,1,403,1,409,1,415,1,430,1,431,1,439,1,440,1,446,1,450,1,454,1,474,1,476,1,481,1,507,1,523,2,538,1,565,1,566,1,586,1,589,1,596,1,599,1,606,1,618,1,620,1,631,1,633,1,647,1,648,1,661,1,683,1,716,1,769,1,779,1,783,1,803,1,876,1,912,1,1045,1,1062,1,1065,1,1068,1,1090,1,1111,1,1150,1,1207,1,1320,1,1396,1,1526,1,1620,1,1645,1,1723,2,1742,1,1778,1,1818,1,1993,1,2419,1,2532,1,2990,1,4185,1,4627,1,4741,1,6449,1,6626,1,14539,1];
+
+/* ===== core: seeded randomness, samplers, exact formulas (pure, testable) ===== */
+const MATH=(()=>{
+const {log,exp,sqrt,PI,abs,floor,min,max,pow,tan,cos,sin}=Math;
+/* mulberry32: small, fast, seedable */
+function rng(seed){let a=seed>>>0;return function(){a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}}
+function sampler(seed){
+  const r=rng(seed);let spare=null;
+  const u=()=>{let x;do{x=r()}while(x===0);return x};
+  const n=()=>{if(spare!==null){const s=spare;spare=null;return s}let a,b,s;do{a=2*r()-1;b=2*r()-1;s=a*a+b*b}while(s>=1||s===0);const m=sqrt(-2*log(s)/s);spare=b*m;return a*m};
+  const gam=k=>{if(k<1){return gam(k+1)*pow(u(),1/k)}const d=k-1/3,c=1/sqrt(9*d);for(;;){let x,v;do{x=n();v=1+c*x}while(v<=0);v=v*v*v;const U=u();if(U<1-0.0331*x*x*x*x)return d*v;if(log(U)<0.5*x*x+d*(1-v+log(v)))return d*v}};
+  const pois=l=>{let p=exp(-l),F=p,k=0;const U=r();while(U>F&&k<1e5){k++;p*=l/k;F+=p}return k};
+  const binom=(N,p)=>{if(N<=40){let s=0;for(let i=0;i<N;i++)if(r()<p)s++;return s}
+    /* inversion from 0 with log-space start for moderate N */
+    let q=1-p,pk=pow(q,N),F=pk,k=0;const U=r();if(pk===0){/* fall back to Bernoulli sum */let s=0;for(let i=0;i<N;i++)if(r()<p)s++;return s}
+    while(U>F&&k<N){pk*=(N-k)/(k+1)*p/q;k++;F+=pk}return k};
+  return{r,u,n,gam,pois,binom,
+    exp:m=>-m*log(u()),
+    beta:(a,b)=>{const x=gam(a),y=gam(b);return x/(x+y)},
+    chisq:k=>2*gam(k/2),
+    t:df=>n()/sqrt(2*gam(df/2)/df),
+    cauchy:()=>tan(PI*(r()-0.5)),
+    pareto:(xm,al)=>xm*pow(u(),-1/al),
+    lnorm:(mu,s)=>exp(mu+s*n()),
+    weib:(k,l)=>l*pow(-log(u()),1/k),
+    int:m=>floor(r()*m)}
+}
+/* special functions */
+const LG=[0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
+function lgamma(x){if(x<0.5)return log(PI/abs(sin(PI*x)))-lgamma(1-x);x-=1;let a=LG[0];const t=x+7.5;for(let i=1;i<9;i++)a+=LG[i]/(x+i);return 0.5*log(2*PI)+(x+0.5)*log(t)-t+log(a)}
+function gser(a,x){let sum=1/a,del=sum,ap=a;for(let i=0;i<1000;i++){ap++;del*=x/ap;sum+=del;if(abs(del)<abs(sum)*1e-15)break}return sum*exp(-x+a*log(x)-lgamma(a))}
+function gcf(a,x){let b=x+1-a,c=1e300,d=1/b,h=d;for(let i=1;i<1000;i++){const an=-i*(i-a);b+=2;d=an*d+b;if(abs(d)<1e-300)d=1e-300;c=b+an/c;if(abs(c)<1e-300)c=1e-300;d=1/d;const del=d*c;h*=del;if(abs(del-1)<1e-15)break}return exp(-x+a*log(x)-lgamma(a))*h}
+const gammaP=(a,x)=>x<=0?0:(x<a+1?gser(a,x):1-gcf(a,x));
+const gammaQ=(a,x)=>x<=0?1:(x<a+1?1-gser(a,x):gcf(a,x));
+function betacf(a,b,x){const qab=a+b,qap=a+1,qam=a-1;let c=1,d=1-qab*x/qap;if(abs(d)<1e-300)d=1e-300;d=1/d;let h=d;for(let m=1;m<=1000;m++){const m2=2*m;let aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(abs(d)<1e-300)d=1e-300;c=1+aa/c;if(abs(c)<1e-300)c=1e-300;d=1/d;h*=d*c;aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(abs(d)<1e-300)d=1e-300;c=1+aa/c;if(abs(c)<1e-300)c=1e-300;d=1/d;const del=d*c;h*=del;if(abs(del-1)<1e-15)break}return h}
+function betaInc(a,b,x){if(x<=0)return 0;if(x>=1)return 1;const bt=exp(lgamma(a+b)-lgamma(a)-lgamma(b)+a*log(x)+b*log(1-x));return x<(a+1)/(a+b+2)?bt*betacf(a,b,x)/a:1-bt*betacf(b,a,1-x)/b}
+const lbeta=(a,b)=>lgamma(a)+lgamma(b)-lgamma(a+b);
+/* distributions */
+const normPdf=(x,m=0,s=1)=>exp(-0.5*((x-m)/s)**2)/(s*sqrt(2*PI));
+const normCdf=(x,m=0,s=1)=>{const z=(x-m)/s;const q=0.5*gammaQ(0.5,z*z/2);return z<0?q:1-q};
+/* log of the upper normal tail, accurate far out (25 sigma and beyond) */
+function logNormTail(z){if(z<8)return log(0.5*gammaQ(0.5,z*z/2));const z2=z*z;let s=1,t=1;for(let k=1;k<8;k++){t*=-(2*k-1)/z2;s+=t}return -z2/2-log(z)-0.5*log(2*PI)+log(s)}
+const binomPmf=(k,n,p)=>k<0||k>n?0:exp(lgamma(n+1)-lgamma(k+1)-lgamma(n-k+1)+(k?k*log(p):0)+(n-k?(n-k)*log(1-p):0));
+const poisPmf=(k,l)=>k<0?0:exp(-l+k*log(l)-lgamma(k+1));
+const expPdf=(x,m)=>x<0?0:exp(-x/m)/m;
+const gammaPdf=(x,k,th)=>x<=0?0:exp((k-1)*log(x)-x/th-lgamma(k)-k*log(th));
+const gammaCdf=(x,k,th)=>gammaP(k,x/th);
+const chisqPdf=(x,k)=>gammaPdf(x,k/2,2);
+const lnormPdf=(x,mu,s)=>x<=0?0:exp(-0.5*((log(x)-mu)/s)**2)/(x*s*sqrt(2*PI));
+const lnormCdf=(x,mu,s)=>x<=0?0:normCdf((log(x)-mu)/s);
+const cauchyPdf=x=>1/(PI*(1+x*x));
+const cauchyCdf=x=>0.5+Math.atan(x)/PI;
+const tPdf=(x,df)=>exp(lgamma((df+1)/2)-lgamma(df/2)-0.5*log(df*PI)-(df+1)/2*log(1+x*x/df));
+const tCdf=(x,df)=>{const p=0.5*betaInc(df/2,0.5,df/(df+x*x));return x>0?1-p:p};
+const betaPdf=(x,a,b)=>x<=0||x>=1?0:exp((a-1)*log(x)+(b-1)*log(1-x)-lbeta(a,b));
+const betaCdf=(x,a,b)=>betaInc(a,b,x);
+const paretoPdf=(x,xm,al)=>x<xm?0:al*pow(xm,al)/pow(x,al+1);
+const paretoCdf=(x,xm,al)=>x<xm?0:1-pow(xm/x,al);
+const weibPdf=(x,k,l)=>x<0?0:(k/l)*pow(x/l,k-1)*exp(-pow(x/l,k));
+const weibCdf=(x,k,l)=>x<0?0:1-exp(-pow(x/l,k));
+const weibHaz=(x,k,l)=>(k/l)*pow(max(x,1e-12)/l,k-1);
+/* invert a cdf by bisection */
+function quant(cdf,p,lo,hi){for(let i=0;i<200;i++){const m=(lo+hi)/2;if(cdf(m)<p)lo=m;else hi=m}return (lo+hi)/2}
+const tQuant=(p,df)=>quant(x=>tCdf(x,df),p,-1e3,1e3);
+const normQuant=p=>quant(x=>normCdf(x),p,-40,40);
+const betaQuant=(p,a,b)=>quant(x=>betaInc(a,b,x),p,0,1);
+/* Yule-Simon: Simon's rich-get-richer model, new-unit probability al, rho=1/(1-al) */
+const ysPmf=(k,rho)=>k<1?0:rho*exp(lbeta(k,rho+1));
+const ysCcdf=(k,rho)=>k<=1?1:(k-1)*exp(lbeta(k-1,rho+1)); /* P(K>=k) */
+/* exact distribution of the longest run of equal faces in n fair flips: returns array P[L] */
+function longestRun(n,p=0.5){
+  /* longest run of heads in m flips; same-face runs in n flips = 1 + head-runs over n-1 'repeat' indicators */
+  const m=n-1;const out=new Float64Array(n+1);
+  /* A[k] = P(longest head run <= k) in m trials, by DP on current run */
+  let prevAtMost=0;
+  for(let k=0;k<=m;k++){
+    let st=new Float64Array(k+1);st[0]=1;
+    for(let i=0;i<m;i++){const nx=new Float64Array(k+1);let tot=0;for(let j=0;j<=k;j++)tot+=st[j];nx[0]=tot*(1-p);for(let j=0;j<k;j++)nx[j+1]=st[j]*p;st=nx}
+    let a=0;for(let j=0;j<=k;j++)a+=st[j];
+    out[k+1]=a-prevAtMost;prevAtMost=a;if(a>1-1e-15){break}
+  }
+  return out}
+function longestRunOf(seq){let best=1,cur=1;for(let i=1;i<seq.length;i++){if(seq[i]===seq[i-1]){cur++;if(cur>best)best=cur}else cur=1}return best}
+/* goodness of fit helpers */
+function ks(xs,cdf){const a=Float64Array.from(xs).sort();const n=a.length;let d=0;for(let i=0;i<n;i++){const F=cdf(a[i]);d=max(d,abs(F-i/n),abs((i+1)/n-F))}return d}
+const ksCrit=(n,alpha=0.001)=>sqrt(-0.5*log(alpha/2))/sqrt(n); /* 1.95/sqrt(n) at 0.001 */
+function chi2(obs,exp){let x=0,df=-1;for(let i=0;i<obs.length;i++){if(exp[i]>0){x+=(obs[i]-exp[i])**2/exp[i];df++}}return{x,df,p:gammaQ(df/2,x/2)}}
+/* pool tails so every expected count is >= 5 */
+function pool(obs,exp){const o=[],e=[];let ao=0,ae=0;for(let i=0;i<obs.length;i++){ao+=obs[i];ae+=exp[i];if(ae>=5){o.push(ao);e.push(ae);ao=0;ae=0}}if(ae>0&&e.length){o[o.length-1]+=ao;e[e.length-1]+=ae}return[o,e]}
+const mean=a=>{let s=0;for(const v of a)s+=v;return s/a.length};
+const variance=a=>{const m=mean(a);let s=0;for(const v of a)s+=(v-m)**2;return s/(a.length-1)};
+function median(a){const b=Float64Array.from(a).sort();const n=b.length;return n%2?b[(n-1)/2]:(b[n/2-1]+b[n/2])/2}
+function quantile(a,q){const b=Float64Array.from(a).sort();const i=q*(b.length-1),lo=floor(i),hi=Math.ceil(i);return b[lo]+(b[hi]-b[lo])*(i-lo)}
+/* Nelder-Mead for small fits */
+function nelder(f,x0,step=0.5,iters=400){const n=x0.length;let S=[x0.slice()];for(let i=0;i<n;i++){const x=x0.slice();x[i]+=step;S.push(x)}let F=S.map(f);
+  for(let it=0;it<iters;it++){const idx=[...S.keys()].sort((a,b)=>F[a]-F[b]);S=idx.map(i=>S[i]);F=idx.map(i=>F[i]);
+    const c=new Array(n).fill(0);for(let i=0;i<n;i++)for(let j=0;j<n;j++)c[j]+=S[i][j]/n;
+    const xr=c.map((v,j)=>v+(v-S[n][j]));const fr=f(xr);
+    if(fr<F[0]){const xe=c.map((v,j)=>v+2*(v-S[n][j]));const fe=f(xe);if(fe<fr){S[n]=xe;F[n]=fe}else{S[n]=xr;F[n]=fr}}
+    else if(fr<F[n-1]){S[n]=xr;F[n]=fr}
+    else{const xc=c.map((v,j)=>v+0.5*(S[n][j]-v));const fc=f(xc);if(fc<F[n]){S[n]=xc;F[n]=fc}else{for(let i=1;i<=n;i++){S[i]=S[i].map((v,j)=>S[0][j]+0.5*(v-S[0][j]));F[i]=f(S[i])}}}
+    if(abs(F[n]-F[0])<1e-10)break}
+  let b=0;for(let i=1;i<=n;i++)if(F[i]<F[b])b=i;return{x:S[b],f:F[b]}}
+/* Clauset-Shalizi-Newman style comparison on the tail above xmin (continuous) */
+function plFit(xs,xmin){const t=xs.filter(v=>v>=xmin);const n=t.length;let s=0;for(const v of t)s+=log(v/xmin);const a=1+n/s;return{a,n,t}}
+function lnTruncFit(t,xmin){const lx=t.map(v=>log(v));const m0=mean(lx),s0=sqrt(variance(lx))||1;
+  const nll=([mu,ls])=>{const s=exp(ls);const tail=1-normCdf((log(xmin)-mu)/s);if(tail<1e-300)return 1e300;let L=0;for(const v of lx)L+=-0.5*((v-mu)/s)**2-log(s)-v;return -(L-t.length*(0.5*log(2*PI)+log(tail)))};
+  const r=nelder(nll,[m0,log(s0)],0.7,600);return{mu:r.x[0],s:exp(r.x[1])}}
+function chooseXmin(xs){const b=Float64Array.from(xs).sort();const n=b.length;let best=null;
+  for(let q=0;q<=0.9;q+=0.03){const xmin=b[floor(q*(n-1))];const {a,t}=plFit(xs,xmin);if(t.length<50)break;const d=ks(t,x=>1-pow(xmin/x,a-1));if(!best||d<best.d)best={xmin,a,d,nt:t.length}}return best}
+function compareTail(xs){const c=chooseXmin(xs);const {a,t}=plFit(xs,c.xmin);const ln=lnTruncFit(t,c.xmin);const tail=1-normCdf((log(c.xmin)-ln.mu)/ln.s);
+  const lr=t.map(x=>(log(a-1)-log(c.xmin)-a*log(x/c.xmin))-(log(lnormPdf(x,ln.mu,ln.s))-log(tail)));
+  const R=lr.reduce((s,v)=>s+v,0);const m=R/lr.length;let sd=0;for(const v of lr)sd+=(v-m)**2;sd=sqrt(sd/lr.length);
+  const z=R/(sd*sqrt(lr.length));const p=2*(1-normCdf(abs(z)));
+  return{xmin:c.xmin,a,ln,R,z,p,n:t.length,tail}}
+return{rng,sampler,lgamma,gammaP,gammaQ,betaInc,lbeta,normPdf,normCdf,logNormTail,binomPmf,poisPmf,expPdf,gammaPdf,gammaCdf,chisqPdf,lnormPdf,lnormCdf,cauchyPdf,cauchyCdf,tPdf,tCdf,betaPdf,betaCdf,paretoPdf,paretoCdf,weibPdf,weibCdf,weibHaz,quant,tQuant,normQuant,betaQuant,ysPmf,ysCcdf,longestRun,longestRunOf,ks,ksCrit,chi2,pool,mean,variance,median,quantile,nelder,plFit,lnTruncFit,chooseXmin,compareTail}
+})();
+
+
+/* ===== models: the generating processes each tool runs (pure, testable) ===== */
+const MODELS=((M)=>{
+const {log,exp,sqrt,PI,floor,pow,min,max,abs}=Math;
+/* 1 coins */
+function coins(seed,n,p,trials){const S=M.sampler(seed);const c=new Array(n+1).fill(0);for(let t=0;t<trials;t++){let h=0;for(let i=0;i<n;i++)if(S.r()<p)h++;c[h]++}return c}
+function flips(seed,n){const S=M.sampler(seed);const a=new Uint8Array(n);for(let i=0;i<n;i++)a[i]=S.r()<0.5?1:0;return a}
+function streaks(seed,n,reps){const S=M.sampler(seed);const c=new Array(n+1).fill(0);const a=new Uint8Array(n);for(let t=0;t<reps;t++){for(let i=0;i<n;i++)a[i]=S.r()<0.5?1:0;c[M.longestRunOf(a)]++}return c}
+/* 2 sums */
+const SRC={
+  coin:{name:'coin (0 or 1)',draw:S=>S.r()<0.5?0:1,mean:0.5,vr:0.25,pmf:[0.5,0.5],lo:0},
+  die:{name:'die (1 to 6)',draw:S=>1+S.int(6),mean:3.5,vr:35/12,pmf:[1/6,1/6,1/6,1/6,1/6,1/6],lo:1},
+  unif:{name:'uniform (0 to 1)',draw:S=>S.r(),mean:0.5,vr:1/12},
+  expo:{name:'exponential (mean 1)',draw:S=>S.exp(1),mean:1,vr:1}};
+function sums(seed,src,k,N){const S=M.sampler(seed),d=SRC[src].draw;const a=new Float64Array(N);for(let t=0;t<N;t++){let s=0;for(let i=0;i<k;i++)s+=d(S);a[t]=s}return a}
+/* exact pmf of a sum of k discrete draws, by convolution: every way the dice can land on each total */
+function convPmf(pmf,k){let cur=[1];for(let i=0;i<k;i++){const nx=new Array(cur.length+pmf.length-1).fill(0);for(let a=0;a<cur.length;a++)for(let b=0;b<pmf.length;b++)nx[a+b]+=cur[a]*pmf[b];cur=nx}return cur}
+/* exact cdf for continuous sources: Irwin-Hall and gamma */
+function sumCdf(src,k,x){if(src==='expo')return M.gammaCdf(x,k,1);if(src==='unif'){if(x<=0)return 0;if(x>=k)return 1;let s=0;for(let j=0;j<=floor(x);j++)s+=(j%2?-1:1)*exp(M.lgamma(k+1)-M.lgamma(j+1)-M.lgamma(k-j+1))*pow(x-j,k);return s/exp(M.lgamma(k+1))}return NaN}
+/* 3 Poisson grid: Clarke's 576 squares and 537 hits */
+function grid(seed,nPts,side,clustered,perCluster=6,spread=0.012){const S=M.sampler(seed);const pts=new Float64Array(2*nPts);
+  if(!clustered){for(let i=0;i<nPts;i++){pts[2*i]=S.r();pts[2*i+1]=S.r()}}
+  else{const np=max(1,Math.round(nPts/perCluster));const px=[],py=[];for(let j=0;j<np;j++){px.push(S.r());py.push(S.r())}
+    for(let i=0;i<nPts;i++){const j=S.int(np);let x=px[j]+spread*S.n(),y=py[j]+spread*S.n();x-=floor(x);y-=floor(y);pts[2*i]=x;pts[2*i+1]=y}}
+  const cell=new Int32Array(side*side);for(let i=0;i<nPts;i++){const cx=min(side-1,floor(pts[2*i]*side)),cy=min(side-1,floor(pts[2*i+1]*side));cell[cy*side+cx]++}
+  const maxc=Math.max(...cell);const counts=new Array(maxc+1).fill(0);for(const c of cell)counts[c]++;return{pts,cell,counts}}
+const dispersion=cell=>{const a=Array.from(cell);return M.variance(a)/M.mean(a)};
+/* real datasets */
+const DATA={
+  horse:{label:'Horse-kick deaths, Prussian corps, 1875-1894 (Bortkiewicz 1898)',unit:'corps-years',k:[0,1,2,3,4],n:[109,65,22,3,1],bk:[108.7,66.8,20.2,4.1,0.5]},
+  v1:{label:'Flying-bomb hits per square, south London (Clarke 1946)',unit:'squares',k:[0,1,2,3,4,5],n:[229,211,93,35,7,1],last:'5+',total:537},
+  alpha:{label:'Alpha particles per 7.5 s interval (Rutherford and Geiger 1910)',unit:'intervals',k:[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14],n:[57,203,383,525,532,408,273,139,45,27,10,4,0,1,1]},
+  chest:{label:'Chest girth of Scottish militiamen, inches (Stigler-corrected Quetelet table)',unit:'men',k:[33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48],n:[3,19,81,189,409,753,1062,1082,935,646,313,168,50,18,3,1]}};
+function poisFit(d){let N=0,T=0;d.k.forEach((k,i)=>{N+=d.n[i];T+=k*d.n[i]});if(d.total)T=d.total;const l=T/N;const e=d.k.map((k,i)=>i===d.k.length-1&&d.last?N*(1-d.k.slice(0,-1).reduce((s,kk)=>s+M.poisPmf(kk,l),0)):N*M.poisPmf(k,l));return{N,T,l,e}}
+/* 4 buses: headway types as gamma with shape k (Infinity = clockwork) */
+const BUS={clock:{name:'Clockwork',k:Infinity},sched:{name:'Mostly on schedule',k:4},random:{name:'Random',k:1},bunched:{name:'Bunched',k:0.25}};
+function headway(S,k,m){return k===Infinity?m:S.gam(k)*m/k}
+function buses(seed,type,m,nBus,nRiders){const S=M.sampler(seed);const k=BUS[type].k;const t=new Float64Array(nBus+1);for(let i=1;i<=nBus;i++)t[i]=t[i-1]+headway(S,k,m);
+  const T=t[nBus];const waits=new Float64Array(nRiders),gaps=new Float64Array(nRiders);
+  for(let r=0;r<nRiders;r++){const a=S.r()*T*0.999;let lo=0,hi=nBus;while(hi-lo>1){const mid=(lo+hi)>>1;if(t[mid]<=a)lo=mid;else hi=mid}waits[r]=t[hi]-a;gaps[r]=t[hi]-t[lo]}
+  return{t,waits,gaps}}
+/* exact: mean wait = E[H^2]/(2E[H]) = m(1+cv2)/2; gap you land in = m(1+cv2); extra wait after waiting a */
+function busExact(type,m,a){const k=BUS[type].k;const cv2=k===Infinity?0:1/k;const W=m*(1+cv2)/2,G=m*(1+cv2);
+  /* S_W(w)=E[(H-w)+]/E[H]; E[W-a|W>a] = E[(H-a)+^2] / (2 E[(H-a)+]) */
+  let e1,e2;if(k===Infinity){e1=max(0,m-a);e2=max(0,m-a)**2}else{const th=m/k,z=a/th;e1=k*th*M.gammaQ(k+1,z)-a*M.gammaQ(k,z);e2=k*(k+1)*th*th*M.gammaQ(k+2,z)-2*a*k*th*M.gammaQ(k+1,z)+a*a*M.gammaQ(k,z)}
+  return{W,G,cv2,extra:e1>1e-12?e2/(2*e1):NaN,pWait:e1/m}}
+function waitPdf(type,m,w){const k=BUS[type].k;if(w<0)return 0;if(k===Infinity)return w<m?1/m:0;return M.gammaQ(k,w/(m/k))/m}
+/* 4b drives: competing risks; ages in years */
+function hazard(p,t){return M.weibHaz(t,p.k1,p.l1)+p.r+M.weibHaz(t,p.k3,p.l3)}
+function cumHaz(p,t){return pow(t/p.l1,p.k1)+p.r*t+pow(t/p.l3,p.k3)}
+function fleet(seed,p,N,years,binsPerYear){const S=M.sampler(seed);const nb=years*binsPerYear,w=1/binsPerYear;const fail=new Float64Array(nb),expo=new Float64Array(nb);
+  for(let i=0;i<N;i++){const life=min(S.weib(p.k1,p.l1),p.r>0?S.exp(1/p.r):Infinity,S.weib(p.k3,p.l3));const end=min(life,years);
+    const full=floor(end/w);for(let b=0;b<min(full,nb);b++)expo[b]+=w;if(full<nb){expo[full]+=end-full*w;if(life<years)fail[full]++}}
+  const afr=Array.from(fail,(f,b)=>expo[b]>0?f/expo[b]:NaN);const ex=Array.from(fail,(f,b)=>(cumHaz(p,(b+1)*w)-cumHaz(p,b*w))/w);return{afr,ex,fail,expo,w}}
+/* 5 products */
+function uLogMoments(s){const a=1-s,b=1+s;const F1=x=>x*log(x)-x,F2=x=>x*(log(x)**2-2*log(x)+2);const m1=(F1(b)-F1(a))/(b-a),m2=(F2(b)-F2(a))/(b-a);return{m1,v1:m2-m1*m1}}
+function products(seed,k,s,N){const S=M.sampler(seed);const a=new Float64Array(N);for(let t=0;t<N;t++){let p=1;for(let i=0;i<k;i++)p*=1-s+2*s*S.r();a[t]=p}return a}
+/* 6 Simon's rich-get-richer process: with prob al a new unit appears with size 1, else a unit grows in proportion to its size */
+function simon(seed,al,steps){const S=M.sampler(seed);const owner=new Int32Array(steps);const size=[1];owner[0]=0;
+  for(let t=1;t<steps;t++){if(S.r()<al){size.push(1);owner[t]=size.length-1}else{const j=owner[S.int(t)];size[j]++;owner[t]=j}}return size}
+function ccdfPts(sizes){const b=Float64Array.from(sizes).sort();const n=b.length;const pts=[];let i=0;while(i<n){const v=b[i];pts.push([v,(n-i)/n]);while(i<n&&b[i]===v)i++}return pts}
+/* 7 running means */
+function running(seed,kind,N){const S=M.sampler(seed);const out=[];let s=0;const marks=[];for(let e=0;e<=Math.log10(N)+1e-9;e+=0.02)marks.push(Math.round(pow(10,e)));let mi=0;
+  for(let i=1;i<=N;i++){s+=kind==='normal'?S.n():kind==='cauchy'?S.cauchy():S.pareto(1,1.5);while(mi<marks.length&&marks[mi]<i)mi++;if(marks[mi]===i){out.push([i,s/i]);while(marks[mi]===i)mi++}}return out}
+function meansOf(seed,kind,n,reps){const S=M.sampler(seed);const a=new Float64Array(reps);for(let r=0;r<reps;r++){let s=0;for(let i=0;i<n;i++)s+=kind==='normal'?S.n():S.cauchy();a[r]=s/n}return a}
+function lighthouse(seed,n){const S=M.sampler(seed);const th=[],x=[];for(let i=0;i<n;i++){const t=PI*(S.r()-0.5);th.push(t);x.push(Math.tan(t))}return{th,x}}
+/* 8 t statistics from samples of size n */
+function tStats(seed,n,N){const S=M.sampler(seed);const t=new Float64Array(N);let cover=0;for(let r=0;r<N;r++){let s=0,ss=0;const xs=new Float64Array(n);for(let i=0;i<n;i++){xs[i]=S.n();s+=xs[i]}const m=s/n;for(let i=0;i<n;i++)ss+=(xs[i]-m)**2;const sd=sqrt(ss/(n-1));t[r]=m/(sd/sqrt(n));if(abs(t[r])<1.96)cover++}return{t,cover:cover/N}}
+/* 9 belief: approximate Bayesian computation, the posterior as a generating process */
+function abc(seed,a0,b0,n,s,want,maxTries){const S=M.sampler(seed);const keep=[];let tries=0;while(keep.length<want&&tries<maxTries){tries++;const p=S.beta(a0,b0);if(S.binom(n,p)===s)keep.push(p)}return{keep,tries}}
+/* 10 family tree relations: each edge has a sampler and the exact target */
+const EDGES=[
+ {id:'bern-bin',from:'bern',to:'bin',kind:'sum',title:'Add up Bernoulli trials',par:{name:'trials n',min:1,max:40,step:1,v:10},disc:true,draw:(S,n)=>{let s=0;for(let i=0;i<n;i++)if(S.r()<0.3)s++;return s},pmf:(k,n)=>M.binomPmf(k,n,0.3),range:n=>[0,n],note:'Each trial succeeds with probability 0.3. The count of successes in n trials is binomial.'},
+ {id:'bin-pois',from:'bin',to:'pois',kind:'limit',title:'Many trials, rare successes',par:{name:'trials n',min:4,max:500,step:1,v:10},disc:true,draw:(S,n)=>S.binom(n,3/n),pmf:(k)=>M.poisPmf(k,3),range:()=>[0,12],note:'Keep the expected count fixed at 3 (p = 3/n) and let n grow. The binomial becomes a Poisson with mean 3.'},
+ {id:'bin-norm',from:'bin',to:'norm',kind:'limit',title:'De Moivre: many fair coins',par:{name:'coins n',min:1,max:200,step:1,v:10},disc:false,std:true,draw:(S,n)=>{let s=0;for(let i=0;i<n;i++)if(S.r()<0.5)s++;return (s-n/2)/sqrt(n/4)},cdf:x=>M.normCdf(x),pdf:x=>M.normPdf(x),range:()=>[-4,4],note:'Standardize the head count (subtract n/2, divide by its spread). The steps shrink and the shape becomes the normal curve.'},
+ {id:'pois-norm',from:'pois',to:'norm',kind:'limit',title:'A Poisson with a big mean',par:{name:'mean λ',min:1,max:200,step:1,v:4},disc:false,std:true,draw:(S,l)=>(S.pois(l)-l)/sqrt(l),cdf:x=>M.normCdf(x),pdf:x=>M.normPdf(x),range:()=>[-4,4],note:'A Poisson with mean λ is a sum of λ Poisson(1) counts, so the central limit theorem applies. Standardized, it approaches the normal.'},
+ {id:'exp-pois',from:'exp',to:'pois',kind:'process',title:'Count the arrivals',par:{name:'rate per hour',min:1,max:20,step:1,v:3},disc:true,draw:(S,l)=>{let t=S.exp(1/l),k=0;while(t<1){k++;t+=S.exp(1/l)}return k},pmf:(k,l)=>M.poisPmf(k,l),range:l=>[0,Math.ceil(l+4*sqrt(l)+2)],note:'If the gaps between events are exponential, the number of events in one hour is Poisson. Same process, two questions: how long until the next one, and how many in an hour.'},
+ {id:'unif-exp',from:'unif',to:'exp',kind:'transform',title:'Take minus the log',par:null,disc:false,draw:S=>-log(S.u()),cdf:x=>1-exp(-x),pdf:x=>M.expPdf(x,1),range:()=>[0,6],note:'If U is uniform between 0 and 1, then minus the log of U is exponential. This is how computers make exponential random numbers.'},
+ {id:'exp-gam',from:'exp',to:'gam',kind:'sum',title:'Wait for the k-th event',par:{name:'events k',min:1,max:30,step:1,v:3},disc:false,draw:(S,k)=>{let s=0;for(let i=0;i<k;i++)s+=S.exp(1);return s},cdf:(x,k)=>M.gammaCdf(x,k,1),pdf:(x,k)=>M.gammaPdf(x,k,1),range:k=>[0,k+5*sqrt(k)+2],note:'Add up k exponential waits and you get the wait for the k-th arrival: a gamma distribution with shape k.'},
+ {id:'exp-weib',from:'exp',to:'weib',kind:'transform',title:'Bend time with a power',par:{name:'shape k',min:0.3,max:4,step:0.1,v:2},disc:false,draw:(S,k)=>pow(S.exp(1),1/k),cdf:(x,k)=>M.weibCdf(x,k,1),pdf:(x,k)=>M.weibPdf(x,k,1),range:()=>[0,3.5],note:'Raise an exponential to the power 1/k. Shape k below 1 means early failures dominate; above 1, things wear out. At k = 1 it is the exponential again.'},
+ {id:'exp-par',from:'exp',to:'par',kind:'transform',title:'Exponential growth for an exponential time',par:{name:'tail α',min:0.5,max:4,step:0.1,v:1.5},disc:false,logx:true,draw:(S,a)=>exp(S.exp(1)/a),cdf:(x,a)=>M.paretoCdf(x,1,a),pdf:(x,a)=>M.paretoPdf(x,1,a),range:()=>[1,100],note:'Something that grows exponentially for an exponentially distributed time ends up Pareto: e raised to an exponential. One of several roads to a power law.'},
+ {id:'norm-ln',from:'norm',to:'ln',kind:'transform',title:'Exponentiate a bell',par:{name:'spread σ',min:0.1,max:1.5,step:0.05,v:0.6},disc:false,draw:(S,s)=>exp(s*S.n()),cdf:(x,s)=>M.lnormCdf(x,0,s),pdf:(x,s)=>M.lnormPdf(x,0,s),range:s=>[0,exp(3*s)],note:'Take e to the power of a normal variable and you get a lognormal. Products of many factors do this, because their logs add.'},
+ {id:'norm-chi',from:'norm',to:'chi',kind:'sum',title:'Add up squared bells',par:{name:'squares k',min:1,max:30,step:1,v:3},disc:false,draw:(S,k)=>{let s=0;for(let i=0;i<k;i++){const z=S.n();s+=z*z}return s},cdf:(x,k)=>M.gammaCdf(x,k/2,2),pdf:(x,k)=>M.chisqPdf(x,k),range:k=>[0,k+5*sqrt(2*k)+1],note:'Square k independent standard normals and add them: chi-square with k degrees of freedom. It measures how far a sample variance can wander.'},
+ {id:'chi-t',from:'chi',to:'t',kind:'ratio',title:'A bell over an uncertain ruler',par:{name:'degrees k',min:1,max:30,step:1,v:4},disc:false,draw:(S,k)=>S.n()/sqrt(S.chisq(k)/k),cdf:(x,k)=>M.tCdf(x,k),pdf:(x,k)=>M.tPdf(x,k),range:()=>[-5,5],note:'Divide a standard normal by the square root of an independent chi-square over its degrees of freedom. That is Gosset\'s t: a normal measured with a ruler that is itself uncertain.'},
+ {id:'norm-cau',from:'norm',to:'cau',kind:'ratio',title:'One bell divided by another',par:null,disc:false,draw:S=>S.n()/S.n(),cdf:x=>M.cauchyCdf(x),pdf:x=>M.cauchyPdf(x),range:()=>[-8,8],note:'The ratio of two independent standard normals is Cauchy. Small denominators are common enough to make the tails enormous.'},
+ {id:'unif-cau',from:'unif',to:'cau',kind:'transform',title:'The lighthouse',par:null,disc:false,draw:S=>Math.tan(PI*(S.r()-0.5)),cdf:x=>M.cauchyCdf(x),pdf:x=>M.cauchyPdf(x),range:()=>[-8,8],note:'A uniform angle, projected onto a straight shore with the tangent, gives the Cauchy. That is the lighthouse in section 7.'},
+ {id:'t-cau',from:'t',to:'cau',kind:'special',title:'Student\'s t with one degree of freedom',par:null,disc:false,draw:S=>S.n()/abs(S.n()),cdf:x=>M.cauchyCdf(x),pdf:x=>M.cauchyPdf(x),range:()=>[-8,8],note:'With a sample of two (one degree of freedom), t is exactly Cauchy: no mean, no variance.'},
+ {id:'t-norm',from:'t',to:'norm',kind:'limit',title:'More data, firmer ruler',par:{name:'degrees k',min:1,max:100,step:1,v:3},disc:false,draw:(S,k)=>S.t(k),cdf:x=>M.normCdf(x),pdf:x=>M.normPdf(x),range:()=>[-5,5],note:'As the degrees of freedom grow, the uncertain ruler settles and t becomes the normal.'},
+ {id:'gam-beta',from:'gam',to:'beta',kind:'ratio',title:'A share of two waits',par:{name:'shape a',min:0.5,max:10,step:0.5,v:2},disc:false,draw:(S,a)=>{const x=S.gam(a),y=S.gam(3);return x/(x+y)},cdf:(x,a)=>M.betaCdf(x,a,3),pdf:(x,a)=>M.betaPdf(x,a,3),range:()=>[0,1],note:'If X and Y are independent gammas with shapes a and 3, the share X/(X+Y) is beta(a, 3).'},
+ {id:'unif-beta',from:'unif',to:'beta',kind:'order',title:'The k-th smallest of n uniforms',par:{name:'rank k of 9',min:1,max:9,step:1,v:3},disc:false,draw:(S,k)=>{const a=[];for(let i=0;i<9;i++)a.push(S.r());a.sort((x,y)=>x-y);return a[k-1]},cdf:(x,k)=>M.betaCdf(x,k,10-k),pdf:(x,k)=>M.betaPdf(x,k,10-k),range:()=>[0,1],note:'Drop 9 uniform points and take the k-th from the left. Its position is beta(k, 10 - k).'},
+ {id:'chi-gam',from:'chi',to:'gam',kind:'special',title:'Chi-square is a gamma',par:{name:'degrees k',min:1,max:30,step:1,v:4},disc:false,draw:(S,k)=>S.gam(k/2)*2,cdf:(x,k)=>M.gammaCdf(x,k/2,2),pdf:(x,k)=>M.chisqPdf(x,k),range:k=>[0,k+5*sqrt(2*k)+1],note:'Chi-square with k degrees of freedom is a gamma with shape k/2 and scale 2. Two names, one family.'}
+];
+function edgeSample(e,seed,par,N){const S=M.sampler(seed);const a=new Float64Array(N);for(let i=0;i<N;i++)a[i]=e.draw(S,par);return a}
+/* practice */
+const HIDDEN={
+ norm:{name:'Normal',draw:S=>50+10*S.n()},
+ ln:{name:'Lognormal',draw:S=>exp(3+0.9*S.n())},
+ expo:{name:'Exponential',draw:S=>S.exp(12)},
+ pois:{name:'Poisson',draw:S=>S.pois(3.2),disc:true},
+ pl:{name:'Power law',draw:S=>S.pareto(1,1.3)},
+ cau:{name:'Cauchy',draw:S=>S.cauchy()*4},
+ unif:{name:'Uniform',draw:S=>20+60*S.r()},
+ bin:{name:'Binomial',draw:S=>S.binom(30,0.8),disc:true}};
+return{coins,flips,streaks,SRC,sums,convPmf,sumCdf,grid,dispersion,DATA,poisFit,BUS,buses,busExact,waitPdf,hazard,cumHaz,fleet,uLogMoments,products,simon,ccdfPts,running,meansOf,lighthouse,tStats,abc,EDGES,edgeSample,HIDDEN}
+})(MATH);
+
+
+{
+const M=MATH,D=MODELS;
+const $=id=>document.getElementById(id);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const {log,exp,sqrt,PI,floor,ceil,min,max,abs,pow,log10}=Math;
+const fmt=(v,d=2)=>Number.isFinite(v)?v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'n/a';
+const pct=(v,d=1)=>Number.isFinite(v)?fmt(100*v,d)+'%':'n/a';
+const SUP={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+const sup=e=>String(e).split('').map(c=>SUP[c]||c).join('');
+const tenTo=e=>'10'+sup(e);
+function big(v){/* compact number for log ranges */if(!Number.isFinite(v))return 'n/a';const a=abs(v);if(a>=1e6||(a<1e-3&&a>0)){const e=floor(log10(a));const m=a/10**e;return (m>=9.95?'':fmt(m,m<10?1:0)+' × ')+tenTo(m>=9.95?e+1:e)}return fmt(v,a<10?2:0)}
+/* seeds: every tool has its own counter, shown so a sample can be reproduced */
+const SEED={};const seedOf=(k,base)=>base*1000+(SEED[k]||0);const bump=k=>SEED[k]=(SEED[k]||0)+1;
+const showSeed=(id,k,base)=>{const el=$(id);if(el)el.textContent=`Sample ${(SEED[k]||0)+1} (seed ${seedOf(k,base)}).`};
+/* ---------- chart helpers ---------- */
+function nice(a,b,n){const span=b-a;if(!(span>0))return[a];const st0=span/n,mag=10**floor(log10(st0)),r=st0/mag;const st=(r<1.5?1:r<3?2:r<7?5:10)*mag;const out=[];for(let v=ceil(a/st-1e-9)*st;v<=b+1e-9*st;v+=st)out.push(+v.toPrecision(12));return out}
+function decades(a,b){const out=[];for(let e=ceil(log10(a)-1e-9);e<=floor(log10(b)+1e-9);e++)out.push(10**e);return out}
+const tickLab=v=>{const a=abs(v);if(a>=1e4||(a>0&&a<1e-3)){const e=Math.round(log10(a));return (v<0?'−':'')+tenTo(e)}return (v<0?'−':'')+(+a.toPrecision(6)).toLocaleString('en-US')};
+function frame(W,H,o){
+  const pl=o.pl??(W<420?46:52),pr=o.pr??12,pt=o.pt??14,pb=o.pb??34;
+  const tx=v=>o.logx?log10(v):v,ty=v=>o.logy?log10(v):v;
+  const X0=tx(o.x0),X1=tx(o.x1),Y0=ty(o.y0),Y1=ty(o.y1);
+  const sx=v=>pl+(tx(v)-X0)/(X1-X0)*(W-pl-pr);
+  const sy=v=>H-pb-(ty(v)-Y0)/(Y1-Y0)*(H-pt-pb);
+  let s='';
+  const xt=o.xt||(o.logx?decades(o.x0,o.x1):nice(o.x0,o.x1,W<420?4:7));
+  const yt=o.yt===null?[]:(o.yt||(o.logy?decades(o.y0,o.y1):nice(o.y0,o.y1,H<220?3:5)));
+  for(const v of yt){const y=sy(v);s+=`<line class="gr" x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}"/><text class="n" x="${pl-6}" y="${y+4}" text-anchor="end">${(o.yf||tickLab)(v)}</text>`}
+  s+=`<line class="ax" x1="${pl}" x2="${W-pr}" y1="${H-pb}" y2="${H-pb}"/>`;
+  for(const v of xt){const x=sx(v);if(x<pl-1||x>W-pr+1)continue;s+=`<line class="ax" x1="${x}" x2="${x}" y1="${H-pb}" y2="${H-pb+4}"/><text class="n" x="${x}" y="${H-pb+17}" text-anchor="middle">${(o.xf||tickLab)(v)}</text>`}
+  if(o.xl)s+=`<text x="${W-pr}" y="${H-3}" text-anchor="end">${o.xl}</text>`;
+  if(o.yl)s+=`<text x="${pl+4}" y="${pt+10}">${o.yl}</text>`;
+  return{sx,sy,s,pl,pr,pt,pb,W,H,X0,X1,Y0,Y1,tx}}
+function pathFn(F,f,a,b,n=200,logx=false){let d='',pen=false;const top=F.pt-2,bot=F.H-F.pb;for(let i=0;i<=n;i++){const x=logx?10**(log10(a)+(log10(b)-log10(a))*i/n):a+(b-a)*i/n;const v=f(x);if(!Number.isFinite(v)){pen=false;continue}let y=F.sy(v);if(y<top)y=top;if(y>bot)y=bot;d+=(pen?'L':'M')+F.sx(x).toFixed(1)+','+y.toFixed(1);pen=true}return d}
+function barsSvg(F,list){/* list of [x0,x1,h] */let s='';const y0=F.sy(F.logy?F.y0:0);for(const [a,b,h] of list){if(!(h>0))continue;const x=F.sx(a),w=max(0.5,F.sx(b)-F.sx(a));let y=F.sy(h);if(y<F.pt)y=F.pt;s+=`<rect class="bar" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${max(0,(F.H-F.pb)-y).toFixed(1)}"/>`}return s}
+function dots(F,pts,r=3.6){return pts.filter(([x,y])=>Number.isFinite(y)).map(([x,y])=>`<circle class="exo" cx="${F.sx(x).toFixed(1)}" cy="${max(F.pt,F.sy(y)).toFixed(1)}" r="${r}"/>`).join('')}
+function histo(xs,a,b,nb){const c=new Float64Array(nb);let out=0;const w=(b-a)/nb;for(const v of xs){const i=floor((v-a)/w);if(i>=0&&i<nb)c[i]++;else out++}return{c,w,out}}
+const FIG={};
+function fig(id,draw){const s=$(id);FIG[id]=()=>{const W=s.clientWidth,H=s.clientHeight;if(W>0&&H>0)s.innerHTML=draw(W,H)};const ro=new ResizeObserver(()=>FIG[id]());ro.observe(s)}
+const redraw=id=>FIG[id]&&FIG[id]();
+function animate(steps,fn,done){/* call fn(i) for i=1..steps across frames; instant under reduced motion */if(RM){fn(steps);done&&done();return}let i=0;const tick=()=>{i++;fn(i);if(i<steps)requestAnimationFrame(tick);else done&&done()};requestAnimationFrame(tick)}
+const setMs=(id,rows)=>{$(id).innerHTML=rows.map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('')};
+const press=(btns,on)=>btns.forEach(b=>b.setAttribute('aria-pressed',String(b===on)));
+
+/* ================= HERO: Galton board ================= */
+{
+  const cv=$('boardCv'),box=$('board'),ctx=cv.getContext('2d');const R=12,MUL=1.2,NB=30,VMAX=MUL**R*1.03;
+  let mode='add',counts=new Array(R+1).fill(0),N=0,beads=[],queue=0,S=M.sampler(seedOf('hero',181)),W=0,H=0,last=0,acc=0,running=false;
+  const val=j=>mode==='add'?2*j-R:MUL**(2*j-R);
+  const g=()=>{const top=24,pegB=H*0.52,binT=H*0.58,binB=H-26;const dx=min((W-36)/(R+1),88),cx=W/2,pad=16;return{top,pegB,binT,binB,dx,cx,pad}};
+  const xAt=(r,j,G)=>mode==='add'?G.cx+(j-r/2)*G.dx:G.pad+(MUL**(2*j-r))/VMAX*(W-2*G.pad);
+  const yAt=(r,G)=>G.top+r*(G.pegB-G.top)/(R-1);
+  function binOf(j){if(mode==='add')return j;return min(NB-1,floor(MUL**(2*j-R)/VMAX*NB))}
+  function resize(){const dpr=devicePixelRatio||1;W=box.clientWidth;H=box.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);paint()}
+  function stats(){if(!N)return null;let m=0;for(let j=0;j<=R;j++)m+=counts[j]*val(j);m/=N;let c=0,med=0;for(let j=0;j<=R;j++){c+=counts[j];if(c>=N/2){med=val(j);break}}let below=0,v2=0;for(let j=0;j<=R;j++){if(val(j)<m-1e-12)below+=counts[j];v2+=counts[j]*(val(j)-m)**2}return{m,med,below:below/N,sd:sqrt(v2/max(1,N-1))}}
+  function paint(){if(!W)return;const G=g();ctx.clearRect(0,0,W,H);
+    /* pegs */ctx.fillStyle='#3a4378';for(let r=0;r<R;r++)for(let j=0;j<=r;j++){ctx.beginPath();ctx.arc(xAt(r,j,G),yAt(r,G),2.6,0,7);ctx.fill()}
+    /* pile */const nb=mode==='add'?R+1:NB;const pc=new Array(nb).fill(0),ex=new Array(nb).fill(0);for(let j=0;j<=R;j++){const b=binOf(j);pc[b]+=counts[j];ex[b]+=M.binomPmf(j,R,0.5)}
+    const totalExp=max(N,1);const mx=max(...pc,...ex.map(e=>e*totalExp))*1.1||1;const ph=G.binB-G.binT;
+    const bx=b=>mode==='add'?[G.cx+(b-R/2)*G.dx-G.dx*0.42,G.dx*0.84]:[G.pad+b/NB*(W-2*G.pad)+0.5,(W-2*G.pad)/NB-1];
+    const col=mode==='add'?'#9cadf1':'#e0805f';ctx.fillStyle=col+'aa';
+    for(let b=0;b<nb;b++){if(!pc[b])continue;const [x,w]=bx(b);const h=pc[b]/mx*ph;ctx.fillRect(x,G.binB-h,w,h)}
+    /* exact */if(N>0){ctx.strokeStyle='#e8ebf3';ctx.lineWidth=2;for(let b=0;b<nb;b++){if(ex[b]<1e-6)continue;const [x,w]=bx(b);const y=G.binB-ex[b]*N/mx*ph;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+w,y);ctx.stroke()}}
+    /* axis */ctx.strokeStyle='#2f3768';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(8,G.binB+0.5);ctx.lineTo(W-8,G.binB+0.5);ctx.stroke();
+    ctx.fillStyle='#8f96ad';ctx.font='12px "JetBrains Mono",monospace';ctx.textAlign='center';
+    if(mode==='add'){for(const j of [0,3,6,9,12])ctx.fillText((2*j-R>0?'+':'')+(2*j-R),G.cx+(j-R/2)*G.dx,G.binB+16)}else{for(const v of [0,1,2,4,6,8])ctx.fillText(v===0?'0':'×'+v,G.pad+v/VMAX*(W-2*G.pad),G.binB+16)}
+    const st=stats();if(st&&mode==='mul'){const xm=G.pad+st.m/VMAX*(W-2*G.pad),xd=G.pad+st.med/VMAX*(W-2*G.pad);ctx.setLineDash([4,4]);ctx.strokeStyle='#e8ebf3';ctx.beginPath();ctx.moveTo(xm,G.binT-6);ctx.lineTo(xm,G.binB);ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(xd,G.binT-6);ctx.lineTo(xd,G.binB);ctx.stroke();ctx.textAlign='left';ctx.font='12px Inter,sans-serif';ctx.fillStyle='#e8ebf3';ctx.fillText('average',xm+5,G.binT+4);ctx.textAlign='right';ctx.fillText('middle',xd-5,G.binT+4)}
+    /* beads */ctx.fillStyle=col;for(const b of beads){ctx.beginPath();ctx.arc(b.x,b.y,3.2,0,7);ctx.fill()}
+  }
+  function read(){const st=stats();const el=$('hRead');if(!st){el.innerHTML='<span>Drop some beads.</span>';return}
+    el.innerHTML=mode==='add'?`<span><b>${N.toLocaleString('en-US')}</b>beads</span><span><b>${(st.m>=0?'+':'')+fmt(st.m,2)}</b>average step</span><span><b>${(st.med>=0?'+':'')+fmt(st.med,0)}</b>middle bead</span><span><b>${fmt(st.sd,2)}</b>spread, sd (exact 3.46)</span>`
+      :`<span><b>${N.toLocaleString('en-US')}</b>beads</span><span><b>×${fmt(st.m,2)}</b>average value (exact ×1.22)</span><span><b>×${fmt(st.med,2)}</b>middle bead</span><span><b>${pct(st.below,0)}</b>land below the average</span>`}
+  function spawn(){const path=[];let j=0;for(let r=0;r<R;r++){path.push(j);if(S.r()<0.5)j++}return{path,j,t:0,x:0,y:0}}
+  function land(j){counts[j]++;N++}
+  function step(dt){const G=g();const spd=dt/70;/* rows per ms */
+    acc+=dt;while(queue>0&&acc>16){acc-=16;queue--;beads.push(spawn())}if(!queue)acc=0;
+    for(const b of beads){b.t+=spd;const r=floor(b.t),f=b.t-r;if(r>=R){const y0=yAt(R-1,G);const fall=(b.t-R)*(G.binB-y0);b.y=y0+fall;const x1=mode==='add'?G.cx+(b.j-R/2)*G.dx:G.pad+MUL**(2*b.j-R)/VMAX*(W-2*G.pad);b.x=x1;if(b.y>=G.binB-4){b.done=true;land(b.j)}continue}
+      const jr=b.path[r],jn=r+1<R?b.path[r+1]:b.j;const xa=xAt(r,jr,G),xb=r+1<R?xAt(r+1,jn,G):(mode==='add'?G.cx+(b.j-R/2)*G.dx:G.pad+MUL**(2*b.j-R)/VMAX*(W-2*G.pad));b.x=xa+(xb-xa)*f;b.y=yAt(r,G)+(yAt(min(r+1,R-1),G)-yAt(r,G))*f-(r+1<R?6*Math.sin(PI*f):0)}
+    beads=beads.filter(b=>!b.done)}
+  function loop(ts){if(!last)last=ts;const dt=min(60,ts-last);last=ts;step(dt);paint();read();if(queue>0||beads.length)requestAnimationFrame(loop);else{running=false;last=0}}
+  function drop(n){if(RM){for(let i=0;i<n;i++)land(spawn().j);paint();read();return}queue+=n;if(!running){running=true;last=0;requestAnimationFrame(loop)}}
+  function instant(n){for(let i=0;i<n;i++)land(spawn().j);paint();read()}
+  function setMode(m){mode=m;press([$('hAdd'),$('hMul')],$(m==='add'?'hAdd':'hMul'));paint();read()}
+  $('hAdd').onclick=()=>setMode('add');$('hMul').onclick=()=>setMode('mul');
+  $('hDrop').onclick=()=>drop(500);$('hFast').onclick=()=>instant(5000);
+  $('hClear').onclick=()=>{counts.fill(0);N=0;beads=[];queue=0;bump('hero');S=M.sampler(seedOf('hero',181));paint();read()};
+  new ResizeObserver(resize).observe(box);
+  instant(700);drop(300);
+}
+
+/* ================= 1. coins ================= */
+{
+  const RUNS=[100,300,1000,3000,10000];let counts=null,shown=0;
+  const P=()=>({n:+$('s1N').value,p:+$('s1P').value,R:RUNS[+$('s1R').value]});
+  function draw(W,H){const {n,p}=P();const tot=counts.reduce((a,b)=>a+b,0)||1;const pm=counts.map((_,k)=>M.binomPmf(k,n,p));const ym=max(...counts.map(c=>c/tot),...pm)*1.12;
+    const F=frame(W,H,{x0:-0.5,x1:n+0.5,y0:0,y1:ym,xt:nice(0,n,W<420?4:8).filter(v=>Number.isInteger(v)),yf:v=>fmt(100*v,0)+'%',xl:'heads in a run'});
+    const bw=n>40?0.9:0.8;return F.s+barsSvg(F,counts.map((c,k)=>[k-bw/2,k+bw/2,c/tot]))+dots(F,pm.map((v,k)=>[k,v]),n>40?2.6:3.6)}
+  function read(){const {n,p}=P();const tot=counts.reduce((a,b)=>a+b,0);let m=0,tv=0,etv=0;counts.forEach((c,k)=>{m+=k*c;const q=M.binomPmf(k,n,p);tv+=abs(c/tot-q);etv+=sqrt(2*q*(1-q)/(PI*tot))});m/=tot;
+    $('s1Big').textContent=fmt(m,2);$('s1Sub').textContent=`After ${tot.toLocaleString('en-US')} runs. Formula: ${n} × ${fmt(p,2)} = ${fmt(n*p,2)}. Bars and dots differ by ${fmt(50*tv,1)} points in total, against about ${fmt(50*etv,1)} expected from chance alone.`}
+  function run(anim){const {n,p,R}=P();$('s1NO').textContent=n;$('s1PO').textContent=fmt(p,2);$('s1RO').textContent=R.toLocaleString('en-US');showSeed('s1Seed','s1',101);
+    const S=M.sampler(seedOf('s1',101));counts=new Array(n+1).fill(0);let done=0;
+    const add=k=>{for(;done<k;done++){let h=0;for(let i=0;i<n;i++)if(S.r()<p)h++;counts[h]++}};
+    if(!anim){add(R);redraw('s1Svg');read();return}
+    const steps=60;animate(steps,i=>{add(max(1,Math.round(R*(i/steps)**3)));redraw('s1Svg');read()})}
+  ['s1N','s1P','s1R'].forEach(id=>$(id).addEventListener('input',()=>run(false)));
+  $('s1Go').onclick=()=>run(true);$('s1New').onclick=()=>{bump('s1');run(false)};
+  counts=[1];fig('s1Svg',draw);run(false);
+}
+/* 1b streaks */
+{
+  const LR=M.longestRun(100);let hist=null;
+  function sample(){showSeed('s1bSeed','s1b',102);const a=D.flips(seedOf('s1b',102),100);let best=1,bs=0,cur=1,cs=0;for(let i=1;i<100;i++){if(a[i]===a[i-1]){cur++;if(cur>best){best=cur;bs=cs}}else{cur=1;cs=i}}
+    $('s1bGrid').innerHTML=Array.from(a,(v,i)=>`<i class="${v?'h':''}${i>=bs&&i<bs+best?' run':''}" title="${v?'heads':'tails'}"></i>`).join('');
+    let tail=0;for(let k=best;k<LR.length;k++)tail+=LR[k];
+    $('s1bBig').textContent=best;$('s1bSub').textContent=`A longest run of ${best} or more happens in ${pct(tail,0)} of 100-flip sequences. The average longest run is 6.98; six or more turns up ${pct(1-LR.slice(0,6).reduce((s,v)=>s+v,0),0)} of the time.`;
+    cur_=best;redraw('s1bSvg')}
+  let cur_=7;
+  function draw(W,H){const c=hist;const tot=c.reduce((s,v)=>s+v,0);const ym=max(...c.map(v=>v/tot),...LR)*1.15;const F=frame(W,H,{x0:1.5,x1:16.5,y0:0,y1:ym,xt:[2,4,6,8,10,12,14,16],yf:v=>fmt(100*v,0)+'%',xl:'longest run',yt:nice(0,ym,3)});
+    let s=F.s+barsSvg(F,c.map((v,k)=>[k-0.4,k+0.4,v/tot]).filter(b=>b[0]>1));s+=dots(F,Array.from(LR,(v,k)=>[k,v]).filter(p=>p[0]>=2&&p[0]<=16),3.2);const x=F.sx(cur_);s+=`<line class="hl" x1="${x}" x2="${x}" y1="${F.pt}" y2="${F.H-F.pb}" stroke-dasharray="3 3"/><text class="k" x="${x+5}" y="${F.pt+12}">this one</text>`;return s}
+  hist=D.streaks(seedOf('s1bH',103),100,10000);fig('s1bSvg',draw);sample();
+  $('s1bGo').onclick=()=>{bump('s1b');sample()};
+}
+
+/* ================= 2. sums ================= */
+{
+  let xs=null,band=false;const N=20000;
+  const st=()=>{const src=$('s2Src').value,k=+$('s2K').value;const S=D.SRC[src];return{src,k,m:k*S.mean,sd:sqrt(k*S.vr),disc:!!S.pmf,lo:(S.lo||0)*k}};
+  function draw(W,H){const {src,k,m,sd,disc}=st();let a=m-4.2*sd,b=m+4.6*sd;if(src==='expo'||src==='unif'||src==='coin'||src==='die'){a=max(a,disc?st().lo-0.5:0)}if(src==='unif')b=min(b,k);if(src==='coin')b=min(b,k+0.5);if(src==='die')b=min(b,6*k+0.5);
+    let list,ym;if(disc){const lo=ceil(a),hi=floor(b);const c=new Map();for(const v of xs)c.set(v,(c.get(v)||0)+1);list=[];for(let v=lo;v<=hi;v++)list.push([v-0.42,v+0.42,(c.get(v)||0)/N])}else{const nb=60;const h=histo(xs,a,b,nb);list=Array.from(h.c,(c,i)=>[a+i*h.w,a+(i+1)*h.w,c/N/h.w])}
+    ym=max(...list.map(l=>l[2]),M.normPdf(m,m,sd))*1.15;const F=frame(W,H,{x0:a,x1:b,y0:0,y1:ym,yt:null,pl:12,xl:'sum'});let s=F.s;
+    if(band){[[3,'99.7%',0.08],[2,'95%',0.12],[1,'68%',0.18]].forEach(([z,l,o],i)=>{const x0=F.sx(max(a,m-z*sd)),x1=F.sx(min(b,m+z*sd));s+=`<rect x="${x0}" y="${F.pt}" width="${x1-x0}" height="${F.H-F.pb-F.pt}" style="fill:var(--fam);opacity:${o}"/>`;s+=`<text class="k" x="${(x0+x1)/2}" y="${F.pt+14+i*16}" text-anchor="middle">${l}</text>`})}
+    s+=barsSvg(F,list)+`<path class="ex" d="${pathFn(F,x=>M.normPdf(x,m,sd),a,b,240)}"/>`;return s}
+  function run(){const {src,k,m,sd,disc}=st();$('s2KO').textContent=k;showSeed('s2Seed','s2',201);xs=D.sums(seedOf('s2',201),src,k,N);
+    const d=M.ks(xs,x=>M.normCdf(x+(disc?0.5:0),m,sd));$('s2Big').textContent=fmt(d,3);
+    $('s2Sub').textContent=d<0.01?'Indistinguishable from the bell at this sample size.':d<0.05?'Close to the bell, with a visible lean or lumps.':'Clearly not a bell yet.';
+    const w=z=>{let c=0;for(const v of xs)if(abs(v-m)<=z*sd+1e-9)c++;return c/N};setMs('s2Ms',[[pct(w(1)),'within 1 sd (bell: 68.3%)'],[pct(w(2)),'within 2 sd (bell: 95.4%)'],[pct(w(3),2),'within 3 sd (bell: 99.73%)']]);redraw('s2Svg')}
+  $('s2Src').onchange=run;$('s2K').addEventListener('input',run);$('s2New').onclick=()=>{bump('s2');run()};
+  $('s2Band').onclick=()=>{band=!band;$('s2Band').setAttribute('aria-pressed',String(band));redraw('s2Svg')};
+  xs=[0];fig('s2Svg',draw);run();
+}
+/* 2b sigma */
+{
+  const DAYS=252;const yrsN=k=>exp(-M.logNormTail(k)-log(DAYS))/1,yrsT=k=>{const p=0.5*M.betaInc(1.5,0.5,3/(3+3*k*k));return 1/(p*DAYS)};
+  const say=y=>y<1/12?`${fmt(y*DAYS,y*DAYS<10?1:0)} trading days`:y<1?`${fmt(y*12,1)} months`:y<1e6?`${fmt(y,y<10?1:0)} years`:`${big(y)} years`;
+  let k=25;
+  function draw(W,H){const yn=yrsN(k),yt=yrsT(k);const top=max(1e11,yn*30);const F=frame(W,H,{x0:1e-2,x1:top,y0:0,y1:1,logx:true,yt:null,pl:22,pr:22,pb:30,pt:8,xt:decades(1e-2,top).filter((v,i,a)=>a.length<9||i%ceil(a.length/7)===0)});
+    let s=F.s;const mark=(v,l,yf,col,wd,cls)=>{const x=F.sx(min(top,max(1e-2,v)));const y=F.sy(yf);return `<line x1="${x}" x2="${x}" y1="${F.sy(0.02)}" y2="${F.sy(0.98)}" style="stroke:${col};stroke-width:${wd}"/><text class="${cls}" x="${x+(x>W*0.62?-6:6)}" y="${y}" text-anchor="${x>W*0.62?'end':'start'}">${l}</text>`};
+    s+=mark(80,'a lifetime',0.1,'var(--muted)',1.5,'')+mark(1.38e10,'age of the universe',0.32,'var(--muted)',1.5,'');
+    s+=mark(yt,'heavy tails',0.58,'var(--c4)',3,'k')+mark(yn,'normal',0.85,'var(--fam)',3,'f');return s}
+  function run(){k=+$('s2bK').value;$('s2bKO').textContent=fmt(k,1)+' σ';const yn=yrsN(k),yt=yrsT(k);$('s2bBig').innerHTML=yn<1e6?fmt(yn,yn<10?1:0):big(yn);$('s2bTag').textContent=yn<1?'years between such days, if moves were normal':'years between days this bad, if moves were normal';
+    $('s2bSub').textContent=k>=20?`Several in a row multiplies the rarity again for each extra day. A model this surprised has the wrong tails.`:k>=6?'Beyond six sigma the normal model says "never" and heavy-tailed models say "rarely".':'At small sizes the two models roughly agree.';
+    setMs('s2bMs',[[say(yn),'between such days, normal'],[say(yt),'between such days, heavy tails'],[yn/yt>1e4?big(yn/yt)+'×':fmt(yn/yt,1)+'×','how much rarer the normal says it is']]);redraw('s2bSvg')}
+  $('s2bK').addEventListener('input',run);fig('s2bSvg',draw);run();
+}
+
+/* ================= 3. Poisson ================= */
+{
+  let mode='rand',g=null;const SIDE=24,NP=537;
+  const btn={rand:$('s3Rand'),clus:$('s3Clus'),v1:$('s3V1'),horse:$('s3Horse'),alpha:$('s3Alpha')};
+  const real=()=>['v1','horse','alpha'].includes(mode);
+  function data(){if(!real()){const maxk=g.counts.length-1;return{k:[...Array(maxk+1).keys()],n:g.counts,N:SIDE*SIDE,l:NP/(SIDE*SIDE)}}const d=D.DATA[mode];const f=D.poisFit(d);return{k:d.k,n:d.n,N:f.N,l:f.l,e:f.e,last:d.last}}
+  function drawMap(W,H){if(real())return'';const sz=min(W,H),ox=(W-sz)/2,c=sz/SIDE;let s='';for(let y=0;y<SIDE;y++)for(let x=0;x<SIDE;x++){const n=g.cell[y*SIDE+x];s+=`<rect x="${(ox+x*c).toFixed(1)}" y="${(y*c).toFixed(1)}" width="${(c-1).toFixed(1)}" height="${(c-1).toFixed(1)}" rx="1.5" style="fill:var(--fam);fill-opacity:${n?min(0.85,0.12+0.17*n):0.03};stroke:var(--line);stroke-width:.5"/>`}
+    for(let i=0;i<NP;i++)s+=`<circle cx="${(ox+g.pts[2*i]*sz).toFixed(1)}" cy="${(g.pts[2*i+1]*sz).toFixed(1)}" r="1.3" class="exd"/>`;return s}
+  function draw(W,H){const d=data();const ex=d.e||d.k.map(k=>d.N*M.poisPmf(k,d.l));const ym=max(...d.n,...ex)*1.15;const F=frame(W,H,{x0:d.k[0]-0.6,x1:d.k[d.k.length-1]+0.6,y0:0,y1:ym,xt:d.k.length>10?d.k.filter(k=>k%2===0):d.k,xf:v=>d.last&&v===d.k[d.k.length-1]?d.last:String(v),xl:mode==='horse'?'deaths per corps-year':mode==='alpha'?'particles per interval':'hits per square'});
+    return F.s+barsSvg(F,d.k.map((k,i)=>[k-0.4,k+0.4,d.n[i]]))+dots(F,d.k.map((k,i)=>[k,ex[i]]))}
+  function run(){const isReal=real();$('s3MapBox').hidden=isReal;$('s3TblBox').hidden=!isReal;$('s3New').disabled=isReal;
+    if(!isReal){showSeed('s3Seed','s3',301);g=D.grid(seedOf('s3',301),NP,SIDE,mode==='clus',6,0.012)}else $('s3Seed').textContent='';
+    const d=data();const ex=d.e||d.k.map(k=>d.N*M.poisPmf(k,d.l));
+    /* dispersion from the counts */let s1=0,s2=0;d.k.forEach((k,i)=>{const kk=(d.last&&i===d.k.length-1)?(mode==='v1'?7:k):k;s1+=kk*d.n[i];s2+=kk*kk*d.n[i]});const mu=s1/d.N,vr=(s2-d.N*mu*mu)/(d.N-1);
+    $('s3Big').textContent=fmt(vr/mu,2);
+    const cap={rand:'Scatter 537 hits over 576 squares',clus:'Scatter 537 hits in clusters',v1:'Clarke\'s 576 squares of south London',horse:'Bortkiewicz\'s 200 corps-years',alpha:'Rutherford and Geiger\'s 2,608 intervals'}[mode];$('s3Cap').textContent=cap;
+    if(!isReal){const four=d.n.slice(4).reduce((a,b)=>a+b,0),e4=d.N*(1-[0,1,2,3].reduce((a,k)=>a+M.poisPmf(k,d.l),0));$('s3Sub').textContent=`Empty squares: ${d.n[0]} (Poisson expects ${fmt(ex[0],1)}). Squares hit four or more times: ${four} (expects ${fmt(e4,1)}).${mode==='clus'?' Same average, far more empty squares and pile-ups.':''}`}
+    else{const lab=D.DATA[mode].label;$('s3Sub').textContent=`${lab}. Average ${fmt(d.l,3)} per ${D.DATA[mode].unit.replace(/s$/,'')}.`;
+      $('s3TblBox').innerHTML=`<table class="tbl"><thead><tr><th>${mode==='horse'?'Deaths':mode==='alpha'?'Particles':'Hits'}</th><th>Counted</th><th>Poisson expects</th></tr></thead><tbody>${d.k.map((k,i)=>`<tr><td>${d.last&&i===d.k.length-1?d.last:k}</td><td>${d.n[i].toLocaleString('en-US')}</td><td>${fmt(ex[i],1)}</td></tr>`).join('')}</tbody></table>`}
+    redraw('s3Map');redraw('s3Svg')}
+  Object.entries(btn).forEach(([k,b])=>b.onclick=()=>{mode=k;press(Object.values(btn),b);run()});
+  $('s3New').onclick=()=>{bump('s3');run()};
+  g=D.grid(1,NP,SIDE,false);fig('s3Map',drawMap);fig('s3Svg',draw);run();
+}
+
+/* ================= 4. buses ================= */
+{
+  let type='random',sim=null,line=null;const MEAN=10;
+  function run(){showSeed('s4Seed','s4',401);const sd=seedOf('s4',401);sim=D.buses(sd,type,MEAN,20000,50000);
+    const S=M.sampler(sd+7);const riders=[];for(let i=0;i<26;i++)riders.push(S.r()*120);riders.sort((a,b)=>a-b);line={t:Array.from(sim.t).filter(v=>v<=150),riders};
+    const ex=D.busExact(type,MEAN,5),ex10=D.busExact(type,MEAN,10);const w=M.mean(sim.waits),gp=M.mean(sim.gaps);const cond=Array.from(sim.waits).filter(v=>v>5).map(v=>v-5);let over=0;for(const v of sim.waits)if(v>10)over++;
+    $('s4Big').textContent=fmt(w,1);$('s4Sub').textContent=`Half the average gap would be 5.0. The formula gives (10 ⁄ 2) × (1 + ${fmt(ex.cv2,2)}) = ${fmt(ex.W,1)}.`;
+    setMs('s4Ms',[[fmt(gp,1)+' min',`the gap you land in (formula ${fmt(ex.G,1)})`],[cond.length?fmt(M.mean(cond),1)+' min':'n/a',`still to wait after waiting 5 (formula ${fmt(ex.extra,1)})`],[pct(over/sim.waits.length,0),`wait longer than 10 min (formula ${pct(ex10.pWait,0)})`]]);
+    redraw('s4Line');redraw('s4Svg')}
+  function drawLine(W,H){const F=frame(W,H,{x0:0,x1:120,y0:0,y1:1,yt:null,pl:14,pr:30,pb:26,pt:6,xt:[0,20,40,60,80,100,120],xf:v=>v===120?'120 min':String(v)});let s=F.s;const yb=F.sy(0.15),yt=F.sy(0.95);
+    for(const t of line.t)if(t<=120)s+=`<line x1="${F.sx(t)}" x2="${F.sx(t)}" y1="${yb}" y2="${yt}" style="stroke:var(--fam);stroke-width:2.5"/>`;
+    line.riders.forEach((a,i)=>{let nb=line.t.find(t=>t>a);if(nb===undefined)nb=120;const y=F.sy(0.3+0.5*((i*37)%26)/26);s+=`<line x1="${F.sx(a)}" x2="${F.sx(min(nb,120))}" y1="${y}" y2="${y}" style="stroke:var(--ink);stroke-width:1;opacity:.55"/><circle cx="${F.sx(a)}" cy="${y}" r="3" class="exd"/>`});
+    s+=`<text class="f" x="${F.pl+2}" y="${F.pt+10}">buses</text>`;return s}
+  function draw(W,H){const xmax=type==='bunched'?60:type==='random'?40:type==='clock'?12:25;const nb=48;const h=histo(sim.waits,0,xmax,nb);const n=sim.waits.length;const list=Array.from(h.c,(c,i)=>[i*h.w,(i+1)*h.w,c/n/h.w]);const ym=max(...list.map(l=>l[2]),D.waitPdf(type,MEAN,0.01))*1.15;
+    const F=frame(W,H,{x0:0,x1:xmax,y0:0,y1:ym,yt:null,pl:12,xl:'your wait, minutes'});return F.s+barsSvg(F,list)+`<path class="ex" d="${pathFn(F,x=>D.waitPdf(type,MEAN,x),0.001,xmax,type==='clock'?400:200)}"/>`}
+  document.querySelectorAll('[data-bus]').forEach(b=>b.onclick=()=>{type=b.dataset.bus;press([...document.querySelectorAll('[data-bus]')],b);run()});
+  $('s4New').onclick=()=>{bump('s4');run()};
+  sim={waits:[1],gaps:[1],t:[0]};line={t:[],riders:[]};fig('s4Line',drawLine);fig('s4Svg',draw);run();
+}
+/* 4b drives */
+{
+  const K1=0.4,K3=6,YEARS=12;let f=null;
+  const par=()=>{const e=+$('s4bE').value/100,r=+$('s4bR').value/100,w=+$('s4bW').value;const l1=e>0?pow(K1*pow(0.25,K1-1)/e,1/K1):1e12;return{k1:K1,l1,r,k3:K3,l3:w}};
+  const avgH=(p,a,b)=>(D.cumHaz(p,b)-D.cumHaz(p,a))/(b-a);
+  function run(){$('s4bEO').textContent=fmt(+$('s4bE').value,1)+'%/yr';$('s4bRO').textContent=fmt(+$('s4bR').value,1)+'%/yr';$('s4bWO').textContent=fmt(+$('s4bW').value,1)+' yr';showSeed('s4bSeed','s4b',402);
+    const p=par();f=D.fleet(seedOf('s4b',402),p,20000,YEARS,4);
+    let lo=0,hi=200;for(let i=0;i<80;i++){const m=(lo+hi)/2;if(D.cumHaz(p,m)<log(2))lo=m;else hi=m}$('s4bBig').textContent=lo>99?'99+':fmt(lo,1);
+    const y1s=f.fail.slice(0,4).reduce((a,b)=>a+b,0)/f.expo.slice(0,4).reduce((a,b)=>a+b,0),y3s=f.fail.slice(8,12).reduce((a,b)=>a+b,0)/f.expo.slice(8,12).reduce((a,b)=>a+b,0);
+    $('s4bSub').textContent=`Half the drives are dead by then. Survival to six years: ${pct(exp(-D.cumHaz(p,6)),0)}.`;
+    setMs('s4bMs',[[pct(y1s,1),`fail in year 1 (exact ${pct(avgH(p,1e-9,1),1)})`],[pct(y3s,1),`fail in year 3 (exact ${pct(avgH(p,2,3),1)})`],[pct(avgH(p,3,4),1),'exact rate in year 4 (Backblaze 2013: 11.8%)']]);redraw('s4bSvg')}
+  function draw(W,H){const p=par();const bars=f.afr.map((v,b)=>[b*f.w,(b+1)*f.w,100*v]);let hmax=0;for(let t=0.12;t<=YEARS;t+=0.05)hmax=max(hmax,100*D.hazard(p,t));let h6=0;for(let t=0.25;t<=6;t+=0.05)h6=max(h6,100*D.hazard(p,t));const ym=min(25,max(6,h6*1.4));
+    const F=frame(W,H,{x0:0,x1:YEARS,y0:0,y1:ym,xt:[0,2,4,6,8,10,12],yf:v=>v+'%',xl:'drive age, years',yl:'failures per drive-year'});
+    let s=F.s+barsSvg(F,bars.map(b=>[b[0]+0.01,b[1]-0.01,min(b[2],ym)]))+`<path class="ex" d="${pathFn(F,t=>100*D.hazard(p,t),0.05,YEARS,300)}"/>`;
+    [[0,1.5,5.1],[1.5,3,1.4],[3,4,11.8]].forEach(([a,b,v])=>s+=`<line class="ref" x1="${F.sx(a)+2}" x2="${F.sx(b)-2}" y1="${F.sy(v)}" y2="${F.sy(v)}"/>`);return s}
+  const PRE={classic:[8,1.5,9],bb13:[5,0.2,5.6],bb25:[1.2,0.8,17]};
+  document.querySelectorAll('[data-drv]').forEach(b=>b.onclick=()=>{const [e,r,w]=PRE[b.dataset.drv];$('s4bE').value=e;$('s4bR').value=r;$('s4bW').value=w;run()});
+  ['s4bE','s4bR','s4bW'].forEach(id=>$(id).addEventListener('change',run));['s4bE','s4bR','s4bW'].forEach(id=>$(id).addEventListener('input',()=>{$('s4bEO').textContent=fmt(+$('s4bE').value,1)+'%/yr';$('s4bRO').textContent=fmt(+$('s4bR').value,1)+'%/yr';$('s4bWO').textContent=fmt(+$('s4bW').value,1)+' yr'}));
+  $('s4bNew').onclick=()=>{bump('s4b');run()};
+  f={afr:[],fail:[],expo:[],w:0.25};fig('s4bSvg',draw);run();
+}
+
+/* ================= 5. products ================= */
+{
+  let xs=null,logAx=false;const N=20000;
+  const P=()=>({k:+$('s5K').value,s:+$('s5S').value});
+  function draw(W,H){const {k,s}=P();const lm=D.uLogMoments(s);const mu=k*lm.m1,sg=sqrt(k*lm.v1);const mean=M.mean(xs),med=M.median(xs);
+    if(logAx){const a=mu-4.2*sg,b=mu+4.2*sg;const lx=Array.from(xs,v=>log(v));const h=histo(lx,a,b,60);const list=Array.from(h.c,(c,i)=>[a+i*h.w,a+(i+1)*h.w,c/N/h.w]);const ym=max(...list.map(l=>l[2]),M.normPdf(mu,mu,sg))*1.15;
+      const F=frame(W,H,{x0:a,x1:b,y0:0,y1:ym,yt:null,pl:12,xl:'log of the product'});let out=F.s+barsSvg(F,list)+`<path class="ex" d="${pathFn(F,x=>M.normPdf(x,mu,sg),a,b,240)}"/>`;
+      out+=vline(F,log(med),'middle',false)+vline(F,log(mean),'average',true);return out}
+    const b=M.quantile(xs,0.95);const h=histo(xs,0,b,60);const list=Array.from(h.c,(c,i)=>[i*h.w,(i+1)*h.w,c/N/h.w]);const peak=max(...list.map(l=>l[2]));const ym=peak*1.2;
+    const F=frame(W,H,{x0:0,x1:b,y0:0,y1:ym,yt:null,pl:12,xl:'product'});let out=F.s+barsSvg(F,list)+`<path class="ex" d="${pathFn(F,x=>M.lnormPdf(x,mu,sg),b/2000,b,300)}"/>`;
+    out+=vline(F,med,'middle',false)+(mean<=b?vline(F,mean,'average',true):'');return out}
+  function vline(F,x,l,dash){const X=F.sx(x);if(X<F.pl||X>F.W-F.pr)return '';const right=dash;return `<line x1="${X}" x2="${X}" y1="${F.pt+18}" y2="${F.H-F.pb}" style="stroke:var(--ink);stroke-width:1.6${dash?';stroke-dasharray:5 4':''}"/><text class="k" x="${X+(right?5:-5)}" y="${F.pt+(dash?14:30)}" text-anchor="${right?'start':'end'}">${l}</text>`}
+  function run(){const {k,s}=P();$('s5KO').textContent=k;$('s5SO').textContent='±'+fmt(100*s,0)+'%';showSeed('s5Seed','s5',501);xs=D.products(seedOf('s5',501),k,s,N);
+    const mean=M.mean(xs),med=M.median(xs);let below=0;for(const v of xs)if(v<mean)below++;const srt=Float64Array.from(xs).sort();let top=0,tot=0;for(let i=0;i<N;i++){tot+=srt[i];if(i>=N*0.99)top+=srt[i]}
+    const lm=D.uLogMoments(s);$('s5Big').textContent=fmt(mean/med,mean/med<10?2:0)+'×';$('s5Sub').textContent=`The lognormal says e^(σ²/2) = ${fmt(exp(k*lm.v1/2),2)}×, with σ² = ${fmt(k*lm.v1,2)} the variance of the log.`;
+    setMs('s5Ms',[[fmt(mean,2),'average product (exact 1)'],[fmt(med,med<0.1?3:2),`middle product (lognormal ${fmt(exp(k*lm.m1),med<0.1?3:2)})`],[pct(below/N,0),'end below the average'],[pct(top/tot,0),'of the total held by the top 1%']]);redraw('s5Svg')}
+  ['s5K','s5S'].forEach(id=>$(id).addEventListener('input',run));$('s5New').onclick=()=>{bump('s5');run()};
+  $('s5Lin').onclick=()=>{logAx=false;press([$('s5Lin'),$('s5Log')],$('s5Lin'));redraw('s5Svg')};$('s5Log').onclick=()=>{logAx=true;press([$('s5Lin'),$('s5Log')],$('s5Log'));redraw('s5Svg')};
+  xs=[1];fig('s5Svg',draw);run();
+}
+
+/* ================= 6. Simon ================= */
+{
+  const STEPS=[10000,50000,200000,1000000];let sizes=null,moby=false,pts=null;
+  const mobyPts=(()=>{const pairs=[];for(let i=0;i<MOBY_FF.length;i+=2)pairs.push([MOBY_FF[i],MOBY_FF[i+1]]);const n=pairs.reduce((s,p)=>s+p[1],0);let above=n;const out=[];for(const [f,c] of pairs){out.push([f,above/n]);above-=c}return out})();
+  function thin(p){if(p.length<400)return p;const out=[];let lastx=0;for(const q of p){if(q[0]>=lastx*1.04||q===p[p.length-1]){out.push(q);lastx=q[0]}}return out}
+  function draw(W,H){const a=+$('s6A').value,rho=1/(1-a);const xmax=max(pts[pts.length-1][0],moby?mobyPts[mobyPts.length-1][0]:1)*1.3;const ymin=min(pts[pts.length-1][1],moby?mobyPts[mobyPts.length-1][1]:1)/2;
+    const F=frame(W,H,{x0:1,x1:xmax,y0:ymin,y1:1.05,logx:true,logy:true,xl:'size (log)',yl:'share at least this big',yt:decades(ymin,1)});
+    let s=F.s+thin(pts).map(([x,y])=>`<circle class="sim" cx="${F.sx(x).toFixed(1)}" cy="${F.sy(y).toFixed(1)}" r="2.6" style="opacity:.55"/>`).join('');
+    s+=`<path class="ex" d="${pathFn(F,k=>k<1?NaN:M.ysCcdf(k,rho),1,xmax,300,true)}"/>`;
+    if(moby)s+=thin(mobyPts).map(([x,y])=>`<circle class="exo" cx="${F.sx(x).toFixed(1)}" cy="${F.sy(y).toFixed(1)}" r="3"/>`).join('');return s}
+  function run(){const a=+$('s6A').value,n=STEPS[+$('s6N').value];$('s6AO').textContent=pct(a,0);$('s6NO').textContent=n.toLocaleString('en-US');showSeed('s6Seed','s6',601);
+    sizes=D.simon(seedOf('s6',601),a,n);pts=D.ccdfPts(sizes);const rho=1/(1-a);
+    const tail=sizes.filter(v=>v>=10);let sl=0;for(const v of tail)sl+=log(v/9.5);const est=tail.length>20?tail.length/sl:NaN;
+    const srt=Float64Array.from(sizes).sort().reverse();let top=0;const k1=max(1,floor(srt.length*0.01));for(let i=0;i<k1;i++)top+=srt[i];
+    $('s6Big').textContent=fmt(rho,2);$('s6Sub').textContent=`Exact tail exponent 1 ⁄ (1 − ${fmt(a,2)}). Estimated from the simulated units of size 10 and up: ${fmt(est,2)}.`;
+    setMs('s6Ms',[[pct(srt[0]/n,1),'held by the single biggest unit'],[pct(top/n,0),'held by the top 1% of units'],[rho<=2?'infinite':'finite',`variance in the limit (α ${rho<=2?'≤':'>'} 2)`],[pct(pow(0.2,1-1/rho),0),'held by the top 20%, on a pure power law with this α']]);redraw('s6Svg')}
+  $('s6A').addEventListener('change',run);$('s6A').addEventListener('input',()=>{$('s6AO').textContent=pct(+$('s6A').value,0)});$('s6N').addEventListener('input',run);$('s6New').onclick=()=>{bump('s6');run()};
+  $('s6Moby').onclick=()=>{moby=!moby;$('s6Moby').setAttribute('aria-pressed',String(moby));if(moby){$('s6A').value=0.08;$('s6N').value=2}run()};
+  pts=[[1,1]];fig('s6Svg',draw);run();
+}
+/* 6b fit */
+{
+  const NS=[100,300,1000,3000,10000,30000];let truth='ln',r=null,tail=null;
+  function run(){const n=NS[+$('s6bN').value];$('s6bNO').textContent=n.toLocaleString('en-US');showSeed('s6bSeed','s6b',602);const S=M.sampler(seedOf('s6b',602));const xs=[];for(let i=0;i<n;i++)xs.push(truth==='ln'?S.lnorm(0,2):S.pareto(1,1.5));
+    r=M.compareTail(xs);tail=xs.filter(v=>v>=r.xmin).sort((a,b)=>a-b);
+    const verdict=r.p>0.1?'Can\'t tell':r.R<0?'Lognormal wins':'Power law wins';$('s6bBig').textContent=verdict;$('s6bTag').textContent=`truth: ${truth==='ln'?'lognormal':'power law'}`;
+    const mimic=r.ln.s>4?' The best lognormal has gone so wide and flat that it mimics a power law over this range.':'';$('s6bSub').textContent=(r.p>0.1?`The likelihood-ratio test gives p = ${fmt(r.p,2)}: the tail of ${r.n.toLocaleString('en-US')} points is too short to choose.`:`p = ${r.p<0.001?'< 0.001':fmt(r.p,3)}: the evidence favors the ${r.R<0?'lognormal':'power law'}.`)+mimic;
+    setMs('s6bMs',[[`${fmt(r.xmin,2)}`,`tail starts here (${r.n.toLocaleString('en-US')} points)`],[fmt(r.a-1,2),'fitted power-law α'+(truth==='pl'?' (truth 1.5)':'')],[`${fmt(r.ln.mu,1)}, ${fmt(r.ln.s,2)}`,'fitted lognormal μ, σ'+(truth==='ln'?' (truth 0, 2)':'')],[fmt(r.R,1),'log-likelihood ratio (negative favors lognormal)']]);redraw('s6bSvg')}
+  function draw(W,H){const n=tail.length;const x0=r.xmin,x1=tail[n-1]*1.5,y0=0.5/n;const F=frame(W,H,{x0,x1,y0,y1:1.1,logx:true,logy:true,xl:'value (log)',yl:'share of the tail at least this big',yt:decades(y0,1)});
+    let s=F.s;let lastx=0;for(let i=0;i<n;i++){const x=tail[i];if(x<lastx*1.03&&i<n-1)continue;lastx=x;s+=`<circle class="sim" cx="${F.sx(x).toFixed(1)}" cy="${F.sy((n-i)/n).toFixed(1)}" r="2.6" style="opacity:.6"/>`}
+    s+=`<path class="ex" d="${pathFn(F,x=>pow(x/r.xmin,-(r.a-1)),x0,x1,200,true)}"/><path class="ex2" d="${pathFn(F,x=>(1-M.normCdf((log(x)-r.ln.mu)/r.ln.s))/r.tail,x0,x1,200,true)}"/>`;return s}
+  $('s6bN').addEventListener('change',run);$('s6bN').addEventListener('input',()=>{$('s6bNO').textContent=NS[+$('s6bN').value].toLocaleString('en-US')});
+  $('s6bLN').onclick=()=>{truth='ln';press([$('s6bLN'),$('s6bPL')],$('s6bLN'));run()};$('s6bPL').onclick=()=>{truth='pl';press([$('s6bLN'),$('s6bPL')],$('s6bPL'));run()};$('s6bNew').onclick=()=>{bump('s6b');run()};
+  r={xmin:1,a:2,ln:{mu:0,s:1},tail:1};tail=[1,2];fig('s6bSvg',draw);run();
+}
+
+/* ================= 7. Cauchy ================= */
+{
+  const N=100000;let RN={},shown=1,lh=null,spread=1;SEED.s7=8;/* a sample with a late jump, chosen for the default view; New sample moves on */
+  function run(anim){showSeed('s7Seed','s7',701);const sd=seedOf('s7',701);RN={normal:D.running(sd,'normal',N),pareto:D.running(sd+1,'pareto',N),cauchy:D.running(sd+2,'cauchy',N)};lh=D.lighthouse(sd+2,40);
+    const mo=D.meansOf(sd+3,'cauchy',1000,2000);spread=(M.quantile(mo,0.75)-M.quantile(mo,0.25))/2;
+    const S=M.sampler(sd+2);const xs=new Float64Array(N);for(let i=0;i<N;i++)xs[i]=S.cauchy();const med=M.median(xs);
+    const L=RN.normal.length;const fin=()=>{const c=RN.cauchy[RN.cauchy.length-1][1];$('s7Big').textContent=fmt(c,2);$('s7Sub').textContent='The lighthouse is at 0. Run it again and the average lands somewhere else entirely.';
+      setMs('s7Ms',[[fmt(RN.normal[L-1][1],3),'normal average (truth 0)'],[fmt(RN.pareto[RN.pareto.length-1][1],2),'Pareto average (truth 3)'],[fmt(med,3),'median of the flashes (lighthouse at 0)'],['±'+fmt(spread,2),'middle half of 1,000-flash averages (one flash: ±1)']])};
+    if(!anim){shown=L;redraw('s7Svg');redraw('s7Light');fin();return}
+    shown=1;animate(90,i=>{shown=max(1,Math.round(L*i/90));redraw('s7Svg');const c=RN.cauchy[min(shown,RN.cauchy.length)-1];$('s7Big').textContent=fmt(c[1],2)},()=>{redraw('s7Light');fin()})}
+  function drawLight(W,H){const cx=W/2,shore=H-30,ly=22,scale=(W/2-14)/10;let s=`<line class="ax" x1="0" x2="${W}" y1="${shore}" y2="${shore}"/>`;
+    s+=`<text class="n" x="${cx}" y="${shore+18}" text-anchor="middle">0</text><text class="n" x="${cx-5*scale}" y="${shore+18}" text-anchor="middle">−5</text><text class="n" x="${cx+5*scale}" y="${shore+18}" text-anchor="middle">+5</text><text x="${W-4}" y="${shore+18}" text-anchor="end">miles</text>`;
+    lh.x.forEach((x,i)=>{const X=cx+max(-10.5,min(10.5,x))*scale;const far=abs(x)>10.5;if(i>=lh.x.length-6)s+=`<line x1="${cx}" y1="${ly}" x2="${X}" y2="${shore}" style="stroke:var(--fam);stroke-width:1;opacity:.45"/>`;s+=`<line x1="${X}" x2="${X}" y1="${shore-8}" y2="${shore}" style="stroke:var(--fam);stroke-width:${far?3:2}"/>`;if(far&&(x===Math.min(...lh.x)||x===Math.max(...lh.x)))s+=`<text class="f" x="${x<0?6:W-6}" y="${shore-12}" text-anchor="${x<0?'start':'end'}">${x<0?'←':'→'} ${fmt(abs(x),0)} mi</text>`});
+    s+=`<polygon points="${cx-6},${ly+14} ${cx+6},${ly+14} ${cx+3},${ly-8} ${cx-3},${ly-8}" style="fill:var(--ink)"/><circle cx="${cx}" cy="${ly-10}" r="4" style="fill:var(--c4)"/><text class="k" x="${cx+12}" y="${ly+4}">lighthouse, 1 mile out</text>`;return s}
+  function draw(W,H){const gap=10,ph=(H-34-2*gap)/3;let s='';const kinds=[['normal','Normal: settles',-1,1,0],['pareto','Pareto, α = 1.5: mean 3, infinite variance',0.5,6,3],['cauchy','Lighthouse (Cauchy): never settles',null,null,0]];
+    kinds.forEach(([k,lab,lo,hi,truth],i)=>{const pts=RN[k].slice(0,max(1,min(shown,RN[k].length)));let y0=lo,y1=hi;if(lo===null){let m=1;for(const [n,v] of RN[k])if(n>=20)m=max(m,abs(v));m=min(m*1.1,200);y0=-m;y1=m}
+      const top=i*(ph+gap);const F=frame(W,ph+(i===2?34:0),{x0:1,x1:N,y0,y1,logx:true,pt:16,pb:i===2?34:4,xt:i===2?undefined:[],yt:[y0<0?y0:Math.ceil(y0),truth,y1].filter((v,j,a)=>a.indexOf(v)===j),yf:v=>fmt(v,abs(v)<10&&v%1?1:0),xl:i===2?'number of draws (log)':''});
+      let g=F.s;g+=`<line x1="${F.pl}" x2="${W-F.pr}" y1="${F.sy(truth)}" y2="${F.sy(truth)}" style="stroke:var(--ink);stroke-width:1.5"/>`;
+      if(k==='normal'){let d1='',d2='';for(let e=0;e<=5;e+=0.05){const n=10**e;const b=2/sqrt(n);d1+=(e?'L':'M')+F.sx(n).toFixed(1)+','+F.sy(min(y1,b)).toFixed(1);d2+=(e?'L':'M')+F.sx(n).toFixed(1)+','+F.sy(max(y0,-b)).toFixed(1)}g+=`<path class="ex2" d="${d1}"/><path class="ex2" d="${d2}"/>`}
+      g+=`<path class="simline" d="${pts.map(([n,v],j)=>(j?'L':'M')+F.sx(n).toFixed(1)+','+F.sy(max(y0,min(y1,v))).toFixed(1)).join('')}"/>`;
+      g+=`<text class="k" x="${F.pl+4}" y="12">${lab}</text>`;s+=`<g transform="translate(0,${top})">${g}</g>`});return s}
+  $('s7Go').onclick=()=>run(true);$('s7New').onclick=()=>{bump('s7');run(false)};
+  RN={normal:[[1,0]],pareto:[[1,1]],cauchy:[[1,0]]};lh={x:[]};fig('s7Svg',draw);fig('s7Light',drawLight);run(false);
+}
+
+/* ================= 8. Student ================= */
+{
+  let r=null;const N=20000;
+  function run(){const n=+$('s8N').value;$('s8NO').textContent=n;showSeed('s8Seed','s8',801);r=D.tStats(seedOf('s8',801),n,N);const df=n-1;const ex=2*M.tCdf(1.96,df)-1;const ts=M.tQuant(0.975,df);const w=(ts/sqrt(n))/(M.tQuant(0.975,499)/sqrt(500));
+    $('s8Big').textContent=pct(r.cover,1);$('s8Sub').textContent=`Exact: ${pct(ex,1)}. The interval misses about one time in ${fmt(1/(1-ex),0)}, not one in 20.`;
+    setMs('s8Ms',[[fmt(ts,2),`honest multiplier for 95% at n = ${n} (normal: 1.96)`],[fmt(w,1)+'×',`as wide as the interval at n = 500 (square-root rule: ${fmt(sqrt(500/n),1)}×)`],[pct(Array.from(r.t).filter(v=>abs(v)>3).length/N,1),`of t statistics beyond ±3 (exact ${pct(2*(1-M.tCdf(3,df)),1)}; normal: 0.3%)`]]);redraw('s8Svg')}
+  function draw(W,H){const n=+$('s8N').value,df=n-1;const a=-6,b=6;const h=histo(r.t,a,b,72);const list=Array.from(h.c,(c,i)=>[a+i*h.w,a+(i+1)*h.w,c/N/h.w]);const ym=max(...list.map(l=>l[2]),M.normPdf(0))*1.15;
+    const F=frame(W,H,{x0:a,x1:b,y0:0,y1:ym,yt:null,pl:12,xt:[-6,-4,-1.96,0,1.96,4,6],xf:v=>v===0?'0':(v<0?'−':'')+(abs(v)===1.96?'1.96':abs(v)),xl:'t'});
+    return F.s+barsSvg(F,list)+`<path class="ex2" d="${pathFn(F,x=>M.normPdf(x),a,b,240)}"/><path class="ex" d="${pathFn(F,x=>M.tPdf(x,df),a,b,240)}"/>`}
+  $('s8N').addEventListener('input',run);$('s8New').onclick=()=>{bump('s8');run()};
+  r={t:[0],cover:0.95};fig('s8Svg',draw);run();
+}
+
+/* ================= 9. beta ================= */
+{
+  let s=0,f=0,prior=[1,1],truth=0.5,reveal=false,sun=false,kept=null,tries=0;
+  function newTruth(){showSeed('s9Seed','s9',901);const S=M.sampler(seedOf('s9',901));truth=0.05+0.9*S.r();return S}
+  let S9=newTruth();
+  function abc(){const n=s+f;kept=null;if(sun||n>150)return;const r=D.abc(seedOf('s9',901)*7+n*131+s,prior[0],prior[1],n,s,3000,800000);kept=r.keep;tries=r.tries}
+  function run(){abc();const [a0,b0]=prior;const a=a0+s,b=b0+f;const n=s+f;
+    if(sun){$('s9Big').textContent='99.99995%';$('s9Sub').textContent='Laplace\'s 1,826,213 sunrises: odds of 1,826,214 to 1 on tomorrow, under a flat start.';
+      setMs('s9Ms',[['1,826,213 of 1,826,213','sunrises observed'],[`below ${fmt(1e6*(1-M.betaQuant(0.05,a,b)),2)} per million`,'95% belief: chance of a day without sunrise'],['n/a','simulation (too many days to match)']]);redraw('s9Svg');return}
+    const pm=a/(a+b);$('s9Big').textContent=pct(pm,1);
+    $('s9Sub').textContent=n?`${s} successes in ${n} tries. ${prior[0]===1&&prior[1]===1?`Rule of succession: (${s} + 1) ⁄ (${n} + 2).`:`With this start: (${s} + ${prior[0]}) ⁄ (${n} + ${prior[0]+prior[1]}).`}`:'No data yet: the starting belief is all there is.';
+    const lo=M.betaQuant(0.025,a,b),hi=M.betaQuant(0.975,a,b);
+    setMs('s9Ms',[[`${pct(lo,0)} to ${pct(hi,0)}`,'95% of the belief lies here'],[reveal?pct(truth,0):'hidden','true rate'],[kept?`${kept.length.toLocaleString('en-US')} of ${tries.toLocaleString('en-US')}`:'off','simulated rates kept']]);redraw('s9Svg')}
+  function draw(W,H){const [a0,b0]=prior;const a=a0+s,b=b0+f;
+    if(sun){const F=frame(W,H,{x0:0,x1:4,y0:0,y1:2,yt:null,pl:12,xl:'chance of a day without sunrise, per million days'});const lam=1826215/1e6;return F.s+`<path class="ex" d="${pathFn(F,q=>lam*exp(-lam*q),0,4,200)}"/>`}
+    let list=[];let ym=0;if(kept){const h=histo(kept,0,1,50);list=Array.from(h.c,(c,i)=>[i*h.w,(i+1)*h.w,c/kept.length/h.w])}
+    for(let i=1;i<200;i++)ym=max(ym,M.betaPdf(i/200,a,b));ym=max(ym,...list.map(l=>l[2]),1.2)*1.15;ym=min(ym,60);
+    const F=frame(W,H,{x0:0,x1:1,y0:0,y1:ym,yt:null,pl:12,xt:[0,0.25,0.5,0.75,1],xf:v=>fmt(100*v,0)+'%',xl:'underlying rate'});let out=F.s+barsSvg(F,list)+`<path class="ex" d="${pathFn(F,x=>M.betaPdf(x,a,b),0.0005,0.9995,300)}"/>`;
+    if(reveal)out+=`<line class="ref" x1="${F.sx(truth)}" x2="${F.sx(truth)}" y1="${F.pt}" y2="${F.H-F.pb}"/>`;return out}
+  const tryOnce=()=>{if(S9.r()<truth)s++;else f++};
+  $('s9S').onclick=()=>{sun=false;s++;run()};$('s9F').onclick=()=>{sun=false;f++;run()};$('s9Ten').onclick=()=>{if(sun){sun=false;s=0;f=0}for(let i=0;i<10;i++)tryOnce();run()};
+  $('s9Reset').onclick=()=>{sun=false;s=0;f=0;bump('s9');S9=newTruth();run()};
+  $('s9Prior').onchange=()=>{prior=$('s9Prior').value.split(',').map(Number);run()};
+  $('s9Reveal').onclick=()=>{reveal=!reveal;$('s9Reveal').setAttribute('aria-pressed',String(reveal));run()};
+  $('s9Sun').onclick=()=>{sun=true;prior=[1,1];$('s9Prior').value='1,1';s=1826213;f=0;run()};
+  for(let i=0;i<10;i++)tryOnce();fig('s9Svg',draw);run();
+}
+
+/* ================= 10. family tree ================= */
+{
+  const NODES={bern:['Bernoulli','c1'],bin:['Binomial','c1'],pois:['Poisson','c1'],unif:['Uniform','muted'],norm:['Normal','c3'],chi:['Chi-square','c3'],t:["Student's t",'c3'],exp:['Exponential','c6'],gam:['Gamma','c6'],weib:['Weibull','c6'],ln:['Lognormal','c2'],par:['Pareto','c2'],cau:['Cauchy','c2'],beta:['Beta','c5']};
+  const WIDE={bern:[.07,.1],bin:[.27,.1],pois:[.5,.1],unif:[.76,.1],ln:[.07,.44],norm:[.3,.44],cau:[.48,.64],exp:[.68,.4],weib:[.93,.28],t:[.1,.86],chi:[.36,.86],gam:[.64,.86],beta:[.92,.86],par:[.75,.65]};
+  const TALL={bern:[.14,.04],bin:[.48,.04],pois:[.84,.04],ln:[.14,.24],norm:[.42,.2],weib:[.66,.22],exp:[.86,.4],par:[.62,.4],cau:[.38,.43],unif:[.86,.62],t:[.14,.6],chi:[.42,.68],gam:[.55,.86],beta:[.86,.88]};
+  let sel='bin-pois',xs=null,par=null;
+  const E=D.EDGES;
+  function drawTree(W,H){const L=W<640?TALL:WIDE;const P=k=>[16+L[k][0]*(W-32),16+L[k][1]*(H-32)];let s='<defs><marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--muted)"/></marker><marker id="arw2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink)"/></marker></defs>';
+    const nw=W<640?92:104,nh=30;
+    for(const e of E){let [x1,y1]=P(e.from),[x2,y2]=P(e.to);const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy);/* trim to box edges */const tr=(dx,dy)=>{const sx=abs(dx)>1e-6?(nw/2+4)/abs(dx):1e9,sy=abs(dy)>1e-6?(nh/2+4)/abs(dy):1e9;return min(sx,sy)};const t1=tr(dx,dy);x1+=dx*t1;y1+=dy*t1;x2-=dx*t1;y2-=dy*t1;
+      const mx=(x1+x2)/2-dy/len*18,my=(y1+y2)/2+dx/len*18;const d=`M${x1.toFixed(1)},${y1.toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}`;const on=e.id===sel;
+      s+=`<path class="edge${on?' on':''}" d="${d}" marker-end="url(#${on?'arw2':'arw'})"/><path class="hit" d="${d}" data-e="${e.id}" tabindex="0" role="button" aria-label="${NODES[e.from][0]} to ${NODES[e.to][0]}: ${e.title}"><title>${e.title}</title></path>`}
+    for(const [k,[name,c]] of Object.entries(NODES)){const [x,y]=P(k);const col=c==='muted'?'var(--muted)':`var(--${c})`;s+=`<g class="node"><rect x="${x-nw/2}" y="${y-nh/2}" width="${nw}" height="${nh}" rx="8" style="fill:color-mix(in srgb,${col} 18%,var(--card));stroke:${col}"/><text class="nd" x="${x}" y="${y+5}" text-anchor="middle">${name}</text></g>`}
+    return s}
+  function cur(){return E.find(e=>e.id===sel)}
+  function run(){const e=cur();const ctl=$('s10Ctl');if(e.par){ctl.hidden=false;const p=$('s10P');if(par===null){p.min=e.par.min;p.max=e.par.max;p.step=e.par.step;p.value=e.par.v}$('s10PL').textContent=e.par.name;$('s10PO').textContent=fmt(+p.value,e.par.step<1?(e.par.step<0.1?2:1):0);par=+p.value}else{ctl.hidden=true;par=undefined}
+    $('s10Title').textContent=`${NODES[e.from][0]} → ${NODES[e.to][0]}: ${e.title}`;$('s10Note').textContent=e.note;showSeed('s10Seed','s10',1001);
+    xs=D.edgeSample(e,seedOf('s10',1001),par,20000);
+    if(e.disc){const [lo,hi]=e.range(par);let tv=0;const c=new Map();for(const v of xs)c.set(v,(c.get(v)||0)+1);let mass=0;for(let k=lo;k<=hi;k++){const q=e.pmf(k,par);mass+=q;tv+=abs((c.get(k)||0)/20000-q)}let outside=0;for(const [k,v] of c)if(k<lo||k>hi)outside+=v/20000;tv+=outside+(1-mass);$('s10Big').textContent=fmt(tv/2,3);$('s10Tag').textContent='total gap to the target (0 is a perfect match)'}
+    else{const d=M.ks(xs,x=>e.cdf(x,par));$('s10Big').textContent=fmt(d,3);$('s10Tag').textContent=`largest gap to the target (sampling alone gives about ${fmt(0.87/sqrt(20000),3)})`}
+    document.querySelectorAll('#s10Chips button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.e===sel)));redraw('s10Svg');redraw('s10TreeSvg')}
+  function draw(W,H){const e=cur();if(e.disc){const [lo,hi]=e.range(par);const c=new Map();for(const v of xs)c.set(v,(c.get(v)||0)+1);const list=[],pm=[];for(let k=lo;k<=hi;k++){list.push([k-0.4,k+0.4,(c.get(k)||0)/20000]);pm.push([k,e.pmf(k,par)])}const ym=max(...list.map(l=>l[2]),...pm.map(p=>p[1]))*1.15;
+      const F=frame(W,H,{x0:lo-0.6,x1:hi+0.6,y0:0,y1:ym,yt:null,pl:12,xt:nice(lo,hi,W<420?4:6).filter(Number.isInteger)});return F.s+barsSvg(F,list)+dots(F,pm,hi-lo>30?2.4:3.4)}
+    let [a,b]=e.range(par);if(e.logx){const la=log10(a),lb=log10(b);const lx=Array.from(xs,v=>log10(v));const h=histo(lx,la,lb,50);const list=Array.from(h.c,(c,i)=>[10**(la+i*h.w),10**(la+(i+1)*h.w),c/20000/h.w]);const pdfL=x=>e.pdf(x,par)*x*Math.LN10;const ym=max(...list.map(l=>l[2]),pdfL(a*1.0001))*1.15;
+      const F=frame(W,H,{x0:a,x1:b,y0:0,y1:ym,yt:null,pl:12,logx:true});return F.s+barsSvg(F,list)+`<path class="ex" d="${pathFn(F,pdfL,a*1.0001,b,200,true)}"/>`}
+    const h=histo(xs,a,b,60);const list=Array.from(h.c,(c,i)=>[a+i*h.w,a+(i+1)*h.w,c/20000/h.w]);let pk=0;for(let i=1;i<200;i++)pk=max(pk,e.pdf(a+(b-a)*i/200,par));const ym=min(max(...list.map(l=>l[2]),pk)*1.15,pk*3||1);
+    const F=frame(W,H,{x0:a,x1:b,y0:0,y1:ym,yt:null,pl:12});return F.s+barsSvg(F,list)+`<path class="ex" d="${pathFn(F,x=>e.pdf(x,par),a+(b-a)*1e-4,b,240)}"/>`}
+  function pick(id){sel=id;par=null;run()}
+  $('s10Chips').innerHTML=E.map(e=>`<button data-e="${e.id}" aria-pressed="false">${NODES[e.from][0]} → ${NODES[e.to][0]}</button>`).join('');
+  $('s10Chips').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)pick(b.dataset.e)});
+  const tree=$('s10TreeSvg');tree.addEventListener('click',ev=>{const p=ev.target.closest('[data-e]');if(p)pick(p.dataset.e)});tree.addEventListener('keydown',ev=>{const p=ev.target.closest('[data-e]');if(p&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();pick(p.dataset.e);setTimeout(()=>{const q=tree.querySelector(`[data-e="${p.dataset.e}"]`);q&&q.focus()},0)}});
+  $('s10P').addEventListener('input',()=>{par=+$('s10P').value;run()});
+  $('s10New')&&($('s10New').onclick=()=>{bump('s10');run()});
+  xs=[0];fig('s10Svg',draw);fig('s10TreeSvg',drawTree);run();
+}
+
+/* ================= practice ================= */
+{
+  const OPTS=['norm','ln','expo','pois','bin','pl','cau','unif'];const NAMES={norm:'Normal',ln:'Lognormal',expo:'Exponential',pois:'Poisson',bin:'Binomial',pl:'Power law',cau:'Cauchy',unif:'Uniform'};
+  const WHY={norm:'Symmetric, mean and median nearly equal, and nothing much beyond four standard deviations: a bell.',ln:'Leans right with the mean well above the median; on log paper the tail bends down instead of running straight. Take logs and it would be a bell.',expo:'Peaks at zero, the standard deviation is about equal to the mean, and the median is about 69% of the mean: waiting times with no memory.',pois:'Whole numbers with the variance about equal to the mean: rare independent events counted per interval.',bin:'Whole numbers with a hard ceiling and a variance below the mean: a count of successes out of a fixed number of tries.',pl:'A tail that runs nearly straight on log paper and a maximum far beyond everything else: heavy-tailed, with no typical size.',cau:'A symmetric middle but wild outliers on both sides; the standard deviation is huge and would jump around from sample to sample.',unif:'Flat, with hard edges and no tails at all.'};
+  let cur=null,view='hist',score=0,rounds=0,answered=false;
+  const REAL={chest:{ans:'norm',title:'Real data: 5,732 Scottish militiamen, chest girth in inches (Stigler-corrected Quetelet table)',d:D.DATA.chest,why:'A symmetric hump, mean and median within a fraction of an inch, extremes within about four standard deviations: Quetelet\'s classic bell. A 2020 reanalysis by Eugene Gallagher found that rounding to whole inches makes some formal tests reject normality, while tests based on skew and tails do not.'},
+    alpha:{ans:'pois',title:'Real data: alpha particles counted in 2,608 intervals of 7.5 seconds (Rutherford and Geiger 1910)',d:D.DATA.alpha,why:'Whole numbers, variance about equal to the mean (3.87): the radioactive decay of many atoms, each with a tiny chance per interval. Bateman worked out the Poisson fit for the original paper.'},
+    moby:{ans:'pl',title:'Real data: how often each of the 17,376 different words in Moby-Dick appears',why:'A few words appear thousands of times and 44% appear once; on log paper the tail runs close to straight. Zipf\'s law. Strictly, word counts are a discrete heavy tail and fit a power law only over part of their range.'}};
+  function expand(d){const a=[];d.k.forEach((k,i)=>{for(let j=0;j<d.n[i];j++)a.push(k)});return a}
+  function mobyArr(){const a=[];for(let i=0;i<MOBY_FF.length;i+=2)for(let j=0;j<MOBY_FF[i+1];j++)a.push(MOBY_FF[i]);return a}
+  function newRound(kind){answered=false;$('pqAns').innerHTML='';
+    if(kind){const R=REAL[kind];cur={ans:R.ans,real:true,title:R.title,why:R.why,xs:kind==='moby'?mobyArr():expand(R.d),disc:true}}
+    else{bump('pq');const S=M.sampler(seedOf('pq',1201));const k=OPTS[floor(S.r()*OPTS.length)];const h=D.HIDDEN[k];const xs=[];for(let i=0;i<400;i++)xs.push(h.draw(S));cur={ans:k,real:false,title:'Mystery sample: 400 draws',xs,disc:!!h.disc,why:WHY[k]}}
+    const pos=cur.xs.every(v=>v>0);$('pqTail').disabled=!pos;if(!pos&&view==='tail'){view='hist';press([$('pqHist'),$('pqTail')],$('pqHist'))}
+    $('pqOpts').innerHTML=OPTS.map(k=>`<button data-k="${k}">${NAMES[k]}</button>`).join('');
+    const xs=cur.xs,m=M.mean(xs),md=M.median(xs),sd=sqrt(M.variance(xs));$('pqBig').textContent=cur.real?'Real data':'?';$('pqTag').textContent=cur.title;$('pqSub').textContent=pos?'':'Some values are negative, so there is no log view.';
+    const rows=[[fmt(m,2),'mean'],[fmt(md,2),'median'],[fmt(sd,2),'standard deviation'],[`${fmt(min(...xs),1)} to ${fmt(max(...xs),1)}`,'range']];if(xs.every(Number.isInteger))rows.push([fmt(sd*sd/m,2),'variance ÷ mean']);setMs('pqMs',rows);redraw('pqSvg')}
+  function draw(W,H){if(!cur)return'';const xs=cur.xs;
+    if(view==='tail'){const srt=Float64Array.from(xs).sort();const n=srt.length;const x0=max(srt[0],1e-9),x1=srt[n-1]*1.3;const F=frame(W,H,{x0,x1,y0:0.5/n,y1:1.1,logx:true,logy:true,xl:'value (log)',yl:'share at least this big',yt:decades(0.5/n,1)});let s=F.s,last=0;for(let i=0;i<n;i++){const x=srt[i];if(i&&x===srt[i-1])continue;if(x<last*1.02&&i<n-1)continue;last=x;s+=`<circle class="sim" cx="${F.sx(x).toFixed(1)}" cy="${F.sy((n-i)/n).toFixed(1)}" r="2.6" style="opacity:.6"/>`}return s}
+    let a=M.quantile(xs,0.005),b=M.quantile(xs,0.995);if(cur.disc&&b-a<60){a=floor(a)-0.5;b=ceil(b)+0.5;const c=new Map();for(const v of xs)c.set(v,(c.get(v)||0)+1);const list=[];for(let k=a+0.5;k<=b;k++)list.push([k-0.42,k+0.42,(c.get(k)||0)/xs.length]);const ym=max(...list.map(l=>l[2]))*1.15;const F=frame(W,H,{x0:a,x1:b,y0:0,y1:ym,yt:null,pl:12});return F.s+barsSvg(F,list)}
+    if(cur.disc&&b-a>=60){a=0;b=M.quantile(xs,0.95)}
+    const h=histo(xs,a,b,40);const list=Array.from(h.c,(c,i)=>[a+i*h.w,a+(i+1)*h.w,c]);const ym=max(...list.map(l=>l[2]))*1.15;const F=frame(W,H,{x0:a,x1:b,y0:0,y1:ym,yt:null,pl:12});const out=h.out?`<text x="${W-14}" y="${F.pt+12}" text-anchor="end">${h.out} point${h.out>1?'s':''} beyond the edges</text>`:'';return F.s+barsSvg(F,list)+out}
+  $('pqOpts').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||answered)return;answered=true;rounds++;const ok=b.dataset.k===cur.ans;if(ok)score++;
+    document.querySelectorAll('#pqOpts button').forEach(x=>{if(x.dataset.k===cur.ans)x.classList.add('ok');else if(x===b)x.classList.add('no')});
+    $('pqAns').innerHTML=`<p><b>${ok?'Right':'Not quite'}: ${NAMES[cur.ans]}.</b> ${cur.why}</p>`;$('pqBig').textContent=NAMES[cur.ans];$('pqNote').textContent=`Score: ${score} of ${rounds}. Mystery samples have 400 draws from one of eight shapes with settings chosen to be fair but not obvious.`});
+  $('pqNext').onclick=()=>newRound();$('pqChest').onclick=()=>newRound('chest');$('pqAlpha').onclick=()=>newRound('alpha');$('pqMoby').onclick=()=>newRound('moby');
+  $('pqHist').onclick=()=>{view='hist';press([$('pqHist'),$('pqTail')],$('pqHist'));redraw('pqSvg')};$('pqTail').onclick=()=>{if($('pqTail').disabled)return;view='tail';press([$('pqHist'),$('pqTail')],$('pqTail'));redraw('pqSvg')};
+  fig('pqSvg',draw);newRound();
+}
+
+/* ================= sources, series, nav ================= */
+const SRC=[
+['Pascal and Fermat, correspondence on the problem of points, 1654 (trans. Pulskamp)','https://gtfp.cs.rhul.ac.uk/pulskamp/Pascal/Sources/pasfer.pdf'],
+['APS News (2009), July 1654: Pascal\'s letters to Fermat on the problem of points','https://www.aps.org/apsnews/2009/07/pascal-letters-fermat-points'],
+['Bar-Hillel and Wagenaar (1991), The perception of randomness, Advances in Applied Mathematics 12','https://doi.org/10.1016/0196-8858(91)90029-I'],
+['Schilling (1990), The longest run of heads, College Mathematics Journal 21','https://www.jstor.org/stable/2686886'],
+['Gilovich, Vallone and Tversky (1985), The hot hand in basketball: on the misperception of random sequences, Cognitive Psychology 17','https://doi.org/10.1016/0010-0285(85)90010-6'],
+['Miller and Sanjurjo (2018), Surprised by the hot hand fallacy? Econometrica 86','https://www.econometricsociety.org/publications/econometrica/2018/11/01/surprised-hot-hand-fallacy-truth-law-small-numbers'],
+['De Moivre (1733), Approximatio ad summam terminorum binomii, with notes (York history of statistics)','https://www.york.ac.uk/depts/maths/histstat/demoivre.htm'],
+['From coefficients to distributions: de Moivre (arXiv 2605.25227)','https://arxiv.org/abs/2605.25227'],
+['UCL Galton Collection, the quincunx (Tisley and Spiller, 1873)','https://collections.ucl.ac.uk/Details/science/60000062'],
+['Dowd, Cotter, Humphrey and Woods (2011), How unlucky is 25-sigma? (quotes Viniar in the Financial Times, August 2007)','https://arxiv.org/abs/1103.5672'],
+['Bortkiewicz (1898), horse-kick table and translation (York history of statistics)','https://www.york.ac.uk/depts/maths/histstat/bortkiewicz.htm'],
+['vcd package, HorseKicks and VonBort data sets (Friendly 2000)','https://search.r-project.org/CRAN/refmans/vcd/html/VonBort.html'],
+['Clarke (1946), An application of the Poisson distribution, Journal of the Institute of Actuaries 72','https://www.rpgroup.caltech.edu/marseillePBoC2024/assets/pdfs/london_bombs.pdf'],
+['Rutherford, Geiger and Bateman (1910), alpha-particle counts and Poisson comparison, open data table','https://jhanley.biostat.mcgill.ca/Rutherford/RutherfordGeigerBateman1910table.pdf'],
+['INFORMS, Agner Krarup Erlang biographical profile (the 1909 paper)','https://www.informs.org/Explore/History-of-O.R.-Excellence/Biographical-Profiles/Erlang-Agner-Krarup'],
+['Backblaze (2021), Drive failure over time: the bathtub curve is leaking (with the 2013 rates)','https://www.backblaze.com/blog/drive-failure-over-time-the-bathtub-curve-is-leaking/'],
+['Backblaze (October 2025), Are hard drives getting better? Let\'s revisit the bathtub curve','https://www.backblaze.com/blog/are-hard-drives-getting-better-lets-revisit-the-bathtub-curve/'],
+['Galton (1879), The geometric mean in vital and social statistics; McAlister (1879), The law of the geometric mean','https://wellcomecollection.org/works/z4ppxj5r'],
+['Preston (1948), The commonness, and rarity, of species, Ecology 29, 254–283','https://doi.org/10.2307/1930989'],
+['Downey (2001), The structural cause of file size distributions, SIGMETRICS','https://www.allendowney.com/research/filesize/'],
+['Farmer, Shubik and Smith (2005), Is economics the next physical science? (income: lognormal body, Pareto tail)','https://arxiv.org/abs/physics/0506086'],
+['Toda and Wang (2022), Capital and labor income Pareto exponents in the US (reviews Pareto 1895–97: exponents 1.3–1.7)','https://arxiv.org/abs/2206.04257'],
+['Pareto principle (overview; repeats the land story with a secondary citation)','https://en.wikipedia.org/wiki/Pareto_principle'],
+['Melville, Moby-Dick, mirrored Project Gutenberg text; counts computed for this page after removing the ebook wrapper; file SHA-256 on 29 November 2026: d7e77f4b4d10f50d1486661b971bd5c568d9ede32670c2106fd97e57f3053cbf','https://gist.githubusercontent.com/ktnyt/734e32aab75a4f7df06538dac9f00a5a/raw/moby.txt'],
+['Clauset, Shalizi and Newman (2009), Power-law distributions in empirical data, SIAM Review 51','https://arxiv.org/abs/0706.1062'],
+['Broido and Clauset (2019), Scale-free networks are rare, Nature Communications 10','https://www.nature.com/articles/s41467-019-08746-5'],
+['Mitzenmacher (2004), A brief history of generative models for power law and lognormal distributions, Internet Mathematics 1','https://www.eecs.harvard.edu/~michaelm/postscripts/im2004a.pdf'],
+['Stigler (1974), Cauchy and the witch of Agnesi: an historical note on the Cauchy distribution, Biometrika 61, 375–380','https://doi.org/10.1093/biomet/61.2.375'],
+['Cauchy and Bienaymé, Comptes rendus notes of 1853 (trans. Pulskamp)','https://gtfp.cs.rhul.ac.uk/pulskamp/Cauchy/cauchy.html'],
+['Gull (1988) lighthouse problem, as presented by Sivia (Oxford lecture notes)','https://indico.in2p3.fr/event/6315/contributions/37815/attachments/30397/37384/Lecture1_handout.pdf'],
+['Imperial College ICIC (2016), the central limit theorem and the lighthouse problem (credits Gull, Cambridge, 1988)','https://www.imperial.ac.uk/media/imperial-college/research-centres-and-groups/astrophysics/public/icic/data-analysis-workshop/2016/CLT-and-Lighthouse-Problem.pdf'],
+['Lehmann, "Student" and small-sample theory (Berkeley technical report)','https://statistics.berkeley.edu/sites/default/files/tech-reports/541.pdf'],
+['Magnello, Gosset, William Sealy, Oxford Dictionary of National Biography (MacTutor copy)','https://mathshistory.st-andrews.ac.uk/DNB/Gosset.html'],
+['Zabell (2008), On Student\'s 1908 article "The Probable Error of a Mean", JASA','https://personal.morris.umn.edu/~jongmink/Stat2611/s1.pdf'],
+['Laplace (1814), A philosophical essay on probabilities, trans. Truscott and Emory: the sunrise passage (this transcription misprints the day count as 182623)','https://www.informationphilosopher.com/solutions/scientists/laplace/probabilities.html'],
+['Martin, Prim, Raner and Williams (2026), Induction and the rule of succession through a possibilistic inferential model lens (arXiv 2608.11935)','https://arxiv.org/abs/2608.11935'],
+['Leemis and McQueston (2008), Univariate distribution relationships, full paper hosted by Rice','https://www.stat.rice.edu/~dobelman/courses/texts/leemis.distributions.2008amstat.pdf'],
+['Quetelet and Stigler-corrected chest-table documentation (HistData)','https://vincentarelbundock.github.io/Rdatasets/doc/HistData/ChestStigler.html'],
+['Stigler-corrected chest table, CSV; 5,732 measurements','https://vincentarelbundock.github.io/Rdatasets/csv/HistData/ChestStigler.csv'],
+['Quetelet transcription, CSV; 5,738 measurements','https://vincentarelbundock.github.io/Rdatasets/csv/HistData/ChestSizes.csv'],
+['Gallagher (2020), Was Quetelet\'s average man normal? (HistData discussion)','https://rdrr.io/cran/HistData/man/ChestSizes.html'],
+['Metropolis (1987), The beginning of the Monte Carlo method, Los Alamos Science','https://faculty.washington.edu/seattle/MC-2008/ulam-2.pdf'],
+['Efron (1979), Bootstrap methods: another look at the jackknife, Annals of Statistics 7','https://projecteuclid.org/journals/annals-of-statistics/volume-7/issue-1/Bootstrap-Methods-Another-Look-at-the-Jackknife/10.1214/aos/1176344552.full'],
+['Basel Committee (2016), Minimum capital requirements for market risk (value-at-risk to expected shortfall)','https://www.bis.org/publications/201601-standards-minimum-capital-requirements-market-risk'],
+['Reviews of The Black Swan in The American Statistician 61(3), 2007 (MacTutor collection)','https://mathshistory.st-andrews.ac.uk/Extras/Taleb_reviews/']];
+$('srcList').innerHTML=SRC.map(([t,u])=>`<li><a href="${u}">${t}</a></li>`).join('');
+{const links=[...document.querySelectorAll('#toc a')];const map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
+ const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.remove('on'));const a=map.get(e.target.id);if(a){a.classList.add('on');if(!RM){const nav=$('toc');nav.scrollLeft=Math.max(0,a.offsetLeft-(nav.clientWidth-a.offsetWidth)/2)}}}})},{rootMargin:'-45% 0px -50% 0px'});
+ map.forEach((a,id)=>{const el=$(id);if(el)io.observe(el)});}
+}
+
+</script>
+</body>
+</html>

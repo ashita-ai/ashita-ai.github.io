@@ -209,7 +209,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div>
 <h1>Queues by the Numbers</h1>
 <p class="thesis">Systems don't fall over when they're full. They fall over when they're busy, and busy starts a lot earlier than you'd think.</p>
-<p class="howto">This page works it out from a handful of formulas. Every chart puts the formula, in ink, next to a small simulation running in your browser, as <i></i> terracotta dots, so you can watch where the math holds and where it quietly stops working.</p>
+<p class="howto">This page works it out from a handful of formulas. Every chart draws the formula in ink beside a small simulation that runs in your browser, shown as <i></i> terracotta dots. You can watch where the math holds and where it stops working.</p>
 </div>
 <div class="stats">
 <div class="stat"><b>2.25×</b><span>More waiting at 90% busy than at 80%. Your 4-minute supermarket line becomes 9 minutes.</span></div>
@@ -241,10 +241,12 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <p>Here is a trick that works on almost anything with a line. Count how fast things arrive and how long each one stays. Multiply, and you know how many are inside.</p>
 <div class="eq">L = λ · W</div>
 <p>A supermarket that lets in two shoppers a minute, each staying fifteen minutes, holds thirty shoppers on average. You don't need to know the layout, how many tills are open or who is holding up the deli counter. A service handling 2,000 queries a second, each holding a database connection for 4 ms, keeps eight connections busy. Same arithmetic.</p>
-<p>People leaned on this for decades before anyone proved it. John Little, the first doctoral student in operations research in the United States, was a young professor at the Case Institute of Technology in Cleveland when he published the proof in 1961. Until then it was a formula that kept turning up in specific queue models, with no general proof. He lived to 96.</p>
+<p>People leaned on this for decades before anyone proved it. John Little published the proof in 1961. He had been the first doctoral student in operations research in the United States, and was then a young professor at the Case Institute of Technology in Cleveland.</p>
+<p>Until then it was a formula that kept turning up in specific queue models, with no general proof. He lived to 96.</p>
 <div class="math"><b>Why it works.</b> Draw every request as a bar from when it arrives to when it leaves, like the figure on the right. At any moment, the number of bars you cut through is how many are inside. Now add up the area of all the bars. You can sum it column by column (average number inside × time) or bar by bar (number of requests × average time each). It's the same area either way, so the two have to match.</div>
-<p>The catch is that it only talks about averages. Multiply p99 latency by the request rate and you get nothing useful. Count only what actually got in: if you're shedding load, rejected requests never took up any room. And measure over a long window on a system that isn't growing. While a backlog is building, the formula describes the past, not what the next request will face. The agent preset shows this: 90-second tasks measured over a 48-second window don't add up.</p>
-<p>You can draw the box anywhere. Around the waiting line alone, it gives you the average line length. Around the servers alone, it gives you how many are busy, which is utilization. That's the number the rest of this page is about.</p>
+<p>The catch is that it only talks about averages. Multiply p99 latency by the request rate and you get nothing useful. Count only what got in: if you're shedding load, rejected requests never took up any room.</p>
+<p>Measure over a long window on a system that isn't growing. While a backlog is building, the formula describes the past, not what the next request will face. The agent preset shows this: 90-second tasks measured over a 48-second window don't add up.</p>
+<p>You can draw the box anywhere. Around the waiting line alone, it gives you the average line length. Around the servers alone, it gives you how many are busy. Divide by the number of servers and you have utilization, the number the rest of this page is about.</p>
 </div>
 <div class="tool" aria-live="polite">
 <div class="res"><span class="big" id="ltBig">8</span><span class="tag" id="ltTag">in flight on average</span></div>
@@ -261,7 +263,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div class="key"><span><i></i>L(t)</span><span><i class="y"></i>time-average L, measured</span><span><i class="d"></i>λ × W, formula</span></div>
 <dl class="kv" id="ltKv"></dl>
 <div class="pre"><button id="ltNew">New sample path</button></div>
-<p class="note">Toy assumptions: Poisson arrivals, time in system lognormal with the mean W you set (coefficient of variation 1), unlimited concurrency. The identity does not care about any of these. The window holds about 40 arrivals so edge effects stay visible; when W is long compared with the window, the measured numbers drift apart, which is the window's fault, not the law's.</p>
+<p class="note">Toy assumptions: Poisson arrivals, time in system lognormal with the mean W you set (coefficient of variation 1), unlimited concurrency. The identity does not care about any of these. The window holds about 40 arrivals, so edge effects stay visible. When W is long compared with the window, the measured numbers drift apart. Blame the window, not the law.</p>
 </div>
 </div></section>
 
@@ -271,13 +273,15 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <p>You've felt this at the supermarket. The store gets a little busier and the line gets a lot longer. That isn't bad luck. For one checkout with shoppers arriving at random, the average wait in line, counted in service times, is</p>
 <div class="eq">W<sub>q</sub> / τ = ρ / (1 − ρ)</div>
 <p>where ρ (rho) is the share of time the cashier is busy. Try a few values. Half busy, you wait one service time. At 80%, four. At 90%, nine. At 99%, ninety-nine.</p>
-<p>So the step from 80% to 90% more than doubles the wait. The last ten points of utilization cost more than the first eighty, which is why a database at 95% isn't efficient. It's one bad minute away from a very long line.</p>
+<p>So the step from 80% to 90% more than doubles the wait. The last ten points of utilization cost more than the first eighty. A database at 95% busy isn't efficient. It's one bad minute away from a very long line.</p>
 <p>Randomness is the other ingredient. In 1961, the same year as Little's proof, John Kingman, a Cambridge mathematician just out of his undergraduate degree, showed how much it matters. (He went on to run the University of Bristol.) His approximation works for any pattern of arrivals and service:</p>
 <div class="eq">W<sub>q</sub> ≈ ρ/(1−ρ) · (c<sub>a</sub>² + c<sub>s</sub>²)/2 · τ</div>
-<p>The two c² terms measure how uneven things are: the gaps between arrivals, and the time each job takes. Random is 1 and clockwork is 0. Because they multiply the utilization term, smoothing things out works like adding capacity. Split long queries from short ones, or spread out bursty clients, and the line shrinks as if you'd bought hardware. If everything were perfectly regular there would be no line at all, even at 99% busy. Nothing real works that way, but it tells you where the waiting comes from.</p>
-<p>One thing never changes: going from 80% to 90% still multiplies the wait by 2.25, however uneven things are. Variability moves the whole curve up or down. It doesn't change the shape.</p>
+<p>The two c² terms measure how uneven things are: the gaps between arrivals, and the time each job takes. Random is 1 and clockwork is 0. Because they multiply the utilization term, smoothing things out works like adding capacity. Split long queries from short ones, or spread out bursty clients, and the line shrinks as if you'd bought hardware.</p>
+<p>If everything were perfectly regular there would be no line at all, even at 99% busy. Nothing real works that way, but it tells you where the waiting comes from.</p>
+<p>In Kingman's formula, with c<sub>a</sub>² and c<sub>s</sub>² held fixed, going from 80% to 90% busy multiplies the mean wait by 2.25. Variability stretches the whole curve but leaves that ratio alone. Exact waits, and the simulated dots, can differ.</p>
 <details class="aside"><summary>Where Kingman's formula stops working</summary>
-<p>It's built for busy systems. It is exact for the fully random case, and whenever arrivals are random it matches the exact Pollaczek–Khinchine result. With non-random arrivals at moderate load it can be well off: set c<sub>a</sub>² to 0 or 4 at 50% and compare the dots with the curve. It also only gives you the average. Near saturation the wait is roughly exponential with that average, so p99 is about 4.6 times the mean there <span class="flag">heavy traffic only</span>.</p>
+<p>It's built for busy systems. It is exact for the fully random case, and whenever arrivals are random it matches the exact Pollaczek–Khinchine result. With non-random arrivals at moderate load it can be well off: set c<sub>a</sub>² to 0 or 4 at 50% and compare the dots with the curve.</p>
+<p>It also only gives you the average. Near saturation the wait is roughly exponential with that average, so p99 is about 4.6 times the mean there <span class="flag">heavy traffic only</span>.</p>
 </details>
 </div>
 <div class="tool" aria-live="polite">
@@ -298,18 +302,22 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div>
 <h2>One shared line beats many short ones</h2>
 <p>Ever notice that the other line always moves faster? With three checkouts, it usually does. The chance that yours is the fastest is only one in three.</p>
-<p>Airport security gets around this with one long snake feeding every lane. It looks worse and works far better. With 8 lanes, 80% busy and a minute per traveler, the shared snake averages about 17 seconds of waiting. Eight separate lines average four minutes, fourteen times longer, because with one line no lane sits idle while people are stuck behind a slow traveler next door.</p>
-<p>The math behind this comes from Copenhagen. In 1908 the Copenhagen Telephone Company hired a schoolteacher named Agner Krarup Erlang. Its chief engineer, Johan Jensen (the Jensen of Jensen's inequality), had met him through the Danish mathematical society, and he put Erlang in charge of a new lab. By 1909 Erlang had shown that phone calls arrive at random in exactly the sense this page uses. By 1917 he had formulas for how many lines and operators an exchange needed, which is the same question as how many database connections your service needs.</p>
+<p>Airport security gets around this with one long snake feeding every lane. It looks worse and works far better.</p>
+<p>With 8 lanes, 80% busy and a minute per traveler, the shared snake averages about 17 seconds of waiting. Eight separate lines average four minutes, fourteen times longer. With one line, no lane sits idle while people are stuck behind a slow traveler next door.</p>
+<p>The math behind this comes from Copenhagen. In 1908 the Copenhagen Telephone Company hired a schoolteacher named Agner Krarup Erlang. Its chief engineer, Johan Jensen (the Jensen of Jensen's inequality), had met him through the Danish mathematical society, and he put Erlang in charge of a new lab.</p>
+<p>By 1909 Erlang had shown that phone calls arrive at random in exactly the sense this page uses. By 1917 he had formulas for how many lines and operators an exchange needed. Your service asks the same question about database connections.</p>
 <div class="eq">W<sub>q</sub> = C(c, a) / (cμ − λ)</div>
-<p>Here c is the number of servers, a is how many are busy on average (Little's Law again) and C is Erlang's formula for the chance you have to wait at all. Bigger pools can also run hotter for the same wait, which is why huge call centers look so efficient.</p>
+<p>Here c is the number of servers and a is how many are busy on average (Little's Law again). C is Erlang's formula for the chance you have to wait at all. Bigger pools can also run hotter for the same wait. That is why huge call centers look so efficient.</p>
 <div class="math"><b>Where Erlang's formula comes from, without the matrix.</b> Think of the number of people in the system as a row of states: 0, 1, 2 and so on. Each state leaks to the next one up at the arrival rate and to the next one down at the rate the busy servers finish. Textbooks find the steady state as an eigenvector of a big matrix, but you don't need one. Picture a row of water tanks joined by pipes. Once things settle, each pipe carries the same flow both ways, so each tank's level is the one before it times a simple ratio. Fill them left to right, scale so the water adds up to 1, and Erlang's C is the share sitting in tanks c and above.</div>
 <p>Software builds separate lines by accident all the time: a connection pool per pod, a worker pool per shard, sticky routing, a thread pool per tenant. The fixes are a shared dispatcher, sending each job to the shortest line, or checking two lines at random and picking the shorter. A shared line has one requirement. The work has to be interchangeable, or one slow kind of job blocks everyone behind it.</p>
 <h3>Sizing a connection pool</h3>
 <p>A connection pool is Erlang's telephone exchange with connections instead of operators. Hold time is everything between checking a connection out and handing it back: the query, the network round trips and any application code that runs inside the transaction. Little's Law gives you the floor (rate × hold time), and Erlang adds the headroom so checkouts rarely wait.</p>
-<p>The ceiling usually comes from a rule of thumb on the PostgreSQL wiki that HikariCP's docs made famous: (core_count × 2) + effective_spindle_count. It's easy to misuse. It counts connections on the database server across every app instance, so 20 pods with pools of 10 are already asking for 200. It means physical cores, not hyperthreads. The spindle part dates from spinning disks, and HikariCP's own page says nobody has worked out how it holds on SSDs. It also ignores time a connection sits idle while your app thinks, which raises the floor without raising the ceiling. Use it as a place to start benchmarking, not as an answer.</p>
-<p>If the floor ends up above the ceiling, a bigger pool won't save you. It just moves the line out of the pool, where it's cheap and you can see it, into the database, where it turns into lock and CPU contention. Shorten the hold time or get a bigger database. The Postgres page covers what each connection costs the server in its <a href="/by-the-numbers/postgres/#conns">Connections section</a>.</p>
+<p>The ceiling usually comes from a rule of thumb on the PostgreSQL wiki that HikariCP's docs made famous: (core_count × 2) + effective_spindle_count. It's easy to misuse.</p>
+<p>It counts connections on the database server across every app instance, so 20 pods with pools of 10 are already asking for 200. It means physical cores, not hyperthreads. The spindle part dates from spinning disks, and HikariCP's own page says nobody has worked out how it holds on SSDs.</p>
+<p>It also ignores time a connection sits idle while your app thinks, which raises the floor without raising the ceiling. Use it as a place to start benchmarking, not as an answer.</p>
+<p>If the floor ends up above the ceiling, a bigger pool won't save you. It moves the line out of the pool, where it's cheap and you can see it, into the database, where it turns into lock and CPU contention. Shorten the hold time or get a bigger database. The Postgres page covers what each connection costs the server in its <a href="/by-the-numbers/postgres/#conns">Connections section</a>.</p>
 <details class="aside"><summary>One more sizing rule: pool deadlock</summary>
-<p>If one thread can hold several connections at once, the pool needs at least T<sub>n</sub> × (C<sub>m</sub> − 1) + 1 of them, where T<sub>n</sub> is the number of threads and C<sub>m</sub> is the most connections one thread holds at the same time. Any fewer and every thread can end up holding some connections while it waits for one more.</p>
+<p>If one thread can hold several connections at once, the pool needs at least T<sub>n</sub> × (C<sub>m</sub> − 1) + 1 of them. T<sub>n</sub> is the number of threads and C<sub>m</sub> is the most connections one thread holds at the same time. Any fewer and every thread can end up holding some connections while it waits for one more.</p>
 </details>
 </div>
 <div>
@@ -334,7 +342,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div><label for="ps5">Effective spindles</label><input type="number" id="ps5" min="0" step="1" value="0"></div>
 <div><label for="ps6">p99 checkout wait target (ms)</label><input type="number" id="ps6" min="0.01" step="any" value="2"></div>
 </div>
-<div class="pre"><button data-ps="2000,4,12,8,0,2">Healthy OLTP</button><button data-ps="2000,40,12,8,0,2">App logic inside transactions</button><button data-ps="300,5,40,4,0,2">Many small pods</button></div>
+<div class="pre"><button data-ps="2000,4,12,8,0,2">Typical OLTP</button><button data-ps="2000,40,12,8,0,2">App logic inside transactions</button><button data-ps="300,5,40,4,0,2">Many small pods</button></div>
 <div class="rows" id="psRows"></div>
 <p class="verdict" id="psV"></p>
 <p class="note">Floor: Erlang C, treating connections as servers with exponential hold times, smallest pool meeting the p99 checkout target. Per-instance pools assume even load balancing and at least one connection per instance. Ceiling: (2 × cores) + spindles, the PostgreSQL wiki starting point. Both are toy models; benchmark around them.</p>
@@ -348,13 +356,14 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <p>Drive across town through 100 traffic lights, each red only 1% of the time. You'll still stop at least once on 63% of trips. A request that has to hear back from 100 servers makes the same drive.</p>
 <div class="eq">P(at least one slow) = 1 − (1 − p)<sup>n</sup></div>
 <p>The 63% isn't a quirk of these particular numbers. Whenever the fan-out is the inverse of the slow rate (100 servers at 1%, or 1,000 at 0.1%), the answer settles near 1 − 1/e, about 63%.</p>
-<p>In February 2013 two senior Google engineers, Jeff Dean and Luiz André Barroso, wrote this up as "The Tail at Scale." Their point was that a big system can't get rid of slowness any more than a city can get rid of red lights, so it has to be built to live with it. They described a few ways:</p>
+<p>In February 2013 two senior Google engineers, Jeff Dean and Luiz André Barroso, wrote this up as "The Tail at Scale." Their point was that a big system can't get rid of slowness, any more than a city can get rid of red lights. It has to be built to live with it. They described a few ways:</p>
 <ul>
 <li><b>Hedged requests.</b> Send a backup copy after a short delay and take whichever answer arrives first. In their BigTable test, reading 1,000 keys spread over 100 servers, hedging after 10 ms cut the p99.9 from 1,800 ms to 74 ms for about 2% more requests.</li>
-<li><b>Tied requests.</b> Queue the request on two servers at once; whichever starts first tells the other to drop it. On a mostly idle cluster the median fell 16% and the p99.9 nearly 40%.</li>
+<li><b>Tied requests.</b> Queue the request on two servers, the second a millisecond after the first. Whichever starts first tells the other to drop it. On a mostly idle cluster the median fell 16% and the p99.9 nearly 40%.</li>
 <li><b>Micro-partitions and canaries.</b> Use many more partitions than machines, so load can move in small pieces, and try a request on one or two servers before sending it to all of them.</li>
 </ul>
-<p>All of this assumes slowness comes from the server, not the request. A backup request rescues a server that's paused for garbage collection or stuck next to a noisy neighbor. It does nothing for a query that's simply expensive, because that query is slow on every copy. Hedge it and you double the load at the worst possible moment. Move the last slider to watch the formula and the simulation split apart. Hedges are extra traffic too, so cap them (gRPC's retry throttling covers hedges) and cancel the loser.</p>
+<p>All of this assumes slowness comes from the server, not the request. A backup request rescues a server that's paused for garbage collection or stuck next to a noisy neighbor. It does nothing for a query that is expensive, because that query is slow on every copy. Hedge it and you double the load at the worst possible moment.</p>
+<p>Move the last slider to watch the formula and the simulation split apart. Hedges are extra traffic too, so cap them (gRPC's retry throttling covers hedges) and cancel the loser.</p>
 </div>
 <div class="tool" aria-live="polite">
 <div class="res"><span class="big" id="taBig">63%</span><span class="tag">of requests hit a slow server</span></div>
@@ -367,7 +376,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div class="ctl"><label for="taD">Hedge after</label><input type="range" id="taD" min="0" max="60" step="1" value="10"><output id="taDO"></output></div>
 <div class="ctl"><label for="taF">Slowness caused by the request</label><input type="range" id="taF" min="0" max="1" step="0.05" value="0"><output id="taFO"></output></div>
 <div class="tbl"><table id="taTbl"></table></div>
-<p class="verdict" id="taCliff" hidden>Hedged p99 sits on a cliff here. About 1% of requests hit a shard that is slow on both copies (n·p² ≈ 1%), so p99 can land anywhere from tens of milliseconds to over 500 ms depending on a handful of samples. Read the "slower than 100 ms" row instead; percentiles near a step in the distribution are just as fragile on production dashboards.</p>
+<p class="verdict" id="taCliff" hidden>Hedged p99 sits on a cliff here. About 1% of requests hit a shard that is slow on both copies (n·p² ≈ 1%). So p99 can land anywhere from tens of milliseconds to over 500 ms depending on a handful of samples. Read the "slower than 100 ms" row instead; percentiles near a step in the distribution are just as fragile on production dashboards.</p>
 <p class="note">Formula on top, <span style="color:var(--terra)">simulated</span> underneath. Toy assumptions: a normal shard answers in about 5 ms (lognormal, σ = 0.4); a slow one takes 0.5 to 1.5 s, echoing the paper's one-second example. Request latency is the slowest shard. A hedge goes to an independent replica; with "caused by the request" above 0, that share of slow shards are slow on the replica too. Formula columns assume independence. Simulation: up to 5,000 requests.</p>
 </div>
 </div></section>
@@ -376,15 +385,19 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div>
 <h2>Why more workers can make things slower</h2>
 <p>In 1967 IBM's Gene Amdahl made an argument that still ends design meetings. If part of a job has to run one step at a time, no amount of parallel hardware gets you past it. Picture a kitchen where every plate passes one inspector. Hire more cooks and the inspector becomes the restaurant's speed limit.</p>
-<p>Amdahl's curve flattens out, but it never goes down, and real systems do go down. Neil Gunther, a performance analyst, ran into this while modeling tightly coupled Unix multiprocessors and added a second cost: keeping everyone in sync. Think of a team where everyone has to talk to everyone. Ten people means 45 conversations; twenty means 190. He set it out in full in his 2007 book <i>Guerrilla Capacity Planning</i> as the Universal Scalability Law:</p>
+<p>Amdahl's curve flattens out, but it never goes down, and real systems do go down. Neil Gunther, a performance analyst, ran into this while modeling tightly coupled Unix multiprocessors and added a second cost: keeping everyone in sync.</p>
+<p>Think of a team where everyone has to talk to everyone. Ten people means 45 conversations; twenty means 190. He set it out in full in his 2007 book <i>Guerrilla Capacity Planning</i> as the Universal Scalability Law:</p>
 <div class="eq">X(N) = λN / (1 + σ(N−1) + κN(N−1))</div>
-<p>σ (sigma) is contention: waiting for something shared, like a lock, a hot row or a single writer. κ (kappa) is the cost of staying in sync: cache lines bouncing between cores, locks changing hands, nodes invalidating each other's copies. If κ is above zero at all, the curve has a peak at N* = √((1 − σ)/κ). Past that point, adding workers lowers throughput. The PostgreSQL wiki describes this exact shape for database connections, a climb, a knee and then a fall, and it's the other reason the pool ceiling above exists.</p>
+<p>σ (sigma) is contention: waiting for something shared, like a lock, a hot row or a single writer. κ (kappa) is the cost of staying in sync: cache lines bouncing between cores, locks changing hands, nodes invalidating each other's copies.</p>
+<p>If κ &gt; 0 and σ &lt; 1, the curve peaks at N* = √((1 − σ)/κ). Past that point, adding workers lowers throughput. For other values there is no such peak, and the fitter says so.</p>
+<p>The PostgreSQL wiki describes the same climb, knee and fall for database connections. That is one reason to benchmark the pool ceiling instead of treating the rule of thumb as a law.</p>
 <p>You can fit the law to a handful of load-test results. Rearranged, it becomes a simple quadratic, N/X(N) = (1/λ)(1 + σ(N−1) + κN(N−1)), so an ordinary least-squares fit gives you λ, σ and κ. Paste your own numbers into the tool.</p>
-<div class="math"><b>Least squares, in plain terms.</b> Each measured point pulls the curve toward itself. The fit picks the three knob settings that make the total squared miss as small as possible. At that setting, nudging any one knob no longer helps, which gives you three balance conditions, one per knob. Three equations, three unknowns, solved like a simultaneous-equations problem from school.</div>
-<p>Be careful with the fit. If your data stops before the knee, κ and the peak are guesses, and the tool will say so. Fitting it this way gives the low-N points extra weight. A negative σ means things got better than linear, usually because caches warmed up. And the law describes rather than diagnoses: it tells you there's a syncing cost, not where it lives.</p>
+<div class="math"><b>Least squares, in plain terms.</b> Each measured point pulls the curve toward itself. The fit picks the three knob settings that make the total squared miss as small as possible. At that setting, nudging any one knob no longer helps, which gives you three balance conditions, one per knob. That makes three equations in three unknowns, solved like a simultaneous-equations problem from school.</div>
+<p>Be careful with the fit. If your data stops before the knee, κ and the peak are guesses, and the tool will say so. Fitting it this way gives the low-N points extra weight. A negative σ means things got better than linear, usually because caches warmed up.</p>
+<p>The law describes; it does not diagnose. It tells you there's a syncing cost, but not where it lives.</p>
 </div>
 <div class="tool" aria-live="polite">
-<div class="res"><span class="big" id="usBig">N* ≈ 32</span><span class="tag">peak concurrency</span></div>
+<div class="res"><span class="big" id="usBig">N* ≈ 30</span><span class="tag">peak concurrency</span></div>
 <div class="sub" id="usSub"></div>
 <p class="cap">Throughput against concurrency</p>
 <div class="fig" id="usFig"><svg id="usSvg" role="img" aria-label="Measured throughput with fitted USL and Amdahl curves"></svg></div>
@@ -402,14 +415,17 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div>
 <h2>Overload: when retries keep a system down</h2>
 <p>Here's the strangest failure on this page. A server can be 100% busy and 0% useful.</p>
-<p>It goes like this. Something knocks the system over for a moment: a traffic spike, or a few seconds of lost capacity. Requests start timing out, so clients retry. The server still finishes the abandoned originals, which means it spends all its time on work nobody is waiting for, while the retries keep the line full. Then the trigger goes away and the system stays down. Nathan Bronson and three colleagues named this a metastable failure at HotOS in 2021. A year later, Lexiang Huang and colleagues took apart 22 of them across 11 organizations, and cited AWS's outage of 7 December 2021 as a fresh case. The simulation on the right fails the same way, and you can try the fixes on it.</p>
-<p>Retries also multiply on the way down the stack, like a chain letter. If each of d layers tries r + 1 times, one click can turn into (r + 1)<sup>d</sup> attempts at the bottom. Google's SRE book counts 64 database attempts for three layers that each try four times. AWS's Builders' Library counts 243 for five layers that each try three times. Retries are great for one-off glitches. They're poison during overload, because they add load at the exact moment there's none to spare.</p>
+<p>It goes like this. Something knocks the system over for a moment: a traffic spike, or a few seconds of lost capacity. Requests start timing out, so clients retry.</p>
+<p>The server still finishes the abandoned originals. It spends all its time on work nobody is waiting for, while the retries keep the line full. Then the trigger goes away and the system stays down.</p>
+<p>Nathan Bronson and three colleagues named this a metastable failure at HotOS in 2021. A year later, Lexiang Huang and colleagues took apart 22 of them across 11 organizations, and cited AWS's outage of 7 December 2021 as a fresh case. The simulation on the right fails the same way, and you can try the fixes on it.</p>
+<p>Retries also multiply on the way down the stack, like a chain letter. If each of d layers tries r + 1 times, one click can turn into (r + 1)<sup>d</sup> attempts at the bottom. Google's SRE book counts 64 database attempts for three layers that each try four times. AWS's Builders' Library gives 243 for a five-deep stack. That is 3<sup>5</sup>, three attempts per layer (AWS's text says "three retries," which this formula would turn into 1,024).</p>
+<p>Retries are great for one-off glitches. They're poison during overload, because they add load at the exact moment there's none to spare.</p>
 <p>The fixes the industry has settled on over the last fifteen years:</p>
 <ul>
-<li><b>Retry budgets.</b> Limit retries as a share of all traffic, not per request. gRPC stops retrying (and hedging) once too many recent calls have failed, and AWS SDKs have used a token bucket for retries since 2016.</li>
+<li><b>Token-bucket retry budgets.</b> Bound retry load across calls, not only with a per-request attempt cap. gRPC uses a per-server token count: qualifying failures subtract one token, successes add <code>tokenRatio</code>, and retries or additional hedges pause at or below half of <code>maxTokens</code>. AWS added SDK retry throttling in 2016. These mechanisms limit sustained retry load but allow bursts while tokens remain.</li>
 <li><b>Drop expired work.</b> Pass deadlines along so a server can skip requests whose client has already given up.</li>
 <li><b>Controlled delay.</b> Facebook's version of CoDel: once the line hasn't been empty for 100 ms, anything that has waited more than 5 ms gets dropped. Those numbers worked across a wide range of their services, and CoDel itself (Nichols and Jacobson, 2012) uses the same 5 ms and 100 ms for network routers.</li>
-<li><b>Adaptive LIFO.</b> Serve the newest request first once a backlog forms, since the oldest ones have probably timed out. In the simulation it brings goodput back fast but leaves thousands of stale requests sitting in the line. Pair it with controlled delay and watch the peak queue drop.</li>
+<li><b>Adaptive LIFO.</b> Serve the newest request first once a backlog forms, since the oldest ones have probably timed out. In the default simulation, goodput (requests answered before their timeout) recovers at once. A large backlog of abandoned work remains: the queue peaks at 5,848 attempts and still holds 625 at 40 seconds, 622 of them abandoned. Pair it with controlled delay and the peak falls to 466, with an empty queue at the end.</li>
 <li><b>Small queues.</b> The SRE book suggests queues no bigger than half the thread pool, and notes that Gmail often runs servers with no queue at all.</li>
 <li><b>Adaptive concurrency limits.</b> Netflix in 2018 and Uber's Cinnamon in 2023 borrow an idea from TCP Vegas: watch latency and let it tell you how many requests to have in flight.</li>
 <li><b>Backpressure.</b> Tell callers to slow down instead of buffering their work: bounded channels, consumers that pull, a 429 with Retry-After.</li>
@@ -424,7 +440,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div class="ctl"><label for="raD">Layers d</label><input type="range" id="raD" min="1" max="8" step="1" value="3"><output id="raDO"></output></div>
 <div class="pre"><button data-ra="3,3">SRE book: 3 layers, 4 tries</button><button data-ra="2,5">AWS: 5 layers, 3 tries</button></div>
 <div class="rows" id="raRows"></div>
-<p class="note">Worst case, when every attempt fails. The budget line assumes each layer caps retries at 10% of its traffic, a common style of budget; check your own library's rule.</p>
+<p class="note">Worst case, when every attempt fails. The budget line shows a long-run average instead: 0.1 retry per incoming call at each layer multiplies traffic by 1.1<sup>d</sup>. A token bucket sets no worst case per request or over a short window. Calls can use their full retry allowance until the bucket runs dry.</p>
 </div>
 <div class="tool" aria-live="polite">
 <h3>A metastable failure, simulated</h3>
@@ -439,7 +455,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div class="ctl"><label for="msT">Client timeout</label><input type="range" id="msT" min="50" max="1000" step="50" value="200"><output id="msTO"></output></div>
 <div class="ctl"><label for="msC">Capacity in dip</label><input type="range" id="msC" min="0" max="0.9" step="0.05" value="0.4"><output id="msCO"></output></div>
 <div class="ctl"><label for="msU">Dip length</label><input type="range" id="msU" min="0" max="10" step="0.5" value="4"><output id="msUO"></output></div>
-<p class="note">Toy assumptions: one server, 1,000 requests/s capacity (exponential service, 1 ms mean), Poisson users, a retry 0 to 20 ms after a timeout or a fast rejection. The server finishes abandoned requests unless "Drop expired" is on. Retry budget: 0.1 token per new request, bucket of 10. Controlled delay: once the queue has been non-empty for 100 ms, shed anything that waited over 5 ms. The dip starts at 8 s.</p>
+<p class="note">Toy assumptions: one server, 1,000 requests/s capacity (exponential service, 1 ms mean), Poisson users, a retry 0 to 20 ms after a timeout or a fast rejection. The server finishes abandoned requests unless "Drop expired" is on. The toy retry budget starts with 10 tokens, spends one per retry, and adds 0.1 per new request, so it permits bursts. Controlled delay: once the queue has been non-empty for 100 ms, shed anything that waited over 5 ms. The dip starts at 8 s.</p>
 </div>
 </div>
 </div></section>
@@ -447,14 +463,16 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <section class="band" id="bursts"><div class="wrap two">
 <div>
 <h2>Bursts: same average, much longer line</h2>
-<p>An airport checkpoint that screens 600 people an hour has an easy morning when they trickle in and an awful one when four tour buses pull up at once. Same number of people. The difference is how they arrive, and most capacity plans assume the gentle version: random, independent arrivals, which the textbooks call Poisson.</p>
-<p>Agent workloads are tour buses by design <span class="flag">framing</span>. One planning step fires off a batch of tool calls, lookups or queries within a few milliseconds, then goes quiet while the model thinks. Real LLM traffic already looks lumpy. BurstGPT, built from 10.31 million requests to Azure OpenAI services over 213 days, traced memory-related failures in serving systems back to short bursts. ServeGen (2025) found that the Poisson model often fits poorly.</p>
+<p>An airport checkpoint that screens 600 people an hour has an easy morning when they trickle in and an awful one when four tour buses pull up at once. The number of people is the same. The difference is how they arrive, and most capacity plans assume the gentle version: random, independent arrivals, which the textbooks call Poisson.</p>
+<p>Agent workloads are tour buses by design <span class="flag">framing</span>. One planning step fires off a batch of tool calls, lookups or queries within a few milliseconds, then goes quiet while the model thinks.</p>
+<p>Real LLM traffic already looks lumpy. BurstGPT covers 10.31 million requests to Azure OpenAI services over 213 days. It found that swings in burstiness caused memory bottlenecks and spikes in failure rates in the serving systems it tested. ServeGen (2025) found that the Poisson model often fits poorly.</p>
 <p>The simplest tour bus is a batch of b requests arriving together, with the batches themselves arriving at random. The average rate and utilization don't change. The exact average wait does:</p>
 <div class="eq">W<sub>q</sub> / τ = ρ(b+1) / (2(1−ρ)) + (b−1)/2</div>
-<p>At 70% busy, batches of eight wait 14 service times on average, six times what a Poisson plan predicts. Some of that you pay even on an idle server, because the last person off the bus waits for the seven ahead. That part comes from the burst, not the load, so no amount of spare capacity removes it. Shaping does: add jitter, cap how many calls each agent can have in flight, or give each agent a token bucket.</p>
+<p>At 70% busy, batches of eight wait 14 service times on average, six times what a Poisson plan predicts. A random member of a batch waits for (b − 1) / 2 batch-mates on average, even as this one-server model approaches idle. Lowering utilization at fixed service time does not remove that term. Spreading or limiting the batch does: add jitter, cap how many calls each agent can have in flight, or give each agent a token bucket.</p>
 <details class="aside"><summary>Where the formula comes from, and what it leaves out</summary>
-<p>Treat each bus as one big job whose size is the sum of b service times, apply the Pollaczek–Khinchine formula to the buses, then add the average wait behind your own busmates, (b−1)/2 service times. Set b = 1 and you get back the ordinary single-checkout result.</p>
-<p>Real bursts vary in size and spread out over a few milliseconds, so identical, simultaneous batches are the pessimistic simple case. Bursts that line up across agents (the same schedule, prompt template or upstream event) are worse than independent ones, and no single-queue formula sees that. LLM calls also vary enormously in how long they take, because output length varies, which raises c<sub>s</sub>² on top.</p>
+<p>Treat each bus as one big job whose size is the sum of b service times, and apply the Pollaczek–Khinchine formula to the buses. Then add the average wait behind your own batch-mates, (b−1)/2 service times. Set b = 1 and you get back the ordinary single-checkout result.</p>
+<p>Real bursts vary in size and spread out over a few milliseconds. Fixed, simultaneous batches are a reference case, not a worst case. Spreading a batch out can reduce overlap, and varying its size can increase waiting.</p>
+<p>Bursts that line up across agents can create larger peaks than independent ones, and no single-queue formula captures every such dependency. LLM calls also vary widely in how long they take, because output length varies. That raises c<sub>s</sub>² on top.</p>
 </details>
 </div>
 <div class="tool" aria-live="polite">
@@ -468,7 +486,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div class="ctl"><label for="buR">Utilization ρ</label><input type="range" id="buR" min="0.1" max="0.95" step="0.01" value="0.7"><output id="buRO"></output></div>
 <div class="ctl"><label for="buB">Burst size b</label><input type="range" id="buB" min="1" max="32" step="1" value="8"><output id="buBO"></output></div>
 <dl class="kv" id="buKv"></dl>
-<p class="note">Toy assumptions: one first-come-first-served server, exponential service with mean τ, batches of exactly b arriving together, batch arrivals Poisson. 150,000 simulated requests per dot.</p>
+<p class="note">Toy assumptions: one first-come-first-served server, exponential service with mean τ, batches of exactly b arriving together, batch arrivals Poisson. 150,000 to 600,000 simulated requests per dot.</p>
 </div>
 </div></section>
 
@@ -508,7 +526,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div class="card"><h3>Bound everything</h3><p>Queues, retries, in-flight requests and pools all need explicit limits. An unbounded queue is a latency bomb with a delayed fuse.</p></div>
 <div class="card"><h3>Retries are load</h3><p>Budget them globally, add jitter, and retry at one layer only. Per-request retry counts multiply across layers.</p></div>
 <div class="card"><h3>Overload is a state, not a level</h3><p>Metastable systems stay broken after the trigger is gone. Test recovery from a dip, not just peak throughput, and shed or drop stale work.</p></div>
-<div class="card"><h3>Static limits rot</h3><p>Capacity changes with every deploy, cache state and neighbour. Limits that track latency have replaced hand-tuned constants at Netflix and Uber.</p></div>
+<div class="card"><h3>Static limits rot</h3><p>Capacity changes with every deploy, cache state and neighbor. Limits that track latency have replaced hand-tuned constants at Netflix and Uber.</p></div>
 </div>
 <div class="two">
 <div>
@@ -518,10 +536,10 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <li><b>2013</b><p><strong>The Tail at Scale</strong>Dean and Barroso make tail tolerance a design goal: hedged and tied requests, micro-partitions.</p></li>
 <li><b>2015</b><p><strong>Fail at Scale; backoff with jitter</strong>Facebook publishes controlled delay, adaptive LIFO and client concurrency caps. AWS shows jitter cuts contention from synchronized retries.</p></li>
 <li><b>2016</b><p><strong>SRE book; SDK retry buckets</strong>Google's cascading-failures chapter: retry budgets, 64× amplification, small queues. AWS SDKs gain token-bucket retry limits.</p></li>
-<li><b>2017</b><p><strong>gRPC retry design</strong>Retry and hedging policies ship with built-in throttling.</p></li>
+<li><b>2017</b><p><strong>gRPC retry design</strong>Retry and hedging policies are specified with built-in throttling.</p></li>
 <li><b>2018</b><p><strong>Adaptive concurrency limits</strong>Netflix open-sources limits derived from TCP congestion control.</p></li>
 <li><b>2021</b><p><strong>Metastable failures</strong>Bronson and colleagues name the pattern and its sustaining effects.</p></li>
-<li><b>2022</b><p><strong>Metastable failures in the wild</strong>22 incidents across 11 organizations, written as AWS's December 2021 outage unfolded.</p></li>
+<li><b>2022</b><p><strong>Metastable failures in the wild</strong>22 incidents across 11 organizations. It cites AWS's 7 December 2021 outage as a recent case.</p></li>
 <li><b>2023</b><p><strong>Cinnamon</strong>Uber runs TCP-Vegas-style adaptive concurrency across a wide range of services.</p></li>
 <li><b>2024 to 2025</b><p><strong>LLM traffic is bursty</strong>BurstGPT and ServeGen trace production LLM serving and find arrivals that Poisson models poorly.</p></li>
 </ol>
@@ -530,7 +548,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <h3 style="margin-top:0" id="open">Open questions</h3>
 <div class="lessons" style="grid-template-columns:minmax(0,1fr);gap:12px">
 <div class="card"><h3>What arrival model fits agents?</h3><p>One decision spawns a tree of calls with heavy-tailed service times. Batch-Poisson is a first cut; there is no standard model yet <span class="flag">open</span>.</p></div>
-<div class="card"><h3>Predicting metastability</h3><p>Bronson and colleagues called a systematic defence against unknown metastable failures an open problem. A 2026 preprint offers a causal characterization and a prediction methodology; whether it becomes tooling is open.</p></div>
+<div class="card"><h3>Predicting metastability</h3><p>Bronson and colleagues called a systematic defense against unknown metastable failures an open problem. A 2026 preprint offers a causal characterization and a prediction methodology; whether it becomes tooling is open.</p></div>
 <div class="card"><h3>Admission control for unequal work</h3><p>CoDel-style control assumes requests of similar cost. LLM calls and analytical queries differ by orders of magnitude, so delay alone is a weak signal <span class="flag">framing</span>.</p></div>
 <div class="card"><h3>Many small pools</h3><p>A database or branch per agent means many small separate pools: the expensive configuration from the many-servers section, multiplied. Shared poolers help only if the work is interchangeable <span class="flag">framing</span>.</p></div>
 <div class="card"><h3>Autoscaling versus the hockey stick</h3><p>Near ρ = 1 queues build in seconds while scale-out takes minutes. How much headroom a given scale-out lag requires is still answered by load tests rather than formulas <span class="flag">framing</span>.</p></div>
@@ -539,10 +557,10 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 </div>
 <h3 id="reading">Further reading</h3>
 <div class="books">
-<p><b>Mor Harchol-Balter, <i>Performance Modeling and Design of Computer Systems: Queueing Theory in Action</i> (Cambridge University Press, 2013).</b> The book that brings queueing theory back to computer science. It is organized around puzzles a systems designer actually faces, such as one fast machine or n slow ones, and its exercises are where the counterintuitive lessons live.</p>
-<p><b>Neil J. Gunther, <i>Guerrilla Capacity Planning</i> (Springer, 2007).</b> The full presentation of the Universal Scalability Law, written for people who plan capacity three months ahead with whatever data they have. Read chapters 4 to 6 before fitting your own load tests.</p>
+<p><b>Mor Harchol-Balter, <i>Performance Modeling and Design of Computer Systems: Queueing Theory in Action</i> (Cambridge University Press, 2013).</b> It brings queueing theory back to computer science. It is organized around puzzles a systems designer faces, such as one fast machine or n slow ones, and its exercises are where the counterintuitive lessons live.</p>
+<p><b>Neil J. Gunther, <i>Guerrilla Capacity Planning</i> (Springer, 2007).</b> It gives the full presentation of the Universal Scalability Law, written for people who plan capacity three months ahead with whatever data they have. Read chapters 4 to 6 before fitting your own load tests.</p>
 <p><b>Betsy Beyer, Chris Jones, Jennifer Petoff and Niall Richard Murphy (eds.), <i>Site Reliability Engineering</i> (O'Reilly, 2016).</b> Chapter 22, on cascading failures, is the clearest practitioner account of retry budgets, queue sizing and load shedding, and it is free to read online.</p>
-<p><b>Leonard Kleinrock, <i>Queueing Systems, Volume 1: Theory</i> (Wiley, 1975).</b> The classic graduate text from UCLA, with birth-death chains, M/G/1 and G/G/1 worked through step by step. Dense, but the classic M/M/c and M/G/1 results on this page are derived in it.</p>
+<p><b>Leonard Kleinrock, <i>Queueing Systems, Volume 1: Theory</i> (Wiley, 1975).</b> It is the classic graduate text from UCLA, with birth-death chains, M/G/1 and G/G/1 worked through step by step. It is dense, but it derives the M/M/c and M/G/1 results on this page.</p>
 </div>
 </div></section>
 
@@ -559,14 +577,17 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <li><a href="https://www.informs.org/Explore/History-of-O.R.-Excellence/Biographical-Profiles/Erlang-Agner-Krarup">INFORMS biographical profile: Agner Krarup Erlang</a></li>
 <li><a href="https://wiki.postgresql.org/wiki/Number_Of_Database_Connections">PostgreSQL wiki: Number Of Database Connections</a></li>
 <li><a href="https://github.com/brettwooldridge/HikariCP/wiki/About-Pool-Sizing">HikariCP wiki: About Pool Sizing</a></li>
-<li><a href="https://cacm.acm.org/research/the-tail-at-scale/">Dean and Barroso (2013), The Tail at Scale, CACM 56(2)</a></li>
+<li><a href="https://research.google/pubs/the-tail-at-scale/">Dean and Barroso (2013), The Tail at Scale, CACM 56(2), Google Research record</a></li>
 <li>Amdahl (1967), Validity of the single processor approach to achieving large scale computing capabilities, AFIPS</li>
 <li><a href="https://doi.org/10.1007/978-3-540-31010-5">Gunther (2007), Guerrilla Capacity Planning, Springer</a></li>
 <li><a href="https://arxiv.org/abs/0808.1431">Gunther, A General Theory of Computational Scalability Based on Rational Functions</a></li>
 <li><a href="https://sre.google/sre-book/addressing-cascading-failures/">Google SRE book, ch. 22: Addressing Cascading Failures</a></li>
 <li><a href="https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/">Amazon Builders' Library: Timeouts, retries, and backoff with jitter</a></li>
+<li><a href="https://aws.amazon.com/blogs/developer/introducing-retry-throttling/">AWS (2016), Introducing Retry Throttling</a></li>
 <li><a href="https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/">Brooker (2015), Exponential Backoff and Jitter</a></li>
 <li><a href="https://grpc.io/docs/guides/retry/">gRPC retry guide and retry throttling</a></li>
+<li><a href="https://grpc.io/docs/guides/request-hedging/">gRPC request-hedging guide and throttling</a></li>
+<li><a href="https://github.com/grpc/proposal/blob/master/A6-client-retries.md">gRPC retry design: token accounting and scope</a></li>
 <li><a href="https://pure.psu.edu/en/publications/metastable-failures-in-distributed-systems/">Bronson et al. (2021), Metastable Failures in Distributed Systems, HotOS</a></li>
 <li><a href="https://www.usenix.org/conference/osdi22/presentation/huang-lexiang">Huang et al. (2022), Metastable Failures in the Wild, OSDI</a></li>
 <li><a href="https://arxiv.org/abs/2606.00942">Characterizing Metastable Faults and Failures (2026 preprint)</a></li>
@@ -574,7 +595,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <li><a href="https://queue.acm.org/detail.cfm?id=2209336">Nichols and Jacobson (2012), Controlling Queue Delay</a></li>
 <li><a href="https://www.rfc-editor.org/rfc/rfc8289.html">RFC 8289: Controlled Delay Active Queue Management</a></li>
 <li><a href="https://netflixtechblog.medium.com/performance-under-load-3e6fa9a60581">Netflix (2018), Performance Under Load</a></li>
-<li><a href="https://www.uber.com/blog/cinnamon-auto-tuner-adaptive-concurrency-in-the-wild/">Uber (2023), Cinnamon Auto-Tuner</a></li>
+<li><a href="https://www.uber.com/us/en/blog/cinnamon-auto-tuner-adaptive-concurrency-in-the-wild/">Uber (2023), Cinnamon Auto-Tuner</a></li>
 <li><a href="https://arxiv.org/abs/2401.17644">Wang et al., BurstGPT: A Real-World Workload Dataset to Optimize LLM Serving Systems</a></li>
 <li><a href="https://arxiv.org/abs/2505.09999">ServeGen (2025): Workload Characterization of LLM Serving in Production</a></li>
 <li><a href="https://www.cs.cmu.edu/~harchol/PerformanceModeling/book.html">Harchol-Balter (2013), Performance Modeling and Design of Computer Systems</a></li>
@@ -583,7 +604,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 </div></section>
 <section class="band"><div class="wrap">
 <p class="note">Every simulation runs in your browser with a fixed random seed, so the same settings give the same dots. Interpretive or uncertain claims carry a flag.</p>
-<p class="more"><span class="grp">Music</span><a href="/chords/">Chords</a><a href="/by-the-numbers/rhythm/">Rhythm</a><a href="/by-the-numbers/blues/">Blues</a><a href="/by-the-numbers/jazz-harmony/">Jazz Harmony</a><a href="/by-the-numbers/synthesis/">Synthesis</a><a href="/by-the-numbers/midi/">MIDI</a><a href="/by-the-numbers/voice/">Voice</a><span class="grp">Software</span><a href="/by-the-numbers/postgres/">Postgres</a><span class="grp">Infrastructure</span><a href="/by-the-numbers/the-grid/">The Grid</a><a href="/by-the-numbers/data-centers/">Data Centers</a><span class="grp">Earth</span><a href="/by-the-numbers/hurricanes/">Hurricanes</a><a href="/by-the-numbers/earthquakes/">Earthquakes</a><span class="grp">Startups</span><a href="/by-the-numbers/founder-equity/">Founder Equity</a></p>
+<p class="more"><span class="grp">Music</span><a href="/chords/">Chords</a><a href="/by-the-numbers/rhythm/">Rhythm</a><a href="/by-the-numbers/blues/">Blues</a><a href="/by-the-numbers/jazz-harmony/">Jazz Harmony</a><a href="/by-the-numbers/synthesis/">Synthesis</a><a href="/by-the-numbers/midi/">MIDI</a><a href="/by-the-numbers/voice/">Voice</a><span class="grp">Software</span><a href="/by-the-numbers/postgres/">Postgres</a><span class="grp">Infrastructure</span><a href="/by-the-numbers/the-grid/">The Grid</a><a href="/by-the-numbers/data-centers/">Data Centers</a><span class="grp">Earth</span><a href="/by-the-numbers/hurricanes/">Hurricanes</a><a href="/by-the-numbers/earthquakes/">Earthquakes</a><a href="/by-the-numbers/turbulence/">Turbulence</a><span class="grp">Mathematics</span><a href="/by-the-numbers/randomness/">Randomness</a><a href="/by-the-numbers/riemann/">Riemann</a><span class="grp">Startups</span><a href="/by-the-numbers/founder-equity/">Founder Equity</a></p>
 </div></section>
 <footer class="site-foot gutter"><div class="wrap">
   <p>&copy; 2026 Ashita AI</p>
@@ -854,7 +875,7 @@ const usDraw=()=>{
   const Ns=kap>0&&sig<1?Math.sqrt((1-sig)/kap):Infinity,Xp=Number.isFinite(Ns)?usl(Ns,lam,sig,kap):NaN;
   const r2=fn=>{const m=pts.reduce((s,p)=>s+p[1],0)/pts.length;let a=0,b=0;for(const[N,X]of pts){a+=(X-fn(N))**2;b+=(X-m)**2}return 1-a/b};
   $('usBig').textContent=Number.isFinite(Ns)?'N* ≈ '+fmt(Ns):'No peak';
-  $('usSub').textContent=Number.isFinite(Ns)?`Peak ≈ ${fmt(Xp)}/s. Past N*, more concurrency lowers throughput.`:'κ ≤ 0: no retrograde region in this data.';
+  $('usSub').textContent=Number.isFinite(Ns)?`Peak ≈ ${fmt(Xp)}/s. Past N*, more concurrency lowers throughput.`:'No fitted interior peak. Check κ, σ, and the measured range before extrapolating.';
   kv.innerHTML=[['λ, one-worker rate',fmt(lam,0)+'/s'],['σ, contention',fmt(sig,4)],['κ, coherency',kap.toExponential(2)],['R², USL vs Amdahl',fmt(r2(N=>usl(N,lam,sig,kap)),3)+' vs '+fmt(r2(N=>usl(N,aL,aS,0)),3)]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
   if(usCur!==null){const t=SETS[usCur];kv.innerHTML+=`<div><dt>Generated with</dt><dd>σ ${t[2]}, κ ${t[3]}</dd></div>`}
   if(Number.isFinite(Ns)&&maxN<0.7*Ns){warn.hidden=false;warn.textContent=`Your data stop at N = ${maxN}, well before the fitted peak at ${fmt(Ns)}. Treat κ and N* as an order of magnitude.`}
@@ -872,7 +893,7 @@ observe(usSvg,usDraw);
 
 /* ---------- 6a. retry amplification ---------- */
 const raDraw=()=>{const r=+$('raR').value,d=+$('raD').value,tot=(r+1)**d;$('raRO').textContent=r;$('raDO').textContent=d;
-  $('raBig').textContent=fmt(tot)+'×';$('raSub').textContent=`(${r} + 1)^${d}. With a 10% retry budget at each layer: 1.1^${d} = ${fmt(1.1**d,2)}×.`;
+  $('raBig').textContent=fmt(tot)+'×';$('raSub').textContent=`(${r} + 1)^${d}. Sustained-average illustration with 0.1 retry per incoming call at each layer: 1.1^${d} = ${fmt(1.1**d,2)}×. This is not a single-click worst-case bound.`;
   const lm=Math.log(Math.max(2,tot));$('raRows').innerHTML=[...Array(d)].map((_,i)=>{const v=(r+1)**(i+1);return`<div class="row${i===d-1?' hot':''}"><span>Layer ${i+1}${i===d-1?', bottom':''}</span><div class="bar"><i style="width:${(Math.log(v)/lm*100||1).toFixed(1)}%"></i></div><em>${fmt(v)}×</em></div>`}).join('')};
 ['raR','raD'].forEach(id=>$(id).addEventListener('input',raDraw));
 document.querySelectorAll('[data-ra]').forEach(b=>b.addEventListener('click',()=>{const[r,d]=b.dataset.ra.split(',');$('raR').value=r;$('raD').value=d;raDraw()}));
@@ -945,7 +966,7 @@ const buDraw=()=>{
   const{rho,b}=bu,P=rho/(1-rho),B=wB(rho,b),sm=bu.sim.get(rho+'|'+b);
   $('buRO').textContent=pct(rho);$('buBO').textContent=b;
   $('buBig').textContent=fmt(B/P,B/P<10?1:0)+'×';
-  $('buSub').textContent=`Poisson plan: ${sg(P)}τ. Bursts of ${b}: ${sg(B)}τ, simulated ${sm!==undefined?sg(sm)+'τ':'(running)'}.`+(P<=(b-1)/2?` The burst-mate wait alone, ${sg((b-1)/2)}τ, already exceeds the plan, so no amount of spare capacity gets back to it; only shaping the burst does.`:'');
+  $('buSub').textContent=`Poisson plan: ${sg(P)}τ. Bursts of ${b}: ${sg(B)}τ, simulated ${sm!==undefined?sg(sm)+'τ':'(running)'}.`+(P<=(b-1)/2?` The burst-mate wait alone, ${sg((b-1)/2)}τ, already exceeds the plan in this one-server comparison. Lowering utilization at fixed τ cannot remove it; spreading or limiting the batch can.`:'');
   const k=(b+1)/2,m=(b-1)/2,rp=P>m?(P-m)/(k+P-m):NaN;
   $('buKv').innerHTML=[['Load per server that keeps the Poisson-planned wait',Number.isFinite(rp)?pct(rp):'not reachable'],['Paid even when idle, (b−1)/2',sg(m)+'τ']].map(([a,v])=>`<div><dt>${a}</dt><dd>${v}</dd></div>`).join('');
   const W=buStrip.clientWidth,H=buStrip.clientHeight;
@@ -984,7 +1005,7 @@ $('p1go').addEventListener('click',()=>{
   if(!(g>0))v+='Enter a guess first to score it.';
   else if(Math.abs(g/p99-1)<=0.25)v+=`Your guess was within ${fmt(Math.abs(g/p99-1)*100)}% of the formula. Well calibrated.`;
   else if(g<p99)v+=`Your guess was ${fmt(p99/g,1)}× too low. It is easy to anchor on the ${TAU} ms service time; the queue, not the query, sets the tail.`;
-  else v+=`Your guess was ${fmt(g/p99,1)}× too high: pessimism is rarer than optimism here, but the tail is still exponential, not unbounded.`;
+  else v+=`Your guess was ${fmt(g/p99,1)}× too high: pessimism is rarer than optimism here, but the response-time tail is exponential. Its support is unbounded, while each finite percentile is finite and grows logarithmically in the inverse tail probability.`;
   $('p1V').textContent=v;$('p1out').hidden=false});
 const p2={d:3,r:3},p2r=rng(99);
 const p2Q=()=>{$('pq2Q').textContent=p2.d===3?`Your gateway, your service and its data-access layer each make up to ${p2.r+1} attempts per call (${p2.r} retries). The database is down. How many attempts reach it from one user click?`:`A stack of ${p2.d} layers, each making up to ${p2.r+1} attempts per call (${p2.r} retries). The bottom dependency is down. How many attempts reach it from one user click?`};
@@ -993,7 +1014,7 @@ $('p2go').addEventListener('click',()=>{const g=+$('p2g').value,t=(p2.r+1)**p2.d
   const rows=[...Array(p2.d)].map((_,i)=>[`Layer ${i+1}${i===p2.d-1?', bottom':''}`,(p2.r+1)**(i+1),i===p2.d-1?'hot':'']);if(g>0)rows.push(['Your guess',g,'you']);
   logRows($('p2Rows'),rows);
   let v=g>0?(g===t?'Exactly right. ':g<t?`Your guess was ${fmt(t/g,1)}× too low. A common slip is to add the retries (${p2.r*p2.d}) instead of multiplying the attempts. `:`Your guess was ${fmt(g/t,1)}× too high. `):'Enter a guess first to score it. ';
-  v+=`With a 10% retry budget at each layer the worst case falls to ${fmt(1.1**p2.d,2)}× instead.`;
+  v+=`For comparison, a sustained average of 0.1 retry per incoming call at each layer gives ${fmt(1.1**p2.d,2)}× offered traffic. The single-click worst case remains ${fmt(t)} attempts until each layer's shared budget is exhausted.`;
   $('p2V').textContent=v;$('p2out').hidden=false});
 $('p2new').addEventListener('click',()=>{let d,r;do{d=2+Math.floor(p2r()*4);r=1+Math.floor(p2r()*4)}while(d===p2.d&&r===p2.r);p2.d=d;p2.r=r;$('p2g').value='';$('p2out').hidden=true;p2Q()});
 p1Q();p2Q();

@@ -1,0 +1,1051 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Turbulence by the Numbers | Ashita AI</title>
+<link rel="icon" href="/assets/images/favicon.ico">
+<link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
+<meta name="description" content="A dye thread, an energy cascade and a vortex street. Work out why turbulence is everywhere and why direct simulation is so expensive.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE everyday learning in the By the Numbers series: Bryson's stories, Smil's numbers, Barzun's plain words
+   IDEA a flow-visualization lab notebook: dye in water, photographed against black, with the numbers written beside it
+   PICTURE a live toy fluid in the hero: teal dye streaming past a cylinder, smooth when slow and breaking into eddies when fast
+   COLOUR series paper and ink, night hero and footer, chart colours c1..c6 in order; teal is the accent and the dye
+   TYPE JetBrains Mono headings (site shell), numbers and readouts; Inter text
+   LAYOUT night band with copy and tiles above a full-width flow; sticky section nav; prose beside a live tool; stack below 900px */
+:root{color-scheme:light dark;
+--paper:light-dark(#f5f6f0,#0a0e21);--card:light-dark(#fbfbf8,#15192b);
+--ink:light-dark(#141824,#e8ebf3);--muted:light-dark(#555a6c,#a5aabb);
+--line:light-dark(#dad7cf,#292d3d);
+--indigo:light-dark(#4350b6,#9cadf1);--navy:#2c4a6e;--night:#0a0e21;
+--c1:light-dark(#4856bd,#7c89e7);--c2:light-dark(#c25237,#d26a49);--c3:light-dark(#008e95,#00a7ae);
+--c4:light-dark(#d09033,#c6903a);--c5:light-dark(#a5458a,#c367a7);--c6:light-dark(#4e9a52,#5daa61);
+--terra-t:light-dark(#a7391e,#e0805f);--teal-t:light-dark(#00747a,#2ec4cb);--ochre-t:light-dark(#915c08,#c6903a);
+--plum-t:light-dark(#913378,#c367a7);--sage-t:light-dark(#2f7434,#5daa61);
+--band:light-dark(#ecede6,#0f1428)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--paper);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,system-ui,sans-serif;font-stretch:125%;font-weight:800;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0 0 .45em}
+h1{font-size:clamp(34px,5.6vw,64px)}
+h2{font-size:clamp(26px,3.4vw,38px)}
+h3{font-size:19px;margin-top:1.3em}
+p{margin:0 0 1em;max-width:66ch}
+a{color:var(--indigo)}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--indigo);outline-offset:2px}
+.mono,.big,.ms b,output,.stats b,.tl b,.eq{font-family:"JetBrains Mono",ui-monospace,monospace}
+.band{padding-block:clamp(32px,4.5vw,68px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.alt{background:transparent}
+/* hero */
+.hero{background:transparent;color:var(--ink);padding-bottom:20px}
+.hero .top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:10px 44px;align-items:start}
+.hero .top>.head{grid-column:1/-1}
+.hero .stats{margin-top:6px}
+.series{font-size:15px;color:var(--accent);margin:0 0 10px}
+.series a{color:var(--accent);text-decoration:underline}
+.deck{font-size:18px;line-height:1.55;color:var(--ink);max-width:62ch}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}
+.stats div{border-top:2px solid var(--ink);padding-top:8px}
+.stats b{display:block;font-weight:700;font-size:26px;line-height:1.15;color:var(--ink);white-space:nowrap}
+.stats span{font-size:14px;color:var(--muted);display:block;line-height:1.4}
+.herofig{margin-top:26px;border-top:1px solid var(--line);padding-top:14px}
+.flowbox{position:relative;height:clamp(200px,28vw,360px);border-radius:14px;overflow:hidden;background:var(--night)}
+.flowbox canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.heroctl{display:grid;grid-template-columns:minmax(0,1.6fr) auto auto;gap:8px 18px;align-items:center;margin-top:10px}
+.hro{display:flex;flex-wrap:wrap;gap:6px 26px;font-size:14px;color:var(--muted);margin-top:6px}
+.hro b{font-family:"JetBrains Mono",monospace;color:var(--ink);font-size:17px;margin-right:6px}
+.hnote{font-size:13.5px;color:var(--muted);margin:8px 0 0;max-width:none}
+/* nav */
+.toc{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;gap:2px;overflow-x:auto;padding:7px max(16px,env(safe-area-inset-left,0px));background:var(--paper);border-bottom:1px solid var(--line);scrollbar-width:thin}
+.toc a{flex:none;color:var(--muted);text-decoration:none;font-size:15px;padding:0 11px;min-height:44px;display:inline-flex;align-items:center;border-radius:8px}
+.toc a:hover,.toc a:focus-visible{background:var(--card);color:var(--ink)}
+.toc a.on{background:var(--card);color:var(--ink);box-shadow:inset 0 -2px 0 var(--c3)}
+/* layout */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:clamp(24px,4vw,56px);align-items:start}
+.tool{border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.4vw,24px);background:var(--card)}
+.tool h3:first-child{margin-top:0}
+.res{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-bottom:6px}
+.big{font-weight:700;font-size:clamp(32px,4.8vw,50px);line-height:1;letter-spacing:-.03em;white-space:nowrap}
+.tag{font-weight:600;color:var(--teal-t)}
+.sub{font-size:15px;color:var(--muted);margin:0 0 6px}
+.ms{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.6em,1fr));gap:8px 14px;margin:8px 0 4px}
+.ms div{border-top:1px solid var(--line);padding-top:5px}
+.ms b{display:block;font-size:17px;line-height:1.25;white-space:nowrap}
+.ms span{font-size:13.5px;color:var(--muted);line-height:1.35;display:block}
+.ctl{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 6.8em;align-items:center;gap:4px 12px;margin:2px 0}
+.ctl label{font-size:15px}
+.ctl output{text-align:right;white-space:nowrap;font-weight:600;font-size:15px}
+input[type=range]{width:100%;height:44px;accent-color:var(--c3);cursor:pointer;margin:0}
+.pre{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+button,select{font:500 15px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--c3)}
+button[aria-pressed=true]{border-color:var(--c3);box-shadow:inset 0 0 0 1px var(--c3)}
+.fig{position:relative;min-height:250px;margin-top:10px}
+.fig.tall{min-height:300px}
+.fig.short{min-height:190px}
+.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.fig.dark{background:#070a19;border-radius:10px;overflow:hidden}
+svg text{font:13px Inter,sans-serif;fill:var(--muted);paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+svg text.n{font-family:"JetBrains Mono",monospace;font-size:12px}
+svg text.k{fill:var(--ink);font-weight:600}
+.eq{font-size:15px;line-height:1.5;background:var(--paper);border-left:3px solid var(--c3);padding:10px 14px;border-radius:0 8px 8px 0;margin:0 0 .6em;overflow-x:auto;white-space:nowrap}
+.eqs{white-space:normal}
+.eqs div{white-space:normal;overflow-wrap:anywhere}
+.sym{font-size:15px;color:var(--muted);margin:0 0 1em;padding-left:17px;list-style:none}
+.sym li{margin-bottom:2px}
+details.aside{border:1px solid var(--line);border-radius:10px;background:var(--card);margin:0 0 1em;max-width:66ch}
+details.aside summary{cursor:pointer;padding:12px 14px;font-weight:600;min-height:44px}
+details.aside>div{padding:0 14px 6px}
+details.aside p,details.aside li{font-size:15.5px}
+.note{font-size:14.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin:12px 0 0;max-width:none}
+.note b{color:var(--ink);font-weight:600}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px;color:var(--muted);margin:6px 0 0}
+.key i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.flag{display:inline-block;font-size:12px;font-weight:600;color:var(--ochre-t);border:1px solid currentColor;border-radius:999px;padding:0 7px;white-space:nowrap;vertical-align:1px}
+.lv{display:inline-block;font-size:12.5px;font-family:"JetBrains Mono",monospace;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.part{font-family:"JetBrains Mono",monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--teal-t);margin:0 0 6px}
+.rows{display:grid;gap:6px;margin-top:8px}
+.row{display:grid;grid-template-columns:8.4em minmax(0,1fr) 5.4em;gap:10px;align-items:center;font-size:14.5px}
+.bar{height:16px;background:var(--line);border-radius:4px;position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--c1);border-radius:4px}
+.row.me .bar i{background:var(--c3)}
+.row.me{font-weight:600}
+.row em{font-style:normal;text-align:right;white-space:nowrap;font-family:"JetBrains Mono",monospace;font-size:13.5px}
+table.t{border-collapse:collapse;width:100%;font-size:14.5px;margin:8px 0 4px}
+table.t th,table.t td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+table.t th{font-weight:600;color:var(--muted);font-size:13.5px}
+table.t td.n{text-align:right;font-family:"JetBrains Mono",monospace;white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card h3{margin:0 0 4px}
+.card p{font-size:15.5px;margin:0}
+.clay{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0 6px}
+.clay .card{padding:12px 14px}
+.clay .card b{font-family:"JetBrains Mono",monospace;font-size:22px;color:var(--ink);display:block}
+.clay .card p{font-size:14px}
+.clay .st{display:inline-block;font-size:12.5px;font-weight:600;border-radius:999px;padding:1px 9px;margin:6px 0 0}
+.st.claim{background:color-mix(in srgb,var(--c3) 9%,var(--card));color:var(--teal-t)}
+.st.new{background:color-mix(in srgb,var(--c4) 12%,var(--card));color:var(--ochre-t)}
+.st.open{background:color-mix(in srgb,var(--c1) 14%,var(--card));color:var(--indigo)}
+.q{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
+.pq .opts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.pq button.ok{border-color:var(--teal-t);box-shadow:inset 0 0 0 1px var(--teal-t)}
+.pq button.no{border-color:var(--terra-t)}
+.pq .ans{font-size:15.5px;border-top:1px solid var(--line);padding-top:10px}
+.pq .ans b{color:var(--teal-t)}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:18px;padding:13px 0;border-top:1px solid var(--line)}
+.tl b{font-size:20px;line-height:1.15;color:var(--teal-t)}
+.tl p{margin:0;font-size:15.5px}
+.tl strong{display:block;margin-bottom:2px}
+.books p{max-width:72ch}
+.src{font-size:14.5px;columns:2 340px;column-gap:40px;padding-left:1.1em}
+.src li{margin-bottom:6px;break-inside:avoid}
+.verified{font-size:14.5px;color:var(--muted)}
+.ladder{position:relative;height:74px;margin:6px 0 0}
+.ladder svg{position:absolute;inset:0;width:100%;height:100%}
+@media(max-width:900px){.two,.hero .top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.heroctl{grid-template-columns:minmax(0,1fr) auto}.heroctl .ctl{grid-column:1/-1}.hro{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}}
+@media(max-width:560px){.clay{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.ctl{grid-template-columns:minmax(0,1fr) 6.8em}.ctl input{grid-column:1/-1;grid-row:2}.row{grid-template-columns:6.8em minmax(0,1fr) 4.8em}.stats b{font-size:22px}.deck{font-size:17px}body{font-size:16px}.tl li{grid-template-columns:3.8em minmax(0,1fr);gap:12px}.tl b{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+/* Site shell only. The original guide layout, typography, graphics, and models are unchanged. */
+:root{color-scheme:light;--paper:#f5f6f0;--card:#fbfbf8;--ink:#141824;--muted:#555a6c;--line:#dad7cf;
+--indigo:#4350b6;--c1:#4856bd;--c2:#c25237;--c3:#008e95;--c4:#d09033;--c5:#a5458a;--c6:#4e9a52;
+--terra-t:#a7391e;--teal-t:#00747a;--ochre-t:#915c08;--plum-t:#913378;--sage-t:#2f7434;--band:#ecede6;--accent:#2C4A6E;
+--font-display:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;--font-mono:var(--font-display)}
+body{padding-top:env(safe-area-inset-top,0px)}
+.site-nav{max-width:1240px;margin:0 auto;padding:1rem 0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.site-nav img{height:64px;width:auto;display:block}
+.site-nav ul{list-style:none;margin:0 0 0 auto;padding:0;display:flex;gap:1.5rem;flex-wrap:wrap;max-width:none}
+.site-nav li{margin:0}
+.site-nav a{color:#000;font-family:var(--font-mono);font-size:14px;font-weight:500;text-decoration:underline}
+.site-nav a:hover{color:var(--accent)}
+.gutter{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+footer.site-foot{background:transparent;color:var(--ink);font-size:14px;border-top:1px solid #000;padding-block:2rem;margin-top:0}
+.site-foot .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px}
+.site-foot p{margin:0;max-width:none}
+.site-foot a{color:var(--accent)}
+a{color:var(--accent)}
+.more{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;max-width:none}
+.more .grp{font:500 12px/1 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);flex-basis:100%;margin-top:10px}
+.more .grp:first-child{margin-top:0}
+/* Shared guide typography; SVG and canvas rendering stay on the original model styles. */
+h1,h2,h3{font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:600;letter-spacing:-.02em;line-height:1.25}
+h1{font-size:clamp(26px,5vw,36px)}
+h2{font-size:clamp(20px,3.4vw,24px)}
+h3{font-size:17px;letter-spacing:-.01em}
+.series{font:500 12px/1.4 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}
+.part{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.band{border-top:1px solid var(--line)}
+.hero{border-top:0;padding-top:clamp(20px,3vw,36px)}
+@media print{.toc{display:none}.band{break-inside:auto;padding-block:16px}.tool,.card{break-inside:avoid}}
+
+</style>
+</head>
+<body>
+<header class="gutter"><div class="site-nav">
+  <a href="/" style="border:none"><img src="/assets/images/ashita.jpg" alt="Ashita AI"></a>
+  <ul>
+    <li><a href="/">Home</a></li>
+    <li><a href="/projects/">Projects</a></li>
+    <li><a href="/blog/">Blog</a></li>
+    <li><a href="/by-the-numbers/">By the Numbers</a></li>
+    <li><a href="/about/">About</a></li>
+    <li><a href="/contact/">Contact</a></li>
+  </ul>
+</div></header>
+
+<header class="band hero" id="top">
+<div class="wrap">
+<div class="top">
+<div class="head">
+<p class="series"><a href="/by-the-numbers/">By the Numbers</a> / Turbulence</p>
+<h1>Turbulence <span>by the Numbers</span></h1>
+</div>
+<div>
+<p class="deck">In 1883 Osborne Reynolds ran water through a glass pipe in Manchester and fed a thread of dye into it. At low speed the thread ran straight as a wire. Past a certain speed it shivered, burst and filled the pipe with color. Reynolds found that one number, built from speed, size and the fluid's stickiness, predicted when that would happen.</p>
+<p class="deck">Turbulence is what a fluid does when it moves too fast for that stickiness, called viscosity, to keep it orderly. A second idea, the energy cascade, describes how it hands energy from big swirls to small ones. Nobody has a full theory of it yet. In autumn 2026 two AI-assisted proofs claimed to answer the $1 million math question about its equations.</p>
+</div>
+<div class="stats">
+<div><b>≈ 2,040</b><span>Reynolds number where pipe turbulence starts to sustain itself. A garden hose runs at about 30,000</span></div>
+<div><b>0.05 mm</b><span>Size of the smallest eddies in a stirred cup of hot coffee, about the width of a fine hair</span></div>
+<div><b>~82,000 yr</b><span>Rough time for today's fastest computer, at a tenth of its benchmark speed, to simulate every eddy around one airliner: about seven times the history of farming</span></div>
+<div><b>+55%</b><span>Rise in severe clear-air turbulence over the North Atlantic, 1979 to 2020: 17.7 to 27.4 hours a year</span></div>
+</div>
+</div>
+<div class="herofig">
+<div class="flowbox" id="flowBox"><canvas id="flowCv" role="img" aria-label="A live toy simulation of dye in water flowing left to right past a round obstacle. At low speed the dye lines bend smoothly around it; at high speed the wake breaks into alternating swirls."></canvas></div>
+<div class="heroctl">
+<div class="ctl"><label for="hRe">Flow speed</label><input type="range" id="hRe" min="0" max="100" step="1" value="58"><output id="hReO"></output></div>
+<button id="hView" aria-pressed="false">Show spin</button>
+<button id="hPlay" aria-pressed="true">Pause</button>
+</div>
+<div class="hro" aria-live="polite" id="hRead"></div>
+<p class="hnote">A toy, solved live on a coarse grid. It uses the lattice Boltzmann method, which tracks clouds of particles hopping between neighboring grid points. For slow, nearly incompressible flow, that behaves like the equations of fluid motion (Part 9). What it gets right: a steady wake at low Reynolds number, alternating vortex shedding from a Reynolds number of about 50, and a messier wake higher up.</p>
+<p class="hnote">What it fakes: it is flat, so it can't show the 3D stretching that drives real turbulence. It raises the Reynolds number by thinning the fluid instead of speeding it up, which keeps it stable. Above a Reynolds number of a few hundred, it uses a built-in model for eddies too small for its grid. The dye is a drawing, not a measured quantity.</p>
+</div>
+</div>
+</header>
+<nav class="toc" aria-label="Sections" id="toc"><a href="#reynolds">One number</a><a href="#cascade">Whirls</a><a href="#spectrum">−5/3 law</a><a href="#small">How small</a><a href="#golf">Golf ball</a><a href="#shedding">Vortex shedding</a><a href="#chaos">Chaos</a><a href="#flying">Flying</a><a href="#prize">The prize</a><a href="#practice">Practice</a><a href="#changed">What changed</a><a href="#next">Open questions</a><a href="#reading">Further reading</a><a href="#sources">Sources</a></nav>
+
+<main>
+<!-- 1 REYNOLDS -->
+<section class="band" id="reynolds"><div class="wrap two">
+<div>
+<p class="part">Part 1</p>
+<h2>One number decides</h2>
+<p>Reynolds was a professor of engineering at Owens College in Manchester. His apparatus is still at the University of Manchester. It is a glass tube up to about an inch wide, set in a tank, with a flared mouth so the water would enter calmly.</p>
+<p>He drained the tank through the tube and fed a thin stream of dye into the center. At low flow the dye stayed a sharp line the whole length of the tube. As he opened the valve, the line began to waver. Then, suddenly, it broke into curls and spread until the whole tube looked tinted.</p>
+<p>His insight was that the speed didn't matter by itself. Doubling the pipe's width, or using a less sticky fluid, had the same effect as going faster. What mattered was a ratio, now called the Reynolds number:</p>
+<div class="eq">Re = U·L ÷ ν</div>
+<ul class="sym">
+<li>U: speed; L: a size, here the pipe's diameter</li>
+<li>ν: kinematic viscosity, how sticky the fluid is for its weight. Water at room temperature is 1.0 × 10⁻⁶ m²/s; air is about 15 times higher</li>
+</ul>
+<p>Think of it as a contest between momentum and friction. The top of the fraction is how strongly a parcel of fluid wants to keep going; the bottom is how strongly its neighbors drag it back into line. When friction wins, disturbances die out and the flow stays smooth, or <i>laminar</i>. When momentum wins, small wobbles grow faster than viscosity can damp them.</p>
+<p>The textbook dividing line for pipes is about 2,300. In 2011 Kerstin Avila, Björn Hof and colleagues measured it more closely in very long pipes. Below a Reynolds number of 2,040, puffs of turbulence died out. Above it, they spread and kept going.</p>
+<p>The figure 2,040 is not a cutoff for every pipe. In a carefully controlled pipe, laminar flow can survive far higher.</p>
+<p>The same number covers everything that flows. A swimming bacterium lives at a Reynolds number around 10⁻⁴, where water is so thick, for its size, that the moment it stops swimming it stops moving. A person swimming is near 3 million, a car on the highway near 10 million and a jet airliner near 400 million. Use the presets to move between them.</p>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Dye in a pipe</h3>
+<div class="res"><span class="big" id="s1Big"></span><span class="tag" id="s1Tag"></span></div>
+<div class="fig short dark" id="s1Fig"><canvas id="s1Cv" role="img" aria-label="A pipe with a thread of dye injected at the left. The thread stays straight, breaks into puffs, or spreads across the pipe depending on the Reynolds number."></canvas></div>
+<div class="ctl"><label for="s1Re">Reynolds number</label><input type="range" id="s1Re" min="-5" max="12" step="0.01" value="3.4"><output id="s1ReO"></output></div>
+<div class="ladder" id="s1Lad"><svg id="s1Svg" role="img" aria-label="Log scale of Reynolds numbers from a bacterium to the jet stream, with the current value marked"></svg></div>
+<div class="pre" id="s1Pre"></div>
+<div class="ms" id="s1Ms"></div>
+<p class="note">Toy assumptions: the dye is an illustration drawn from rules, not a simulation. Below 1,700 the thread stays straight. From 1,700 to 2,040 puffs appear and die. From 2,040 to about 2,800 they persist and multiply. Above that the flow turns fully turbulent closer and closer to the inlet. The pipe has a disturbed inlet, as most real pipes do. Some presets, like the car and the jet, are not pipes. For them the picture shows nothing real, but the number still tells you how their flow compares.</p>
+</div>
+</div></section>
+
+<!-- 2 CASCADE -->
+<section class="band alt" id="cascade"><div class="wrap two">
+<div>
+<p class="part">Part 2</p>
+<h2>Big whirls have little whirls</h2>
+<p>Lewis Fry Richardson was a Quaker and a pacifist who served with the Friends Ambulance Unit in France during the First World War. He also worked out the first numerical weather forecast by hand (Part 7 tells that story). His 1922 book about it, <i>Weather Prediction by Numerical Process</i>, holds a sentence that turbulence researchers still quote. It sits as plain prose in the middle of a chapter about eddies:</p>
+<p class="eq eqs" style="font-family:Inter,sans-serif;font-size:16px">"Big whirls have little whirls that feed on their velocity, and little whirls have lesser whirls and so on to viscosity—in the molecular sense."</p>
+<p>It parodies Augustus De Morgan's rhyme in which great fleas have little fleas to bite them. It also states the cascade in one line. Energy enters a turbulent flow at the largest sizes: the spoon in your coffee, a gust hitting a building, the jet stream's shear.</p>
+<p>Those big eddies are unstable and break into smaller ones, which break into smaller ones still. Each step hands energy down with little loss, because viscosity is too weak at these sizes to matter. Only when eddies are small enough for friction to grip them does the energy turn into heat.</p>
+<p>This handing-down is the energy cascade. Its key feature is that the top sets the rate. Whatever energy the spoon puts in each second must pass through every size below and leave as heat at the bottom.</p>
+<p>Picture water from a tap running down a staircase of buckets. Viscosity decides only where the staircase ends, not how much water flows down it.</p>
+<p>The tool runs a cascade of ten eddy sizes, each half the size of the one above. Give it a kick and watch the pulse travel down. It speeds up as it goes, because small eddies turn over faster. The whole trip from largest to smallest takes only about three times as long as the first step.</p>
+</div>
+<div class="tool" aria-live="polite">
+<h3>The cascade</h3>
+<div class="res"><span class="big" id="s2Big"></span><span class="tag" id="s2Tag">of input reaching heat</span></div>
+<div class="fig dark" id="s2Fig"><canvas id="s2Cv" role="img" aria-label="Ten columns of eddies from large on the left to small on the right. Their brightness shows how much energy each size holds; arrows show energy passing to smaller sizes and turning into heat at the end."></canvas></div>
+<div class="pre"><button id="s2Kick">Kick the big eddies</button><button id="s2Stir" aria-pressed="false">Keep stirring</button><button id="s2Reset">Reset</button></div>
+<div class="ctl"><label for="s2Nu">Viscosity</label><input type="range" id="s2Nu" min="0" max="100" step="1" value="45"><output id="s2NuO"></output></div>
+<div class="ms" id="s2Ms"></div>
+<p class="note">Toy assumptions: a "shell model." Each size class passes energy to the next. The rate is its wavenumber (2π divided by its size, defined in Part 3) times its energy to the 3/2 power, the rate Kolmogorov's argument gives. It loses energy to viscosity at a rate that grows with the square of its wavenumber. Real eddies also pass some energy sideways and backward, and the drawing shows ten sizes where a real flow has a continuous range. Circle sizes are compressed so the small ones stay visible.</p>
+</div>
+</div></section>
+
+<!-- 3 SPECTRUM -->
+<section class="band" id="spectrum"><div class="wrap two">
+<div>
+<p class="part">Part 3</p>
+<h2>The −5/3 law</h2>
+<p>In 1941 Andrey Kolmogorov published three short papers, a few pages each, in the proceedings of the Soviet Academy of Sciences. In them he asked what the cascade implies about how energy is shared among the eddy sizes, and he answered with almost no fluid mechanics at all.</p>
+<p>His argument was about the middle of the cascade, far from the spoon and far from the sizes where viscosity takes over. There, eddies have forgotten how they were made and haven't yet felt friction. The only thing they can depend on is ε, the rate at which energy flows down through them, measured in watts per kilogram. If that is true, the energy at each size can only be one combination of ε and size, and dimensional analysis picks it out:</p>
+<div class="eq">E(k) = C · ε<sup>2/3</sup> · k<sup>−5/3</sup></div>
+<ul class="sym">
+<li>k: wavenumber, 2π divided by eddy size, so big k means small eddies</li>
+<li>E(k): how much kinetic energy sits in eddies near that size</li>
+<li>C: a pure number, measured at about 1.5</li>
+</ul>
+<p>If you have read <a href="/by-the-numbers/synthesis/#recipes">Synthesis</a>, this is a familiar kind of statement. A synthesizer's sawtooth is a recipe in which the nth harmonic has 1/n of the fundamental's amplitude. Turbulence is a waveform too, a tangle of every wavelength at once. Its recipe has energy falling off as the −5/3 power of wavenumber.</p>
+<p>Plotted on logarithmic axes, that recipe is a straight line of slope −5/3. Alexander Obukhov reached the same spectrum independently, also in 1941. Measurements in tidal channels, wind tunnels and the open air have found that slope across several factors of ten in size. It is one of the best-confirmed results in physics, and nobody has derived it from the equations of motion.</p>
+<details class="aside"><summary>Aside: what a log-log slope means</summary><div>
+<p>On ordinary axes, a power law like k<sup>−5/3</sup> is a steep curve that hugs the axes. Take logarithms of both sides and it becomes log E = constant − (5/3)·log k, a straight line. The slope is the exponent.</p>
+<p>To an economist this is an elasticity: a price elasticity of −1.5 says a 1% rise in price cuts demand by 1.5%, at any price. A spectral slope of −5/3 says that moving to eddies 1% smaller cuts the energy density by 1.67%, at any size within the range. The law says only this: the same percentage drop holds at every size. A straight line on a log-log plot is how you spot it.</p>
+</div></details>
+<details class="aside"><summary>Aside: dimensional analysis, the trick behind it</summary><div>
+<p>Dimensional analysis is the bookkeeping that makes sure you never add meters to seconds. Kolmogorov used it as a search tool. If E(k) depends only on ε and k, then the units have to come out right, and there turns out to be only one way to do it.</p>
+<p>E(k) has units of m³/s² (energy per kilogram, per unit of wavenumber). ε has units of m²/s³. k has units of 1/m. Try E = ε<sup>a</sup>·k<sup>b</sup>. Seconds appear only in ε, so matching s⁻² needs a = 2/3. That brings m<sup>4/3</sup>, and getting to m³ needs another m<sup>5/3</sup>, which means b = −5/3.</p>
+<p>It is like working out a recipe from the price list alone. If a dish costs only flour and you know the total bill and the price per kilo, there is only one possible amount of flour. The danger is the same too: if a hidden ingredient also matters, the answer is wrong.</p>
+<p>Kolmogorov's hidden ingredient turned out to be intermittency, the burstiness of real turbulence. It bends the higher-order statistics noticeably but moves the −5/3 slope only slightly.</p>
+</div></details>
+</div>
+<div class="tool" aria-live="polite">
+<h3>The turbulence recipe</h3>
+<div class="res"><span class="big" id="s3Big"></span><span class="tag">measured slope of the curve</span></div>
+<div class="fig tall" id="s3Fig"><svg id="s3Svg" role="img" aria-label="Energy spectrum on log-log axes with a dashed −5/3 reference line, the inertial range and the dissipation range shaded"></svg></div>
+<div class="key"><span><i style="background:var(--c1)"></i>model spectrum</span><span><i style="background:var(--c2)"></i>−5/3 reference</span></div>
+<div class="ctl"><label for="s3Eps">Energy flow ε</label><input type="range" id="s3Eps" min="-4" max="1" step="0.05" value="-1"><output id="s3EpsO"></output></div>
+<div class="pre" id="s3Fl"><button data-f="air" aria-pressed="false">Air</button><button data-f="water" aria-pressed="true">Water</button></div>
+<div class="ms" id="s3Ms"></div>
+<p class="note">Toy assumptions: Pope's model spectrum (Turbulent Flows, 2000). It is Kolmogorov's law with standard corrections at both ends, for energy fed in by eddies about 1 m across. The slope readout is a least-squares fit to the curve between 20 per meter and one-twentieth of the wavenumber of the smallest eddies. It approaches −5/3 = −1.667 only when that window is wide, so try raising ε or switching to water.</p>
+</div>
+</div></section>
+
+<!-- 4 HOW SMALL -->
+<section class="band alt" id="small"><div class="wrap two">
+<div>
+<p class="part">Part 4</p>
+<h2>How small does it get?</h2>
+<p>The same 1941 argument told Kolmogorov where the cascade ends. At the bottom, the eddies are small and slow enough that viscosity matters as much as momentum. Using only ε and the viscosity ν, there is one length you can build, now called the Kolmogorov scale:</p>
+<div class="eq">η = (ν³ ÷ ε)<sup>1/4</sup></div>
+<p>Stir a cup of hot coffee briskly, at about 10 cm/s with a 5 cm spoon. The energy flow is roughly U³/L = 0.1³ ÷ 0.05 = 0.02 watts per kilogram, a few thousandths of a watt for the whole cup. Hot water's viscosity is about 0.47 × 10⁻⁶ m²/s, so η = (0.47 × 10⁻⁶)<sup>3/4</sup> ÷ 0.02<sup>1/4</sup> ≈ 0.05 mm. At these small scales viscosity dominates the motion, and molecular diffusion also mixes the cream.</p>
+<p>Air is 15 times more viscous than water for its weight. Near the ground the energy flow is around 0.001 to 0.01 W/kg, so the smallest eddies are about 1 mm across. In the thin air at cruising height, they end at a few millimeters. The jet stream is hundreds of kilometers wide and still finishes its cascade at the size of a grain of rice.</p>
+<p>This range is what makes turbulence so hard to compute. The ratio of the biggest eddy to the smallest grows as Re<sup>3/4</sup>. A simulation that tracks every eddy, called a direct numerical simulation, needs that ratio cubed in grid points, or Re<sup>9/4</sup>.</p>
+<p>It also needs more time steps as the eddies shrink, so the total work grows roughly as Re³. Ten times the Reynolds number costs a thousand times the computing.</p>
+<p>P. K. Yeung's group at Georgia Tech holds the published record. On Oak Ridge's Frontier computer they used a cube with 32,768 points along each side, 35.18 trillion in all. The cube wraps around, so flow leaving one face enters the opposite one. Its Reynolds number was 2,500, measured on a mid-sized length called the Taylor scale instead of a body length, so it can't be compared with an airliner's figure.</p>
+<p>Engineers draw the same lesson anyway: they generally don't resolve every eddy around a vehicle. Large-eddy simulation computes the big eddies and models the small ones. Other methods model more of the turbulence.</p>
+</div>
+<div class="tool" aria-live="polite">
+<h3>The bill for a direct simulation</h3>
+<div class="res"><span class="big" id="s4Big"></span><span class="tag" id="s4Tag">at a tenth of the fastest computer's benchmark speed</span></div>
+<div class="pre" id="s4Pre"></div>
+<div class="ctl"><label for="s4Re">Reynolds number</label><input type="range" id="s4Re" min="3" max="12" step="0.05" value="8.58"><output id="s4ReO"></output></div>
+<div class="eq eqs" id="s4Eq"></div>
+<div class="ms" id="s4Ms"></div>
+<div class="rows" id="s4Rows"></div>
+<p class="note">Toy assumptions: biggest-to-smallest ratio Re<sup>3/4</sup>, one grid point per Kolmogorov length, and 10 large-eddy lifetimes of simulated time with Re<sup>3/4</sup> steps each. Each point costs 1,000 floating-point operations per step. The computer runs at 10% of the 2.198 exaflops that China's LineShine scored on HPL, the standard speed test, to rank No. 1 on the November 2026 TOP500 list. This is an order-of-magnitude teaching estimate, not a forecast for an aircraft code. The ε line uses U³/L for the coffee (in hot water), river, car and airliner. For the two atmosphere presets U³/L overstates ε badly, because the flow is a thin, layered sheet. They use typical values instead: 0.003 W/kg near the ground and 0.001 W/kg in the jet stream, the edge of light turbulence on the EDR scale in Part 8.</p>
+</div>
+</div></section>
+
+<!-- 5 GOLF -->
+<section class="band" id="golf"><div class="wrap two">
+<div>
+<p class="part">Part 5</p>
+<h2>Boundary layers and the golf ball</h2>
+<p>In August 1904, a 29-year-old engineering professor from Hanover named Ludwig Prandtl read a paper of eight printed pages at the International Congress of Mathematicians in Heidelberg. It tackled a puzzle a century and a half old. Theory that ignored viscosity said a body moving through a fluid feels no drag at all. Every sailor knew that was false.</p>
+<p>Prandtl's answer was that viscosity matters only in a thin layer next to the surface, where the fluid must slow to a stop. Outside that <i>boundary layer</i>, the flow behaves as if friction didn't exist. Inside it, the slowed fluid can lose its grip on a curved surface and peel away, or separate, leaving a wide, low-pressure wake behind the body. The wake is what creates most of the drag on a blunt object.</p>
+<p>In 1912 Gustave Eiffel, of the tower, reported that the drag on a sphere suddenly falls as it goes faster. The boundary layer is the reason. Below a critical Reynolds number, near 3 to 4 × 10⁵ for a smooth sphere, the layer is laminar and separates early, near the sphere's equator.</p>
+<p>Above it, the layer turns turbulent. Turbulent fluid, constantly stirred by faster fluid from outside, clings to the surface longer. The wake narrows and the drag coefficient falls to a third or less. Engineers call this the drag crisis.</p>
+<p>A golf ball is too slow and too small to get through that crisis on its own. A 160 mph drive is a Reynolds number of only about 2 × 10⁵. Dimples trip the boundary layer into turbulence early. In Bearman and Harvey's experiments, the crisis moved to roughly 5 × 10⁴; the exact threshold depends on dimple geometry and spin.</p>
+<p>The story goes that Victorian golfers found the effect by accident, when scuffed balls flew farther than new smooth ones. Scientific American puts a smooth ball hit by a professional at about half the distance of a dimpled one. The tool below lands close to that.</p>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Smooth against dimpled</h3>
+<div class="res"><span class="big" id="s5Big"></span><span class="tag" id="s5Tag">dimpled carry</span></div>
+<div class="fig short" id="s5Fig1"><svg id="s5Svg1" role="img" aria-label="Drag coefficient against Reynolds number for smooth and dimpled spheres, with the current ball speed marked"></svg></div>
+<div class="fig short" id="s5Fig2"><svg id="s5Svg2" role="img" aria-label="Flight paths of a dimpled and a smooth golf ball launched at the same speed"></svg></div>
+<div class="key"><span><i style="background:var(--c1)"></i>dimpled</span><span><i style="background:var(--c2)"></i>smooth</span></div>
+<div class="ctl"><label for="s5V">Ball speed</label><input type="range" id="s5V" min="60" max="200" step="1" value="160"><output id="s5VO"></output></div>
+<div class="ctl"><label for="s5A">Launch angle</label><input type="range" id="s5A" min="6" max="20" step="0.5" value="11"><output id="s5AO"></output></div>
+<div class="ms" id="s5Ms"></div>
+<p class="note">Toy assumptions: drag curves are smoothed shapes based on Achenbach (1972) for smooth spheres and Bearman and Harvey (1976) for golf balls. <span class="flag">approximate</span> Backspin gives a constant lift coefficient of 0.17 for the dimpled ball and 0.08 for the smooth one. The air is at sea level, with no wind, no roll and spin that never decays. Distance is carry to first landing.</p>
+</div>
+</div></section>
+
+<!-- 6 SHEDDING -->
+<section class="band alt" id="shedding"><div class="wrap two">
+<div>
+<p class="part">Part 6</p>
+<h2>Vortex shedding</h2>
+<p>The ancient Greeks told of the wind playing a lyre. In the seventeenth century Athanasius Kircher built an Aeolian harp: strings stretched across a box that sing when the wind blows over them. In 1878 the Czech physicist Vincent Strouhal whirled a wire through the air and measured its tone. The pitch depended on speed and thickness and hardly at all on the wire's tension.</p>
+<p>The wire was not vibrating like a plucked string. The air was making the sound.</p>
+<p>In 1911 Theodore von Kármán, then a young assistant to Prandtl in Göttingen, worked out why. Behind a cylinder in a steady wind, the wake doesn't stay symmetric. Swirls peel off alternately from the top and the bottom, spinning in opposite directions, and arrange themselves into two staggered rows that drift downstream. The pattern is called a von Kármán vortex street, and the flow at the top of this page grows one.</p>
+<p>Each swirl leaving gives the cylinder a small sideways shove, so the cylinder feels a push that alternates at the shedding frequency:</p>
+<div class="eq">f = St · U ÷ D</div>
+<ul class="sym">
+<li>U: wind speed; D: diameter</li>
+<li>St: the Strouhal number, about 0.2 for a round cylinder over a wide range of Reynolds numbers</li>
+</ul>
+<p>A 2 mm wire in a 10 m/s breeze sheds at 0.2 × 10 ÷ 0.002 = 1,000 Hz, a high whistle. A factory chimney 3 m across sheds at under 1 Hz. If that matches the chimney's own natural sway, the pushes add up and rock it. Many tall chimneys carry spiral fins, called strakes, to break up the shedding.</p>
+<p>The same arithmetic applies to bridge decks. At Tacoma Narrows in 1940, vortex shedding probably drove the bridge's up-and-down bouncing. The twisting that destroyed it was flutter, a different instability, in which the bridge's own motion feeds the wind's push.</p>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Hear an Aeolian harp</h3>
+<div class="res"><span class="big" id="s6Big"></span><span class="tag" id="s6Tag"></span></div>
+<div class="fig dark" id="s6Fig"><canvas id="s6Cv" role="img" aria-label="A cylinder in a wind with a street of alternating vortices drifting away behind it. Teal swirls spin one way, terracotta swirls the other."></canvas></div>
+<div class="pre" id="s6Pre"></div>
+<div class="ctl"><label for="s6U">Wind speed</label><input type="range" id="s6U" min="1" max="40" step="0.5" value="10"><output id="s6UO"></output></div>
+<div class="ctl"><label for="s6D">Diameter</label><input type="range" id="s6D" min="-3" max="0.7" step="0.01" value="-2.7"><output id="s6DO"></output></div>
+<div class="pre"><button id="s6Play" aria-pressed="false">Play the tone</button></div>
+<div class="ms" id="s6Ms"></div>
+<p class="note">Toy assumptions: St = 0.2 throughout. It holds for round cylinders from a Reynolds number of a few hundred to about 2 × 10⁵ and drifts outside that range, and the readout flags it there. The street is a drawing, not a simulation, slowed down when the real frequency is too fast to see. The tone is a sine wave at the shedding frequency with a little filtered noise. Frequencies below 60 Hz or above 6 kHz are shifted by whole octaves into a comfortable range, and the readout says so. Sound starts only when you tap Play.</p>
+</div>
+</div></section>
+
+<!-- 7 CHAOS -->
+<section class="band" id="chaos"><div class="wrap two">
+<div>
+<p class="part">Part 7</p>
+<h2>Chaos and the limit of forecasting</h2>
+<p>Richardson's forecast came first. Working in France during the war, he took weather observations from May 20, 1910. He then calculated by hand how the pressure over central Germany should change in the next six hours. His answer was a rise of 145 hectopascals, as if a deep storm had appeared from nowhere; the barometers that day had barely moved.</p>
+<p>Richardson wrote that the work took him "the best part of six weeks." The meteorologist Peter Lynch has studied the forecast closely. From the volume of the computing forms, he estimates that the work was spread over about two years. Richardson published the result anyway.</p>
+<p>His book also described a "forecast factory," a vast hall painted as a map of the globe. Inside, 64,000 human computers would each work on their own patch of weather while a conductor in a central pulpit kept them in step.</p>
+<p>His method was right; his starting data were the problem. Lynch later reran the calculation on a computer and explains it in his 2006 book. Small errors in the 1910 observations had set off fast pressure ripples in the model, called gravity waves, that drowned out the real weather. Once the data were smoothed in a way Richardson couldn't have known to do, the six-hour change came out under one hectopascal, close to what happened.</p>
+<p>The deeper limit was found by accident. In the winter of 1961 Edward Lorenz at MIT was running a twelve-variable weather model on a Royal McBee computer. To look again at one stretch, he restarted it from numbers on a printout. The printout showed three decimal places, 0.506 where the machine had stored 0.506127.</p>
+<p>Within a few months of simulated weather the two runs had nothing in common. In 1963 he boiled the effect down to three equations, the ones in the tool. He showed that any error, however small, grows exponentially until it is as large as the weather itself.</p>
+<p>Exponential growth means that precision buys little time. In theory, each tenfold improvement in the starting accuracy adds about 2.5 time units of warning. The tool agrees on average: 2.6 per step across the slider's 11 steps. Single steps are lumpy, from 0.2 to 8.8, because the two runs tend to part when the path jumps from one loop of the figure to the other.</p>
+<p>A 2019 study by Fuqing Zhang and colleagues put the practical limit for midlatitude weather at about 10 days and the intrinsic limit near 2 weeks, in model experiments. Cutting the starting uncertainty tenfold bought up to 5 days. These are estimates from models, not a fixed ceiling. Forecasters now run ensembles, sets of slightly different forecasts, as <a href="/by-the-numbers/hurricanes/#forecast">Hurricanes</a> explains for storm tracks.</p>
+<details class="aside"><summary>Aside: what the three equations say</summary><div>
+<div class="eq">dx/dt = 10(y − x)<br>dy/dt = x(28 − z) − y<br>dz/dt = xy − (8/3)z</div>
+<p>A differential equation is a rule for the next step: given where things are now, it says which way and how fast they are moving. Here x is roughly how fast a roll of heated air is turning, and y and z describe its temperature pattern. You start somewhere, take a tiny step in the direction the rule says, ask again, and repeat. The computer does it hundreds of times per time unit.</p>
+<p>The trouble is the products xy and xz, where one quantity multiplies another. They make the rule depend on where you already are. Two nearby starting points get pushed by slightly different rules, then by more different rules, and so on.</p>
+<p>The average growth rate has a name, the Lyapunov exponent. For this system it is about 0.906 per time unit. At that rate the gap between two runs doubles about every 0.765 time units and grows tenfold about every 2.54. The rule holds until the gap grows as large as the figure itself.</p>
+</div></details>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Two runs, almost the same start</h3>
+<div class="res"><span class="big" id="s7Big"></span><span class="tag">until the runs disagree</span></div>
+<div class="fig dark" id="s7Fig"><canvas id="s7Cv" role="img" aria-label="Two Lorenz trajectories drawn in the x-z plane, starting almost together and later separating"></canvas></div>
+<div class="fig short" id="s7Fig2"><svg id="s7Svg" role="img" aria-label="Distance between the two runs over time on a logarithmic scale, rising in a straight line until it saturates"></svg></div>
+<div class="key"><span><i style="background:var(--c1)"></i>run A</span><span><i style="background:var(--c2)"></i>run B</span></div>
+<div class="ctl"><label for="s7Off">Starting offset</label><input type="range" id="s7Off" min="-12" max="-1" step="1" value="-4"><output id="s7OffO"></output></div>
+<div class="pre"><button id="s7Run">Run again</button><button data-off="-4">Rounding-scale offset (10⁻⁴)</button></div>
+<div class="ms" id="s7Ms"></div>
+<p class="note">Toy assumptions: Lorenz's 1963 system with his parameters (10, 28, 8/3), solved by fourth-order Runge-Kutta with a step of 0.005. Run B starts with x shifted by the offset. "Disagree" means the runs are 10 units apart, about half the width of the butterfly-shaped figure. The time units are the model's own, not days.</p>
+</div>
+</div></section>
+
+<!-- 8 FLYING -->
+<section class="band alt" id="flying"><div class="wrap two">
+<div>
+<p class="part">Part 8</p>
+<h2>Turbulence you feel</h2>
+<p>Sometimes the sky shows you the mechanism. When a layer of fast air slides over slower air, the boundary between them can roll up into a row of breaking waves. If a thin cloud sits at that height, it rolls up too. These Kelvin-Helmholtz clouds, named for the two physicists who worked out the instability in the 1860s and 1870s, look like a cartoon of surf.</p>
+<p>Usually there is no cloud to show it. Turbulence in cloudless air is called clear-air turbulence. It can form where the jet stream's speed changes quickly with height.</p>
+<p>Stable layering, warm air on cool, resists overturning. Shear, a change in wind speed with height, tries to drive it. The Richardson number, Ri, named for the same Lewis Fry Richardson, scores the contest: the strength of the layering squared, divided by the shear squared.</p>
+<p>In 1961 John Miles and Louis Howard proved a clean rule for the textbook case. If Ri stays above one-quarter everywhere, the layers are stable. Billows can grow only where Ri drops below one-quarter, and even there they may not.</p>
+<p>Aviation measures turbulence by the eddy dissipation rate, or EDR. It is the cube root of the same ε from Part 3, in units of m<sup>2/3</sup>/s. It doesn't depend on the airplane, so a reading from one aircraft can warn another. Severe turbulence starts above 0.45.</p>
+<p>It is getting more common. Mark Prosser, Paul Williams and colleagues at the University of Reading studied 42 years of reanalysis data, past weather rebuilt from old observations by a forecast model. At a typical point over the North Atlantic, severe clear-air turbulence rose from 17.7 hours a year in 1979 to 27.4 hours in 2020.</p>
+<p>The authors call the rise consistent with the expected effects of climate change. A 2019 study by Simon Lee, Paul Williams and Thomas Frame found 15% more vertical wind shear at cruising height over the North Atlantic since 1979. The jet's speed itself had not changed.</p>
+<p>The injury numbers say who gets hurt. The FAA counts 207 serious turbulence injuries on US airlines from 2009 through 2024, and 166 of them were crew. Crew are on their feet and working when the air turns rough. The FAA's advice is direct: passengers can prevent injuries from unexpected turbulence by "keeping their seat belt buckled at all times."</p>
+<p>The National Transportation Safety Board looked at US airline accidents from 2009 to 2018. Turbulence was the most common type, 109 of 295, or 36.9%. Flight attendants were 97 of the 123 people seriously injured in turbulence-related accidents. In 33 of the 111 accidents that involved turbulence, the flight crew had no warning that it was coming.</p>
+</div>
+<div class="tool" aria-live="polite">
+<h3>When shear wins</h3>
+<div class="res"><span class="big" id="s8Big"></span><span class="tag" id="s8Tag"></span></div>
+<div class="fig short dark" id="s8Fig"><canvas id="s8Cv" role="img" aria-label="Side view of two layers of air sliding past each other. The boundary stays flat when the layering is stable and rolls up into breaking billows when shear wins."></canvas></div>
+<div class="ctl"><label for="s8S">Wind change per 1,000 ft</label><input type="range" id="s8S" min="0" max="30" step="0.5" value="16"><output id="s8SO"></output></div>
+<div class="ctl"><label for="s8N">Stability</label><input type="range" id="s8N" min="0.004" max="0.03" step="0.0005" value="0.012"><output id="s8NO"></output></div>
+<div class="ms" id="s8Ms"></div>
+<table class="t" aria-label="Turbulence categories by eddy dissipation rate">
+<thead><tr><th>Category</th><th style="text-align:right">EDR, m<sup>2/3</sup>/s</th></tr></thead>
+<tbody><tr><td>None</td><td class="n">below 0.10</td></tr><tr><td>Light</td><td class="n">0.10 to 0.20</td></tr><tr><td>Moderate</td><td class="n">0.20 to 0.45</td></tr><tr><td>Severe</td><td class="n">above 0.45</td></tr></tbody></table>
+<h3 style="font-size:17px">Serious turbulence injuries, US airlines, 2009 to 2024</h3>
+<div class="rows" id="s8Rows"></div>
+<p class="note">Toy assumptions: wind change in knots per 1,000 ft and stability as the buoyancy frequency N in radians per second (about 0.01 in the troposphere and 0.02 in the stratosphere). The wave amplitude is a qualitative sketch indexed to how far Ri falls below 0.25, not a computed growth rate or a fluid simulation. Ri below 0.25 makes the classical instability possible, not certain. EDR categories follow the ICAO classes as ECMWF uses them. FAA injury counts are for scheduled US airlines (Part 121 carriers). The FAA table's heading says 2009 to 2023, but its rows and its total of 207 run through 2024. Its 2022 row prints 4 passengers plus 13 crew as 18, which accounts for the one-injury gap.</p>
+</div>
+</div></section>
+
+<!-- 9 PRIZE -->
+<section class="band" id="prize"><div class="wrap two">
+<div>
+<p class="part">Part 9</p>
+<h2>The open problem, and the 2026 claims</h2>
+<p>The equations behind every tool on this page were written down by Claude-Louis Navier in 1822 and put on firm footing by George Gabriel Stokes in 1845. They are Newton's second law applied to every parcel of a fluid. In 1934 the French mathematician Jean Leray proved that they always have solutions in a loose, averaged sense. But nobody could show that a flow which starts smooth stays smooth.</p>
+<p>It might not. Somewhere, the speed could become infinite in a finite time, and the equations would stop making sense. Mathematicians call that a blowup.</p>
+<p>In May 2000 the Clay Mathematics Institute put $1 million on the question as one of seven Millennium Prize Problems. Charles Fefferman's official statement offers four ways to win.</p>
+<p>A and B ask for a proof that smooth solutions last forever, with no outside force. A is set in open space and B in a repeating box, one that wraps around like the cube in Part 4. C and D ask for a counterexample, meaning a blowup, and they allow a smooth outside force to stir the fluid.</p>
+<p>On September 8, 2026, OpenAI published a paper claiming a blowup. A fluid starts at rest, a carefully built smooth force stirs it, and its speed becomes infinite in finite time while its energy stays bounded. OpenAI also released the proof in Lean, a programming language in which a computer checks every logical step.</p>
+<p>The company says this settles C and D. It reports that about 10,000 AI agents working at once found the proof in 88 hours, and that turning it into Lean and checking it took 17 more. It says it will not claim the prize.</p>
+<p>Three days later the Clay Institute said the problem had "apparently been settled" and promised an unhurried review. Its problem page still says Active. <span class="lv">Last verified: Nov 29, 2026</span></p>
+<p>On October 6, Bastounis, Circelli and Hansen posted a paper on how Lean checks can mislead. They write that "the formalised Lean proof does not correspond to the NL proof," the proof written in ordinary mathematical language. In their reading, the written proof claims more than the Lean code establishes, and the two proofs take different routes. They make no claim that OpenAI's written proof is wrong, but they say it still needs ordinary peer review. <span class="lv">Last verified: Nov 29, 2026</span></p>
+<p>C and D allow a smooth force, so the September work uses no loophole. It does not answer A or B, the unforced versions most people mean.</p>
+<p>On November 20, Alpöge and Buckmaster posted a 79-page paper, written with heavy AI help, that claims an unforced blowup. Part of their proof rests on a large computer calculation. It has to be done in interval arithmetic, which carries every rounding error along so the computer's answer counts as proof. Their repository says that calculation and its record, the certificate, are not in it yet, and the patched Lean package was not rebuilt.</p>
+<p>Terence Tao says the general strategy is broadly clear but more work is needed for a properly written proof. <span class="lv">Last verified: Nov 29, 2026</span></p>
+<p>So AI has not solved turbulence. It helped produce two kinds of candidate proof. One is a forced result with a public Lean proof, though critics dispute that the Lean code matches the paper. The other is an unforced claim whose math and computation are still being checked.</p>
+<p>Two famous quotations come with this subject, and neither has a solid source. The first says Werner Heisenberg, on his deathbed, planned to ask God about relativity and turbulence and expected an answer only on relativity. It has no known source. Heisenberg did write his doctoral thesis on turbulence, in 1923.</p>
+<p>A similar line has a better, though secondhand, record. The applied mathematician Horace Lamb is reported to have said it in a 1932 address, with quantum electrodynamics as the easier question.</p>
+<p>The second calls turbulence "the most important unsolved problem of classical physics" and is credited to Richard Feynman without a printed source. He did write about it, in his 1963 <i>Lectures on Physics</i>. He named one problem, common to many fields and over a century old, that still had no satisfactory mathematical analysis: "the analysis of circulating or turbulent fluids."</p>
+<p>The 2026 claims bear on the mathematicians' question. Feynman's physical problem is still open.</p>
+<details class="aside"><summary>Aside: the Navier-Stokes equations in words</summary><div>
+<div class="eq">∂u/∂t + (u·∇)u = −∇p/ρ + ν∇²u + f, with ∇·u = 0</div>
+<p>Read it as a ledger kept for every tiny parcel of fluid. The left side is how the parcel's velocity changes. Part of the change comes from the flow at a fixed spot changing. The rest comes from the parcel being carried somewhere the flow is different.</p>
+<p>The right side lists what pays for that change. Pressure pushes from high to low. Viscous rubbing against slower or faster neighbors smooths out differences, the way averaging smooths a noisy series. Any outside force adds its push.</p>
+<p>The second equation says water can't be squeezed: what flows into any small box must flow out.</p>
+<p>The hard part is (u·∇)u, velocity moving velocity around. It is a feedback loop, like a market in which price moves drive trades that move the price. Viscosity damps it; the feedback can amplify it. Whether the damping always wins, at every point, forever, is the Millennium question; the 2026 claims say that in carefully arranged flows it doesn't.</p>
+</div></details>
+</div>
+<div class="tool" aria-live="polite">
+<h3>The four ways to win, and how they stand</h3>
+<div class="clay" id="s9Clay"></div>
+<h3 style="font-size:17px">If a blowup happened in water</h3>
+<div class="res"><span class="big" id="s9Big"></span><span class="tag" id="s9Tag">core size</span></div>
+<div class="fig" id="s9Fig" style="min-height:110px"><svg id="s9Svg" role="img" aria-label="A logarithmic ruler from a millimeter down to a molecule, with the shrinking core of the blowup marked"></svg></div>
+<div class="ctl"><label for="s9T">Time left</label><input type="range" id="s9T" min="-14" max="0" step="0.1" value="-6"><output id="s9TO"></output></div>
+<div class="ms" id="s9Ms"></div>
+<p class="note">Toy assumptions: Leray's self-similar scaling. A spinning core shrinks as the square root of the time left, and its speed grows as one over the core size. The core's own Reynolds number is held at 100, and the core is 1 mm across one second before blowup. The 2026 constructions are more intricate. Still, Leray showed that in any blowup the peak speed must grow at least as fast as one over the square root of the time left. Speed of sound in water 1,480 m/s; water molecules about 0.3 nm apart.</p>
+</div>
+</div></section>
+
+<!-- PRACTICE -->
+<section class="band alt" id="practice"><div class="wrap">
+<h2>Practice: predict, then reveal</h2>
+<p>Commit to an answer before you look. Each answer comes from the same arithmetic as the tools above, so a wrong guess points to the section that explains it.</p>
+<div class="q" id="pq"></div>
+</div></section>
+
+<!-- WHAT CHANGED -->
+<section class="band" id="changed"><div class="wrap two">
+<div>
+<h2>What changed</h2>
+<p>For four centuries turbulence was something people drew, then something they measured. Leonardo filled pages with water pouring into pools, Reynolds found the number that decides when it starts, and Prandtl showed where it lives on a surface. Richardson and Kolmogorov turned it into a cascade with a law, and Lorenz showed why its details can't be predicted far ahead.</p>
+<p>The last fifty years have been about computing. The first direct simulation in 1972 used 32 points on a side; the largest today uses 32,768. Machine learning is now being trained to stand in for the small eddies that simulations can't afford.</p>
+<p>In 2026, AI systems helped produce claimed answers to the math question about the equations. They did not touch the physics of the flow.</p>
+</div>
+<ol class="tl" id="tl">
+<li><b>c. 1510</b><p><strong>Leonardo's water</strong>Drawings of water falling from a sluice into a pool, eddies within eddies, now in the Royal Collection. He is credited with first using the word for turbulence.</p></li>
+<li><b>1822</b><p><strong>Navier</strong>Claude-Louis Navier writes the equations of fluid motion with friction. Stokes puts them on firmer ground in 1845.</p></li>
+<li><b>1883</b><p><strong>Reynolds</strong>The dye-in-a-pipe experiment and the number that predicts the change.</p></li>
+<li><b>1904</b><p><strong>Prandtl</strong>The boundary layer: friction matters only in a thin skin, and that skin decides drag.</p></li>
+<li><b>1912</b><p><strong>Eiffel</strong>The drag crisis: a sphere's drag drops as it speeds up.</p></li>
+<li><b>1922</b><p><strong>Richardson</strong>The cascade in a rhyme, and the first numerical forecast, done by hand.</p></li>
+<li><b>1934</b><p><strong>Leray</strong>Solutions exist in a weak sense. Whether they stay smooth is left open.</p></li>
+<li><b>1941</b><p><strong>Kolmogorov</strong>The −5/3 law and the smallest scale, from dimensional analysis. Obukhov finds the same spectrum.</p></li>
+<li><b>1963</b><p><strong>Lorenz</strong>Deterministic chaos: tiny errors grow exponentially, so forecasts have a horizon.</p></li>
+<li><b>1972</b><p><strong>First direct simulation</strong>Orszag and Patterson simulate turbulence on a 32³ grid.</p></li>
+<li><b>2000</b><p><strong>Clay prize</strong>Navier-Stokes becomes one of seven $1 million Millennium Prize Problems.</p></li>
+<li><b>2011</b><p><strong>Re = 2,040</strong>Avila, Hof and colleagues measure where pipe turbulence starts to sustain itself.</p></li>
+<li><b>2023</b><p><strong>Bumpier skies</strong>Prosser and colleagues find severe clear-air turbulence over the North Atlantic up 55% since 1979.</p></li>
+<li><b>2023 to 26</b><p><strong>35 trillion points</strong>Yeung's group runs direct simulations on a 32,768³ grid on Frontier.</p></li>
+<li><b>2020s</b><p><strong>Learned models</strong>Machine-learning weather models and learned models of small eddies run alongside physics codes.</p></li>
+<li><b>2026</b><p><strong>Blowup claims</strong>September: OpenAI's forced blowup. October: a paper disputes that its Lean proof matches the written one. November: Alpöge and Buckmaster's unforced claim. Both claims are under review.</p></li>
+</ol>
+</div></section>
+
+<!-- OPEN QUESTIONS -->
+<section class="band alt" id="next"><div class="wrap">
+<h2>Open questions</h2>
+<div class="q" id="qs">
+<div class="card"><h3>Do the 2026 proofs hold?</h3><p>The forced construction has a public Lean proof. A machine check certifies the statement as formalized, and humans still have to confirm that it matches the intended mathematics. In October, Bastounis, Circelli and Hansen argued that it does not match OpenAI's written proof. The unforced claim awaits its numerical certificate and interval-arithmetic computation, and its patched Lean package was not rebuilt. Clay still lists the problem Active, and its rules require publication and two years of scrutiny before an award.</p></div>
+<div class="card"><h3>What would a blowup mean for real water?</h3><p>A blowup in the equations doesn't mean water does something infinite. It means the continuum description fails, and molecules, compressibility or something else takes over. Whether such blowups ever occur in nature, or only in carefully arranged starting states, is a separate and open question.</p></div>
+<div class="card"><h3>Why 2,040?</h3><p>The transition in pipes looks like a percolation problem: puffs that split and decay like a spreading epidemic, with a sharp threshold. Why the threshold sits where it does, and how it connects to the equations, is still being worked out.</p></div>
+<div class="card"><h3>Can machine learning model the small eddies?</h3><p>Every practical simulation needs a model of the eddies too small to resolve, the closure problem. Learned closures beat classical ones on flows like their training data. Whether they generalize to new geometries and Reynolds numbers, and stay physically consistent, is the open question.</p></div>
+<div class="card"><h3>How much bumpier will flights get?</h3><p>Climate models project more clear-air turbulence along the jet streams. One high-emissions study finds severe turbulence more than doubling over North America and Europe. A 2026 conference abstract, built on a kilometer-scale model, asks whether a more stable tropical upper atmosphere could suppress it in places. The size of the change, and how much better forecasting can offset it, are open.</p></div>
+</div>
+</div></section>
+
+<!-- READING -->
+<section class="band books" id="reading"><div class="wrap">
+<h2>Further reading</h2>
+<p><b><i>Chaos: Making a New Science</i>, James Gleick (Viking, 1987).</b> The book that brought Lorenz, the butterfly effect and the people who chased strange attractors to a general audience. It is told as a story of personalities and accidents, including the printout in Part 7, and it reads quickly. Some of its science has since been refined, but its picture of how the field came together holds up.</p>
+<p><b><i>Turbulence: An Introduction for Scientists and Engineers</i>, P. A. Davidson (Oxford University Press, 2nd edition, 2015).</b> A Cambridge professor's textbook that puts physical insight ahead of mathematical machinery, which few textbooks do. The early chapters on the cascade and on Richardson, Taylor and Kolmogorov are within reach of a numerate reader willing to skim the equations; the later ones go deep. It pairs with Parts 2 to 4.</p>
+<p><b><i>Weather Prediction by Numerical Process</i>, Lewis Fry Richardson (Cambridge University Press, 1922; Dover reprint).</b> The original, with the forecast factory and the whirls. Read it alongside Peter Lynch's <i>The Emergence of Numerical Weather Prediction: Richardson's Dream</i> (Cambridge, 2006), which explains what went wrong and repeats the forecast.</p>
+</div></section>
+
+<!-- SOURCES -->
+<section class="band alt" id="sources"><div class="wrap">
+<h2>Sources</h2>
+<ul class="src">
+<li><a href="https://www.davidtong.org/pdfs/teaching/fluid-mechanics/Reynolds.pdf">Reynolds (1883), original paper on direct and sinuous flow (open scan)</a></li>
+<li><a href="https://warwick.ac.uk/fac/sci/maths/people/staff/dwight_barkley/home_page/papers/avila_-_2011_-_sci_new_york_n_y.pdf">Avila et al. (2011), The onset of turbulence in pipe flow, Science 333: 192</a></li>
+<li><a href="https://wrap.warwick.ac.uk/id/eprint/170650/1/WRAP-Transition-to-turbulence-pipe-flow-23.pdf">2023 review of pipe-flow transition, including delayed transition in quiet conditions</a></li>
+<li><a href="https://col.rct.uk/collection/912660/studies-of-water">Royal Collection Trust: Leonardo, Studies of water, c. 1510 to 1512 (RCIN 912660)</a></li>
+<li><a href="https://www.ec-nantes.fr/centrale-nantes/news/quand-lart-rencontre-la-science-la-turbulence-vue-par-leonard-de-vinci?l=1">Centrale Nantes: Leonardo and the word turbulence</a></li>
+<li><a href="https://maths.ucd.ie/~plynch/Dream/Book/CHAP02.pdf">Lynch: Richardson's book and the "big whirls" passage</a></li>
+<li><a href="https://www.metsoc.jp/tenki/pdf/1993/1993_09_0705.pdf">Tenki (1993): the original wording of Richardson's rhyme and later misquotations</a></li>
+<li><a href="https://maths.ucd.ie/~plynch/Dream/Book/CHAP01.pdf">Lynch: "the best part of six weeks" and how long the forecast really took</a></li>
+<li><a href="https://maths.ucd.ie/~plynch/Talks/RMS-Dream.pdf">Lynch: Richardson's forecast, 145 hPa in 6 hours, and the initialized rerun</a></li>
+<li><a href="https://assets.cambridge.org/97811084/45696/excerpt/9781108445696_excerpt.pdf">Lynch: From Richardson to early numerical weather prediction</a></li>
+<li><a href="https://science.nasa.gov/earth/earth-observatory/weather-forecasting-through-the-ages/">NASA Earth Observatory: Richardson's 64,000 computers</a></li>
+<li><a href="https://www.metoffice.gov.uk/about-us/who-we-are/our-history/celebrating-100-years-of-scientific-forecasting">Met Office: Celebrating Lewis Fry Richardson and his legacy</a></li>
+<li><a href="https://www.olcf.ornl.gov/2026/02/09/the-new-frontier-of-fluid-turbulence-simulations-35-trillion-grid-points/">OLCF (2026): 35 trillion grid point turbulence simulation on Frontier</a></li>
+<li><a href="https://meetings-archive.aps.org/dfd/2023/t02/5/">Yeung et al., APS DFD 2023: 32,768³ grids, Taylor-scale Reynolds numbers to 2,500</a></li>
+<li><a href="https://www.osti.gov/pages/servlets/purl/3002372">Yeung et al. (2025), primary paper on the record turbulence DNS (open manuscript)</a></li>
+<li><a href="https://www.cambridge.org/core/journals/journal-of-fluid-mechanics/article/smallscale-properties-from-exascale-computations-of-turbulence-on-a-mathbf327683-periodic-cube/ACBB7FFE296106B0F2E9CA1B50A1A456">Yeung et al. (2025), J. Fluid Mech. 1019: R2, publisher version</a></li>
+<li><a href="https://journals.aps.org/prl/abstract/10.1103/PhysRevLett.28.76">Orszag and Patterson (1972), Phys. Rev. Lett. 28: 76, the first direct simulation of 3D turbulence</a></li>
+<li><a href="https://top500.org/lists/top500/2026/11/">TOP500 (November 2026): LineShine No. 1 at 2.198 exaflops on HPL</a></li>
+<li><a href="https://www.irishtimes.com/news/science/improve-your-golf-game-by-taking-the-rough-over-the-smooth-1.2443603">Irish Times, That's Maths: Eiffel's 1912 drag crisis</a></li>
+<li><a href="https://www.scientificamerican.com/article/how-do-dimples-in-golf-ba/">Scientific American: a smooth ball travels about half as far</a></li>
+<li><a href="https://www.comsol.com/blogs/why-do-golf-balls-have-dimples">COMSOL: drive Reynolds number about 2 × 10⁵</a></li>
+<li><a href="https://link.springer.com/article/10.1007/s10494-017-9859-1">Li, Tsubokura and Tsunoda (2017), Flow Turbul. Combust.: flow past a rotating golf ball and a rotating smooth sphere</a></li>
+<li><a href="https://texmex.mit.edu/ftp/pub/emanuel/PAPERS/Zhang_etal_2019.pdf">Zhang et al. (2019), What is the predictability limit of midlatitude weather? J. Atmos. Sci. 76: 1077</a></li>
+<li><a href="https://www.psu.edu/news/research/story/predictability-limit-scientists-find-bounds-weather-forecasting">Penn State: limit about two weeks, practical skill about 10 days</a></li>
+<li><a href="https://sprott.physics.wisc.edu/chaos/lorenzle.htm">Sprott: Lyapunov exponent of the Lorenz system, 0.906</a></li>
+<li><a href="https://michalbrennek.github.io/research/concepts/Lorenz_chaos_and_predictability.html">Notes on Lorenz, the LGP-30 and the 1961 printout</a></li>
+<li><a href="https://www.met.reading.ac.uk/~williams/publications/e2023GL103814.pdf">Prosser et al. (2023), Evidence for large increases in clear-air turbulence over the past four decades, GRL</a></li>
+<li><a href="https://www.sciencedaily.com/releases/2023/06/230608120936.htm">University of Reading: 17.7 to 27.4 hours a year over the North Atlantic</a></li>
+<li><a href="https://www.nature.com/articles/s41586-019-1465-z">Lee, Williams and Frame (2019), Increased shear in the North Atlantic upper-level jet stream over the past four decades, Nature</a></li>
+<li><a href="https://www.faa.gov/travelers/fly_safe/turbulence">FAA: Turbulence, staying safe (Part 121 serious injuries; rows run 2009 to 2024)</a></li>
+<li><a href="https://www.ntsb.gov/safety/safety-studies/pages/dca18ss003.aspx">NTSB (2021): Preventing turbulence-related injuries, SS-21/01</a></li>
+<li><a href="https://www.ntsb.gov/safety/safety-studies/Documents/SS2101.pdf">NTSB (2021), full SS-21/01 report: 109 turbulence accidents, 97 of 123 serious injuries to flight attendants, 33 of 111 with no warning</a></li>
+<li><a href="https://confluence.ecmwf.int/spaces/FUG/pages/673550924/Section%2B8.1.14%2BClear%2BAir%2BTurbulence%2BCAT">ECMWF: clear-air turbulence and ICAO EDR classes</a></li>
+<li><a href="https://cpaess.ucar.edu/sites/default/files/2023-08/Sharman-Bob.pdf">Sharman (NCAR): EDR as the ICAO standard</a></li>
+<li><a href="https://openai.com/index/navier-stokes-solution/">OpenAI (September 8, 2026): On the Navier-Stokes Millennium Prize Problem</a></li>
+<li><a href="https://cdn.openai.com/pdf/32d9f210-8b73-45e0-91bc-82a30aef8a9a/navier-stokes.pdf">OpenAI: Finite time blowup for Navier-Stokes (manuscript)</a></li>
+<li><a href="https://github.com/openai/NavierStokesAndEuler">OpenAI: public Lean formalization for the September forced result</a></li>
+<li><a href="https://arxiv.org/pdf/2610.08144">Bastounis, Circelli and Hansen (October 6, 2026), Navier-Stokes lost in translation: the Lean proof does not correspond to the written proof</a></li>
+<li><a href="https://www.claymath.org/news/navier-stokes-announcement/">Clay Mathematics Institute: Navier-Stokes announcement (September 11, 2026)</a></li>
+<li><a href="https://www.claymath.org/millennium/navier-stokes-equation/">Clay Mathematics Institute: current problem status, Active</a></li>
+<li><a href="https://www.claymath.org/millennium-problems/rules/">Clay Mathematics Institute: prize rules, including two years of scrutiny</a></li>
+<li><a href="https://www.claymath.org/wp-content/uploads/2022/06/navierstokes.pdf">Fefferman: the four official Millennium Prize statements</a></li>
+<li><a href="https://github.com/tristanbuckmaster/navier-stokes">Alpöge and Buckmaster: unforced paper and Lean repository, including its verification caveats</a></li>
+<li><a href="https://terrytao.wordpress.com/2026/11/20/unforced-euler-singularity-unforced-navier-stokes-singularity-and-the-generalized-riemann-hypothesis/">Tao (November 20, 2026): assessment of the unforced claim</a></li>
+<li><a href="https://caee.webhost.utexas.edu/prof/kinnas/ce358/oenotes/whyturbulence.pdf">The God-and-turbulence legend, attributed variously to Einstein, Heisenberg and Lamb</a></li>
+<li><a href="https://todayinsci.com/QuotationsCategories/T_Cat/Turbulent-Quotations.htm">Today in Science: no specific citation found for Heisenberg</a></li>
+<li><a href="https://arxiv.org/pdf/2007.12468">Migdal: the "most important unsolved problem" line has no published Feynman source</a></li>
+<li><a href="https://meetingorganizer.copernicus.org/EGU26/EGU26-5941.html">EGU 2026 abstract: stabilization of the tropical upper troposphere and clear-air turbulence</a></li>
+<li><a href="https://ueaeprints.uea.ac.uk/id/eprint/64744/4/Published_manuscript.pdf">Storer, Williams and Joshi (2017), Global Response of Clear-Air Turbulence to Climate Change (open published manuscript)</a></li>
+<li>Kolmogorov (1941), The local structure of turbulence in incompressible viscous fluid for very large Reynolds numbers, Dokl. Akad. Nauk SSSR 30: 301 to 305</li>
+<li>Obukhov (1941), Spectral energy distribution in a turbulent flow, Dokl. Akad. Nauk SSSR 32: 22 to 24</li>
+<li>Prandtl (1904), Über Flüssigkeitsbewegung bei sehr kleiner Reibung, Verh. III Int. Math.-Kongr., Heidelberg</li>
+<li>Lorenz (1963), Deterministic nonperiodic flow, J. Atmos. Sci. 20: 130 to 141</li>
+<li>Gleick (1987), Chaos: Making a New Science, Viking (the Lorenz printout)</li>
+<li>Achenbach (1972), J. Fluid Mech. 54: 565; Bearman and Harvey (1976), Aeronaut. Q. 27: 112</li>
+<li>Miles (1961) and Howard (1961), J. Fluid Mech. 10: the Richardson number criterion of 1/4</li>
+<li>Feynman, Leighton and Sands (1963), The Feynman Lectures on Physics, Vol. I (the turbulent fluids passage)</li>
+<li>Pope (2000), Turbulent Flows, Cambridge University Press (model spectrum)</li>
+<li>Fefferman (2000), Existence and smoothness of the Navier-Stokes equation, Clay Mathematics Institute</li>
+</ul>
+<p class="verified">Last verified: November 29, 2026</p>
+</div></section>
+</main>
+
+<section class="band"><div class="wrap">
+<p class="note">The tools on this page are deliberately simple models. Real turbulence research uses wind tunnels, field measurements and simulations far larger than anything that runs in a browser.</p>
+<p class="more"><span class="grp">Music</span><a href="/chords/">Chords</a><a href="/by-the-numbers/rhythm/">Rhythm</a><a href="/by-the-numbers/blues/">Blues</a><a href="/by-the-numbers/jazz-harmony/">Jazz Harmony</a><a href="/by-the-numbers/synthesis/">Synthesis</a><a href="/by-the-numbers/midi/">MIDI</a><a href="/by-the-numbers/voice/">Voice</a><span class="grp">Software</span><a href="/by-the-numbers/queues/">Queues</a><a href="/by-the-numbers/postgres/">Postgres</a><span class="grp">Infrastructure</span><a href="/by-the-numbers/the-grid/">The Grid</a><a href="/by-the-numbers/data-centers/">Data Centers</a><span class="grp">Earth</span><a href="/by-the-numbers/hurricanes/">Hurricanes</a><a href="/by-the-numbers/earthquakes/">Earthquakes</a><span class="grp">Mathematics</span><a href="/by-the-numbers/randomness/">Randomness</a><a href="/by-the-numbers/riemann/">Riemann</a><span class="grp">Startups</span><a href="/by-the-numbers/founder-equity/">Founder Equity</a></p>
+</div></section>
+<footer class="site-foot gutter"><div class="wrap">
+  <p>&copy; 2026 Ashita AI</p>
+  <p><a href="https://github.com/ashita-ai" target="_blank" rel="noopener">GitHub</a> &middot; <a href="/contact/">Contact</a></p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmt=(x,d=0)=>(Math.abs(x)<1e-12?0:x).toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
+const SUP={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻'};
+const sup=n=>String(n).split('').map(c=>SUP[c]||c).join('');
+const sig=(x,n=2)=>{if(!isFinite(x))return'∞';if(x===0)return'0';const e=Math.floor(Math.log10(Math.abs(x)));const q=e-n+1;if(q>=0){const p=10**q;return fmt(Math.round(x/p)*p,0)}const d=-q;return fmt(Math.round(x*10**d)/10**d,d)};
+const sci=(x,n=2)=>{if(!isFinite(x)||x<=0)return'0';let e=Math.floor(Math.log10(x));if(e>=-2&&e<=5)return sig(x,n);let m=Math.round(x/10**e*10**(n-1))/10**(n-1);if(m>=10){m=Math.round(m)/10;e++}return(m===1?'':fmt(m,n-1)+' × ')+'10'+sup(e)};
+const bytes=b=>{const u=[['YB',1e24],['ZB',1e21],['EB',1e18],['PB',1e15],['TB',1e12],['GB',1e9],['MB',1e6]];if(b>=1e27)return sci(b/1e24,2)+' YB';for(const[n,v]of u)if(b>=v)return sig(b/v,2)+' '+n;return sig(b/1e3,2)+' kB'};
+const ms=(id,a)=>{$(id).innerHTML=a.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')};
+const sz=el=>{const r=el.getBoundingClientRect();return[r.width,r.height]};
+const watch=(el,fn)=>{const ro=new ResizeObserver(()=>fn());ro.observe(el)};
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const fitCanvas=cv=>{const[w,h]=sz(cv);const d=Math.min(2,window.devicePixelRatio||1);const W=Math.max(1,Math.round(w*d)),H=Math.max(1,Math.round(h*d));if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);return[c,w,h]};
+/* run an animation only while its element is on screen and the tab is visible */
+const loops=[];
+const loop=(el,frame)=>{const L={el,frame,vis:false,on:true,raf:0,last:0};
+  const tick=t=>{L.raf=0;if(!L.vis||!L.on||document.hidden)return;const dt=L.last?Math.min(0.05,(t-L.last)/1000):0.016;L.last=t;L.frame(dt);L.raf=requestAnimationFrame(tick)};
+  L.start=()=>{if(!L.raf&&L.vis&&L.on&&!document.hidden){L.last=0;L.raf=requestAnimationFrame(tick)}};
+  const io=new IntersectionObserver(es=>{L.vis=es[0].isIntersecting;L.start()},{rootMargin:'80px'});io.observe(el);
+  loops.push(L);return L};
+document.addEventListener('visibilitychange',()=>loops.forEach(L=>L.start()));
+const chart=(svg,o)=>{
+  const[W,H]=sz(svg);if(!W||!H)return null;
+  const m={l:o.ml||48,r:o.mr||14,t:o.yn?24:12,b:o.xn?36:28};
+  const lx=o.logx,ly=o.logy;const tx=v=>lx?Math.log10(v):v,ty=v=>ly?Math.log10(v):v;
+  const X=x=>m.l+(tx(x)-tx(o.x0))/(tx(o.x1)-tx(o.x0))*(W-m.l-m.r);
+  const Y=y=>H-m.b-(ty(y)-ty(o.y0))/(ty(o.y1)-ty(o.y0))*(H-m.t-m.b);
+  let s='';
+  for(const v of o.yt)s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text class="n" x="${m.l-7}" y="${Y(v)+4}" text-anchor="end">${o.yl?o.yl(v):fmt(v)}</text>`;
+  o.xt.forEach((v,i)=>{const an=i===o.xt.length-1&&X(v)>W-m.r-20?'end':i===0&&X(v)<m.l+20?'start':'middle';s+=`<text class="n" x="${X(v)}" y="${H-m.b+16}" text-anchor="${an}">${o.xl?o.xl(v):fmt(v)}</text>`});
+  if(o.xn)s+=`<text x="${W-m.r}" y="${H-2}" text-anchor="end" style="font-size:12px">${o.xn}</text>`;
+  if(o.yn)s+=`<text x="${m.l}" y="${m.t-9}" style="font-size:12px">${o.yn}</text>`;
+  return{W,H,X,Y,m,s};
+};
+const path=(pts,X,Y)=>pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('');
+
+/* =========================================================
+   HERO: lattice Boltzmann D2Q9 past a cylinder, with dye
+   ========================================================= */
+const LB=(()=>{
+  const EX=[0,1,0,-1,0,1,-1,-1,1],EY=[0,0,1,0,-1,1,1,-1,-1],W=[4/9,1/9,1/9,1/9,1/9,1/36,1/36,1/36,1/36],OP=[0,3,4,1,2,7,8,5,6];
+  const U0=0.1,CS2=0.1*0.1;
+  let NX=0,NY=0,N=0,f,g,solid,ux,uy,dye,dye2,vort,D=0,cxp=0,cyp=0,nu=0.01,steps=0;const FE=new Float64Array(9),FQ=new Float64Array(9);
+  const init=(nx,ny)=>{NX=nx;NY=ny;N=NX*NY;f=new Float32Array(9*N);g=new Float32Array(9*N);solid=new Uint8Array(N);ux=new Float32Array(N);uy=new Float32Array(N);dye=new Float32Array(N);dye2=new Float32Array(N);vort=new Float32Array(N);{const sp=Math.max(4,Math.round(ny/9));for(let y=0;y<ny;y++){const on=(y%sp)<Math.max(1.5,sp*0.32)?1:0;for(let x=0;x<nx;x++)dye[y*nx+x]=on}}
+    const R=NY/10;D=2*R;cxp=Math.round(NY*0.85);cyp=NY/2-0.5+0.35;
+    for(let y=0;y<NY;y++)for(let x=0;x<NX;x++){const i=y*NX+x;if((x-cxp)**2+(y-cyp)**2<=R*R)solid[i]=1;
+      const vy=0.01*U0*Math.sin(x/NX*6.283)*Math.exp(-(((y-cyp)/(NY*0.3))**2));
+      for(let k=0;k<9;k++){const eu=EX[k]*U0+EY[k]*vy,uu=U0*U0+vy*vy;f[k*N+i]=W[k]*(1+3*eu+4.5*eu*eu-1.5*uu)}}
+    steps=0};
+  const eqInto=(arr,i,rho,u,v)=>{const uu=u*u+v*v;for(let k=0;k<9;k++){const eu=EX[k]*u+EY[k]*v;arr[k*N+i]=W[k]*rho*(1+3*eu+4.5*eu*eu-1.5*uu)}};
+  const setRe=Re=>{nu=U0*D/Re};
+  const step=()=>{
+    const tau0=3*nu+0.5;const fe=FE,feq=FQ;
+    for(let y=0;y<NY;y++){for(let x=0;x<NX;x++){const i=y*NX+x;if(solid[i]){ux[i]=0;uy[i]=0;continue}
+      let rho=0,mx=0,my=0;const fk=fe;
+      for(let k=0;k<9;k++){const v=f[k*N+i];fk[k]=v;rho+=v;mx+=EX[k]*v;my+=EY[k]*v}
+      const u=mx/rho,v=my/rho;ux[i]=u;uy[i]=v;const uu=u*u+v*v;
+      let pxx=0,pyy=0,pxy=0;
+      for(let k=0;k<9;k++){const eu=EX[k]*u+EY[k]*v;const q=W[k]*rho*(1+3*eu+4.5*eu*eu-1.5*uu);feq[k]=q;const ne=fk[k]-q;pxx+=EX[k]*EX[k]*ne;pyy+=EY[k]*EY[k]*ne;pxy+=EX[k]*EY[k]*ne}
+      const Q=Math.sqrt(pxx*pxx+pyy*pyy+2*pxy*pxy);
+      const tau=0.5*(tau0+Math.sqrt(tau0*tau0+18*1.41421*CS2*Q/rho));const om=1/tau;
+      for(let k=0;k<9;k++){const fp=fk[k]-om*(fk[k]-feq[k]);const nx=x+EX[k],ny=y+EY[k];
+        if(nx<0||nx>=NX||ny<0||ny>=NY)continue;const j=ny*NX+nx;
+        if(solid[j])g[OP[k]*N+i]=fp;else g[k*N+j]=fp}}}
+    // boundaries: inlet, top and bottom at free stream; outlet copies
+    const wob=U0*0.002*Math.sin(steps*0.013)+U0*0.001*(Math.random()-0.5);for(let y=0;y<NY;y++){eqInto(g,y*NX,1,U0,wob);const i=y*NX+NX-1,j=i-1;for(let k=0;k<9;k++)g[k*N+i]=g[k*N+j]}
+    for(let x=0;x<NX;x++){eqInto(g,x,1,U0,0);eqInto(g,(NY-1)*NX+x,1,U0,0)}
+    const t=f;f=g;g=t;steps++};
+  const advectDye=(S)=>{
+    for(let y=0;y<NY;y++)for(let x=0;x<NX;x++){const i=y*NX+x;if(solid[i]){dye2[i]=0;continue}
+      let sx=x-ux[i]*S,sy=y-uy[i]*S;if(sx<0)sx=0;if(sx>NX-1.001)sx=NX-1.001;if(sy<0)sy=0;if(sy>NY-1.001)sy=NY-1.001;
+      const x0=sx|0,y0=sy|0,ax=sx-x0,ay=sy-y0,j=y0*NX+x0;
+      dye2[i]=(dye[j]*(1-ax)+dye[j+1]*ax)*(1-ay)+(dye[j+NX]*(1-ax)+dye[j+NX+1]*ax)*ay}
+    const sp=Math.max(4,Math.round(NY/9));
+    for(let y=0;y<NY;y++){const on=(y%sp)<Math.max(1.5,sp*0.32)?1:0;for(let x=0;x<3;x++)dye2[y*NX+x]=on}
+    const t=dye;dye=dye2;dye2=t};
+  const curl=()=>{for(let y=1;y<NY-1;y++)for(let x=1;x<NX-1;x++){const i=y*NX+x;vort[i]=(uy[i+1]-uy[i-1])-(ux[i+NX]-ux[i-NX])}};
+  const ok=()=>{const i=((NY/2)|0)*NX+NX-3;return isFinite(ux[i])&&Math.abs(ux[i])<0.5};
+  return{init,setRe,step,advectDye,curl,ok,get cx(){return cxp},get cy(){return cyp},get NX(){return NX},get NY(){return NY},get D(){return D},get steps(){return steps},get dye(){return dye},get vort(){return vort},get solid(){return solid},get ux(){return ux},get uy(){return uy},U0};
+})();
+const hero={cv:$('flowCv'),spin:false,play:!RM,off:document.createElement('canvas'),spf:4,Re:100,warm:0};
+const heroRe=()=>{const s=+$('hRe').value;return Math.round(10**(1+s*0.0233))};
+const heroGrid=()=>{const[w,h]=sz(hero.cv);if(!w)return;const nx=w<640?150:220;const ny=Math.max(48,Math.min(110,Math.round(nx*h/w)));
+  if(nx!==LB.NX||ny!==LB.NY){LB.init(nx,ny);LB.setRe(hero.Re);hero.off.width=nx;hero.off.height=ny;hero.img=hero.off.getContext('2d').createImageData(nx,ny);hero.warm=0}};
+const heroText=()=>{const Re=hero.Re;$('hReO').textContent='Re '+fmt(Re);
+  const regime=Re<47?'steady wake: two still eddies sit behind the obstacle':Re<180?'regular vortex street: swirls leave alternately top and bottom':Re<600?'vortex street with ragged edges':'messy wake; real 3D flow would now be fully turbulent behind it';
+  $('hRead').innerHTML=`<span><b>${fmt(Re)}</b>toy Reynolds number</span><span>${regime}</span>`};
+const heroDraw=()=>{const[c,w,h]=fitCanvas(hero.cv);const nx=LB.NX,ny=LB.NY;if(!nx)return;const d=hero.img.data,dye=LB.dye,so=LB.solid;
+  if(hero.spin){LB.curl();const v=LB.vort;const sc=1/(LB.U0/LB.D*2.2);
+    for(let i=0;i<nx*ny;i++){const p=i*4;if(so[i]){d[p]=70;d[p+1]=76;d[p+2]=100;d[p+3]=255;continue}let q=Math.max(-1,Math.min(1,v[i]*sc));
+      if(q>=0){d[p]=10+(0-10)*q;d[p+1]=14+(167-14)*q;d[p+2]=33+(174-33)*q}else{q=-q;d[p]=10+(210-10)*q;d[p+1]=14+(106-14)*q;d[p+2]=33+(73-33)*q}d[p+3]=255}}
+  else{for(let i=0;i<nx*ny;i++){const p=i*4;if(so[i]){d[p]=70;d[p+1]=76;d[p+2]=100;d[p+3]=255;continue}const q=Math.max(0,Math.min(1,dye[i]));
+      let r,gg,b;if(q<0.75){const t=q/0.75;r=8+(0-8)*t;gg=11+(150-11)*t;b=26+(160-26)*t}else{const t=(q-0.75)/0.25;r=0+170*t;gg=150+92*t;b=160+80*t}d[p]=r;d[p+1]=gg;d[p+2]=b;d[p+3]=255}}
+  hero.off.getContext('2d').putImageData(hero.img,0,0);c.imageSmoothingEnabled=true;c.clearRect(0,0,w,h);c.drawImage(hero.off,0,0,w,h);
+  {const sx=w/nx,sy=h/ny;c.fillStyle='#464c64';c.beginPath();c.ellipse((LB.cx+0.5)*sx,(LB.cy+0.5)*sy,LB.D/2*sx+0.5,LB.D/2*sy+0.5,0,0,6.3);c.fill()}
+  c.font='12.5px Inter,sans-serif';c.fillStyle='#b3bad0';c.textAlign='right';c.fillText(hero.spin?'teal: spins one way · terracotta: the other':'flow →',w-10,18)};
+const heroAdvance=n=>{for(let s=0;s<n;s++)LB.step();LB.advectDye(n);if(!LB.ok()){LB.init(LB.NX,LB.NY);LB.setRe(hero.Re)}};
+const heroLoop=loop($('flowBox'),()=>{const t0=performance.now();heroAdvance(hero.spf);const dt=performance.now()-t0;if(dt>10&&hero.spf>2)hero.spf--;else if(dt<5&&hero.spf<10)hero.spf++;heroDraw()});
+const heroWarm=()=>{heroGrid();let n=0;const chunk=()=>{for(let i=0;i<12;i++)heroAdvance(5);heroDraw();n++;if(n<40&&!hero.play)setTimeout(chunk,0)};chunk()};
+$('hRe').addEventListener('input',()=>{hero.Re=heroRe();LB.setRe(hero.Re);heroText();if(!hero.play){heroWarm()}});
+$('hView').addEventListener('click',()=>{hero.spin=!hero.spin;$('hView').setAttribute('aria-pressed',String(hero.spin));$('hView').textContent=hero.spin?'Show dye':'Show spin';heroDraw()});
+$('hPlay').addEventListener('click',()=>{hero.play=!hero.play;heroLoop.on=hero.play;$('hPlay').setAttribute('aria-pressed',String(hero.play));$('hPlay').textContent=hero.play?'Pause':'Play';heroLoop.start()});
+watch(hero.cv,()=>{heroGrid();heroDraw()});
+hero.Re=heroRe();heroText();heroGrid();LB.setRe(hero.Re);
+heroLoop.on=hero.play;if(!hero.play){$('hPlay').setAttribute('aria-pressed','false');$('hPlay').textContent='Play';setTimeout(heroWarm,50)}
+
+/* =========================================================
+   PART 1: dye in a pipe + Reynolds ladder
+   ========================================================= */
+const RE_PRE=[['E. coli',6e-5,'a bacterium swimming at 30 µm/s'],['Goldfish',1e4,'a goldfish cruising at 20 cm/s'],['Garden hose',3.2e4,'water at 2 m/s in a 16 mm hose'],['Golf drive',2e5,'a golf ball at 160 mph'],['Swimmer',2.7e6,'a person swimming at 1.5 m/s'],['Car',9e6,'a car at 30 m/s (67 mph), by length'],['Jet airliner',3.8e8,'a 60 m airliner at 250 m/s, at cruising height'],['Jet stream',7.7e11,'a 500 km wide jet stream at 60 m/s']];
+$('s1Pre').innerHTML=RE_PRE.map(([n,r])=>`<button data-r="${Math.log10(r)}">${n}</button>`).join('');
+const p1={parts:[],puffs:[],t:0,Re:2500};
+const regime=Re=>Re<1700?0:Re<2040?1:Re<2800?2:3;
+const s1Text=()=>{const Re=p1.Re;$('s1Big').textContent=sci(Re,2);const r=regime(Re);
+  $('s1Tag').textContent=['laminar: the thread stays straight','transient puffs that die out','puffs persist and multiply','turbulent'][r];
+  $('s1ReO').textContent=sci(Re,2);
+  let best=RE_PRE[0],bd=1e9;RE_PRE.forEach(p=>{const d=Math.abs(Math.log10(p[1])-Math.log10(Re));if(d<bd){bd=d;best=p}});
+  const hose=Re*1e-6/0.016;
+  ms('s1Ms',[[sci(hose,2)+' m/s','water speed in a 16 mm hose for this Re'],[best[0],'closest preset: '+best[2]+(bd>0.5?' ('+fmt(10**bd,0)+'× away)':'')],[Re>=2040?(Re/2040>1e5?sci(Re/2040,2):fmt(Re/2040,Re>2e4?0:1))+'×':(2040/Re>1e5?sci(2040/Re,2):fmt(2040/Re,Re<200?0:1))+'× below',Re>=2040?'past the pipe tipping point of 2,040':'the pipe tipping point']]);
+  s1Ladder()};
+const s1Ladder=()=>{const svg=$('s1Svg');const[W,H]=sz(svg);if(!W)return;const x0=-5,x1=12,X=v=>14+(v-x0)/(x1-x0)*(W-28);let s=`<line x1="${X(x0)}" x2="${X(x1)}" y1="30" y2="30" stroke="var(--line)" stroke-width="6" stroke-linecap="round"/>`;
+  s+=`<rect x="${X(Math.log10(2040))}" y="26" width="${X(12)-X(Math.log10(2040))}" height="8" rx="4" fill="var(--c3)" opacity=".35"/>`;
+  const step=W<460?3:W<760?2:1;for(let e=(W<460?-3:W<760?-4:-5);e<=12;e+=step)s+=`<text class="n" x="${X(e)}" y="56" text-anchor="middle">10${sup(e)}</text>`;
+  RE_PRE.forEach(([n,r],i)=>{const lx=X(Math.log10(r));s+=`<circle cx="${lx}" cy="30" r="3.5" fill="var(--c1)"/>`});
+  const cx=X(Math.log10(p1.Re));s+=`<line x1="${cx}" x2="${cx}" y1="14" y2="44" stroke="var(--teal-t)" stroke-width="3"/><text class="k" x="${Math.max(30,Math.min(W-30,cx))}" y="11" text-anchor="middle" style="font-size:12px">you are here</text>`;
+  s+=`<text x="${X(Math.log10(2040))+4}" y="72" style="font-size:11.5px">turbulent in a pipe →</text>`;svg.innerHTML=s};
+const randn=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(6.283*v)};
+const s1Step=dt=>{const Re=p1.Re,r=regime(Re);p1.t+=dt;const spd=0.32;
+  // spawn dye at inlet
+  for(let i=0;i<3;i++)p1.parts.push({x:0,y:(Math.random()-0.5)*0.03,age:0});
+  // puffs
+  if(r>=1&&r<3){const rate=r===1?0.35:0.5+(Re-2040)/760*1.2;if(Math.random()<rate*dt)p1.puffs.push({x:0.02,w:0.06,life:r===1?0.6+Math.random()*0.8:99})}
+  p1.puffs.forEach(p=>{p.x+=spd*0.9*dt;p.life-=dt;if(r===1&&p.life<0)p.w-=0.12*dt;if(r===2)p.w=Math.min(0.12,p.w+0.01*dt)});
+  if(r===2&&Re>2300)p1.puffs.forEach(p=>{if(!p.split&&p.x>0.35&&Math.random()<(Re-2300)/2000*dt*3){p.split=1;p1.puffs.push({x:p.x+0.1,w:0.05,life:99,split:1})}});
+  p1.puffs=p1.puffs.filter(p=>p.x<1.2&&p.w>0.005);
+  const onset=r===3?Math.max(0.03,0.55-(Math.log10(Re)-Math.log10(2800))*0.9):2;
+  const kD=r===3?Math.min(0.9,0.25+0.12*Math.log10(Re/2800+1)):0.35;
+  for(const q of p1.parts){const u=1.5*(1-q.y*q.y);let turb=q.x>onset;for(const p of p1.puffs)if(Math.abs(q.x-p.x)<p.w)turb=true;
+    q.x+=spd*(turb?1.0:u)*dt;if(turb){q.y+=randn()*kD*Math.sqrt(dt);if(q.y>0.98)q.y=1.96-q.y;if(q.y<-0.98)q.y=-1.96-q.y}q.age+=dt}
+  p1.parts=p1.parts.filter(q=>q.x<1.02);if(p1.parts.length>2600)p1.parts.splice(0,p1.parts.length-2600)};
+const s1Draw=()=>{const[c,w,h]=fitCanvas($('s1Cv'));const pad=14,top=h*0.22,bot=h*0.78,mid=(top+bot)/2,hr=(bot-top)/2;
+  c.clearRect(0,0,w,h);c.fillStyle='#0d1330';c.fillRect(pad,top,w-2*pad,bot-top);c.strokeStyle='#5a6288';c.lineWidth=2;c.beginPath();c.moveTo(pad,top);c.lineTo(w-pad,top);c.moveTo(pad,bot);c.lineTo(w-pad,bot);c.stroke();
+  c.fillStyle='rgba(46,196,203,0.55)';for(const q of p1.parts){c.fillRect(pad+q.x*(w-2*pad)-1,mid+q.y*hr*0.96-1,2.2,2.2)}
+  c.fillStyle='#b3bad0';c.font='12px Inter,sans-serif';c.textAlign='left';c.fillText('dye in',pad,top-8);c.textAlign='right';c.fillText('flow →',w-pad,top-8)};
+const s1Loop=loop($('s1Fig'),dt=>{s1Step(dt);s1Draw()});
+const s1Static=()=>{p1.parts=[];p1.puffs=[];for(let i=0;i<500;i++)s1Step(0.016);s1Draw()};
+$('s1Re').addEventListener('input',()=>{p1.Re=10**+$('s1Re').value;s1Text();if(RM)s1Static()});
+document.querySelectorAll('#s1Pre button').forEach(b=>b.addEventListener('click',()=>{$('s1Re').value=b.dataset.r;p1.Re=10**+b.dataset.r;s1Text();if(RM)s1Static()}));
+watch($('s1Svg'),s1Ladder);watch($('s1Cv'),s1Draw);
+p1.Re=10**+$('s1Re').value;s1Text();if(RM){s1Loop.on=false;s1Static()}
+
+/* =========================================================
+   PART 2: shell-model cascade
+   ========================================================= */
+const SH={n:10,E:new Float64Array(10),k:Array.from({length:10},(_,i)=>2**i),heat:0,inp:0,stir:false,nu:1e-3,flux:new Float64Array(10),rot:new Float64Array(10),pulseT:-1,arr:-1,t:0};
+const s2Nu=()=>{const s=+$('s2Nu').value/100;return 10**(-1.6-s*1.6)};
+const s2Step=dt=>{const n=SH.n,E=SH.E,k=SH.k;const sub=Math.ceil(dt/0.002);const h=dt/sub;
+  for(let s=0;s<sub;s++){const Pi=SH.flux;for(let i=0;i<n;i++)Pi[i]=i<n-1?k[i]*Math.pow(Math.max(E[i],0),1.5):0;
+    if(SH.stir){E[0]+=h;SH.inp+=h}
+    for(let i=0;i<n;i++){const d=2*SH.nu*k[i]*k[i]*E[i];const out=Pi[i],inn=i?Pi[i-1]:0;E[i]+=h*(inn-out-d);if(E[i]<0)E[i]=0;SH.heat+=h*d}
+    SH.t+=h}
+  for(let i=0;i<n;i++)SH.rot[i]+=dt*k[i]*Math.sqrt(E[i])*0.6;
+  if(SH.pulseT>=0&&SH.arr<0){let tot=0,small=0;for(let i=0;i<n;i++){tot+=E[i];}const dis=SH.heat-SH.heat0;if(dis>0.5*SH.kick)SH.arr=SH.t-SH.pulseT}};
+const s2Read=()=>{const tot=SH.E.reduce((a,b)=>a+b,0);const frac=SH.inp>0?SH.heat/SH.inp:0;$('s2Big').textContent=fmt(Math.min(1,frac)*100)+'%';
+  const kEta=Math.pow(1/(SH.nu**3),0.25);let si=0;for(let i=0;i<SH.n;i++)if(SH.E[i]>0.02*Math.pow(2,-2*i/3))si=i;const tt=i=>SH.E[i]>1e-6?fmt(1/(SH.k[i]*Math.sqrt(SH.E[i])),2)+' t':'idle';const tb=tt(0),ts=tt(si);const shell=Math.max(0,Math.min(9,Math.log2(kEta)));
+  ms('s2Ms',[[fmt(tot,2),'energy held in eddies now'],[fmt(SH.heat,1)+' of '+fmt(SH.inp,1),'energy turned to heat, of energy put in'],[tb,'one turn of the biggest eddy'],[ts,'one turn of size '+(si+1)+', the smallest busy one'],['size '+fmt(shell+1,0)+' of 10','where viscosity takes over']])};
+const s2Draw=()=>{const[c,w,h]=fitCanvas($('s2Cv'));c.clearRect(0,0,w,h);const n=SH.n;const left=12,right=w-56,colW=(right-left)/n;const cy=h*0.46;
+  const ref=0.9;const c3=[0,167,174];
+  for(let i=0;i<n;i++){const cx=left+colW*(i+0.5);const R=Math.max(2.2,Math.min(colW*0.46,h*0.2)*Math.pow(0.78,i));const cnt=Math.min(6,1+Math.floor(i/1.6));
+    const lev=Math.min(1,Math.pow(SH.E[i]/(ref*Math.pow(2,-2*i/3)),0.7));
+    for(let j=0;j<cnt;j++){const yy=cy+(j-(cnt-1)/2)*R*2.3;if(Math.abs(yy-cy)>h*0.36)continue;
+      c.strokeStyle=`rgba(${c3[0]},${c3[1]},${c3[2]},${0.12+0.88*lev})`;c.lineWidth=Math.max(1,R*0.22);
+      const a0=SH.rot[i]*(j%2?-1:1)+j;c.beginPath();c.arc(cx,yy,R,a0,a0+4.4);c.stroke();
+      c.fillStyle=`rgba(180,250,245,${0.85*lev})`;c.beginPath();c.arc(cx+R*Math.cos(a0+4.4),yy+R*Math.sin(a0+4.4),Math.max(1,R*0.18),0,6.3);c.fill()}
+    if(i<n-1){const fl=Math.min(1,SH.flux[i]/1.2);c.strokeStyle=`rgba(156,173,241,${0.15+0.75*fl})`;c.lineWidth=1+4*fl;const ax=left+colW*(i+1);c.beginPath();c.moveTo(ax-5,h*0.86);c.lineTo(ax+5,h*0.86);c.stroke();c.beginPath();c.moveTo(ax+5,h*0.86-4);c.lineTo(ax+9,h*0.86);c.lineTo(ax+5,h*0.86+4);c.fillStyle=c.strokeStyle;c.fill()}}
+  // heat column
+  let dis=0;for(let i=0;i<n;i++)dis+=2*SH.nu*SH.k[i]**2*SH.E[i];const hl=Math.min(1,dis/1.2);
+  c.fillStyle=`rgba(210,106,73,${0.18+0.8*hl})`;c.fillRect(w-44,h*0.2,32,h*0.56);c.fillStyle='#e8ebf3';c.font='12px Inter,sans-serif';c.textAlign='center';c.fillText('heat',w-28,h*0.16);
+  c.fillStyle='#b3bad0';c.textAlign='left';c.fillText('big eddies',left,h-6);c.textAlign='right';c.fillText('small',right,h-6)};
+const s2Loop=loop($('s2Fig'),dt=>{s2Step(dt*1.2);s2Draw();s2Read()});s2Loop.on=!RM;
+const s2Kick=()=>{SH.E[0]+=3;SH.inp+=3;SH.kick=3;SH.heat0=SH.heat;SH.pulseT=SH.t;SH.arr=-1;if(RM){for(let i=0;i<200;i++)s2Step(0.02);s2Draw();s2Read()}};
+$('s2Kick').addEventListener('click',s2Kick);
+$('s2Stir').addEventListener('click',()=>{SH.stir=!SH.stir;$('s2Stir').setAttribute('aria-pressed',String(SH.stir));if(RM){for(let i=0;i<300;i++)s2Step(0.02);s2Draw();s2Read()}});
+$('s2Reset').addEventListener('click',()=>{SH.E.fill(0);SH.heat=0;SH.inp=0;SH.arr=-1;SH.pulseT=-1;s2Draw();s2Read()});
+$('s2Nu').addEventListener('input',()=>{SH.nu=s2Nu();$('s2NuO').textContent=+$('s2Nu').value<34?'thick':+$('s2Nu').value<67?'medium':'thin'});
+watch($('s2Cv'),s2Draw);
+SH.nu=s2Nu();$('s2NuO').textContent='medium';SH.stir=true;$('s2Stir').setAttribute('aria-pressed','true');for(let i=0;i<150;i++)s2Step(0.02);s2Draw();s2Read();
+
+/* =========================================================
+   PART 3: Kolmogorov spectrum, Pope model
+   ========================================================= */
+const NU={air:1.5e-5,water:1.0e-6};let s3f='water';
+const popeE=(k,eps,L,nu)=>{const et=Math.pow(nu**3/eps,0.25);const fL=Math.pow((k*L)/Math.sqrt((k*L)**2+6.78),5/3+2);const fe=Math.exp(-5.2*(Math.pow((k*et)**4+0.4**4,0.25)-0.4));return 1.5*Math.pow(eps,2/3)*Math.pow(k,-5/3)*fL*fe};
+const fitSlope=(lo,hi,eps,L,nu)=>{const n=60;let sx=0,sy=0,sxx=0,sxy=0;for(let i=0;i<n;i++){const k=lo*Math.pow(hi/lo,i/(n-1));const x=Math.log(k),y=Math.log(popeE(k,eps,L,nu));sx+=x;sy+=y;sxx+=x*x;sxy+=x*y}return(n*sxy-sx*sy)/(n*sxx-sx*sx)};
+const s3=()=>{const eps=10**+$('s3Eps').value,nu=NU[s3f],L=1;$('s3EpsO').textContent=sci(eps,2)+' W/kg';
+  const et=Math.pow(nu**3/eps,0.25),kE=1/et;const lo=20/L,hi=0.05*kE;const okR=hi>lo*2;const sl=okR?fitSlope(lo,hi,eps,L,nu):NaN;
+  $('s3Big').textContent=okR?fmt(sl,3):'n/a';
+  ms('s3Ms',[[fmt(et*1000,et<1e-3?3:2)+' mm','Kolmogorov scale η'],[fmt(L/et,0),'big to small eddy ratio, L/η'],[okR?fmt(Math.log10(hi/lo),1)+' decades':'too short','width of the fitting window'],['−1.667','Kolmogorov\'s slope']]);
+  const svg=$('s3Svg');const kmax=3*kE;const x0=0.1,x1=Math.max(1e3,10**Math.ceil(Math.log10(kmax)));
+  const Emax=popeE(1.3,eps,L,nu)*4;const y1=10**Math.ceil(Math.log10(Emax));const y0=y1*1e-12;
+  const nar=sz(svg)[0]<460;const xt=[];for(let e=-1;e<=Math.log10(x1);e+=(Math.log10(x1)>5||nar?2:1))xt.push(10**e);const yt=[];for(let e=Math.log10(y0);e<=Math.log10(y1)+0.01;e+=3)yt.push(10**e);
+  const c=chart(svg,{x0,x1,y0,y1,logx:1,logy:1,xt,yt,xl:v=>'10'+sup(Math.round(Math.log10(v))),yl:v=>'10'+sup(Math.round(Math.log10(v))),xn:'wavenumber k, per meter (small eddies →)',yn:'energy E(k)',ml:52});if(!c)return;
+  let s=c.s;const ib0=Math.max(x0,10/L),ib1=Math.min(x1,0.1*kE);
+  if(ib1>ib0)s+=`<rect x="${c.X(ib0)}" y="${c.m.t}" width="${c.X(ib1)-c.X(ib0)}" height="${c.H-c.m.t-c.m.b}" fill="var(--c1)" opacity=".08"/><text x="${(c.X(ib0)+c.X(ib1))/2}" y="${c.m.t+16}" text-anchor="middle" class="k" style="font-size:12px">inertial range</text>`;
+  const db0=Math.max(ib1,0.1*kE);if(db0<x1)s+=`<rect x="${c.X(db0)}" y="${c.m.t}" width="${c.X(x1)-c.X(db0)}" height="${c.H-c.m.t-c.m.b}" fill="var(--c2)" opacity=".08"/><text x="${c.X(x1)-4}" y="${c.m.t+32}" text-anchor="end" style="font-size:12px">dissipation</text>`;
+  const pts=[];for(let i=0;i<=240;i++){const k=x0*Math.pow(x1/x0,i/240);const E=popeE(k,eps,L,nu);if(E<y0)break;pts.push([k,E])}
+  s+=`<path d="${path(pts,c.X,c.Y)}" fill="none" stroke="var(--c1)" stroke-width="3"/>`;
+  const km=Math.sqrt(Math.max(lo,1)*Math.max(hi,lo*1.5));const Em=1.5*Math.pow(eps,2/3)*Math.pow(km,-5/3);const ra=1/30,rb=30;
+  s+=`<path d="M${c.X(km*ra)},${c.Y(Em*Math.pow(ra,-5/3))} L${c.X(Math.min(x1,km*rb))},${c.Y(Em*Math.pow(Math.min(x1/km,rb),-5/3))}" stroke="var(--c2)" stroke-width="2" stroke-dasharray="6 5"/>`;
+  {const xe=Math.min(x1,km*rb),ye=Em*Math.pow(xe/km,-5/3);s+=`<text x="${c.X(xe)}" y="${c.Y(ye)-10}" text-anchor="end" style="fill:var(--terra-t);font-size:12.5px">slope −5/3</text>`}
+  s+=`<line x1="${c.X(kE)}" x2="${c.X(kE)}" y1="${c.m.t+40}" y2="${c.H-c.m.b}" stroke="var(--muted)" stroke-dasharray="2 4"/><text x="${c.X(kE)-4}" y="${c.m.t+52}" text-anchor="end" style="font-size:12px">1/η</text>`;
+  svg.innerHTML=s};
+$('s3Eps').addEventListener('input',s3);
+document.querySelectorAll('#s3Fl button').forEach(b=>b.addEventListener('click',()=>{s3f=b.dataset.f;document.querySelectorAll('#s3Fl button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));s3()}));
+watch($('s3Svg'),s3);
+
+/* =========================================================
+   PART 4: DNS cost
+   ========================================================= */
+const FLOWS=[['Stirred coffee',0.1,0.05,0.47e-6,'10 cm/s, 5 cm spoon'],['River',1,2,1e-6,'1 m/s, 2 m deep'],['Car',30,4.5,1.5e-5,'30 m/s, 4.5 m long'],['Airliner',250,60,3.9e-5,'250 m/s, 60 m, at cruise'],['Atmosphere near ground',5,1000,1.5e-5,'5 m/s, 1 km layer',3e-3],['Jet stream',60,5e5,3.9e-5,'60 m/s, 500 km wide',1e-3]];
+const SUST=0.1*2.1984e18,FPP=1000,TURN=10,YR=3.156e7;
+const dnsCost=Re=>{const r=Math.pow(Re,0.75);const pts=r**3,stp=TURN*r,fl=FPP*pts*stp,sec=fl/SUST;return{r,pts,stp,fl,sec}};
+const dur=s=>s<1?sig(s*1000,2)+' ms':s<120?sig(s,2)+' s':s<7200?sig(s/60,2)+' min':s<2*86400?sig(s/3600,2)+' hours':s<YR?sig(s/86400,2)+' days':s/YR<1e5?sig(s/YR,2)+' years':sci(s/YR,2)+' years';
+let s4sel=3;
+$('s4Pre').innerHTML=FLOWS.map((f,i)=>`<button data-i="${i}" aria-pressed="${i===s4sel}">${f[0]}</button>`).join('');
+const s4=(fromPreset)=>{let Re,label;if(fromPreset!==undefined){const f=FLOWS[fromPreset];Re=f[1]*f[2]/f[3];$('s4Re').value=Math.log10(Re).toFixed(2);label=f}else{Re=10**+$('s4Re').value;label=null}
+  $('s4ReO').textContent=sci(Re,2);const c=dnsCost(Re);$('s4Big').textContent=dur(c.sec);
+  const lines=[];if(label){const[n,U,L,nu,,epsT]=label;lines.push(`Re = ${sig(U,2)} × ${sig(L,2)} ÷ ${sci(nu,2)} = ${sci(Re,2)}`);const eps=epsT||U**3/L,eta=Math.pow(nu**3/eps,0.25),etaS=eta<1e-3?sig(eta*1e6,2)+' µm':sig(eta*1000,2)+' mm';lines.push(epsT?`ε ≈ ${fmt(eps,3)} W/kg (typical value; EDR = ε<sup>1/3</sup> = ${fmt(Math.cbrt(eps),2)}), so η = ${etaS}`:`ε ≈ U³/L = ${sci(eps,2)} W/kg, so η = ${etaS}`)}
+  lines.push(`points = (Re<sup>3/4</sup>)³ = ${sci(c.pts,2)}`,`steps = 10 × Re<sup>3/4</sup> = ${sci(c.stp,2)}`,`work = 1,000 × points × steps = ${sci(c.fl,2)} operations`,`time = work ÷ 2.2 × 10¹⁷ per second = ${dur(c.sec)}`);
+  $('s4Eq').innerHTML=lines.map(l=>`<div>${l}</div>`).join('');
+  const rec=3.5e13;
+  ms('s4Ms',[[sci(c.r,2),'biggest eddy ÷ smallest'],[(c.pts/rec>1e6?sci(c.pts/rec,2):sig(c.pts/rec,2))+'×','grid points compared with the 35 trillion record'],[bytes(c.pts*160),'memory at 160 bytes per point']]);
+  const all=FLOWS.map(f=>[f[0],f[1]*f[2]/f[3]]);const lp=Math.log10(dnsCost(7.7e11).pts);
+  $('s4Rows').innerHTML=[['Record DNS',null,rec]].concat(all.map(a=>[a[0],a[1],dnsCost(a[1]).pts])).map(([n,R,p])=>`<div class="row${label&&n===label[0]?' me':''}"><span>${n}</span><div class="bar"><i style="width:${(Math.max(0,Math.log10(p))/lp*100).toFixed(1)}%;${R===null?'background:var(--c4)':''}"></i></div><em>${sci(p,1)}</em></div>`).join('')+'<p class="sub" style="margin:6px 0 0">Grid points needed, on a logarithmic bar. Ochre is the record 32,768³ 3D turbulence DNS.</p>';
+  document.querySelectorAll('#s4Pre button').forEach(b=>b.setAttribute('aria-pressed',String(label&&+b.dataset.i===FLOWS.indexOf(label))))};
+document.querySelectorAll('#s4Pre button').forEach(b=>b.addEventListener('click',()=>s4(+b.dataset.i)));
+$('s4Re').addEventListener('input',()=>s4());
+s4(3);
+
+/* =========================================================
+   PART 5: golf
+   ========================================================= */
+const GB={m:0.04593,D:0.04267,rho:1.2,nu:1.5e-5,g:9.81};GB.A=Math.PI*GB.D*GB.D/4;
+const lg=Math.log10;
+const CdS=Re=>{if(Re<2e5)return 0.47;if(Re<3.8e5){const f=(lg(Re)-lg(2e5))/(lg(3.8e5)-lg(2e5));return 0.47-0.37*f}if(Re<1e6){const f=(lg(Re)-lg(3.8e5))/(lg(1e6)-lg(3.8e5));return 0.10+0.08*f}return 0.18};
+const CdD=Re=>{if(Re<4e4)return 0.5;if(Re<8e4){const f=(lg(Re)-lg(4e4))/(lg(8e4)-lg(4e4));return 0.5-0.25*f}return 0.25+0.02*Math.min(1,(lg(Re)-lg(8e4)))};
+const fly=(Cd,Cl,v0,ang)=>{let vx=v0*Math.cos(ang*Math.PI/180),vy=v0*Math.sin(ang*Math.PI/180),x=0,y=0,t=0,ymax=0;const dt=0.004,pts=[[0,0]];
+  while(y>=0&&t<20){const v=Math.hypot(vx,vy),Re=v*GB.D/GB.nu,cd=Cd(Re),q=0.5*GB.rho*GB.A*v*v/GB.m;const ax=-q*cd*vx/v-q*Cl*vy/v,ay=-GB.g-q*cd*vy/v+q*Cl*vx/v;vx+=ax*dt;vy+=ay*dt;x+=vx*dt;y+=vy*dt;t+=dt;ymax=Math.max(ymax,y);if(((t/dt)|0)%10===0)pts.push([x,Math.max(0,y)])}
+  pts.push([x,0]);return{x,t,ymax,pts}};
+const s5=()=>{const mph=+$('s5V').value,ang=+$('s5A').value,v0=mph*0.44704;$('s5VO').textContent=mph+' mph';$('s5AO').textContent=ang+'°';
+  const d=fly(CdD,0.17,v0,ang),sm=fly(CdS,0.08,v0,ang);const Re0=v0*GB.D/GB.nu;
+  $('s5Big').textContent=fmt(d.x/0.9144)+' yd';
+  ms('s5Ms',[[fmt(sm.x/0.9144)+' yd','smooth ball carry'],[fmt(sm.x/d.x*100)+'%','smooth as a share of dimpled'],[sci(Re0,2),'Reynolds number at launch'],['≈ '+fmt(Math.round(3.8e5*GB.nu/GB.D/0.44704/10)*10)+' mph','where a smooth ball\'s drag bottoms out (Re 3.8 × 10⁵)']]);
+  const c=chart($('s5Svg1'),{x0:2e4,x1:1e6,y0:0,y1:0.6,logx:1,xt:[2e4,1e5,1e6],xl:v=>v===2e4?'2 × 10⁴':v===1e5?'10⁵':'10⁶',yt:[0,0.2,0.4,0.6],yl:v=>fmt(v,1),yn:'drag coefficient',xn:'Reynolds number',ml:40});
+  if(c){let s=c.s;const pS=[],pD=[];for(let i=0;i<=160;i++){const R=2e4*Math.pow(50,i/160);pS.push([R,CdS(R)]);pD.push([R,CdD(R)])}
+    s+=`<path d="${path(pD,c.X,c.Y)}" fill="none" stroke="var(--c1)" stroke-width="3"/><path d="${path(pS,c.X,c.Y)}" fill="none" stroke="var(--c2)" stroke-width="3"/>`;
+    const xr=Math.min(1e6,Math.max(2e4,Re0));s+=`<line x1="${c.X(xr)}" x2="${c.X(xr)}" y1="${c.Y(0.6)}" y2="${c.Y(0)}" stroke="var(--teal-t)" stroke-width="2" stroke-dasharray="4 4"/><text class="k" x="${c.X(xr)+(xr>3e5?-5:5)}" y="${c.Y(0.56)}" text-anchor="${xr>3e5?'end':'start'}" style="font-size:12px">launch</text>`;
+    s+=`<text x="${c.X(5.5e5)}" y="${c.Y(0.14)-6}" style="fill:var(--terra-t);font-size:12px" text-anchor="middle">smooth crisis</text>`;
+    $('s5Svg1').innerHTML=s}
+  const xm=Math.max(260,Math.ceil(d.x/0.9144/50)*50),ym=Math.max(40,Math.ceil(Math.max(d.ymax,sm.ymax)/0.9144/10)*10);
+  const c2=chart($('s5Svg2'),{x0:0,x1:xm,y0:0,y1:ym,xt:[0,xm/2,xm],xl:v=>fmt(v)+' yd',yt:[0,ym],yl:v=>fmt(v),ml:34,yn:'height, yd'});
+  if(c2){let s=c2.s;const yd=p=>[p[0]/0.9144,p[1]/0.9144];s+=`<path d="${path(d.pts.map(yd),c2.X,c2.Y)}" fill="none" stroke="var(--c1)" stroke-width="3"/><path d="${path(sm.pts.map(yd),c2.X,c2.Y)}" fill="none" stroke="var(--c2)" stroke-width="3"/>`;
+    s+=`<text class="n" x="${c2.X(d.x/0.9144)}" y="${c2.Y(0)-8}" text-anchor="end" style="fill:var(--indigo)">${fmt(d.x/0.9144)}</text><text class="n" x="${c2.X(sm.x/0.9144)}" y="${c2.Y(0)-8}" text-anchor="end" style="fill:var(--terra-t)">${fmt(sm.x/0.9144)}</text>`;
+    $('s5Svg2').innerHTML=s}};
+['s5V','s5A'].forEach(i=>$(i).addEventListener('input',s5));
+watch($('s5Svg1'),s5);
+
+/* =========================================================
+   PART 6: vortex street + Aeolian tone
+   ========================================================= */
+const S6P=[['Kite string, 1 mm',-3],['Wire, 2 mm',-2.7],['Power line, 2.5 cm',-1.6],['Flagpole, 10 cm',-1],['Chimney, 3 m',0.477]];
+$('s6Pre').innerHTML=S6P.map(([n,v])=>`<button data-d="${v}">${n}</button>`).join('');
+const st6={vort:[],t:0,next:0,side:1,f:0,fv:1,slow:1,audio:null};
+const s6Freq=()=>{const U=+$('s6U').value,D=10**+$('s6D').value;return{U,D,f:0.2*U/D}};
+const s6Text=()=>{const{U,D,f}=s6Freq();st6.f=f;$('s6UO').textContent=fmt(U,1)+' m/s';$('s6DO').textContent=D<0.01?fmt(D*1000,1)+' mm':D<1?fmt(D*100,1)+' cm':fmt(D,2)+' m';
+  $('s6Big').textContent=f>=100?fmt(f)+' Hz':sig(f,2)+' Hz';
+  let oct=0,fp=f;while(fp<60&&oct<14){fp*=2;oct++}while(fp>6000){fp/=2;oct--}st6.fp=fp;st6.oct=oct;
+  const note=fp=>{const n=Math.round(12*Math.log2(fp/440));const names=['A','A♯','B','C','C♯','D','D♯','E','F','F♯','G','G♯'];const nm=names[((n%12)+12)%12];const o=4+Math.floor((n+9)/12);return nm+o};
+  $('s6Tag').textContent=f<20?'below hearing':f>20000?'above hearing':'near '+note(f);
+  const Re=U*D/1.5e-5;
+  ms('s6Ms',[[(1/f<1?sig(1000/f,2)+' ms':sig(1/f,2)+' s'),'between swirls on the same side'],[sci(Re,2),Re<300||Re>2e5?'Reynolds number, outside the St = 0.2 range':'Reynolds number'],[oct===0?'none':(oct>0?'up ':'down ')+Math.abs(oct)+' octave'+(Math.abs(oct)>1?'s':''),'shift applied so you can hear it'],[(U/f<1?sig(U/f*100,2)+' cm':sig(U/f,2)+' m'),'spacing of the street, roughly U ÷ f']]);
+  st6.fv=Math.min(1.6,Math.max(0.35,f));st6.slow=f/st6.fv;
+  if(st6.audio)s6Tone()};
+const s6Draw=()=>{const[c,w,h]=fitCanvas($('s6Cv'));c.clearRect(0,0,w,h);const cyl=Math.min(h*0.11,w*0.06),cx=w*0.12,cy=h/2;
+  for(const v of st6.vort){const age=st6.t-v.t0,x=cx+cyl+v.x,y=cy+v.s*cyl*0.9*Math.min(1,0.4+age*0.9);if(x>w+40)continue;const a=Math.max(0,1-x/(w*1.1));const R=cyl*(0.55+Math.min(0.6,age*0.25));
+    const col=v.s>0?'0,167,174':'210,106,73';c.lineWidth=2.2;for(let r=0;r<3;r++){c.strokeStyle=`rgba(${col},${(0.85-r*0.22)*a})`;const rr=R*(1-r*0.28),a0=-v.s*age*5+r;c.beginPath();c.arc(x,y,rr,a0,a0+4.2*(v.s>0?1:1));c.stroke()}}
+  c.fillStyle='#46506e';c.beginPath();c.arc(cx,cy,cyl,0,6.3);c.fill();
+  c.strokeStyle='rgba(156,173,241,.35)';c.lineWidth=1;for(let i=0;i<5;i++){const yy=h*(0.12+0.19*i);c.beginPath();c.moveTo(6,yy);c.lineTo(cx-cyl-10,yy);c.stroke()}
+  c.fillStyle='#b3bad0';c.font='12px Inter,sans-serif';c.textAlign='right';c.fillText(st6.slow>1.05?'slowed '+sci(st6.slow,2)+'×':st6.slow<0.95?'sped up '+sig(1/st6.slow,2)+'×':'real time',w-8,16)};
+const s6Step=dt=>{st6.t+=dt;const[w,h]=sz($('s6Cv'));const cyl=Math.min(h*0.11,w*0.06);const spd=10*cyl*st6.fv*0.85;
+  if(st6.t>=st6.next){st6.vort.push({x:0,s:st6.side,t0:st6.t});st6.side*=-1;st6.next=st6.t+0.5/st6.fv}
+  st6.vort.forEach(v=>v.x+=spd*dt);st6.vort=st6.vort.filter(v=>v.x<w*1.2)};
+const s6Loop=loop($('s6Fig'),dt=>{s6Step(dt);s6Draw()});
+const s6Static=()=>{st6.vort=[];st6.t=0;st6.next=0;for(let i=0;i<400;i++)s6Step(0.016);s6Draw()};
+const s6Tone=()=>{const A=st6.audio;if(!A)return;const t=A.ctx.currentTime;A.osc.frequency.setTargetAtTime(st6.fp,t,0.05);A.bp.frequency.setTargetAtTime(st6.fp,t,0.05)};
+$('s6Play').addEventListener('click',async()=>{const b=$('s6Play');
+  if(st6.audio){const A=st6.audio;st6.audio=null;const t=A.ctx.currentTime;A.gain.gain.setTargetAtTime(0,t,0.05);setTimeout(()=>{try{A.ctx.close()}catch(e){}},300);b.setAttribute('aria-pressed','false');b.textContent='Play the tone';return}
+  try{const AC=window.AudioContext||window.webkitAudioContext;const ctx=new AC();await ctx.resume();const gain=ctx.createGain();gain.gain.value=0;gain.connect(ctx.destination);
+    const osc=ctx.createOscillator();osc.type='sine';osc.frequency.value=st6.fp;const og=ctx.createGain();og.gain.value=0.7;osc.connect(og).connect(gain);
+    const len=ctx.sampleRate*2,buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+    const nz=ctx.createBufferSource();nz.buffer=buf;nz.loop=true;const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=st6.fp;bp.Q.value=18;const ng=ctx.createGain();ng.gain.value=0.5;nz.connect(bp).connect(ng).connect(gain);
+    osc.start();nz.start();gain.gain.setTargetAtTime(0.12,ctx.currentTime,0.08);st6.audio={ctx,osc,gain,bp};b.setAttribute('aria-pressed','true');b.textContent='Stop the tone'}catch(e){b.textContent='Audio unavailable here'}});
+['s6U','s6D'].forEach(i=>$(i).addEventListener('input',()=>{s6Text();if(RM)s6Static()}));
+document.querySelectorAll('#s6Pre button').forEach(b=>b.addEventListener('click',()=>{$('s6D').value=b.dataset.d;s6Text();if(RM)s6Static()}));
+watch($('s6Cv'),s6Draw);s6Text();s6Static();if(RM)s6Loop.on=false;
+
+/* =========================================================
+   PART 7: Lorenz
+   ========================================================= */
+const LZ=(s,o)=>{o[0]=10*(s[1]-s[0]);o[1]=s[0]*(28-s[2])-s[1];o[2]=s[0]*s[1]-8/3*s[2]};
+const rk4=(s,h)=>{const k1=[0,0,0],k2=[0,0,0],k3=[0,0,0],k4=[0,0,0],t=[0,0,0];LZ(s,k1);for(let i=0;i<3;i++)t[i]=s[i]+h/2*k1[i];LZ(t,k2);for(let i=0;i<3;i++)t[i]=s[i]+h/2*k2[i];LZ(t,k3);for(let i=0;i<3;i++)t[i]=s[i]+h*k3[i];LZ(t,k4);for(let i=0;i<3;i++)s[i]+=h/6*(k1[i]+2*k2[i]+2*k3[i]+k4[i])};
+const L7={A:[],B:[],sep:[],i:0,tDiv:0,h:0.005,T:36};
+const s7Compute=()=>{const e=+$('s7Off').value,off=10**e;$('s7OffO').textContent='10'+sup(e);
+  const a=[1,1,1];for(let i=0;i<3000;i++)rk4(a,L7.h);const b=[a[0]+off,a[1],a[2]];L7.A=[];L7.B=[];L7.sep=[];L7.tDiv=0;
+  const n=Math.round(L7.T/L7.h);for(let i=0;i<n;i++){rk4(a,L7.h);rk4(b,L7.h);if(i%4===0){L7.A.push([a[0],a[2]]);L7.B.push([b[0],b[2]]);const d=Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);L7.sep.push([(i+1)*L7.h,Math.max(d,1e-14)]);if(!L7.tDiv&&d>10)L7.tDiv=(i+1)*L7.h}}
+  L7.i=RM?L7.A.length:0;
+  $('s7Big').textContent=L7.tDiv?fmt(L7.tDiv,1)+' t':'> '+L7.T+' t';
+  const pred=Math.log(10/off)/0.906;
+  ms('s7Ms',[[fmt(pred,1)+' t','predicted from the growth rate, ln(10 ÷ offset) ÷ 0.906'],['+'+fmt(Math.LN10/0.906,1)+' t','average extra warning from each tenfold better start'],['10'+sup(e),'offset used here; Lorenz\'s printout discrepancy was 0.000127']]);
+  s7Sep()};
+const s7Sep=()=>{const c=chart($('s7Svg'),{x0:0,x1:L7.T,y0:1e-13,y1:100,logy:1,xt:[0,12,24,36],xl:v=>fmt(v),yt:[1e-12,1e-8,1e-4,1],yl:v=>'10'+sup(Math.round(Math.log10(v))),yn:'distance between runs',xn:'time',ml:46});if(!c)return;
+  let s=c.s;const pts=L7.sep.slice(0,Math.max(2,Math.ceil(L7.i))).filter((p,i)=>i%2===0);s+=`<path d="${path(pts,c.X,c.Y)}" fill="none" stroke="var(--c3)" stroke-width="2.5"/>`;
+  s+=`<line x1="${c.X(0)}" x2="${c.X(L7.T)}" y1="${c.Y(10)}" y2="${c.Y(10)}" stroke="var(--c2)" stroke-dasharray="5 4"/><text x="${c.X(L7.T)-4}" y="${c.Y(10)-6}" text-anchor="end" style="fill:var(--terra-t);font-size:12px">runs disagree</text>`;
+  $('s7Svg').innerHTML=s};
+const s7Draw=()=>{const[c,w,h]=fitCanvas($('s7Cv'));c.clearRect(0,0,w,h);const X=x=>w/2+x/22*(w*0.46),Y=z=>h-10-(z-2)/48*(h-20);const n=Math.min(L7.A.length,Math.ceil(L7.i));const tail=RM?n:Math.min(n,700);
+  const draw=(arr,col)=>{c.lineWidth=1.4;for(let j=Math.max(1,n-tail);j<n;j++){const a=(j-(n-tail))/tail;c.strokeStyle=`rgba(${col},${0.15+0.85*a})`;c.beginPath();c.moveTo(X(arr[j-1][0]),Y(arr[j-1][1]));c.lineTo(X(arr[j][0]),Y(arr[j][1]));c.stroke()}
+    if(n>0){c.fillStyle=`rgb(${col})`;c.beginPath();c.arc(X(arr[n-1][0]),Y(arr[n-1][1]),4,0,6.3);c.fill()}};
+  draw(L7.A,'124,137,231');draw(L7.B,'210,106,73');
+  c.fillStyle='#b3bad0';c.font='12px Inter,sans-serif';c.textAlign='left';c.fillText('t = '+fmt(n*4*L7.h,1),10,18)};
+const s7Loop=loop($('s7Fig'),dt=>{if(RM)return;if(L7.i<L7.A.length){L7.i+=dt*90;s7Draw();if(((L7.i|0)%20)<3)s7Sep()}else if(!L7.done){L7.done=1;s7Draw();s7Sep()}});
+const s7Restart=()=>{L7.done=0;s7Compute();s7Draw()};
+$('s7Off').addEventListener('input',s7Restart);$('s7Run').addEventListener('click',s7Restart);
+document.querySelector('#chaos [data-off]').addEventListener('click',e=>{$('s7Off').value=e.currentTarget.dataset.off;s7Restart()});
+watch($('s7Cv'),s7Draw);watch($('s7Svg'),s7Sep);s7Restart();
+
+/* =========================================================
+   PART 8: Kelvin-Helmholtz and injuries
+   ========================================================= */
+const k8={t:0,amp:0};
+const s8Ri=()=>{const kt=+$('s8S').value,N=+$('s8N').value;const shear=kt*0.5144/304.8;return{kt,N,shear,Ri:shear>0?N*N/(shear*shear):Infinity}};
+const s8Text=()=>{const{kt,N,shear,Ri}=s8Ri();$('s8SO').textContent=fmt(kt,1)+' kt';$('s8NO').textContent=fmt(N,4)+' /s';
+  $('s8Big').textContent=isFinite(Ri)?'Ri '+(Ri<10?fmt(Ri,2):'> 10'):'Ri ∞';$('s8Tag').textContent=Ri<0.25?'instability possible locally':'stable here; the rule needs this everywhere';
+  ms('s8Ms',[[sci(shear,2)+' /s','shear, change in wind per meter of height'],['0.25','Miles-Howard threshold'],[Ri<0.25?fmt((0.25-Ri)/0.25*100)+'%':'0%','how far below the threshold']])};
+const s8Draw=()=>{const[c,w,h]=fitCanvas($('s8Cv'));c.clearRect(0,0,w,h);const{Ri}=s8Ri();const grow=Ri<0.25?(0.25-Ri)/0.25:0;const target=grow;k8.amp+=(target-k8.amp)*0.03;if(RM)k8.amp=target;
+  const mid=h*0.52,A=h*0.3*k8.amp,lam=Math.max(90,w/4.2),ph=k8.t*0.9;
+  c.fillStyle='#101736';c.fillRect(0,0,w,mid);c.fillStyle='#0a0e21';c.fillRect(0,mid,w,h-mid);
+  // arrows
+  c.strokeStyle='rgba(156,173,241,.5)';c.fillStyle='rgba(156,173,241,.5)';c.lineWidth=2;const ar=(y,len)=>{for(let x=20;x<w;x+=w/4){c.beginPath();c.moveTo(x,y);c.lineTo(x+len,y);c.stroke();c.beginPath();c.moveTo(x+len,y-4);c.lineTo(x+len+7,y);c.lineTo(x+len,y+4);c.fill()}};ar(h*0.13,34);ar(h*0.9,12);
+  c.strokeStyle='rgba(0,167,174,.95)';c.lineWidth=2.6;c.beginPath();
+  for(let x=0;x<=w;x+=2){const th=(x/lam)*6.283-ph;let y=mid+A*Math.sin(th)*0.6;c.lineTo(x,y)}c.stroke();
+  if(k8.amp>0.05){for(let x0=-lam;x0<w+lam;x0+=lam){const cx=x0+((ph/6.283)*lam)%lam+lam*0.25,cy=mid-A*0.15;const R=A*0.55;c.strokeStyle=`rgba(46,196,203,${0.25+0.6*k8.amp})`;c.lineWidth=2;c.beginPath();for(let a=0;a<8.5;a+=0.12){const r=R*(1-a/9.5);c.lineTo(cx+r*Math.cos(-a+ph*0.6),cy+r*Math.sin(-a+ph*0.6)*0.8)}c.stroke()}}
+  c.fillStyle='#b3bad0';c.font='12px Inter,sans-serif';c.textAlign='left';c.fillText('faster air',10,h*0.07+8);c.fillText('slower air',10,h-8)};
+const s8Loop=loop($('s8Fig'),dt=>{k8.t+=dt;s8Draw()});
+['s8S','s8N'].forEach(i=>$(i).addEventListener('input',()=>{s8Text();if(RM)s8Draw()}));
+watch($('s8Cv'),s8Draw);s8Text();if(RM){s8Loop.on=false;s8Draw()}
+$('s8Rows').innerHTML=[['Crew',166],['Passengers',40]].map(([n,v],i)=>`<div class="row${i===0?' me':''}"><span>${n}</span><div class="bar"><i style="width:${(v/166*100).toFixed(1)}%"></i></div><em>${v}</em></div>`).join('')+'<p class="sub" style="margin:6px 0 0">FAA prints 207 in all, but its subtotals, 166 crew and 40 passengers, add to 206. Crew are a small fraction of the people on board.</p>';
+
+/* =========================================================
+   PART 9: Clay statements + blowup scaling
+   ========================================================= */
+const CLAY=[['A','No force, open space: smooth forever?','The version most people mean. The November 20 paper claims a counterexample, but its certificate and full verification are incomplete.','new','Nov 2026: unforced claim under review'],['B','No force, repeating box: smooth forever?','The November paper also claims an unforced counterexample in a repeating box. Its certificate and full verification are incomplete.','new','Nov 2026: unforced claim under review'],['C','Force allowed, open space: blowup?','OpenAI reports a smooth-force blowup with a public Lean proof. Bastounis, Circelli and Hansen say the Lean proof does not match the written one. Clay said in September that the problem had "apparently been settled," and its page still says Active.','claim','Sep 2026: Lean proof public; match to the paper disputed; review open'],['D','Force allowed, repeating box: blowup?','OpenAI says its construction also establishes D. No official prize decision has been announced.','claim','Sep 2026: Lean proof public; match to the paper disputed; review open']];
+$('s9Clay').innerHTML=CLAY.map(([l,q,p,cl,st])=>`<div class="card"><b>${l}</b><p style="font-weight:600;color:var(--ink)">${q}</p><p>${p}</p><span class="st ${cl}">${st}</span></div>`).join('');
+const s9=()=>{const e=+$('s9T').value,tau=10**e;$('s9TO').textContent=tau>=1e-3?sig(tau*1000,2)+' ms':tau>=1e-6?sig(tau*1e6,2)+' µs':tau>=1e-9?sig(tau*1e9,2)+' ns':sig(tau*1e12,2)+' ps';
+  const nu=1e-6,ell=1e-3*Math.sqrt(tau),u=100*nu/ell;const cs=1480,mol=3e-10;
+  const tSound=(100*nu/cs/1e-3)**2,tMol=(mol/1e-3)**2;
+  $('s9Big').textContent=ell>=1e-3?sig(ell*1000,2)+' mm':ell>=1e-6?sig(ell*1e6,2)+' µm':sig(ell*1e9,2)+' nm';
+  ms('s9Ms',[[u<1000?sig(u,2)+' m/s':sci(u,2)+' m/s','spin speed at the edge of the core'],[u>cs?'broken':'holds','incompressible water ('+fmt(u/cs*100,u/cs<0.01?2:0)+'% of the speed of sound)'],[sig(tSound*1e9,2)+' ns','time left when the core reaches the speed of sound'],[ell<mol?'smaller than a molecule':sig(ell/mol,2)+' molecules','across the core']]);
+  const svg=$('s9Svg');const[W,H]=sz(svg);if(!W)return;const x0=-3,x1=-10.5,X=v=>16+(v-x0)/(x1-x0)*(W-32);let s=`<line x1="${X(x0)}" x2="${X(x1)}" y1="${H*0.55}" y2="${H*0.55}" stroke="var(--line)" stroke-width="6" stroke-linecap="round"/>`;
+  const marks=[[-3,'1 mm',0],[-4.15,'hair',1],[-6,'bacterium',0],[-7,'virus',0,1],[Math.log10(100*nu/cs),'speed of sound',1],[-9.52,'molecule',0]].filter(m=>!(m[3]&&W<520));
+  marks.forEach(([v,t,b])=>{s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${H*0.55-8}" y2="${H*0.55+8}" stroke="var(--muted)"/><text x="${X(v)}" y="${b?H*0.55+26:H*0.55-14}" text-anchor="${v===-3?'start':v<-9?'end':'middle'}" style="font-size:11.5px">${t}</text>`});
+  const cx=X(Math.max(x1,Math.log10(ell)));s+=`<circle cx="${cx}" cy="${H*0.55}" r="9" fill="var(--c3)" stroke="var(--card)" stroke-width="3"/>`;
+  s+=`<text class="n" x="${X(x0)}" y="${H-4}">← larger</text><text class="n" x="${X(x1)}" y="${H-4}" text-anchor="end">smaller →</text>`;svg.innerHTML=s};
+$('s9T').addEventListener('input',s9);watch($('s9Svg'),s9);
+
+/* =========================================================
+   PRACTICE
+   ========================================================= */
+const etaCoffee=Math.pow((0.47e-6)**3/0.02,0.25)*1000;
+const gDim=fly(CdD,0.17,71.5,11).x,gSm=fly(CdS,0.08,71.5,11).x;
+const prac=[
+['What is the Reynolds number of a person swimming at 1.5 m/s?',['3 × 10³','3 × 10⁶','3 × 10⁹'],1,'<b>About 3 million.</b> Re = 1.5 m/s × 1.8 m ÷ 1.0 × 10⁻⁶ m²/s = 2.7 × 10⁶. It is far past the pipe threshold, so a swimmer leaves a turbulent wake.'],
+['And a jet airliner at cruise, by fuselage length?',['4 × 10⁵','4 × 10⁸','4 × 10¹¹'],1,'<b>About 400 million.</b> 250 m/s × 60 m ÷ 3.9 × 10⁻⁵ m²/s = 3.8 × 10⁸. Thin air at 11 km is about 2.6 times more viscous for its weight than at sea level.'],
+['How small are the smallest eddies in briskly stirred hot coffee?',['5 µm','0.05 mm','5 mm'],1,`<b>About ${fmt(etaCoffee,2)} mm.</b> ε ≈ 0.1³ ÷ 0.05 = 0.02 W/kg, and η = (ν³ ÷ ε)<sup>1/4</sup> with ν = 0.47 × 10⁻⁶ m²/s. Viscosity dominates at these scales, and molecular diffusion contributes to the mixing.`],
+['A pro hits a perfectly smooth golf ball at 160 mph. Compared with a dimpled ball, it carries about',['the same','half as far','a tenth as far'],1,`<b>About half.</b> In the toy, ${fmt(gSm/0.9144)} yards against ${fmt(gDim/0.9144)}. At a Reynolds number of 2 × 10⁵ the smooth ball is still below its drag crisis, so it drags a wide wake.`],
+['Make Lorenz\'s starting error 1,000 times smaller. How much longer until the runs disagree?',['1,000 times longer','About 3 times longer','About 7.6 more time units, on average'],2,`<b>About 7.6 more, on average.</b> Errors grow as e<sup>0.906t</sup>, so a thousandfold head start buys ln(1000) ÷ 0.906 ≈ ${fmt(Math.log(1000)/0.906,1)} time units, however small you start. Single runs in the tool gain anywhere from 5.4 to 11.3, because the runs part during jumps between the two loops.`],
+['What pitch does a 2 mm wire sing in a 10 m/s wind?',['10 Hz','100 Hz','1,000 Hz'],2,'<b>About 1,000 Hz.</b> f = 0.2 × 10 ÷ 0.002. Thicker wires sing lower: a 2.5 cm power line in the same wind hums at 80 Hz.']];
+$('pq').innerHTML=prac.map(([q,o,k,a],i)=>`<div class="card pq" data-i="${i}"><p style="margin:0 0 4px;font-weight:500">${q}</p><div class="opts">${o.map((t,j)=>`<button data-j="${j}">${t}</button>`).join('')}</div><div class="ans" hidden>${a}</div></div>`).join('');
+document.querySelectorAll('.pq').forEach(card=>{const k=prac[+card.dataset.i][2];card.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{card.querySelectorAll('button').forEach(x=>{x.classList.remove('ok','no');if(+x.dataset.j===k)x.classList.add('ok')});if(+b.dataset.j!==k)b.classList.add('no');card.querySelector('.ans').hidden=false}))});
+
+
+/* sticky nav highlight */
+{const links=[...document.querySelectorAll('#toc a')];const map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
+ const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.remove('on'));const a=map.get(e.target.id);if(a){a.classList.add('on');if(!RM){const nav=$('toc');nav.scrollLeft=Math.max(0,a.offsetLeft-(nav.clientWidth-a.offsetWidth)/2)}}}})},{rootMargin:'-45% 0px -50% 0px'});
+ map.forEach((a,id)=>{const el=$(id);if(el)io.observe(el)});}
+
+s3();s5();s9();
+}
+</script>
+</body>
+</html>
