@@ -304,7 +304,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <p>Airport security gets around this with one long snake feeding every lane. It looks worse and works far better.</p>
 <p>With 8 lanes, 80% busy and a minute per traveler, the shared snake averages about 17 seconds of waiting. Eight separate lines average four minutes, fourteen times longer. With one line, no lane sits idle while people are stuck behind a slow traveler next door.</p>
 <p>The math behind this comes from Copenhagen. In 1908 the Copenhagen Telephone Company hired a schoolteacher named Agner Krarup Erlang. Its chief engineer, Johan Jensen (the Jensen of Jensen's inequality), had met him through the Danish mathematical association, and he put Erlang in charge of a new lab.</p>
-<p>By 1909 Erlang had shown that phone calls arrive at random in exactly the sense this page uses. By 1917 he had formulas for how many lines and operators an exchange needed. Your service asks the same question about database connections.</p>
+<p>By 1909 Erlang had shown that phone calls arrive at random in exactly the sense this page uses. By 1917 he had a formula for the chance a call is lost or has to wait. Your service asks the same question about database connections.</p>
 <div class="eq">W<sub>q</sub> = C(c, a) / (cμ − λ)</div>
 <p>Here c is the number of servers and a is how many are busy on average (Little's Law again). C is Erlang's formula for the chance you have to wait at all. Bigger pools can also run hotter for the same wait. That is why huge call centers look so efficient.</p>
 <div class="math"><b>Where Erlang's formula comes from, without the matrix.</b> Think of the number of people in the system as a row of states: 0, 1, 2 and so on. Each state leaks to the next one up at the arrival rate and to the next one down at the rate the busy servers finish. Textbooks find the steady state as an eigenvector of a big matrix, but you don't need one. Picture a row of water tanks joined by pipes. Once things settle, each pipe carries the same flow both ways, so each tank's level is the one before it times a simple ratio. Fill them left to right, scale so the water adds up to 1, and Erlang's C is the share sitting in tanks c and above.</div>
@@ -355,7 +355,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <p>Drive across town through 100 traffic lights, each red only 1% of the time. You'll still stop at least once on 63% of trips. A request that has to hear back from 100 servers makes the same drive.</p>
 <div class="eq">P(at least one slow) = 1 − (1 − p)<sup>n</sup></div>
 <p>The 63% isn't a quirk of these particular numbers. Whenever the fan-out is the inverse of the slow rate (100 servers at 1%, or 1,000 at 0.1%), the answer settles near 1 − 1/e, about 63%.</p>
-<p>In February 2013 two senior Google engineers, Jeff Dean and Luiz André Barroso, wrote this up as "The Tail at Scale." Their point was that a big system can't get rid of slowness, any more than a city can get rid of red lights. It has to be built to live with it. They described a few ways:</p>
+<p>In February 2013 two Google engineers, Jeff Dean and Luiz André Barroso, wrote this up as "The Tail at Scale." Their point was that a big system can't get rid of slowness, any more than a city can get rid of red lights. It has to be built to live with it. They described a few ways:</p>
 <ul>
 <li><b>Hedged requests.</b> Send a backup copy after a short delay and take whichever answer arrives first. In their BigTable test, reading 1,000 keys spread over 100 servers, hedging after 10 ms cut the p99.9 from 1,800 ms to 74 ms for about 2% more requests.</li>
 <li><b>Tied requests.</b> Queue the request on two servers, the second a millisecond after the first. Whichever starts first tells the other to drop it. On a mostly idle cluster the median fell 16% and the p99.9 nearly 40%.</li>
@@ -383,9 +383,9 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <section class="band" id="scale"><div class="wrap two">
 <div>
 <h2>Why more workers can make things slower</h2>
-<p>In 1967 IBM's Gene Amdahl made an argument that still ends design meetings. If part of a job has to run one step at a time, no amount of parallel hardware gets you past it. Picture a kitchen where every plate passes one inspector. Hire more cooks and the inspector becomes the restaurant's speed limit.</p>
+<p>In 1967 Gene Amdahl made an argument that still ends design meetings. If part of a job has to run one step at a time, no amount of parallel hardware gets you past it. Picture a kitchen where every plate passes one inspector. Hire more cooks and the inspector becomes the restaurant's speed limit.</p>
 <p>Amdahl's curve flattens out, but it never goes down, and real systems do go down. Neil Gunther, a performance analyst, extended Amdahl's law with a second cost: keeping everyone in sync.</p>
-<p>Think of a team where everyone has to talk to everyone. Ten people means 45 conversations; twenty means 190. He set it out in full in his 2007 book <i>Guerrilla Capacity Planning</i> as the Universal Scalability Law:</p>
+<p>Think of a team where everyone has to talk to everyone. Ten people means 45 conversations; twenty means 190. He called the result the Universal Scalability Law:</p>
 <div class="eq">X(N) = λN / (1 + σ(N−1) + κN(N−1))</div>
 <p>σ (sigma) is contention: waiting for something shared, like a lock, a hot row or a single writer. κ (kappa) is the cost of staying in sync: cache lines bouncing between cores, locks changing hands, nodes invalidating each other's copies.</p>
 <p>If κ &gt; 0 and σ &lt; 1, the curve peaks at N* = √((1 − σ)/κ). Past that point, adding workers lowers throughput. For other values there is no such peak, and the fitter says so.</p>
@@ -556,10 +556,10 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 </div>
 <h3 id="reading">Further reading</h3>
 <div class="books">
-<p><b>Mor Harchol-Balter, <i>Performance Modeling and Design of Computer Systems: Queueing Theory in Action</i> (Cambridge University Press, 2013).</b> It brings queueing theory back to computer science. It is organized around puzzles a systems designer faces, such as one fast machine or n slow ones, and its exercises are where the counterintuitive lessons live.</p>
-<p><b>Neil J. Gunther, <i>Guerrilla Capacity Planning</i> (Springer, 2007).</b> It gives the full presentation of the Universal Scalability Law, written for people who plan capacity three months ahead with whatever data they have. Read it before fitting your own load tests.</p>
+<p><b>Mor Harchol-Balter, <i>Performance Modeling and Design of Computer Systems: Queueing Theory in Action</i> (Cambridge University Press, 2013).</b> It poses puzzles a systems designer faces, such as whether to choose one machine with speed s or n machines each with speed s/n. Its more than 300 exercises teach counterintuitive lessons in system design.</p>
+<p><b>Neil J. Gunther, <i>Guerrilla Capacity Planning</i> (Springer, 2007).</b> Gunther's book on capacity planning.</p>
 <p><b>Betsy Beyer, Chris Jones, Jennifer Petoff and Niall Richard Murphy (eds.), <i>Site Reliability Engineering</i> (O'Reilly, 2016).</b> Chapter 22, on cascading failures, is the clearest practitioner account of retry budgets, queue sizing and load shedding, and it is free to read online.</p>
-<p><b>Leonard Kleinrock, <i>Queueing Systems, Volume 1: Theory</i> (Wiley, 1975).</b> It is the classic graduate text from UCLA, with birth-death chains, M/G/1 and G/G/1 worked through step by step. It is dense, but it derives the M/M/c and M/G/1 results on this page.</p>
+<p><b>Leonard Kleinrock, <i>Queueing Systems, Volume 1: Theory</i> (Wiley, 1975).</b> A classic text on queueing theory.</p>
 </div>
 </div></section>
 
@@ -567,7 +567,6 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <h2>Sources</h2>
 <ul class="src">
 <li><a href="https://doi.org/10.1287/opre.9.3.383">Little (1961), A Proof for the Queuing Formula: L = λW, Operations Research 9(3)</a></li>
-<li><a href="https://pubsonline.informs.org/do/10.1287/orms.2025.01.10/full/">INFORMS (2025), Tribute to John D.C. Little</a></li>
 <li><a href="https://www.informs.org/Explore/History-of-O.R.-Excellence/Biographical-Profiles/Little-John-D.-C">INFORMS biographical profile: John D.C. Little</a></li>
 <li><a href="https://people.cs.umass.edu/~emery/classes/cmpsci691st/readings/OS/Littles-Law-50-Years-Later.pdf">Little (2011), Little's Law as Viewed on Its 50th Anniversary</a></li>
 <li><a href="https://doi.org/10.1017/S0305004100036094">Kingman (1961), The single server queue in heavy traffic</a></li>
@@ -577,7 +576,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <li><a href="https://wiki.postgresql.org/wiki/Number_Of_Database_Connections">PostgreSQL wiki: Number Of Database Connections</a></li>
 <li><a href="https://github.com/brettwooldridge/HikariCP/wiki/About-Pool-Sizing">HikariCP wiki: About Pool Sizing</a></li>
 <li><a href="https://research.google/pubs/the-tail-at-scale/">Dean and Barroso (2013), The Tail at Scale, CACM 56(2), Google Research record</a></li>
-<li>Amdahl (1967), Validity of the single processor approach to achieving large scale computing capabilities, AFIPS</li>
+<li><a href="https://doi.org/10.1145/1465482.1465560">Amdahl (1967), Validity of the single processor approach to achieving large scale computing capabilities, AFIPS</a></li>
 <li><a href="https://doi.org/10.1007/978-3-540-31010-5">Gunther (2007), Guerrilla Capacity Planning, Springer</a></li>
 <li><a href="https://arxiv.org/abs/0808.1431">Gunther, A General Theory of Computational Scalability Based on Rational Functions</a></li>
 <li><a href="https://sre.google/sre-book/addressing-cascading-failures/">Google SRE book, ch. 22: Addressing Cascading Failures</a></li>
@@ -598,12 +597,12 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <li><a href="https://arxiv.org/abs/2401.17644">Wang et al., BurstGPT: A Real-World Workload Dataset to Optimize LLM Serving Systems</a></li>
 <li><a href="https://arxiv.org/abs/2505.09999">ServeGen (2025): Workload Characterization and Generation of Large Language Model Serving in Production</a></li>
 <li><a href="https://www.cs.cmu.edu/~harchol/PerformanceModeling/book.html">Harchol-Balter (2013), Performance Modeling and Design of Computer Systems</a></li>
-<li>Kleinrock (1975), Queueing Systems, Volume 1: Theory, Wiley</li>
+<li><a href="https://openlibrary.org/search?q=Kleinrock+Queueing+Systems+Theory+Volume+1">Kleinrock (1975), Queueing Systems, Volume 1: Theory, Wiley (catalog listing)</a></li>
 </ul>
 </div></section>
 <section class="band"><div class="wrap">
 <p class="note">Every simulation runs in your browser with a fixed random seed, so the same settings give the same dots. Interpretive or uncertain claims carry a flag.</p>
-<p class="more"><span class="grp">Music</span><a href="/chords/">Chords</a><a href="/by-the-numbers/rhythm/">Rhythm</a><a href="/by-the-numbers/blues/">Blues</a><a href="/by-the-numbers/jazz-harmony/">Jazz Harmony</a><a href="/by-the-numbers/synthesis/">Synthesis</a><a href="/by-the-numbers/midi/">MIDI</a><a href="/by-the-numbers/voice/">Voice</a><span class="grp">Software</span><a href="/by-the-numbers/postgres/">Postgres</a><span class="grp">Infrastructure</span><a href="/by-the-numbers/the-grid/">The Grid</a><a href="/by-the-numbers/data-centers/">Data Centers</a><span class="grp">Earth</span><a href="/by-the-numbers/hurricanes/">Hurricanes</a><a href="/by-the-numbers/earthquakes/">Earthquakes</a><a href="/by-the-numbers/turbulence/">Turbulence</a><span class="grp">Mathematics</span><a href="/by-the-numbers/randomness/">Randomness</a><a href="/by-the-numbers/riemann/">Riemann</a><span class="grp">Startups</span><a href="/by-the-numbers/founder-equity/">Founder Equity</a></p>
+<p class="more"><span class="grp">Music</span><a href="/chords/">Chords</a><a href="/by-the-numbers/rhythm/">Rhythm</a><a href="/by-the-numbers/blues/">Blues</a><a href="/by-the-numbers/jazz-harmony/">Jazz Harmony</a><a href="/by-the-numbers/synthesis/">Synthesis</a><a href="/by-the-numbers/midi/">MIDI</a><a href="/by-the-numbers/voice/">Voice</a><span class="grp">Software</span><a href="/by-the-numbers/postgres/">Postgres</a><span class="grp">Infrastructure</span><a href="/by-the-numbers/the-grid/">The Grid</a><a href="/by-the-numbers/data-centers/">Data Centers</a><span class="grp">Earth</span><a href="/by-the-numbers/hurricanes/">Hurricanes</a><a href="/by-the-numbers/earthquakes/">Earthquakes</a><a href="/by-the-numbers/turbulence/">Turbulence</a><span class="grp">Mathematics</span><a href="/by-the-numbers/randomness/">Randomness</a><a href="/by-the-numbers/riemann/">Riemann</a><span class="grp">Startups</span><a href="/by-the-numbers/founder-equity/">Founder Equity</a><a href="/by-the-numbers/venture-math/">Venture Math</a></p>
 </div></section>
 <footer class="site-foot gutter"><div class="wrap">
   <p>&copy; 2026 Ashita AI</p>

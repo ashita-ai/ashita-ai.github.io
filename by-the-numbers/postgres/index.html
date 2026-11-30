@@ -203,7 +203,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div class="wrap stats">
 <div><b>8,192 B</b><span>The default page size for ordinary table and index data. A 1 TB table is about 122 million pages.</span></div>
 <div><b>28 B</b><span>What a row costs before it holds any data. In a table of two bigints, that is more than the data.</span></div>
-<div><b>2,032 B</b><span>The row size past which Postgres compresses large values or moves them out of line. About 350 words of English.</span></div>
+<div><b>2,032 B</b><span>The row size past which Postgres compresses large values or moves them out of line.</span></div>
 <div><b>2<sup>31</sup></b><span>Transaction IDs of history Postgres can see. At 10,000 write transactions a second, they last two and a half days.</span></div>
 </div>
 </div>
@@ -274,7 +274,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div class="math"><b>Think of a phone tree.</b> If every person calls 284 others, one round reaches 284 people, two rounds reach 80,000, and three reach 23 million. Put 366 rows behind each of those last callers and four levels cover about 8.4 billion.</div>
 <p>Ten billion rows need a fifth level. Growing from a million rows to a billion adds just one level.</p>
 <h3>Where B-trees came from</h3>
-<p>Rudolf Bayer and Edward McCreight came up with the B-tree in 1970 at Boeing's research labs, and they never settled in print what the B stands for. Postgres uses a 1981 refinement by Philip Lehman and S. Bing Yao that lets readers keep walking the tree while writers split pages. The first sentence of the README in Postgres's B-tree source folder says so.</p>
+<p>Rudolf Bayer and Edward McCreight came up with the B-tree in 1970 at Boeing's research labs, and they never explained what the B stands for. Postgres uses a 1981 refinement by Philip Lehman and S. Bing Yao that lets readers keep walking the tree while writers split pages. The first sentence of the README in Postgres's B-tree source folder says so.</p>
 <h3>Why depth rarely matters</h3>
 <p>The top of the tree is tiny. In a billion-row bigint index, everything above the leaves fits in under 100 MB, so it stays in memory. A lookup usually pays for one leaf page and one table page from storage. Set the cache size in the tool and watch which levels miss.</p>
 <h3>When Postgres skips the index</h3>
@@ -282,7 +282,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <p>SSDs closed most of the gap between random and sequential reads, and many people set <code>random_page_cost</code> between 1.1 and 2.0 on fast local SSDs <span class="unc">practice, not docs</span>. That is a bigger change than it looks. In the tool's model (100 rows per page, no correlation), an index scan wins at 4.0 only when you want less than about 0.56% of the table. At 1.1 it wins up to about 2%. Real plans also have bitmap scans in between.</p>
 <details class="aside"><summary>From the source <span>· entry sizes, fill factors, depth formula</span></summary><div>
 <p>A B-tree entry is an 8-byte <code>IndexTupleData</code> (a 6-byte heap address plus 2 bytes of <code>t_info</code>) followed by the key, MAXALIGNed, plus a 4-byte line pointer. Each page loses 24 bytes to its header and 16 to <code>BTPageOpaqueData</code> (sibling links, level, flags, cycle ID). An <code>int8</code> key costs 16 + 4 = 20 bytes, so a full page holds 8,152 / 20 ≈ 407.</p>
-<p><code>CREATE INDEX</code> fills leaves to <code>BTREE_DEFAULT_FILLFACTOR</code> = 90 and inner pages to <code>BTREE_NONLEAF_FILLFACTOR</code> = 70, and ascending inserts split at the same targets. Random inserts settle leaves near 69% full, the ln 2 result for random B-tree insertion. Suffix truncation (12) keeps inner keys short; deduplication (13) stores repeated keys once. The largest entry is <code>BTMaxItemSize</code> = 2,704 bytes.</p>
+<p><code>CREATE INDEX</code> fills leaves to <code>BTREE_DEFAULT_FILLFACTOR</code> = 90 and inner pages to <code>BTREE_NONLEAF_FILLFACTOR</code> = 70, and ascending inserts split at the same targets. The tool's 69% option is an assumed fill for random inserts, not a measured figure. Suffix truncation keeps inner keys short; deduplication (13) stores repeated keys once. The largest entry is <code>BTMaxItemSize</code> = 2,704 bytes.</p>
 <div class="eq">leaf fanout (int8, 90%) = ⌊(8152 − 819) / 20⌋ = 366<br>inner fanout (int8, 70%) = ⌊(8152 − 2457) / 20⌋ = 284<br>4 levels hold at most 366 × 284³ ≈ 8.4 × 10⁹ rows<br>levels = 1 + ⌈log₂₈₄(N / 366)⌉</div>
 </div></details>
 </div>
@@ -490,7 +490,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div>
 <h2>A branch costs only what changes after the fork</h2>
 <p class="src">Generic model · <a href="https://www.postgresql.org/docs/19/runtime-config-resource.html">docs: file_copy_method</a> · <a href="https://openzfs.github.io/openzfs-docs/Performance%20and%20Tuning/Workload%20Tuning.html">OpenZFS performance tuning (recordsize)</a> · <a href="https://www.postgresql.org/docs/19/storage-page-layout.html">docs: page layout</a> · <a href="https://www.postgresql.org/docs/19/wal-reliability.html">docs: WAL reliability</a></p>
-<p>Copying a large database can take a fraction of a second. Since Postgres 18 you can: set <code>file_copy_method = clone</code> and run <code>CREATE DATABASE</code> with <code>STRATEGY = FILE_COPY</code> on a filesystem that supports cloning. A Postgres consultant's write-up reports about 200 ms for 120 GB and just over half a second for 800 GB. Those figures are reported, not measured here. Nobody else may be connected to the source database during the copy. The time grows far more slowly than the size, because nothing is copied until someone writes.</p>
+<p>Copying a large database can take a fraction of a second. Since Postgres 18 you can: set <code>file_copy_method = clone</code> and run <code>CREATE DATABASE</code> with <code>STRATEGY = FILE_COPY</code> on a filesystem that supports cloning. The filesystem must support copy-on-write, and nobody else may be connected to the source database during the copy (<a href="https://thebuild.com/blog/all-your-gucs-in-a-row-file_copy_method/">Pettus</a>). The time grows far more slowly than the size, because nothing is copied until someone writes.</p>
 <p>That is copy-on-write. A new branch shares every block with its parent and costs nothing at first.</p>
 <p>Each write to a shared block gives the writer its own copy. Storage grows with the number of different blocks changed since the fork. For overwrites of shared blocks, a branch can never grow past the size of the data it shares with its parent. New rows add new blocks on top of that.</p>
 <h3>The copy unit sets the price</h3>
@@ -554,10 +554,10 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <section class="band" id="reading"><div class="wrap">
 <h2>Further reading</h2>
 <div class="books">
-<p><b>Egor Rogov, <i>PostgreSQL 14 Internals</i></b> (Postgres Professional, 2023). It is the closest thing to a field guide to the code. It covers pages, MVCC, vacuum, the buffer cache, WAL, locking and every index type, and traces each one down to the structures in this page's asides. The English PDF is free; a Russian edition updated for version 18 appeared in 2026.</p>
-<p><b>Hironobu Suzuki, <i>The Internals of PostgreSQL</i></b> (interdb.jp, online). It is a free, heavily illustrated tour. It is especially good on heap pages, concurrency control and the query processor, and its diagrams show what this page's byte lists only describe.</p>
-<p><b>Martin Kleppmann and Chris Riccomini, <i>Designing Data-Intensive Applications</i>, 2nd edition</b> (O'Reilly, 2026). Read this to see where Postgres sits among other databases. It compares log-structured and page-oriented storage, snapshot isolation and replication, and explains the trade-offs behind each.</p>
-<p><b>Joseph Hellerstein, "Looking Back at Postgres"</b> (2019). It is a short essay from inside the Berkeley project. It covers which of Stonebraker's ideas lasted, which were dropped, and how a research prototype became the database most of us run.</p>
+<p><b>Egor Rogov, <i>PostgreSQL 14 Internals</i></b> (Postgres Professional, 2022 to 2023). Its contents run from isolation and MVCC through vacuum, the buffer cache, WAL and locks to query execution and every index type. The English PDF is free. A Russian edition for version 18, <i>PostgreSQL 18 изнутри</i>, was published by DMK Press in 2026.</p>
+<p><b>Hironobu Suzuki, <i>The Internals of PostgreSQL</i></b> (interdb.jp, online). An online walkthrough of PostgreSQL internals. Its changelog shows chapters added in 2026 on asynchronous I/O and logical replication.</p>
+<p><b>Martin Kleppmann and Chris Riccomini, <i>Designing Data-Intensive Applications</i>, 2nd edition</b> (O'Reilly, March 2026). A broad book on how data systems are built.</p>
+<p><b>Joseph Hellerstein, "Looking Back at Postgres"</b> (2019). A recollection of the Berkeley Postgres project that Michael Stonebraker led from the mid-1980s to the mid-1990s.</p>
 </div>
 </div></section>
 
@@ -608,12 +608,15 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <li><a href="https://openzfs.github.io/openzfs-docs/Performance%20and%20Tuning/Workload%20Tuning.html">OpenZFS: performance tuning, recordsize</a></li>
 <li><a href="https://postgrespro.com/community/books/internals">Rogov, PostgreSQL 14 Internals (free PDF)</a></li>
 <li><a href="https://www.interdb.jp/pg/">Suzuki, The Internals of PostgreSQL</a></li>
+<li><a href="https://postgrespro.ru/education/books/internals">Rogov, PostgreSQL 18 изнутри (publisher page)</a></li>
+<li><a href="https://martin.kleppmann.com/2026/03/24/designing-data-intensive-applications-2e.html">Kleppmann, Designing Data-Intensive Applications, 2nd edition</a></li>
+<li><a href="https://en.wikipedia.org/wiki/B-tree">B-tree, Wikipedia</a>: history and the open question of what the B stands for</li>
 </ul>
 <p class="verified">Last verified: 2026-11-29</p>
 </div></section>
 <section class="band"><div class="wrap">
 <p class="note">The calculators are deliberately simple models with their assumptions stated beside them. The constants are exact for a default PostgreSQL 19 build on a 64-bit platform.</p>
-<p class="more"><span class="grp">Music</span><a href="/chords/">Chords</a><a href="/by-the-numbers/rhythm/">Rhythm</a><a href="/by-the-numbers/blues/">Blues</a><a href="/by-the-numbers/jazz-harmony/">Jazz Harmony</a><a href="/by-the-numbers/synthesis/">Synthesis</a><a href="/by-the-numbers/midi/">MIDI</a><a href="/by-the-numbers/voice/">Voice</a><span class="grp">Software</span><a href="/by-the-numbers/queues/">Queues</a><span class="grp">Infrastructure</span><a href="/by-the-numbers/the-grid/">The Grid</a><a href="/by-the-numbers/data-centers/">Data Centers</a><span class="grp">Earth</span><a href="/by-the-numbers/hurricanes/">Hurricanes</a><a href="/by-the-numbers/earthquakes/">Earthquakes</a><a href="/by-the-numbers/turbulence/">Turbulence</a><span class="grp">Mathematics</span><a href="/by-the-numbers/randomness/">Randomness</a><a href="/by-the-numbers/riemann/">Riemann</a><span class="grp">Startups</span><a href="/by-the-numbers/founder-equity/">Founder Equity</a></p>
+<p class="more"><span class="grp">Music</span><a href="/chords/">Chords</a><a href="/by-the-numbers/rhythm/">Rhythm</a><a href="/by-the-numbers/blues/">Blues</a><a href="/by-the-numbers/jazz-harmony/">Jazz Harmony</a><a href="/by-the-numbers/synthesis/">Synthesis</a><a href="/by-the-numbers/midi/">MIDI</a><a href="/by-the-numbers/voice/">Voice</a><span class="grp">Software</span><a href="/by-the-numbers/queues/">Queues</a><span class="grp">Infrastructure</span><a href="/by-the-numbers/the-grid/">The Grid</a><a href="/by-the-numbers/data-centers/">Data Centers</a><span class="grp">Earth</span><a href="/by-the-numbers/hurricanes/">Hurricanes</a><a href="/by-the-numbers/earthquakes/">Earthquakes</a><a href="/by-the-numbers/turbulence/">Turbulence</a><span class="grp">Mathematics</span><a href="/by-the-numbers/randomness/">Randomness</a><a href="/by-the-numbers/riemann/">Riemann</a><span class="grp">Startups</span><a href="/by-the-numbers/founder-equity/">Founder Equity</a><a href="/by-the-numbers/venture-math/">Venture Math</a></p>
 </div></section>
 <footer class="site-foot gutter"><div class="wrap">
   <p>&copy; 2026 Ashita AI</p>
@@ -751,7 +754,7 @@ $('reorder').addEventListener('click',()=>{cols=reorderCols(cols);drawT()});
 
 /* ===== 2. b-tree ===== */
 const BK=[['int4',4],['int8',8],['uuid',16],['timestamptz',8],['text ~20 chars',21],['(int8, int8)',16]];
-const BF=[['bulk build or ascending: 90 / 70',90,70],['random inserts: ~69%',69,69]];
+const BF=[['bulk build or ascending: 90 / 70',90,70],['random inserts: 69% (assumed)',69,69]];
 const btree=(N,key,lf,inf)=>{const E=al(K.ITUP+key,8)+K.LP,usable=K.BLCKSZ-K.PH-K.BTOPQ;
   const cap=f=>Math.floor((usable-Math.floor(K.BLCKSZ*(100-f)/100))/E);const lc=cap(lf),ic=cap(inf);
   const lv=[Math.max(1,Math.ceil(N/lc))];while(lv[lv.length-1]>1)lv.push(Math.ceil(lv[lv.length-1]/ic));return{E,lc,ic,lv:lv.reverse()}};
@@ -977,21 +980,21 @@ PQ.forEach(q=>{
 
 /* ===== timeline and open questions ===== */
 const TL=[
-['8.3','2008','HOT updates; autovacuum on by default.'],
+['8.3','2008','Heap-only tuples (HOT); multiple concurrent autovacuum workers.'],
 ['8.4','2009','Visibility map and a rewritten free space map.'],
 ['9.0','2010','Streaming replication and hot standby.'],
 ['9.1','2011','Synchronous replication; unlogged tables.'],
 ['9.2','2012','Index-only scans, built on the visibility map.'],
-['9.4','2014','Logical decoding; jsonb; freezing sets flag bits instead of overwriting xmin.'],
-['9.6','2016','Parallel query; the freeze map, so aggressive vacuums skip frozen pages.'],
+['9.4','2014','Logical decoding; jsonb.'],
+['9.6','2016','Parallel query; pages holding only frozen rows are marked in the visibility map, so wraparound-prevention vacuums can skip them.'],
 ['10','2017','Logical replication; declarative partitioning; extended statistics.'],
-['11','2018','JIT compilation through LLVM, off by default.'],
-['12','2019','JIT on by default; the table access method API; B-tree suffix truncation.'],
-['13','2020','B-tree deduplication; insert-driven autovacuum; incremental sort.'],
+['11','2018','Optional JIT compilation.'],
+['12','2019','JIT on by default if built in; CREATE ACCESS METHOD for new table types; better B-tree handling of many duplicates.'],
+['13','2020','B-tree duplicates stored once; inserts can trigger autovacuum; incremental sort.'],
 ['14','2021','Vacuum failsafe; LZ4 as an option for TOAST; checkpoint_completion_target default 0.9.'],
 ['15','2022','MERGE; LZ4 and Zstandard WAL compression; hash_mem_multiplier default 2.0; WAL_LOG becomes the default CREATE DATABASE strategy.'],
-['16','2023','HOT allowed when only BRIN-indexed columns change; developer-only direct I/O; logical decoding on standbys.'],
-['17','2024','Vacuum memory rewritten, with no 1 GB cap; incremental base backups.'],
+['16','2023','HOT allowed when only BRIN-indexed columns change; developer-only direct I/O (debug_io_direct); logical replication from standbys.'],
+['17','2024','New memory management for VACUUM; incremental base backups in pg_basebackup.'],
 ['18','2025','Asynchronous I/O (io_method, default worker); B-tree skip scan; the autovacuum cap; eager freezing; checksums on by default; file_copy_method = clone; uuidv7.'],
 ['19','2026','REPACK, including REPACK (CONCURRENTLY); parallel autovacuum (off by default) and table scoring; JIT off by default; lz4 default for TOAST; 64-bit MultiXactOffset and member-space addressing; wraparound warnings at 100M; pg_plan_advice; logical replication of sequences.']];
 $('tl').innerHTML=TL.map(([v,y,p])=>`<li><b>${v}<small>${y}</small></b><p>${p}</p></li>`).join('');

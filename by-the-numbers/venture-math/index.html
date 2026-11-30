@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Venture Math by the Numbers | Ashita AI</title>
+<link rel="icon" href="/assets/images/favicon.ico">
+<link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
+<meta name="description" content="A fund has to hand back about three times its money, and one company has to do most of it. Work out the fund-returner math, run 10,000 funds, and see why 3x net needs 4.4x gross.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+/* VOICE No. 20 in By the Numbers: Founder Equity's mirror image, written peer to peer for a founder who has raised money.
+   IDEA the fund as a machine with one requirement: return about three times the money to the people who gave it.
+   PICTURE a grid of 30 portfolio companies resolving one by one; ochre money fills, terracotta for the outlier.
+   COLOUR series base; roles: LPs indigo, GPs and carry plum, founders and common teal, outlier terracotta, fees muted ink, money ochre.
+   TYPE Fraunces display, Inter body, JetBrains Mono numbers.
+   LAYOUT hero and tiles; night band with the portfolio grid; each section puts prose beside one live tool, stacking under 1000px. */
+:root{color-scheme:light dark;
+--paper:light-dark(#f5f6f0,#0a0e21);--card:light-dark(#fbfbf8,#15192b);
+--ink:light-dark(#141824,#e8ebf3);--muted:light-dark(#555a6c,#a5aabb);
+--line:light-dark(#dad7cf,#292d3d);
+--indigo:light-dark(#4350b6,#9cadf1);--navy:#2c4a6e;--night:#0a0e21;
+--c1:light-dark(#4856bd,#7c89e7);--c2:light-dark(#c25237,#d26a49);--c3:light-dark(#008e95,#00a7ae);
+--c4:light-dark(#d09033,#c6903a);--c5:light-dark(#a5458a,#c367a7);--c6:light-dark(#4e9a52,#5daa61);
+--terra-t:light-dark(#a7391e,#e08a6c);--teal-t:light-dark(#00747a,#4cc7cd);--ochre-t:light-dark(#915c08,#d9a656);
+--plum-t:light-dark(#913378,#d98bc2);--sage-t:light-dark(#2f7434,#7cc47f);
+--soft:light-dark(#f3ead9,#231e14);
+--display:"Fraunces",Georgia,serif;--body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--paper);color:var(--ink);font:16.5px/1.62 var(--body);overflow-x:clip}
+h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:-.015em;line-height:1.08;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(38px,6.2vw,64px)}
+h2{font-size:clamp(27px,3.4vw,38px)}
+h3{font-size:20px;margin-top:1.4em;font-weight:600}
+p,ul,ol{max-width:68ch;margin:0 0 1em}
+ul,ol{padding-left:1.2em}li{margin-bottom:.45em}
+a{color:var(--indigo);text-underline-offset:3px}
+code,.mono,.big,output,td.n,.kv dd,.eq{font-family:var(--mono);font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--indigo);outline-offset:2px}
+.band{padding-block:clamp(34px,4.8vw,68px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.series{font-size:14px;font-weight:600;color:var(--indigo);margin:0 0 10px}
+.series a{text-decoration:none}
+.htop{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px 52px;align-items:end}
+.deck{font-size:18.5px;line-height:1.55;margin:0 0 14px}
+.disc{font-size:14.5px;line-height:1.5;color:var(--muted);border-left:3px solid var(--c4);padding:2px 0 2px 12px;margin:0;max-width:62ch}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 22px}
+.stat{border-top:2px solid var(--ink);padding-top:8px}
+.stat b{display:block;font:500 clamp(23px,2.6vw,30px)/1.15 var(--mono);white-space:nowrap}
+.stat span{display:block;font-size:14px;line-height:1.45;color:var(--muted);margin-top:3px}
+/* night band: the portfolio */
+.night{background:var(--night);color:#e8ebf3;padding:22px max(5vw,16px) 20px;border-block:1px solid #292d3d}
+.night .wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px 40px;align-items:center}
+.pgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+.co{position:relative;aspect-ratio:1.35;border-radius:7px;border:1px solid #2f3768;background:#121736;display:flex;align-items:flex-end;justify-content:flex-start;padding:6px 7px;font:500 14px/1 var(--mono);color:#a5aabb;overflow:hidden;transition:background .35s,border-color .35s}
+.co i{position:absolute;inset:auto 0 0 0;background:#c6903a;opacity:0;transition:opacity .35s,height .35s;height:0}
+.co span{position:relative}
+.co.q{color:#5d6380}
+.co.z{border-style:dashed;border-color:#3a4170;color:#7f86a3}
+.co.l i{background:#6b708a}
+.co.w{color:#fff}
+.co.best{border-color:#e08a6c;box-shadow:0 0 0 2px #d26a49 inset}
+.co.best i{background:#d26a49}
+.hread .big{font-size:clamp(40px,5.4vw,60px);color:#e9c07a;line-height:1}
+.hread .lab{font-size:14px;color:#a5aabb;margin:4px 0 14px}
+.hread .meter{height:12px;border-radius:6px;background:#1b2147;position:relative;overflow:hidden;margin:6px 0 4px}
+.hread .meter i{position:absolute;inset:0 auto 0 0;background:#c6903a;transition:width .3s}
+.hread .meter b{position:absolute;inset:0 auto 0 0;background:#d26a49;transition:width .3s}
+.hread .ticks{display:flex;justify-content:space-between;font:12.5px var(--mono);color:#7f86a3}
+.hread p{font-size:14px;color:#a5aabb;margin:12px 0 0;max-width:none}
+.hread .verdict{font-size:15.5px;color:#e8ebf3;min-height:3.1em;margin-top:10px;background:transparent;padding:0;border-radius:0}
+.hbtn{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.night button{background:transparent;color:#e8ebf3;border-color:#3a4170}
+.night button.go{background:#c6903a;border-color:#c6903a;color:#0a0e21}
+.hkey{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:#a5aabb;margin-top:10px}
+.hkey i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+/* nav */
+nav.toc{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding-inline:max(5vw,16px)}
+nav.toc .wrap{display:flex;gap:2px;overflow-x:auto;padding:7px 0;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;font-size:14.5px;padding:10px 10px;border-radius:8px;color:var(--muted);min-height:44px;display:flex;align-items:center}
+nav.toc a:hover,nav.toc a.on{color:var(--ink);background:var(--card)}
+nav.toc a.on{box-shadow:inset 0 -2px 0 var(--c4)}
+/* sections */
+section.band{border-top:1px solid var(--line)}
+section.alt{background:var(--card)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:start}
+@media(min-width:1001px){.two>.tool,.two>.tools{position:sticky;top:64px}}
+.part{font:500 13px var(--mono);color:var(--ochre-t);margin:0 0 4px;letter-spacing:.02em}
+.eq{font-size:15.5px;background:var(--soft);border-left:3px solid var(--c4);padding:10px 14px;border-radius:0 8px 8px 0;margin:0 0 1em;overflow-x:auto;max-width:68ch;line-height:1.55}
+details.aside{border-left:3px solid var(--line);padding:2px 0 2px 14px;margin:0 0 1em;max-width:68ch;font-size:15.5px}
+details.aside summary{cursor:pointer;font-weight:600;color:var(--indigo);min-height:44px;display:flex;align-items:center}
+details.aside[open] summary{margin-bottom:4px}
+.xl{font-size:15px;color:var(--muted)}
+.flag{display:inline-block;font:600 12px/1.6 var(--body);padding:0 7px;border-radius:999px;border:1px solid currentColor;color:var(--ochre-t);white-space:nowrap;vertical-align:1px}
+/* tools */
+.tool{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,2.2vw,22px);display:grid;gap:12px}
+.alt .tool{background:var(--paper)}
+.tools{display:grid;gap:18px}
+.ttl{font:600 17px var(--display);margin:0}
+.res{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}
+.big{font-size:clamp(34px,4.6vw,50px);font-weight:500;letter-spacing:-.03em;line-height:1.05;white-space:nowrap;color:var(--ochre-t)}
+.tag{font-weight:600}
+.sub{color:var(--muted);font-size:15px;margin:0}
+.fig{position:relative;height:250px}
+.fig.s{height:150px}.fig.t{height:300px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+svg text{font:12.5px var(--body);fill:var(--muted);paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+.alt svg text{stroke:var(--paper)}
+svg text.k{fill:var(--ink);font-weight:600}
+svg .g{stroke:var(--line)}
+.ctl{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 5.6em;align-items:center;gap:0 12px}
+.ctl label{font-size:14.5px;line-height:1.3}
+.ctl output{text-align:right;font-size:14.5px;white-space:nowrap}
+input[type=range]{width:100%;height:44px;accent-color:var(--c4);cursor:pointer;margin:0}
+input[type=number]{width:100%;font:16px var(--mono);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px}
+.alt input[type=number]{background:var(--card)}
+.pre{display:flex;flex-wrap:wrap;gap:8px}
+button{font:500 14.5px var(--body);min-height:44px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--c4)}
+button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+button.go{background:var(--ochre-t);color:#fff;border-color:var(--ochre-t)}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:8px 16px;margin:0}
+.kv div{border-top:1px solid var(--line);padding-top:6px}
+.kv dt{font-size:13px;color:var(--muted);line-height:1.35}
+.kv dd{margin:0;font-size:16.5px;white-space:nowrap}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--muted)}
+.key i{display:inline-block;width:18px;height:0;border-top:3px solid var(--ink);vertical-align:middle;margin-right:6px}
+.key i.sq{width:12px;height:12px;border:0;border-radius:3px;vertical-align:-1px}
+.key i.d{border-top-style:dashed}
+.note{font-size:13.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin:0;max-width:none;line-height:1.5}
+.verdict{margin:0;padding:10px 12px;border-radius:10px;background:var(--soft);font-size:15px;max-width:none}
+.rows{display:grid;gap:6px}
+.row{display:grid;grid-template-columns:minmax(0,10.5em) minmax(0,1fr) 5em;gap:10px;align-items:center;font-size:14px}
+.bar{height:16px;background:color-mix(in srgb,var(--line) 60%,transparent);border-radius:3px;position:relative;overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.row em{font-style:normal;text-align:right;font-family:var(--mono);white-space:nowrap}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+th{font-weight:600;color:var(--muted);font-size:13px}
+td.n{font-size:14px}
+/* practice, timeline, reading */
+.pq{font-weight:600;margin:0}
+.guess{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.guess div{flex:1 1 9em}
+.guess label{display:block;font-size:13px;color:var(--muted);margin-bottom:3px}
+.reveal{border-top:1px dashed var(--line);padding-top:10px}
+.reveal p{margin:0 0 .6em;font-size:15.5px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.tl{list-style:none;margin:0;padding:0;max-width:80ch}
+.tl li{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:16px;padding:12px 0;border-top:1px solid var(--line);margin:0}
+.tl b{font:500 19px/1.25 var(--mono);color:var(--ochre-t)}
+.tl p{margin:0;font-size:15.5px}
+.tl strong{display:block}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:15px 17px}
+.alt .card{background:var(--card)}
+.card h3{margin:0 0 6px;font-size:18px}
+.card p{font-size:15.5px;margin:0}
+.books p{max-width:74ch}
+.src{font-size:14.5px;columns:2 360px;column-gap:40px;padding-left:1.2em}
+.src li{break-inside:avoid;margin-bottom:6px;overflow-wrap:anywhere}
+.verified{font-size:14.5px;color:var(--muted)}
+footer{background:var(--night);color:#b3bad0;font-size:14.5px}
+footer h2{color:#e8ebf3;font-size:26px}
+footer a{color:#9cadf1}
+footer p{max-width:80ch}
+.sn{list-style:none;padding:0;margin:0 0 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:8px}
+.sn a,.sn b{display:flex;align-items:center;padding:8px 12px;border:1px solid #2f3768;border-radius:10px;color:#e1e7fd;text-decoration:none;min-height:44px;font-weight:500}
+.sn a:hover,.sn a:focus-visible{background:#141a42}
+.sn b{background:#1d2552;border-color:#c6903a}
+.sn span{font-family:var(--mono);color:#9cadf1;margin-right:10px;min-width:1.6em}
+.hub{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+@media(max-width:1000px){.two,.htop,.night .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.ctl{grid-template-columns:minmax(0,1fr) 5.6em}.ctl input{grid-column:1/-1;grid-row:2}.pgrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.co{font-size:12.5px;padding:4px 5px}.stats{gap:14px 16px}.stat b{font-size:21px}.deck{font-size:17px}table{font-size:13px}th,td{padding:6px 4px}.row{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 4.4em;font-size:13px}.tl li{grid-template-columns:1fr;gap:2px}body{font-size:16px}}
+
+/* ---- site integration ---- */
+:root{color-scheme:light;--paper:#F5F6F0;--card:#FFFFFF;--line:#D8DAD0;--accent:#2C4A6E;
+--font-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+html{scroll-padding-top:64px}
+body{padding-top:env(safe-area-inset-top,0px)}
+a{color:var(--accent)}
+h1,h2,h3{font-family:var(--font-mono);font-weight:600;letter-spacing:-.02em;line-height:1.25}
+h1{font-size:clamp(26px,5vw,36px)}
+h2{font-size:clamp(20px,3.4vw,24px)}
+h3{font-size:17px;letter-spacing:-.01em}
+.band{border-top:1px solid var(--line)}
+header.band#top{border-top:0;padding-top:clamp(20px,3vw,36px)}
+.series{font:500 12px/1.4 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 12px;max-width:none}
+.series a{color:var(--accent);text-decoration:underline}
+nav.toc{top:env(safe-area-inset-top,0px)}
+.site-nav{max-width:1240px;margin:0 auto;padding:1rem 0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.site-nav img{height:64px;width:auto;display:block}
+.site-nav ul{list-style:none;margin:0 0 0 auto;padding:0;display:flex;gap:1.5rem;flex-wrap:wrap;max-width:none}
+.site-nav li{margin:0}
+.site-nav a{color:#000;font-family:var(--font-mono);font-size:14px;font-weight:500;text-decoration:underline}
+.site-nav a:hover{color:var(--accent)}
+footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px solid #000;padding-block:2rem;margin-top:0}
+.site-foot .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px}
+.site-foot p{margin:0;max-width:none}
+.site-foot a{color:var(--accent)}
+.gutter{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.more{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;max-width:none}
+.more .grp{font:500 12px/1 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#555);flex-basis:100%;margin-top:10px}
+.more .grp:first-child{margin-top:0}
+</style>
+</head>
+<body>
+<header class="gutter"><div class="site-nav">
+  <a href="/" style="border:none"><img src="/assets/images/ashita.jpg" alt="Ashita AI"></a>
+  <ul>
+    <li><a href="/">Home</a></li>
+    <li><a href="/blog/">Blog</a></li>
+    <li><a href="/by-the-numbers/">By the Numbers</a></li>
+    <li><a href="/about/">About</a></li>
+    <li><a href="/contact/">Contact</a></li>
+  </ul>
+</div></header>
+
+<header class="band" id="top">
+<div class="wrap">
+<p class="series">No. 20 in the <a href="/by-the-numbers/">By the Numbers series</a></p>
+<div class="htop">
+<div>
+<h1>Venture Math by the Numbers</h1>
+<p class="deck">In 1957 Ken Olsen and Harlan Anderson, engineers who had left MIT's Lincoln Laboratory, took a business plan to a Boston firm called American Research and Development (ARD). Its founder, a Harvard Business School professor named Georges Doriot, offered $70,000 for 70 percent of their new company, Digital Equipment Corporation (plus a $30,000 loan). ARD's successes had not made up for its failures, and DEC became its first home run. That pattern, many quiet losses and one enormous win, still sets the rules. <a href="/by-the-numbers/founder-equity/">Founder Equity by the Numbers</a> showed the deal from the founder's chair. This page sits in the other one, where a fixed-size, ten-year fund has to hand back about three times its money, and most investor habits follow from that one requirement.</p>
+<p class="disc">This page is education, not investment or legal advice. Every tool uses illustrative numbers that describe no real fund or company, and anything you type stays in this browser tab: nothing is saved or sent.</p>
+</div>
+<div class="stats">
+<div class="stat"><b>≈ 550×</b><span>What ARD's $70,000 for 70% of DEC was valued at after DEC's 1966 IPO: $38.5M. The same multiple turns a $20 bill into $11,000.</span></div>
+<div class="stat"><b>$1B</b><span>Exit needed to return a $100M fund that owns 10%. About 55 US venture-backed companies sold or listed for $1B or more in 2025 (an estimate), roughly one a week.</span></div>
+<div class="stat"><b>6% → 60%</b><span>Share of deals that produced about 60% of the returns in Horsley Bridge's data. One batter in a lineup of seventeen hitting most of the runs.</span></div>
+<div class="stat"><b>11.6%</b><span>A year, for 3x in ten years. The same 3x in five years is 24.6% a year, so the clock matters as much as the multiple.</span></div>
+</div>
+</div>
+</div>
+</header>
+
+<div class="night" id="fund">
+<div class="wrap">
+<div>
+<div class="pgrid" id="pgrid" role="img" aria-label="Thirty portfolio companies, each resolving to a multiple of the money invested"></div>
+<div class="hkey"><span><i style="border:1px dashed #7f86a3"></i>wiped out</span><span><i style="background:#6b708a"></i>lost money</span><span><i style="background:#c6903a"></i>made money (fill grows with the multiple)</span><span><i style="background:#d26a49"></i>best company</span></div>
+</div>
+<div class="hread" aria-live="polite">
+<div class="big mono" id="hBig">0.0×</div>
+<div class="lab" id="hLab">fund multiple, gross, after 0 of 30 companies</div>
+<div class="meter"><i id="hBar"></i><b id="hBest"></b></div>
+<div class="ticks"><span>0×</span><span>1×</span><span>2×</span><span>3×</span><span>4×+</span></div>
+<p class="verdict" id="hVerdict"></p>
+<div class="hbtn"><button class="go" id="hAgain">Run another fund</button><button id="hSkip">Skip to the end</button></div>
+<p>Thirty equal checks. Each outcome is drawn from the power law the tools below use, calibrated to the deal datasets in <a href="#power" style="color:#9cadf1">Part 3</a>: 65% of companies lose money and the rest follow a tail exponent of 1. Runs are seeded, so the same seed (this one is <span class="mono" id="hSeed"></span>) always gives the same fund. In the bar, the terracotta part is the best company's contribution.</p>
+</div>
+</div>
+</div>
+
+<nav class="toc" aria-label="Sections"><div class="wrap"><a href="#money">Where money comes from</a><a href="#returner">Fund returner</a><a href="#power">Power law</a><a href="#habits">Investor habits</a><a href="#time">Time</a><a href="#pricing">Pricing</a><a href="#prefs">Preferences</a><a href="#persist">Persistence</a><a href="#base">Base rates</a><a href="#practice">Practice</a><a href="#changed">What changed</a><a href="#open">Open questions</a><a href="#reading">Reading</a><a href="#sources">Sources</a></div></nav>
+
+<main>
+<!-- 1 -->
+<section class="band" id="money"><div class="wrap two">
+<div>
+<p class="part">Part 1 · The fund</p>
+<h2>Where the money comes from</h2>
+<p>ARD was founded in 1946 by Doriot, with Karl Compton and Ralph Flanders. It was a publicly held company, and by 1961 it was the first venture firm listed on the New York Stock Exchange. So it had no end date, and its investors could leave whenever they liked by selling the stock. DEC went public on 19 August 1966. After the offering, ARD's $70,000 stake from 1957 was valued at $38.5 million, about 550 times the money. DEC lifted ARD's annual return over 1946 to 1971 from 7.4% to 15.8%. Some later accounts put the stake far higher. They do not agree with each other, so this page does not use them. <span class="flag">sources differ</span></p>
+<p>The structure nearly every fund uses today came from Silicon Valley. Draper, Gaither &amp; Anderson, started in 1958 or 1959 (accounts differ) by General William Draper, Rowan Gaither (who founded the RAND Corporation) and Fred Anderson (a retired Air Force general), was organized as a limited partnership. In that arrangement the <b>limited partners</b> (LPs) supply the money and stay out of the decisions, while the <b>general partners</b> (GPs) pick the companies and run the fund. The partnership has a fixed life, often ten years, so every fund is a closed experiment with a start and a finish.</p>
+<p>The GPs are paid two ways, and the pair is so standard it has a nickname, <b>2 and 20</b>. The 2 is an annual management fee of about 2% of the money LPs have committed, which pays salaries and rent whether or not the fund does well. The 20 is <b>carried interest</b>, or carry: 20% of the fund's profits, paid only after LPs have their money back. Carta's 2025 report, drawn from some 2,000 private funds it administers, found exactly those two numbers as the medians for recent venture funds. Most funds (81.9%) cut the fee after the investment period, and the median first step-down is to 1.9%.</p>
+<p>The LPs are mostly institutions that can wait a decade for their money: pensions, university endowments, foundations and wealthy families. Pensions came late. The 1974 pension law (ERISA) held fund managers to a "prudent man" standard that was read as discouraging risky early-stage bets. In 1979 the Department of Labor restated that rule in the language of modern portfolio theory, so that an investment would be judged by its place in the whole portfolio rather than on its own. Paul Gompers and Josh Lerner later found that easing pension restrictions raised venture fundraising.</p>
+<p>David Swensen took over Yale's $1.3 billion endowment in 1985 and moved it into private funds, venture among them. By June 2021 it was worth $42.3 billion. For fiscal 2021 Yale's target for venture capital was 23.5% of the endowment.</p>
+<p>An LP like that locks up money for ten years with no way out, so it wants far more than a stock index fund would pay. In practice the bar is a multiple: a fund that returns three times the money, after all fees and carry, counts as a strong one. Carta says a net TVPI of 3x is "often seen as a threshold for exemplary performance" <span class="flag">rule of thumb</span>. It is a high bar. In Carta's data, only the best tenth of 2017 funds had reached 3.52x by Q3 2025, and the best tenth of 2018 funds 3.07x.</p>
+<h3>Why 3x for LPs means about 4x on the investments</h3>
+<p>Fees come out of the commitment, so not every committed dollar gets invested. Carry comes out of the profit. Both sit between what the companies return and what the LPs receive. Take a $100 million fund charging 2% for ten years. It spends $20 million on fees and invests $80 million. To hand LPs $300 million after a 20% carry on profit, the investments have to return P where</p>
+<div class="eq">P − 0.20 × (P − $100M) = $300M &nbsp;→&nbsp; P = $350M = 4.4 × $80M</div>
+<p>So 3x net needs about 4.4x gross. If fees step down after the first five years, the gross target falls to about 4.1x to 4.2x. If the fund reinvests early proceeds so that the whole $100 million gets invested (recycling), it falls to 3.5x. The tool shows the trade.</p>
+</div>
+<div class="tool" aria-live="polite">
+<p class="ttl">Fund economics</p>
+<div class="res"><span class="big" id="eBig">2.8×</span><span class="tag">net multiple to LPs</span></div>
+<p class="sub" id="eSub"></p>
+<div class="rows" id="eRows"></div>
+<div class="key"><span><i class="sq" style="background:var(--muted)"></i>fees</span><span><i class="sq" style="background:var(--c4)"></i>invested</span><span><i class="sq" style="background:var(--c1)"></i>to LPs</span><span><i class="sq" style="background:var(--c5)"></i>carry to GPs</span></div>
+<div class="fig s"><svg id="eSvg" role="img" aria-label="Net multiple to LPs against gross multiple on invested capital"></svg></div>
+<div class="ctl"><label for="eF">Fund size</label><input type="range" id="eF" min="10" max="1000" step="10" value="100"><output id="eFO"></output></div>
+<div class="ctl"><label for="eM1">Fee, years 1 to 5</label><input type="range" id="eM1" min="0" max="3" step="0.25" value="2"><output id="eM1O"></output></div>
+<div class="ctl"><label for="eM2">Fee, after year 5</label><input type="range" id="eM2" min="0" max="3" step="0.25" value="2"><output id="eM2O"></output></div>
+<div class="ctl"><label for="eT">Fund term</label><input type="range" id="eT" min="7" max="12" step="1" value="10"><output id="eTO"></output></div>
+<div class="ctl"><label for="eC">Carry</label><input type="range" id="eC" min="0" max="30" step="1" value="20"><output id="eCO"></output></div>
+<div class="ctl"><label for="eG">Gross multiple on invested capital</label><input type="range" id="eG" min="0.5" max="8" step="0.05" value="4"><output id="eGO"></output></div>
+<div class="pre"><button id="eR" aria-pressed="false">Recycle early proceeds</button><button data-e="2,2,10,20">2 and 20 for ten years</button><button data-e="2,1.5,10,20">Fee steps down</button><button data-e="2.5,2,10,30">Premium terms</button></div>
+<dl class="kv" id="eKv"></dl>
+<p class="note">Toy assumptions: fees are a percentage of commitments, at the first rate for five investment years and the second for the rest of the term. No hurdle rate, no GP commitment, no fund expenses. Carry is paid on the whole fund once LPs have their paid-in capital back (a European waterfall). Recycling assumes early proceeds are reinvested so all commitments get invested. Results scale with fund size, so the multiples don't change when you move that slider.</p>
+</div>
+</div></section>
+
+<!-- 2 -->
+<section class="band alt" id="returner"><div class="wrap two">
+<div>
+<p class="part">Part 2 · The constraint</p>
+<h2>The fund-returner equation</h2>
+<p>In 2020 Seth Levine, a venture investor, took outcome data from Correlation Ventures and ran it against a $100 million fund of thirty companies. He found something uncomfortable. On average such a fund would have just under one company returning between 10x and 20x, and fewer than one returning 20x or more. A 20x return on a $3 million check is $60 million, which does not come close to paying back the fund. The deals that look like home runs in a press release are often too small to matter to the people who wrote the check.</p>
+<p>The arithmetic behind that has a name in the industry. A company "returns the fund" when the fund's share of its exit equals the whole fund:</p>
+<div class="eq">exit value needed = fund size ÷ ownership at exit</div>
+<p>A $100 million fund that owns 10% when a company sells needs a $1 billion sale to get its money back from that company alone. Ownership at exit is smaller than ownership at entry, because every later round, pool top-up and SAFE dilutes it. The multiplication is the one <a href="/by-the-numbers/founder-equity/#multiply">Founder Equity's first section</a> works through. A 15% entry stake after two 20% rounds is 15% × 0.8 × 0.8 = 9.6%. An investor can hold the line by buying its share of each new round (its <b>pro rata</b>), but that takes cash the fund has to set aside.</p>
+<p>Now compare the requirement with the world. In 2025, US venture-backed companies had 1,463 exits worth $217 billion in total, according to the NVCA's 2026 yearbook. Of those, 31 acquisitions topped $1 billion, and at least half of the 49 IPOs did too, since the median company that listed had a pre-offering valuation of $1.05 billion. That adds up to about 55 exits of a billion dollars or more <span class="flag">estimate</span>, roughly one a week and under 4% of all exits. Only 13.8% of acquirers disclosed a price, so the true count of billion-dollar sales may be higher. Over the same year US investors made 15,352 venture deals.</p>
+<p>The equation gets harder as funds grow. A $5 billion growth fund that owns 5% at exit needs a $100 billion outcome to return the fund once, which is close to half of the value of every US venture-backed exit in 2025 put together. Each tenfold step up in fund size needs companies ten times larger, and there are far fewer of those, as Part 3 shows.</p>
+</div>
+<div class="tool" aria-live="polite">
+<p class="ttl">How big must the winner be?</p>
+<div class="res"><span class="big" id="rBig">$1.0B</span><span class="tag">exit to return the fund once</span></div>
+<p class="sub" id="rSub"></p>
+<div class="fig s"><svg id="rSvg" role="img" aria-label="Log ruler of exit values with the exit needed, the $1 billion line and total 2025 US venture exit value"></svg></div>
+<div class="ctl"><label for="rF">Fund size</label><input type="range" id="rF" min="0" max="16" step="1" value="4"><output id="rFO"></output></div>
+<div class="ctl"><label for="rE">Ownership at entry</label><input type="range" id="rE" min="1" max="30" step="0.5" value="10"><output id="rEO"></output></div>
+<div class="ctl"><label for="rN">Later rounds</label><input type="range" id="rN" min="0" max="5" step="1" value="0"><output id="rNO"></output></div>
+<div class="ctl"><label for="rD">Dilution per round</label><input type="range" id="rD" min="0" max="35" step="1" value="20"><output id="rDO"></output></div>
+<div class="pre"><button id="rP" aria-pressed="false">Take pro rata every round</button><button data-r="100,10,0,20">$100M fund, 10% at exit</button><button data-r="100,15,2,20">Seed fund, two later rounds</button><button data-r="5000,5,0,20">$5B growth fund</button></div>
+<dl class="kv" id="rKv"></dl>
+<p class="note">Toy assumptions: one company, the fund's whole stake sold at once, no preferences or debt ahead of common. Pro rata keeps ownership at the entry level; the cash it needs is shown as a share of the first check, assuming each round's price is 2.5 times the one before <span class="flag">illustrative step-up</span>. Market counts: NVCA 2026 Yearbook (PitchBook data) for 2025; the count of $1B exits is estimated from 31 acquisitions plus half of 49 IPOs. The January PitchBook-NVCA Venture Monitor, which uses estimated exit counts, puts 2025 exit value higher, at $297.6B. This page uses the Yearbook's $217.1B throughout.</p>
+</div>
+</div></section>
+
+<!-- 3 -->
+<section class="band" id="power"><div class="wrap two">
+<div>
+<p class="part">Part 3 · The distribution</p>
+<h2>The power law</h2>
+<p>In June 2015 Chris Dixon of Andreessen Horowitz published numbers that LPs usually keep to themselves. Horsley Bridge, a firm that invests in many venture funds, had given him anonymized data on the hundreds of funds it had backed since 1985. About 6% of the investments, taking 4.5% of the dollars, produced about 60% of all the returns. A colleague, Benedict Evans, described the same data a year later as just over 7,000 investments from 1985 to 2014, with around half returning less than the money put in. Dixon's charts show a U shape: bad funds lose money on many deals, good funds on fewer, and the best funds on more again. The best funds swing hard. They make up for the misses with more home runs (returns above 10x) and bigger ones: about 70x on average for the best funds, about 20x for good ones.</p>
+<p>A broader dataset tells much the same story. Correlation Ventures, a firm that invests with the help of a large database of US financings, looked at more than 21,000 of them, as reported by Seth Levine in 2014: 65% returned less than the money put in, and about 4% returned ten times or more. Each dataset covers something different, and the differences matter. Horsley's sample comes from funds a selective LP chose, so it may lean toward better managers. That could explain why about half its investments lost money against Correlation's 65%. Correlation counts financings, not dollars. By dollars, its later update (data for companies that exited over the prior decade) found that 37% of the money came back as a loss, against nearly half of financings. A plausible reason is that the biggest rounds go to companies that are already working.</p>
+<p>The shape behind those numbers is a <b>power law</b>. Among the winners, the chance of returning more than <i>x</i> times the money falls as <i>x</i> raised to a negative power, the tail exponent α. With α = 1, each tenfold step up is ten times rarer: if one winner in ten clears 10x, one in a hundred clears 100x.</p>
+<details class="aside"><summary>The tail exponent, in plain terms</summary>
+<p>Think of a ladder whose rungs are 1x, 10x, 100x and 1,000x. The exponent says how much thinner the crowd gets at each rung. At α = 2, only one company in a hundred climbs each extra rung, so the top is nearly empty and averages behave. At α = 1, one in ten climbs each rung, and the few at the top are so far up that they hold most of the total. Below α = 1 the pull of the top rungs is so strong that the average never settles, which is why the tool caps outcomes at 1,000x. A warning on notation: papers often write the exponent of the density, which is one higher than the exponent used here. A fitted "2.3" in that convention is 1.3 on this page. <a href="/by-the-numbers/randomness/#power">Randomness by the Numbers</a> explains power laws, and its <a href="/by-the-numbers/randomness/#cauchy">section on a distribution with no average</a> shows what happens when the tail is heavy enough that a sample mean never settles down.</p>
+</details>
+<p>The tool's defaults are tuned to these datasets: 65% of companies lose money (Correlation), the rest follow α = 1 up to a cap of 1,000x. That gives 3.5% of companies at 10x or more (Correlation says about 4%, Horsley Bridge 6%), supplying 62% of all returns (Horsley Bridge says about 60%). The value α = 1 is a judgment call that fits those two numbers. The far tail is not measured. Run 10,000 funds and three things stand out. The median fund sits well below the mean, because the mean is held up by rare funds that caught a giant. The single best company typically supplies about a third of a 30-company fund's return. And take that company away, and almost no fund reaches 3x.</p>
+<p>That last point is the warning from Randomness in practical form. A fund's average multiple is a poor guide to the fund you will actually get, and the industry's average return is mostly the story of a few funds that held one or two outliers. The power law is also a model, not a law of nature: AngelList looked at 1,808 of its own early-stage deals. A lognormal curve (the shape you get when valuations move by random percentages) fit the smaller multiples and broke down around 10x. AngelList concluded that a power law fits the data better, with a fitted exponent of about 2.3 in the density convention, or about 1.3 on this page. That is a thinner tail than the α = 1 default <span class="flag">contested shape</span>.</p>
+</div>
+<div class="tool" aria-live="polite">
+<p class="ttl">Run 10,000 funds</p>
+<div class="res"><span class="big" id="pBig">1.6×</span><span class="tag">median fund, gross</span></div>
+<p class="sub" id="pSub"></p>
+<div class="fig t"><svg id="pSvg" role="img" aria-label="Histogram of fund multiples across 10,000 simulated funds, with median, mean and target marked"></svg></div>
+<div class="key"><span><i class="sq" style="background:var(--c4)"></i>funds</span><span><i></i>median</span><span><i class="d" style="border-color:var(--c1)"></i>mean</span><span><i style="border-color:var(--muted);border-top-style:dotted"></i>target</span></div>
+<div class="ctl"><label for="pN">Companies per fund</label><input type="range" id="pN" min="5" max="100" step="1" value="30"><output id="pNO"></output></div>
+<div class="ctl"><label for="pA">Tail exponent α</label><input type="range" id="pA" min="0.7" max="1.6" step="0.05" value="1"><output id="pAO"></output></div>
+<div class="ctl"><label for="pF">Share that lose money</label><input type="range" id="pF" min="40" max="80" step="1" value="65"><output id="pFO"></output></div>
+<div class="ctl"><label for="pT">Fund "works" at</label><input type="range" id="pT" min="1" max="5" step="0.25" value="3"><output id="pTO"></output></div>
+<div class="pre"><button data-p="1,65">Calibrated default</button><button data-p="0.8,65">Fatter tail</button><button data-p="1.4,65">Thinner tail</button><button data-p="1,50">Fewer losers</button><button id="pNew">New draw</button></div>
+<dl class="kv" id="pKv"></dl>
+<p class="note" id="pNote">Toy assumptions: equal checks; each company independent. Losers (M &lt; 1): half return nothing, half return a uniform share of the money. Winners: Pareto from 1x with exponent α, capped at 1,000x. Gross multiples, before fees and carry. </p>
+</div>
+</div></section>
+
+<!-- 4 -->
+<section class="band alt" id="habits"><div class="wrap two">
+<div>
+<p class="part">Part 4 · Behavior</p>
+<h2>Why investors act the way they do</h2>
+<p>In 1972 Don Valentine, a veteran of the semiconductor industry, started Sequoia Capital with a first fund of $3 million. By the firm's own account it backed both Apple and Atari. The same year Kleiner Perkins raised about $8 million (a later partner recalled the first fund as $3 to $5 million). Both firms were built on a few early outliers, and the habits that followed make sense once you take the last two sections seriously.</p>
+<h3>Ownership targets</h3>
+<p>If one company has to return the fund, the fund needs enough of it. Rearrange the Part 2 equation and the ownership a fund needs is its size divided by the biggest exit it can reasonably hope for. This is why early-stage funds quote ownership targets and why the target rises with fund size. Founders feel it as pressure on the size of the round.</p>
+<h3>"Too small" is not "bad"</h3>
+<p>Picture a company likely to sell for $200 million. That's a fine outcome for its founders, but for a $500 million fund owning 10% it returns $20 million, or 4% of the fund, so even a sure thing barely moves the needle. A partner who passes is often saying the outcome is too small for that fund, not that the business is weak. A smaller fund, an angel or a strategic investor can be the right buyer for the same deal.</p>
+<h3>Reserves and the pro-rata fight</h3>
+<p>A fund can set aside part of its money (the tool's default is half) to buy into later rounds of its own companies. Those follow-on checks keep ownership from shrinking, which protects the fund-returner math, and they let the fund use what it has learned. When a company is clearly working, its new lead investor wants as much of the round as possible, and the earlier investors' pro-rata rights compete for the same shares.</p>
+<p>A follow-on check is a new bet at a higher price, so it pays only when what the fund knows at that point is worth more than the step-up in price. The tool runs that trade: a fund that spreads its money across many companies with no reserves, against a fund that makes fewer first checks and puts half its money behind the companies that look best later. With good information and a modest step-up, reserves raise the chance of a big fund and also the chance of losing money, because fewer first checks mean fewer shots at an outlier.</p>
+<h3>Speed and access beat price for outliers</h3>
+<p>The arithmetic of a power law makes price look almost irrelevant at the top. Paying twice the price for a company that ends at 100x still returns 50x, while missing it returns nothing. Andreessen Horowitz has argued that "the ability to win deals without having to win on price is why firms can have persistent returns." Academic work points the same way: Ramana Nanda, Sampsa Samila and Olav Sorenson concluded that venture persistence most likely comes from the better access to deals that early success brings. Part 8 returns to that.</p>
+</div>
+<div class="tool" aria-live="polite">
+<p class="ttl">Spread wide, or concentrate and follow on?</p>
+<div class="res"><span class="big" id="sBig"></span><span class="tag" id="sTag"></span></div>
+<p class="sub" id="sSub"></p>
+<div class="fig"><svg id="sSvg" role="img" aria-label="Distribution of fund multiples for two strategies"></svg></div>
+<div class="key"><span><i style="border-color:var(--ink)"></i>spread, no reserves</span><span><i class="sq" style="background:var(--c4)"></i>concentrated with reserves</span></div>
+<div class="tbl"><table id="sTbl"></table></div>
+<div class="ctl"><label for="sN1">Spread: companies</label><input type="range" id="sN1" min="20" max="150" step="5" value="60"><output id="sN1O"></output></div>
+<div class="ctl"><label for="sN2">Concentrated: companies</label><input type="range" id="sN2" min="10" max="40" step="1" value="25"><output id="sN2O"></output></div>
+<div class="ctl"><label for="sR">Reserves</label><input type="range" id="sR" min="0" max="70" step="5" value="50"><output id="sRO"></output></div>
+<div class="ctl"><label for="sS">Follow-on price step-up</label><input type="range" id="sS" min="1" max="5" step="0.25" value="2"><output id="sSO"></output></div>
+<div class="ctl"><label for="sQ">Information at follow-on</label><input type="range" id="sQ" min="0" max="1" step="0.05" value="0.7"><output id="sQO"></output></div>
+<div class="pre"><button data-s="0.7,2">Good information</button><button data-s="0,2">No information</button><button data-s="0.9,4">Hot follow-on round</button><button id="sNew">New draw</button></div>
+<p class="note">Toy assumptions: same outcome distribution as Part 3 for every company. Reserves go in equal amounts into the top third of the concentrated fund's companies, ranked by a signal whose correlation with the company's eventual log multiple is the "information" setting (1 = perfect foresight, 0 = a coin toss). Follow-on dollars earn the company's multiple divided by the step-up. 10,000 funds per strategy.</p>
+</div>
+</div></section>
+
+<!-- 5 -->
+<section class="band" id="time"><div class="wrap two">
+<div>
+<p class="part">Part 5 · Time</p>
+<h2>Time and the J-curve</h2>
+<p>In September 2026 Carta published its quarterly report on the venture funds it administers, and one line stood out. The median fund raised in 2018, about eight years into a ten-year life, had paid its LPs back 0.15 times their money. The median 2019 fund had paid back 0.04 times. Paper gains and cash in hand are different things, and the gap between them is what this section is about.</p>
+<p>The industry measures funds four ways. <b>MOIC</b>, the multiple on invested capital, is what the investments are worth divided by what went into them: the gross multiple used in the tools above. <b>TVPI</b>, total value to paid-in, is cash already returned plus the estimated value of what's left, divided by what LPs paid in, after fees and carry. <b>DPI</b>, distributions to paid-in, counts only the cash. TVPI turns into DPI only when companies are sold, so a fund can show 2x TVPI for years while its LPs hold almost nothing they can spend.</p>
+<p>The fourth measure is <b>IRR</b>, the internal rate of return, and it brings in the clock. A multiple says how much; an IRR says how fast. The same 3x is a very different investment over five years and over ten:</p>
+<div class="eq">3<sup>1/10</sup> − 1 = 11.6% a year&emsp;·&emsp;3<sup>1/5</sup> − 1 = 24.6% a year</div>
+<details class="aside"><summary>What an IRR is, without the formula</summary>
+<p>Imagine a savings account that pays one fixed interest rate. You deposit every capital call the fund makes, on the day it's made, and withdraw every distribution, on the day it arrives. The IRR is the interest rate at which the account ends exactly at zero. It's a fair summary when money goes in and comes out once. When it moves in and out many times, two funds with the same multiple can have very different IRRs, and an early small win can flatter the IRR far more than it helps the multiple.</p>
+</details>
+<p>Fees come out from the first year, while the biggest exits usually come many years later. So the LPs' cumulative cash goes down before it comes up, and plotted over time it traces the letter J. TVPI dips too, because fees are paid but never invested, and then rises as holdings are marked up, years before DPI follows. At the tool's default settings, move the typical exit time from 3 years to 10. The net multiple only slips from 2.4x to 2.2x, while the IRR falls from 50% to 10%.</p>
+<p>Real funds show the same tension. Over the two years to mid-2026, the top-decile IRR of Carta's 2017 funds slipped from 28.7% to 25.7% while their top-decile TVPI rose from 3.31x to 4.14x: more paper value, reached more slowly. It's also why a GP may sell a stake early through the secondary market, taking less than the eventual price to give LPs cash now.</p>
+</div>
+<div class="tools">
+<div class="tool" aria-live="polite">
+<p class="ttl">A fund's cash flows over 12 years</p>
+<div class="res"><span class="big" id="jBig"></span><span class="tag">net IRR to LPs</span></div>
+<p class="sub" id="jSub"></p>
+<div class="fig"><svg id="jSvg" role="img" aria-label="Cumulative net cash flow to LPs by year, the J-curve, with DPI and TVPI"></svg></div>
+<div class="key"><span><i class="sq" style="background:var(--c4)"></i>LPs' cumulative cash, % of fund</span><span><i style="border-color:var(--c1)"></i>TVPI</span><span><i class="d" style="border-color:var(--ink)"></i>DPI</span></div>
+<div class="ctl"><label for="jD">Typical time to exit</label><input type="range" id="jD" min="2" max="10" step="1" value="7"><output id="jDO"></output></div>
+<div class="ctl"><label for="jG">Gross multiple</label><input type="range" id="jG" min="0.5" max="6" step="0.1" value="3.5"><output id="jGO"></output></div>
+<div class="ctl"><label for="jM">Management fee</label><input type="range" id="jM" min="0" max="3" step="0.25" value="2"><output id="jMO"></output></div>
+<dl class="kv" id="jKv"></dl>
+<p class="note">Toy assumptions: a $100M fund; fees on commitments every year for ten years; the rest invested in equal slices in years 1 to 4; each slice exits in five equal parts spread from two years before to two years after the typical exit time; holdings marked up smoothly from cost toward exit value; 20% carry after LPs get their paid-in capital back. Anything unsold at year 12 counts at its marked value.</p>
+</div>
+<div class="tool" aria-live="polite">
+<p class="ttl">Multiple and years to a yearly rate</p>
+<div class="res"><span class="big" id="cBig"></span><span class="tag">a year</span></div>
+<p class="sub" id="cSub"></p>
+<div class="ctl"><label for="cM">Multiple</label><input type="range" id="cM" min="1" max="10" step="0.1" value="3"><output id="cMO"></output></div>
+<div class="ctl"><label for="cY">Years</label><input type="range" id="cY" min="1" max="15" step="1" value="10"><output id="cYO"></output></div>
+<div class="pre"><button data-c="3,10">3x in 10 years</button><button data-c="3,5">3x in 5 years</button><button data-c="2,10">2x in 10 years</button></div>
+</div>
+</div>
+</div></section>
+
+<!-- 6 -->
+<section class="band alt" id="pricing"><div class="wrap two">
+<div>
+<p class="part">Part 6 · Price</p>
+<h2>Pricing a round: the venture capital method</h2>
+<p>On 24 July 1987 Harvard Business School published a teaching note by Bill Sahlman and Daniel Scherlis, with a long title and a short idea. To value a risky young company, forecast what it might be worth some years out, say five, and discount that value back to today at a very high rate. They called it the venture capital method. A 2016 survey of 885 venture investors by Paul Gompers, Will Gornall, Steven Kaplan and Ilya Strebulaev found that few use the discounted-cash-flow models taught in business school. The multiple on money invested is the most common yardstick, and IRR is second.</p>
+<p>Written as multiples, the method works backward from the exit:</p>
+<div class="eq">post-money now = exit value × retention ÷ target multiple<br>retention = (1 − d₁)(1 − d₂)… for the rounds still to come</div>
+<p>Say a company might sell for $500 million in five years, two more rounds of 20% dilution are likely, and the investor wants 10x. Retention is 0.8 × 0.8 = 0.64, so the most the investor can pay is a post-money of $500M × 0.64 ÷ 10 = $32 million. A $5 million check at that price buys 15.6% today and about 10% at exit, which is worth $50 million, ten times the check.</p>
+<p>Ten times in five years is 58% a year, which looks greedy until you see what the target is doing. The forecast exit is the success case, and most companies don't reach it. If three companies in ten hit their forecast and the rest return little, a fund that needs 3x overall has to price each deal for about 10x, since 0.3 × 10 = 3. Most of that high discount rate is the chance of failure, written as a rate.</p>
+<p>Price is proportional to the exit guess, so a guess that's off by a factor of two moves the price by a factor of two. That's why so much of a negotiation is about the exit story, and why a founder who believes the market is ten times bigger is arguing about the same formula, not a different one. Founder Equity's <a href="/by-the-numbers/founder-equity/#safes">SAFE section</a> shows how a cap set this way turns into ownership.</p>
+</div>
+<div class="tool" aria-live="polite">
+<p class="ttl">Work backward from the exit</p>
+<div class="res"><span class="big" id="vBig"></span><span class="tag">highest post-money the investor can pay</span></div>
+<p class="sub" id="vSub"></p>
+<div class="fig s"><svg id="vSvg" role="img" aria-label="Post-money price against the exit-value guess, log scales"></svg></div>
+<div class="ctl"><label for="vX">Exit value if it works</label><input type="range" id="vX" min="0" max="16" step="1" value="6"><output id="vXO"></output></div>
+<div class="ctl"><label for="vP">Chance it gets there</label><input type="range" id="vP" min="5" max="100" step="5" value="30"><output id="vPO"></output></div>
+<div class="ctl"><label for="vR">Portfolio multiple needed</label><input type="range" id="vR" min="1.5" max="5" step="0.25" value="3"><output id="vRO"></output></div>
+<div class="ctl"><label for="vN">Later rounds at 20%</label><input type="range" id="vN" min="0" max="4" step="1" value="2"><output id="vNO"></output></div>
+<div class="ctl"><label for="vY">Years to exit</label><input type="range" id="vY" min="3" max="10" step="1" value="5"><output id="vYO"></output></div>
+<div class="ctl"><label for="vI">Check size</label><input type="range" id="vI" min="0.5" max="30" step="0.5" value="5"><output id="vIO"></output></div>
+<dl class="kv" id="vKv"></dl>
+<p class="note">Toy assumptions: target multiple = portfolio multiple needed ÷ chance of success, so failures are assumed to return nothing. Each later round dilutes by 20%; the investor doesn't buy into them. The shaded band on the chart is the price range if the exit guess is off by a factor of two either way.</p>
+</div>
+</div></section>
+
+<!-- 7 -->
+<section class="band" id="prefs"><div class="wrap two">
+<div>
+<p class="part">Part 7 · Protection</p>
+<h2>Preferences from the investor's chair</h2>
+<p><a href="/by-the-numbers/founder-equity/#prefs">Founder Equity's preference section</a> tells the 2015 sale of Good Technology to BlackBerry from the employees' side: the price was about 60% below the last private valuation, and employee shares fell about 90%. It also explains the mechanics: with a <b>1x non-participating preference</b>, preferred stock takes the larger of its money back or its percentage of the sale. This section doesn't repeat that. It looks at the same clause the way a fund's spreadsheet sees it, across a whole portfolio.</p>
+<p>In Part 3's world, about two thirds of companies lose money, but not all of them are zeros. Some sell for less than the price the investor paid yet for more than the money it put in. Picture a company the investor bought 20% of at a $25 million post-money, for $5 million. If it sells for $15 million, 20% of the sale is $3 million, but the preference hands back the full $5 million. That case is where the clause changes who gets what, and only that case. When a company fails completely there's nothing to protect, and when it sells for more than the post-money the investor converts and the preference disappears.</p>
+<div class="eq">investor's payout per $1 = min( M ÷ o , max(1, M) )<br>where o = ownership bought, M = sale price ÷ post-money at entry</div>
+<p>Across a portfolio, the extra return from the clause works out exactly to</p>
+<div class="eq">lift = (share that lose) × (share of those that aren't zeros) × (1 − o) ÷ 2</div>
+<p>With the page's defaults (65% losers, half of them zeros, 20% ownership) that's 0.65 × 0.5 × 0.8 ÷ 2 = 0.13x on the average fund. It barely touches the average, but it cuts the chance of a fund losing money by roughly 40%, which is what an LP paying for a ten-year lockup cares about. Every dollar of that lift comes out of common stock in the same sales, which means founders and employees.</p>
+<p>This is the case for 1x non-participating as the usual compromise: it protects the investor in the middling outcomes and steps aside in the good ones. Real sales are messier. Later rounds stack their own preferences ahead of or alongside earlier ones, debt gets paid first, and buyers often carve out money for the team. The tool keeps a single class of preferred so the portfolio effect is easy to see.</p>
+</div>
+<div class="tool" aria-live="polite">
+<p class="ttl">The same clause, one company and a whole fund</p>
+<div class="res"><span class="big" id="fBig"></span><span class="tag">fewer funds that lose money</span></div>
+<p class="sub" id="fSub"></p>
+<div class="fig s"><svg id="fSvg" role="img" aria-label="Payout to the investor and to common against sale price, one company"></svg></div>
+<div class="key"><span><i style="border-color:var(--c1)"></i>investor, with preference</span><span><i class="d" style="border-color:var(--c1)"></i>investor as common</span><span><i class="sq" style="background:var(--c3)"></i>moved from common to the investor</span></div>
+<div class="ctl"><label for="fO">Ownership bought</label><input type="range" id="fO" min="5" max="40" step="1" value="20"><output id="fOO"></output></div>
+<div class="ctl"><label for="fN">Companies per fund</label><input type="range" id="fN" min="10" max="60" step="1" value="30"><output id="fNO"></output></div>
+<div class="ctl"><label for="fL">Share that lose money</label><input type="range" id="fL" min="40" max="80" step="1" value="65"><output id="fLO"></output></div>
+<div class="tbl"><table id="fTbl"></table></div>
+<p class="note" id="fNote">Toy assumptions: one round, one class of preferred, no later investors, debt or carve-outs. Sale prices follow Part 3's distribution expressed against the entry post-money: losers sell below it (half for nothing), winners above. 10,000 funds.</p>
+</div>
+</div></section>
+
+<!-- 8 -->
+<section class="band alt" id="persist"><div class="wrap two">
+<div>
+<p class="part">Part 8 · Skill or luck</p>
+<h2>Do some investors really win?</h2>
+<p>In 2005 Steven Kaplan of the University of Chicago and Antoinette Schoar of MIT published a study in the <i>Journal of Finance</i> that gave every "top quartile" pitch its academic backing. Its abstract says that returns "persist strongly across subsequent funds of a partnership." Firms whose last fund did well tended to do well again, so past performance looked like real information.</p>
+<p>The finding has been tested since. Robert Harris, Tim Jenkinson, Steven Kaplan and Ruediger Stucke used cash-flow data from Burgiss, as of December 2020. They note that the data behind the 2005 study was later shown to be flawed. They still find venture persistence. Among venture funds whose previous fund ended in the top quartile (measured against public markets), 45% were top quartile themselves (237 funds): 46% for funds raised before 2001 and 44% after, against the 25% that luck alone would give. Using only what an LP could see at fundraising time, venture persistence still exists but is weaker after 2000. Buyouts differ. Their top-quartile persistence fell from 42.9% to 33.6% when the sample is split at 2001, and it disappears after 2000 on fundraising-time information.</p>
+<p>Why it persists is less settled. Ramana Nanda, Sampsa Samila and Olav Sorenson found that persistence most likely comes from differential access to deal flow for firms whose first investments did well. Founders may want the firm with the famous win, so success may breed access as much as it reveals skill. For an LP the result looks the same. For a founder choosing between offers, it's worth knowing which one you might be buying.</p>
+<p>The evidence has three soft spots. Vintage years share a market, so a fund raised in 2021 and one raised in 2017 face different prices and exits, and comparing them across years mostly measures the years. Managers whose funds fail often never raise another, so they drop out of the persistence samples. And "top quartile" depends on which benchmark, which data provider and which definition of a vintage you choose. A CFA Institute digest of a study of venture and buyout funds from 1992 to 2007 reports that more than the top 25% of funds claim top-quartile performance, depending on the data provider.</p>
+<p>The tool asks how much skill it takes to show up through a power law. Give every manager the same skill and persistence sits at 25%. To reach about the 45% Harris and colleagues found, managers' tail exponents have to differ by about ±0.35, which in this model means the top manager's expected multiple is about five times the bottom one's. Skill that large is possible, but a heavy tail hides a great deal of it.</p>
+</div>
+<div class="tool" aria-live="polite">
+<p class="ttl">Two funds per manager, 4,000 managers</p>
+<div class="res"><span class="big" id="kBig"></span><span class="tag">of top-quartile managers repeat</span></div>
+<p class="sub" id="kSub"></p>
+<div class="fig t"><svg id="kSvg" role="img" aria-label="Scatter of each manager's first fund multiple against second fund multiple, with top-quartile lines"></svg></div>
+<div class="key"><span><i class="sq" style="background:var(--c1);border-radius:50%"></i>a manager</span><span><i class="sq" style="background:var(--c4);border-radius:50%"></i>top quartile both times</span><span><i class="d"></i>top-quartile cutoffs</span></div>
+<div class="ctl"><label for="kS">Skill spread (± in α)</label><input type="range" id="kS" min="0" max="0.5" step="0.05" value="0"><output id="kSO"></output></div>
+<div class="ctl"><label for="kN">Companies per fund</label><input type="range" id="kN" min="10" max="60" step="1" value="25"><output id="kNO"></output></div>
+<div class="pre"><button data-k="0">Pure luck</button><button data-k="0.25">Some skill</button><button data-k="0.35">Enough for 45%</button><button id="kNew">New draw</button></div>
+<dl class="kv" id="kKv"></dl>
+<p class="note">Toy assumptions: each manager keeps one tail exponent α for both funds, drawn as 1.0 minus the spread times a standard normal, clipped to 0.5 to 1.8; everything else as in Part 3. "Skill" here means a fatter tail; in real funds it could equally be better access. The scatter shows 600 of the 4,000 managers.</p>
+</div>
+</div></section>
+
+<!-- 9 -->
+<section class="band" id="base"><div class="wrap two">
+<div>
+<p class="part">Part 9 · Base rates</p>
+<h2>Base rates for founders</h2>
+<p>Peter Walker, who runs the Insights team at Carta, publishes charts drawn from the startups whose cap tables Carta manages. They are one of the few public records of what happens after a seed round. The figures below reach this page through two newsletters that relay Carta's numbers, so they are marked as secondary.</p>
+<p>At the two-year mark, 30.6% of companies that raised seed in the first quarter of 2018 had a Series A, and 32.6% of those from the fourth quarter of 2019. For the first quarter of 2022 the figure was 15.4%. In an analysis of 12,249 seed rounds from the first quarter of 2018 through the third quarter of 2025, no quarterly class since the third quarter of 2021 had reached 30% at two years <span class="flag">secondary source</span>.</p>
+<p>For the companies that do raise, the wait has stretched. The median time between seed and Series A on Carta was 1.2 years for A rounds raised at the end of 2021 and 2.1 years at the end of 2024, then eased to 1.9 years at the end of 2025.</p>
+<p>Read together, those numbers say that a typical seed company has not raised a Series A two years in, and that the ones that do usually take close to two years. A plan that needs an A at eighteen months is betting on beating the median company, which is fine if it's a choice and dangerous if it's an assumption. The tool shows where each class stood at a given month. It's a base rate for a crowd, not a forecast for any company, and nothing here is advice about yours.</p>
+</div>
+<div class="tool" aria-live="polite">
+<p class="ttl">Where each seed class stood</p>
+<div class="res"><span class="big" id="bBig"></span><span class="tag" id="bTag"></span></div>
+<p class="sub" id="bSub"></p>
+<div class="fig t"><svg id="bSvg" role="img" aria-label="Share of each seed class that had raised a Series A, by months since seed"></svg></div>
+<div class="key"><span><i class="sq" style="background:var(--c1);border-radius:50%"></i>seed classes of 2018 and 2019</span><span><i class="sq" style="background:var(--c6);border-radius:50%"></i>2022</span><span><i class="d"></i>guide line from zero</span></div>
+<div class="ctl"><label for="bM">Months since seed (only 24 has data)</label><input type="range" id="bM" min="24" max="24" step="1" value="24" disabled><output id="bMO"></output></div>
+<div class="tbl"><table id="bTbl"></table></div>
+<p class="note">Dots are Carta figures as relayed by two newsletters (see Sources), all marked as secondary. Only the 24-month window has data, so the month control is fixed. Dotted lines from zero are only a guide. US companies on Carta only.</p>
+</div>
+</div></section>
+
+<!-- practice -->
+<section class="band alt" id="practice"><div class="wrap">
+<p class="part">Practice</p>
+<h2>Predict, then reveal</h2>
+<p>Commit to a number before you press reveal. The second card runs a fresh simulation each time.</p>
+<div class="grid3">
+<div class="tool" aria-live="polite">
+<p class="pq">1. A $300M fund will own 8% of a company when it sells. How big must the sale be to return the whole fund?</p>
+<div class="guess"><div><label for="q1g">Your guess, $ billions</label><input type="number" id="q1g" min="0" step="any" placeholder="e.g. 2"></div><button class="go" id="q1b">Reveal</button></div>
+<div class="reveal" id="q1r" hidden></div>
+</div>
+<div class="tool" aria-live="polite">
+<p class="pq">2. A 25-company fund needs 3x gross. In how many funds out of 100 does it get there without its single best company?</p>
+<div class="guess"><div><label for="q2g">Your guess, funds out of 100</label><input type="number" id="q2g" min="0" max="100" step="1" placeholder="e.g. 10"></div><button class="go" id="q2b">Run 10,000 funds</button></div>
+<div class="reveal" id="q2r" hidden></div>
+</div>
+<div class="tool" aria-live="polite">
+<p class="pq">3. An investment triples in seven years. What is that as a yearly rate (the IRR of a single cash-in, cash-out)?</p>
+<div class="guess"><div><label for="q3g">Your guess, % a year</label><input type="number" id="q3g" min="0" step="any" placeholder="e.g. 15"></div><button class="go" id="q3b">Reveal</button></div>
+<div class="reveal" id="q3r" hidden></div>
+</div>
+</div>
+</div></section>
+
+<!-- what changed -->
+<section class="band" id="changed"><div class="wrap">
+<p class="part">What changed</p>
+<h2>Eighty years of venture, briefly</h2>
+<ol class="tl">
+<li><b>1946</b><p><strong>ARD is founded in Boston</strong>Doriot, Compton, Flanders and others set up a publicly held company to back new businesses. By 1961 it is the first venture firm with shares listed on the New York Stock Exchange.</p></li>
+<li><b>1957</b><p><strong>$70,000 for 70% of DEC</strong>ARD offers Olsen and Anderson $70,000 for 70% of DEC (plus a $30,000 loan). DEC goes public in August 1966 and becomes ARD's first home run.</p></li>
+<li><b>1958–59</b><p><strong>The limited partnership</strong>Draper, Gaither &amp; Anderson in Silicon Valley sets the template: LPs, GPs and a share of profits for the managers.</p></li>
+<li><b>1972</b><p><strong>Kleiner Perkins and Sequoia</strong>Both start in 1972. Sequoia's first $3M fund backs Apple and Atari.</p></li>
+<li><b>1979</b><p><strong>Pensions are allowed in</strong>The Labor Department restates ERISA's prudence rule in portfolio terms, and pension money flows into venture through the 1980s.</p></li>
+<li><b>1985</b><p><strong>Swensen takes over Yale's endowment</strong>The endowment stands at $1.3B. By June 2021 it is $42.3B.</p></li>
+<li><b>1987</b><p><strong>The venture capital method</strong>Sahlman's teaching note at Harvard Business School formalizes pricing backward from the exit.</p></li>
+<li><b>1999–2001</b><p><strong>The dot-com boom and bust</strong>Studies of fund performance now routinely split their data at 2000, because persistence and returns look different on each side.</p></li>
+<li><b>2005</b><p><strong>Kaplan and Schoar on persistence</strong>Returns persist across a firm's successive funds.</p></li>
+<li><b>2013</b><p><strong>The SAFE</strong>Y Combinator's simple agreement for future equity changes how seed money is raised; <a href="/by-the-numbers/founder-equity/#safes">Founder Equity</a> covers it.</p></li>
+<li><b>2015</b><p><strong>The power law goes public</strong>Andreessen Horowitz publishes Horsley Bridge's data: 6% of deals, 60% of returns.</p></li>
+<li><b>2021–22</b><p><strong>Peak and hangover</strong>US venture exits reach about $791B in 2021 (NVCA Yearbook; the Venture Monitor says $864B), and fundraising for new funds peaks near $223B in 2022. Then both fall sharply.</p></li>
+<li><b>2025</b><p><strong>AI takes most of the money</strong>AI companies take 65.4% of US venture deal value. New fund commitments fall to about $66B, the lowest since 2017 (PitchBook-NVCA; the Yearbook says $67B), and estimated secondary volume reaches $106.3B (NVCA Yearbook).</p></li>
+<li><b>2026</b><p><strong>Mega-funds and an AI-shaped market</strong>Andreessen Horowitz announces more than $15B in new funds in January. Through September, AI accounts for 82.7% of US deal value, which reaches $515.8B, 44% above any previous full year.</p></li>
+</ol>
+</div></section>
+
+<!-- open questions -->
+<section class="band alt" id="open"><div class="wrap">
+<p class="part">Open questions</p>
+<h2>What nobody can settle yet</h2>
+<div class="cards">
+<div class="card"><h3>Does the power law hold for mega-funds?</h3><p>Part 2's equation says a $6.75B growth fund (the size of the Growth fund Andreessen Horowitz announced in January 2026) owning 5% at exit, an illustrative figure, needs a $135B sale to return the fund once. Whether enough companies that large exist, and whether owning small slices of them still delivers 3x, is untested at this scale <span class="flag">open</span>.</p></div>
+<div class="card"><h3>Is AI one bet or many?</h3><p>When 82.7% of deal value goes to one theme, outcomes may move together. A 2026 preprint by Liang and colleagues (a preprint) reports that correlated deals leave a portfolio's expected outcome unchanged but fatten its right tail, making extreme upside more likely and modest outcomes less likely.</p></div>
+<div class="card"><h3>Secondaries and the tail</h3><p>Secondary volume (an estimated $106.3B in 2025) gives LPs cash years earlier, raising DPI and IRR. Selling a winner early also caps the multiple, and the power law says the cap lands on exactly the company that mattered <span class="flag">framing</span>.</p></div>
+<div class="card"><h3>Power law or lognormal?</h3><p>AngelList's data fit a lognormal below about 10x and diverge above it. AngelList chose the power law, with an exponent near 1.3 in this page's terms against the 1 used here. The tail exponent that matters most is estimated from the fewest data points, which is a standing problem for every heavy-tailed field.</p></div>
+<div class="card"><h3>Skill, access or survivorship?</h3><p>Venture persistence survives the best tests so far, but access to deals and the disappearance of failed managers can mimic skill. Separating them needs data on deals a firm saw and passed on, which almost nobody publishes.</p></div>
+</div>
+</div></section>
+
+<!-- reading -->
+<section class="band" id="reading"><div class="wrap books">
+<p class="part">Further reading</p>
+<h2>If you want more</h2>
+<p><b>Sebastian Mallaby, <i>The Power Law: Venture Capital and the Making of the New Future</i> (Penguin Press, 2022).</b> The LSE Review of Books called it "an enjoyable and exciting read." Kim Phillips-Fein, writing in <i>The New Republic</i>, said it treats the power law like the law of gravity and takes venture's self-description "largely at face value."</p>
+<p><b>Brad Feld and Jason Mendelson, <i>Venture Deals</i> (Wiley, first published 2011 and revised since).</b> A practical guide to venture deals by two venture investors.</p>
+<p><b>Peter Thiel with Blake Masters, <i>Zero to One</i>.</b> Thiel writes: "The biggest secret in venture capital is that the best investment in a successful fund equals or outperforms the entire rest of the fund combined." That describes outcomes after the fact. It does not tell anyone which company will be the one. Also note that AngelList found a lognormal curve fits the smaller multiples, with the power law only taking over near 10x.</p>
+<p><b>Spencer Ante, <i>Creative Capital: Georges Doriot and the Birth of Venture Capital</i> (Harvard Business Review Press, 2008).</b> The biography of ARD's founder. It covers his service as a brigadier general in World War II, his teaching at Harvard Business School, and his role in helping form DEC.</p>
+<p><b>David Swensen, <i>Pioneering Portfolio Management</i> (Free Press, 2000; revised 2009).</b> Swensen ran Yale's endowment from 1985.</p>
+<p><b>Paul Gompers and Josh Lerner, <i>The Venture Capital Cycle</i> (MIT Press).</b> The academic account of venture capital fundraising and investing by two of the field's leading researchers.</p>
+</div></section>
+
+<!-- sources -->
+<section class="band alt" id="sources"><div class="wrap">
+<h2>Sources</h2>
+<ul class="src">
+<li>Harvard Business School Baker Library, <a href="https://www.library.hbs.edu/hc/doriot/innovation-vc/dec">Georges F. Doriot: Digital Equipment Corporation</a> and <a href="https://www.library.hbs.edu/hc/doriot/innovation-vc/financing-new-ideas">Financing New Ideas</a> (the $70,000 for 70% offer and $30,000 loan; NYSE listing by 1961; Textron proposal 1972); Harvard Gazette, <a href="https://news.harvard.edu/gazette/story/2015/02/the-talented-georges-doriot/">The talented Georges Doriot</a> (ARD founded 1946).</li>
+<li>Computer History Museum, <a href="https://www.computerhistory.org/revolution/artifact/335/1896">General Doriot and Ken Olsen</a>; Digital Equipment Corp., <a href="https://archive.computerhistory.org/resources/access/text/2018/08/102740407-05-01-acc.pdf">Digital Equipment Corporation: 1957 to the Present</a> (1978): founded 23 August 1957 with $70,000; ARD "bought 70% of the company."</li>
+<li><a href="https://fhmagazine.org/financial-history-147-fall-2023/0460694001699534615/p19"><i>Financial History</i> 147</a> (Fall 2023): DEC's IPO on 19 August 1966; ARD's $70,000 stake valued at $38.5 million after the IPO; ARD's annual return of 15.8% (7.4% without DEC) over 1946 to 1971.</li>
+<li>Wikipedia, <a href="https://en.wikipedia.org/wiki/American_Research_%26_Development_Corporation">American Research &amp; Development Corporation</a>, for the names of ARD's founders only.</li>
+<li>Leslie Berlin, <a href="https://thebhc.org/node/1065">Draper, Gaither, and Anderson: First Venture Capital Firm in Silicon Valley</a> (Business History Conference; September 1959); Steve Blank, <a href="https://steveblank.com/2009/10/29/the-secret-history-of-silicon-valley-12-the-rise-of-%E2%80%9Crisk-capital%E2%80%9D-part-2/">The Secret History of Silicon Valley, part 12</a> (2009; 1958, the founders and the partnership).</li>
+<li>Paul Gompers and Josh Lerner, <a href="https://www.nber.org/papers/w6906">What Drives Venture Capital Fundraising?</a> (NBER Working Paper 6906, 1999), on pension restrictions and fundraising.</li>
+<li>Business History Conference paper, <a href="https://thebhc.org/node/97281">"Every Rotten Idea Since Adam": the ERISA Prudence Clarification, 1974–1979</a>.</li>
+<li>Yale News, <a href="https://news.yale.edu/2021/10/22/david-swensens-coda">David Swensen's coda</a> (Oct 2021) and <a href="https://news.yale.edu/2020/09/24/investment-return-68-brings-yale-endowment-value-312-billion">Investment return of 6.8% brings Yale endowment value to $31.2 billion</a> (Sept 2020; fiscal 2021 target allocations).</li>
+<li>Carta, <a href="https://carta.com/data/fund-economics-report-2025-full-article/">Fund Economics Report 2025</a>; <a href="https://carta.com/sg/en/data/vc-fund-performance-q3-2025/">VC Fund Performance Q3 2025</a>; <a href="https://carta.com/data/vc-fund-performance-q2-2026/">VC Fund Performance Q2 2026</a> (Sept 2026).</li>
+<li>Seth Levine, <a href="https://sethlevine.com/archives/2014/08/venture-outcomes-are-even-more-skewed-than-you-think.html">Venture Outcomes are Even More Skewed Than You Think</a> (Aug 2014) and <a href="https://sethlevine.com/archives/2020/10/vc-fund-returns-are-more-skewed-than-you-think.html">VC Fund Returns Are More Skewed Than You Think</a> (Oct 2020), reporting Correlation Ventures data.</li>
+<li>Correlation Ventures, <a href="https://medium.com/correlation-ventures/venture-capital-no-were-not-normal-32a26edea7c7">Venture Capital: No, We're Not Normal</a> (2019) and <a href="https://medium.com/correlation-ventures/venture-capital-were-still-not-normal-9d07d354db88">We're Still Not Normal</a> (the 37% of dollars and "nearly half" of financings).</li>
+<li>Chris Dixon, <a href="https://a16z.com/performance-data-and-the-babe-ruth-effect-in-venture-capital/">Performance Data and the "Babe Ruth" Effect in Venture Capital</a> (a16z, June 2015); Benedict Evans, <a href="https://ben-evans.com/benedictevans/2016/4/28/winning-and-losing">In praise of failure</a> (2016), for the "just over 7,000 investments, 1985 to 2014" description.</li>
+<li>AngelList, <a href="https://www.angellist.com/blog/what-angellist-data-says-about-power-law-returns-in-venture-capital">What AngelList data says about power-law returns in venture capital</a>.</li>
+<li>NVCA, <a href="https://nvca.org/wp-content/uploads/2026/04/NVCA-2026-Yearbook-4.9.26.pdf">2026 Yearbook</a> (PitchBook data).</li>
+<li>PitchBook-NVCA Venture Monitor, <a href="https://nvca.org/wp-content/uploads/2026/01/q4-2025-pitchbook-nvca-venture-monitor.pdf">Q4 2025</a> (exit value by year, fundraising) and <a href="https://nvca.org/pitchbook-nvca-venture-monitor/">Q3 2026 summary</a> (Oct 2026).</li>
+<li>Andreessen Horowitz, <a href="https://a16z.com/why-did-we-raise-15b/">Why Are We Here? Why Did We Raise $15B?</a> (Ben Horowitz, 9 January 2026) and <a href="https://a16z.com/the-case-for-scaling-venture/">The case for scaling venture</a>.</li>
+<li>Sequoia Capital, <a href="https://sequoiacap.com/our-history">Our history</a>; TechCrunch, <a href="https://techcrunch.com/2012/10/13/kleiner-perkins-on-the-past-present-and-future">Kleiner Perkins on the past, present and future</a> (2012).</li>
+<li>William Sahlman and Daniel Scherlis, <a href="https://store.hbr.org/product/method-for-valuing-high-risk-long-term-investments-the-venture-capital-method/288006">A Method for Valuing High-Risk, Long-Term Investments: The "Venture Capital Method"</a>, HBS note 288-006 (24 July 1987).</li>
+<li>Gompers, Gornall, Kaplan and Strebulaev, <a href="https://corpgov.law.harvard.edu/2019/08/20/how-do-venture-capitalists-make-decisions">How Do Venture Capitalists Make Decisions?</a> (survey of 885 VCs; <a href="https://www.nber.org/papers/w22587">NBER w22587</a>, 2016; <i>Journal of Financial Economics</i> 2020).</li>
+<li>Steven Kaplan and Antoinette Schoar, <a href="https://doi.org/10.1111/j.1540-6261.2005.00780.x">Private Equity Performance: Returns, Persistence, and Capital Flows</a>, <i>Journal of Finance</i> 60(4), 2005 (abstract); Nanda, Samila and Sorenson, <a href="https://corpgov.law.harvard.edu/?p=127075">summary of their <i>Journal of Financial Economics</i> paper</a> (2020).</li>
+<li>Harris, Jenkinson, Kaplan and Stucke, <a href="https://ora.ox.ac.uk/objects/uuid:af763da4-c1af-419f-8c86-9004859e92c4/files/r1831ck692">Has persistence persisted in private equity? Evidence from buyout and venture capital funds</a>, <i>Journal of Corporate Finance</i> 81 (2023) (Tables 2 and 3; <a href="https://www.nber.org/papers/w28109">NBER w28109</a>).</li>
+<li>CFA Institute, <a href="https://rpc.cfainstitute.org/research/cfa-digest/2013/05/are-too-many-private-equity-funds-top-quartile-digest-summary">Are Too Many Private Equity Funds Top Quartile?</a> (digest summary, 2013).</li>
+<li>Rubicon, <a href="https://rubiconos.com/data-desk-carta-seed-to-series-a-graduation">Most seed startups don't reach Series A within two years</a>, and Incisive Ventures, <a href="https://incisive.vc/2025/06/10/update-on-venture-graduation-rates/">Update on Venture graduation rates</a> (10 June 2025), both relaying Carta's seed-to-Series A figures (secondary).</li>
+<li>Carta, <a href="https://carta.com/data/time-between-VC-rounds-2024/">The typical time between VC rounds</a> (Mar 2025) and <a href="https://carta.com/data/linkedin-time-between-startup-rounds-improving/">Time between startup rounds is trending down</a> (26 Feb 2026).</li>
+<li>Liang, Koyluoglu, Alican and Ihlamur, <a href="https://arxiv.org/abs/2604.23087">Beyond Picking Winners: Correlation-Driven Tail Risk in Venture Capital Portfolio Construction</a> (preprint, April 2026).</li>
+<li>Reviews of <i>The Power Law</i>: <a href="https://newrepublic.com/article/166330/world-venture-capital-made"><i>The New Republic</i></a>; <a href="https://blogs.lse.ac.uk/usappblog/2022/03/13/book-review-the-power-law-venture-capital-and-the-art-of-disruption-by-sebastian-mallaby">LSE Review of Books</a> (2022). Thiel's passage as quoted at <a href="https://www.valueinvestingworld.com/2014/10/the-biggest-secret-in-venture-capital.html">Value Investing World</a>. Ante's book: <a href="https://store.hbr.org/product/creative-capital-georges-doriot-and-the-birth-of-venture-capital/1223">HBR Store</a>. Other book details: <a href="https://openlibrary.org/">Open Library</a>.</li>
+</ul>
+<p class="verified">Last verified: 30 November 2026. Every number on the page is computed in its own code or taken from the sources above; estimates and contested claims carry a flag. The portfolio simulator is checked in code before publishing: across five parameter sets, the mean of a million simulated companies matches the exact mean within 4 standard errors, and the simulated median sits within 0.002 of the 50th percentile of the exact distribution.</p>
+</div></section>
+</main>
+
+<section class="band"><div class="wrap">
+<p class="note">This page is education, not investment or legal advice. Nothing here is a recommendation about any fund, company or round, including yours. Every tool runs in your browser with a fixed random seed, so the same settings give the same results, and nothing you type is saved or sent.</p>
+<p class="more"><span class="grp">Music</span><a href="/chords/">Chords</a><a href="/by-the-numbers/rhythm/">Rhythm</a><a href="/by-the-numbers/blues/">Blues</a><a href="/by-the-numbers/jazz-harmony/">Jazz Harmony</a><a href="/by-the-numbers/synthesis/">Synthesis</a><a href="/by-the-numbers/midi/">MIDI</a><a href="/by-the-numbers/voice/">Voice</a><span class="grp">Software</span><a href="/by-the-numbers/queues/">Queues</a><a href="/by-the-numbers/postgres/">Postgres</a><span class="grp">Infrastructure</span><a href="/by-the-numbers/the-grid/">The Grid</a><a href="/by-the-numbers/data-centers/">Data Centers</a><span class="grp">Earth</span><a href="/by-the-numbers/hurricanes/">Hurricanes</a><a href="/by-the-numbers/earthquakes/">Earthquakes</a><a href="/by-the-numbers/turbulence/">Turbulence</a><span class="grp">Mathematics</span><a href="/by-the-numbers/randomness/">Randomness</a><a href="/by-the-numbers/riemann/">Riemann</a><span class="grp">Startups</span><a href="/by-the-numbers/founder-equity/">Founder Equity</a></p>
+</div></section>
+<footer class="site-foot gutter"><div class="wrap">
+  <p>&copy; 2026 Ashita AI</p>
+  <p><a href="https://github.com/ashita-ai" target="_blank" rel="noopener">GitHub</a> &middot; <a href="/contact/">Contact</a></p>
+</div></footer>
+<script>
+/* ===== core math: pure functions, tested in Node before publishing ===== */
+const VM=(()=>{
+const {log,exp,sqrt,pow,min,max,floor,abs}=Math;
+/* mulberry32: small, fast, seedable */
+function rng(seed){let a=seed>>>0;return function(){a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}}
+function normal(r){let u=0;while(u===0)u=r();return sqrt(-2*log(u))*Math.cos(2*Math.PI*r())}
+
+/* ---- company outcome distribution ----
+   M = multiple of the money invested in one company.
+   With probability f the company loses money (M < 1): a share z of those return nothing,
+   the rest return a uniform fraction of the money. Otherwise M follows a power law
+   (Pareto, tail exponent a) between 1x and a cap H: P(M > x | winner) = (x^-a - H^-a)/(1 - H^-a). */
+const DEF={f:0.65,z:0.5,a:1.0,H:1000};
+function draw(r,p){
+  if(r()<p.f){return r()<p.z?0:r()}
+  const v=r();return pow(1-v*(1-pow(p.H,-p.a)),-1/p.a);
+}
+function tpMean(a,H){ if(abs(a-1)<1e-9)return log(H)/(1-1/H); return a/(a-1)*(1-pow(H,1-a))/(1-pow(H,-a)) }
+function tpM2(a,H){ if(abs(a-2)<1e-9)return 2*log(H)/(1-pow(H,-2)); return a/(a-2)*(1-pow(H,2-a))/(1-pow(H,-a)) }
+/* partial mean E[M; M > x] for winners, x >= 1 */
+function tpTail(a,H,x){ if(x>=H)return 0; const c=a/(1-pow(H,-a)); if(abs(a-1)<1e-9)return c*log(H/x); return c*(pow(H,1-a)-pow(x,1-a))/(1-a) }
+function mean(p){return p.f*(1-p.z)*0.5+(1-p.f)*tpMean(p.a,p.H)}
+function m2(p){return p.f*(1-p.z)/3+(1-p.f)*tpM2(p.a,p.H)}
+function sd(p){return sqrt(m2(p)-mean(p)**2)}
+function cdf(x,p){ if(x<0)return 0; if(x<1)return p.f*(p.z+(1-p.z)*x); if(x>=p.H)return 1; return p.f+(1-p.f)*(1-pow(x,-p.a))/(1-pow(p.H,-p.a)) }
+function quantile(q,p){ if(q<p.f*p.z)return 0; if(q<p.f)return (q/p.f-p.z)/(1-p.z); const w=(q-p.f)/(1-p.f); return pow(1-w*(1-pow(p.H,-p.a)),-1/p.a) }
+function median(p){return quantile(0.5,p)}
+function pAbove(x,p){return 1-cdf(x,p)}
+/* share of all returns that come from companies at x or more (x >= 1) */
+function shareAbove(x,p){return (1-p.f)*tpTail(p.a,p.H,x)/mean(p)}
+
+/* ---- many funds ----
+   Equal check sizes. Fund gross multiple = average company multiple. */
+function simFunds(p,n,F,seed,target){
+  const r=rng(seed),mult=new Float64Array(F),wob=new Float64Array(F),best=new Float64Array(F);
+  let okAll=0,okWob=0;
+  for(let i=0;i<F;i++){let s=0,b=0;for(let j=0;j<n;j++){const m=draw(r,p);s+=m;if(m>b)b=m}
+    mult[i]=s/n;wob[i]=(s-b)/n;best[i]=s>0?b/s:0;if(mult[i]>=target)okAll++;if(wob[i]>=target)okWob++}
+  return{mult,wob,best,okAll:okAll/F,okWob:okWob/F};
+}
+function sortedQ(arr,q){const a=Float64Array.from(arr).sort();return a[min(a.length-1,floor(q*a.length))]}
+function avg(a){let s=0;for(const x of a)s+=x;return s/a.length}
+
+/* ---- section 1: fund economics ----
+   fees: annual rate during a 5-year investment period (m1) and after it (m2), on commitments, for T years.
+   No hurdle; whole-fund (European) waterfall: LPs get all paid-in back, then carry c on profit. */
+function economics(o){
+  const fees=o.F*(o.m1*min(5,o.T)+o.m2*max(0,o.T-5));
+  const invested=o.recycle?o.F:o.F-fees;
+  const proceeds=o.G*invested;
+  const carry=o.c*max(0,proceeds-o.F);
+  const lp=proceeds-carry;
+  return{fees,invested,proceeds,carry,lp,net:lp/o.F,gp:fees+carry};
+}
+/* gross multiple on invested capital needed for a target net multiple */
+function grossFor(net,o){const e=economics({...o,G:1});const I=e.invested;
+  if(net<=1)return net*o.F/I; return o.F*(net-o.c)/((1-o.c)*I)}
+
+/* ---- section 2: fund returner ---- */
+function exitNeeded(F,entry,dil){let own=entry;for(const d of dil)own*=1-d;return{own,exit:F/own}}
+
+/* ---- section 4: reserves ----
+   Spray: n1 companies, all capital up front.
+   Concentrated: n2 companies with (1-res) of capital up front; reserves go equally into the top k
+   companies by a noisy signal of their eventual outcome, at a price step-up S (so reserve dollars earn M/S). */
+function simReserves(p,o,F,seed){
+  const r=rng(seed),A=new Float64Array(F),B=new Float64Array(F);
+  const ms=new Float64Array(o.n2),sig=new Float64Array(o.n2),idx=new Int32Array(o.n2);
+  for(let i=0;i<F;i++){
+    let s=0;for(let j=0;j<o.n1;j++)s+=draw(r,p);A[i]=s/o.n1;
+    let s0=0,lm=0,lv=0;for(let j=0;j<o.n2;j++){const m=draw(r,p);ms[j]=m;s0+=m;sig[j]=log(m+0.05);lm+=sig[j];idx[j]=j}
+    lm/=o.n2;for(let j=0;j<o.n2;j++)lv+=(sig[j]-lm)**2;const ls=sqrt(lv/o.n2)||1;
+    /* signal = q x standardized log outcome + noise, so q is the correlation between what you see and what happens */
+    for(let j=0;j<o.n2;j++)sig[j]=o.q*(sig[j]-lm)/ls+sqrt(1-o.q*o.q)*normal(r);
+    const ord=Array.from(idx).sort((x,y)=>sig[y]-sig[x]);
+    let s1=0;for(let j=0;j<o.k;j++)s1+=ms[ord[j]]/o.S;
+    B[i]=(1-o.res)*s0/o.n2+o.res*s1/o.k;
+  }
+  return{A,B};
+}
+
+/* ---- section 5: fund cash flows over 12 years (annual) ----
+   Commitments F. Fees m1 for years 1-5, m2 for 6-T. Investable capital (F - fees) goes out evenly
+   over years 1..4. Each year's investments exit spread evenly over years y+D-2 .. y+D+2 at gross multiple G.
+   Holdings are marked up geometrically from cost toward exit value. Carry c after LPs get paid-in back. */
+function cashflows(o){
+  const Y=o.Y||12,F=o.F,feeY=t=>t<=5?o.m1*F:(t<=o.T?o.m2*F:0);
+  let feeTot=0;for(let t=1;t<=o.T;t++)feeTot+=feeY(t);
+  const inv=F-feeTot,perY=inv/4;
+  const exits=[];/* tranches: invest year, exit year, amount */
+  const spread=[-2,-1,0,1,2];
+  for(let y=1;y<=4;y++)for(const s of spread){const ey=max(y+1,y+o.D+s);exits.push({y,ey,amt:perY/5})}
+  const rows=[];let paid=0,dist=0,cum=0,carryPaid=0;
+  for(let t=0;t<=Y;t++){
+    let call=0,gross=0,nav=0;
+    if(t>=1){call+=feeY(t);if(t<=4)call+=perY}
+    for(const e of exits){
+      if(e.ey===t)gross+=e.amt*o.G;
+      else if(e.y<=t&&t<e.ey){const fr=(t-e.y)/(e.ey-e.y);nav+=e.amt*pow(o.G,fr)}
+    }
+    if(t===Y){for(const e of exits){if(e.ey>Y)nav+=0}}
+    paid+=call;
+    /* waterfall on cumulative gross distributions */
+    const grossCum=dist+carryPaid+gross;
+    const lpCumTarget=grossCum<=paid?grossCum:paid+(1-o.c)*(grossCum-paid);
+    const carryCum=grossCum-lpCumTarget;
+    const toLP=lpCumTarget-dist,toGP=carryCum-carryPaid;
+    dist+=toLP;carryPaid+=toGP;
+    const accrued=o.c*max(0,dist+carryPaid+nav-paid)-carryPaid;
+    const netNav=nav-max(0,accrued);
+    cum+=toLP-call;
+    rows.push({t,call,toLP,nav,netNav,paid,dist,cum,dpi:paid>0?dist/paid:0,tvpi:paid>0?(dist+netNav)/paid:0});
+  }
+  /* IRR on LP flows, terminal net NAV added in last year */
+  const flows=rows.map((r,i)=>r.toLP-r.call+(i===rows.length-1?r.netNav:0));
+  return{rows,irr:irr(flows),feeTot,inv};
+}
+function npv(fl,r){let s=0;for(let i=0;i<fl.length;i++)s+=fl[i]/pow(1+r,i);return s}
+/* bracket on the side of zero that the undiscounted sum points to; late small fees can add sign changes */
+function irr(fl){const s0=npv(fl,0);let lo,hi;if(s0>=0){lo=0;hi=1;while(npv(fl,hi)>0&&hi<64)hi*=2}else{lo=-0.95;hi=0}
+  if(npv(fl,lo)*npv(fl,hi)>0)return NaN;for(let i=0;i<200;i++){const m=(lo+hi)/2;if(npv(fl,lo)*npv(fl,m)<=0)hi=m;else lo=m}return (lo+hi)/2}
+function cagr(mult,years){return pow(mult,1/years)-1}
+
+/* ---- section 6: VC method ---- */
+function vcMethod(o){
+  const retain=o.dil.reduce((a,d)=>a*(1-d),1);
+  const post=o.exit*retain/o.target;
+  return{retain,post,pre:post-o.I,ownNow:o.I/post,ownExit:o.I/post*retain,rate:cagr(o.target,o.years)};
+}
+
+/* ---- section 7: 1x non-participating preference, investor's view ----
+   Investor buys ownership o at entry; company sells for M x entry post-money.
+   As common: M per dollar. With 1x non-participating: min(M/o, max(1, M)) per dollar. */
+function prefPay(M,o){return min(M/o,max(1,M))}
+function prefLiftExact(p,o){return p.f*(1-p.z)*(1-o)/2}
+function simPref(p,n,own,F,seed){
+  const r=rng(seed),A=new Float64Array(F),B=new Float64Array(F);
+  for(let i=0;i<F;i++){let s=0,t=0;for(let j=0;j<n;j++){const m=draw(r,p);s+=m;t+=prefPay(m,own)}A[i]=s/n;B[i]=t/n}
+  return{A,B};
+}
+
+/* ---- section 8: persistence ----
+   Each manager's tail exponent is a0 - spread*Z (Z standard normal, clipped). Two funds each. */
+function simPersist(p,n,managers,spread,seed){
+  const r=rng(seed),f1=new Float64Array(managers),f2=new Float64Array(managers);
+  for(let i=0;i<managers;i++){const a=min(1.8,max(0.5,p.a-spread*normal(r)));const q={...p,a};
+    let s=0;for(let j=0;j<n;j++)s+=draw(r,q);f1[i]=s/n;s=0;for(let j=0;j<n;j++)s+=draw(r,q);f2[i]=s/n}
+  const c1=sortedQ(f1,0.75),c2=sortedQ(f2,0.75);let top=0,both=0;
+  for(let i=0;i<managers;i++){if(f1[i]>=c1){top++;if(f2[i]>=c2)both++}}
+  /* rank correlation */
+  const rk=a=>{const o=Array.from(a.keys()).sort((x,y)=>a[x]-a[y]);const R=new Float64Array(a.length);o.forEach((k,i)=>R[k]=i);return R};
+  const R1=rk(f1),R2=rk(f2),m=(managers-1)/2;let sxy=0,sxx=0;for(let i=0;i<managers;i++){sxy+=(R1[i]-m)*(R2[i]-m);sxx+=(R1[i]-m)**2}
+  return{p:both/top,rho:sxy/sxx,f1,f2};
+}
+
+return{rng,normal,DEF,draw,tpMean,tpTail,mean,sd,cdf,quantile,median,pAbove,shareAbove,simFunds,sortedQ,avg,
+  economics,grossFor,exitNeeded,simReserves,cashflows,irr,cagr,vcMethod,prefPay,prefLiftExact,simPref,simPersist};
+})();
+if(typeof module!=='undefined')module.exports=VM;
+{
+const $=id=>document.getElementById(id);
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const later=(fn,ms)=>{let h;return()=>{clearTimeout(h);h=setTimeout(fn,ms)}};
+const observe=(el,fn)=>{new ResizeObserver(()=>fn()).observe(el)};
+const sig=(x,n=2)=>{if(!Number.isFinite(x))return'∞';if(x===0)return'0';const d=Math.min(6,Math.max(0,n-1-Math.floor(Math.log10(Math.abs(x)))));return Number(x.toFixed(d)).toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:0})};
+const X2=x=>(!Number.isFinite(x)?'∞':x===0?'0':x<1?sig(x,2):x<10?x.toFixed(1):x<100?x.toFixed(0):Math.round(x).toLocaleString('en-US'))+'×';
+const money=m=>{const s=m<0?'−':'';m=Math.abs(m);return s+(m>=1e6?'$'+sig(m/1e6)+'T':m>=1000?'$'+sig(m/1000)+'B':m>=1?'$'+sig(m)+'M':'$'+sig(m*1000)+'k')};
+const pct=(x,d=0)=>(x*100).toFixed(d)+'%';
+const pctS=x=>x<0.01&&x>0?(x*100).toFixed(1)+'%':Math.round(x*100)+'%';
+const kv=(el,rows)=>{el.innerHTML=rows.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')};
+const pressed=(sel,on)=>document.querySelectorAll(sel).forEach(b=>b.setAttribute('aria-pressed',String(on(b))));
+let clipN=0;
+const ticksNice=(a,b,n)=>{const raw=(b-a)/n,p=10**Math.floor(Math.log10(raw)),f=raw/p,st=(f<1.5?1:f<3?2:f<7?5:10)*p,o=[];for(let v=Math.ceil(a/st-1e-9)*st;v<=b+1e-9;v+=st)o.push(+v.toPrecision(10));return o};
+/* small SVG chart frame: returns scales and the axis markup */
+const chart=(svg,o)=>{
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return null;
+  const m={l:o.ml??44,r:o.mr??12,t:o.mt??10,b:o.mb??28};
+  const lx=o.logx?Math.log10:v=>v,ly=o.logy?Math.log10:v=>v;
+  const X=x=>m.l+(lx(x)-lx(o.x0))/(lx(o.x1)-lx(o.x0))*(W-m.l-m.r);
+  const Y=y=>H-m.b-(ly(y)-ly(o.y0))/(ly(o.y1)-ly(o.y0))*(H-m.t-m.b);
+  const id='cl'+(++clipN);
+  let s=`<defs><clipPath id="${id}"><rect x="${m.l}" y="${m.t-4}" width="${W-m.l-m.r}" height="${H-m.t-m.b+4}"/></clipPath></defs>`;
+  for(const v of (o.yt||[])){const y=Y(v).toFixed(1);s+=`<line class="g" x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}"/><text x="${m.l-6}" y="${+y+4}" text-anchor="end">${o.yl?o.yl(v):v}</text>`}
+  let xt=o.xt||[];if(W<430&&xt.length>5)xt=xt.filter((_,i)=>i%2===0);
+  for(const v of xt){const x=X(v);const a=x>W-m.r-18?'end':x<m.l+14?'start':'middle';s+=`<text x="${x.toFixed(1)}" y="${H-m.b+18}" text-anchor="${a}">${o.xl?o.xl(v):v}</text>`}
+  if(o.xlab)s+=`<text x="${W-m.r}" y="${H-2}" text-anchor="end">${o.xlab}</text>`;
+  return{W,H,X,Y,m,s,clip:id};
+};
+const pathOf=(pts,X,Y)=>pts.filter(p=>Number.isFinite(p[1])).map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('');
+/* log-x histogram, returns counts per bin */
+const logHist=(arr,lo,hi,nb)=>{const c=new Array(nb).fill(0),a=Math.log10(lo),b=Math.log10(hi);for(const v of arr){let k=Math.floor((Math.log10(Math.max(v,lo*1.0001))-a)/(b-a)*nb);k=Math.max(0,Math.min(nb-1,k));c[k]++}return{c,edge:i=>10**(a+(b-a)*i/nb)}};
+const multTicks=[0.1,0.3,1,3,10,30];const mtl=v=>v<1?String(v)+'×':v+'×';
+const P=VM.DEF;
+
+/* ===================== hero: a 30-company fund ===================== */
+const hero={seed:48,ms:[],i:0,t:0};
+const grid=$('pgrid');grid.innerHTML=Array.from({length:30},(_,i)=>`<div class="co q" id="co${i}"><i></i><span>${i+1}</span></div>`).join('');
+const fillH=m=>m<=0?0:m<1?m*22:Math.min(100,25+75*Math.log10(m)/2);
+const heroShow=k=>{
+  const m=hero.ms[k],el=$('co'+k);el.className='co '+(m===0?'z':m<1?'l':'w');
+  const ii=el.firstChild;ii.style.height=fillH(m)+'%';ii.style.opacity=m===0?0:m<1?0.55:Math.min(1,0.45+0.25*Math.log10(m+1));
+  el.lastChild.textContent=X2(m);
+};
+const heroRead=done=>{
+  const n=hero.i,sum=hero.ms.slice(0,n).reduce((a,b)=>a+b,0),fund=sum/30;
+  $('hBig').textContent=X2(fund);
+  $('hLab').textContent=`returned so far, as a multiple of the fund, after ${n} of 30 companies`;
+  $('hBar').style.width=Math.min(100,fund/4*100)+'%';
+  if(!done){$('hBest').style.width='0%';$('hVerdict').textContent=n===0?'':fund<1?'Below 1x: so far the fund has lost money.':'Above 1x: the fund has its money back.';return}
+  const best=Math.max(...hero.ms),bi=hero.ms.indexOf(best),share=best/sum,without=(sum-best)/30;
+  $('co'+bi).classList.add('best');
+  $('hBest').style.width=Math.min(100,best/30/4*100)+'%';
+  const lost=hero.ms.filter(m=>m<1).length;
+  $('hVerdict').textContent=`Final: ${X2(fund)} gross. Company ${bi+1} returned ${X2(best)} and supplied ${pct(share)} of everything the fund got back. Without it the fund returns ${X2(without)}. ${lost} of 30 lost money.`;
+};
+const heroRun=()=>{
+  clearTimeout(hero.t);const r=VM.rng(hero.seed*7919);hero.ms=Array.from({length:30},()=>VM.draw(r,P));hero.i=0;
+  for(let k=0;k<30;k++){const el=$('co'+k);el.className='co q';el.firstChild.style.height='0';el.firstChild.style.opacity=0;el.lastChild.textContent=k+1}
+  $('hSeed').textContent=hero.seed;
+  if(RM.matches){for(let k=0;k<30;k++)heroShow(k);hero.i=30;heroRead(true);return}
+  heroRead(false);
+  const step=()=>{heroShow(hero.i);hero.i++;heroRead(hero.i===30);if(hero.i<30)hero.t=setTimeout(step,hero.i<3?420:260)};
+  hero.t=setTimeout(step,500);
+};
+$('hAgain').addEventListener('click',()=>{hero.seed++;heroRun()});
+$('hSkip').addEventListener('click',()=>{clearTimeout(hero.t);for(let k=hero.i;k<30;k++)heroShow(k);hero.i=30;heroRead(true)});
+heroRun();
+
+/* ===================== 1. fund economics ===================== */
+const eS={recycle:false};
+const eSvg=$('eSvg');
+const eRead=()=>({F:+$('eF').value,m1:+$('eM1').value/100,m2:+$('eM2').value/100,T:+$('eT').value,c:+$('eC').value/100,G:+$('eG').value,recycle:eS.recycle});
+const eDraw=()=>{
+  const o=eRead(),e=VM.economics(o),g3=VM.grossFor(3,o);
+  $('eFO').textContent=money(o.F);$('eM1O').textContent=o.m1*100+'%';$('eM2O').textContent=o.m2*100+'%';$('eTO').textContent=o.T+' yr';$('eCO').textContent=Math.round(o.c*100)+'%';$('eGO').textContent=X2(o.G);
+  $('eBig').textContent=sig(e.net,2)+'×';
+  $('eSub').textContent=`${money(e.invested)} invested × ${X2(o.G)} = ${money(e.proceeds)}. LPs paid in ${money(o.F)} and get ${money(e.lp)}; carry is ${money(e.carry)}.`;
+  const mx=Math.max(o.F,e.proceeds);
+  const seg=(parts)=>parts.map(([w,c])=>`<i style="width:${(w/mx*100).toFixed(2)}%;background:${c}"></i>`).join('');
+  $('eRows').innerHTML=`<div class="row"><span>Commitments</span><div class="bar">${seg([[o.recycle?0:e.fees,'var(--muted)'],[o.recycle?o.F:e.invested,'var(--c4)']])}</div><em>${money(o.F)}</em></div>`+
+    `<div class="row"><span>Proceeds</span><div class="bar">${seg([[e.lp,'var(--c1)'],[e.carry,'var(--c5)']])}</div><em>${money(e.proceeds)}</em></div>`;
+  kv($('eKv'),[['Fees over the term',money(e.fees)],['Carry to GPs',money(e.carry)],['GPs’ total take',money(e.gp)],['Gross needed for 3x net',X2(g3)]]);
+  const c=chart(eSvg,{x0:0,x1:8,y0:0,y1:6,xt:[0,2,4,6,8],xl:v=>v+'×',yt:[0,1,2,3,4,5,6],yl:v=>v+'×',xlab:'gross multiple',ml:34});if(!c)return;
+  const pts=[];for(let g=0;g<=8.0001;g+=0.05)pts.push([g,VM.economics({...o,G:g}).net]);
+  let s=c.s+`<g clip-path="url(#${c.clip})"><line x1="${c.X(0)}" y1="${c.Y(0)}" x2="${c.X(6)}" y2="${c.Y(6)}" stroke="var(--line)" stroke-width="1.5"/>`;
+  s+=`<line x1="${c.m.l}" x2="${c.W-c.m.r}" y1="${c.Y(3)}" y2="${c.Y(3)}" stroke="var(--ochre-t)" stroke-dasharray="5 4"/>`;
+  s+=`<path d="${pathOf(pts,c.X,c.Y)}" fill="none" stroke="var(--c1)" stroke-width="2.5"/>`;
+  if(g3<=8)s+=`<line x1="${c.X(g3)}" x2="${c.X(g3)}" y1="${c.Y(3)}" y2="${c.Y(0)}" stroke="var(--ochre-t)" stroke-dasharray="2 3"/>`;
+  s+=`<circle cx="${c.X(o.G)}" cy="${c.Y(Math.min(6,e.net))}" r="6" fill="var(--c4)" stroke="var(--card)" stroke-width="2"/></g>`;
+  s+=`<text x="${c.m.l+6}" y="${c.Y(3)-6}">3x net</text><text x="${c.X(5.6)}" y="${c.Y(5.6)+16}" text-anchor="end">1:1</text>`;
+  if(g3<=8)s+=`<text class="k" x="${c.X(g3)+5}" y="${c.Y(0.35)}">${X2(g3)} gross</text>`;
+  eSvg.innerHTML=s;
+};
+['eF','eM1','eM2','eT','eC','eG'].forEach(id=>$(id).addEventListener('input',eDraw));
+$('eR').addEventListener('click',()=>{eS.recycle=!eS.recycle;$('eR').setAttribute('aria-pressed',String(eS.recycle));eDraw()});
+document.querySelectorAll('[data-e]').forEach(b=>b.addEventListener('click',()=>{const[a,c2,t,cy]=b.dataset.e.split(',');$('eM1').value=a;$('eM2').value=c2;$('eT').value=t;$('eC').value=cy;eDraw()}));
+observe(eSvg,eDraw);eDraw();
+
+/* ===================== 2. fund returner ===================== */
+const rS={pro:false};const FUNDS=[10,25,50,75,100,150,200,300,500,750,1000,1500,2000,3000,5000,7500,10000];const rSvg=$('rSvg');
+const EXIT_TOTAL_2025=217100;/* $M, NVCA 2026 Yearbook */
+const rDraw=()=>{
+  const F=FUNDS[+$('rF').value],e=+$('rE').value/100,k=+$('rN').value,d=+$('rD').value/100;
+  const dil=rS.pro?[]:Array(k).fill(d);const R=VM.exitNeeded(F,e,dil);
+  let cash=0;if(rS.pro)for(let i=1;i<=k;i++)cash+=d*2.5**i;
+  $('rFO').textContent=money(F);$('rEO').textContent=pct(e,e<0.1?1:0);$('rNO').textContent=k;$('rDO').textContent=pct(d);
+  $('rBig').textContent=money(R.exit);
+  $('rSub').textContent=`${money(F)} ÷ ${pct(R.own,1)} owned at exit = ${money(R.exit)}. `+(R.exit>=1000?`About 55 US exits cleared $1B in 2025, so this needs one of the year's rarest outcomes.`:`That's below the $1B line that about 55 US exits cleared in 2025, so outcomes this size are less rare.`);
+  kv($('rKv'),[['Ownership at exit',pct(R.own,1)],['Exit to return 3x the fund',money(3*R.exit)],['Share of all 2025 US exit value',pctS(R.exit/EXIT_TOTAL_2025)],['Pro-rata cash, × first check',rS.pro&&k?X2(cash):'none']]);
+  const c=chart(rSvg,{x0:10,x1:1e6,logx:true,y0:0,y1:1,xt:[10,100,1000,1e4,1e5,1e6],xl:v=>money(v),yt:[],ml:14,mr:14,mt:6});if(!c)return;
+  const y0=c.Y(0.42);
+  let s=c.s+`<line x1="${c.m.l}" x2="${c.W-c.m.r}" y1="${y0}" y2="${y0}" stroke="var(--muted)" stroke-width="2"/>`;
+  for(const v of [10,100,1000,1e4,1e5,1e6])s+=`<line x1="${c.X(v)}" x2="${c.X(v)}" y1="${y0-5}" y2="${y0+5}" stroke="var(--muted)"/>`;
+  s+=`<rect x="${c.X(1000)}" y="${y0-8}" width="${c.X(1e6)-c.X(1000)}" height="16" fill="var(--c4)" opacity=".14"/>`;
+  s+=`<text x="${c.X(1000)+4}" y="${y0+24}">≈55 US exits in 2025 above $1B</text>`;
+  s+=`<line x1="${c.X(EXIT_TOTAL_2025)}" x2="${c.X(EXIT_TOTAL_2025)}" y1="${y0-14}" y2="${y0+14}" stroke="var(--ink)" stroke-dasharray="3 3"/><text x="${c.X(EXIT_TOTAL_2025)}" y="${c.Y(0.98)}" text-anchor="end">all 2025 US exits, $217B</text>`;
+  const xe=c.X(Math.min(1e6,Math.max(10,R.exit))),x3=c.X(Math.min(1e6,Math.max(10,3*R.exit)));
+  s+=`<line x1="${x3}" x2="${x3}" y1="${y0-12}" y2="${y0+12}" stroke="var(--ochre-t)" stroke-width="2" opacity=".55"/>`;
+  s+=`<path d="M${xe-7},${y0-20}L${xe+7},${y0-20}L${xe},${y0-8}Z" fill="var(--ochre-t)"/><line x1="${xe}" x2="${xe}" y1="${y0-8}" y2="${y0+12}" stroke="var(--ochre-t)" stroke-width="3"/>`;
+  s+=`<text class="k" x="${xe}" y="${y0-26}" text-anchor="${xe>c.W-90?'end':xe<90?'start':'middle'}">returns the fund</text>`;
+  rSvg.innerHTML=s;
+};
+['rF','rE','rN','rD'].forEach(id=>$(id).addEventListener('input',rDraw));
+$('rP').addEventListener('click',()=>{rS.pro=!rS.pro;$('rP').setAttribute('aria-pressed',String(rS.pro));rDraw()});
+document.querySelectorAll('[data-r]').forEach(b=>b.addEventListener('click',()=>{const[f,e,n,d]=b.dataset.r.split(',').map(Number);$('rF').value=FUNDS.indexOf(f);$('rE').value=e;$('rN').value=n;$('rD').value=d;rS.pro=false;$('rP').setAttribute('aria-pressed','false');rDraw()}));
+observe(rSvg,rDraw);rDraw();
+
+/* ===================== 3. power law: 10,000 funds ===================== */
+const pS={seed:1,res:null,chk:null,tok:0};const pSvg=$('pSvg');
+const pParams=()=>({p:{...P,a:+$('pA').value,f:+$('pF').value/100},n:+$('pN').value,T:+$('pT').value});
+const pCheck=(p,seed)=>{const N=200000,r=VM.rng(seed+99),xs=new Float64Array(N);let s=0;for(let i=0;i<N;i++){xs[i]=VM.draw(r,p);s+=xs[i]}xs.sort();const m=s/N,se=VM.sd(p)/Math.sqrt(N),med=xs[N/2];return{m,se,med,z:(m-VM.mean(p))/se,dq:Math.abs(VM.cdf(med,p)-0.5)}};
+const pRun=()=>{const tok=++pS.tok;setTimeout(()=>{if(tok!==pS.tok)return;const{p,n,T}=pParams();pS.res=VM.simFunds(p,n,10000,1000+pS.seed,T);pS.chk=pCheck(p,pS.seed);pDraw()},0)};
+const pDraw=()=>{
+  const{p,n,T}=pParams();
+  $('pNO').textContent=n;$('pAO').textContent=p.a.toFixed(2);$('pFO').textContent=pct(p.f);$('pTO').textContent=X2(T);
+  const R=pS.res;if(!R)return;
+  const med=VM.sortedQ(R.mult,0.5),mean=VM.avg(R.mult),exact=VM.mean(p),lose=R.mult.filter(x=>x<1).length/R.mult.length;
+  const bm=[],bmed=[];for(let b=0;b<10;b++){const sl=R.mult.slice(b*1000,(b+1)*1000);bm.push(VM.avg(sl));bmed.push(VM.sortedQ(sl,0.5))}
+  $('pBig').textContent=X2(med);
+  $('pSub').textContent=`Mean fund ${X2(mean)} (exact ${X2(exact)}). The mean sits above the median because a few funds caught a giant. Across ten batches of 1,000 funds, batch means ran ${X2(Math.min(...bm))} to ${X2(Math.max(...bm))}; batch medians only ${X2(Math.min(...bmed))} to ${X2(Math.max(...bmed))}.`;
+  kv($('pKv'),[[`Funds reaching ${X2(T)}`,pctS(R.okAll)],[`…without their best company`,pctS(R.okWob)],['Funds losing money',pctS(lose)],['Best company’s share, median fund',pct(VM.sortedQ(R.best,0.5))],['Companies at 10x or more (exact)',pct(VM.pAbove(10,p),1)],['Their share of all returns (exact)',pct(VM.shareAbove(10,p))]]);
+  const k=pS.chk,ok=Math.abs(k.z)<4&&k.dq<0.0045;
+  $('pNote').innerHTML=`Toy assumptions: equal checks; each company independent. Losers (M &lt; 1): half return nothing, half return a uniform share of the money. Winners: Pareto from 1x with exponent α, capped at 1,000x so the mean exists even below α = 1. Gross multiples, before fees and carry. <b>Check ${ok?'passed':'failed'}:</b> 200,000 simulated companies have mean ${sig(k.m,3)} against an exact ${sig(VM.mean(p),3)} (tolerance 4 standard errors, ±${sig(4*k.se,2)}), and median ${sig(k.med,3)} against an exact ${sig(VM.median(p),3)} (tolerance: within 0.0045 of the 50th percentile). Seed ${1000+pS.seed}.`;
+  const lo=0.1,hi=30,nb=46,H=logHist(R.mult,lo,hi,nb),ym=Math.max(...H.c)*1.1;
+  const c=chart(pSvg,{x0:lo,x1:hi,logx:true,y0:0,y1:ym,xt:multTicks,xl:mtl,yt:[],ml:10,mr:10,xlab:'fund multiple, log scale'});if(!c)return;
+  let s=c.s+`<g clip-path="url(#${c.clip})">`;
+  for(let i=0;i<nb;i++){const x0=c.X(H.edge(i)),x1=c.X(H.edge(i+1));s+=`<rect x="${(x0+0.5).toFixed(1)}" y="${c.Y(H.c[i]).toFixed(1)}" width="${Math.max(0.5,x1-x0-1).toFixed(1)}" height="${(c.Y(0)-c.Y(H.c[i])).toFixed(1)}" fill="var(--c4)"/>`}
+  const vl=(v,st,dash,w)=>`<line x1="${c.X(v)}" x2="${c.X(v)}" y1="${c.m.t}" y2="${c.Y(0)}" stroke="${st}" stroke-width="${w}" ${dash?`stroke-dasharray="${dash}"`:''}/>`;
+  s+=vl(med,'var(--ink)','',2.5)+vl(Math.min(hi,mean),'var(--c1)','6 4',2.5)+vl(T,'var(--muted)','2 3',2)+'</g>';
+  s+=`<text class="k" x="${c.X(med)-5}" y="${c.m.t+12}" text-anchor="end">median ${X2(med)}</text><text x="${c.X(Math.min(hi,mean))+5}" y="${c.m.t+28}">mean ${X2(mean)}</text><text x="${c.X(T)+5}" y="${c.m.t+44}">target ${X2(T)}</text>`;
+  pSvg.innerHTML=s;
+};
+const pGo=later(pRun,120);
+['pN','pA','pF','pT'].forEach(id=>$(id).addEventListener('input',()=>{pDraw();pGo()}));
+document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{const[a,f]=b.dataset.p.split(',');$('pA').value=a;$('pF').value=f;pDraw();pGo()}));
+$('pNew').addEventListener('click',()=>{pS.seed++;pRun()});
+observe(pSvg,pDraw);pRun();
+
+/* ===================== 4. reserves ===================== */
+const sS={seed:1,res:null,tok:0};const sSvg=$('sSvg');
+const sParams=()=>{const n2=+$('sN2').value;return{n1:+$('sN1').value,n2,res:+$('sR').value/100,k:Math.max(1,Math.round(n2/3)),S:+$('sS').value,q:+$('sQ').value}};
+const sRun=()=>{const tok=++sS.tok;setTimeout(()=>{if(tok!==sS.tok)return;sS.res=VM.simReserves(P,sParams(),10000,500+sS.seed);sDraw()},0)};
+const stats=a=>({mean:VM.avg(a),med:VM.sortedQ(a,0.5),p3:a.filter(x=>x>=3).length/a.length,lose:a.filter(x=>x<1).length/a.length});
+const sDraw=()=>{
+  const o=sParams();$('sN1O').textContent=o.n1;$('sN2O').textContent=o.n2;$('sRO').textContent=pct(o.res);$('sSO').textContent=X2(o.S);$('sQO').textContent=sig(o.q,2);
+  const R=sS.res;if(!R)return;const A=stats(R.A),B=stats(R.B);
+  $('sBig').textContent=`${pctS(B.p3)} vs ${pctS(A.p3)}`;$('sTag').textContent='of funds reach 3x: concentrated vs spread';
+  const better=B.mean>A.mean;
+  $('sSub').textContent=`Reserves go into the top ${o.k} of ${o.n2} companies at ${X2(o.S)} the entry price. `+(better?`Here what the fund knows at the follow-on is worth more than the step-up, so the average fund does better (${X2(B.mean)} vs ${X2(A.mean)}), but more funds lose money (${pctS(B.lose)} vs ${pctS(A.lose)}).`:`Here the step-up costs more than the fund's information is worth, so reserves lower the average fund (${X2(B.mean)} vs ${X2(A.mean)}).`);
+  $('sTbl').innerHTML=`<thead><tr><th></th><th>Spread, ${o.n1} cos.</th><th>Concentrated, ${o.n2} + reserves</th></tr></thead><tbody>`+
+   [['Mean fund',X2(A.mean),X2(B.mean)],['Median fund',X2(A.med),X2(B.med)],['Reaches 3x',pctS(A.p3),pctS(B.p3)],['Loses money',pctS(A.lose),pctS(B.lose)]].map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td class="n">${r[2]}</td></tr>`).join('')+'</tbody>';
+  const lo=0.1,hi=30,nb=40,HA=logHist(R.A,lo,hi,nb),HB=logHist(R.B,lo,hi,nb),ym=Math.max(...HA.c,...HB.c)*1.08;
+  const c=chart(sSvg,{x0:lo,x1:hi,logx:true,y0:0,y1:ym,xt:multTicks,xl:mtl,yt:[],ml:10,mr:10,xlab:'fund multiple, log scale'});if(!c)return;
+  let s=c.s+`<g clip-path="url(#${c.clip})">`;
+  for(let i=0;i<nb;i++){const x0=c.X(HB.edge(i)),x1=c.X(HB.edge(i+1));s+=`<rect x="${(x0+0.5).toFixed(1)}" y="${c.Y(HB.c[i]).toFixed(1)}" width="${Math.max(0.5,x1-x0-1).toFixed(1)}" height="${(c.Y(0)-c.Y(HB.c[i])).toFixed(1)}" fill="var(--c4)" opacity=".85"/>`}
+  let d='';for(let i=0;i<nb;i++){const x0=c.X(HA.edge(i)),x1=c.X(HA.edge(i+1)),y=c.Y(HA.c[i]);d+=(i?'L':'M')+x0.toFixed(1)+','+y.toFixed(1)+'L'+x1.toFixed(1)+','+y.toFixed(1)}
+  s+=`<path d="${d}" fill="none" stroke="var(--ink)" stroke-width="2"/><line x1="${c.X(3)}" x2="${c.X(3)}" y1="${c.m.t}" y2="${c.Y(0)}" stroke="var(--muted)" stroke-dasharray="2 3"/></g><text x="${c.X(3)+5}" y="${c.m.t+12}">3x</text>`;
+  sSvg.innerHTML=s;
+};
+const sGo=later(sRun,150);
+['sN1','sN2','sR','sS','sQ'].forEach(id=>$(id).addEventListener('input',()=>{sDraw();sGo()}));
+document.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>{const[q,S]=b.dataset.s.split(',');$('sQ').value=q;$('sS').value=S;sDraw();sGo()}));
+$('sNew').addEventListener('click',()=>{sS.seed++;sRun()});
+observe(sSvg,sDraw);sRun();
+
+/* ===================== 5. J-curve ===================== */
+const jSvg=$('jSvg');
+const jDraw=()=>{
+  const D=+$('jD').value,G=+$('jG').value,m=+$('jM').value/100;
+  $('jDO').textContent=D+' yr';$('jGO').textContent=X2(G);$('jMO').textContent=sig(m*100,2)+'%';
+  const C=VM.cashflows({F:100,m1:m,m2:m,T:10,c:0.2,G,D,Y:12}),rows=C.rows,last=rows[12];
+  const low=rows.reduce((a,r)=>r.cum<a.cum?r:a,rows[0]),be=rows.find(r=>r.t>0&&r.cum>=0&&r.dist>0);
+  $('jBig').textContent=Number.isFinite(C.irr)?pct(C.irr,1):'n/a';
+  $('jSub').textContent=`Net multiple ${X2(last.tvpi)} after 12 years. LPs are ${money(-low.cum)} out of pocket at the bottom, in year ${low.t}, `+(be?`and get their money back in year ${be.t}.`:`and haven't got it back by year 12.`);
+  kv($('jKv'),[['TVPI, year 12',X2(last.tvpi)],['DPI, year 8',X2(rows[8].dpi)],['TVPI, year 3',X2(rows[3].tvpi)],['Same multiple as a 10-year CAGR',pct(VM.cagr(Math.max(last.tvpi,1e-9),10),1)]]);
+  const ymin=-100,ymax=Math.max(150,Math.ceil(Math.max(...rows.map(r=>r.cum))/50)*50),tmax=Math.max(3,Math.ceil(Math.max(...rows.map(r=>r.tvpi))));
+  const c=chart(jSvg,{x0:-0.5,x1:12.5,y0:ymin,y1:ymax,xt:[0,2,4,6,8,10,12],xl:v=>'yr '+v,yt:ticksNice(ymin,ymax,5),yl:v=>(v>0?'+':'')+v,ml:40,mr:34});if(!c)return;
+  const Yr=v=>c.Y(ymin+(v/tmax)*(ymax-ymin));
+  let s=c.s+`<line x1="${c.m.l}" x2="${c.W-c.m.r}" y1="${c.Y(0)}" y2="${c.Y(0)}" stroke="var(--ink)"/>`;
+  const bw=Math.max(4,(c.X(1)-c.X(0))*0.62);
+  for(const r of rows){const y=c.Y(Math.max(0,r.cum)),h=Math.abs(c.Y(r.cum)-c.Y(0));s+=`<rect x="${(c.X(r.t)-bw/2).toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" fill="var(--c4)" opacity="${r.cum<0?0.55:0.95}"/>`}
+  for(let v=0;v<=tmax;v++)s+=`<text x="${c.W-c.m.r+5}" y="${Yr(v)+4}">${v}×</text>`;
+  s+=`<path d="${pathOf(rows.filter(r=>r.t>0).map(r=>[r.t,r.tvpi]),c.X,Yr)}" fill="none" stroke="var(--c1)" stroke-width="2.5"/>`;
+  s+=`<path d="${pathOf(rows.filter(r=>r.t>0).map(r=>[r.t,r.dpi]),c.X,Yr)}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 4"/>`;
+  s+=`<text x="${c.m.l+4}" y="${c.m.t+12}">$M, cumulative to LPs</text><text x="${c.W-c.m.r}" y="${c.m.t+12}" text-anchor="end">multiple</text>`;
+  jSvg.innerHTML=s;
+};
+['jD','jG','jM'].forEach(id=>$(id).addEventListener('input',jDraw));observe(jSvg,jDraw);jDraw();
+const cDraw=()=>{const m=+$('cM').value,y=+$('cY').value;$('cMO').textContent=X2(m);$('cYO').textContent=y+' yr';$('cBig').textContent=pct(VM.cagr(m,y),1);$('cSub').textContent=`${sig(m,3)}^(1/${y}) − 1. At this rate money doubles every ${sig(Math.log(2)/Math.log(1+VM.cagr(m,y)),2)} years.`};
+['cM','cY'].forEach(id=>$(id).addEventListener('input',cDraw));
+document.querySelectorAll('[data-c]').forEach(b=>b.addEventListener('click',()=>{const[m,y]=b.dataset.c.split(',');$('cM').value=m;$('cY').value=y;cDraw()}));cDraw();
+
+/* ===================== 6. VC method ===================== */
+const vSvg=$('vSvg');const EXITS=[50,75,100,150,200,300,500,750,1000,1500,2000,3000,5000,7500,10000,20000,50000];
+const vDraw=()=>{
+  const exit=EXITS[+$('vX').value],pr=+$('vP').value/100,req=+$('vR').value,n=+$('vN').value,Y=+$('vY').value,I=+$('vI').value;
+  const target=req/pr,V=VM.vcMethod({exit,target,years:Y,I,dil:Array(n).fill(0.2)});
+  $('vXO').textContent=money(exit);$('vPO').textContent=pct(pr);$('vRO').textContent=X2(req);$('vNO').textContent=n;$('vYO').textContent=Y+' yr';$('vIO').textContent=money(I);
+  $('vBig').textContent=money(V.post);
+  $('vSub').textContent=`${money(exit)} × ${sig(V.retain,2)} retained ÷ ${X2(target)} target = ${money(V.post)} post-money.`+(V.pre<=0?' The check is bigger than the whole price, so this deal cannot work at these numbers.':'');
+  kv($('vKv'),[['Target if it works',X2(target)],['Pre-money',V.pre>0?money(V.pre):'below zero'],['Ownership bought',V.pre>0?pct(V.ownNow,1):'n/a'],['Ownership at exit',V.pre>0?pct(V.ownExit,1):'n/a'],['Implied discount rate',pct(V.rate)+' a year']]);
+  const x0=exit/4,x1=exit*4,f=e=>e*V.retain/target;
+  const c=chart(vSvg,{x0,x1,logx:true,y0:f(x0)/1.4,y1:f(x1)*1.4,logy:true,xt:[x0,exit/2,exit,exit*2,x1],xl:v=>money(v),yt:[f(x0),f(exit),f(x1)],yl:v=>money(v),ml:52,mr:16,xlab:''});if(!c)return;
+  let s=c.s+`<g clip-path="url(#${c.clip})"><rect x="${c.X(exit/2)}" y="${c.m.t}" width="${c.X(exit*2)-c.X(exit/2)}" height="${c.Y(f(x0)/1.4)-c.m.t}" fill="var(--c4)" opacity=".15"/>`;
+  s+=`<path d="${pathOf([[x0,f(x0)],[x1,f(x1)]],c.X,c.Y)}" stroke="var(--ink)" stroke-width="2.5" fill="none"/><circle cx="${c.X(exit)}" cy="${c.Y(f(exit))}" r="6" fill="var(--c4)" stroke="var(--card)" stroke-width="2"/></g>`;
+  s+=`<text x="${c.X(exit*2)-4}" y="${c.m.t+14}" text-anchor="end">exit guess ÷2 to ×2</text>`;
+  vSvg.innerHTML=s;
+};
+['vX','vP','vR','vN','vY','vI'].forEach(id=>$(id).addEventListener('input',vDraw));observe(vSvg,vDraw);vDraw();
+
+/* ===================== 7. preferences ===================== */
+const fS={seed:1,res:null,tok:0};const fSvg=$('fSvg');
+const fParams=()=>({o:+$('fO').value/100,n:+$('fN').value,p:{...P,f:+$('fL').value/100}});
+const fRun=()=>{const tok=++fS.tok;setTimeout(()=>{if(tok!==fS.tok)return;const{o,n,p}=fParams();fS.res=VM.simPref(p,n,o,10000,700+fS.seed);fDraw()},0)};
+const fDraw=()=>{
+  const{o,n,p}=fParams();$('fOO').textContent=pct(o);$('fNO').textContent=n;$('fLO').textContent=pct(p.f);
+  const c=chart(fSvg,{x0:0,x1:1.5,y0:0,y1:1.6,xt:[0,0.5,1,1.5],xl:v=>v+'×',yt:[0,0.5,1,1.5],yl:v=>'$'+v,ml:34,mr:10,xlab:''});
+  if(c){const A=[],B=[];for(let x=0;x<=1.5001;x+=0.005){A.push([x,VM.prefPay(x,o)]);B.push([x,x])}
+    let s=c.s+`<g clip-path="url(#${c.clip})"><path d="${pathOf(A,c.X,c.Y)}L${c.X(1.5)},${c.Y(1.5)}${B.slice().reverse().map(p=>'L'+c.X(p[0]).toFixed(1)+','+c.Y(p[1]).toFixed(1)).join('')}Z" fill="var(--c3)" opacity=".28"/>`;
+    s+=`<path d="${pathOf(B,c.X,c.Y)}" fill="none" stroke="var(--c1)" stroke-width="2" stroke-dasharray="6 4"/><path d="${pathOf(A,c.X,c.Y)}" fill="none" stroke="var(--c1)" stroke-width="2.5"/></g>`;
+    s+=`<line x1="${c.X(o)}" x2="${c.X(o)}" y1="${c.Y(1)}" y2="${c.Y(0)}" stroke="var(--muted)" stroke-dasharray="2 3"/><text x="${c.X(o)+4}" y="${c.Y(0.12)}">sale = check</text><text x="${c.m.l+4}" y="${c.m.t+12}">investor gets, per $1 invested</text><text x="${c.W-c.m.r}" y="${c.Y(0.25)}" text-anchor="end">sale price ÷ entry post-money</text>`;
+    fSvg.innerHTML=s}
+  const R=fS.res;if(!R)return;
+  const A=stats(R.A),B=stats(R.B),lift=B.mean-A.mean,ex=VM.prefLiftExact(p,o);
+  $('fBig').textContent=`${pctS(A.lose)} → ${pctS(B.lose)}`;
+  $('fSub').textContent=`Share of ${n}-company funds that lose money, as common and with a 1x non-participating preference. Average lift ${sig(lift,2)}x (exact ${sig(ex,2)}x), all of it paid by common stock in modest sales.`;
+  $('fTbl').innerHTML=`<thead><tr><th></th><th>As common</th><th>With 1x preference</th></tr></thead><tbody>`+[['Mean fund',X2(A.mean),X2(B.mean)],['Median fund',X2(A.med),X2(B.med)],['Loses money',pctS(A.lose),pctS(B.lose)],['Reaches 3x',pctS(A.p3),pctS(B.p3)]].map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td class="n">${r[2]}</td></tr>`).join('')+'</tbody>';
+};
+const fGo=later(fRun,120);
+['fO','fN','fL'].forEach(id=>$(id).addEventListener('input',()=>{fDraw();fGo()}));observe(fSvg,fDraw);fRun();
+
+/* ===================== 8. persistence ===================== */
+const kS={seed:1,res:null,tok:0};const kSvg=$('kSvg');
+const kRun=()=>{const tok=++kS.tok;setTimeout(()=>{if(tok!==kS.tok)return;kS.res=VM.simPersist(P,+$('kN').value,4000,+$('kS').value,900+kS.seed);kDraw()},0)};
+const kDraw=()=>{
+  const sp=+$('kS').value,n=+$('kN').value;$('kSO').textContent='±'+sig(sp,2);$('kNO').textContent=n;
+  const R=kS.res;if(!R)return;
+  $('kBig').textContent=pct(R.p);
+  $('kSub').textContent=`Luck alone gives 25%. Harris and colleagues found 45% for venture funds. Sampling noise moves this toy by a few points from draw to draw.`;
+  const hiA=Math.max(0.5,1-sp),loA=Math.min(1.8,1+sp);
+  kv($('kKv'),[['Rank correlation, fund 1 vs 2',R.rho.toFixed(2)],['Expected multiple, manager +1 s.d.',X2(VM.mean({...P,a:hiA}))],['Expected multiple, manager −1 s.d.',X2(VM.mean({...P,a:loA}))]]);
+  const c1=VM.sortedQ(R.f1,0.75),c2=VM.sortedQ(R.f2,0.75);
+  const c=chart(kSvg,{x0:0.1,x1:30,logx:true,y0:0.1,y1:30,logy:true,xt:multTicks,xl:mtl,yt:multTicks,yl:mtl,ml:40,mr:10,xlab:'first fund'});if(!c)return;
+  let s=c.s+`<g clip-path="url(#${c.clip})">`;
+  const cl=v=>Math.min(29,Math.max(0.11,v));
+  for(let i=0;i<600;i++){const a=R.f1[i],b=R.f2[i],both=a>=c1&&b>=c2;s+=`<circle cx="${c.X(cl(a)).toFixed(1)}" cy="${c.Y(cl(b)).toFixed(1)}" r="${both?3.6:2.6}" fill="${both?'var(--c4)':'var(--c1)'}" opacity="${both?0.95:0.55}"/>`}
+  s+=`<line x1="${c.X(c1)}" x2="${c.X(c1)}" y1="${c.m.t}" y2="${c.Y(0.1)}" stroke="var(--ink)" stroke-dasharray="5 4"/><line x1="${c.m.l}" x2="${c.W-c.m.r}" y1="${c.Y(c2)}" y2="${c.Y(c2)}" stroke="var(--ink)" stroke-dasharray="5 4"/></g>`;
+  s+=`<text x="${c.m.l+4}" y="${c.m.t+12}">second fund</text><text class="k" x="${c.W-c.m.r-4}" y="${c.m.t+12}" text-anchor="end">top quartile twice</text>`;
+  kSvg.innerHTML=s;
+};
+const kGo=later(kRun,150);
+['kS','kN'].forEach(id=>$(id).addEventListener('input',()=>{kDraw();kGo()}));
+document.querySelectorAll('[data-k]').forEach(b=>b.addEventListener('click',()=>{$('kS').value=b.dataset.k;kDraw();kGo()}));
+$('kNew').addEventListener('click',()=>{kS.seed++;kRun()});
+observe(kSvg,kDraw);kRun();
+
+/* ===================== 9. base rates ===================== */
+/* [months since seed, % with a Series A, secondary source?] Carta figures relayed by newsletters; see Sources */
+const COH=[
+ {k:'Q1 2018',e:0,pts:[[24,30.6,1]],src:'Carta via Incisive Ventures'},
+ {k:'Q4 2019',e:0,pts:[[24,32.6,1]],src:'Carta via Rubicon'},
+ {k:'Q1 2022',e:1,pts:[[24,15.4,1]],src:'Carta via Incisive Ventures'}];
+const ERA=['var(--c1)','var(--c6)','var(--ink)'];
+const interp=(pts,m)=>{for(const p of pts)if(p[0]===m)return p[1];for(let i=1;i<pts.length;i++)if(m>pts[i-1][0]&&m<pts[i][0]){const[x0,y0]=pts[i-1],[x1,y1]=pts[i];return y0+(y1-y0)*(m-x0)/(x1-x0)}return null};
+const bSvg=$('bSvg');
+const bDraw=()=>{
+  const M=+$('bM').value;$('bMO').textContent=M+' mo';
+  const vals=COH.map(h=>({h,v:interp(h.pts,M),exact:h.pts.find(p=>p[0]===M)}));
+  const have=vals.filter(x=>x.v!==null);
+  if(have.length){const lo=Math.min(...have.map(x=>x.v)),hi=Math.max(...have.map(x=>x.v));$('bBig').textContent=have.length>1?`${Math.round(lo)}–${Math.round(hi)}%`:`${Math.round(lo)}%`}else $('bBig').textContent='n/a';
+  $('bTag').textContent=`of a seed class had a Series A by month ${M}`;
+  $('bSub').textContent='Median time from seed to Series A, for companies that raised one: 1.2 years (end of 2021), 2.1 years (end of 2024), 1.9 years (end of 2025).';
+  $('bTbl').innerHTML='<thead><tr><th>Seed class</th><th>At month '+M+'</th><th>Data points</th></tr></thead><tbody>'+vals.map(({h,v,exact})=>`<tr><td>${h.k}</td><td class="n">${v===null?'no point at this month':(exact?'':'≈ ')+(Math.round(v*10)/10)+'%'}</td><td class="n">${h.pts.map(p=>`${p[1]}% at ${p[0]} mo${p[2]?'*':''}`).join(', ')}</td></tr>`).join('')+'</tbody>';
+  const c=chart(bSvg,{x0:0,x1:66,y0:0,y1:60,xt:[0,12,24,36,48,60],xl:v=>v+' mo',yt:[0,10,20,30,40,50,60],yl:v=>v+'%',ml:38,mr:12});if(!c)return;
+  let s=c.s+`<line x1="${c.X(M)}" x2="${c.X(M)}" y1="${c.m.t}" y2="${c.Y(0)}" stroke="var(--ochre-t)" stroke-width="2"/><g clip-path="url(#${c.clip})">`;
+  for(const h of COH){const pts=[[0,0],...h.pts.map(p=>[p[0],p[1]])];s+=`<path d="${pathOf(pts.slice(0,2),c.X,c.Y)}" fill="none" stroke="${ERA[h.e]}" stroke-width="1" stroke-dasharray="1 4" opacity=".6"/>`;if(h.pts.length>1)s+=`<path d="${pathOf(pts.slice(1),c.X,c.Y)}" fill="none" stroke="${ERA[h.e]}" stroke-width="2" stroke-dasharray="5 4"/>`;
+    for(const p of h.pts)s+=`<circle cx="${c.X(p[0])}" cy="${c.Y(p[1])}" r="5" fill="${p[2]?'var(--card)':ERA[h.e]}" stroke="${ERA[h.e]}" stroke-width="2"/>`}
+  s+='</g>';
+  const lab=[['Q1 2018',30.6,'right'],['Q4 2019',32.6,'left'],['Q1 2022',15.4,'right']];
+  for(const[k,y,side]of lab){const h=COH.find(x=>x.k===k),p=h.pts.find(q=>q[1]===y);s+=`<text x="${c.X(p[0])+(side==='right'?8:-8)}" y="${c.Y(p[1])+4}" text-anchor="${side==='right'?'start':'end'}">${k}</text>`}
+  s+=`<text class="k" x="${c.X(M)+5}" y="${c.m.t+12}">month ${M}</text>`;
+  bSvg.innerHTML=s;
+};
+$('bM').addEventListener('input',bDraw);observe(bSvg,bDraw);bDraw();
+
+/* ===================== practice ===================== */
+$('q1b').addEventListener('click',()=>{const g=parseFloat($('q1g').value),a=300/0.08/1000;$('q1r').hidden=false;
+  $('q1r').innerHTML=`<p><b>$${a.toFixed(2)}B.</b> $300M ÷ 0.08 = $3,750M. About 55 US exits cleared $1B in 2025, and this fund needs an exit almost four times that just to get its money back from one company.</p>`+(Number.isFinite(g)&&g>0?`<p>Your guess was ${g<a?'low':'high'} by a factor of ${sig(Math.max(g,a)/Math.min(g,a),2)}.</p>`:'')});
+let q2n=0;
+$('q2b').addEventListener('click',()=>{const g=parseFloat($('q2g').value);q2n++;const R=VM.simFunds(P,25,10000,2025+q2n,3);$('q2r').hidden=false;
+  $('q2r').innerHTML=`<p><b>${sig(R.okWob*100,2)} in 100.</b> With its best company, ${sig(R.okAll*100,2)} in 100 reach 3x. The best company supplies ${pct(VM.sortedQ(R.best,0.5))} of the median fund's return. (10,000 funds, seed ${2025+q2n}; press again for a fresh run.)</p>`+(Number.isFinite(g)?`<p>You guessed ${g}. Twenty-five companies feel like a diversified portfolio, but under a power law the result still hangs on one or two of them.</p>`:'')});
+$('q3b').addEventListener('click',()=>{const g=parseFloat($('q3g').value),a=VM.cagr(3,7)*100;$('q3r').hidden=false;
+  $('q3r').innerHTML=`<p><b>${a.toFixed(1)}% a year.</b> 3<sup>1/7</sup> − 1 = 0.170. For comparison, 3x in ten years is 11.6% and in five years 24.6%.</p>`+(Number.isFinite(g)?`<p>You were off by ${Math.abs(g-a).toFixed(1)} points.</p>`:'')});
+
+/* ===================== nav highlight ===================== */
+const links=[...document.querySelectorAll('nav.toc a')],secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const i=secs.indexOf(e.target);links.forEach((a,j)=>a.classList.toggle('on',j===i))}},{rootMargin:'-40% 0px -55% 0px'});secs.forEach(s=>s&&io.observe(s));
+}
+</script>
+</body>
+</html>
