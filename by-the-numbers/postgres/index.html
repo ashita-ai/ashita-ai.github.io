@@ -204,8 +204,8 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div class="wrap stats">
 <div><b>8,192 B</b><span>The default page size for ordinary table and index data. A 1 TB table is about 122 million pages.</span></div>
 <div><b>28 B</b><span>What a row costs before it holds any data. In a table of two bigints, that is more than the data.</span></div>
-<div><b>2,032 B</b><span>The row size where Postgres starts moving data out of line. About 350 words of English.</span></div>
-<div><b>2<sup>31</sup></b><span>Transaction IDs of history Postgres can see. At 10,000 writes a second, they last two and a half days.</span></div>
+<div><b>2,032 B</b><span>The row size past which Postgres compresses large values or moves them out of line. About 350 words of English.</span></div>
+<div><b>2<sup>31</sup></b><span>Transaction IDs of history Postgres can see. At 10,000 write transactions a second, they last two and a half days.</span></div>
 </div>
 </div>
 <nav class="toc" aria-label="Sections"><a href="#pages">Pages</a><a href="#btree">B-trees</a><a href="#mvcc">MVCC</a><a href="#wal">WAL</a><a href="#planner">Planner</a><a href="#conns">Connections</a><a href="#branch">Branching</a><a href="#practice">Practice</a><a href="#changes">What changed</a><a href="#open">Open questions</a><a href="#reading">Reading</a><a href="#sources">Sources</a></nav>
@@ -219,7 +219,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <p>That sounds like nothing until you multiply it. At 10 billion rows it comes to 280 GB, about sixty DVDs of pure bookkeeping. In a table of two bigints, the bookkeeping is bigger than the 16 bytes of data it describes.</p>
 <h3>Where the header came from</h3>
 <p>In 1986 Michael Stonebraker and Lawrence Rowe at Berkeley published the design for POSTGRES. The name meant "after Ingres," the database they had built before it.</p>
-<p>One of its stranger ideas was that the database would never overwrite a row. Each row would carry the ID of the transaction that created it and the one that deleted it, so old versions stayed readable. Postgres still works this way forty years later, and those IDs are most of the header.</p>
+<p>One of its stranger ideas was that the database would never overwrite a row. Each row would carry the ID of the transaction that created it and the one that deleted it, so old versions stayed readable. Postgres still works this way forty years later. Those two IDs, <code>xmin</code> and <code>xmax</code>, still sit in the row header.</p>
 <h3>How a page fills up</h3>
 <p>Ordinary tables and indexes are stored and buffered in pages, 8 KiB by default. Other structures have different units: the write-ahead log (WAL) holds variable-length records, and control and commit-status files have their own layouts.</p>
 <p>A page fills from both ends. Row pointers grow forward from a 24-byte page header, and rows grow backward from the end. When the two meet, the page is full. The animation at the top of this page shows it happening.</p>
@@ -229,7 +229,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <p>Reordering costs nothing. Load "Badly ordered events" in the tool, then press "Reorder for alignment." The same columns fit 15% more rows per page.</p>
 <h3>Big rows get TOASTed</h3>
 <p>Rows bigger than about a quarter of a page get special treatment. Past 2,032 bytes, Postgres compresses the largest values. If that is not enough, it moves them to a side table and leaves a short pointer behind.</p>
-<p>The mechanism is called TOAST, short for The Oversized-Attribute Storage Technique. In 19 its default compression switched from pglz to lz4. The release notes call lz4 the more efficient of the two.</p>
+<p>The mechanism is called TOAST, short for The Oversized-Attribute Storage Technique. In 19 its default compression switched from pglz to lz4, on builds that include lz4. The release notes call lz4 the more efficient of the two.</p>
 <details class="aside"><summary>From the source <span>· the byte inventories and the derivations</span></summary><div>
 <p><b>Page header</b> (<code>PageHeaderData</code>, 24 bytes): <code>pd_lsn</code> 8, <code>pd_checksum</code> 2, <code>pd_flags</code> 2, <code>pd_lower</code>, <code>pd_upper</code> and <code>pd_special</code> 2 each, <code>pd_pagesize_version</code> 2, <code>pd_prune_xid</code> 4. Heap pages have no special space; B-tree pages use 16 bytes of it.</p>
 <p><b>Line pointer</b> (<code>ItemIdData</code>, 4 bytes): a 15-bit offset, a 2-bit state and a 15-bit length.</p>
@@ -237,7 +237,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <p><b>Alignment</b> (<code>typalign</code> in <code>pg_type.dat</code>): 8 for <code>int8</code>, <code>float8</code> and <code>timestamptz</code>; 4 for <code>int4</code> and <code>date</code>; 2 for <code>int2</code>; 1 for <code>bool</code> and <code>uuid</code>. A variable-length value with at most 126 bytes of payload gets a 1-byte header and no alignment; a longer one gets a 4-byte header and 4-byte alignment.</p>
 <div class="eq">MaxHeapTuplesPerPage = (8192 − 24) / (24 + 4) = 291<br>MaxHeapTupleSize = 8192 − MAXALIGN(24 + 4) = 8,160<br>TOAST_TUPLE_THRESHOLD = MAXALIGN_DOWN((8192 − MAXALIGN(24 + 4·4)) / 4) = 2,032<br>TOAST_MAX_CHUNK_SIZE = 2032 − 24 − 4 − 4 − 4 = 1,996</div>
 <p><b>TOAST</b>: the toaster works until the row fits <code>TOAST_TUPLE_TARGET</code> (2,032 unless <code>toast_tuple_target</code> is set). Each moved value leaves an 18-byte pointer and is stored as 1,996-byte chunks, four chunk rows per TOAST page. The lz4 default applies when the server is built with LZ4 (<code>toast_compression.h</code>).</p>
-<p><b>Smil check</b>: 10 × 10<sup>9</sup> rows × 28 B = 2.8 × 10<sup>11</sup> B = 280 GB; a single-layer DVD holds 4.7 GB, so about 60 of them.</p>
+<p><b>Quick check</b>: 10 × 10<sup>9</sup> rows × 28 B = 2.8 × 10<sup>11</sup> B = 280 GB; a single-layer DVD holds 4.7 GB, so about 60 of them.</p>
 </div></details>
 </div>
 <div>
@@ -280,7 +280,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <p>The top of the tree is tiny. In a billion-row bigint index, everything above the leaves fits in under 100 MB, so it stays in memory. A lookup usually pays for one leaf page and one table page from storage. Set the cache size in the tool and watch which levels miss.</p>
 <h3>When Postgres skips the index</h3>
 <p>The planner prices a random page read at 4.0 and a sequential one at 1.0. The setting for the first is <code>random_page_cost</code>. The docs explain that real random reads cost far more than 4×, but most of them are expected to hit cache.</p>
-<p>SSDs closed most of the gap between random and sequential reads, and many people set <code>random_page_cost</code> between 1.1 and 2.0 on fast local SSDs <span class="unc">practice, not docs</span>. That is a bigger change than it looks. At 4.0, an index scan wins only when you want less than about 0.56% of the table. At 1.1 it wins up to about 2%.</p>
+<p>SSDs closed most of the gap between random and sequential reads, and many people set <code>random_page_cost</code> between 1.1 and 2.0 on fast local SSDs <span class="unc">practice, not docs</span>. That is a bigger change than it looks. In the tool's model (100 rows per page, no correlation), an index scan wins at 4.0 only when you want less than about 0.56% of the table. At 1.1 it wins up to about 2%. Real plans also have bitmap scans in between.</p>
 <details class="aside"><summary>From the source <span>· entry sizes, fill factors, depth formula</span></summary><div>
 <p>A B-tree entry is an 8-byte <code>IndexTupleData</code> (a 6-byte heap address plus 2 bytes of <code>t_info</code>) followed by the key, MAXALIGNed, plus a 4-byte line pointer. Each page loses 24 bytes to its header and 16 to <code>BTPageOpaqueData</code> (sibling links, level, flags, cycle ID). An <code>int8</code> key costs 16 + 4 = 20 bytes, so a full page holds 8,152 / 20 ≈ 407.</p>
 <p><code>CREATE INDEX</code> fills leaves to <code>BTREE_DEFAULT_FILLFACTOR</code> = 90 and inner pages to <code>BTREE_NONLEAF_FILLFACTOR</code> = 70, and ascending inserts split at the same targets. Random inserts settle leaves near 69% full, the ln 2 result for random B-tree insertion. Suffix truncation (12) keeps inner keys short; deduplication (13) stores repeated keys once. The largest entry is <code>BTMaxItemSize</code> = 2,704 bytes.</p>
@@ -336,7 +336,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 </dl>
 <div class="eq" style="margin-top:12px">vacuum when dead rows &gt; min(50 + 0.2 × reltuples, 100,000,000)<br>analyze when changed rows &gt; 50 + 0.1 × reltuples<br>insert vacuum when inserts &gt; 1,000 + 0.2 × reltuples × unfrozen fraction</div>
 <p><code>TransactionId</code> is a <code>uint32</code> (<code>c.h</code>); the wrap limit is the oldest frozen ID plus 2<sup>31</sup> − 1, and the warn and stop limits sit 100,000,000 and 3,000,000 below it (<code>varsup.c</code>). Defaults run three autovacuum workers (up to 16 slots since 18), with a 2 ms cost delay for every 200 cost units. The visibility map's all-frozen bit (9.6) lets aggressive vacuums skip frozen pages, and 18 added eager freezing of all-visible pages during normal vacuums, capped by <code>vacuum_max_eager_freeze_failure_rate</code> = 0.03. HOT also tolerates changes to columns covered only by BRIN indexes, since 16.</p>
-<p><b>Smil check</b>: 2<sup>31</sup> / 10,000 per second = 214,748 s ≈ 2.5 days.</p>
+<p><b>Quick check</b>: 2<sup>31</sup> / 10,000 per second = 214,748 s ≈ 2.5 days.</p>
 </div></details>
 </div>
 <div>
@@ -383,7 +383,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <details class="aside"><summary>From the source <span>· defaults, trigger point, record sizes</span></summary><div>
 <div class="eq">checkpoint_timeout 5 min · max_wal_size 1 GB · checkpoint_completion_target 0.9<br>CheckPointSegments = ⌊(max_wal_size / wal_segment_size) / 1.9⌋ = 33<br>when a WAL segment finishes, request a checkpoint if new_segno ≥ old_segno + (CheckPointSegments − 1)<br>with 16 MiB segments: 32 or 33 segments, about 520 MiB on average, not a fixed byte threshold<br>XLOG_BLCKSZ 8 KiB · XLogRecord header 24 B</div>
 <p>The free space between <code>pd_lower</code> and <code>pd_upper</code> is left out of a full-page image, and <code>wal_compression</code> can shrink the rest; in 19, <code>on</code> picks the best method available rather than always pglz. 19 also reports full-page-image bytes in <code>pg_stat_wal</code> and in <code>EXPLAIN (ANALYZE, WAL)</code>. <code>commit_delay</code> (microseconds, default 0) can hold a flush briefly once at least <code>commit_siblings</code> (5) other transactions are active. With synchronous commit off, the loss window is at most 3 × <code>wal_writer_delay</code>, which defaults to 200 ms.</p>
-<p><b>Smil check</b>: (8,192 + 120) / 120 ≈ 69.</p>
+<p><b>Quick check</b>: (8,192 + 120) / 120 ≈ 69.</p>
 </div></details>
 </div>
 <div class="tool" aria-live="polite">
@@ -456,7 +456,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <details class="aside"><summary>From the source <span>· memory defaults and the worst-case sum</span></summary><div>
 <div class="eq">worst case ≈ shared_buffers + connections × (1 + workers) ×<br>(private + Σ steps × work_mem × (hash ? 2 : 1))</div>
 <p><code>work_mem</code> 4 MB; <code>hash_mem_multiplier</code> 2.0 (since 15); <code>max_parallel_workers_per_gather</code> 2; <code>max_connections</code> 100; <code>shared_buffers</code> 128 MB; <code>maintenance_work_mem</code> 64 MB. In 19, <code>max_locks_per_transaction</code> doubled from 64 to 128, and because the lock table is now sized differently, matching an old capacity means doubling an old setting. Measure a backend's real footprint with <code>pg_backend_memory_contexts</code> or its proportional set size, since resident size double-counts shared buffers.</p>
-<p><b>Smil check</b>: 500 × 3 × 4 MB = 6,000 MB ≈ 6 GB.</p>
+<p><b>Quick check</b>: 500 × 3 × 4 MB = 6,000 MB ≈ 6 GB.</p>
 </div></details>
 </div>
 <div>
@@ -491,7 +491,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div>
 <h2>A branch costs only what changes after the fork</h2>
 <p class="src">Generic model · <a href="https://www.postgresql.org/docs/19/runtime-config-resource.html">docs: file_copy_method</a> · <a href="https://openzfs.github.io/openzfs-docs/Performance%20and%20Tuning/Workload%20Tuning.html">OpenZFS performance tuning (recordsize)</a> · <a href="https://www.postgresql.org/docs/19/storage-page-layout.html">docs: page layout</a> · <a href="https://www.postgresql.org/docs/19/wal-reliability.html">docs: WAL reliability</a></p>
-<p>Copy an 800 GB database in just over half a second. Since Postgres 18 you can: set <code>file_copy_method = clone</code> and run <code>CREATE DATABASE</code> with <code>STRATEGY = FILE_COPY</code> on a filesystem that supports cloning. People have measured about 200 ms for 120 GB and just over half a second for 800 GB. The time grows far more slowly than the size, because nothing is copied until someone writes.</p>
+<p>Copying a large database can take a fraction of a second. Since Postgres 18 you can: set <code>file_copy_method = clone</code> and run <code>CREATE DATABASE</code> with <code>STRATEGY = FILE_COPY</code> on a filesystem that supports cloning. A Postgres consultant's write-up reports about 200 ms for 120 GB and just over half a second for 800 GB. Those figures are reported, not measured here. Nobody else may be connected to the source database during the copy. The time grows far more slowly than the size, because nothing is copied until someone writes.</p>
 <p>That is copy-on-write. A new branch shares every block with its parent and costs nothing at first.</p>
 <p>Each write to a shared block gives the writer its own copy. Storage grows with the number of different blocks changed since the fork. For overwrites of shared blocks, a branch can never grow past the size of the data it shares with its parent. New rows add new blocks on top of that.</p>
 <h3>The copy unit sets the price</h3>

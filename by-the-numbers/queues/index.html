@@ -215,7 +215,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div class="stat"><b>2.25×</b><span>More waiting at 90% busy than at 80%. Your 4-minute supermarket line becomes 9 minutes.</span></div>
 <div class="stat"><b>63%</b><span>Requests that hit a slow server when they fan out to 100 servers that are each slow 1% of the time.</span></div>
 <div class="stat"><b>64×</b><span>Database attempts from one click when 3 layers each try 4 times. A chain letter, forwarded three times.</span></div>
-<div class="stat"><b>24×</b><span>Faster tail for Google's BigTable after sending backup requests at 10 ms: 1,800 ms down to 74 ms, for 2% more traffic (Dean and Barroso, 2013).</span></div>
+<div class="stat"><b>24×</b><span>Faster p99.9 for Google's BigTable after sending backup requests at 10 ms: 1,800 ms down to 74 ms, for 2% more traffic (Dean and Barroso, 2013).</span></div>
 </div>
 </div>
 </div>
@@ -241,7 +241,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <p>Here is a trick that works on almost anything with a line. Count how fast things arrive and how long each one stays. Multiply, and you know how many are inside.</p>
 <div class="eq">L = λ · W</div>
 <p>A supermarket that lets in two shoppers a minute, each staying fifteen minutes, holds thirty shoppers on average. You don't need to know the layout, how many tills are open or who is holding up the deli counter. A service handling 2,000 queries a second, each holding a database connection for 4 ms, keeps eight connections busy. Same arithmetic.</p>
-<p>People leaned on this for decades before anyone proved it. John Little published the proof in 1961. He had been the first doctoral student in operations research in the United States, and was then a young professor at the Case Institute of Technology in Cleveland.</p>
+<p>People leaned on this long before anyone proved it in general. John Little published the proof in 1961. He had been the first doctoral student in operations research in the United States, and was then a young professor at the Case Institute of Technology in Cleveland.</p>
 <p>Until then it was a formula that kept turning up in specific queue models, with no general proof. He lived to 96.</p>
 <div class="math"><b>Why it works.</b> Draw every request as a bar from when it arrives to when it leaves, like the figure on the right. At any moment, the number of bars you cut through is how many are inside. Now add up the area of all the bars. You can sum it column by column (average number inside × time) or bar by bar (number of requests × average time each). It's the same area either way, so the two have to match.</div>
 <p>The catch is that it only talks about averages. Multiply p99 latency by the request rate and you get nothing useful. Count only what got in: if you're shedding load, rejected requests never took up any room.</p>
@@ -273,8 +273,8 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <p>You've felt this at the supermarket. The store gets a little busier and the line gets a lot longer. That isn't bad luck. For one checkout with shoppers arriving at random, the average wait in line, counted in service times, is</p>
 <div class="eq">W<sub>q</sub> / τ = ρ / (1 − ρ)</div>
 <p>where ρ (rho) is the share of time the cashier is busy. Try a few values. Half busy, you wait one service time. At 80%, four. At 90%, nine. At 99%, ninety-nine.</p>
-<p>So the step from 80% to 90% more than doubles the wait. The last ten points of utilization cost more than the first eighty. A database at 95% busy isn't efficient. It's one bad minute away from a very long line.</p>
-<p>Randomness is the other ingredient. In 1961, the same year as Little's proof, John Kingman, a Cambridge mathematician just out of his undergraduate degree, showed how much it matters. (He went on to run the University of Bristol.) His approximation works for any pattern of arrivals and service:</p>
+<p>So the step from 80% to 90% more than doubles the wait. Going from 80% to 90% adds five service times of waiting, more than the first eighty points did (four). A database at 95% busy isn't efficient. It's one bad minute away from a very long line.</p>
+<p>Randomness is the other ingredient. In 1961, the same year as Little's proof, John Kingman, a young Cambridge mathematician in his early twenties, showed how much it matters. (He went on to run the University of Bristol.) His approximation works for any pattern of arrivals and service:</p>
 <div class="eq">W<sub>q</sub> ≈ ρ/(1−ρ) · (c<sub>a</sub>² + c<sub>s</sub>²)/2 · τ</div>
 <p>The two c² terms measure how uneven things are: the gaps between arrivals, and the time each job takes. Random is 1 and clockwork is 0. Because they multiply the utilization term, smoothing things out works like adding capacity. Split long queries from short ones, or spread out bursty clients, and the line shrinks as if you'd bought hardware.</p>
 <p>If everything were perfectly regular there would be no line at all, even at 99% busy. Nothing real works that way, but it tells you where the waiting comes from.</p>
@@ -304,7 +304,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <p>Ever notice that the other line always moves faster? With three checkouts, it usually does. The chance that yours is the fastest is only one in three.</p>
 <p>Airport security gets around this with one long snake feeding every lane. It looks worse and works far better.</p>
 <p>With 8 lanes, 80% busy and a minute per traveler, the shared snake averages about 17 seconds of waiting. Eight separate lines average four minutes, fourteen times longer. With one line, no lane sits idle while people are stuck behind a slow traveler next door.</p>
-<p>The math behind this comes from Copenhagen. In 1908 the Copenhagen Telephone Company hired a schoolteacher named Agner Krarup Erlang. Its chief engineer, Johan Jensen (the Jensen of Jensen's inequality), had met him through the Danish mathematical society, and he put Erlang in charge of a new lab.</p>
+<p>The math behind this comes from Copenhagen. In 1908 the Copenhagen Telephone Company hired a schoolteacher named Agner Krarup Erlang. Its chief engineer, Johan Jensen (the Jensen of Jensen's inequality), had met him through the Danish mathematical association, and he put Erlang in charge of a new lab.</p>
 <p>By 1909 Erlang had shown that phone calls arrive at random in exactly the sense this page uses. By 1917 he had formulas for how many lines and operators an exchange needed. Your service asks the same question about database connections.</p>
 <div class="eq">W<sub>q</sub> = C(c, a) / (cμ − λ)</div>
 <p>Here c is the number of servers and a is how many are busy on average (Little's Law again). C is Erlang's formula for the chance you have to wait at all. Bigger pools can also run hotter for the same wait. That is why huge call centers look so efficient.</p>
@@ -312,7 +312,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <p>Software builds separate lines by accident all the time: a connection pool per pod, a worker pool per shard, sticky routing, a thread pool per tenant. The fixes are a shared dispatcher, sending each job to the shortest line, or checking two lines at random and picking the shorter. A shared line has one requirement. The work has to be interchangeable, or one slow kind of job blocks everyone behind it.</p>
 <h3>Sizing a connection pool</h3>
 <p>A connection pool is Erlang's telephone exchange with connections instead of operators. Hold time is everything between checking a connection out and handing it back: the query, the network round trips and any application code that runs inside the transaction. Little's Law gives you the floor (rate × hold time), and Erlang adds the headroom so checkouts rarely wait.</p>
-<p>The ceiling usually comes from a rule of thumb on the PostgreSQL wiki that HikariCP's docs made famous: (core_count × 2) + effective_spindle_count. It's easy to misuse.</p>
+<p>The ceiling usually comes from a rule of thumb on the PostgreSQL wiki, which HikariCP's pool-sizing guide repeats: (core_count × 2) + effective_spindle_count. It's easy to misuse.</p>
 <p>It counts connections on the database server across every app instance, so 20 pods with pools of 10 are already asking for 200. It means physical cores, not hyperthreads. The spindle part dates from spinning disks, and HikariCP's own page says nobody has worked out how it holds on SSDs.</p>
 <p>It also ignores time a connection sits idle while your app thinks, which raises the floor without raising the ceiling. Use it as a place to start benchmarking, not as an answer.</p>
 <p>If the floor ends up above the ceiling, a bigger pool won't save you. It moves the line out of the pool, where it's cheap and you can see it, into the database, where it turns into lock and CPU contention. Shorten the hold time or get a bigger database. The Postgres page covers what each connection costs the server in its <a href="/by-the-numbers/postgres/#conns">Connections section</a>.</p>
@@ -385,7 +385,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div>
 <h2>Why more workers can make things slower</h2>
 <p>In 1967 IBM's Gene Amdahl made an argument that still ends design meetings. If part of a job has to run one step at a time, no amount of parallel hardware gets you past it. Picture a kitchen where every plate passes one inspector. Hire more cooks and the inspector becomes the restaurant's speed limit.</p>
-<p>Amdahl's curve flattens out, but it never goes down, and real systems do go down. Neil Gunther, a performance analyst, ran into this while modeling tightly coupled Unix multiprocessors and added a second cost: keeping everyone in sync.</p>
+<p>Amdahl's curve flattens out, but it never goes down, and real systems do go down. Neil Gunther, a performance analyst, extended Amdahl's law with a second cost: keeping everyone in sync.</p>
 <p>Think of a team where everyone has to talk to everyone. Ten people means 45 conversations; twenty means 190. He set it out in full in his 2007 book <i>Guerrilla Capacity Planning</i> as the Universal Scalability Law:</p>
 <div class="eq">X(N) = λN / (1 + σ(N−1) + κN(N−1))</div>
 <p>σ (sigma) is contention: waiting for something shared, like a lock, a hot row or a single writer. κ (kappa) is the cost of staying in sync: cache lines bouncing between cores, locks changing hands, nodes invalidating each other's copies.</p>
@@ -393,7 +393,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <p>The PostgreSQL wiki describes the same climb, knee and fall for database connections. That is one reason to benchmark the pool ceiling instead of treating the rule of thumb as a law.</p>
 <p>You can fit the law to a handful of load-test results. Rearranged, it becomes a simple quadratic, N/X(N) = (1/λ)(1 + σ(N−1) + κN(N−1)), so an ordinary least-squares fit gives you λ, σ and κ. Paste your own numbers into the tool.</p>
 <div class="math"><b>Least squares, in plain terms.</b> Each measured point pulls the curve toward itself. The fit picks the three knob settings that make the total squared miss as small as possible. At that setting, nudging any one knob no longer helps, which gives you three balance conditions, one per knob. That makes three equations in three unknowns, solved like a simultaneous-equations problem from school.</div>
-<p>Be careful with the fit. If your data stops before the knee, κ and the peak are guesses, and the tool will say so. Fitting it this way gives the low-N points extra weight. A negative σ means things got better than linear, usually because caches warmed up.</p>
+<p>Be careful with the fit. If your data stops before the knee, κ and the peak are guesses, and the tool will say so. Fitting it this way gives the high-N points the most weight, because their values are largest. A negative σ means things got better than linear, often because caches warmed up.</p>
 <p>The law describes; it does not diagnose. It tells you there's a syncing cost, but not where it lives.</p>
 </div>
 <div class="tool" aria-live="polite">
@@ -422,12 +422,12 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <p>Retries are great for one-off glitches. They're poison during overload, because they add load at the exact moment there's none to spare.</p>
 <p>The fixes the industry has settled on over the last fifteen years:</p>
 <ul>
-<li><b>Token-bucket retry budgets.</b> Bound retry load across calls, not only with a per-request attempt cap. gRPC uses a per-server token count: qualifying failures subtract one token, successes add <code>tokenRatio</code>, and retries or additional hedges pause at or below half of <code>maxTokens</code>. AWS added SDK retry throttling in 2016. These mechanisms limit sustained retry load but allow bursts while tokens remain.</li>
+<li><b>Token-bucket retry budgets.</b> Bound retry load across calls, not only with a per-request attempt cap. gRPC uses a per-server token count: qualifying failures subtract one token, successes add <code>tokenRatio</code>, and retries or additional hedges pause at or below half of <code>maxTokens</code>. AWS's Java SDK added retry throttling in 2016. These mechanisms limit sustained retry load but allow bursts while tokens remain.</li>
 <li><b>Drop expired work.</b> Pass deadlines along so a server can skip requests whose client has already given up.</li>
 <li><b>Controlled delay.</b> Facebook's version of CoDel: once the line hasn't been empty for 100 ms, anything that has waited more than 5 ms gets dropped. Those numbers worked across a wide range of their services, and CoDel itself (Nichols and Jacobson, 2012) uses the same 5 ms and 100 ms for network routers.</li>
 <li><b>Adaptive LIFO.</b> Serve the newest request first once a backlog forms, since the oldest ones have probably timed out. In the default simulation, goodput (requests answered before their timeout) recovers at once. A large backlog of abandoned work remains: the queue peaks at 5,848 attempts and still holds 625 at 40 seconds, 622 of them abandoned. Pair it with controlled delay and the peak falls to 466, with an empty queue at the end.</li>
-<li><b>Small queues.</b> The SRE book suggests queues no bigger than half the thread pool, and notes that Gmail often runs servers with no queue at all.</li>
-<li><b>Adaptive concurrency limits.</b> Netflix in 2018 and Uber's Cinnamon in 2023 borrow an idea from TCP Vegas: watch latency and let it tell you how many requests to have in flight.</li>
+<li><b>Small queues.</b> The SRE book suggests small queues, for example half the thread pool or less, and notes that Gmail often uses queueless servers that fail over when their threads are full.</li>
+<li><b>Adaptive concurrency limits.</b> Netflix in 2018 and Uber's Cinnamon in 2023 borrow from TCP congestion control (Uber names TCP-Vegas): watch latency and let it tell you how many requests to have in flight.</li>
 <li><b>Backpressure.</b> Tell callers to slow down instead of buffering their work: bounded channels, consumers that pull, a 429 with Retry-After.</li>
 </ul>
 </div>
@@ -535,7 +535,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <li><b>2012</b><p><strong>CoDel</strong>Nichols and Jacobson control queue delay rather than queue length; published as RFC 8289 (Experimental) in 2018.</p></li>
 <li><b>2013</b><p><strong>The Tail at Scale</strong>Dean and Barroso make tail tolerance a design goal: hedged and tied requests, micro-partitions.</p></li>
 <li><b>2015</b><p><strong>Fail at Scale; backoff with jitter</strong>Facebook publishes controlled delay, adaptive LIFO and client concurrency caps. AWS shows jitter cuts contention from synchronized retries.</p></li>
-<li><b>2016</b><p><strong>SRE book; SDK retry buckets</strong>Google's cascading-failures chapter: retry budgets, 64× amplification, small queues. AWS SDKs gain token-bucket retry limits.</p></li>
+<li><b>2016</b><p><strong>SRE book; SDK retry buckets</strong>Google's cascading-failures chapter: retry budgets, 64× amplification, small queues. AWS's Java SDK gains retry throttling.</p></li>
 <li><b>2017</b><p><strong>gRPC retry design</strong>Retry and hedging policies are specified with built-in throttling.</p></li>
 <li><b>2018</b><p><strong>Adaptive concurrency limits</strong>Netflix open-sources limits derived from TCP congestion control.</p></li>
 <li><b>2021</b><p><strong>Metastable failures</strong>Bronson and colleagues name the pattern and its sustaining effects.</p></li>
@@ -558,7 +558,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <h3 id="reading">Further reading</h3>
 <div class="books">
 <p><b>Mor Harchol-Balter, <i>Performance Modeling and Design of Computer Systems: Queueing Theory in Action</i> (Cambridge University Press, 2013).</b> It brings queueing theory back to computer science. It is organized around puzzles a systems designer faces, such as one fast machine or n slow ones, and its exercises are where the counterintuitive lessons live.</p>
-<p><b>Neil J. Gunther, <i>Guerrilla Capacity Planning</i> (Springer, 2007).</b> It gives the full presentation of the Universal Scalability Law, written for people who plan capacity three months ahead with whatever data they have. Read chapters 4 to 6 before fitting your own load tests.</p>
+<p><b>Neil J. Gunther, <i>Guerrilla Capacity Planning</i> (Springer, 2007).</b> It gives the full presentation of the Universal Scalability Law, written for people who plan capacity three months ahead with whatever data they have. Read it before fitting your own load tests.</p>
 <p><b>Betsy Beyer, Chris Jones, Jennifer Petoff and Niall Richard Murphy (eds.), <i>Site Reliability Engineering</i> (O'Reilly, 2016).</b> Chapter 22, on cascading failures, is the clearest practitioner account of retry budgets, queue sizing and load shedding, and it is free to read online.</p>
 <p><b>Leonard Kleinrock, <i>Queueing Systems, Volume 1: Theory</i> (Wiley, 1975).</b> It is the classic graduate text from UCLA, with birth-death chains, M/G/1 and G/G/1 worked through step by step. It is dense, but it derives the M/M/c and M/G/1 results on this page.</p>
 </div>
@@ -597,7 +597,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <li><a href="https://netflixtechblog.medium.com/performance-under-load-3e6fa9a60581">Netflix (2018), Performance Under Load</a></li>
 <li><a href="https://www.uber.com/us/en/blog/cinnamon-auto-tuner-adaptive-concurrency-in-the-wild/">Uber (2023), Cinnamon Auto-Tuner</a></li>
 <li><a href="https://arxiv.org/abs/2401.17644">Wang et al., BurstGPT: A Real-World Workload Dataset to Optimize LLM Serving Systems</a></li>
-<li><a href="https://arxiv.org/abs/2505.09999">ServeGen (2025): Workload Characterization of LLM Serving in Production</a></li>
+<li><a href="https://arxiv.org/abs/2505.09999">ServeGen (2025): Workload Characterization and Generation of Large Language Model Serving in Production</a></li>
 <li><a href="https://www.cs.cmu.edu/~harchol/PerformanceModeling/book.html">Harchol-Balter (2013), Performance Modeling and Design of Computer Systems</a></li>
 <li>Kleinrock (1975), Queueing Systems, Volume 1: Theory, Wiley</li>
 </ul>
@@ -1005,7 +1005,7 @@ $('p1go').addEventListener('click',()=>{
   if(!(g>0))v+='Enter a guess first to score it.';
   else if(Math.abs(g/p99-1)<=0.25)v+=`Your guess was within ${fmt(Math.abs(g/p99-1)*100)}% of the formula. Well calibrated.`;
   else if(g<p99)v+=`Your guess was ${fmt(p99/g,1)}× too low. It is easy to anchor on the ${TAU} ms service time; the queue, not the query, sets the tail.`;
-  else v+=`Your guess was ${fmt(g/p99,1)}× too high: pessimism is rarer than optimism here, but the response-time tail is exponential. Its support is unbounded, while each finite percentile is finite and grows logarithmically in the inverse tail probability.`;
+  else v+=`Your guess was ${fmt(g/p99,1)}× too high. The tail is exponential, so the p99 is only about 4.6 times the mean.`;
   $('p1V').textContent=v;$('p1out').hidden=false});
 const p2={d:3,r:3},p2r=rng(99);
 const p2Q=()=>{$('pq2Q').textContent=p2.d===3?`Your gateway, your service and its data-access layer each make up to ${p2.r+1} attempts per call (${p2.r} retries). The database is down. How many attempts reach it from one user click?`:`A stack of ${p2.d} layers, each making up to ${p2.r+1} attempts per call (${p2.r} retries). The bottom dependency is down. How many attempts reach it from one user click?`};

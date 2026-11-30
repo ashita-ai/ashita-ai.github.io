@@ -240,15 +240,16 @@ header.hero{background:var(--night)}
 <div>
 <p class="kick">Part 1 · Tempo</p>
 <h2>Tempo is one division, and the rest is multiplication</h2>
-<p>Beethoven loved the metronome. Johann Maelzel patented it in 1815, and Beethoven went back and added tempo marks to the eight symphonies he'd already published. Orchestras have played them slower than marked ever since.</p>
-<p>In 2020 two researchers in Madrid measured 169 hours of recordings by 36 conductors. They offered a simple explanation. Beethoven may have read the scale at the wrong point on the sliding weight, and that slip would add about 12 BPM to every mark.</p>
+<p>Beethoven loved the metronome. Johann Maelzel patented it in 1815, and Beethoven went back and added tempo marks to the eight symphonies he'd already published.</p>
+<p>In 2020 two researchers in Madrid analyzed more than 169 hours of recordings by 36 conductors. Every group played slower than the marks, on average: by 6 BPM for historically informed conductors, 8 for those influenced by them and 13 for Romantic-style ones. The authors' best guess is that Beethoven or an assistant misread the metronome. Its first sliding weight was a triangle pointing down, so the mark is easy to read from the wrong edge. That slip would make every mark about 12 BPM too fast. It is a hypothesis, not a proven fact.</p>
 <p>The math he was fighting with is easy. A beat lasts <span class="m">60,000 ÷ BPM</span> milliseconds, so 120 BPM is 500 ms. People left to walk at their own pace settle into about two steps a second, so 120 BPM is a walking beat.</p>
 <p>Every other note value is a fraction of the beat. Halve it for an 8th, add half again for a dotted note, take two thirds for a triplet. The table in the tool does them all.</p>
 <p>Flip the division over and you get a frequency. 120 BPM is two beats a second, or 2 Hz. A synced LFO (a slow wave that moves a setting in time with the song), a synced delay and the drum pattern all use that one number. <a href="/by-the-numbers/synthesis/#envelopes">Synthesis by the Numbers</a> covers LFOs from the oscillator side.</p>
 <p>Machines need a finer ruler than the beat. Since 1983, MIDI has sent a timing tick 24 times per quarter note, so a 16th is 6 ticks. At 120 BPM that's 48 ticks a second.</p>
 <p>Here's the odd part. At 48 clicks a second, the ticks come fast enough to be a pitch. Feed MIDI clock to a speaker and you'd hear a low hum, not a rhythm. Part 5 explains why.</p>
 <p>Elektron's sequencers slice even finer. Their micro timing moves a trig (a step that fires a sound) in steps of 1/384 of a whole note. That puts 24 steps inside every 16th, and at 120 BPM each step is 5.2 ms.</p>
-<p>That step is close to the 6 ms shift listeners heard in Friberg and Sundberg's lab test with fast, even tones (Part 2). The 6 ms figure comes from one task and is not a universal limit of hearing. One Digitone user puts the micro timing limit at −23/384, one step short of the next note, and the manual doesn't say. <span class="unc">User report</span></p>
+<p>That step is close to the 6 ms shift listeners heard in Friberg and Sundberg's lab test with fast, even tones (Part 2). The 6 ms figure comes from one task and is not a universal limit of hearing.</p>
+<p>Elektron's manual does not define the micro timing unit or its range. A Bonedo review gives the resolution as 1/384. Forum users report that Elektron machines run at 96 steps per quarter note, which is 1/384 of a whole note, and that a trig can move 23 steps either way, one short of the next 16th. One Digitone user shows −23/384 as the far-left setting. <span class="unc">Reviewer and forum reports, not the manual</span></p>
 </div>
 <div class="tool">
 <div class="thead"><span class="tname">Tempo calculator and 24 PPQN metronome</span><button class="btn" id="tpPlay" aria-pressed="false">Play</button></div>
@@ -269,7 +270,7 @@ header.hero{background:var(--night)}
 <p class="kick">Part 2 · Swing</p>
 <h2>Swing is a ratio, and microtiming is a nudge</h2>
 <p>Roger Linn was a 24-year-old guitarist when he announced the LM-1 in 1979. It was the first drum machine to use samples of real drums. He'd been playing with Leon Russell, who used the LM-1 on every track of his 1979 album <i>Life and Love</i>. Russell taught him a feel he called shuffle.</p>
-<p>Linn built shuffle in on purpose. Quantization (snapping each hit to the nearest grid line), the other feature the LM-1 became famous for, was an accident. Nine years later Linn designed the Akai MPC60. Its swing settings, given in percent, became the language of hip-hop production.</p>
+<p>Linn has told the origin story two ways. In 2017 he told DJ Mag that swing was intentional and quantization (snapping each hit to the nearest grid line), the other feature the LM-1 became famous for, was a fortuitous accident. In 2013 he told Attack Magazine that he found both by accident while squeezing drum beats into little memory, then built shuffle on purpose by delaying every other 16th note. Either way, the delay was his design. Nine years later Linn designed the Akai MPC60. Its swing settings, given in percent, became the language of hip-hop production.</p>
 <p>Here's how the percentage works. Take a pair of 16ths. The first gets <i>s</i> percent of the 8th note and the second gets what's left. At 50% they're equal and the beat is straight.</p>
 <p>At 66.7% the first 16th is twice as long as the second. That is triplet swing. At 75% the first is three times as long. So the second 16th of every pair moves late by</p>
 <div class="eq">delay = (2 × s/100 − 1) × one 16th, where s is measured in percent</div>
@@ -278,7 +279,7 @@ header.hero{background:var(--night)}
 <div class="math"><b>Swing as a warp of time.</b> Picture each 8th note as a rubber band with a mark in the middle. Swing slides the mark to the right: the first half stretches, the second compresses, and both ends stay pinned to the grid. Micro timing is different, because it moves one trig without touching anything else.</div>
 <h3>How small a nudge can you hear?</h3>
 <p>In 1995 Anders Friberg and Johan Sundberg asked 30 listeners to move one note in an even run until it sounded right. With fast notes, closer than about 240 ms apart, people could hear a shift of about 6 ms. With slower notes the smallest audible shift grew to about 2.5% of the gap.</p>
-<p>Real music is more forgiving. In Butterfield's tests, listeners couldn't reliably spot offsets of up to 30 ms inside a groove. A 54% swing at 120 BPM sits just over the 6 ms mark for bare tones, and it comes across as feel. Part 7 picks this up with J Dilla, who built a whole style out of offsets like these.</p>
+<p>Real music is more forgiving. In Butterfield's tests, listeners couldn't reliably spot offsets of up to 30 ms inside a groove. A 54% swing at 120 BPM (10 ms) sits just over the 6 ms mark for bare tones and well under the 30 ms that Butterfield's listeners missed in a groove. Part 7 picks this up with J Dilla, who built a whole style out of offsets like these.</p>
 </div>
 <div class="tool">
 <div class="thead"><span class="tname">Hi-hat loop with swing and per-step nudges</span><button class="btn" id="swPlay" aria-pressed="false">Play</button></div>
@@ -370,7 +371,7 @@ header.hero{background:var(--night)}
 <div>
 <p class="kick">Part 5 · Rhythm becomes pitch</p>
 <h2>Play a polyrhythm fast enough and it turns into a chord</h2>
-<p>In 1957 Karlheinz Stockhausen published an essay called <i>"...how time passes..."</i> with a big claim: rhythm and pitch are the same thing at different speeds. Speed up a pulse and at some point you stop hearing beats and start hearing a note. He put the switch at about 16 pulses a second. <span class="unc">His figure, via secondary sources</span></p>
+<p>In 1957 Karlheinz Stockhausen published an essay called <i>"...how time passes..."</i> with a big claim: rhythm and pitch are the same thing at different speeds. Speed up a pulse and at some point you stop hearing beats and start hearing a note. He put the switch at about 16 pulses a second. <span class="unc">His figure, as summarized by Lavastre</span></p>
 <p>Critics have called the essay's acoustics questionable. The core idea holds up, and the tool lets you hear it.</p>
 <p>Take a 3:2 polyrhythm, two click trains whose rates are in the ratio 3 to 2. A perfect fifth is two tones whose frequencies are in the ratio 3 to 2. The ratio is the same and only the speed differs.</p>
 <p>At one cycle a second you hear three clicks against two. At 100 cycles a second the voices run at 300 and 200 Hz and you hear a fifth. It is 702 cents wide, 2 cents wider than a piano's fifth. <a href="/chords/#sound">Chords by the Numbers</a> tabulates the same gap.</p>
@@ -406,7 +407,7 @@ header.hero{background:var(--night)}
 <p>How many ways can you split a bar into 2s and 3s? Seven pulses split 3 ways, but 16 split 37 ways. The count follows <span class="m">c(n) = c(n−2) + c(n−3)</span>, because every split ends in either a 2 or a 3. The builder counts every ordered split and lists them when there are at most 12.</p>
 <h3>Odd meters you've heard</h3>
 <ul class="songs">
-<li><b>29/8</b><span>Nine Inch Nails, "March of the Pigs": three bars of 7/8 then one of 8/8, so 7+7+7+8 (Billboard, via Wikipedia, and Mixdown).</span></li>
+<li><b>29/8</b><span>Nine Inch Nails, "March of the Pigs": three bars of 7/8 then one of 8/8, so 7+7+7+8. The chorus stays in 4/4 (Billboard, via Wikipedia, and Mixdown).</span></li>
 <li><b>13/8</b><span>Nine Inch Nails, "The Becoming" opens in 13/8; "Just Like You Imagined" moves into 10/4 when the drums come in (Mixdown; American Songwriter).</span></li>
 <li><b>7</b><span>Soundgarden, "Spoonman": the main riff is in 7 (Stereogum). "The Day I Tried to Live" switches between 7/8 and 4/4.</span></li>
 <li><b>15/8</b><span>Soundgarden, "Limo Wreck". On the same album "My Wave" switches between 5/4 and 4/4 and "Fell on Black Days" is in 6/4 (Guitar Player, via Wikipedia). Kim Thayil called the odd meters "a total accident". The band rarely counted a meter until the song was written.</span></li>
@@ -432,7 +433,7 @@ header.hero{background:var(--night)}
 <p class="kick">Part 7 · Groove</p>
 <h2>Nobody fully knows what makes a groove</h2>
 <p>In Detroit in the 1990s, J Dilla made beats on an Akai MPC3000, the descendant of Linn's MPC60. He often played them in by hand with quantization turned off. He'd set parts with different amounts of swing against each other, so the drums and the sample seem to disagree about where the beat is.</p>
-<p>Dan Charnas's 2022 book <i>Dilla Time</i> argues this wasn't sloppiness. It was a new kind of time, with straight and swung feels colliding at once.</p>
+<p>Dan Charnas's 2022 book <i>Dilla Time</i> argues this wasn't sloppiness. It was a new kind of time, with straight and swung feels colliding at once. Charnas calls the popular shorthand, that Dilla simply didn't quantize, a huge oversimplification. The point was intention.</p>
 <p>Musicians had a theory for why this works long before anyone tested it. In 1987 the ethnomusicologist Charles Keil argued that music has to be a little "out of time" to pull people in. He called the small gaps between players participatory discrepancies.</p>
 <p>The lab hasn't been kind to that idea. In 2013, studies by Matthew Davies and colleagues and by Frühauf, Kopiez and Platz mostly found lower groove ratings as microtiming offsets grew, with quantized versions rating highest. Davies found one exception, a simple short–long jazz shuffle.</p>
 <p>Kilchenmann and Senn (2015) found a small to moderate effect the other way, and only in experts. Experts moved a bit more when a performance's own timing quirks were scaled back by 60% than when it was fully quantized. In Senn's 2016 study, quantized and original performances rated the same, and exaggerated timing did worse.</p>
@@ -504,7 +505,7 @@ header.hero{background:var(--night)}
 <h2>What nobody can explain yet</h2>
 <div class="cards" style="margin-top:18px">
 <div class="card"><h3>Is microtiming signal or noise?</h3><p>Lab studies keep finding that quantized grooves rate as well as human ones, yet producers spend hours nudging hits. Maybe the effect only shows up in experts. Maybe it depends on how busy the rhythm is (Senn et al., 2017). Or maybe it shows up in how people move, which ratings don't capture.</p></div>
-<div class="card"><h3>Is a steady offset the same as feel?</h3><p>Random jitter is noise, but a fixed offset is a pattern you could learn to predict, so you'd expect it to read as feel. Senn et al. (2017) found the opposite in experts: a snare pushed by a fixed amount bothered them more than the drummer's own, looser timing. Try both in the groove lab at 10 to 15 ms and see what you think.</p></div>
+<div class="card"><h3>Is a steady offset the same as feel?</h3><p>Random jitter is noise, but a fixed offset is a pattern you could learn to predict, so you'd expect it to read as feel. Senn et al. (2017) found the opposite in experts, in a funk recording: a snare pushed by a fixed amount bothered them more than the drummer's own, looser timing. Try both in the groove lab at 10 to 15 ms and see what you think.</p></div>
 <div class="card"><h3>Where is the syncopation sweet spot?</h3><p>The inverted U says there's a best amount, and that it depends on who's listening, since dancers showed it most. It probably moves with tempo and style too. Nobody can yet look at a new groove and predict where its peak will be.</p></div>
 <div class="card"><h3>How does locking on turn into moving?</h3><p>EEG studies report the brain locking to the beat and the meter, and low bass sounds make that locking stronger (Lenc et al., 2018). Critics argue the method can't tell beat tracking apart from the brain's plain response to each sound, and the authors dispute that. Nobody yet knows how that signal becomes the urge to nod your head.</p></div>
 </div>
@@ -515,8 +516,8 @@ header.hero{background:var(--night)}
 <p class="kick">Further reading</p>
 <h2>Four books worth your time</h2>
 <div class="books">
-<p><b>Justin London, <i>Hearing in Time</i></b> (Oxford, 2004; second edition 2012). A music theorist explains meter as entrainment, the habit that makes you fall into step with anything that repeats. His limits frame Part 5: rhythm lives between about 100 ms and 5 to 6 s between hits, and a beat between about 300 ms and 1.5 s. The examples run from Bach to Brubeck to Ewe drumming.</p>
-<p><b>Godfried Toussaint, <i>The Geometry of Musical Rhythm</i></b> (CRC, 2013; second edition 2020). This is Part 3 at full length, by the geometer who spotted the Euclidean link. It covers necklaces, evenness, leap-year patterns and why the clave son works so well, with enough math for a programmer and enough music for a drummer.</p>
+<p><b>Justin London, <i>Hearing in Time</i></b> (Oxford, 2004; second edition 2012). A music theorist explains meter as entrainment, the habit that makes you fall into step with anything that repeats. His limits frame Part 5: rhythm lives between about 100 ms and 5 to 6 s between hits, and a beat between about 300 ms and 1.5 s.</p>
+<p><b>Godfried Toussaint, <i>The Geometry of Musical Rhythm</i></b> (CRC, 2013; second edition 2020). Its author is the geometer who spotted the Euclidean link in Part 3. The book treats rhythm as geometry and asks what makes a rhythm good, including why the clave son works so well. It has enough math for a programmer and enough music for a drummer.</p>
 <p><b>Dan Charnas, <i>Dilla Time</i></b> (2022). The book is half biography, half music theory. It follows J Dilla from Detroit to his death in 2006 and makes the case that his timing was a new idea, not sloppiness. If Part 7 made you curious, start here.</p>
 <p><b>Charles Keil and Steven Feld, <i>Music Grooves</i></b> (Chicago, 1994). Essays and conversations between two ethnomusicologists, including Keil's "participatory discrepancies" paper from Part 7. It's the theory the lab experiments set out to test, and a reminder that groove is as much about people as about milliseconds.</p>
 </div>
@@ -530,12 +531,13 @@ header.hero{background:var(--night)}
 <li><a href="https://en.wikipedia.org/wiki/MIDI_beat_clock">MIDI beat clock</a> and <a href="https://www.personal.kent.edu/~sbirch/Music_Production/MP-II/MIDI/midi_system_real.htm">MIDI system real-time messages</a>: 24 clocks per quarter note, 0xF8</li>
 <li><a href="https://www.elektron.se/media/2026/10/Digitakt-User-Manual_ENG_OS1.54_260930.pdf">Elektron, Digitakt User Manual, OS 1.54</a>: swing 51 to 80% (default 50%), per-track length, master length, speed settings</li>
 <li><a href="https://www.bonedo.de/artikel/elektron-digitakt-test/2/">Bonedo, Digitakt review</a>: micro timing resolution of 1/384</li>
-<li><a href="https://www.elektronauts.com/t/all-general-digitone-operating-questions/52585?page=3">Elektronauts forum</a>: micro timing limit of −23/384 on the Digitone (single user report)</li>
+<li><a href="https://www.elektronauts.com/t/all-general-digitone-operating-questions/52585?page=3">Elektronauts forum</a>: −23/384 shown as the far-left micro timing setting on the Digitone (single user report), and <a href="https://www.elektronauts.com/t/how-many-parts-per-quarter-does-sequencer-run-at/98362">Elektronauts thread on sequencer resolution</a>: 96 steps per quarter note, 23 settings each way (user reports)</li>
 <li><a href="https://en.wikipedia.org/wiki/Linn_LM-1">Linn LM-1 (Wikipedia)</a> and <a href="https://reverb.com/news/roger-linn-on-drum-samples-prince-and-unlocking-virtuosity-in-electronic-music">Reverb, Roger Linn interview</a>: 1979 announcement, swing from Leon Russell</li>
-<li><a href="https://djmag.com/features/happy-accidents-gear-changed-electronic-music-mistake">DJ Mag, Happy Accidents</a>: swing deliberate, quantization an accident</li>
+<li><a href="https://midi.org/roger-linn-and-roger-linn-design">MIDI Association, Roger Linn</a>: Leon Russell taught Linn about "shuffle"; <i>Life and Love</i> (1979) has no drummer, only the LM-1</li>
+<li><a href="https://djmag.com/features/happy-accidents-gear-changed-electronic-music-mistake">DJ Mag, Happy Accidents (2017)</a>: Linn says swing was intentional and quantization a fortuitous accident</li>
 <li><a href="https://en.wikipedia.org/wiki/Akai_MPC">Akai MPC (Wikipedia)</a>: MPC60 released December 1988</li>
 <li><a href="https://musicradar.com/news/music-tech-legend-roger-linn-i-rarely-listen-to-anything-with-drum-machines-in-it">Roger Linn, MusicRadar interview (2019)</a>: 50% straight, 66% triplet swing</li>
-<li><a href="https://www.attackmagazine.com/features/interview/roger-linn-swing-groove-magic-mpc-timing/2/">Roger Linn, Attack Magazine (2013)</a>: swing steps at 48 PPQN</li>
+<li><a href="https://www.attackmagazine.com/features/interview/roger-linn-swing-groove-magic-mpc-timing/2/">Roger Linn, Attack Magazine (2013)</a>: swing steps at 48 PPQN, and Linn's account that he found both swing and quantizing by accident</li>
 <li><a href="https://doi.org/10.1121/1.413218">Friberg and Sundberg (1995), Time discrimination in a monotonic, isochronous sequence, JASA</a></li>
 <li><a href="https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2016.01487/full">Senn et al. (2016), expert microtiming and groove, Frontiers</a> (also the source for Frühauf 2013 and Butterfield)</li>
 <li><a href="https://cgm.cs.mcgill.ca/~godfried/publications/banff.pdf">Toussaint (2005), The Euclidean Algorithm Generates Traditional Musical Rhythms, Bridges</a></li>
@@ -543,6 +545,7 @@ header.hero{background:var(--night)}
 <li><a href="https://en.wikipedia.org/wiki/Clapping_Music">Clapping Music (Wikipedia)</a></li>
 <li><a href="https://www.mtosmt.org/issues/mto.25.31.1/mto.25.31.1.lavastre.html">Lavastre, Ligeti and Stockhausen's "...how time passes...", Music Theory Online</a></li>
 <li><a href="https://www.cambridge.org/core/books/conducting-for-a-new-era/karlheinz-stockhausen-zeitmasse/A41BBF1CD3555DC6CD3F10F49AB4EE52">Conducting for a New Era (Cambridge)</a>: on the essay's acoustics</li>
+<li><a href="https://hub.yamaha.com/discovering-digital-fm-john-chowning-remembers/">Yamaha, Discovering Digital FM: John Chowning remembers</a>: autumn 1967, vibrato speed turning into a change of timbre</li>
 <li><a href="https://academic.oup.com/book/9899">London, Hearing in Time, 2nd edition (Oxford)</a>: speed limits for meter</li>
 <li><a href="https://cdn.carleton.edu/uploads/sites/721/2021/12/London-2012-EMR.pdf">London (2012), Three Things Linguists Need to Know About Rhythm and Time in Music, Empirical Musicology Review</a>: rhythm from 100 ms to 5 to 6 s, beats from 300 ms</li>
 <li><a href="https://doaj.org/article/dc3f29b3977e4adf8dfe9aa998eb40de">Repp (2006), Rate limits of sensorimotor synchronization, Advances in Cognitive Psychology</a></li>
@@ -566,7 +569,7 @@ header.hero{background:var(--night)}
 <li><a href="https://midi.org/?p=1190">MIDI Association, MIDI 2.0 timeline</a> and <a href="https://midi.org/community/midi-specifications/reduced-jitter-more-latency-with-midi-2-0">MIDI 2.0 jitter reduction</a></li>
 <li><a href="https://en.wikipedia.org/wiki/The_Geometry_of_Musical_Rhythm">The Geometry of Musical Rhythm (Wikipedia)</a></li>
 </ul>
-<p class="sub" style="margin-top:18px">Last verified: November 26, 2026</p>
+<p class="sub" style="margin-top:18px">Last verified: November 30, 2026</p>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -1038,7 +1041,7 @@ rgNew();
 
 /* ---------- what changed ---------- */
 const TL=[
-['1815','The metronome','Johann Maelzel patents it and Beethoven adds marks to his first eight symphonies. Two centuries later they still look about 12 BPM fast, maybe because he misread the scale.'],
+['1815','The metronome','Johann Maelzel patents it. Beethoven soon adds marks to his eight published symphonies. Two centuries on, recordings run slower than the marks. One 2020 study suggests a misread scale, which would make the marks about 12 BPM fast.'],
 ['1980','Swing and quantize in a box','Roger Linn\'s LM-1 ships with real drum samples, a shuffle that delays every other 16th, and "timing correct", the quantize feature he invented by accident.'],
 ['1983','MIDI clock','MIDI settles on 24 ticks per quarter note, the grid most hardware still syncs to.'],
 ['1988','The MPC60','Linn and Akai release the MPC60 in December. Its percentage swing becomes the vocabulary of hip-hop.'],

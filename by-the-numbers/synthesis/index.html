@@ -293,11 +293,11 @@ header.hero{background:var(--night)}
 <section class="band" id="envelopes"><div class="wrap two">
 <div>
 <h2>An envelope is a capacitor filling up</h2>
-<p>Herb Deutsch wanted notes that swelled and faded instead of switching on and off. So Moog wired a doorbell button to the synthesizer and used a capacitor to hold the voltage and let it leak away slowly. Later, a second switch under each key replaced the doorbell.</p>
+<p>Herb Deutsch wanted notes that swelled and faded instead of switching on and off. So Moog wired a doorbell button to the synthesizer and used a capacitor to hold the voltage and let it leak away slowly. </p>
 <p>Vladimir Ussachevsky ran the Columbia-Princeton Electronic Music Center. In 1965, after talks with him, Moog built a four-stage envelope with stages labelled T1, T2, Esus and T3. ARP later renamed them attack, decay, sustain and release: the ADSR you know.</p>
 <p>A capacitor doesn't fill at a steady rate. It fills fast at first and slows down as it gets close. After one time constant, written τ, it's 63% of the way there. After five, it's within 1%.</p>
 <p>So what does "attack 10 ms" on your synth mean? Makers don't agree, and manuals rarely say. It could be τ, the time to 90%, or the time to 99%.</p>
-<p>Many analog circuits charge toward a target above the peak and stop at the peak. That gives a punchy attack in a fixed time. Pick a convention in the tool and watch the same 10 ms draw different curves. <span class="unc">Conventions vary by maker</span></p>
+<p>Some analog circuits charge toward a target above the peak and stop at the peak. That gives a punchy attack in a fixed time. Pick a convention in the tool and watch the same 10 ms draw different curves. <span class="unc">Conventions vary by maker</span></p>
 <p>The curve also explains how releases sound. An exponential fade drops the same 8.7 dB every τ. Your ear hears loudness on a log scale, so that sounds like a smooth, even fade.</p>
 <p>A linear fade looks neat on a voltage plot but collapses at the end. Halfway through it's only 6 dB down, and the last tenth of the time covers everything below −20 dB. So a linear release seems to hang and then vanish.</p>
 <div class="math"><b>Why exponential.</b> The capacitor's current is proportional to how far it still has to go: dv/dt = (target − v)/τ. Picture filling a bathtub where the tap slows as the water rises. "Rate proportional to gap" is the simplest linear differential equation, and its only solution is an exponential.</div>
@@ -339,7 +339,7 @@ header.hero{background:var(--night)}
 <p>Jₙ is the Bessel function of order n. Sidebands below 0 Hz reflect back with inverted phase and mix with the positive ones. If C:M = N₁:N₂ in lowest terms, every partial is a multiple of C/N₁.</p>
 <p>Carson's rule, from 1922 radio engineering, estimates the bandwidth as B ≈ 2M(I + 1). It usually captures about 98% of the power. By this page's own calculation it drops to about 96% just below each whole-number index from 2 to 12. At the whole number the next sideband pair enters the band, and the share jumps back to about 99%.</p>
 </aside>
-<p>A Digitone is this idea in a box: four operators in eight algorithms, a ratio knob and an envelope on each operator, and a filter after them. The DX7 had six operators and 32 algorithms. Strictly, both use phase modulation, which gives the same result with sine waves and behaves better with feedback. Turning a fast pulse into a pitch is the same jump <a href="/by-the-numbers/rhythm/#pitch">Rhythm</a> makes with clicks.</p>
+<p>A Digitone is this idea in a box: four operators in eight algorithms, a ratio knob and an envelope on each operator, and a filter after them. The DX7 had six operators and 32 algorithms. Strictly, the DX7 uses phase modulation, which is mathematically equivalent to FM with sine waves. Turning a fast pulse into a pitch is the same jump <a href="/by-the-numbers/rhythm/#pitch">Rhythm</a> makes with clicks.</p>
 </div>
 <div>
 <div class="tool">
@@ -363,10 +363,10 @@ header.hero{background:var(--night)}
 <section class="band" id="digital"><div class="wrap two">
 <div>
 <h2>Digital: what sampling folds back</h2>
-<p>Yamaha's DX7 went on sale in May 1983 for $1,995. Yamaha did no major advertising in its first year, and orders still passed 150,000. Moog had sold about 12,000 Minimoogs in eleven years. Yamaha's sound designers reportedly had less than four days to make all 128 presets.</p>
+<p>Yamaha's DX7 went on sale in May 1983 for $1,995. Yamaha did no major advertising in its first year. Wikipedia says orders passed 150,000 in that year, a figure I could not trace to a primary source. Moog had sold about 12,000 Minimoogs in eleven years. Two outside programmers, Dave Bristow and Gary Leuenberger, made the factory presets. A widely repeated claim says they had under four days. That also traces only to Wikipedia.</p>
 <p>For most musicians, the DX7 was the first synth that worked out every sample of its sound as numbers. That came with two rules every digital synth still lives by.</p>
 <p>The first rule: a digital system can only make frequencies below half its sample rate, the number of samples it takes each second. That limit is called the Nyquist frequency.</p>
-<p>The CD's 44.1 kHz rate came from videotape. Early digital recorders stored audio on video cassettes, three samples per line of the picture: 245 lines × 60 fields × 3 samples = 44,100 samples a second. Half of that, 22.05 kHz, sits a little above the roughly 20 kHz limit of young ears.</p>
+<p>The CD's 44.1 kHz rate came from videotape. Early digital recorders stored audio on video cassettes, three samples per line of the picture. On monochrome NTSC video that is 245 lines × 60 fields × 3 samples = 44,100 samples a second. PAL gives the same number (294 × 50 × 3). Colour NTSC runs at 59.94 fields a second and gives 44,056. Half of that, 22.05 kHz, sits a little above the roughly 20 kHz limit of young ears.</p>
 <p>A frequency above Nyquist does not vanish. It folds back, or aliases, to <span class="m">|f − fs·round(f/fs)|</span>, where fs is the sample rate. As the original frequency rises, the alias zigzags between Nyquist and 0 Hz. It can land between the note's harmonics, on an existing harmonic, or at 0 Hz.</p>
 <p>A naive digital saw, the kind you'd write as 2·phase − 1, has a perfectly sharp edge, so its harmonics go on forever and most of them fold. Take the tool's default 1,760 Hz note at 48 kHz. Harmonic 14 sits at 24,640 Hz and folds to 23,360 Hz, 13.27 times the note, so it lands between harmonics. The tool walks through that note in detail.</p>
 <p>There are two common fixes. Oversampling runs the oscillator two or four times faster, filters out what's too high, and then throws away the extra samples.</p>
@@ -419,7 +419,7 @@ header.hero{background:var(--night)}
 <div class="eq">beat = f·(2^(c/1200) − 1) ≈ f·c/1731   (Hz, for c cents)</div>
 <p>7 cents at 440 Hz: 1.78 Hz. At A2 (110 Hz): 0.45 Hz.</p>
 </aside>
-<p>Szabo's thesis puts the seven voices at about −202, −112, −34, 0, +34, +104 and +177 cents with Detune all the way up. Because the gaps are uneven, the beats never line up into one obvious pulse. The voices also start at random points in their cycles, so they add up more slowly than you'd expect. Seven saws have √7 times the average (RMS) level of one, 8.45 dB louder.</p>
+<p>Szabo's thesis puts the seven voices at about −202, −112, −34, 0, +34, +104 and +177 cents with Detune all the way up. Because the gaps are uneven, the beats never line up into one obvious pulse. The voices also start at random points in their cycles, so they add up more slowly than you'd expect. Seven random-phase saws at equal level have √7 times the average (RMS) level of one, 8.45 dB louder.</p>
 </div>
 <div>
 <div class="tool">
