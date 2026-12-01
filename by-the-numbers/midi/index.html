@@ -263,9 +263,9 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <p>Why 31,250? Nobody wrote down the reason. The accepted guess: it is 1 MHz divided by 32, which a 1982 circuit could make from a cheap crystal and a counter. Each byte goes out as 10 bits (a start bit, 8 data bits and a stop bit), so the cable moves 3,125 bytes a second, one every 320 microseconds.</p>
 <p><b>Why a data byte stops at 127.</b> MIDI spends one of each byte's 8 bits on a flag. If the top bit is 1 (values 128 to 255), the byte is a <b>status byte</b>, and it says what message is starting. If the top bit is 0 (values 0 to 127), it's a <b>data byte</b>: a note, a velocity, a knob position.</p>
 <p>A receiver that drops a byte, or gets plugged in mid-song, waits for the next status byte and is back in step. The cost is 7 bits per data byte. Pitch bend, paired controllers and multi-byte system values join several bytes to carry larger values.</p>
-<p><b>Running status.</b> A note-on is three bytes: <code>90</code> (note on, channel 1), the note, the velocity. Data can't be mistaken for status, so a sender may skip a status byte that repeats the last one, and the second note of a chord costs two bytes. Many keyboards send note off as a note-on with velocity 0 for the same reason: the status stays the same, so the saving survives.</p>
+<p><b>Running status.</b> A note-on is three bytes: <code>90</code> (note on, channel 1), the note, the velocity (written in hex, base 16, where two digits represent one 8-bit byte: <code>3C</code> = 3×16 + 12 = 60, middle C). Data can't be mistaken for status, so a sender may skip a status byte that repeats the last one, and the second note of a chord costs two bytes. Many keyboards send note off as a note-on with velocity 0 for the same reason: the status stays the same, so the saving survives.</p>
 <details class="aside"><summary>From the spec <span>· bit order, current loop, the arithmetic</span></summary><div>
-<p>The interface is asynchronous at 31.25 kbaud ±1%, with one start bit, eight data bits sent least significant bit first, and one stop bit, and no parity. The line is a 5 mA current loop; logical 0 is current on, so the start bit lights the receiver's optocoupler LED. A 2014 update added 3.3 V signalling for modern chips without changing the timing.</p>
+<p>The interface is asynchronous (no separate clock wire, so each byte carries a start bit and a stop bit to keep sender and receiver aligned) at 31.25 kbaud ±1%, with one start bit, eight data bits sent least significant bit first, one stop bit, and no parity. The line is a 5 mA current loop; logical 0 is current on, so the start bit lights the receiver's optocoupler LED. A 2014 update added 3.3 V signalling for modern chips without changing the timing.</p>
 <div class="eq">byte time = 10 bits / 31,250 bit/s = 320 µs<br>capacity  = 31,250 / 10 = 3,125 bytes/s<br>note-on   = 3 × 0.32 = 0.96 ms; under running status 2 × 0.32 = 0.64 ms<br>31,250 Hz = 1,000,000 Hz / 32</div>
 <p><b>Sanity check</b>: a 56k modem moved 56,000 bits a second, 1.8 times MIDI's 31,250. A page of plain text is about 3,000 bytes, so a MIDI cable moves roughly a page a second, and this page's own HTML would take about half a minute.</p>
 </div></details>
@@ -333,7 +333,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <p>Whether 128 is enough depends on what it moves. Spread 128 steps across a filter's cutoff from 20 Hz to 20 kHz and each step jumps 0.94 semitone, almost a whole key.</p>
 <p>Pitch bend has the opposite problem. At its default range of ±2 semitones one 14-bit step is 0.024 cent (a cent is a hundredth of a semitone). Under suitable listening conditions near 2 kHz, the best listeners can hear a change of about 3 cents in a steady tone. This best-case frequency just-noticeable difference, or JND, is not a universal filter-step threshold. A bend step is more than a hundred times finer.</p>
 <p>Coarse steps make <b>zipper noise</b>. Each jump in a cutoff or a volume is a tiny click, so a slow sweep turns into a staircase you can hear. It is worst with a lot of resonance, like the Moog ladder in <a href="/by-the-numbers/synthesis/#filters">Synthesis, Part 2</a>. Synths hide it by smoothing each new value over a few milliseconds, trading the stairs for a little lag.</p>
-<p><b>The two limits meet.</b> Finer values cost bytes. A 14-bit controller pair costs 4 bytes per update even with running status, so a DIN cable (the classic 5-pin MIDI lead) can deliver at most 781 updates a second. A two-second 14-bit sweep can carry only about 1,560 of its 16,384 values.</p>
+<p><b>The two limits meet.</b> Finer values cost bytes. A 14-bit controller pair costs 4 bytes per update even with running status (controller number plus coarse value, then partner controller plus fine value, skipping the repeated status byte), so a DIN cable (the classic 5-pin MIDI lead) can deliver at most 781 updates a second. A two-second 14-bit sweep can carry only about 1,560 of its 16,384 values.</p>
 <div class="math"><b>Cents, as a ruler.</b> A cent is a hundredth of a semitone, so an octave is 1,200 cents. Think of the keyboard as a ruler marked in millimetres where each key is 10 cm wide. On that ruler the JND is about 3 mm and a 7-bit filter step is 9.4 cm, nearly a key. A 14-bit pitch-bend step at ±2 semitones is about a fortieth of a millimetre.</div>
 <details class="aside"><summary>The derivation <span>· filter steps, bend steps, cable limits</span></summary><div>
 <div class="eq">20 Hz → 20 kHz = log₂(1000) = 9.97 octaves = 119.6 semitones<br>7-bit step = 119.6 / 127 = 0.94 semitone; 14-bit step = 119.6 / 16,383 = 0.73 cent<br>bend step = 100 × range / 8,192 cents (8,192 steps from centre to the bottom)<br>±2 → 0.024 ¢ · ±48 → 0.59 ¢ · coarse byte only, ±2 → 3.1 ¢, ±48 → 75 ¢<br>14-bit CC pair under running status = 4 bytes → 3,125 / 4 = 781 updates/s</div>
@@ -373,7 +373,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <p>The first USI draft had 8 channels. Smith asked for 16, because the Prophet 10 would need ten voices, and four bits was what the byte could spare. Roland agreed by fax on July 23, 1982.</p>
 <p>Lay out all 256 byte values and the budget is tight. Data takes half of them. Seven channel messages on sixteen channels take 112. That leaves 16 values for the whole system (clock, start, stop and a few more), and the map in the tool shows every one.</p>
 <p>The same 7 bits give 128 note numbers. Note 0 is a C at 8.2 Hz, below hearing, and note 127 is a G at 12.5 kHz, more than three octaves wider than a piano. <a href="/chords/#freq">Chords, Part 3</a> turns note numbers into hertz.</p>
-<p><b>SysEx is the escape hatch.</b> Anything that doesn't fit goes in a System Exclusive message: <code>F0</code>, a maker's ID (Sequential got 01, Roland 41), as many data bytes as you like, then <code>F7</code>. Each of those bytes still keeps its top bit clear, so 8-bit data has to be repacked, usually 7 bytes into 8, a 14% tax.</p>
+<p><b>SysEx is the escape hatch.</b> Anything that doesn't fit goes in a System Exclusive message: <code>F0</code>, a maker's ID (Sequential got 01, Roland 41), as many data bytes as you like, then <code>F7</code>. Each of those bytes still keeps its top bit clear, so 8-bit data has to be repacked, usually 7 bytes into 8 (stripping the top bit off seven 8-bit bytes and packing those seven bits into an extra eighth byte), a 14% tax.</p>
 <p><b>Sending a sample.</b> The 1986 Sample Dump Standard, which grew out of Sequential's work on its Prophet 2000 sampler, moves audio this way: 3 bytes per 16-bit sample, 120 data bytes per packet. One second of CD-quality mono audio takes 45 seconds to send, so the cable runs 45 times slower than the sound it carries.</p>
 <details class="aside"><summary>The derivation <span>· byte budget, note range, sample dumps</span></summary><div>
 <div class="eq">data bytes 00–7F = 128 · channel status 80–EF = 7 × 16 = 112 · system F0–FF = 16<br>f(m) = 440 × 2^((m − 69)/12): f(0) = 8.18 Hz, f(127) = 12,543.9 Hz<br>SDS: 120 data bytes per 127-byte packet; 16-bit sample = 3 bytes → 40 per packet<br>44,100 samples → 1,103 packets → 140,102 bytes with header → 44.8 s</div>
@@ -415,7 +415,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <table class="tbl stack">
 <thead><tr><th>Transport</th><th>What sets the timing</th><th>Latency, jitter</th><th>Basis</th></tr></thead>
 <tbody>
-<tr><td>5-pin DIN (or TRS)</td><td data-l="Timing">Serial bytes, 320 µs each</td><td data-l="Numbers"><span class="m">0.96 ms</span> per note-on; jitter only from queueing</td><td data-l="Basis">Spec arithmetic</td></tr>
+<tr><td>5-pin DIN (or 3.5 mm TRS)</td><td data-l="Timing">Serial bytes, 320 µs each</td><td data-l="Numbers"><span class="m">0.96 ms</span> per note-on; jitter only from queueing</td><td data-l="Basis">Spec arithmetic</td></tr>
 <tr><td>USB MIDI 1.0, full speed</td><td data-l="Timing">1 ms frames, 4-byte event packets</td><td data-l="Numbers"><span class="m">4.1 ms ± 0.4</span> end to end (a Teensy, NIME 2019)</td><td data-l="Basis">Measured</td></tr>
 <tr><td>USB MIDI into Max or Pd, with audio</td><td data-l="Timing">Frames plus audio buffer</td><td data-l="Numbers">Jitter above 1 ms in every setup tested (NIME 2016)</td><td data-l="Basis">Measured</td></tr>
 <tr><td>Bluetooth LE MIDI</td><td data-l="Timing">Connection events; cited designs use 7.5–15 ms, with 13-bit ms timestamps</td><td data-l="Numbers"><span class="m">7.5 ms ± 1.8</span> minimal to <span class="m">19.1 ms ± 2.7</span> in a custom interface (NIME 2019)</td><td data-l="Basis">Measured end to end</td></tr>
@@ -434,7 +434,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div class="ctl"><label for="tBpm">Tempo (16ths)</label><input type="range" id="tBpm" min="80" max="180" step="1" value="120"><output id="tBpmO"></output></div>
 <div class="lbl">Delay of 2,000 simulated notes</div>
 <div class="fig" style="min-height:170px"><svg id="tSvg" role="img" aria-label="Histogram of simulated delays"></svg></div>
-<p class="note">Toy assumptions: the frame or connection wait is uniform. That is exact for an event arriving at a random moment. The fixed overheads are estimates: 1 ms of driver time for USB full speed, 0.5 ms for high speed, 2 ms of radio and stack time for BLE. "Timestamps used" plays each note one connection interval plus that overhead late, at its stamped millisecond. Nothing here models the operating system's scheduler or audio buffers, which add to every row in real life.</p>
+<p class="note">Toy assumptions: the frame or connection wait is uniform. That is exact for an event arriving at a random moment. The fixed overheads are estimates: 1 ms of driver time for USB full speed, 0.5 ms for high speed, 2 ms of radio and stack time for BLE. "Timestamps used" plays each note one connection interval plus that overhead late, at its stamped millisecond (leaving up to 1 ms of jitter from rounding each timestamp to a whole millisecond). Nothing here models the operating system's scheduler or audio buffers, which add to every row in real life.</p>
 <div class="midibox" id="mBox">
 <b>Measure your own interface (optional)</b>
 <p>Uses Web MIDI, which asks your permission and works in Chrome, Edge and Firefox but not Safari. Connect a cable from a MIDI output to an input, then run 50 notes through the loop.</p>
@@ -573,7 +573,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <li><a href="https://9to5mac.com/2014/06/04/new-for-audio-in-ios-8-yosemite-midi-over-bluetooth-le-new-inter-app-audio-features-more">9to5Mac (2014), MIDI over Bluetooth LE in iOS 8 and Yosemite</a></li>
 <li><a href="https://en.wikipedia.org/wiki/Ikutaro_Kakehashi">Ikutaro Kakehashi</a> (died April 2017) and <a href="https://en.wikipedia.org/wiki/Dave_Smith_(engineer)">Dave Smith</a> (died May 31, 2022); <a href="https://en.wikipedia.org/wiki/MIDI">MIDI</a>: TRS Type A standard 2018, MPE released by AMEI Nov 2017 and the MMA Jan 2018</li>
 </ul>
-<p class="verified">Last verified: 2026-11-30</p>
+<p class="verified">Last verified: 30 November 2026</p>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -700,7 +700,7 @@ $('wSend').addEventListener('click',()=>{const P=parse($('wHex').value);if(!MI.o
 /* ---------- 2 TIMING BUDGET ---------- */
 const B={n:6,rs:true,mpe:false,bpm:0,kn:0,fi:0,rate:100};
 const encBtns=chipset($('bEnc'),['Running status','Full status bytes','MPE (a channel per note)'],0,i=>{B.rs=i===0;B.mpe=i===2;budget()});
-function load(p){const clk=p.bpm?p.bpm*24/60:0,kn=p.kn*p.rate*(p.rs?2:3),fi=p.fi*p.rate*8;return {clk,kn,fi,tot:clk+kn+fi,rho:(clk+kn+fi)/3125}}
+function load(p){const clk=p.bpm?p.bpm*24/60:0,pBreak=p.kn&&p.fi?(3*p.fi)/(p.kn+3*p.fi):0,kn=p.kn*p.rate*(p.rs?2+pBreak:3),fi=p.fi*p.rate*8;return {clk,kn,fi,tot:clk+kn+fi,rho:(clk+kn+fi)/3125}}
 function rng(seed){let s=seed>>>0;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
 function trial(p,R,keepLog){const Ld=load(p);const warm=Ld.rho>=1?1000:300;const t0=warm;const ev=[];
  if(p.rate>0){const P=1000/p.rate;
@@ -948,7 +948,7 @@ const TL=[
  ['2014','','Apple adds MIDI over Bluetooth LE in iOS 8 and OS X Yosemite. The BLE-MIDI specification stamps messages with milliseconds.'],
  ['2018','Jan 28','MPE ratified; in the summer, a standard wiring for TRS jacks.'],
  ['2020','Feb 20','MIDI 2.0 core specifications and the Universal MIDI Packet; USB MIDI 2.0 follows in May.'],
- ['2023','June','Core revision deprecates protocol negotiation and adds function blocks.'],
+ ['2023','June','Core revision deprecates protocol negotiation and adds function blocks (letting one device advertise separate internal modules, like a synth and a sequencer, over a single connection).'],
  ['2024','November','Network MIDI 2.0 over UDP, for Ethernet and Wi-Fi.'],
  ['2026','February','Windows MIDI Services generally available on Windows 11, with MIDI 2.0 and multi-client ports; Network MIDI 2.0 and BLE transports in preview or planned.'],
  ['2026','','Piano Profile adopted just before NAMM and released with AMEI; the Default Drum Note Map Profile is final. Working MIDI 2.0 interoperability shown at SUPERBOOTH26 and Music China.'],

@@ -242,13 +242,15 @@ header.hero{background:var(--night)}
 <p>Beethoven loved the metronome. Johann Maelzel patented it in 1815, and Beethoven went back and added tempo marks to the eight symphonies he'd already published.</p>
 <p>In 2020 two researchers in Madrid analyzed more than 169 hours of recordings by 36 conductors. Every group played slower than the marks, on average: by 6 BPM for historically informed conductors, 8 for those influenced by them and 13 for Romantic-style ones. The authors' best guess is that Beethoven or an assistant misread the metronome. Its first sliding weight was a triangle pointing down, so the mark is easy to read from the wrong edge. That slip would make every mark about 12 BPM too fast. It is a hypothesis, not a proven fact.</p>
 <p>The math he was fighting with is easy. A beat lasts <span class="m">60,000 ÷ BPM</span> milliseconds, so 120 BPM is 500 ms. People left to walk at their own pace settle into about two steps a second, so 120 BPM is a walking beat.</p>
-<p>Every other note value is a fraction of the beat. Halve it for an 8th, add half again for a dotted note, take two thirds for a triplet. The table in the tool does them all.</p>
+<p>Every other note value scales from that beat. At 120 BPM (500 ms per beat), an 8th note is half as long (250 ms), a dotted 8th adds half again (375 ms), and an 8th-note triplet takes two thirds of a straight 8th (167 ms, fitting three into one beat). The table in the tool does them all.</p>
 <p>Flip the division over and you get a frequency. 120 BPM is two beats a second, or 2 Hz. A synced LFO (a slow wave that moves a setting in time with the song), a synced delay and the drum pattern all use that one number. <a href="/by-the-numbers/synthesis/#envelopes">Synthesis by the Numbers</a> covers LFOs from the oscillator side.</p>
 <p>Machines need a finer ruler than the beat. Since 1983, MIDI has sent a timing tick 24 times per quarter note, so a 16th is 6 ticks. At 120 BPM that's 48 ticks a second.</p>
 <p>Here's the odd part. At 48 clicks a second, the ticks come fast enough to be a pitch. Feed MIDI clock to a speaker and you'd hear a low hum, not a rhythm. Part 5 explains why.</p>
 <p>Elektron's sequencers slice even finer. Their micro timing moves a trig (a step that fires a sound) in steps of 1/384 of a whole note. That puts 24 steps inside every 16th, and at 120 BPM each step is 5.2 ms.</p>
 <p>That step is close to the 6 ms shift listeners heard in Friberg and Sundberg's lab test with fast, even tones (Part 2). The 6 ms figure comes from one task and is not a universal limit of hearing.</p>
+<details class="aside"><summary>Source note on Elektron's 1/384 step</summary>
 <p>Elektron's manual does not define the micro timing unit or its range. A Bonedo review gives the resolution as 1/384. Forum users report that Elektron machines run at 96 steps per quarter note, which is 1/384 of a whole note, and that a trig can move 23 steps either way, one short of the next 16th. One Digitone user shows −23/384 as the far-left setting. <span class="unc">Reviewer and forum reports, not the manual</span></p>
+</details>
 </div>
 <div class="tool">
 <div class="thead"><span class="tname">Tempo calculator and 24 PPQN metronome</span><button class="btn" id="tpPlay" aria-pressed="false">Play</button></div>
@@ -268,10 +270,10 @@ header.hero{background:var(--night)}
 <div>
 <p class="kick">Part 2 · Swing</p>
 <h2>Swing is a ratio, and microtiming is a nudge</h2>
-<p>Roger Linn was 24 when he announced the LM-1 in 1979. It was the first drum machine to use samples. Leon Russell used it on every track of his 1979 album <i>Life and Love</i>. Linn says Russell taught him about swing timing, which Russell called shuffle.</p>
+<p>Roger Linn was 24 when he announced the LM-1 in 1979. It was the first drum machine to use samples. Leon Russell used Linn's 1979 prototype on every track of his album <i>Life and Love</i>; the commercial LM-1 shipped in 1980. Linn says Russell taught him about swing timing, which Russell called shuffle.</p>
 <p>Linn has told the origin story two ways. In 2017 he told DJ Mag that swing was intentional and quantization (snapping each hit to the nearest grid line), the other feature the LM-1 became famous for, was a fortuitous accident. In 2013 he told Attack Magazine that he found both by accident while squeezing drum beats into little memory, then built shuffle on purpose by delaying every other 16th note. Either way, the delay was his design. Nine years later Linn designed the Akai MPC60, released in December 1988.</p>
 <p>Here's how the percentage works. Take a pair of 16ths. The first gets <i>s</i> percent of the 8th note and the second gets what's left. At 50% they're equal and the beat is straight.</p>
-<p>At 66.7% the first 16th is twice as long as the second. That is triplet swing. At 75% the first is three times as long. So the second 16th of every pair moves late by</p>
+<p>At 66.7% the first 16th is twice as long as the second. That is triplet swing. At 75% the first is three times as long. An 8th note is two 16ths wide (<span class="m">2d</span>). Swing gives the first hit <span class="m">s%</span> of that 8th (<span class="m">2d × s/100</span>), instead of the straight <span class="m">1d</span>. Subtract the straight time and the second 16th of every pair moves late by</p>
 <div class="eq">delay = (2 × s/100 − 1) × one 16th, where s is measured in percent</div>
 <p>At 120 BPM a 16th is 125 ms, so a light 54% swing pushes the off-beats 10 ms late. Sound travels about 34 cm in a millisecond. A 10 ms delay is what you'd get from standing 3.4 m farther from the speaker. You'd never notice the distance, yet the swing changes how the beat feels.</p>
 <p>The number of swing settings depends on how finely a machine's clock slices the beat. The tool lists them for three common clocks. Linn has said he rarely needs finer steps than 48 pulses per quarter note allow.</p>
@@ -306,7 +308,7 @@ header.hero{background:var(--night)}
 <p><span class="m">E(5,8)</span> is the Cuban cinquillo, <span class="m">E(7,12)</span> a West African bell pattern and <span class="m">E(5,16)</span> the bossa nova, give or take where the bar starts. His paper names many more, and the tool knows them.</p>
 <p>The circle is the chord clock from <a href="/chords/#clockTool">Chords by the Numbers</a> with steps in place of semitones. A chord was a set of numbers mod 12. A rhythm is a set of numbers mod n.</p>
 <details class="aside"><summary>Derivation: why it's Euclid's algorithm, and Bresenham's</summary>
-<p>Bjorklund starts with k groups <span class="m">[x]</span> and n−k groups <span class="m">[.]</span>, then keeps tacking one leftover group onto each leading group until at most one is left over. The group counts follow Euclid's gcd (greatest common divisor) on (k, n−k), done by repeated division. The tool prints each step.</p>
+<p>Bjorklund starts with k groups <span class="m">[x]</span> and n−k groups <span class="m">[.]</span>, then keeps tacking one leftover group onto each leading group until at most one is left over. For <span class="m">E(3,8)</span>: start with <span class="m">[x][x][x][.][.][.][.][.]</span> (3 hits, 5 rests), pair off 3 rests to get <span class="m">[x.][x.][x.][.][.]</span>, then pair off the remaining 2 rests to get <span class="m">[x..][x..][x.]</span>, and read straight across: <span class="m">x..x..x.</span>. The group counts follow Euclid's gcd (greatest common divisor) on (k, n−k), done by repeated division. The tool prints each step.</p>
 <p>You get the same pattern from Bresenham's line algorithm, the one that draws slanted lines on a pixel grid. Draw a line with slope k/n across n columns and put a hit wherever it climbs a row, so step i is a hit when <span class="m">(i·k) mod n &lt; k</span>. The error Bresenham carries along is Euclid's remainder. For every k ≤ n ≤ 32 the two give the same pattern up to rotation, and the tool checks each pattern you pick.</p>
 </details>
 <div class="math"><b>Rotation is a relabeling, not a new rhythm.</b> Rotating by r sends step i to (i + r) mod n. Think of a round table where everyone moves r seats clockwise. Nobody is added or removed and neighbors stay neighbors, so the gaps between hits don't change. Only the seat you call "step 1", the downbeat, moves. (As a matrix, it's an identity matrix with its diagonal slid r places sideways.) Steve Reich built a whole piece on this. In <i>Clapping Music</i> (1972) one performer repeats a pattern. The other shifts it ahead one eighth note at a time, twelve shifts in all, until they're clapping in unison again.</div>
@@ -411,7 +413,7 @@ header.hero{background:var(--night)}
 <li><b>7</b><span>Soundgarden, "Spoonman": the main riff is in 7 (Stereogum). "The Day I Tried to Live" switches between 7/8 and 4/4.</span></li>
 <li><b>15/8</b><span>Soundgarden, "Limo Wreck". On the same album "My Wave" switches between 5/4 and 4/4 and "Fell on Black Days" is in 6/4 (Guitar Player, via Wikipedia). Kim Thayil called the odd meters "a total accident". The band rarely counted a meter until the song was written.</span></li>
 </ul>
-<p class="sub">No reliable source turned up for an odd-meter Depeche Mode or Kendrick Lamar track, so neither appears here. Song meters are as reported by those sources. How each bar is grouped inside isn't documented, so the builder doesn't guess.</p>
+<p class="sub">Song meters are as reported by those sources. How each bar is grouped inside isn't documented, so the builder doesn't guess.</p>
 </div>
 <div class="tool">
 <div class="thead"><span class="tname">Additive meter builder</span><button class="btn" id="mtPlay" aria-pressed="false">Play</button></div>
@@ -436,7 +438,7 @@ header.hero{background:var(--night)}
 <p>Musicians had a theory for why this works long before anyone tested it. In 1987 the ethnomusicologist Charles Keil argued that music has to be a little "out of time" to pull people in. He called the small gaps between players participatory discrepancies.</p>
 <p>The lab hasn't been kind to that idea. In 2013, studies by Matthew Davies and colleagues and by Frühauf, Kopiez and Platz mostly found lower groove ratings as microtiming offsets grew, with quantized versions rating highest. Davies found one exception, a simple short–long jazz shuffle.</p>
 <p>Kilchenmann and Senn (2015) found a small to moderate effect the other way, and only in experts. Experts moved a bit more when a performance's own timing quirks were scaled back by 60% than when it was fully quantized. In Senn's 2016 study, quantized and original performances rated the same, and exaggerated timing did worse.</p>
-<p>Syncopation gives a clearer answer. Maria Witek and colleagues (2014) had 66 people rate 50 drum breaks. Medium syncopation got the most pleasure and the strongest urge to move, and both dropped off with too little or too much. The curve is an inverted U, and it was strongest in people who dance.</p>
+<p>Syncopation gives a clearer answer. A rhythm is syncopated when a hit lands on a weak subdivision (like an offbeat 16th) and the stronger beat right after it stays silent, creating a brief rhythmic surprise. Maria Witek and colleagues (2014) had 66 people rate 50 drum breaks. Medium syncopation got the most pleasure and the strongest urge to move, and both dropped off with too little or too much. The curve is an inverted U, and it was strongest in people who dance.</p>
 <p>EEG (electrodes on the scalp that record brain activity) adds a clue, though the method is disputed. Sylvie Nozaradan and colleagues (2011) recorded EEG while people listened to a steady beat and found a signal at the beat frequency. When listeners imagined a march or a waltz over the same sound, a second signal showed up at the imagined meter.</p>
 </div>
 <div class="tool">
@@ -484,7 +486,7 @@ header.hero{background:var(--night)}
 <details class="card"><summary>58% swing at 100 BPM: how late are the off-16ths?</summary><p>A 16th is 150 ms and 2 × 0.58 − 1 = 0.16, so <b>24 ms</b>, the delay sound picks up crossing about 8 m.</p></details>
 <details class="card"><summary>Loops of 16 and 10 steps: when do they meet?</summary><p>lcm(16, 10) = <b>80 steps</b>, five bars of 16, because they share only the factor 2.</p></details>
 <details class="card"><summary>A 4:3 polyrhythm at 50 cycles a second: what do you hear?</summary><p>Voices at 200 and 150 Hz, both above the 30 Hz pitch floor, so <b>a perfect fourth</b> (498 cents).</p></details>
-<details class="card"><summary>How many ways can 10 pulses split into 2s and 3s?</summary><p>c(10) = c(8) + c(7) = 4 + 3 = <b>7</b>, for example 2+2+3+3 and 3+3+2+2.</p></details>
+<details class="card"><summary>How many ways can 10 pulses split into 2s and 3s?</summary><p>Starting from c(2)=1, c(3)=1, c(4)=1 (2+2), each step adds the counts two and three back: c(5)=2, c(6)=2, c(7)=3, c(8)=4, so c(10) = c(8) + c(7) = 4 + 3 = <b>7</b> (for example 2+2+3+3 and 3+3+2+2).</p></details>
 </div>
 </div></section>
 
@@ -648,7 +650,7 @@ function bjork(k,n){
 const rot=(p,r)=>p.map((_,i)=>p[((i-r)%p.length+p.length)%p.length]);
 const gapsOf=p=>{const ix=[];p.forEach((v,i)=>v&&ix.push(i));return ix.map((v,j)=>((ix[(j+1)%ix.length]-v+p.length)%p.length)||p.length);};
 const pstr=p=>p.map(v=>v?'x':'.').join('');
-const EUNAMES={'3,8':'Cuban tresillo (habanera)','5,8':'Cuban cinquillo; rotated, the tango','2,5':'Persian khafif-e-ramal; rotated, the meter of "Take Five"','3,4':'Cumbia and calypso pattern','3,7':'Bulgarian ruchenitsa; the meter of "Money"','4,7':'Bulgarian ruchenitsa','4,9':'Turkish aksak','4,12':'Flamenco fandango clapping','5,12':'Venda clapping pattern','5,16':'Bossa nova necklace','7,12':'West African bell pattern (Ashanti mpre)','7,16':'Samba necklace','9,16':'Central African necklace; rotated, a samba cowbell','7,8':'Tuareg bendir rhythm','5,9':'Arab agsag-samai','2,3':'Afro-Cuban conga tumbao','11,24':'Aka Pygmy necklace','13,24':'Aka Pygmy necklace','4,11':'Meter of Zappa\'s "Outside Now"','5,11':'Meter in Pictures at an Exhibition','5,7':'Arab nawakhat','5,6':'Arab york-samai'};
+const EUNAMES={'3,8':'Cuban tresillo (habanera)','5,8':'Cuban cinquillo; rotated, the tango','2,5':'Persian khafif-e-ramal; rotated, the meter of "Take Five"','3,4':'Cumbia and calypso pattern','3,7':'Bulgarian ruchenitsa meter (2+2+3); Pink Floyd\'s "Money"','4,7':'Bulgarian ruchenitsa rhythm (2+2+2+1)','4,9':'Turkish aksak','4,12':'Flamenco fandango clapping','5,12':'Venda clapping pattern','5,16':'Bossa nova necklace','7,12':'West African bell pattern (Ashanti mpre)','7,16':'Samba necklace','9,16':'Central African necklace; rotated, a samba cowbell','7,8':'Tuareg bendir rhythm','5,9':'Arab agsag-samai','2,3':'Afro-Cuban conga tumbao','11,24':'Aka Pygmy necklace','13,24':'Aka Pygmy necklace','4,11':'Meter of Zappa\'s "Outside Now"','5,11':'Meter in Pictures at an Exhibition','5,7':'Arab nawakhat','5,6':'Arab york-samai'};
 function drawRings(svg,rings,pos,center,opt){
   opt=opt||{};const S=400,cx=S/2,cy=S/2;let s='';
   rings.forEach((r,ri)=>{const R=r.R;s+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${opt.ring||'var(--line)'}" stroke-width="1.5"/>`;
@@ -746,19 +748,23 @@ function renderSw(){
   swCells.forEach((arr,li)=>arr.forEach((b,i)=>{const ln=sw.lanes[li];b.classList.toggle('on',ln.on[i]);b.classList.toggle('now',swNow===i);b.classList.toggle('sel',li===sw.lane&&i===sw.step&&sw.mode===1);b.textContent=ln.nudge[i]?(ln.nudge[i]>0?'+':'')+ln.nudge[i]:'';}));
   drawSw();
 }
-$('swSplits').innerHTML=`<dt>Splits at 24 PPQN</dt><dd>${splits(24).join(', ')}%</dd><dt>At 48 PPQN</dt><dd>${splits(48).join(', ')}%</dd><dt>At 96 PPQN</dt><dd>${splits(96).length} settings from 50 to 75%, 2.1% apart (Elektron's grid)</dd><dt>One μ step on off-beats</dt><dd>25/48 = 52.1%</dd>`;
+$('swSplits').innerHTML=`<dt>Splits at 24 PPQN</dt><dd>${splits(24).join(', ')}%</dd><dt>At 48 PPQN</dt><dd>${splits(48).join(', ')}%</dd><dt>At 96 PPQN</dt><dd>${splits(96).length} grid positions from 50 to 75%, 2.1% apart (a 96 PPQN clock; machines with 1% swing knobs either interpolate or snap to the nearest tick)</dd><dt>One μ step on off-beats</dt><dd>25/48 = 52.1%</dd>`;
 function drawSw(){
   const s=$('swSvg'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
-  const X0=W<480?44:56,X1=W-10,st=(X1-X0)/16,D=swD();let g='';
+  const X0=W<480?44:56,X1=W-10,barW=X1-X0,st=barW/16,D=swD(),rad=W<480?4:5;let g='';
   if(swNow!=null)g+=`<rect x="${X0+swNow*st}" y="4" width="${st}" height="${H-30}" fill="var(--c4)" opacity=".25"/>`;
   for(let i=0;i<=16;i++){const x=X0+i*st;g+=`<line x1="${x}" x2="${x}" y1="6" y2="${H-26}" stroke="var(--line)" stroke-width="${i%4===0?1.6:1}"/>`;}
   sw.lanes.forEach((l,li)=>{const y=20+li*((H-50)/2.2);g+=`<text x="0" y="${y+4}">${l.name}</text>`;
-    for(let i=0;i<16;i++){if(!l.on[i])continue;const gx=X0+i*st+1,ax=gx+swOff(l,i)/D*st;g+=`<line x1="${gx}" x2="${gx}" y1="${y-7}" y2="${y+7}" stroke="var(--muted)" stroke-width="1.5"/><line x1="${gx}" x2="${ax.toFixed(1)}" y1="${y}" y2="${y}" stroke="${l.c}" stroke-width="2"/><circle cx="${ax.toFixed(1)}" cy="${y}" r="${W<480?4:5}" fill="${l.c}"/>`;}});
+    for(let i=0;i<16;i++){if(!l.on[i])continue;const gx=X0+i*st+1,raw=gx+swOff(l,i)/D*st;
+      g+=`<line x1="${gx}" x2="${gx}" y1="${y-7}" y2="${y+7}" stroke="var(--muted)" stroke-width="1.5"/>`;
+      if(raw<X0){const wx=raw+barW;g+=`<line x1="${gx}" x2="${X0}" y1="${y}" y2="${y}" stroke="${l.c}" stroke-width="2"/><line x1="${X1}" x2="${wx.toFixed(1)}" y1="${y}" y2="${y}" stroke="${l.c}" stroke-width="2" stroke-dasharray="3 2"/><circle cx="${wx.toFixed(1)}" cy="${y}" r="${rad}" fill="${l.c}"/>`;}
+      else if(raw>X1){const wx=raw-barW;g+=`<line x1="${gx}" x2="${X1}" y1="${y}" y2="${y}" stroke="${l.c}" stroke-width="2"/><line x1="${X0}" x2="${wx.toFixed(1)}" y1="${y}" y2="${y}" stroke="${l.c}" stroke-width="2" stroke-dasharray="3 2"/><circle cx="${wx.toFixed(1)}" cy="${y}" r="${rad}" fill="${l.c}"/>`;}
+      else{g+=`<line x1="${gx}" x2="${raw.toFixed(1)}" y1="${y}" y2="${y}" stroke="${l.c}" stroke-width="2"/><circle cx="${raw.toFixed(1)}" cy="${y}" r="${rad}" fill="${l.c}"/>`;}}});
   g+=`<text x="${X0}" y="${H-8}">1</text><text x="${X0+4*st}" y="${H-8}">2</text><text x="${X0+8*st}" y="${H-8}">3</text><text x="${X0+12*st}" y="${H-8}">4</text><text x="${X1}" y="${H-8}" text-anchor="end">beats</text>`;
   s.innerHTML=g;
 }
 new ResizeObserver(drawSw).observe($('swSvg'));
-tool($('swPlay'),{lead:0.15,g:0,begin(t){this.g=0;this.next=t;},
+tool($('swPlay'),{lead:0.26,g:0,begin(t){this.g=0;this.next=t;},
   step(){const t=this.next,i=this.g%16;sw.lanes.forEach(l=>{if(l.on[i])hit(l.v,t+swOff(l,i),l.v==='hat'?(i%4===0?1:i%2?0.55:0.75):1);});mark(t,i);this.g++;this.next+=swD();},
   show(i){swNow=i;renderSw();}});
 buildSw();renderSw();
@@ -784,8 +790,9 @@ function renderEu(){
   $('euTrace').textContent=B.trace.length?B.trace.map(gr=>gr.map(x=>'['+pstr(x)+']').join('')).join(' → '):'nothing to distribute';
   let a=Math.max(k,n-k),b=Math.min(k,n-k),ev=[];if(b===0)ev.push(`gcd = ${a}`);else{let guard=0;while(b&&guard++<20){const q=Math.floor(a/b),r=a%b;ev.push(`${a} = ${q}×${b} + ${r}`);a=b;b=r;}ev.push(`gcd = ${a}`);}
   $('euGcd').textContent=ev.join(' → ');
-  const br=Array.from({length:n},(_,i)=>(i*k)%n<k?1:0);let rr=-1;for(let r=0;r<n;r++){if(pstr(rot(br,r))===pstr(B.p)){rr=r;break;}}
-  $('euBres').textContent=`${pstr(br)} = this pattern rotated by ${rr<0?'?':(n-rr)%n}`;
+  const br=Array.from({length:n},(_,i)=>(i*k)%n<k?1:0);let rr=-1;for(let r=0;r<n;r++){if(pstr(rot(br,r))===pstr(euP)){rr=r;break;}}
+  const sh=rr<0?-1:(n-rr)%n;
+  $('euBres').textContent=`${pstr(br)} = ${sh===0?'this pattern':sh>0?'this pattern rotated by '+sh:'?'}`;
   drawRings($('euSvg'),[{n,p:euP,c:'var(--c2)',R:140,dot:n>20?7:n>12?9:11}],eu.now==null?null:[eu.now],`E(${k},${n})`);
   $('euSvg').setAttribute('aria-label',`E(${k},${n}): ${pstr(euP)}`);
   drawLine();
@@ -796,7 +803,7 @@ function drawLine(){
   for(let i=0;i<n;i++){const yv=Math.floor(i*k/n),onset=(i*k)%n<k,x=4+i*cw,y=H-20-(yv+1)*rh;
     g+=`<rect x="${(x+1).toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(1,cw-2).toFixed(1)}" height="${Math.max(1,rh-2).toFixed(1)}" rx="2" fill="${onset?'var(--c2)':'var(--key)'}"/>`;}
   g+=`<line x1="4" y1="${H-20}" x2="${4+n*cw}" y2="${H-20-k*rh}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 3"/>`;
-  g+=`<text x="4" y="${H-4}">slope ${k}/${n}: coloured columns are where the line climbs a row</text>`;
+  g+=`<text x="4" y="${H-4}">slope ${k}/${n}: colored columns are where the line climbs a row</text>`;
   s.innerHTML=g;
 }
 new ResizeObserver(drawLine).observe($('euLine'));
@@ -872,7 +879,8 @@ const ptT=tool($('ptPlay'),{
   end(){if(pt.oscs){const t=A.ac.currentTime;pt.out.gain.setTargetAtTime(0,t,0.02);pt.oscs.forEach(o=>o.stop(t+0.1));}pt.oscs=null;pt.sweep=null;},
   frame(now){if(pt.sweep){const s=pt.sweep,u=Math.min(1,(now-s.t0)/s.dur);pt.f0=s.a*Math.pow(s.b/s.a,u);$('ptRate').value=Math.round(f2sl(pt.f0));renderPt();if(u>=1)pt.sweep=null;}},
   show(){if(!pt.oscs)renderPt();}});
-$('ptSweep').addEventListener('click',()=>{if(T.tool!==ptT)play(ptT);
+$('ptSweep').addEventListener('click',()=>{if(pt.f0>=RMAX*0.95){pt.f0=1;$('ptRate').value=Math.round(f2sl(1));renderPt();}
+  if(T.tool!==ptT)play(ptT);
   const a=A.ac;if(!a||!pt.oscs)return;const t=a.currentTime,dur=16,[ra,rb]=PTR[pt.ri];pt.sweep={t0:t,dur,a:Math.max(pt.f0,0.5),b:RMAX};
   pt.oscs.forEach((o,i)=>{const r=i?rb:ra;o.frequency.cancelScheduledValues(t);o.frequency.setValueAtTime(pt.sweep.a*r,t);o.frequency.exponentialRampToValueAtTime(RMAX*r,t+dur);});});
 function band(f){return f<10?'rhythm: you can count it':f<30?'flutter: too fast to tap, not yet a note':'pitch';}
@@ -918,7 +926,7 @@ function renderMt(){
   $('mtRateO').textContent=mt.rate+'/min';
   $('mtBig').textContent=n?n+'/8':'empty';$('mtTag').textContent=mt.g.join(' + ')||'add groups';
   $('mtSub').innerHTML=n?`Bar = <span class="m">${fmt(n*pd)} ms</span> · pulse = <span class="m">${fmt(pd,0)} ms</span> · ${mt.g.length} accents per bar`:'Add groups with the buttons below.';
-  let eu='';if(mt.g.length>=2&&n<=32){const k=mt.g.length,gp=gapsOf(bjork(k,n).p);let match=false;for(let r=0;r<k;r++){if(gp.slice(r).concat(gp.slice(0,r)).join()===mt.g.join()){match=true;break;}}
+  let eu='';if(mt.g.length>=2){const k=mt.g.length,gp=gapsOf(bjork(k,n).p);let match=false;for(let r=0;r<k;r++){if(gp.slice(r).concat(gp.slice(0,r)).join()===mt.g.join()){match=true;break;}}
     eu=match?`Accents form E(${k},${n})${EUNAMES[k+','+n]?': '+EUNAMES[k+','+n]:''}`:`Not Euclidean: the most even spread of ${k} accents over ${n} is ${gp.join('+')}`;}
   $('mtEu').textContent=eu||'needs at least two groups';
   if(n>=2&&mt.g.every(x=>x===2||x===3)){const c=cnt(n),list=comps(n,[2,3],12);$('mtAll').textContent=`${c} ways to split ${n} into 2s and 3s`+(c<=12?': '+list.map(x=>x.join('+')).join(', '):'');}

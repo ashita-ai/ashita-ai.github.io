@@ -29,7 +29,7 @@
 html{scroll-padding-top:64px}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 body{margin:0;background:var(--paper);color:var(--ink);font:16.5px/1.62 "Inter",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:""JetBrains Mono"",system-ui,sans-serif;font-variation-settings:"wdth" 118;font-weight:800;line-height:1.06;letter-spacing:-.02em;text-wrap:balance;margin:0 0 .45em}
+h1,h2,h3{font-family:"JetBrains Mono",system-ui,sans-serif;font-variation-settings:"wdth" 118;font-weight:800;line-height:1.06;letter-spacing:-.02em;text-wrap:balance;margin:0 0 .45em}
 h1{font-size:clamp(38px,6vw,60px)}
 h2{font-size:clamp(28px,3.8vw,42px)}
 h3{font-size:19px;letter-spacing:-.01em;line-height:1.2;margin-top:1.4em}
@@ -223,14 +223,14 @@ header.hero{background:var(--night)}
 <ul>
 <li><b>Saw:</b> every harmonic, with harmonic n at 1/n of the fundamental, so harmonic 10 is a tenth as loud. That works out to 6 dB quieter per octave. All those upper harmonics make a saw sound bright.</li>
 <li><b>Square:</b> only the odd harmonics, at the same 1/n. Losing the even ones gives it a hollow, clarinet-like sound.</li>
-<li><b>Triangle:</b> odd harmonics at 1/n², so they fade twice as fast. It sounds like a sine with a slight edge, and because it has no jump, it has no overshoot.</li>
+<li><b>Triangle:</b> odd harmonics at 1/n², so they fade twice as fast (12 dB per octave instead of 6). It sounds like a sine with a slight edge, and because it has no jump, it has no overshoot.</li>
 </ul>
 <aside class="deriv" aria-label="The three recipes">
 <h3>The three recipes</h3>
 <div class="eq">saw      = (2/π) Σ sin(nωt)/n          every n<br>square   = (4/π) Σ sin(nωt)/n          odd n<br>triangle = (8/π²) Σ (−1)ᵏ sin(nωt)/n²   odd n = 2k+1</div>
 <p>The overshoot limit is (1/π)·Si(π) − ½ = 0.0895 of the jump, where Si is the sine integral.</p>
 </aside>
-<div class="math"><b>Fourier analysis is a change of basis.</b> The same 2,048 samples can be described two ways: the value at each instant, or the amount of sine and cosine at each frequency. Think of a smoothie. You can describe it sip by sip (time) or by its recipe (fruit amounts). Unlike fruit, each frequency also has a phase, which says where in its cycle the wave starts. To find the amounts, multiply the signal by a sine and by a cosine at that frequency and add up each product; the two totals give amplitude and phase. The sines and cosines are orthogonal: multiply two different ones, add up the products, and you get zero. So the full set rebuilds the samples exactly. The DFT matrix stacks these reference waves, one row per frequency.</div>
+<div class="math"><b>Fourier analysis is a change of basis.</b> The same 2,048 samples (about 43 ms of audio at 48 kHz) can be described two ways: the value at each instant, or the amount of sine and cosine at each frequency. Think of a smoothie. You can describe it sip by sip (time) or by its recipe (fruit amounts). Unlike fruit, each frequency also has a phase, which says where in its cycle the wave starts. To find the amounts, multiply the signal by a sine and by a cosine at that frequency and add up each product; the two totals give amplitude and phase. The sines and cosines are orthogonal: multiply two different ones, add up the products, and you get zero. So the full set rebuilds the samples exactly. The DFT matrix stacks these reference waves, one row per frequency.</div>
 <p>Harmonics also explain why some intervals sound smooth: when two notes share harmonics, they blend. <a href="/chords/#freq">Chords</a> covers that side.</p>
 </div>
 <div>
@@ -261,10 +261,10 @@ header.hero{background:var(--night)}
 <aside class="deriv" aria-label="Why k equals 4">
 <h3>The arithmetic of k = 4</h3>
 <div class="eq">one stage at cutoff:   G = 1/(1+j) = 0.707 ∠ −45°<br>four stages:          G⁴ = 0.25 ∠ −180° = −1/4<br>loop with feedback k: H = G⁴ / (1 + k·G⁴) = (−1/4) / (1 − k/4)</div>
-<p>The denominator reaches zero at k = 4: the loop returns exactly what it receives, and the filter rings forever as a sine at cutoff.</p>
+<p>Here j is a 90° phase turn and ∠ −45° means delayed by an eighth of a cycle. The denominator reaches zero at k = 4: the loop returns exactly what it receives, and the filter rings forever as a sine at cutoff.</p>
 </aside>
 <p>Resonance costs you bass. The low end comes through at 1/(1 + k) of its level, so at full resonance it drops to a fifth, 14 dB down. You hear it as a thin, quiet bottom end when you turn a ladder's resonance up. Some designs add makeup gain (a boost after the filter) to cover it, and the tool has a toggle so you can hear both.</p>
-<div class="math"><b>Eigenvalues as a swing.</b> Write the ladder as four coupled equations, x′ = A·x + b·u. The matrix A is a "who pushes whom" table: each capacitor is pulled by the one before it, and the first is pulled back by the last through k. Its eigenvalues are the filter's poles: s = ω<sub>c</sub>(−1 + k<sup>1/4</sup>·e<sup>jπ(2m+1)/4</sup>). Picture a swing. The real part of an eigenvalue is friction, how fast the ringing dies; the imaginary part is how fast it swings. Raising k is pushing the swing at the right moment. At k = 4 two poles land on ±jω<sub>c</sub>: the push exactly cancels the friction.</div>
+<div class="math"><b>Eigenvalues as a swing.</b> Write the ladder as four coupled equations, x′ = A·x + b·u. The matrix A is a "who pushes whom" table: each capacitor is pulled by the one before it, and the first is pulled back by the last through k. Its eigenvalues are the filter's poles: s = ω<sub>c</sub>(−1 + k<sup>1/4</sup>·e<sup>jπ(2m+1)/4</sup>), where ω<sub>c</sub> = 2π·f<sub>c</sub> is the cutoff in radians per second and m = 0, 1, 2, 3 indexes the four poles. Picture a swing. The real part of an eigenvalue is friction, how fast the ringing dies; the imaginary part is how fast it swings. Raising k is pushing the swing at the right moment. At k = 4 two poles land on ±jω<sub>c</sub>: the push exactly cancels the friction.</div>
 <p>Real transistors don't stay linear: double a loud input and you get less than double the output. Each pair in the ladder bends loud signals along a smooth curve called tanh instead of clipping them, so a self-oscillating Moog settles at a steady volume. Antti Huovilainen's 2004 model put a tanh in every stage. The toy here keeps only the one at the input.</p>
 </div>
 <div>
@@ -292,11 +292,10 @@ header.hero{background:var(--night)}
 <section class="band" id="envelopes"><div class="wrap two">
 <div>
 <h2>An envelope is a capacitor filling up</h2>
-<p>Herb Deutsch wanted notes that swelled and faded instead of switching on and off. So Moog wired a doorbell button to the synthesizer and used a capacitor to hold the voltage and let it leak away slowly. </p>
+<p>Herb Deutsch wanted notes that swelled and faded instead of switching on and off. So Moog wired a doorbell button to the synthesizer and used a capacitor to hold the voltage and let it leak away slowly.</p>
 <p>In 1965, after talks with the composer Vladimir Ussachevsky, Moog built a four-stage envelope with stages labelled T1, T2, Esus and T3. ARP later renamed them attack, decay, sustain and release: the ADSR you know.</p>
 <p>A capacitor doesn't fill at a steady rate. It fills fast at first and slows down as it gets close. After one time constant, written τ, it's 63% of the way there. After five, it's within 1%.</p>
-<p>So what does "attack 10 ms" on your synth mean? It depends on the convention. It could be τ, the time to 90%, or the time to 99%.</p>
-<p>One option in the tool charges toward a target above the peak and stops at the peak. That gives a punchy attack in a fixed time. Pick a convention in the tool and watch the same 10 ms draw different curves.</p>
+<p>So what does "attack 10 ms" on your synth mean? It depends on the convention. Read as τ, the curve doesn't reach 99% until 46 ms; read as time to 90%, τ is 4.3 ms; read as time to 99%, τ is 2.2 ms. One option in the tool charges toward a target above the peak and stops at the peak, hitting 100% in 10 ms with τ = 9.1 ms for a punchier onset. Pick a convention in the tool and watch the same 10 ms draw different curves.</p>
 <p>The curve also explains how releases sound. An exponential fade drops the same 8.7 dB every τ. Your ear hears loudness on a log scale, so that sounds like a smooth, even fade.</p>
 <p>A linear fade looks neat on a voltage plot but collapses at the end. Halfway through it's only 6 dB down, and the last tenth of the time covers everything below −20 dB. So a linear release seems to hang and then vanish.</p>
 <div class="math"><b>Why exponential.</b> The capacitor's current is proportional to how far it still has to go: dv/dt = (target − v)/τ. Picture filling a bathtub where the tap slows as the water rises. "Rate proportional to gap" is the simplest linear differential equation, and its only solution is an exponential.</div>
@@ -335,7 +334,7 @@ header.hero{background:var(--night)}
 <aside class="deriv" aria-label="FM sidebands and Carson's rule">
 <h3>Sidebands and bandwidth</h3>
 <div class="eq">sin(2πCt + I·sin 2πMt) = Σ Jₙ(I)·sin(2π(C + nM)t),  n = −∞…∞</div>
-<p>Jₙ is the Bessel function of order n. Sidebands below 0 Hz reflect back with inverted phase and mix with the positive ones. If C:M = N₁:N₂ in lowest terms, every partial is a multiple of C/N₁.</p>
+<p>Jₙ is the Bessel function of order n, a family of wavy amplitude curves controlled by I: as I grows, energy shifts outward from the carrier J₀ (which crosses zero at I ≈ 2.405) into higher sidebands. Sidebands below 0 Hz reflect back with inverted phase and mix with the positive ones: for C = 220 Hz and M = 220 Hz, sideband C − 2M = −220 Hz folds to +220 Hz upside down and partly cancels the carrier. If C:M = N₁:N₂ in lowest terms, every partial is a multiple of C/N₁.</p>
 <p>Carson's rule, from 1922 radio engineering, estimates the bandwidth as B ≈ 2M(I + 1). It usually captures about 98% of the power. By this page's own calculation it drops to about 96% just below each whole-number index from 2 to 12. At the whole number the next sideband pair enters the band, and the share jumps back to about 99%.</p>
 </aside>
 <p>A Digitone is this idea in a box: four operators in eight algorithms, and a filter after them. The DX7 had six operators and 32 algorithms. Strictly, the DX7 uses phase modulation, which is mathematically equivalent to FM with sine waves. Turning a fast pulse into a pitch is the same jump <a href="/by-the-numbers/rhythm/#pitch">Rhythm</a> makes with clicks.</p>
@@ -374,6 +373,7 @@ header.hero{background:var(--night)}
 <aside class="deriv" aria-label="Bits and decibels">
 <h3>Where 6.02 dB comes from</h3>
 <div class="eq">20·log₁₀ 2 = 6.02 dB per bit<br>ideal SNR, full-scale sine = 6.02·N + 1.76 dB<br>16 bits: 98.1 dB    24 bits: 146.2 dB</div>
+<p>The extra +1.76 dB comes from comparing the average power of a full-scale sine wave (1/2) with uniform rounding noise (step²/12).</p>
 </aside>
 <p>Analog has its own problem: drift. A VCO (voltage-controlled oscillator) turns a voltage into a pitch using a transistor, and transistors change with temperature. An uncompensated one drifts about 4 cents (hundredths of a semitone) flat per octave for every degree it warms up.</p>
 <p>Under stage lights, 5 degrees is enough to put a note three octaves above the tuning point about 59 cents flat, more than half a semitone. So old synths need to warm up before you tune them. Some people now ask software emulations to add the drift back.</p>
@@ -416,7 +416,7 @@ header.hero{background:var(--night)}
 <aside class="deriv" aria-label="Beat frequency">
 <h3>The beat formula</h3>
 <div class="eq">beat = f·(2^(c/1200) − 1) ≈ f·c/1731   (Hz, for c cents)</div>
-<p>7 cents at 440 Hz: 1.78 Hz. At A2 (110 Hz): 0.45 Hz.</p>
+<p>1,731 is 1,200 / ln(2), the small-angle linear step from cents to a frequency ratio. 7 cents at 440 Hz: 1.78 Hz. At A2 (110 Hz): 0.45 Hz.</p>
 </aside>
 <p>Szabo's thesis puts the seven voices at about −202, −112, −34, 0, +34, +104 and +177 cents with Detune all the way up. Because the gaps are uneven, the beats never line up into one obvious pulse. The voices also start at random points in their cycles, so they add up more slowly than you'd expect. Seven random-phase saws at equal level have √7 times the RMS amplitude of one, an 8.45 dB level increase.</p>
 </div>
@@ -674,8 +674,8 @@ function drawScope(now){
   let p='';const M=Math.min(600,Math.floor(W));
   for(let i=0;i<=M;i++){const t=i/M*2;const y=partialSum(shape,N,t);p+=(i?'L':'M')+(bx0+(bx1-bx0)*i/M).toFixed(1)+','+(mid-amp*y).toFixed(1)}
   g+=`<path d="${p}" fill="none" stroke="#d26a49" stroke-width="2.4" stroke-linejoin="round"/>`;
-  const hmax=40,bw=(bx1-bx0)/hmax;
-  for(let n=1;n<=hmax;n++){const a=Math.abs(SHAPES[shape].amp(n))/(shape==='tri'?8/Math.PI/Math.PI:4/Math.PI);const on=SHAPES[shape].has(n)&&(shape==='saw'?n<=N:n<=2*N-1);
+  const hmax=40,bw=(bx1-bx0)/hmax,maxA=Math.abs(SHAPES[shape].amp(1));
+  for(let n=1;n<=hmax;n++){const a=Math.abs(SHAPES[shape].amp(n))/maxA;const on=SHAPES[shape].has(n)&&(shape==='saw'?n<=N:n<=2*N-1);
     if(a>0)g+=`<rect x="${(bx0+(n-1)*bw+1).toFixed(1)}" y="${(base-a*bh).toFixed(1)}" width="${Math.max(1,bw-2).toFixed(1)}" height="${(a*bh).toFixed(1)}" fill="${on?'#9cadf1':'#262d4a'}"/>`}
   g+=`<text x="${bx0}" y="${H-6}" style="fill:#a9aec4;stroke:#05070f">harmonic 1</text><text x="${bx1}" y="${H-6}" text-anchor="end" style="fill:#a9aec4;stroke:#05070f">40</text>`;
   scopeSvg.innerHTML=g;
@@ -814,7 +814,7 @@ function envCurve(dtms,holdms,linear){/* returns [t,v] samples */
 }
 const envLin=$('envLin'),envDb=$('envDb');
 function drawEnv(){
-  const c=ENV.conv,ta=tauOf(ENV.A),hold=Math.max(ENV.A*(c==='lin'?1:CONV[c].f>1?1.2:5)+ENV.D*1.5,ENV.A+ENV.D)+60;
+  const c=ENV.conv,ta=tauOf(ENV.A),hold=Math.max(ENV.A*(c==='lin'?1:CONV[c].f>1?1.2:7.2)+ENV.D*1.5,ENV.A+ENV.D)+60;
   if(c==='lin'){$('envBig').textContent=fmt(ENV.A,ENV.A<10?1:0)+' ms';$('envTag').textContent='straight ramp';
     $('envSub').textContent=`Linear: reaches the top exactly at ${fmt(ENV.A,1)} ms. Release halfway point is only −6 dB; the last 10% of the release covers everything below −20 dB.`}
   else{$('envBig').textContent=fmt(ta,ta<10?2:0)+' ms';$('envTag').textContent='time constant τ';

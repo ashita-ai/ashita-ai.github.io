@@ -26,7 +26,7 @@
 html{scroll-padding-top:64px;scroll-behavior:smooth}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 body{margin:0;background:var(--paper);color:var(--ink);font:16.5px/1.62 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
-h1,h2{font-family:"Barlow Condensed","Arial Narrow",Inter,sans-serif;font-weight:700;letter-spacing:-.005em;line-height:1.04;text-wrap:balance;margin:0 0 .45em}
+h1,h2{font-weight:700;letter-spacing:-.005em;line-height:1.04;text-wrap:balance;margin:0 0 .45em}
 h1{font-size:clamp(42px,6.6vw,66px)}
 h2{font-size:clamp(30px,3.8vw,42px)}
 h3{font-size:19px;font-weight:700;letter-spacing:-.01em;line-height:1.2;margin:1.5em 0 .5em}
@@ -229,7 +229,7 @@ footer.site-foot{background:transparent;color:var(--ink);font-size:14px;border-t
 <p>Each strand's width is energy. Follow any strand to the right and it ends as heat. Computing stores almost no energy: a bit flips, and a moment later the electricity that flipped it is warmth. Drag the slider to compare better and worse buildings; the split of overhead (65% cooling, 25% power chain, 10% other) is a toy assumption.</p>
 </div></div></div></div>
 
-<nav class="toc" aria-label="Sections"><div class="wrap"><a href="#scale">Scale</a><a href="#density">Density</a><a href="#cooling">Cooling</a><a href="#pue">PUE</a><a href="#water">Water</a><a href="#power">Power</a><a href="#rules">Rules</a><a href="#practice">Practice</a><a href="#changed">What changed</a><a href="#open">Open questions</a><a href="#sources">Sources</a></div></nav>
+<nav class="toc" aria-label="Sections"><div class="wrap"><a href="#scale">Scale</a><a href="#density">Density</a><a href="#cooling">Cooling</a><a href="#pue">PUE</a><a href="#water">Water</a><a href="#power">Power</a><a href="#rules">Rules</a><a href="#practice">Practice</a><a href="#changed">What changed</a><a href="#open">Open questions</a><a href="#reading">Reading</a><a href="#sources">Sources</a></div></nav>
 
 <!-- 1 SCALE -->
 <section class="band" id="scale"><div class="wrap two">
@@ -269,7 +269,7 @@ footer.site-foot{background:transparent;color:var(--ink);font-size:14px;border-t
 <p>If the air warms 15 °C on its way through, you need about 7 cubic meters of it every second. That is a 20 km/h wind blowing through the front of the rack, all day, every day.</p>
 <p>Air gets harder to use as rack power rises, because fan power grows with the cube of airflow. Twice the heat needs twice the air, and twice the air takes eight times the fan power. Uptime puts the usual upper range of close-coupled air cooling, with the coolers mounted at the rack, at about 50 kW per rack. Above that, AI designs pipe liquid to the chips and let air carry off the rest: Lenovo's GB300 NVL72 sends about 90% of its heat to liquid and 10% to air.</p>
 <details class="aside"><summary>Why the cube law bites</summary>
-<p>The heat a stream of air carries off is P = ρ·c<sub>p</sub>·V̇·ΔT. Hold the temperature rise fixed and the airflow V̇ has to grow in step with the rack's power. More air through the same cabinet means faster air, and the pressure needed to push it rises with speed squared. Fan power is flow times pressure, so it grows with flow cubed: twice the air, four times the pressure, eight times the power.</p>
+<p>The heat a stream of air carries off is P = ρ·c<sub>p</sub>·V̇·ΔT, where ρ is air density (about 1.2 kg/m³), c<sub>p</sub> is its heat capacity (about 1,005 J/kg·K), V̇ is volume flow per second, and ΔT is the temperature rise. Hold the temperature rise fixed and the airflow V̇ has to grow in step with the rack's power. More air through the same cabinet means faster air, and the pressure needed to push it rises with speed squared. Fan power is flow times pressure, so it grows with flow cubed: twice the air, four times the pressure, eight times the power.</p>
 </details>
 </div>
 <div class="tool" aria-live="polite">
@@ -288,8 +288,9 @@ footer.site-foot{background:transparent;color:var(--ink);font-size:14px;border-t
 <div>
 <h2>Cooling is a heat engine run backwards</h2>
 <p>On the <a href="/by-the-numbers/hurricanes/#engine">Hurricanes page</a>, a hurricane is a heat engine. Heat flows from a warm sea to freezing cloud tops, and some of that flow becomes wind. A chiller is the same machine run in reverse: it spends work to push heat the wrong way, from the cool water at your servers to the hot air outside. Sadi Carnot worked out the limit on both kinds of machine in 1824.</p>
-<p>The number to watch is the coefficient of performance, or COP: kilowatts of heat moved per kilowatt of electricity spent. The 2019 edition of ASHRAE 90.1 caps one class of large water-cooled centrifugal chiller (compliance Path A) at 0.560 kW per ton of cooling (3.5 kW of heat) at full load, a COP of 6.28. Physics allows more: with 7 °C coolant and heat dumped at 35 °C, the ideal (Carnot) COP is 10.0. For illustration only, the tool assumes a real chiller reaches 60% of that ideal, a COP of 6.0.</p>
+<p>The number to watch is the coefficient of performance, or COP: kilowatts of heat moved per kilowatt of electricity spent. The 2019 edition of ASHRAE 90.1 caps one class of large water-cooled centrifugal chiller (compliance Path A) at 0.560 kW per ton of cooling (3.52 kW of heat) at full load, a COP of 6.28. Physics allows more: with 7 °C coolant and heat dumped at 35 °C, the ideal (Carnot) COP is 10.0. For illustration only, the tool assumes a real chiller reaches 60% of that ideal, a COP of 6.0.</p>
 <div class="eq">COP<sub>Carnot</sub> = T<sub>cold</sub> / (T<sub>hot</sub> − T<sub>cold</sub>)   (kelvin)</div>
+<p>Always convert to kelvin (+273.15): at 7 °C cold and 35 °C hot, COP = 280.15 / (35 − 7) = 10.0. Plug in Celsius by mistake and you get 7 / 28 = 0.25.</p>
 <p>Look at the bottom of that fraction. The smaller the gap between the water you send to the servers and the air you dump the heat into, the bigger the COP. Halve the gap and the ideal doubles. So operators keep running their rooms warmer, and ASHRAE now recommends 18 to 27 °C at the server inlet.</p>
 <p>Nvidia designed Vera Rubin to be cooled with 45 °C water for the same reason. Water that hot is warmer than the outdoors almost everywhere, so fans alone can shed its heat and the compressor can stay off. Engineers call that free cooling.</p>
 <p>Then there's the fluid. Per degree, a liter of water holds about 3,500 times as much heat as a liter of air. For the same load, a water pipe about as wide as your wrist does the work of an air duct you could walk through. The first tool draws both to scale.</p>
@@ -312,7 +313,7 @@ footer.site-foot{background:transparent;color:var(--ink);font-size:14px;border-t
 <div class="ctl"><label for="cS">Coolant supply temp</label><input type="range" id="cS" min="5" max="45" step="1" value="7"><output id="cSO"></output></div>
 <div class="ctl"><label for="cO">Outdoor temp</label><input type="range" id="cO" min="-5" max="45" step="1" value="25"><output id="cOO"></output></div>
 <div class="pre" id="cPre"><button data-c="7,25">Classic chilled water</button><button data-c="7,38">Same plant, heat wave</button><button data-c="24,30">Warm supply</button><button data-c="45,35">45 °C liquid, hot day</button></div>
-<p class="note">Press Classic chilled water, then Same plant, heat wave, then 45 °C liquid. Toy assumptions: heat leaves at outdoor temperature plus 10 °C; a real chiller reaches 60% of Carnot, an illustrative guess, capped at COP 15; free cooling runs when outdoor air is at least 5 °C below the supply; pumps and fans add 3 kW per 100 kW. With an evaporative tower, read "outdoor" as wet-bulb temperature, which is lower and is why towers save power and cost water.</p>
+<p class="note">Press Classic chilled water, then Same plant, heat wave, then 45 °C liquid. The sudden step on the curve is where outdoor air gets too warm for free cooling and the compressor switches on. Toy assumptions: heat leaves at outdoor temperature plus 10 °C; a real chiller reaches 60% of Carnot, an illustrative guess, capped at COP 15; free cooling runs when outdoor air is at least 5 °C below the supply; pumps and fans add 3 kW per 100 kW. With an evaporative tower, read "outdoor" as wet-bulb temperature (the coldest temperature a wet surface can reach by evaporation in local humidity), which is lower and is why towers save power and cost water.</p>
 </div>
 </div>
 </div></section>
@@ -323,7 +324,7 @@ footer.site-foot{background:transparent;color:var(--ink);font-size:14px;border-t
 <h2>PUE: the number everyone quotes, and what it leaves out</h2>
 <p>In April 2006, at Uptime Institute's first symposium, an engineer named Christian Belady proposed a simple ratio: take everything the building draws and divide it by what the computers draw. He called it power usage effectiveness. The Green Grid, an industry group, published it in February 2007, and it became the number every data center is judged by.</p>
 <div class="eq">PUE = facility energy / IT energy</div>
-<p>A PUE of 2.0 means one watt of overhead (chillers, fans, UPS losses, lights) for every watt of computing. A PUE of 1.0 would mean no overhead at all.</p>
+<p>A PUE of 2.0 means one watt of overhead (chillers, fans, UPS losses from the uninterruptible power supply that bridges servers until generators start, and lights) for every watt of computing. A PUE of 1.0 would mean no overhead at all.</p>
 <p>Google kept its data centers secret for years. Then, on October 1, 2008, it published a PUE of 1.21 across its six company-built sites, at a time when 2.0 or worse was normal. Six months later, on April 1, it held its first Data Center Efficiency Summit to show how, and threw in an April Fools' joke about an oil-cooled data center. The real reveals sounded stranger: a battery in each server's power supply in place of a backup-battery room, and the first video tour of a Google data center built in shipping containers.</p>
 <p>The gap is still there. Uptime's 2026 survey puts the industry average at 1.52, or 1.36 if big sites count in proportion to their size. Google reported 1.09 for its 2025 fleet. Berkeley Lab estimates the US as a whole at 1.45.</p>
 <h3>What PUE leaves out</h3>
@@ -354,10 +355,10 @@ footer.site-foot{background:transparent;color:var(--ink);font-size:14px;border-t
 <div>
 <h2>Water: the cheapest way to get rid of heat is to evaporate some</h2>
 <p>In spring 2018, Microsoft lowered a steel cylinder the size of a shipping container 117 feet down off Scotland's Orkney Islands. Inside were 864 servers sealed in dry nitrogen, and nobody touched them for two years. The North Sea took their heat and lost none of its water.</p>
-<p>The cylinder came back up in 2020, crusted with barnacles and sea anemones. Its servers had failed at one-eighth the rate of a matching group on land: 6 of 855, against 8 of 135. Microsoft has since shelved the project, but it made a point: water is a superb place to put heat.</p>
+<p>The cylinder came back up in 2020, crusted with barnacles and sea anemones. Its servers failed at roughly one-eighth the rate of a matching group on land: 6 of the 855 tracked in the comparison, against 8 of 135. Microsoft has since shelved the project, but it made a point: water is a superb place to put heat.</p>
 <p>On land, most data centers dump their heat into the air, and on hot days the cheapest way to do that is to let some water evaporate, the way sweat cools you. Berkeley Lab estimates US data centers consumed 17.4 billion gallons (66 billion liters) of water on site in 2023. That's about 26,000 Olympic pools, or what 160,000 American families use at home in a year. The power plants that made their electricity consumed about twelve times as much.</p>
 <div class="eq">WUE = site water (L) / IT energy (kWh)</div>
-<p>The Green Grid defined water usage effectiveness, WUE, in 2011: liters of water per kWh of IT energy. Evaporating one liter of water soaks up about 0.68 kWh of heat, roughly what a 1 kW space heater puts out in 40 minutes. So getting rid of one kWh of heat by evaporation alone takes about 1.5 liters, plus the extra water flushed out to keep minerals from scaling the tower.</p>
+<p>The Green Grid defined water usage effectiveness, WUE, in 2011: liters of water per kWh of IT energy. Evaporating one liter of water soaks up about 0.68 kWh of heat, roughly what a 1 kW space heater puts out in 40 minutes. So getting rid of one kWh of heat by evaporation alone takes about 1.5 liters, plus the extra water flushed out to keep minerals from scaling the tower. As pure water evaporates, dissolved minerals stay behind; "cycles of concentration" (N) is how many times more concentrated they get before operators flush water out. At 4 cycles, one-quarter of intake water is flushed, so total water needed is 4/3 = 1.33× the evaporated water.</p>
 <p>Real evaporative sites come in a little under that, because they also shed some heat as plain warm air and stop evaporating when it's cool out. Equinix's evaporative sites reported 1.41 L/kWh for 2025, and Microsoft reported 0.27 for its whole fleet. Companies define these figures differently, so compare them with care.</p>
 <p>So the real choice is water or electricity. Microsoft's air-cooled designs use water only when it's hotter than 29.4 °C (85 °F) outside. That happens less than 5% of the time in Dublin and Amsterdam, about 10% in Virginia and up to 40% in Phoenix.</p>
 <p>In August 2024 Microsoft introduced a design that circulates water through cold plates on the chips and evaporates none of it. Microsoft estimates each such data center will avoid more than 125 million liters of water a year, measured against its FY 2024 average withdrawal rate of 0.30 L/kWh, at the cost of a "nominal increase" in electricity. Microsoft said the first such sites would start coming online in late 2027, so the saving is still a design estimate.</p>
@@ -385,7 +386,7 @@ footer.site-foot{background:transparent;color:var(--ink);font-size:14px;border-t
 <p>SAGE put two computers in every direction center so one could be serviced while the other ran. One ran the air-defense picture while the other sat ready as a spare. At the site a technician later described, the building had its own power plant.</p>
 <p>A technician who worked in one later described the rule for a cooling failure: if the air conditioning couldn't be restored within 60 seconds, the computer was shut down. Seventy years on, cooling and power are still one problem, and a rack without cooling has minutes.</p>
 <p>Reliability math comes down to two rules. Things in a chain multiply: three links that each work 99.9% of the time give you 99.7%. Things side by side only fail if all of them fail, so you multiply the failure odds instead. Two independent paths that each fail 0.1% of the time both fail 0.1% × 0.1% = 0.0001% of the time, so the pair is 99.9999% available.</p>
-<p>The chain rule bites at scale. If a query waits on 100 independent shards (slices of one database), each slow 1% of the time, at least one is slow 1 − 0.99<sup>100</sup> = 63.4% of the time.</p>
+<p>The chain rule bites at scale. If a query waits on 100 independent shards (slices of one database), each slow 1% of the time, at least one is slow 1 − 0.99<sup>100</sup> = 63.4% of the time (<a href="/by-the-numbers/queues/#tail">Queues by the Numbers</a> works out how hedging handles that tail).</p>
 <div class="eq">series:   A = A₁ · A₂ · A₃<br>parallel: A = 1 − (1 − A₁)(1 − A₂)</div>
 <p>N+1 means one spare beyond the N units the load needs. 2N means two complete, independent systems. The grid is the one link you can't design away.</p>
 <p>EIA reports that the average US customer lost 262.6 minutes of power in 2025 and 611.3 minutes, or 10.2 hours, in hurricane-heavy 2024. Those figures come from EIA's SAIDI series and count every non-momentary distribution outage, major events included, by any reporting method. The 2025 figure means the power was on 99.950% of the time. It is a national average, and it promises nothing at any one site.</p>
@@ -407,7 +408,7 @@ footer.site-foot{background:transparent;color:var(--ink);font-size:14px;border-t
 <div class="pre" id="aPath"><button data-d="1">One distribution path</button><button data-d="2" aria-pressed="true">Two paths, dual-corded</button></div>
 <div class="ctl"><label for="aB">Common-cause share β</label><input type="range" id="aB" min="0" max="20" step="1" value="0"><output id="aBO"></output></div>
 <div class="rows" id="aRows"></div>
-<p class="note">Toy assumptions: failures are independent except for the β share, which fails every redundant copy at once (the beta-factor model); a distribution path is 99.995% available; the UPS rides through the generator's start; maintenance never takes anything offline. Real sites lose most of their downtime to the things this model leaves out.</p>
+<p class="note">Toy assumptions: failures are independent except for the β share, which fails every redundant copy at once (the beta-factor model); a distribution path is 99.995% available; the UPS rides through the generator's start; maintenance never takes anything offline. In this toy, 2N can look slightly worse than N+1 for module failures alone (since a shared N+1 spare covers any module), because the model leaves out the shared output bus and maintenance shutdowns that 2N is actually built to eliminate. Real sites lose most of their downtime to the things this model leaves out.</p>
 </div>
 </div></section>
 
@@ -440,7 +441,7 @@ footer.site-foot{background:transparent;color:var(--ink);font-size:14px;border-t
 <div class="ctl"><label for="gN">Non-emergency use, h</label><input type="range" id="gN" min="0" max="80" step="1" value="0"><output id="gNO"></output></div>
 <div class="ctl"><label for="gE">Grid outages, h</label><input type="range" id="gE" min="0" max="120" step="0.1" value="10.2"><output id="gEO"></output></div>
 <div id="gV" class="verdict"></div>
-<p class="note">Two hours of monthly testing is 24 hours a year. Add a four-hour load-bank test and four hours of other maintenance and the total is 32 hours. The default sliders (30 minutes a month) give 14. Add non-emergency use to see how the shared 100-hour budget fills. Federal limits for emergency stationary engines in 40 CFR 60.4211(f) and 63.6640(f); the 50 non-emergency hours are allowed only for specific purposes, and the provisions for emergency demand response were vacated by a court and removed in 2022. State and local permits can be stricter. A teaching tool, not legal advice. The 10.2-hour outage default is the 2024 any-method, all-events US average from EIA.</p>
+<p class="note">Two hours of monthly testing is 24 hours a year. Add a four-hour load-bank test (running the generator against giant resistive heaters to test it under full load without risking the servers) and four hours of other maintenance and the total is 32 hours. The default sliders (30 minutes a month) give 14. Add non-emergency use to see how the shared 100-hour budget fills. Federal limits for emergency stationary engines in 40 CFR 60.4211(f) and 63.6640(f); the 50 non-emergency hours are allowed only for specific purposes, and the provisions for emergency demand response were vacated by a court and removed in 2022. State and local permits can be stricter. A teaching tool, not legal advice. The 10.2-hour outage default is the 2024 any-method, all-events US average from EIA.</p>
 </div>
 </div></section>
 
@@ -468,7 +469,7 @@ footer.site-foot{background:transparent;color:var(--ink);font-size:14px;border-t
 <div>
 <h2>What changed</h2>
 <p>For about a decade, efficiency won. US data center electricity held near 60 TWh from 2014 to 2016 while the work inside kept growing, because efficiency gains kept pace. Much of that came from the biggest cloud operators driving their PUE toward 1.1.</p>
-<p>AI changed the slope, but not the physics. Racks went from a few kilowatts to over a hundred, and that forced water to the chip. Campuses went from tens of megawatts to gigawatts, and a grid connection became the hardest thing to get. PUE was built for a time when overhead was the problem, and it has little to say now that the computing itself is most of the load.</p>
+<p>AI changed the slope, but not the physics. Racks went from a few kilowatts to over a hundred, and that forced water to the chip. Campuses went from tens of megawatts to gigawatts, and <a href="/by-the-numbers/the-grid/#demand">a grid connection became the hardest thing to get</a>. PUE was built for a time when overhead was the problem, and it has little to say now that the computing itself is most of the load.</p>
 </div>
 <ol class="tl" id="tl"></ol>
 </div></section>
@@ -727,7 +728,7 @@ const drawP=()=>{
   $('pBig').textContent=r.pue.toFixed(2);
   const dt=(r.tot/b.tot-1)*100;
   $('pTag').textContent=t===22?'PUE at 22 °C inlet':`PUE at ${t} °C, ${r.pue<b.pue?'down':'up'} from ${b.pue.toFixed(2)} at 22 °C`;
-  kv('pKv',[[fmt((r.pue-1)*100)+' W','overhead per 100 W of IT'],[fmt(100/r.pue,1)+'%','DCiE (1/PUE)'],[fmt(r.tot*H,0)+' MWh','facility energy a year'],[(dt>=0?'+':'')+fmt(dt,1)+'%','total energy vs 22 °C']]);
+  kv('pKv',[[fmt((r.pue-1)*100)+' W','overhead per 100 W of IT'],[fmt(100/r.pue,1)+'%','IT share of power (DCiE = 1/PUE)'],[fmt(r.tot*H,0)+' MWh','facility energy a year'],[(dt>=0?'+':'')+fmt(dt,1)+'%','total energy vs 22 °C']]);
   const tot=r.tot;
   $('pStrip').innerHTML=r.parts.map((v,i)=>`<i style="width:${(v/tot*100).toFixed(2)}%;background:${PC[i][1]}" title="${PC[i][0]}"></i>`).join('');
   $('pLeg').innerHTML=r.parts.map((v,i)=>`<span style="--k:${PC[i][1]}">${PC[i][0]} ${fmt(v*1000)} kW</span>`).join('');
@@ -831,8 +832,10 @@ $('q1b').addEventListener('click',()=>{const{it,c,u,d,l}=q1,t=it+c+u+d+l,p=t/it,
   $('q1a').textContent=`PUE = ${fmt(t)} / ${fmt(it)} = ${p.toFixed(2)}. Overhead is ${fmt((p-1)*100)} W per 100 W of IT, and cooling is ${fmt(c/(t-it)*100)}% of it.`+(g?` Your guess was ${Math.abs(g-p)<0.03?'within 0.03':'off by '+Math.abs(g-p).toFixed(2)}.`:'')});
 $('q1n').addEventListener('click',newQ1);
 const newQ2=()=>{const opts=[99,99.5,99.9,99.95,99.99];q2=opts[Math.floor(Math.random()*opts.length)];$('q2').textContent=`Each path: ${q2}% available, failures independent.`;$('q2a').textContent='';$('q2g').value=''};
-$('q2b').addEventListener('click',()=>{const a=q2/100,A=1-(1-a)**2,dn=(1-A)*525600,b=0.05,Ab=1-(b*(1-a)+((1-b)*(1-a))**2),dnb=(1-Ab)*525600,g=+$('q2g').value;
-  $('q2a').textContent=`1 − (1 − ${a})² = ${(A*100).toPrecision(8)}%, about ${sig(dn)} minutes a year against ${sig((1-a)*525600)} for one path. Add a 5% common-cause share and it becomes ${(Ab*100).toPrecision(7)}%, ${sig(dnb)} minutes: the shared failures now dominate.`+(g?` Your guess: ${g}%.`:'')});
+$('q2b').addEventListener('click',()=>{const a=q2/100,A=1-(1-a)**2,dn=(1-A)*525600,b=0.05,Ab=1-(b*(1-a)+((1-b)*(1-a))**2),dnb=(1-Ab)*525600;
+  const pStr=(v,n)=>String(Number((v*100).toPrecision(n))),raw=$('q2g').value.trim(),g=raw!==''?+raw:null;
+  let sc='';if(g!==null){const gd=Math.max(0,(1-g/100)*525600);sc=Math.abs(g-A*100)<1e-6?' Spot on.':` Your guess (${g}%) implies ${sig(gd)} minutes of downtime a year, versus ${sig(dn)} minutes for the formula.`}
+  $('q2a').textContent=`1 − (1 − ${a})² = ${pStr(A,10)}%, about ${sig(dn)} minutes a year against ${sig((1-a)*525600)} for one path. Add a 5% common-cause share and it becomes ${pStr(Ab,7)}%, ${sig(dnb)} minutes: the shared failures now dominate.`+sc});
 $('q2n').addEventListener('click',newQ2);
 newQ1();newQ2();
 
@@ -845,7 +848,7 @@ const TL=[
 ['2011','WUE defined','The Green Grid adds liters per IT kWh.'],
 ['2016','PUE becomes ISO/IEC 30134-2','A consortium ratio turns into an international standard; WUE follows as 30134-9 in 2022.'],
 ['2018','Natick sinks','864 servers off Orkney for two years, failing at one-eighth the land rate. Retired in 2024.'],
-['2024','Liquid to the chip','Nvidia announces the liquid-cooled GB200 NVL72, a rack it later put at about 120 kW; Microsoft launches a zero-evaporation design; LBNL puts 2023 at 4.4% of US power.'],
+['2024','Liquid to the chip','Nvidia announces the liquid-cooled GB200 NVL72, a rack it later put at about 120 kW; Microsoft unveils a zero-evaporation design (first deployments expected late 2027); LBNL puts 2023 at 4.4% of US power.'],
 ['2026','Gigawatt campuses','Uptime\'s survey average for a typical rack passes 11 kW; Vera Rubin enters full production; LBNL projects 11.8% of US power by 2030.']];
 $('tl').innerHTML=TL.map(([y,h,p])=>`<li><b>${y}</b><p><strong>${h}</strong>${p}</p></li>`).join('');
 const QS=[
