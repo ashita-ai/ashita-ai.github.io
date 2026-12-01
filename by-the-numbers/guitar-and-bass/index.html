@@ -690,21 +690,25 @@ function additive(f0,amps,dur,decay=1.2){
   const fade=Math.floor(0.05*sr);for(let k=0;k<fade;k++)out[n-1-k]*=k/fade;
   return out;
 }
-/* Bass string: additive harmonics with a real bass's spectrum, not a noise-seeded loop.
-   The 2nd and 3rd harmonics are as strong as the fundamental, upper harmonics die fast, and a
-   2-pole low-pass at 1.4 kHz plus mild saturation keep it round. Small speakers lose the
-   fundamental, so the strong low harmonics carry the pitch (section 7). */
+/* Bass string: a plucked-string loop (Karplus-Strong) with a low-pass inside the loop, so upper
+   harmonics die faster than the fundamental and the note mellows as it rings, like a real string.
+   A soft finger-pluck excitation, a pickup-position comb, and a 1.6 kHz amp-and-cabinet low-pass
+   with mild saturation finish it. The strong low harmonics also carry the pitch on small speakers. */
 function bassTone(f,dur){
   const sr=AU.sr,n=Math.ceil(dur*sr),out=new Float32Array(n);
-  const AM=[0.8,1,0.85,0.6,0.45,0.32,0.22,0.15,0.1,0.07,0.05,0.035];
-  AM.forEach((A,i)=>{const h=i+1,fr=f*h;if(fr>sr/2-200)return;
-    const w=2*Math.PI*fr/sr,dk=Math.exp(-0.8*(1+0.45*(h-1))/sr);let env=A;
-    for(let k=0;k<n;k++){out[k]+=env*Math.sin(w*k);env*=dk}});
-  const w0=2*Math.PI*1400/sr,al=Math.sin(w0)/(2*0.707),c=Math.cos(w0),a0=1+al;
-  const b0=(1-c)/2/a0,b1=(1-c)/a0,b2=b0,a1=-2*c/a0,a2=(1-al)/a0;
-  let x1=0,x2=0,y1=0,y2=0;
-  for(let k=0;k<n;k++){const x=out[k],y=b0*x+b1*x1+b2*x2-a1*y1-a2*y2;x2=x1;x1=x;y2=y1;y1=y;out[k]=Math.tanh(1.4*y)}
-  const att=Math.floor(0.003*sr);for(let k=0;k<att;k++)out[k]*=k/att;
+  const a=1-Math.exp(-2*Math.PI*2200/sr),P=sr/f,lag=(1-a)/a;
+  let N=Math.floor(P-lag-0.6);if(N<2)N=2;const d=P-lag-0.5-N,C=(1-d)/(1+d);
+  const buf=new Float32Array(N);let lp=0;
+  for(let i=0;i<N;i++){lp+=0.18*((Math.random()*2-1)-lp);buf[i]=lp}
+  const M=Math.max(1,Math.round(0.17*N)),t=buf.slice();for(let i=0;i<N;i++)buf[i]=t[i]-t[(i+M)%N];
+  let mean=0;for(let i=0;i<N;i++)mean+=buf[i];mean/=N;let pk=1e-9;for(let i=0;i<N;i++){buf[i]-=mean;pk=Math.max(pk,Math.abs(buf[i]))}for(let i=0;i<N;i++)buf[i]/=pk;
+  const g=Math.pow(10,-3/(f*3.2));
+  let idx=0,y=0,apx=0,apy=0;
+  for(let k=0;k<n;k++){const cur=buf[idx];out[k]=cur;y+=a*(cur-y);const v=g*y,ap=C*v+apx-C*apy;apx=v;apy=ap;buf[idx]=ap;idx++;if(idx===N)idx=0}
+  const w0=2*Math.PI*1600/sr,al=Math.sin(w0)/(2*0.707),c=Math.cos(w0),a0=1+al;
+  const b0=(1-c)/2/a0,b1=(1-c)/a0,b2=b0,a1=-2*c/a0,a2=(1-al)/a0;let x1=0,x2=0,y1=0,y2=0;
+  for(let k=0;k<n;k++){const x=out[k],yy=b0*x+b1*x1+b2*x2-a1*y1-a2*y2;x2=x1;x1=x;y2=y1;y1=yy;out[k]=Math.tanh(1.8*yy)}
+  const att=Math.floor(0.002*sr);for(let k=0;k<att;k++)out[k]*=k/att;
   const fade=Math.min(n,Math.floor(0.05*sr));for(let k=0;k<fade;k++)out[n-1-k]*=k/fade;
   return out;
 }
