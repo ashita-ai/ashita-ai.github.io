@@ -127,7 +127,7 @@ select{font-family:var(--font-body);font-size:14px;min-height:36px;padding:6px 8
 .kbwrap{overflow-x:auto}
 .kb{display:block;width:100%;min-width:520px;height:auto}
 .fqwrap{overflow-x:auto}
-.fq{display:block;width:100%;min-width:520px;height:auto}
+.fq{display:block;width:100%;height:auto}
 
 .ck-ring{fill:none;stroke:var(--line);stroke-width:1.5}
 .ck-dot{fill:var(--surface);stroke:var(--key-edge);stroke-width:1.5}
@@ -603,7 +603,7 @@ footer{padding-block:24px 48px;border-top:1px solid var(--line);font-size:14px;c
   </ol>
 </section>
 
-<p class="more"><span class="grp">Music</span><a href="/by-the-numbers/rhythm/">Rhythm</a><a href="/by-the-numbers/blues/">Blues</a><a href="/by-the-numbers/jazz-harmony/">Jazz Harmony</a><a href="/by-the-numbers/synthesis/">Synthesis</a><a href="/by-the-numbers/midi/">MIDI</a><a href="/by-the-numbers/voice/">Voice</a><span class="grp">Software</span><a href="/by-the-numbers/queues/">Queues</a><a href="/by-the-numbers/postgres/">Postgres</a><span class="grp">Infrastructure</span><a href="/by-the-numbers/the-grid/">The Grid</a><a href="/by-the-numbers/data-centers/">Data Centers</a><span class="grp">Earth</span><a href="/by-the-numbers/hurricanes/">Hurricanes</a><a href="/by-the-numbers/earthquakes/">Earthquakes</a><a href="/by-the-numbers/turbulence/">Turbulence</a><span class="grp">Mathematics</span><a href="/by-the-numbers/randomness/">Randomness</a><a href="/by-the-numbers/riemann/">Riemann</a><span class="grp">Startups</span><a href="/by-the-numbers/founder-equity/">Founder Equity</a><a href="/by-the-numbers/venture-math/">Venture Math</a></p>
+<p class="more"><span class="grp">Music</span><a href="/by-the-numbers/rhythm/">Rhythm</a><a href="/by-the-numbers/blues/">Blues</a><a href="/by-the-numbers/jazz-harmony/">Jazz Harmony</a><a href="/by-the-numbers/synthesis/">Synthesis</a><a href="/by-the-numbers/midi/">MIDI</a><a href="/by-the-numbers/voice/">Voice</a><a href="/by-the-numbers/guitar-and-bass/">Guitar and Bass</a><span class="grp">Software</span><a href="/by-the-numbers/queues/">Queues</a><a href="/by-the-numbers/postgres/">Postgres</a><span class="grp">Infrastructure</span><a href="/by-the-numbers/the-grid/">The Grid</a><a href="/by-the-numbers/data-centers/">Data Centers</a><span class="grp">Earth</span><a href="/by-the-numbers/hurricanes/">Hurricanes</a><a href="/by-the-numbers/earthquakes/">Earthquakes</a><a href="/by-the-numbers/turbulence/">Turbulence</a><span class="grp">Mathematics</span><a href="/by-the-numbers/randomness/">Randomness</a><a href="/by-the-numbers/riemann/">Riemann</a><span class="grp">Startups</span><a href="/by-the-numbers/founder-equity/">Founder Equity</a><a href="/by-the-numbers/venture-math/">Venture Math</a></p>
 </div>
 </main>
 <footer class="site-foot gutter"><div class="col">
@@ -948,17 +948,22 @@ footer{padding-block:24px 48px;border-top:1px solid var(--line);font-size:14px;c
     document.getElementById('fqChordNote').textContent='Ratios are measured up from the bottom note ('+bottom.n+octOf(bottom.m,bottom.n)+'). A positive "off by" means the equal-tempered note is sharp of the pure one.';
 
     /* log-frequency strip */
-    const X0=28,X1=612,FMIN=20,FMAX=12000,span=Math.log2(FMAX/FMIN),BASE=150;
+    /* The strip is drawn at the container's pixel width, so text stays readable and nothing scrolls. */
+    const W=Math.max(300,Math.round(document.getElementById('fqSvg').parentNode.clientWidth)||640);
+    const X0=20,X1=W-20,FMIN=20,FMAX=12000,span=Math.log2(FMAX/FMIN),BASE=150;
     const X=f=>X0+(X1-X0)*Math.log2(f/FMIN)/span;
     let s='';
     if(fq.bands){
+      const rowEnd=[-1e9,-1e9];
       [['Sub',20,60],['Bass',60,250],['Low mid',250,500],['Mid',500,2000],['Presence',2000,5000],['Brightness',5000,10000],['Air',10000,12000]].forEach(([nm,lo,hi],i)=>{
-        const x=X(lo),w=X(hi)-x;
+        const x=X(lo),w=X(hi)-x,mid=x+w/2,half=nm.length*3.1;
         if(i%2===0) s+='<rect class="fq-band" x="'+x.toFixed(1)+'" y="8" width="'+w.toFixed(1)+'" height="'+(BASE-8)+'"/>';
-        s+='<text class="fq-bandname" x="'+(x+w/2).toFixed(1)+'" y="'+(w<nm.length*6.2?31:19)+'" text-anchor="middle">'+nm+'</text>';
+        /* two label rows; a name that fits neither row is dropped (the shading still marks the band) */
+        const r=mid+half<=W-2?rowEnd.findIndex(e=>mid-half>e+4):-1;
+        if(r>=0){rowEnd[r]=mid+half; s+='<text class="fq-bandname" x="'+mid.toFixed(1)+'" y="'+(19+r*12)+'" text-anchor="middle">'+nm+'</text>';}
       });
     }
-    [20,50,100,200,500,1000,2000,5000,10000].forEach(f=>{
+    (W<480?[20,100,1000,10000]:[20,50,100,200,500,1000,2000,5000,10000]).forEach(f=>{
       const x=X(f).toFixed(1);
       s+='<line class="fq-grid" x1="'+x+'" y1="8" x2="'+x+'" y2="'+BASE+'"/>';
       s+='<text class="fq-axis" x="'+x+'" y="'+(BASE+16)+'" text-anchor="middle">'+(f>=1000?(f/1000)+'k':f)+'</text>';
@@ -975,11 +980,14 @@ footer{padding-block:24px 48px;border-top:1px solid var(--line);font-size:14px;c
       s+='<text class="fq-name" x="'+X(n.f).toFixed(1)+'" y="'+(BASE-90-6-(i%3)*11)+'" text-anchor="middle">'+n.n+'</text>';
     });
     const svg=document.getElementById('fqSvg');
+    svg.setAttribute('viewBox','0 0 '+W+' 200');
     svg.innerHTML=s;
     svg.setAttribute('aria-label','Log frequency strip for '+PLAIN[fq.root]+t.sfx+' with the root at octave '+fq.oct+': '+notes.map(n=>n.n+' '+fmtHz(n.f)+' Hz').join(', '));
     document.getElementById('fqRough').textContent=roughness(notes.map(n=>n.f)).toFixed(2);
     fq._et=notes.map(n=>n.f); fq._ji=pure;
   }
+  let fqW=0;
+  window.addEventListener('resize',()=>{const w=document.getElementById('fqSvg').parentNode.clientWidth; if(w!==fqW){fqW=w; renderFq();}});
   document.getElementById('fqPlayET').addEventListener('click',()=>{const a=audio(); if(a) playChordHz(fq._et,a.currentTime+0.05,2);});
   document.getElementById('fqPlayJI').addEventListener('click',()=>{const a=audio(); if(a) playChordHz(fq._ji,a.currentTime+0.05,2);});
 
