@@ -1,0 +1,1663 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tides and Tsunamis by the Numbers | Ashita AI</title>
+<link rel="icon" href="/assets/images/favicon.ico">
+<link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
+<meta name="description" content="Tides and tsunamis obey the same shallow-water speed limit, sqrt(gh). Build the Golden Gate tide from 37 NOAA harmonics, tune a resonant bay, trace Pacific tsunamis and stack water levels.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;
+--paper:#f5f6f0;--card:#fbfbf8;
+--ink:#141824;--muted:#555a6c;
+--line:#dad7cf;
+--indigo:#4350b6;--navy:#2c4a6e;--night:#0a0e21;--accent:#2C4A6E;
+--c1:#4856bd;--c2:#c25237;--c3:#008e95;
+--c4:#d09033;--c5:#a5458a;--c6:#4e9a52;
+--terra-t:#a7391e;--teal-t:#00747a;--ochre-t:#915c08;
+--plum-t:#913378;--sage-t:#2f7434;--band:#ecede6;
+--font-display:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+--font-mono:var(--font-display)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;padding-top:env(safe-area-inset-top,0px);background:var(--paper);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--font-display);font-weight:600;letter-spacing:-.02em;line-height:1.25;text-wrap:balance;margin:0 0 .45em}
+h1{font-size:clamp(26px,5vw,36px)}
+h2{font-size:clamp(20px,3.4vw,24px)}
+h3{font-size:17px;letter-spacing:-.01em;margin-top:1.3em}
+p{margin:0 0 1em;max-width:66ch}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--indigo);outline-offset:2px}
+.mono,.big,.ms b,output,.stats b,.tl b,.eq{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.gutter{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.site-nav{max-width:1240px;margin:0 auto;padding:1rem 0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.site-nav img{height:64px;width:auto;display:block}
+.site-nav ul{list-style:none;margin:0 0 0 auto;padding:0;display:flex;gap:1.5rem;flex-wrap:wrap;max-width:none}
+.site-nav li{margin:0}
+.site-nav a{color:#000;font-family:var(--font-mono);font-size:14px;font-weight:500;text-decoration:underline}
+.site-nav a:hover{color:var(--accent)}
+.band{padding-block:clamp(32px,4.5vw,68px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));border-top:1px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{border-top:0;padding-top:clamp(20px,3vw,36px);padding-bottom:20px}
+.hero .top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:10px 44px;align-items:start}
+.hero .top>.head{grid-column:1/-1}
+.series{font:500 12px/1.4 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
+.series a{color:var(--accent);text-decoration:underline}
+.deck{font-size:18px;line-height:1.55;color:var(--ink);max-width:62ch}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px;margin-top:6px}
+.stats div{border-top:2px solid var(--ink);padding-top:8px}
+.stats b{display:block;font-weight:700;font-size:26px;line-height:1.15;color:var(--ink);white-space:nowrap}
+.stats span{font-size:14px;color:var(--muted);display:block;line-height:1.4}
+.herofig{margin-top:24px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:14px 16px}
+.herogrid{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:14px 20px;align-items:center}
+.heroorb{position:relative;height:220px;background:var(--night);border-radius:10px;overflow:hidden}
+.herostrip{position:relative;height:220px;background:var(--paper);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.heroorb svg,.herostrip svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.heroctl{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:8px 14px;align-items:center;margin-top:12px}
+.hro{font-family:var(--font-mono);font-size:13.5px;color:var(--muted);margin:10px 0 0;line-height:1.5}
+.hro b{color:var(--ink)}
+.hnote{font-size:13.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin:10px 0 0;max-width:none}
+/* nav */
+.toc{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;gap:2px;overflow-x:auto;padding:7px max(16px,env(safe-area-inset-left,0px));background:var(--paper);border-bottom:1px solid var(--line);scrollbar-width:thin}
+.toc a{flex:none;color:var(--muted);text-decoration:none;font-size:14.5px;padding:0 11px;min-height:44px;display:inline-flex;align-items:center;border-radius:8px;white-space:nowrap}
+.toc a:hover,.toc a:focus-visible{background:var(--card);color:var(--ink)}
+.toc a.on{background:var(--card);color:var(--ink);box-shadow:inset 0 -2px 0 var(--indigo)}
+/* layout */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:clamp(24px,4vw,56px);align-items:start}
+.tool{border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.4vw,24px);background:var(--card)}
+.tool h3:first-child{margin-top:0}
+.part{font-family:var(--font-mono);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--indigo);margin:0 0 6px}
+.res{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-bottom:6px}
+.big{font-weight:700;font-size:clamp(30px,4.4vw,46px);line-height:1;letter-spacing:-.03em;white-space:nowrap}
+.tag{font-weight:600;color:var(--indigo)}
+.sub{font-size:15px;color:var(--muted);margin:0 0 8px}
+.ms{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.4em,1fr));gap:8px 14px;margin:10px 0 4px}
+.ms div{border-top:1px solid var(--line);padding-top:6px}
+.ms b{display:block;font-size:17px;line-height:1.25;white-space:nowrap}
+.ms span{font-size:13.5px;color:var(--muted);line-height:1.35;display:block}
+.ctl{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 6.6em;align-items:center;gap:4px 12px;margin:2px 0}
+.ctl label{font-size:15px}
+.ctl output{text-align:right;white-space:nowrap;font-weight:600;font-size:15px}
+input[type=range]{width:100%;height:44px;accent-color:var(--indigo);cursor:pointer;margin:0}
+.pre{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 6px}
+button,select{font:500 14.5px Inter,sans-serif;min-height:42px;padding:0 13px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--indigo)}
+button[aria-pressed=true]{border-color:var(--indigo);background:color-mix(in srgb,var(--indigo) 10%,var(--paper));box-shadow:inset 0 0 0 1px var(--indigo);color:var(--ink);font-weight:600}
+.fig{position:relative;min-height:240px;margin-top:10px}
+.fig.tall{min-height:290px}
+.fig.short{min-height:200px}
+.fig.map{min-height:310px}
+.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+svg text{font:12.5px Inter,sans-serif;fill:var(--muted)}
+svg text.n{font-family:var(--font-mono);font-size:11.5px}
+svg text.k{fill:var(--ink);font-weight:600}
+.eq{font-size:14.5px;line-height:1.5;background:var(--card);border-left:3px solid var(--indigo);padding:10px 14px;border-radius:0 8px 8px 0;margin:0 0 1em;overflow-x:auto}
+details.aside{border:1px solid var(--line);border-radius:10px;background:var(--card);margin:0 0 1em;max-width:66ch}
+details.aside summary{cursor:pointer;padding:12px 14px;font-weight:600;min-height:44px;color:var(--indigo)}
+details.aside>div{padding:0 14px 6px}
+details.aside p{font-size:15.5px}
+.note{font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin:12px 0 0;max-width:none}
+.note b{color:var(--ink);font-weight:600}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px;color:var(--muted);margin:8px 0 0}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.key i{display:inline-block;width:16px;height:4px;border-radius:2px}
+.key i.dot{width:10px;height:10px;border-radius:50%}
+.key i.ring{width:10px;height:10px;border-radius:50%;background:transparent;border:2px solid var(--ink)}
+.rows{display:grid;gap:7px;margin-top:10px}
+.row{display:grid;grid-template-columns:9.5em minmax(0,1fr) 5.6em;gap:10px;align-items:center;font-size:14px}
+.bar{height:16px;background:var(--line);border-radius:4px;position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--c1);border-radius:4px}
+.row.me .bar i{background:var(--c2)}
+.row.me{font-weight:600}
+.row em{font-style:normal;text-align:right;white-space:nowrap;font-family:var(--font-mono);font-size:13.5px}
+table.t{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0 4px}
+table.t th,table.t td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+table.t th{font-weight:600;color:var(--muted);font-size:13px}
+table.t td.n{text-align:right;font-family:var(--font-mono);white-space:nowrap}
+table.t tr.on td{color:var(--ink);font-weight:600}
+table.t tr.off td{color:var(--muted);opacity:.6}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card h3{margin:0 0 6px}
+.card p{font-size:15.5px;margin:0}
+.q{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
+.pq .opts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.pq button.ok{border-color:var(--teal-t);background:color-mix(in srgb,var(--c3) 12%,var(--paper));box-shadow:inset 0 0 0 1px var(--teal-t)}
+.pq button.no{border-color:var(--terra-t)}
+.pq .ans{font-size:15px;border-top:1px solid var(--line);padding-top:10px;margin-top:8px}
+.pq .ans b{color:var(--teal-t)}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:18px;padding:13px 0;border-top:1px solid var(--line)}
+.tl b{font-size:19px;line-height:1.15;color:var(--indigo)}
+.tl p{margin:0;font-size:15.5px}
+.tl strong{display:block;margin-bottom:2px}
+.books p{max-width:72ch}
+.src{font-size:14px;columns:2 340px;column-gap:40px;padding-left:1.3em}
+.src li{margin-bottom:6px;break-inside:avoid}
+.verified{font-size:14.5px;color:var(--muted);margin-top:14px}
+.more{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;max-width:none;margin:18px 0 0;border-top:1px solid var(--line);padding-top:12px}
+.more .grp{font:500 12px/1 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);flex-basis:100%;margin-top:10px}
+.more .grp:first-child{margin-top:0}
+footer.site-foot{background:transparent;color:var(--ink);font-size:14px;border-top:1px solid #000;padding-block:2rem}
+.site-foot .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px}
+.site-foot p{margin:0;max-width:none}
+.site-foot a{color:var(--accent)}
+.mapwrap{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--line);cursor:crosshair;touch-action:manipulation}
+.mapwrap canvas{display:block;width:100%;height:auto}
+@media(max-width:900px){.two,.hero .top,.herogrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.heroctl{grid-template-columns:auto auto}.heroctl .ctl{grid-column:1/-1}}
+@media(max-width:480px){.ctl{grid-template-columns:minmax(0,1fr) 6.4em}.ctl input{grid-column:1/-1;grid-row:2}.row{grid-template-columns:7.6em minmax(0,1fr) 4.8em}.stats b{font-size:22px}.deck{font-size:17px}body{font-size:16px}.tl li{grid-template-columns:3.8em minmax(0,1fr);gap:12px}.tl b{font-size:17px}.ms b{white-space:normal}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+@media print{.toc{display:none}.band{break-inside:auto;padding-block:16px}.tool,.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="gutter"><div class="site-nav">
+  <a href="/" style="border:none"><img src="/assets/images/ashita.jpg" alt="Ashita AI"></a>
+  <ul>
+    <li><a href="/">Home</a></li>
+    <li><a href="/blog/">Blog</a></li>
+    <li><a href="/by-the-numbers/">By the Numbers</a></li>
+    <li><a href="/about/">About</a></li>
+    <li><a href="/contact/">Contact</a></li>
+  </ul>
+</div></header>
+
+<header class="band hero" id="top">
+<div class="wrap">
+<div class="top">
+<div class="head">
+<p class="series"><a href="/by-the-numbers/">By the Numbers</a> / Tides and Tsunamis</p>
+<h1>Tides and Tsunamis by the Numbers</h1>
+</div>
+<div>
+<p class="deck">Stand on the seawall at Fort Point and the bay rises and falls under you by a meter or more, twice a day, because the Moon and Sun are stretching the ocean. A few times a century something else comes through the Golden Gate: a long, low surge that started when the seafloor jumped on the far side of the Pacific. The tide gauge there has recorded both since 1854. They look nothing alike, yet both are waves far longer than the ocean is deep, so both obey the same speed limit, √(gh). That one formula explains why a tsunami crosses the Pacific at the speed of a jet, why it grows as it reaches shore, and why real tides look nothing like the two neat bulges in textbooks.</p>
+</div>
+<div class="stats">
+<div><b>713 km/h</b><span>Speed of a long wave over 4,000 m of ocean: √(9.81 × 4,000) = 198 m/s, the pace of a jetliner</span></div>
+<div><b>46%</b><span>Size of the Sun's tide next to the Moon's, although the Sun outweighs the Moon 27 million times</span></div>
+<div><b>3.8 cm/yr</b><span>How fast the Moon is backing away, about the rate your fingernails grow</span></div>
+<div><b>3.6 TW</b><span>Power the ocean tides lose to friction, about the world's average electricity use (3.5 TW in 2024)</span></div>
+</div>
+</div>
+<div class="herofig">
+<div class="herogrid">
+<div class="heroorb"><svg id="hOrb" role="img" aria-label="Earth, Moon and Sun with exaggerated equilibrium tidal bulges and San Francisco rotating around the planet"></svg></div>
+<div class="herostrip"><svg id="hStrip" role="img" aria-label="Predicted Golden Gate tide curve over 48 hours summed from 37 NOAA harmonic constituents"></svg></div>
+</div>
+<div class="heroctl">
+<button type="button" id="hPlay" aria-pressed="true">Pause</button>
+<button type="button" id="hNow">Dec 2</button>
+<div class="ctl"><label for="hSpd">Clock speed</label><input type="range" id="hSpd" min="1" max="100" step="1" value="54"><output id="hSpdO"></output></div>
+</div>
+<p class="hro" id="hRead" aria-live="polite"></p>
+<p class="hnote">One clock drives both pictures. The orbit uses the mean longitudes of the Moon and Sun, and the bulges are the textbook equilibrium tide, exaggerated a few million times. The strip is the real Golden Gate prediction, summed from all 37 of NOAA's harmonic constants for station 9414290. Notice that high water at the gate does not happen when San Francisco passes under a bulge. Part 3 explains why.</p>
+</div>
+</div>
+</header>
+
+<nav class="toc" aria-label="Sections" id="toc"><a href="#bulges">Two bulges</a><a href="#clock">50 minutes</a><a href="#basins">Basins</a><a href="#fourier">Fourier</a><a href="#moon">The Moon leaves</a><a href="#shallow">Shallow water</a><a href="#causes">Causes</a><a href="#warning">Warning</a><a href="#bay">Bay Area</a><a href="#energy">Energy</a><a href="#practice">Practice</a><a href="#changed">What changed</a><a href="#next">Open questions</a><a href="#reading">Reading</a><a href="#sources">Sources</a></nav>
+
+<main>
+<!-- 1 BULGES -->
+<section class="band" id="bulges"><div class="wrap two">
+<div>
+<p class="part">Part 1</p>
+<h2>Two bulges, and a force that falls with the cube</h2>
+<p>In Book III of the <i>Principia</i> (1687), Isaac Newton took on a problem that had embarrassed natural philosophers for two thousand years. Everyone knew the tides followed the Moon. Galileo had dismissed that as occult nonsense and blamed the Earth's motion instead. Newton showed that gravity alone did it, and in doing so he explained the oddest feature of the tide: there are two high tides a day, one when the Moon is overhead and another when it is underfoot.</p>
+<p>The trick is that the tide does not come from the Moon's pull. It comes from the <i>difference</i> in that pull across the Earth. The ocean facing the Moon is about 6,400 km closer than the Earth's center, so it is pulled a little harder. The ocean on the far side is 6,400 km farther away, so it is pulled a little less. Seen from the center, the near water is drawn toward the Moon and the far water is left behind, and both end up as bulges.</p>
+<p>Picture a crowd holding a long rope, with a tug pulling at each end. Nobody in the middle feels much, but the rope is stretched, and both ends move away from the middle. That stretch is the tide.</p>
+<p>Because the effect is a difference between two nearly equal pulls, it weakens faster with distance than gravity itself. Gravity falls with the square of distance; the tide falls with the cube. That is why the Sun, which outweighs the Moon about 27 million times and pulls on the Earth 179 times harder, raises only <b>46%</b> of the Moon's tide. It is 389 times farther away, and 389 cubed is 59 million.</p>
+<div class="eq">tide ratio = (27.1 million) × (384,400 ÷ 149,600,000)³ = 27.1 × 10⁶ ÷ 59.0 × 10⁶ ≈ 0.46</div>
+<details class="aside"><summary>Aside: why a difference makes a cube</summary><div>
+<p>The Moon's pull at distance <i>d</i> is GM ÷ d². Move a distance R closer and the pull becomes GM ÷ (d − R)². For R much smaller than d, the extra pull is close to the slope of the curve times R, and the slope of 1 ÷ d² is −2 ÷ d³. So the stretching acceleration is about 2GMR ÷ d³.</p>
+<p>An analogy: the tide is the gradient of gravity, the way a car's jerk is the change in its acceleration. Taking a difference across a short distance costs you one more power of <i>d</i>. For the Moon it works out to 1.1 millionths of a meter per second squared, about a ten-millionth of the gravity you feel. Spread over a whole ocean, that is enough.</p>
+</div></details>
+<p>When the Sun and Moon line up, at new and full moon, their bulges add and you get spring tides. At the quarter moons they pull at right angles and partly cancel, giving neap tides. The ratio between them, 1.46 to 0.54, is about 2.7. Distance matters too: the Moon's orbit is an ellipse, and between its closest perigee and farthest apogee it raises nearly 49% more tide. Line up a near Moon with a new or full moon in winter and you get the king tides that flood the Embarcadero.</p>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Drag the Moon and Sun</h3>
+<div class="res"><span class="big" id="b1Big">117%</span><span class="tag" id="b1Tag">of the average lunar tide</span></div>
+<div class="fig tall" id="b1Fig"><svg id="b1Svg" role="img" aria-label="Polar view of Earth, Moon and Sun showing combined tidal bulges; drag Moon or Sun around the circle"></svg></div>
+<div class="ctl"><label for="b1M">Moon's direction</label><input type="range" id="b1M" min="0" max="360" step="1" value="40"><output id="b1MO"></output></div>
+<div class="ctl"><label for="b1S">Sun's direction</label><input type="range" id="b1S" min="0" max="360" step="1" value="0"><output id="b1SO"></output></div>
+<div class="ctl"><label for="b1D">Moon distance</label><input type="range" id="b1D" min="356500" max="406700" step="500" value="384400"><output id="b1DO"></output></div>
+<div class="pre"><button type="button" data-b1="0,0,384400">New moon (spring)</button><button type="button" data-b1="180,0,384400">Full moon (spring)</button><button type="button" data-b1="90,0,384400">Quarter moon (neap)</button><button type="button" data-b1="0,0,356500">Perigee spring (king)</button></div>
+<div class="ms" id="b1Ms"></div>
+<p class="note">Toy assumptions: equilibrium theory on a water-covered, rigid Earth. Directions are angles around the Earth as seen from above the pole. Real oceans respond with lags and resonances, and the solid Earth stretches too, so measured tides differ.</p>
+</div>
+</div></section>
+
+<!-- 2 CLOCK -->
+<section class="band" id="clock"><div class="wrap two">
+<div>
+<p class="part">Part 2</p>
+<h2>Why high tide comes about 50 minutes later each day</h2>
+<p>Go to Ocean Beach at high tide on a Saturday, come back at the same time a week later, and you will find the tide close to low. Nothing about the ocean changed. The clock you used is just the wrong clock for the tide.</p>
+<p>The Moon goes around the Earth in the same direction the Earth spins. By the time a point on Earth has turned once, about 24 hours, the Moon has moved on about 12° along its orbit, and the Earth needs roughly 50 more minutes to catch it. A lunar day, from one Moon-overhead to the next, lasts 24 hours 50 minutes on average. The two bulges split it, so the main lunar tide, called M2, peaks every 12 hours 25 minutes.</p>
+<div class="eq">lunar day = 24 h × 29.53 ÷ (29.53 − 1) = 24.84 h = 24 h 50.5 min</div>
+<p>Over a week those 50 minutes add up to almost six hours, which is half a tide cycle. That is why a weekly habit never meets the same tide twice in a row, and why tide tables are printed fresh for every day.</p>
+<p>San Francisco adds a twist. Its tide is <i>mixed</i>: of the two highs each day, one is usually much higher than the other, and so are the lows. The cause is the Moon's tilt. When the Moon sits north of the equator, one bulge passes nearer to San Francisco's latitude than the other, so one daily high wins. In the tool you will see the higher high and lower high trade places as the month goes on.</p>
+</div>
+<div class="tool" aria-live="polite">
+<h3>A tide clock for the Golden Gate</h3>
+<div class="res"><span class="big" id="c2Big"></span><span class="tag" id="c2Tag"></span></div>
+<div class="fig tall" id="c2Fig"><svg id="c2Svg" role="img" aria-label="24-hour clock dial showing Golden Gate tide trace, high tides and Moon overhead and underfoot times"></svg></div>
+<div class="key"><span><i class="dot" style="background:var(--ink)"></i>Moon overhead</span><span><i class="ring"></i>Moon underfoot</span><span><i class="dot" style="background:var(--c1)"></i>High tide (larger = higher high)</span></div>
+<div class="ctl"><label for="c2Day">Days from Dec 2</label><input type="range" id="c2Day" min="0" max="28" step="1" value="0"><output id="c2DayO"></output></div>
+<div class="pre"><button type="button" id="c2Step" aria-pressed="false">Step through the month</button></div>
+<div class="ms" id="c2Ms"></div>
+<p class="note">Toy assumptions: the Moon marker uses the Moon's mean position, so it can be off by about half an hour. The high tides are the full 37-constituent NOAA harmonic prediction for station 9414290, shown in Pacific Standard Time; heights are above mean lower low water (MLLW), the zero of US tide tables.</p>
+</div>
+</div></section>
+
+<!-- 3 BASINS -->
+<section class="band" id="basins"><div class="wrap two">
+<div>
+<p class="part">Part 3</p>
+<h2>Real tides are not bulges</h2>
+<p>In 1775 Pierre-Simon Laplace took Newton's static bulges and asked what the ocean would actually do with them. He wrote down equations for a thin layer of water on a spinning sphere, pushed by the tidal force, and found that the ocean behaves less like a lump that sits under the Moon and more like the water in a bathtub that someone keeps nudging.</p>
+<p>There is a simple reason the bulges cannot keep up. To stay under the Moon, a bulge at the equator would have to sweep around the planet in one lunar day: 40,075 km in 24.8 hours, about 1,600 km/h. But a long wave in 4,000 m of water can only travel at √(gh), about 713 km/h. The ocean is too shallow to carry the textbook tide. Continents block the way as well, so the bulge never gets a clear run around the globe.</p>
+<p>What happens instead is that each ocean basin sloshes in its own pattern. The tide wave rotates around points where the rise and fall is nearly zero, called amphidromic points, like water swirling around a stirred cup. The high tide runs around the edge of the basin, arriving at each coast at its own time. At the Golden Gate the main lunar high comes about 11 hours after the Moon crosses overhead, or roughly an hour before it crosses again. That lag is pure basin geometry; the Moon does not know where San Francisco is.</p>
+<p>Where a basin's own sloshing period comes close to the tide's, the tide grows enormously. The Bay of Fundy and the Gulf of Maine together have a natural period of about 13.3 hours, close to the 12.42-hour M2 tide, so each push arrives nearly in step with the slosh. The result is the world's largest tides, with ranges that can exceed 16 m in Minas Basin, as tall as a five-story building, while the open Atlantic outside rises and falls a meter or two.</p>
+<p>It is the same physics as a child on a swing, a synth filter with its resonance turned up (<a href="/by-the-numbers/synthesis/#filters">Synthesis by the Numbers</a> lets you hear it), or wind pushing a tall chimney at its natural sway (<a href="/by-the-numbers/turbulence/#shedding">Turbulence by the Numbers</a>).</p>
+<details class="aside"><summary>Aside: a bay as a quarter-wave resonator</summary><div>
+<p>Treat a bay as a channel closed at its head and open to the ocean at its mouth. Its slowest slosh has a node of current at the head and a node of height at the mouth, which makes the bay a quarter of a wavelength long. A wave crosses it at √(gh), so the natural period is 4L ÷ √(gh).</p>
+<p>Drive it at that period and every push adds to the last, like pushing a swing at the top of each arc. Only friction limits the growth. The tool uses a linear friction term, so its peak is finite; real bays lose energy to bottom drag, which grows with the square of the current, and to leakage out of the mouth.</p>
+</div></details>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Tune a bay to the Moon</h3>
+<div class="res"><span class="big" id="r3Big"></span><span class="tag" id="r3Tag"></span></div>
+<div class="fig" id="r3Fig"><svg id="r3Svg" role="img" aria-label="Tidal amplification versus bay length showing resonance peak where natural period equals 12.42 hours"></svg></div>
+<div class="ctl"><label for="r3L">Bay length</label><input type="range" id="r3L" min="20" max="800" step="5" value="200"><output id="r3LO"></output></div>
+<div class="ctl"><label for="r3H">Average depth</label><input type="range" id="r3H" min="10" max="200" step="2" value="80"><output id="r3HO"></output></div>
+<div class="pre"><button type="button" data-r3="300,65">Fundy-like (13.3 h)</button><button type="button" data-r3="80,20">Short shallow bay</button><button type="button" id="r3Tune">Tune to resonance</button></div>
+<div class="ms" id="r3Ms"></div>
+<p class="note">Toy assumptions: a rectangular channel of uniform depth, closed at the head, forced only by M2 at the mouth with a 1 m range, with linear friction r = 2 × 10⁻⁵ per second. Real bays taper, branch and leak, so use this for the shape of the curve, not a forecast.</p>
+</div>
+</div></section>
+
+<!-- 4 FOURIER -->
+<section class="band" id="fourier"><div class="wrap two">
+<div>
+<p class="part">Part 4</p>
+<h2>Predicting the tide is Fourier synthesis</h2>
+<p>In 1872 William Thomson, later Lord Kelvin, had a brass and wooden machine built in London that predicted tides. Each of its ten pulleys swung up and down at the period of one astronomical cycle, and a single wire wound over all of them, so the pen at the end of the wire drew their sum. Turning a crank, an operator could draw a port's tides for a whole year in about four hours. The US Coast and Geodetic Survey built its own machine with 37 components in 1910, and machines like it predicted tides until computers took over in the 1960s.</p>
+<p>The idea underneath is Fourier's: any repeating wiggle can be built from sine waves. The tide repeats on many astronomical clocks at once, so it is built from many sines, called harmonic constituents. Astronomy fixes each one's period, from the 12.42-hour M2 to the 23.93-hour K1. Only the local amplitude and phase have to be measured, from at least a year of gauge readings. Everything a basin does to the tide, all the sloshing and lag from Part 3, is folded into those two numbers per constituent.</p>
+<p>The tool builds the Golden Gate tide from NOAA's published constants for station 9414290, one constituent at a time, and checks the sum against NOAA's own predicted highs and lows for the first two weeks of December 2026. M2 alone gets the rhythm but misses heights by about a third of a meter. Add the two big daily constituents, K1 and O1, and the mixed shape appears. With all 37, the sum on this page lands within a few minutes and a couple of centimeters of NOAA's published tide table.</p>
+<details class="aside"><summary>Aside: what a Fourier sum is, without the math</summary><div>
+<p>Think of an orchestra. Each instrument plays a steady note, and the sound wave reaching your ear is their sum. If you know every instrument's pitch, loudness and when it started, you can reconstruct the sound at any moment. The tide is a slow orchestra: M2 is the cello holding the main note, K1 and O1 add a once-a-day beat, S2 beats against M2 to make the two-week spring-neap swell. <a href="/by-the-numbers/synthesis/#recipes">Synthesis by the Numbers</a> builds square and sawtooth waves the same way.</p>
+<p>In symbols, height = Σ f·H·cos(speed × t + V₀ + u − κ). H and κ are the measured amplitude and phase, the speed comes from astronomy, and f and u are slow corrections for the 18.6-year wobble of the Moon's orbit.</p>
+</div></details>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Build the Golden Gate tide</h3>
+<div class="res"><span class="big" id="f4Big"></span><span class="tag" id="f4Tag"></span></div>
+<div class="fig tall" id="f4Fig"><svg id="f4Svg" role="img" aria-label="Golden Gate tide synthesized from selected harmonic constituents compared with NOAA published highs and lows"></svg></div>
+<div class="key"><span><i style="background:var(--c1)"></i>Your sum of constituents</span><span><i class="dot" style="background:var(--ink)"></i>NOAA's published highs and lows</span></div>
+<div class="pre" id="f4Chips"></div>
+<div class="pre"><button type="button" id="f4Next">Add next</button><button type="button" id="f4M2">M2 only</button><button type="button" id="f4All">All 37</button></div>
+<div class="ms" id="f4Ms"></div>
+<table class="t" aria-label="Major harmonic constituents at the Golden Gate">
+<thead><tr><th>Constituent</th><th>Cause</th><th style="text-align:right">Period</th><th style="text-align:right">Amplitude</th></tr></thead>
+<tbody id="f4Tbl"></tbody>
+</table>
+<p class="note">Constants: NOAA CO-OPS harmonic constituents for 9414290, five-year vector average, retrieved December 2, 2026. Predictions: NOAA CO-OPS high/low tide predictions for December 1–14, 2026 (54 highs and lows), plotted relative to MLLW (mean sea level sits 0.95 m, or 3.12 ft, above MLLW). Node factors and astronomical arguments follow Schureman's formulas, recomputed live in your browser.</p>
+</div>
+</div></section>
+
+<!-- 5 MOON -->
+<section class="band" id="moon"><div class="wrap two">
+<div>
+<p class="part">Part 5</p>
+<h2>The Moon is leaving</h2>
+<p>On July 21, 1969, Buzz Aldrin set a suitcase-sized panel of 100 glass corner-cube prisms on the Sea of Tranquility. Fire a laser at it from Earth and a few photons come back about 2.5 seconds later. Apollo 14 and 15 left more panels, and half a century of timing those echoes has turned the distance to the Moon into one of the best-measured numbers in science. It is growing by about 3.8 cm a year.</p>
+<p>The tides are responsible. The Earth spins faster than the Moon orbits, so friction drags the ocean's bulges slightly ahead of the line to the Moon. The leading bulge pulls the Moon forward along its orbit, which lifts it outward, and the Moon pulls the bulge back, which brakes the Earth's spin. Spin is handed from the Earth to the Moon's orbit, the way a skater slows by stretching out her arms.</p>
+<p>The brake is gentle but measurable. Records of ancient eclipses, which would have been seen from the wrong cities if the Earth had always turned at today's rate, show the day lengthening by about 1.8 milliseconds per century since 720 BC. Tidal friction alone predicts 2.3; the difference is thought to come from the Earth's shape still rebounding from the last ice age, which speeds the spin slightly.</p>
+<p>Rocks record the same story. In 1963 the paleontologist John Wells counted the fine daily growth ridges on fossil corals from the Devonian of New York, about 380 million years old, and found close to 400 of them per yearly band. The year has barely changed length, so the day must have: 400 days fit in a year only if each lasted about 21.9 hours. Tidal sediments in South Australia, laid down about 620 million years ago, give the same 21.9 hours and put the Moon at 96.5% of its present distance.</p>
+<details class="aside"><summary>Aside: why today's rate cannot be the long-run rate</summary><div>
+<p>Run the clock backward at today's 3.8 cm a year and the Moon is 23,500 km closer at 620 million years, about 94% of today's distance, too close for the sediments. Worse, tidal force grows as the Moon gets nearer, so a model that keeps the ocean as lossy as it is today brings the Moon down to the Earth's surface about 1.5 billion years ago. The Moon is about 4.5 billion years old.</p>
+<p>The way out is that today's ocean is unusually good at dissipating tides. The North Atlantic happens to be close to resonance with M2, much like Fundy on a planetary scale. Over most of Earth's history the continents were arranged differently and the tides lost energy more slowly; the 620-million-year sediments imply an average of about 2.2 cm a year since then.</p>
+</div></details>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Wind the clock back</h3>
+<div class="res"><span class="big" id="m5Big"></span><span class="tag" id="m5Tag"></span></div>
+<div class="fig" id="m5Fig"><svg id="m5Svg" role="img" aria-label="Length of day over the past billion years under today's recession rate and the long-run rate, compared with fossil measurements"></svg></div>
+<div class="key"><span><i style="background:var(--c1)"></i>Today's rate, 3.8 cm/yr</span><span><i style="background:var(--c3)"></i>Average since 620 Ma, 2.16 cm/yr</span><span><i class="dot" style="background:var(--ink)"></i>Fossil measurements</span></div>
+<div class="ctl"><label for="m5Ma">Millions of years ago</label><input type="range" id="m5Ma" min="0" max="1000" step="10" value="380"><output id="m5MaO"></output></div>
+<div class="ms" id="m5Ms"></div>
+<p class="note">Toy assumptions: the Moon recedes at a constant rate and the Earth-Moon system keeps its angular momentum, which sets the day length for each distance. The solar tide, which adds roughly a tenth more braking, is ignored. Fossil points: Wells (1963), 385 to 410 growth lines per year; Williams (2000), 21.9 ± 0.4 h at about 620 Ma.</p>
+</div>
+</div></section>
+
+<!-- 6 SHALLOW WATER -->
+<section class="band" id="shallow"><div class="wrap two">
+<div>
+<p class="part">Part 6</p>
+<h2>Shallow-water waves: why a tsunami runs fast and grows</h2>
+<p>On December 23, 1854, six months after the San Francisco gauge started scratching its pen line, it drew a string of strange wiggles on top of the tide. So did the gauge in San Diego. About twelve hours earlier a great earthquake had struck off the central coast of Japan, and its tsunami had crossed the Pacific in that time. Alexander Dallas Bache, who ran the Coast Survey, took the arrival times, the distance from Japan, and George Airy's tables for water waves, and worked backward to the one unknown: how deep the Pacific must be for a wave to cross it that fast. Modern soundings show his answer was off by only about 10%.</p>
+<p>Bache could do this because a tsunami is a shallow-water wave. That sounds wrong for a wave crossing the deepest ocean on Earth, but "shallow" is relative. A tsunami's wavelength is a hundred kilometers or more, and the Pacific is about four kilometers deep, so the whole water column, top to bottom, moves with the wave. When a wave's length is much greater than the water depth, its speed depends only on gravity and depth.</p>
+<div class="eq">c = √(g h) = √(9.81 m/s² × 4,000 m) = 198 m/s ≈ 713 km/h</div>
+<p>That is jetliner pace. At this speed a tsunami would cross 10,000 km of open Pacific in about 14 hours. Over a 1,000 m shelf it slows to half that speed, 357 km/h, and in 10 m of water near the beach it is down to 36 km/h, close to a sprinter's top speed.</p>
+<p>Out at sea a tsunami may be less than a meter high, spread over a wavelength of hundreds of kilometers, so the slope of the water is too gentle for a ship to notice. Near shore the front of the wave slows down before the back does, so the wave bunches up. For a 15-minute wave, energy that was spread over about 180 km gets packed into about 9 km, and it has nowhere to go but up.</p>
+<details class="aside"><summary>Aside: Green's law, the quarter-power rule</summary><div>
+<p>In 1838 George Green worked out how a long wave's height changes as it moves into shallower water, assuming it loses no energy and does not break. The energy flowing toward shore per second is the energy per meter of wave, which goes as height squared, times the speed, which goes as √h. Keep that flow constant and height² × √h stays fixed, so height goes as h<sup>−1/4</sup>.</p>
+<p>The quarter power is gentle. Going from 4,000 m to 10 m of water is a 400-fold drop in depth, and 400<sup>1/4</sup> is only about 4.5. So a 0.5 m tsunami offshore becomes roughly 2.2 m near the beach before it breaks or runs up the land. Real run-up is often several times higher because bays focus the wave, as Crescent City learned.</p>
+</div></details>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Send a tsunami toward shore</h3>
+<div class="res"><span class="big" id="s6Big"></span><span class="tag" id="s6Tag"></span></div>
+<div class="fig" id="s6Fig"><svg id="s6Svg" role="img" aria-label="Cross-section from 4,000 m deep ocean up the continental shelf to 10 m shore, showing tsunami wave slowing and growing"></svg></div>
+<div class="ctl"><label for="s6X">Probe position</label><input type="range" id="s6X" min="0" max="1000" step="1" value="300"><output id="s6XO"></output></div>
+<div class="ctl"><label for="s6H">Offshore height</label><input type="range" id="s6H" min="0.1" max="3" step="0.05" value="0.5"><output id="s6HO"></output></div>
+<div class="ctl"><label for="s6P">Wave period</label><input type="range" id="s6P" min="5" max="40" step="1" value="15"><output id="s6PO"></output></div>
+<div class="pre"><button type="button" id="s6Go" aria-pressed="false">Release the wave</button></div>
+<div class="ms" id="s6Ms"></div>
+<p class="note">Toy assumptions: 3,700 km of 4,000 m ocean, a continental slope, and a 100 km shelf shoaling to 10 m (last 300 km stretched on screen so the shelf stays visible). Height follows Green's law with no breaking, friction or reflection, and the drawing exaggerates height hundreds of thousands of times relative to distance. Time to shore is the integral of 1 ÷ √(gh) along the path.</p>
+</div>
+</div></section>
+
+<!-- 7 CAUSES -->
+<section class="band" id="causes"><div class="wrap two">
+<div>
+<p class="part">Part 7</p>
+<h2>What makes a tsunami</h2>
+<p>On July 9, 1958, an earthquake on Alaska's Fairweather Fault shook loose about 30 million cubic meters of rock from a cliff at the head of Lituya Bay, a narrow fjord. The rock fell about 900 m into the water. The splash ran up the opposite ridge to 524 m, higher than the Empire State Building, stripped the forest off the slope, and sent a wave more than 30 m tall racing down the bay.</p>
+<p>Lituya Bay holds the record for run-up, yet it barely registered outside the bay. A tsunami's reach depends on the volume of water moved and the area it is moved over, and a landslide, however violent, moves a small volume in a small place. The tsunamis that cross oceans come from the seafloor itself moving, mostly in megathrust earthquakes, where one tectonic plate dives under another and the overriding plate springs up by meters over an area the size of a small country. <a href="/by-the-numbers/earthquakes/#giants">Earthquakes by the Numbers</a> covers how megathrusts store and release that strain, including the Cascadia earthquake of 1700.</p>
+<p>Volcanoes do it too, in several ways. When Krakatau exploded in August 1883, tsunamis killed more than 34,000 of its roughly 36,000 victims. When Hunga Tonga erupted in January 2022, the blast sent a pressure wave through the atmosphere at about 310 m/s, which circled the planet several times and nudged sea levels in the Caribbean and the Mediterranean before the ocean tsunami could have reached them.</p>
+<p>Magnitude alone is a poor guide. On June 15, 1896, people on Japan's Sanriku coast felt a mild earthquake during a festival evening and thought little of it. That night a tsunami up to 38 m high killed about 22,000 of them. The earthquake had ruptured slowly through the soft, water-laden sediment near the trench, which shakes the ground gently but slips a long way. Seismologists now call these tsunami earthquakes.</p>
+<p>The tool shows why. An earthquake's moment, which sets its magnitude, is rigidity times fault area times slip. In soft sediment the rigidity is perhaps a quarter of what it is in deep rock, so the same magnitude buys four times the slip, and a shallow fault near the trench turns more of that slip into lifting the seafloor. A strike-slip earthquake, in which the two sides slide past each other horizontally, can be large and lift almost no water at all.</p>
+</div>
+<div class="tool" aria-live="polite">
+<h3>How much water does it move?</h3>
+<div class="res"><span class="big" id="q7Big"></span><span class="tag" id="q7Tag"></span></div>
+<div class="ctl"><label for="q7M">Magnitude (Mw)</label><input type="range" id="q7M" min="6.5" max="9.5" step="0.1" value="9.0"><output id="q7MO"></output></div>
+<div class="ctl"><label for="q7Mu">Rock rigidity</label><input type="range" id="q7Mu" min="8" max="60" step="1" value="40"><output id="q7MuO"></output></div>
+<div class="ctl"><label for="q7Dip">Fault dip</label><input type="range" id="q7Dip" min="0" max="45" step="1" value="10"><output id="q7DipO"></output></div>
+<div class="pre"><button type="button" data-q7="9.0,40,10">M9 megathrust</button><button type="button" data-q7="8.1,10,15">1896-style slow quake</button><button type="button" data-q7="8.1,40,10">Ordinary M8.1</button><button type="button" data-q7="7.8,40,0">M7.8 strike-slip</button></div>
+<div class="rows" id="q7Rows"></div>
+<p class="sub" style="margin-top:6px;font-size:13.5px">Bars on a log scale, 0.001 to 1,000 km³.</p>
+<div class="ms" id="q7Ms"></div>
+<p class="note">Toy assumptions: displaced volume = (moment ÷ rigidity) × sin(dip), which treats all of the slip's vertical part as uplift of the overlying water. Real faults also push the seafloor down landward of the rupture, and sediment wedges add uplift, so this is an upper-bound sketch good to a factor of a few. Moment from Mw = (log₁₀ M₀ − 9.1) ÷ 1.5. Lituya: about 30.6 million m³ of rock (USGS). Lake Tahoe: about 39 trillion gallons, 148 km³ (UC Davis).</p>
+</div>
+</div></section>
+
+<!-- 8 WARNING -->
+<section class="band" id="warning"><div class="wrap two">
+<div>
+<p class="part">Part 8</p>
+<h2>Crossing oceans, and the race to warn</h2>
+<p>Just before 7 a.m. on April 1, 1946, waves began pouring over the Hilo waterfront. An earthquake in the Aleutian Islands, about 3,700 km away, had sent them on a trip that took a little under five hours. No one in Hawaii had felt the shaking, and there was no warning system. The tsunami killed 159 people in Hawaii. In 1949 the Coast and Geodetic Survey opened what is now the Pacific Tsunami Warning Center at Ewa Beach on Oahu.</p>
+<p>The warning problem is the √(gh) problem run forward. A seismograph tells you within minutes that a large earthquake has happened, and the ocean's depth tells you when its waves will arrive anywhere. In May 1960, after the magnitude 9.5 earthquake in southern Chile, the tsunami reached Hilo about 15 hours later and Japan about 22 hours later. Hilo had a warning; still, 61 people died there, many of them still at home on low ground when the first wave arrived just after midnight. In Japan, almost a day after the earthquake, about 139 died.</p>
+<p>What a seismograph cannot tell you is how much water moved, which is what the tool in Part 7 makes so variable. Since 2001 NOAA has answered that with DART buoys: pressure sensors on the deep seafloor that feel the extra weight of water as a tsunami passes overhead, a change of as little as a centimeter of sea level, and relay it by satellite. Six were in place when the Indian Ocean tsunami struck on December 26, 2004. That ocean had no warning system at all, and about 228,000 people died. By 2008 the US network had grown to 39 buoys, and an Indian Ocean system followed.</p>
+<p>Sometimes the first sign is the sea pulling back. A megathrust lifts the seafloor on its seaward side and drops it on the landward side, so a tsunami often leaves the source as a crest going one way and a trough going the other. A coast facing the trough sees the water drain away, sometimes for hundreds of meters, minutes before the crest arrives. Anyone who sees the sea retreat suddenly should head for high ground, not the beach.</p>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Pacific travel times from √(gh)</h3>
+<div class="res"><span class="big" id="w8Big"></span><span class="tag" id="w8Tag"></span></div>
+<div class="mapwrap" id="w8Wrap"><canvas id="w8Cv" width="540" height="360" role="img" aria-label="Pacific Ocean bathymetry with two-hour tsunami wavefront contours; click or tap the ocean to move the source"></canvas></div>
+<p class="sub" style="margin-top:6px;font-size:13.5px">Wavefront every 2 hours. Darker blue is deeper water. Tap the ocean to move the source.</p>
+<div class="pre" id="w8Pre"></div>
+<table class="t" aria-label="Modeled and observed tsunami arrival times">
+<thead><tr><th>Arrival at</th><th style="text-align:right">Model</th><th style="text-align:right">Observed</th></tr></thead>
+<tbody id="w8Tbl"></tbody>
+</table>
+<p class="note">Toy assumptions: depths from the ETOPO 20-arc-minute global relief grid, averaged to 1° cells (about 110 km), with travel time on each cell set by the average of 1 ÷ √(gh). The fastest path is found with Dijkstra's algorithm on a 16-neighbor grid (the Cascadia preset seeds a rupture line along the offshore trench from 41°N to 48°N). Arrival is at the nearest ocean cell offshore, so the last few kilometers into a harbor are missing; exact local arrivals on the Oregon and northern California coast are finer than a 1° grid can resolve.</p>
+</div>
+</div></section>
+
+<!-- 9 BAY AREA -->
+<section class="band" id="bay"><div class="wrap two">
+<div>
+<p class="part">Part 9</p>
+<h2>The Bay Area</h2>
+<p>The Coast Survey installed a self-recording tide gauge in San Francisco on June 30, 1854, and has never let it stop. It survived the 1906 earthquake and now has the longest continuous tide record in the Western Hemisphere. Over the 127 years NOAA uses for its trend, 1897 to 2023, mean sea level at the gate has risen about 2.0 mm a year, some 25 cm in all, about the length of a sheet of letter paper.</p>
+<p>The gauge's highest reading came on January 27, 1983, during a strong El Niño, when winter storms stacked a surge on a high tide and the water reached 8.66 ft above mean lower low water. In strong El Niño winters like 1982–83 and 1997–98, California's peak water levels ran 1.5 to 3 feet above the predictions.</p>
+<p>King tides are the astronomical part of that stack without the storm. The next ones are December 23 to 25, 2026. NOAA's predicted peak at the gate is 7.23 ft above MLLW on the morning of December 24, the highest of the month, as the full moon arrives in midwinter. Expect wet sidewalks along the Embarcadero and flooded paths around the North Bay marshes. Storm surge works the same way on the Gulf Coast, where the wind does far more of the lifting; <a href="/by-the-numbers/hurricanes/#surge">Hurricanes by the Numbers</a> covers that side.</p>
+<p>The deadliest tsunami in California's history came from Alaska. On March 27, 1964, a magnitude 9.2 earthquake struck Prince William Sound, and about four hours later the waves reached Crescent City, a small harbor town whose shape focuses tsunamis. The fourth wave was the largest, roughly 20 feet high. It flooded 29 city blocks and killed ten people there. The 2011 Tohoku tsunami took about ten hours to cross from Japan and wrecked the harbors at Crescent City and Santa Cruz, but at the San Francisco gauge it measured 0.62 m.</p>
+<p>That contrast is the realistic Bay Area picture. The Golden Gate is a narrow door, and the bay behind it is shallow, so a tsunami from Alaska or Japan arrives after hours of warning and loses much of its height getting in. The California Geological Survey's 2021 hazard maps for San Francisco and the East Bay are built for a rare, roughly once-in-a-thousand-years event, and still show water reaching parts of the Embarcadero, Market Street's foot and West Oakland, about five hours after an Alaska earthquake. The Pacific Northwest has the harder problem: a Cascadia earthquake would put waves on the Oregon coast within 15 to 20 minutes, before any official warning could arrive.</p>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Stack a water level at the Golden Gate</h3>
+<div class="res"><span class="big" id="g9Big"></span><span class="tag" id="g9Tag"></span></div>
+<div class="fig" id="g9Fig"><svg id="g9Svg" role="img" aria-label="Stacked bar of Golden Gate water level combining tide, sea-level rise, storm surge and tsunami compared with the 1983 record"></svg></div>
+<div class="pre" role="group" aria-label="Base tide"><button type="button" id="g9Mhhw" aria-pressed="false">Ordinary high (MHHW)</button><button type="button" id="g9King" aria-pressed="true">King tide, Dec 24, 2026</button></div>
+<div class="ctl"><label for="g9Slr">Sea-level rise</label><input type="range" id="g9Slr" min="0" max="4" step="0.1" value="0.8"><output id="g9SlrO"></output></div>
+<div class="ctl"><label for="g9Srg">Storm surge</label><input type="range" id="g9Srg" min="0" max="3.5" step="0.1" value="0"><output id="g9SrgO"></output></div>
+<div class="ctl"><label for="g9Tsu">Tsunami</label><input type="range" id="g9Tsu" min="0" max="6" step="0.1" value="0"><output id="g9TsuO"></output></div>
+<div class="pre"><button type="button" data-g9="1,0.8,0,0">2050 king tide</button><button type="button" data-g9="1,1.6,2.0,0">2100 low, El Niño storm</button><button type="button" data-g9="1,3.1,2.5,0">2100 high, big storm</button><button type="button" data-g9="0,0,0,2.0">2011-size tsunami today</button></div>
+<p class="note">Toy assumptions: contributions simply add, at the peak, at one moment. Tide heights are NOAA values above MLLW at 9414290 (MHHW 5.84 ft, Dec 24 king tide 7.23 ft). Sea-level rise options span California's 2024 guidance: 0.8 ft statewide average by 2050, 1.6 to 3.1 ft by 2100. Surge up to 3 ft matches strong El Niño winters. The 2011 tsunami measured 0.62 m (2.0 ft) at the San Francisco gauge. In reality surges and tsunamis rarely peak exactly at high tide.</p>
+</div>
+</div></section>
+
+<!-- 10 ENERGY -->
+<section class="band" id="energy"><div class="wrap two">
+<div>
+<p class="part">Part 10</p>
+<h2>Tidal energy, by the numbers</h2>
+<p>All that sloshing costs energy, and the Moon's slow retreat is the bill. In 2000 Gary Egbert and Richard Ray used years of TOPEX/Poseidon satellite altimetry to map where the ocean tides lose their energy. About 2.6 terawatts is rubbed out on shallow continental shelves, and about 1 TW, a surprise at the time, breaks down over rough deep-sea topography, where it helps stir the abyssal ocean. That is about 3.6 TW in all, consistent with the rate at which the Earth's spin is slowing, which is where nearly all of that energy comes from.</p>
+<p>For scale, the world used 30,856 TWh of electricity in 2024. Spread over the 8,784 hours of a leap year, that is an average of 3.5 TW. The ocean tides dissipate about as much power as all of humanity's power stations deliver, which sounds like a vast untapped resource until you ask where it is.</p>
+<p>Mostly it is spread thin over millions of square kilometers of shelf. The places where it is concentrated enough to capture, bays with big ranges and narrow mouths, are few. France built the first large plant across the Rance estuary in Brittany in 1966: 240 MW of turbines in a barrage, producing about 0.5 TWh a year, an average of 57 MW. South Korea's Sihwa Lake plant, opened in 2011 in an existing seawall, is slightly bigger at 254 MW and 552 GWh a year.</p>
+<p>Together those two largest plants supply about one part in 29,000 of the world's electricity. Barrages are expensive, they change the estuary they sit in (the Rance took about a decade to recover its marine life after construction), and their output follows the Moon rather than demand. Turbines in fast tidal currents avoid the dam but harvest a much thinner stream. Tidal power is real, predictable years ahead, and likely to stay a niche.</p>
+</div>
+<div class="tool" aria-live="polite">
+<h3>What could a barrage give?</h3>
+<div class="res"><span class="big" id="e10Big"></span><span class="tag" id="e10Tag"></span></div>
+<div class="ctl"><label for="e10A">Basin area</label><input type="range" id="e10A" min="1" max="500" step="1" value="22"><output id="e10AO"></output></div>
+<div class="ctl"><label for="e10R">Tidal range</label><input type="range" id="e10R" min="1" max="14" step="0.5" value="8"><output id="e10RO"></output></div>
+<div class="pre"><button type="button" data-e10="22,8">La Rance (22 km², 8 m)</button><button type="button" data-e10="43,5.6">Sihwa Lake (43 km², 5.6 m)</button><button type="button" data-e10="450,8">Severn-scale (450 km², 8 m)</button></div>
+<div class="rows" id="e10Rows"></div>
+<div class="ms" id="e10Ms"></div>
+<p class="note">Toy assumptions: a vertical-walled basin that fills and empties completely through turbines on both the flood and the ebb, so potential energy per half-cycle is ½ρgAR² (with ρ = 1,025 kg/m³ and 705.5 M2 cycles a year). Real plants capture roughly a fifth to a quarter of that ceiling. The Rance basin area of 22 km² is published; its 8 m range here is an assumption for illustration. Actual Rance output is about 0.5 TWh a year (57 MW average).</p>
+</div>
+</div></section>
+
+<!-- PRACTICE -->
+<section class="band" id="practice"><div class="wrap">
+<h2>Practice: predict, then reveal</h2>
+<p>Commit to an answer before you tap. Each one comes from the arithmetic above.</p>
+<div class="q" id="pq"></div>
+</div></section>
+
+<!-- WHAT CHANGED -->
+<section class="band" id="changed"><div class="wrap two">
+<div>
+<h2>What changed</h2>
+<p>For two centuries, tides were an astronomical problem: derive the force, write the fluid equations, build brass machines to sum the harmonics. In the last sixty years, satellites, laser reflectors and seafloor pressure sensors turned both tides and tsunamis into direct global measurements.</p>
+</div>
+<ol class="tl">
+<li><b>1687</b><p><strong>Newton explains two bulges</strong>The <i>Principia</i> derives the tide from the difference in the Moon's and Sun's pull across the Earth.</p></li>
+<li><b>1775</b><p><strong>Laplace's dynamic theory</strong>Tides become a forced wave in a rotating ocean, with natural periods and lags, the basis of every tide model since.</p></li>
+<li><b>1854</b><p><strong>The San Francisco gauge starts</strong>Within six months it records a tsunami from Japan, and Bache uses it to estimate the depth of the Pacific.</p></li>
+<li><b>1872</b><p><strong>Kelvin's tide machine</strong>Ten pulleys sum ten constituents; a year of tides takes about four hours of cranking.</p></li>
+<li><b>1949</b><p><strong>Pacific warnings begin</strong>Three years after the 1946 Aleutian tsunami killed 159 in Hawaii, the Seismic Sea Wave Warning System opens on Oahu.</p></li>
+<li><b>1963</b><p><strong>Wells counts coral days</strong>About 400 daily ridges per year in Devonian corals show the day was near 22 hours.</p></li>
+<li><b>1969</b><p><strong>Lunar laser ranging</strong>Apollo 11's reflector starts the record that shows the Moon receding 3.8 cm a year.</p></li>
+<li><b>2000</b><p><strong>Where tidal energy dies</strong>Satellite altimetry finds about 1 TW of tidal loss in the deep ocean. NOAA's first DART buoys go to sea the same year.</p></li>
+<li><b>2004</b><p><strong>Indian Ocean tsunami</strong>About 228,000 deaths in an ocean with no warning system; the US DART network grows to 39 buoys by 2008.</p></li>
+<li><b>2011</b><p><strong>Tohoku</strong>A magnitude 9 megathrust off Japan; ten hours later the tsunami wrecks the harbors at Crescent City and Santa Cruz.</p></li>
+<li><b>2021</b><p><strong>New Bay Area hazard maps</strong>The California Geological Survey extends tsunami hazard zones into the Financial District and West Oakland.</p></li>
+<li><b>2022</b><p><strong>Hunga Tonga</strong>An eruption's air-pressure wave raises small tsunamis worldwide, faster than any ocean wave could travel.</p></li>
+</ol>
+</div></section>
+
+<!-- OPEN QUESTIONS -->
+<section class="band" id="next"><div class="wrap">
+<h2>Open questions</h2>
+<div class="q">
+<div class="card"><h3>Warning from the first minutes</h3><p>Seismic magnitude saturates for the biggest quakes, and DART buoys need the wave to reach them. GPS stations on land can now track the ground moving in real time, and researchers are trying to estimate fault slip, and so tsunami size, within minutes. How fast and how reliable that can be for a near-shore source like Cascadia is still being worked out.</p></div>
+<div class="card"><h3>Meteotsunamis</h3><p>Fast-moving squall lines and pressure jumps can drive tsunami-like waves when their speed matches √(gh) over a shelf, the same resonance trick as Fundy. Hunga Tonga showed the effect on a planetary scale. How often smaller ones hit harbors, and how to forecast them, is an active field.</p></div>
+<div class="card"><h3>How sea-level rise changes the tide</h3><p>Deeper water changes a basin's natural period and its friction. In some bays tidal range is already shifting as sea level rises and shorelines are walled off, sometimes up, sometimes down. Getting that right matters for every future king tide.</p></div>
+<div class="card"><h3>The deep-time brake</h3><p>Today's oceans dissipate tides unusually fast. How tidal friction varied as continents drifted, and whether past resonances sped up or stalled the Moon's retreat, is still being reconstructed from rhythmites and models.</p></div>
+</div>
+</div></section>
+
+<!-- READING -->
+<section class="band" id="reading"><div class="wrap">
+<h2>Further reading</h2>
+<div class="books">
+<p><b>Bruce Parker, <i>The Power of the Sea</i> (2010).</b> NOAA's former chief ocean scientist tells the history of predicting tides, storm surges and tsunamis, from D-Day tide tables to the 2004 disaster. The closest thing to a popular book on this whole page.</p>
+<p><b>Bruce Parker, <i>Tidal Analysis and Prediction</i> (NOAA, 2007).</b> The working manual behind the Fourier tool in Part 4, free from the NOAA repository. Dense, but the early chapters explain where each constituent comes from.</p>
+<p><b>David Cartwright, <i>Tides: A Scientific History</i> (1999).</b> From Newton and Laplace to satellite altimetry, by a scientist who helped build modern tidal theory.</p>
+<p><b>Brian Atwater and others, <i>The Orphan Tsunami of 1700</i> (USGS, 2005).</b> How Japanese village records and drowned Pacific Northwest forests were matched to date the last Cascadia earthquake to the hour.</p>
+<p><b>USGS Circular 1187, <i>Surviving a Tsunami</i>.</b> Short first-person accounts from Chile, Hawaii and Japan in 1960, organized by what saved lives and what cost them.</p>
+<p><b>Simon Winchester, <i>Krakatoa</i> (2003).</b> The 1883 eruption as a global event, including the pressure wave that circled the planet and the tsunamis that did most of the killing.</p>
+</div>
+</div></section>
+
+<!-- SOURCES -->
+<section class="band" id="sources"><div class="wrap">
+<h2>Sources</h2>
+<ol class="src">
+<li><a href="https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9414290/harcon.json?units=metric">NOAA CO-OPS: harmonic constituents, station 9414290</a> (retrieved Dec 2, 2026)</li>
+<li>NOAA CO-OPS: tide predictions for 9414290, Dec 1–31, 2026, high/low, MSL and MLLW datums (retrieved Dec 2, 2026)</li>
+<li><a href="https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9414290/datums.json?units=metric">NOAA CO-OPS: datums for 9414290</a>, epoch 1983–2001; highest observed 1983-01-27 (8.66 ft above MLLW)</li>
+<li><a href="https://tidesandcurrents.noaa.gov/about_harmonic_constituents.html">NOAA: What are harmonic constituents?</a></li>
+<li><a href="https://tidesandcurrents.noaa.gov/predmach.html">NOAA: Tide predicting machines</a>; <a href="https://collection.sciencemuseumgroup.org.uk/objects/co53901/william-thomsons-tide-predicting-machine-1872">Science Museum Group: Thomson's machine, 1872</a></li>
+<li><a href="https://repository.library.noaa.gov/view/noaa/50576">Parker (2007), Tidal Analysis and Prediction, NOAA SP NOS CO-OPS 3</a></li>
+<li><a href="https://www.doi.org/10.1038/238441A0">Garrett (1972), Tidal resonance in the Bay of Fundy and Gulf of Maine, Nature 238</a>; <a href="https://www.noaa.gov/ocean/fundy-max">NOAA: Bay of Fundy</a></li>
+<li><a href="https://www.nasa.gov/missions/lro/laser-beams-reflected-between-earth-and-moon-boost-science/">NASA: Laser beams reflected between Earth and Moon</a> (3.8 cm/yr)</li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5247521/">Stephenson, Morrison and Hohenkerk (2016), Measurement of the Earth's rotation: 720 BC to AD 2015</a></li>
+<li><a href="https://pubs.usgs.gov/publication/70198441">Wells (1963), Coral growth and geochronometry, Nature 197</a></li>
+<li><a href="https://www.eoas.ubc.ca/~mjelline/453website/eosc453/E_prints/1999RG900016.pdf">Williams (2000), Geological constraints on the Precambrian history of Earth's rotation, Rev. Geophys. 38</a></li>
+<li><a href="https://ntrs.nasa.gov/citations/20010106924">Egbert and Ray, deep-ocean tidal dissipation from TOPEX/Poseidon (2000, 2001)</a></li>
+<li><a href="https://ember-energy.org/latest-insights/global-electricity-review-2025/global-electricity-trends/">Ember, Global Electricity Review 2025</a> (30,856 TWh in 2024)</li>
+<li><a href="https://www.eia.gov/energyexplained/hydropower/tidal-power.php">US EIA: Tidal power</a>; <a href="https://spectrum.ieee.org/tidal-power-makes-a-surprising-comeback">IEEE Spectrum on La Rance</a></li>
+<li><a href="https://webarchive.library.unt.edu/eot2008/20090114080419/http:/oceanservice.noaa.gov/topics/navops/ports/supp_sanfran_tidegage.html">NOAA: San Francisco tide gauge</a>; <a href="https://tidesandcurrents.noaa.gov/publications/tides_of_history.pdf">Tides of History (Bache's depth estimate)</a></li>
+<li><a href="https://tidesandcurrents.noaa.gov/sltrends/sltrends_station.shtml?id=9414290">NOAA Sea Level Trends: San Francisco, station 9414290</a> (about 2.0 mm/yr, 1897–2023)</li>
+<li><a href="https://opc.ca.gov/webmaster/_media_library/2015/12/RecordBreakingSeaLevelsMemo.pdf">California OPC: El Niño water levels memo</a>; <a href="https://opc.ca.gov/2024/06/for-immediate-release-ocean-protection-council-adopts-updated-guidance-to-help-california-prepare-for-and-adapt-to-rising-seas/">OPC 2024 sea-level rise guidance</a></li>
+<li><a href="https://coastal.ca.gov/KINGTIDES/participate.html">California King Tides Project: 2026–27 dates</a></li>
+<li><a href="https://www.conservation.ca.gov/cgs/Documents/Tsunami/tohoku-observations-tsunami-california-20110311-table.pdf">California Geological Survey: 2011 Tohoku observations in California</a> (San Francisco 0.62 m)</li>
+<li><a href="https://www.conservation.ca.gov/index/Pages/News/CGS-Issues-New-Tsunami-Hazard-Maps-for-San-Francisco-Contra-Costa-Santa-Clara-Counties.aspx">CGS: new tsunami hazard maps, 2021</a>; <a href="https://www.usgs.gov/publications/safrr-tsunami-scenario">USGS SAFRR tsunami scenario</a></li>
+<li><a href="https://www.conservation.ca.gov/cgs/Documents/Tsunami/Wilsonetal_2010and2011tsunamis_%20in_CA.pdf">Wilson et al., the 2010 and 2011 tsunamis in California</a>; <a href="https://www.kqed.org/news/19627/1964-a-distant-quake-a-disastrous-california-tsunami">KQED on Crescent City 1964</a></li>
+<li><a href="https://oregon.gov/dogami/tsuclearinghouse/pages/faq-tsunami.aspx">Oregon DOGAMI: tsunami FAQ</a> (Cascadia arrival 15–20 min)</li>
+<li><a href="https://www.usgs.gov/media/images/lituya-bay-1958">USGS: Lituya Bay, 1958</a>; <a href="https://earthquake.alaska.edu/60-years-ago-1958-earthquake-and-lituya-bay-megatsunami">Alaska Earthquake Center on Lituya Bay</a></li>
+<li><a href="https://www.ncei.noaa.gov/node/222">NOAA NCEI: Krakatau 1883</a></li>
+<li><a href="https://os.copernicus.org/articles/19/517/2023/">Devlin et al. (2023), global water levels after Hunga Tonga</a></li>
+<li><a href="https://link.springer.com/article/10.1186/s40562-017-0099-y">Satake et al. (2017), the 1896 Sanriku tsunami earthquake</a></li>
+<li><a href="https://ntwc.ncep.noaa.gov/php/content/history.php">NOAA: Tsunami Warning Center history</a>; <a href="https://www.earthmagazine.org/article/benchmarks-april-1-1946-hawaii-tsunami-ushers-pacific-wide-warning-system/">EARTH: April 1, 1946</a></li>
+<li><a href="https://www.usgs.gov/observatories/hvo/news/volcano-watch-april-tsunami-awareness-month-hawaii">USGS HVO: the 1946 tsunami's travel time</a></li>
+<li><a href="https://www.ncei.noaa.gov/news/day-1960-chilean-earthquake-and-tsunami">NOAA NCEI: May 22, 1960 Chile</a>; <a href="https://www.usgs.gov/observatories/hvo/news/volcano-watch-golden-anniversary-chilean-earthquake-comes-early">USGS HVO: 15 and 22 hours</a></li>
+<li><a href="https://www.ndbc.noaa.gov/dart/dart.shtml">NOAA NDBC: DART description</a> (6 buoys by 2001, 39 by 2008)</li>
+<li><a href="https://vlab.noaa.gov/web/nws-heritage/-/the-banda-aceh-tsunami-of-2004-a-wake-up-call">NWS Heritage: the 2004 Indian Ocean tsunami</a></li>
+<li>ETOPO 20-arc-minute relief grid, as distributed with the matplotlib Basemap examples (v1.4.1), averaged to 1° cells for the travel-time map</li>
+<li><a href="https://tahoe.ucdavis.edu/tahoe-facts-and-trivia">UC Davis TERC: Lake Tahoe facts</a></li>
+</ol>
+<p class="verified">Last verified: December 2, 2026. Every calculation on this page runs live in code: the 37-constituent sum matches NOAA's 54 published highs and lows for December 1–14, 2026 to within 3.0 cm and 6 minutes (mean 1.3 cm, 3.0 minutes), and the 1° Pacific travel-time grid reproduces published trans-Pacific arrivals for Chile 1960, Aleutians 1946, Alaska 1964 and Tohoku 2011 to within roughly 5–10%.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<p class="note">Every tool is a deliberately small model with its assumptions printed beneath it. None of them is a forecast; for real tide predictions use NOAA Tides and Currents, and for tsunami alerts follow tsunami.gov and your county's emergency alerts.</p>
+<p class="more"><span class="grp">Music</span><a href="/chords/">Chords</a><a href="/by-the-numbers/rhythm/">Rhythm</a><a href="/by-the-numbers/blues/">Blues</a><a href="/by-the-numbers/jazz-harmony/">Jazz Harmony</a><a href="/by-the-numbers/synthesis/">Synthesis</a><a href="/by-the-numbers/midi/">MIDI</a><a href="/by-the-numbers/voice/">Voice</a><a href="/by-the-numbers/guitar-and-bass/">Guitar and Bass</a><span class="grp">Software</span><a href="/by-the-numbers/queues/">Queues</a><a href="/by-the-numbers/postgres/">Postgres</a><span class="grp">Infrastructure</span><a href="/by-the-numbers/the-grid/">The Grid</a><a href="/by-the-numbers/data-centers/">Data Centers</a><span class="grp">Earth</span><a href="/by-the-numbers/hurricanes/">Hurricanes</a><a href="/by-the-numbers/earthquakes/">Earthquakes</a><a href="/by-the-numbers/turbulence/">Turbulence</a><span class="grp">Mathematics</span><a href="/by-the-numbers/randomness/">Randomness</a><a href="/by-the-numbers/riemann/">Riemann</a><span class="grp">Startups</span><a href="/by-the-numbers/founder-equity/">Founder Equity</a><a href="/by-the-numbers/venture-math/">Venture Math</a></p>
+</div></section>
+</main>
+
+<footer class="site-foot gutter"><div class="wrap">
+  <p>&copy; 2026 Ashita AI</p>
+  <p><a href="https://github.com/ashita-ai" target="_blank" rel="noopener">GitHub</a> &middot; <a href="/contact/">Contact</a></p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const RAD=Math.PI/180, DEG=180/Math.PI, G=9.81, FT=3.28084;
+const MSL_MLLW=0.951; // m (2.773 - 1.822 from NOAA datums.json)
+const MHHW_FT=5.84, KING_FT=7.23, REC_FT=8.66;
+const fmt=(x,d=0)=>x.toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
+const ms=(id,a)=>{$(id).innerHTML=a.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')};
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ===== NOAA 9414290 37 HARMONIC CONSTITUENTS + SCHUREMAN ENGINE ===== */
+const HC=[["M2",0.576,208.2,28.984104],["S2",0.137,216.2,30.0],["N2",0.122,183.2,28.43973],["K1",0.37,225.4,15.041069],["M4",0.022,136.8,57.96821],["O1",0.23,208.4,13.943035],["M6",0.002,7.3,86.95232],["MK3",0.018,124.1,44.025173],["S4",0.0,0.0,60.0],["MN4",0.008,112.0,57.423832],["NU2",0.026,189.9,28.512583],["S6",0.0,0.0,90.0],["MU2",0.007,100.2,27.968208],["2N2",0.013,153.3,27.895355],["OO1",0.012,260.0,16.139101],["LAM2",0.007,214.3,29.455626],["S1",0.007,282.6,15.0],["M1",0.011,237.5,14.496694],["J1",0.019,244.3,15.5854435],["MM",0.0,0.0,0.5443747],["SSA",0.03,272.3,0.0821373],["SA",0.044,200.2,0.0410686],["MSF",0.0,0.0,1.0158958],["MF",0.015,153.1,1.0980331],["RHO",0.009,200.0,13.471515],["Q1",0.041,202.4,13.398661],["T2",0.009,204.6,29.958933],["R2",0.001,126.8,30.041067],["2Q1",0.006,208.6,12.854286],["P1",0.114,222.1,14.958931],["2SM2",0.003,37.3,31.015896],["M3",0.003,37.6,43.47616],["L2",0.018,229.6,29.528479],["2MK3",0.014,92.2,42.92714],["K2",0.04,206.0,30.082138],["M8",0.001,108.5,115.93642],["MS4",0.01,149.0,58.984104]];
+const HILO14=[[13.75,0.698,1],[19.6167,-0.294,0],[25.1167,0.408,1],[31.35,-0.756,0],[38.5167,0.781,1],[44.7833,-0.499,0],[50.6,0.311,1],[56.25,-0.578,0],[63.2,0.859,1],[69.7833,-0.705,0],[76.0,0.296,1],[81.1,-0.409,0],[87.8333,0.919,1],[94.6167,-0.881,0],[101.2167,0.336,1],[105.9167,-0.255,0],[112.4167,0.954,1],[119.3333,-1.012,0],[126.25,0.393,1],[130.6833,-0.125,0],[136.9833,0.966,1],[143.9833,-1.097,0],[151.15,0.444,1],[155.4,-0.025,0],[161.5333,0.959,1],[168.5833,-1.143,0],[175.9333,0.477,1],[180.1,0.045,0],[186.0833,0.941,1],[193.1667,-1.159,0],[200.65,0.487,1],[204.7833,0.085,0],[210.6333,0.913,1],[217.7333,-1.156,0],[225.3,0.479,1],[229.4333,0.102,0],[235.2333,0.876,1],[242.3167,-1.138,0],[249.9333,0.463,1],[254.0833,0.104,0],[259.8333,0.825,1],[266.9,-1.109,0],[274.5333,0.45,1],[278.7833,0.096,0],[284.4667,0.754,1],[291.5167,-1.064,0],[299.1167,0.448,1],[303.5667,0.078,0],[309.15,0.658,1],[316.1333,-0.999,0],[323.7167,0.467,1],[328.5167,0.042,0],[333.9167,0.539,1],[340.7833,-0.908,0]];
+const T0_MS=Date.UTC(2026,11,1,0,0,0); // 2026-12-01 00:00 UTC
+
+function astro(msUtc){
+  const d=(msUtc-Date.UTC(2000,0,1,12,0,0))/864e5, T=d/36525;
+  const mod=x=>((x%360)+360)%360;
+  return {
+    s:mod(218.3164477+481267.88123421*T-0.0015786*T*T),
+    h:mod(280.4664567+36000.76982779*T+0.0003032*T*T),
+    p:mod(83.3532465+4069.0137287*T-0.01032*T*T),
+    N:mod(125.0445479-1934.1362891*T+0.0020754*T*T),
+    p1:mod(282.937348+1.7195366*T)
+  };
+}
+function buildTerms(){
+  const a0=astro(T0_MS), am=astro(Date.UTC(2026,11,16,0,0,0));
+  const N=am.N*RAD, om=23.452294*RAD, ii=5.145396*RAD;
+  const I=Math.acos(Math.cos(om)*Math.cos(ii)-Math.sin(om)*Math.sin(ii)*Math.cos(N));
+  const sinI=Math.sin(I), sin2I=Math.sin(2*I), sinI2=Math.sin(I/2), cosI2=Math.cos(I/2);
+  const nu=Math.atan2(Math.sin(ii)*Math.sin(N),Math.sin(om)*Math.cos(ii)+Math.cos(om)*Math.sin(ii)*Math.cos(N))*DEG;
+  const Nmx=Math.atan2(Math.sin(om)*Math.sin(N),Math.sin(ii)*Math.cos(om)+Math.cos(ii)*Math.sin(om)*Math.cos(N))*DEG;
+  const xi=(((am.N-Nmx+180)%360)+360)%360-180;
+  const nup=Math.atan2(sin2I*Math.sin(nu*RAD),sin2I*Math.cos(nu*RAD)+0.3347)*DEG;
+  const nu2p=Math.atan2(sinI*sinI*Math.sin(2*nu*RAD),sinI*sinI*Math.cos(2*nu*RAD)+0.0727)*DEG;
+  const fMm=(2/3-sinI*sinI)/0.5021, fMf=sinI*sinI/0.1578, fO1=sinI*cosI2*cosI2/0.38;
+  const fJ1=sin2I/0.7214, fOO1=sinI*sinI2*sinI2/0.0164, fM2=cosI2**4/0.9154;
+  const fK1=Math.sqrt(0.8965*sin2I*sin2I+0.6001*sin2I*Math.cos(nu*RAD)+0.1006);
+  const fK2=Math.sqrt(19.0444*sinI**4+2.7702*sinI*sinI*Math.cos(2*nu*RAD)+0.0981);
+  const P=(am.p-xi)*RAD, tI2=Math.tan(I/2);
+  const Ra=Math.sqrt(1-12*tI2*tI2*Math.cos(2*P)+36*tI2**4);
+  const Rdeg=Math.atan2(Math.sin(2*P),(1/6)/(tI2*tI2)-Math.cos(2*P))*DEG;
+  const fL2=fM2/Ra, fM1=fO1*Math.sqrt(2.31+1.435*Math.cos(2*P));
+  const Qu=Math.atan2((5*Math.cos(I)-1)*Math.sin(P),(7*Math.cos(I)+1)*Math.cos(P))*DEG;
+  const {s,h,p,p1}=a0;
+  const m2=2*h-2*s+2*xi-2*nu, k1=h+90-nup;
+  const tbl={
+    M2:[m2,fM2], S2:[0,1], N2:[2*h-3*s+p+2*xi-2*nu,fM2], K1:[k1,fK1],
+    M4:[2*m2,fM2*fM2], O1:[h-2*s+270+2*xi-nu,fO1], M6:[3*m2,fM2**3], MK3:[m2+k1,fM2*fK1],
+    S4:[0,1], MN4:[m2+2*h-3*s+p+2*xi-2*nu,fM2*fM2], NU2:[4*h-3*s-p+2*xi-2*nu,fM2], S6:[0,1],
+    MU2:[4*h-4*s+2*xi-2*nu,fM2], '2N2':[2*h-4*s+2*p+2*xi-2*nu,fM2], OO1:[h+2*s+90-2*xi-nu,fOO1],
+    LAM2:[s-p+180+2*xi-2*nu,fM2], S1:[180,1], M1:[h-s+90+xi-nu+Qu,fM1], J1:[h+s-p+90-nu,fJ1],
+    MM:[s-p,fMm], SSA:[2*h,1], SA:[h,1], MSF:[2*s-2*h,fM2], MF:[2*s-2*xi,fMf],
+    RHO:[3*h-3*s-p+270+2*xi-nu,fO1], Q1:[h-3*s+p+270+2*xi-nu,fO1], T2:[-h+p1,1], R2:[h-p1+180,1],
+    '2Q1':[h-4*s+2*p+270+2*xi-nu,fO1], P1:[-h+270,1], '2SM2':[2*s-2*h-2*xi+2*nu,fM2],
+    M3:[3*h-3*s+180+3*xi-3*nu,fM2**1.5], L2:[2*h-s-p+180+2*xi-2*nu-Rdeg,fL2],
+    '2MK3':[2*m2-k1,fM2*fM2*fK1], K2:[2*h-nu2p,fK2], M8:[4*m2,fM2**4], MS4:[m2,fM2]
+  };
+  return HC.map(([name,amp,kappa,spd])=>{
+    const [v0u,f]=tbl[name];
+    return {name,amp,kappa,spd,v0u:((v0u%360)+360)%360,f};
+  });
+}
+const TERMS=buildTerms();
+function tideMSL(thUtc, allow){
+  let y=0;
+  for(const t of TERMS){
+    if(t.amp===0) continue;
+    if(allow && !allow.has(t.name)) continue;
+    y+=t.f*t.amp*Math.cos((t.spd*thUtc+t.v0u-t.kappa)*RAD);
+  }
+  return y;
+}
+const tideMLLWft=(thUtc,allow)=>(tideMSL(thUtc,allow)+MSL_MLLW)*FT;
+
+function fmtPT(thUtc){
+  // PST = UTC - 8
+  const msPt=T0_MS+(thUtc-8)*3600000;
+  const d=new Date(msPt);
+  const w=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getUTCDay()];
+  const m=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getUTCMonth()];
+  let hr=d.getUTCHours(), mn=d.getUTCMinutes();
+  const ap=hr>=12?'PM':'AM';
+  hr=hr%12||12;
+  return {day:`${w}, ${m} ${d.getUTCDate()}`, time:`${hr}:${String(mn).padStart(2,'0')} ${ap}`};
+}
+
+/* ===== HERO: SHARED-CLOCK ORBIT + GOLDEN GATE TIDE STRIP ===== */
+{
+  let th=44; // Wed, Dec 2, 2026 12:00 PM PST = 20:00 UTC -> 44h from Dec 1 00:00 UTC
+  let playing=!RM, lastT=0;
+  const orb=$('hOrb'), strip=$('hStrip'), playBtn=$('hPlay'), spdEl=$('hSpd');
+  playBtn.setAttribute('aria-pressed',playing?'true':'false');
+  playBtn.textContent=playing?'Pause':'Play';
+
+  function drawHero(){
+    const a=astro(T0_MS+th*3600000);
+    // Angles in earth-centered inertial frame (Sun at a.h, Moon at a.s)
+    const sunAng=a.h*RAD, moonAng=a.s*RAD;
+    // SF longitude -122.47 deg -> GMST approx 15*(th%24) + a.h + 180
+    const sfAng=((th*15 + a.h + 180 - 122.47)%360)*RAD;
+    const phaseDeg=((a.s-a.h)%360+360)%360;
+    const age=phaseDeg/360*29.53;
+    const phName=age<1.8||age>27.7?'new moon':age<5.5?'waxing crescent':age<9.2?'first quarter':age<12.9?'waxing gibbous':age<16.6?'full moon':age<20.3?'waning gibbous':age<24.0?'last quarter':'waning crescent';
+    const spNeap=Math.abs(Math.cos(phaseDeg*RAD))>0.75?'spring tides':Math.abs(Math.cos(phaseDeg*RAD))<0.38?'neap tides':'between spring and neap';
+
+    // Draw orbit SVG (viewBox 280x220)
+    const cx=140, cy=110, Re=36, Rm=84;
+    let pts='';
+    for(let i=0;i<=72;i++){
+      const ang=i/72*Math.PI*2;
+      const b=11*Math.cos(2*(ang-moonAng))+5*Math.cos(2*(ang-sunAng));
+      const r=Re+12+b;
+      pts+=(i?'L':'M')+(cx+r*Math.cos(ang)).toFixed(1)+','+(cy-r*Math.sin(ang)).toFixed(1);
+    }
+    pts+='Z';
+    const mx=cx+Rm*Math.cos(moonAng), my=cy-Rm*Math.sin(moonAng);
+    const sx=cx+104*Math.cos(sunAng), sy=cy-104*Math.sin(sunAng);
+    const fx=cx+Re*Math.cos(sfAng), fy=cy-Re*Math.sin(sfAng);
+    orb.setAttribute('viewBox','0 0 280 220');
+    orb.innerHTML=`
+      <circle cx="${cx}" cy="${cy}" r="${Rm}" fill="none" stroke="#283154" stroke-dasharray="3 4"/>
+      <line x1="${cx}" y1="${cy}" x2="${sx.toFixed(1)}" y2="${sy.toFixed(1)}" stroke="#d09033" stroke-opacity=".55" stroke-dasharray="2 3"/>
+      <line x1="${cx}" y1="${cy}" x2="${mx.toFixed(1)}" y2="${my.toFixed(1)}" stroke="#7e8ee8" stroke-opacity=".55" stroke-dasharray="2 3"/>
+      <path d="${pts}" fill="#4856bd" fill-opacity=".35" stroke="#8f9ef0" stroke-width="1.5"/>
+      <circle cx="${cx}" cy="${cy}" r="${Re}" fill="#1b2a4a" stroke="#4c648f" stroke-width="1.2"/>
+      <circle cx="${fx.toFixed(1)}" cy="${fy.toFixed(1)}" r="4.5" fill="#c25237" stroke="#fff" stroke-width="1.2"/>
+      <circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="8" fill="#d9dff0" stroke="#7e8ee8" stroke-width="1.5"/>
+      <circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="6.5" fill="#e5ab48"/>
+      <text x="12" y="18" style="fill:#9ea7c4;font-size:11px">Equilibrium bulges (exaggerated)</text>
+      <text x="12" y="208" style="fill:#e08670;font-size:11px">● San Francisco</text>
+      <text x="195" y="208" style="fill:#d9dff0;font-size:11px">○ Moon  <tspan fill="#e5ab48">● Sun</tspan></text>`;
+
+    // Draw Golden Gate 48h strip centered on th
+    const W=strip.clientWidth||520, H=220;
+    const m={l:40,r:14,t:18,b:28}, pw=W-m.l-m.r, ph=H-m.t-m.b;
+    const span=48, tStart=th-span/2, tEnd=th+span/2;
+    const X=t=>m.l+(t-tStart)/span*pw;
+    const Y=ft=>H-m.b-(ft-(-2))/10*ph;
+    let g=`<rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}" fill="var(--card)"/>`;
+    for(const yv of [0,3,6]){
+      g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(yv).toFixed(1)}" y2="${Y(yv).toFixed(1)}" stroke="var(--line)" stroke-dasharray="${yv===0?'':'3 3'}"/>`;
+      g+=`<text class="n" x="${m.l-6}" y="${Y(yv)+4}" text-anchor="end">${yv} ft</text>`;
+    }
+    // Midnight PT lines (UTC 08:00 = 8, 32, 56...)
+    const firstMid=Math.floor((tStart-8)/24)*24+8;
+    for(let tm=firstMid;tm<=tEnd;tm+=24){
+      if(tm<tStart) continue;
+      const x=X(tm);
+      g+=`<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--line)"/>`;
+      g+=`<text class="n" x="${x.toFixed(1)}" y="${H-9}" text-anchor="middle">${fmtPT(tm).day}</text>`;
+    }
+    let path='';
+    for(let i=0;i<=120;i++){
+      const ti=tStart+i/120*span, yv=tideMLLWft(ti);
+      path+=(i?'L':'M')+X(ti).toFixed(1)+','+Y(yv).toFixed(1);
+    }
+    const nowFt=tideMLLWft(th), nextFt=tideMLLWft(th+0.1);
+    const dir=nextFt>=nowFt?'rising':'falling';
+    g+=`<path d="${path}" fill="none" stroke="var(--c1)" stroke-width="2.2"/>`;
+    g+=`<line x1="${X(th).toFixed(1)}" x2="${X(th).toFixed(1)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--c2)" stroke-dasharray="3 3"/>`;
+    g+=`<circle cx="${X(th).toFixed(1)}" cy="${Y(nowFt).toFixed(1)}" r="5" fill="var(--card)" stroke="var(--ink)" stroke-width="2.2"/>`;
+    g+=`<text x="${m.l+6}" y="${m.t+14}" class="k" style="font-size:12px">Golden Gate (station 9414290, ft above MLLW)</text>`;
+    strip.setAttribute('viewBox',`0 0 ${W} ${H}`);
+    strip.innerHTML=g;
+
+    const pt=fmtPT(th);
+    $('hSpdO').textContent=spdEl.value+' min/s';
+    $('hRead').innerHTML=`<b>${pt.day}, ${pt.time} PT</b> · Moon ${age.toFixed(1)} days old, ${phName} · Golden Gate <b>${nowFt.toFixed(1)} ft</b> above MLLW, ${dir} · ${spNeap}`;
+  }
+  playBtn.onclick=()=>{playing=!playing;playBtn.setAttribute('aria-pressed',playing?'true':'false');playBtn.textContent=playing?'Pause':'Play';lastT=0};
+  $('hNow').onclick=()=>{th=44;drawHero()};
+  spdEl.oninput=drawHero;
+  function tick(ts){
+    if(playing){
+      if(lastT){
+        const dt=Math.min(0.1,(ts-lastT)/1000);
+        th+=dt*(+spdEl.value)/60;
+        if(th>744) th-=720;
+        drawHero();
+      }
+      lastT=ts;
+    }
+    requestAnimationFrame(tick);
+  }
+  new ResizeObserver(drawHero).observe(strip);
+  drawHero();
+  requestAnimationFrame(tick);
+}
+
+/* ===== PART 1: DRAG THE MOON AND SUN ===== */
+{
+  const svg=$('b1Svg'), mEl=$('b1M'), sEl=$('b1S'), dEl=$('b1D');
+  const DM0=384400, A_M0=1.099, A_S=0.505, RANGE_M0=53.5;
+  let drag=null;
+  function draw(){
+    const ma=+mEl.value, sa=+sEl.value, dm=+dEl.value;
+    mEl.nextElementSibling.textContent=ma+'°';
+    sEl.nextElementSibling.textContent=sa+'°';
+    dEl.nextElementSibling.textContent=fmt(dm)+' km';
+    const mRel=(DM0/dm)**3; // relative to avg lunar
+    const sRel=0.4595;
+    // Combined quadrupole amplitude: sqrt(mRel^2 + sRel^2 + 2*mRel*sRel*cos(2*(ma-sa)))
+    const dAng=(ma-sa)*RAD;
+    const comb=Math.sqrt(mRel*mRel+sRel*sRel+2*mRel*sRel*Math.cos(2*dAng));
+    const pct=Math.round(comb*100);
+    const kind=Math.abs(Math.cos(dAng))>0.88?'spring tide (aligned)':Math.abs(Math.cos(dAng))<0.25?'neap tide (right angles)':'between spring and neap';
+    $('b1Big').textContent=pct+'%';
+    $('b1Tag').textContent=`of the average lunar tide · ${kind}`;
+    ms('b1Ms',[
+      [(A_M0*mRel).toFixed(2)+' µm/s²','Moon\'s stretching pull at the surface'],
+      [A_S.toFixed(2)+' µm/s²','Sun\'s stretching pull, 46% of average Moon'],
+      [Math.round(RANGE_M0*comb)+' cm','equilibrium range on a rigid ocean world'],
+      [Math.round(mRel*100)+'%','Moon\'s tide vs average, from distance cubed']
+    ]);
+    const W=420, H=290, cx=210, cy=145, Re=44;
+    const rm=78+(dm-356500)/(406700-356500)*34, rs=126;
+    const mR=ma*RAD, sR=sa*RAD;
+    let pts='';
+    for(let i=0;i<=96;i++){
+      const th=i/96*Math.PI*2;
+      const b=18*mRel*Math.cos(2*(th-mR))+18*sRel*Math.cos(2*(th-sR));
+      const r=Re+16+b;
+      pts+=(i?'L':'M')+(cx+r*Math.cos(th)).toFixed(1)+','+(cy-r*Math.sin(th)).toFixed(1);
+    }
+    pts+='Z';
+    const mx=cx+rm*Math.cos(mR), my=cy-rm*Math.sin(mR);
+    const sx=cx+rs*Math.cos(sR), sy=cy-rs*Math.sin(sR);
+    svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+    svg.innerHTML=`
+      <circle cx="${cx}" cy="${cy}" r="78" fill="none" stroke="var(--line)" stroke-dasharray="3 3"/>
+      <circle cx="${cx}" cy="${cy}" r="112" fill="none" stroke="var(--line)" stroke-dasharray="3 3"/>
+      <circle cx="${cx}" cy="${cy}" r="${rs}" fill="none" stroke="var(--line)" stroke-dasharray="2 4"/>
+      <line x1="${cx}" y1="${cy}" x2="${sx.toFixed(1)}" y2="${sy.toFixed(1)}" stroke="var(--c4)" stroke-dasharray="3 3"/>
+      <line x1="${cx}" y1="${cy}" x2="${mx.toFixed(1)}" y2="${my.toFixed(1)}" stroke="var(--c1)" stroke-dasharray="3 3"/>
+      <path d="${pts}" fill="var(--c1)" fill-opacity=".22" stroke="var(--c1)" stroke-width="2"/>
+      <circle cx="${cx}" cy="${cy}" r="${Re}" fill="var(--navy)"/>
+      <g data-drag="m" style="cursor:grab"><circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="15" fill="transparent"/><circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="9" fill="var(--card)" stroke="var(--c1)" stroke-width="2.5"/><text x="${(mx+13).toFixed(1)}" y="${(my+4).toFixed(1)}" class="k" style="fill:var(--c1)">Moon</text></g>
+      <g data-drag="s" style="cursor:grab"><circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="16" fill="transparent"/><circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="10" fill="var(--c4)"/><text x="${(sx+13).toFixed(1)}" y="${(sy+4).toFixed(1)}" class="k" style="fill:var(--ochre-t)">Sun</text></g>
+      <text x="${cx}" y="${H-8}" text-anchor="middle" style="font-size:12px">Bulges exaggerated; drag the Moon or Sun</text>`;
+  }
+  svg.addEventListener('pointerdown',e=>{
+    const g=e.target.closest('[data-drag]');
+    if(!g) return;
+    drag=g.dataset.drag;
+    svg.setPointerCapture(e.pointerId);
+  });
+  svg.addEventListener('pointermove',e=>{
+    if(!drag) return;
+    const r=svg.getBoundingClientRect();
+    const x=(e.clientX-r.left)/r.width*420-210;
+    const y=145-(e.clientY-r.top)/r.height*290;
+    const deg=((Math.atan2(y,x)*DEG)%360+360)%360;
+    if(drag==='m') mEl.value=Math.round(deg);
+    else sEl.value=Math.round(deg);
+    draw();
+  });
+  svg.addEventListener('pointerup',()=>{drag=null});
+  [mEl,sEl,dEl].forEach(el=>el.oninput=draw);
+  document.querySelectorAll('[data-b1]').forEach(b=>b.onclick=()=>{
+    const [m,s,d]=b.dataset.b1.split(',');
+    mEl.value=m; sEl.value=s; dEl.value=d; draw();
+  });
+  draw();
+}
+
+/* ===== PART 2: GOLDEN GATE 24-HOUR TIDE CLOCK ===== */
+{
+  const svg=$('c2Svg'), dayEl=$('c2Day'), stepBtn=$('c2Step');
+  let timer=null;
+  function findExtrema(dayIdx){
+    // Day 0 = Wed Dec 2 PT -> UTC hours 32..56
+    const t0=32+dayIdx*24, pts=[];
+    for(let m=0;m<=1440;m+=5) pts.push([m/60, tideMLLWft(t0+m/60)]);
+    const ex=[];
+    for(let i=1;i<pts.length-1;i++){
+      if(pts[i][1]>pts[i-1][1] && pts[i][1]>=pts[i+1][1]) ex.push({h:pts[i][0],v:pts[i][1],hi:true});
+      if(pts[i][1]<pts[i-1][1] && pts[i][1]<=pts[i+1][1]) ex.push({h:pts[i][0],v:pts[i][1],hi:false});
+    }
+    return {t0,pts,ex};
+  }
+  function fmtHr(h){
+    const mins=Math.round(h*60)%1440;
+    let hr=Math.floor(mins/60), mn=mins%60;
+    const ap=hr>=12?'PM':'AM';
+    hr=hr%12||12;
+    return `${hr}:${String(mn).padStart(2,'0')} ${ap}`;
+  }
+  function draw(){
+    const d=+dayEl.value;
+    dayEl.nextElementSibling.textContent=d===0?'Dec 2':`+${d} d`;
+    const {t0,pts,ex}=findExtrema(d);
+    const highs=ex.filter(e=>e.hi).sort((a,b)=>b.v-a.v);
+    const hh=highs[0]||ex[0];
+    // Mean lunar transit time at SF (-122.47 deg): when hour angle of Moon = 0
+    // At t0 (midnight PST = 08:00 UTC), Moon hour angle H_m = 15*(t0+0) + h - s - 122.47 - 180? Check:
+    // Actually local mean solar time at midnight PST is 00:00 (solar hour angle = 180 deg at 120W, 177.53 deg at 122.47W).
+    // Moon crosses overhead when solar hour angle + (h - s) = 0 -> solar hour angle = s - h -> local time (hrs) = ((s-h)/15 + 12) % 24
+    const aMid=astro(T0_MS+(t0+12)*3600000);
+    const moonOver=((((aMid.s-aMid.h)/15 + 12 + (122.47-120)/15)%24)+24)%24;
+    const moonUnder=(moonOver+12.42)%24;
+    const dayLabel=fmtPT(t0+12).day;
+    $('c2Big').textContent=fmtHr(hh.h);
+    $('c2Tag').textContent=`higher high tide on ${dayLabel} · Moon crosses ${fmtHr(moonOver)}`;
+
+    const W=340, H=290, cx=170, cy=145, R=106, rBase=66;
+    const angOf=hr=>(hr/24*Math.PI*2)-Math.PI/2; // midnight top, 6am right, noon bottom, 6pm left
+    let g=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="var(--line)" stroke-width="1.2"/>`;
+    g+=`<circle cx="${cx}" cy="${cy}" r="${rBase}" fill="none" stroke="var(--line)" stroke-dasharray="2 3"/>`;
+    for(let hr=0;hr<24;hr++){
+      const a=angOf(hr), r1=hr%6===0?R-8:R-4;
+      g+=`<line x1="${(cx+r1*Math.cos(a)).toFixed(1)}" y1="${(cy+r1*Math.sin(a)).toFixed(1)}" x2="${(cx+R*Math.cos(a)).toFixed(1)}" y2="${(cy+R*Math.sin(a)).toFixed(1)}" stroke="var(--muted)" stroke-width="${hr%6===0?1.3:.7}"/>`;
+    }
+    g+=`<text x="${cx}" y="${cy-R-10}" text-anchor="middle">midnight</text>`;
+    g+=`<text x="${cx+R+10}" y="${cy+4}" text-anchor="start">6 am</text>`;
+    g+=`<text x="${cx}" y="${cy+R+18}" text-anchor="middle">noon</text>`;
+    g+=`<text x="${cx-R-10}" y="${cy+4}" text-anchor="end">6 pm</text>`;
+    let path='';
+    pts.forEach(([hr,ft],i)=>{
+      const a=angOf(hr), r=rBase+(ft-3)*4.8;
+      path+=(i?'L':'M')+(cx+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1);
+    });
+    g+=`<path d="${path}" fill="none" stroke="var(--c1)" stroke-width="2.2"/>`;
+    ex.filter(e=>e.hi).forEach(e=>{
+      const a=angOf(e.h), r=rBase+(e.v-3)*4.8, isTop=e===hh;
+      g+=`<circle cx="${(cx+r*Math.cos(a)).toFixed(1)}" cy="${(cy+r*Math.sin(a)).toFixed(1)}" r="${isTop?6:4}" fill="var(--c1)" stroke="var(--card)" stroke-width="1.5"/>`;
+    });
+    const amO=angOf(moonOver), amU=angOf(moonUnder);
+    g+=`<circle cx="${(cx+(R-18)*Math.cos(amO)).toFixed(1)}" cy="${(cy+(R-18)*Math.sin(amO)).toFixed(1)}" r="7" fill="var(--ink)"/>`;
+    g+=`<circle cx="${(cx+(R-18)*Math.cos(amU)).toFixed(1)}" cy="${(cy+(R-18)*Math.sin(amU)).toFixed(1)}" r="7" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>`;
+    g+=`<text x="${cx}" y="${cy+4}" text-anchor="middle" style="font-size:12px">tide trace</text>`;
+    svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+    svg.innerHTML=g;
+
+    ms('c2Ms',ex.map(e=>[fmtHr(e.h),`${e.hi?'high':'low'}, ${e.v.toFixed(1)} ft`]));
+  }
+  dayEl.oninput=draw;
+  stepBtn.onclick=()=>{
+    if(timer){clearInterval(timer);timer=null;stepBtn.setAttribute('aria-pressed','false');stepBtn.textContent='Step through the month';return}
+    stepBtn.setAttribute('aria-pressed','true');stepBtn.textContent='Stop';
+    timer=setInterval(()=>{dayEl.value=(+dayEl.value+1)%29;draw()},700);
+  };
+  draw();
+}
+
+/* ===== PART 3: QUARTER-WAVE BAY RESONATOR ===== */
+{
+  const svg=$('r3Svg'), lEl=$('r3L'), hEl=$('r3H');
+  const TM2=12.4206*3600, W2=2*Math.PI/TM2, RF=2e-5;
+  // Complex wavenumber k = sqrt(w*(w + i*r)) / sqrt(g*h); amplification = 1 / |cos(k*L)|
+  function ampOf(Lkm, hm){
+    const c=Math.sqrt(G*hm), L=Lkm*1000;
+    const mod=Math.hypot(W2,RF), arg=Math.atan2(RF,W2);
+    const kr=Math.sqrt(W2*mod)*Math.cos(arg/2)/c;
+    const ki=Math.sqrt(W2*mod)*Math.sin(arg/2)/c;
+    const a=kr*L, b=ki*L;
+    // |cos(a + i b)| = sqrt(cos^2(a) + sinh^2(b))
+    const denom=Math.hypot(Math.cos(a),Math.sinh(b));
+    return 1/Math.max(denom,0.01);
+  }
+  function draw(){
+    const L=+lEl.value, h=+hEl.value;
+    lEl.nextElementSibling.textContent=L+' km';
+    hEl.nextElementSibling.textContent=h+' m';
+    const c=Math.sqrt(G*h), Tnat=4*L*1000/c/3600, Lres=c*TM2/4/1000, A=ampOf(L,h);
+    $('r3Big').textContent=A.toFixed(1)+'×';
+    $('r3Tag').textContent=`so a 1 m tide at the mouth becomes ${A.toFixed(1)} m at the head`;
+    ms('r3Ms',[
+      [Tnat.toFixed(1)+' h','natural sloshing period, 4L ÷ √(gh)'],
+      [Math.round(c*3.6)+' km/h','long-wave speed at this depth'],
+      [Math.round(Lres)+' km','length that would resonate with M2']
+    ]);
+    const W=480, H=240, m={l:42,r:16,t:24,b:34}, pw=W-m.l-m.r, ph=H-m.t-m.b;
+    const X=x=>m.l+x/800*pw, Y=y=>H-m.b-Math.min(10,y)/10*ph;
+    let g=`<text x="${m.l}" y="14" style="font-size:12px">range at head ÷ range at mouth</text>`;
+    for(const yv of [0,5,10]){
+      g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(yv).toFixed(1)}" y2="${Y(yv).toFixed(1)}" stroke="var(--line)"/>`;
+      g+=`<text class="n" x="${m.l-6}" y="${Y(yv)+4}" text-anchor="end">${yv}×</text>`;
+    }
+    for(const xv of [0,200,400,600,800]){
+      g+=`<text class="n" x="${X(xv).toFixed(1)}" y="${H-14}" text-anchor="middle">${xv} km</text>`;
+    }
+    g+=`<text x="${W-m.r}" y="${H-2}" text-anchor="end" style="font-size:11.5px">bay length</text>`;
+    if(Lres<=800){
+      const xr=X(Lres);
+      g+=`<line x1="${xr.toFixed(1)}" x2="${xr.toFixed(1)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--muted)" stroke-dasharray="4 3"/>`;
+      g+=`<text x="${Math.min(W-135,xr+6).toFixed(1)}" y="${m.t+12}" style="font-size:11.5px">natural period = 12.42 h</text>`;
+    }
+    let path='';
+    for(let x=0;x<=800;x+=4){
+      path+=(x?'L':'M')+X(x).toFixed(1)+','+Y(ampOf(x,h)).toFixed(1);
+    }
+    g+=`<path d="${path}" fill="none" stroke="var(--c1)" stroke-width="2.2"/>`;
+    g+=`<circle cx="${X(L).toFixed(1)}" cy="${Y(A).toFixed(1)}" r="6" fill="var(--c1)" stroke="var(--card)" stroke-width="2"/>`;
+    svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+    svg.innerHTML=g;
+  }
+  [lEl,hEl].forEach(el=>el.oninput=draw);
+  document.querySelectorAll('[data-r3]').forEach(b=>b.onclick=()=>{
+    const [L,h]=b.dataset.r3.split(',');
+    lEl.value=L; hEl.value=h; draw();
+  });
+  $('r3Tune').onclick=()=>{
+    const h=+hEl.value, Lres=Math.round(Math.sqrt(G*h)*TM2/4/1000/5)*5;
+    lEl.value=Math.max(20,Math.min(800,Lres)); draw();
+  };
+  draw();
+}
+
+/* ===== PART 4: BUILD THE GOLDEN GATE TIDE (37 NOAA CONSTITUENTS) ===== */
+{
+  const MAJOR=[
+    ['M2','Moon, twice a day',12.42,58],
+    ['K1','Moon and Sun, tilt',23.93,37],
+    ['O1','Moon, tilt',25.82,23],
+    ['S2','Sun, twice a day',12.00,14],
+    ['N2','Moon, distance',12.66,12],
+    ['P1','Sun, tilt',24.07,11],
+    ['Q1','Moon, distance and tilt',26.87,4],
+    ['K2','Moon and Sun, tilt',11.97,4]
+  ];
+  const MAJOR_NAMES=new Set(MAJOR.map(m=>m[0]));
+  const OTHER_NAMES=TERMS.map(t=>t.name).filter(n=>!MAJOR_NAMES.has(n));
+  const CHIP_KEYS=[...MAJOR.map(m=>m[0]),'OTHER'];
+  let active=new Set(['M2']);
+
+  // Precompute baseline All-37 error once
+  function evalErr(allowSet){
+    let sumCm=0, sumMin=0;
+    const rng=allowSet.size<5?120:20;
+    for(const [th,vNoaa,isHi] of HILO14){
+      let bt=th, bv=tideMSL(th,allowSet);
+      for(let k=-rng;k<=rng;k+=2){
+        const tk=th+k/60, vk=tideMSL(tk,allowSet);
+        if((isHi && vk>bv)||(!isHi && vk<bv)){bv=vk;bt=tk}
+      }
+      // Fine 1-min refine around bt
+      for(let k=-2;k<=2;k++){
+        const tk=bt+k/60, vk=tideMSL(tk,allowSet);
+        if((isHi && vk>bv)||(!isHi && vk<bv)){bv=vk;bt=tk}
+      }
+      sumCm+=Math.abs(bv-vNoaa)*100;
+      sumMin+=Math.abs(bt-th)*60;
+    }
+    return {cm:sumCm/HILO14.length, min:sumMin/HILO14.length};
+  }
+  const ALL_SET=new Set(TERMS.map(t=>t.name));
+  const BASE37=evalErr(ALL_SET);
+
+  const chipsEl=$('f4Chips'), tblEl=$('f4Tbl'), svg=$('f4Svg');
+  CHIP_KEYS.forEach(k=>{
+    const b=document.createElement('button');
+    b.type='button'; b.dataset.k=k; b.textContent=k==='OTHER'?'other 29':k;
+    b.onclick=()=>{
+      if(active.has(k)){if(active.size>1) active.delete(k)} else active.add(k);
+      draw();
+    };
+    chipsEl.appendChild(b);
+  });
+
+  function currentSet(){
+    const s=new Set();
+    for(const k of active){
+      if(k==='OTHER') OTHER_NAMES.forEach(n=>s.add(n));
+      else s.add(k);
+    }
+    return s;
+  }
+
+  function draw(){
+    const allow=currentSet();
+    [...chipsEl.children].forEach(b=>b.setAttribute('aria-pressed',active.has(b.dataset.k)?'true':'false'));
+    const err=evalErr(allow);
+    $('f4Big').textContent=(err.cm<10?err.cm.toFixed(1):Math.round(err.cm))+' cm';
+    $('f4Tag').textContent=`average miss at NOAA's 54 highs and lows; timing off by ${err.min<10?err.min.toFixed(1):Math.round(err.min)} min on average`;
+    let ampSum=0;
+    for(const t of TERMS) if(allow.has(t.name)) ampSum+=t.amp*100;
+    const ratio=err.cm/BASE37.cm;
+    ms('f4Ms',[
+      [String(allow.size),allow.size===1?'constituent':'constituents'],
+      [Math.round(ampSum)+' cm','sum of their amplitudes'],
+      [(ratio<1.05?'1.0×':ratio.toFixed(ratio<10?1:0)+'×'),`error vs the full 37 (${BASE37.cm.toFixed(1)} cm)`]
+    ]);
+
+    tblEl.innerHTML=MAJOR.map(([n,c,p,a])=>`<tr class="${active.has(n)?'on':'off'}"><td><b>${n}</b></td><td>${c}</td><td class="n">${p.toFixed(2)} h</td><td class="n">${a} cm</td></tr>`).join('');
+
+    const W=520, H=270, m={l:36,r:12,t:22,b:28}, pw=W-m.l-m.r, ph=H-m.t-m.b;
+    const tS=8, tE=8+14*24; // Dec 1 00:00 PT to Dec 15 00:00 PT
+    const X=t=>m.l+(t-tS)/(tE-tS)*pw;
+    const Y=ft=>H-m.b-(ft-(-2))/10*ph;
+    let g=`<text x="${m.l}" y="14" style="font-size:12px">ft above MLLW</text>`;
+    for(const yv of [-2,0,2,4,6,8]){
+      g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(yv).toFixed(1)}" y2="${Y(yv).toFixed(1)}" stroke="var(--line)" stroke-dasharray="${yv===0?'':'2 3'}"/>`;
+      g+=`<text class="n" x="${m.l-6}" y="${Y(yv)+4}" text-anchor="end">${yv}</text>`;
+    }
+    for(const day of [1,5,9,13]){
+      const td=8+(day-1)*24;
+      g+=`<text class="n" x="${X(td).toFixed(1)}" y="${H-8}" text-anchor="middle">Dec ${day}</text>`;
+    }
+    let path='';
+    const N=336;
+    for(let i=0;i<=N;i++){
+      const ti=tS+i/N*(tE-tS);
+      path+=(i?'L':'M')+X(ti).toFixed(1)+','+Y(tideMLLWft(ti,allow)).toFixed(1);
+    }
+    g+=`<path d="${path}" fill="none" stroke="var(--c1)" stroke-width="1.6"/>`;
+    for(const [th,vMsl] of HILO14){
+      const ft=(vMsl+MSL_MLLW)*FT;
+      g+=`<circle cx="${X(th).toFixed(1)}" cy="${Y(ft).toFixed(1)}" r="2.7" fill="var(--ink)"/>`;
+    }
+    svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+    svg.innerHTML=g;
+  }
+  $('f4Next').onclick=()=>{
+    for(const k of CHIP_KEYS){if(!active.has(k)){active.add(k);break}}
+    draw();
+  };
+  $('f4M2').onclick=()=>{active=new Set(['M2']);draw()};
+  $('f4All').onclick=()=>{active=new Set(CHIP_KEYS);draw()};
+  draw();
+}
+
+/* ===== PART 5: WIND THE CLOCK BACK (MOON RECESSION) ===== */
+{
+  const svg=$('m5Svg'), maEl=$('m5Ma');
+  // Earth-Moon angular momentum conservation:
+  // L_orb(a) = mu * sqrt(G*(Me+Mm)*a); L_rot = I_e * omega_e; L_tot = const
+  // Using standard values: I_e = 8.034e37 kg m^2, mu = 7.253e22 kg, G(Me+Mm) = 4.035e14 m^3/s^2, a0 = 3.844e8 m
+  const A0=384400e3, IE=8.034e37, MU=7.253e22, GM=4.035032e14, OM0=2*Math.PI/86164.09;
+  const LORB0=MU*Math.sqrt(GM*A0), LTOT=LORB0+IE*OM0;
+  function dayHrsAtDist(a_m){
+    const lorb=MU*Math.sqrt(GM*a_m);
+    const om=(LTOT-lorb)/IE;
+    // Solar day from sidereal angular rate om: 2pi/(om - om_earth_orbit)
+    const omOrb=2*Math.PI/(365.2422*86400);
+    return 2*Math.PI/(om-omOrb)/3600;
+  }
+  function draw(){
+    const ma=+maEl.value;
+    maEl.nextElementSibling.textContent=ma+' Ma';
+    const dLong=A0-ma*1e6*0.0216, dNow=A0-ma*1e6*0.038;
+    const hLong=dayHrsAtDist(dLong), hNow=dayHrsAtDist(dNow);
+    const daysYr=Math.round(365.2422*24/hLong);
+    $('m5Big').textContent=hLong.toFixed(1)+' h';
+    $('m5Tag').textContent=`day length ${ma} million years ago at the long-run rate; today's rate gives ${hNow.toFixed(1)} h`;
+    ms('m5Ms',[
+      [fmt(Math.round(dLong/1000))+' km',`Moon's distance, ${(dLong/A0*100).toFixed(1)}% of today`],
+      [String(daysYr),'days in a year'],
+      [fmt(Math.round(dNow/1000))+' km','distance at today\'s 3.8 cm/yr']
+    ]);
+    const W=480, H=235, m={l:42,r:16,t:18,b:34}, pw=W-m.l-m.r, ph=H-m.t-m.b;
+    const X=x=>m.l+x/1000*pw, Y=h=>H-m.b-(h-18)/6.5*ph;
+    let g='';
+    for(const hv of [18,20,22,24]){
+      g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(hv).toFixed(1)}" y2="${Y(hv).toFixed(1)}" stroke="var(--line)"/>`;
+      g+=`<text class="n" x="${m.l-6}" y="${Y(hv)+4}" text-anchor="end">${hv} h</text>`;
+    }
+    for(const xv of [0,250,500,750,1000]){
+      g+=`<text class="n" x="${X(xv).toFixed(1)}" y="${H-14}" text-anchor="middle">${fmt(xv)}</text>`;
+    }
+    g+=`<text x="${W-m.r}" y="${H-2}" text-anchor="end" style="font-size:11.5px">millions of years ago</text>`;
+    let pNow='', pLong='';
+    for(let x=0;x<=1000;x+=20){
+      pNow+=(x?'L':'M')+X(x).toFixed(1)+','+Y(dayHrsAtDist(A0-x*1e6*0.038)).toFixed(1);
+      pLong+=(x?'L':'M')+X(x).toFixed(1)+','+Y(dayHrsAtDist(A0-x*1e6*0.0216)).toFixed(1);
+    }
+    g+=`<path d="${pNow}" fill="none" stroke="var(--c1)" stroke-width="2.2"/>`;
+    g+=`<path d="${pLong}" fill="none" stroke="var(--c3)" stroke-width="2.2"/>`;
+    // Fossil measurements: Wells 1963 (380 Ma, 21.4..22.8 h centered 21.9) and Williams 2000 (620 Ma, 21.9 ± 0.4 h)
+    const fos=[[380,21.9,21.4,22.8,'Wells corals'],[620,21.9,21.5,22.3,'S. Australian tidal beds']];
+    fos.forEach(([fx,fy,lo,hi,lab])=>{
+      g+=`<line x1="${X(fx).toFixed(1)}" x2="${X(fx).toFixed(1)}" y1="${Y(hi).toFixed(1)}" y2="${Y(lo).toFixed(1)}" stroke="var(--ink)" stroke-width="1.6"/>`;
+      g+=`<circle cx="${X(fx).toFixed(1)}" cy="${Y(fy).toFixed(1)}" r="4" fill="var(--ink)"/>`;
+      g+=`<text x="${(X(fx)+6).toFixed(1)}" y="${(Y(hi)-4).toFixed(1)}" style="font-size:11.5px">${lab}</text>`;
+    });
+    g+=`<line x1="${X(ma).toFixed(1)}" x2="${X(ma).toFixed(1)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--muted)" stroke-dasharray="3 3"/>`;
+    g+=`<circle cx="${X(ma).toFixed(1)}" cy="${Y(hLong).toFixed(1)}" r="5" fill="var(--c3)" stroke="var(--card)" stroke-width="1.5"/>`;
+    svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+    svg.innerHTML=g;
+  }
+  maEl.oninput=draw;
+  draw();
+}
+
+/* ===== PART 6: SEND A TSUNAMI TOWARD SHORE (SHOALING & GREEN'S LAW) ===== */
+{
+  const svg=$('s6Svg'), xEl=$('s6X'), hEl=$('s6H'), pEl=$('s6P'), goBtn=$('s6Go');
+  // Distance from shore d_km: slider u in [0..1000] maps left (3700 km) to right (0 km)
+  // Left 55% of plot = deep ocean 3700..300 km; Right 45% = stretched last 300..0 km (slope 300->100 km, shelf 100->0 km)
+  function uToDistKm(u){
+    if(u<=550) return 3700-(u/550)*3400;
+    return 300-((u-550)/450)*300;
+  }
+  function depthAt(dkm){
+    if(dkm>=300) return 4000+120*Math.sin(dkm/220);
+    if(dkm>=100){
+      const t=(dkm-100)/200; // 0 at 100km, 1 at 300km
+      return 200+(4000-200)*(t*t*(3-2*t));
+    }
+    return 10+(200-10)*(dkm/100);
+  }
+  function timeToShoreHrs(dkm){
+    const steps=200, dx=dkm*1000/steps;
+    let t=0;
+    for(let i=0;i<steps;i++){
+      const d=(i+0.5)*dkm/steps;
+      t+=dx/Math.sqrt(G*depthAt(d));
+    }
+    return t/3600;
+  }
+  let anim=null;
+  function draw(){
+    const u=+xEl.value, h0=+hEl.value, perMin=+pEl.value;
+    const dkm=uToDistKm(u), dep=depthAt(dkm), spd=Math.sqrt(G*dep);
+    const kmh=spd*3.6, waveH=h0*(4000/dep)**0.25, lamKm=spd*perMin*60/1000;
+    const eta=timeToShoreHrs(dkm);
+    xEl.nextElementSibling.textContent=dkm>=100?fmt(Math.round(dkm))+' km':dkm.toFixed(0)+' km';
+    hEl.nextElementSibling.textContent=h0.toFixed(2)+' m';
+    pEl.nextElementSibling.textContent=perMin+' min';
+    const pace=kmh>550?'jetliner pace':kmh>200?'fast train pace':kmh>60?'highway speed':'sprinter pace';
+    $('s6Big').textContent=Math.round(kmh)+' km/h';
+    $('s6Tag').textContent=`at ${fmt(Math.round(dkm))} km from shore, in ${fmt(Math.round(dep))} m of water: ${pace}`;
+    ms('s6Ms',[
+      [waveH.toFixed(2)+' m','wave height here (Green\'s law)'],
+      [(lamKm>=10?Math.round(lamKm):lamKm.toFixed(1))+' km','wavelength = speed × period'],
+      [(eta>=1?eta.toFixed(1)+' h':Math.round(eta*60)+' min'),'until it reaches shore'],
+      [fmt(Math.round(dep))+' m','water depth']
+    ]);
+
+    const W=480, H=230, m={l:10,r:10,t:44,b:22}, pw=W-m.l-m.r, surfY=72, botY=H-m.b;
+    const X=uu=>m.l+uu/1000*pw;
+    // Depth plotted on square-root scale
+    const Yd=d=>surfY+Math.sqrt(d/4300)*(botY-surfY);
+    let seaPoly=`M${X(0)},${surfY} L${X(1000)},${surfY} `;
+    let bedPts=[];
+    for(let uu=1000;uu>=0;uu-=10) bedPts.push(`${X(uu).toFixed(1)},${Yd(depthAt(uToDistKm(uu))).toFixed(1)}`);
+    seaPoly+='L'+bedPts.join(' L')+' Z';
+    let landPoly=`M${X(0)},${botY} L${X(1000)},${botY} L${bedPts.join(' L')} Z`;
+    // Wave bump at probe u
+    const px=X(u), bumpH=Math.min(34,8+waveH*9), bumpW=Math.max(8,Math.min(38,lamKm/7));
+    let wavePath='';
+    for(let uu=0;uu<=1000;uu+=4){
+      const xx=X(uu), dx=(xx-px)/bumpW;
+      const dy=bumpH*Math.exp(-dx*dx*2.2);
+      wavePath+=(uu?'L':'M')+xx.toFixed(1)+','+(surfY-dy).toFixed(1);
+    }
+    svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+    svg.innerHTML=`
+      <defs><linearGradient id="seaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#8fa0e3" stop-opacity=".55"/><stop offset="100%" stop-color="#3a4ba0" stop-opacity=".85"/></linearGradient></defs>
+      <path d="${seaPoly}" fill="url(#seaG)"/>
+      <path d="${landPoly}" fill="#d6d2c5"/>
+      <line x1="${X(550).toFixed(1)}" x2="${X(550).toFixed(1)}" y1="${surfY-8}" y2="${botY}" stroke="var(--ink)" stroke-opacity=".35" stroke-dasharray="3 3"/>
+      <path d="${wavePath}" fill="none" stroke="var(--c2)" stroke-width="2.4"/>
+      <line x1="${px.toFixed(1)}" x2="${px.toFixed(1)}" y1="${surfY-bumpH-6}" y2="${Yd(dep).toFixed(1)}" stroke="var(--ink)" stroke-dasharray="2 2"/>
+      <text x="${m.l+4}" y="18" style="font-size:12px">deep ocean, 3,400 km</text>
+      <text x="${W-m.r-4}" y="18" text-anchor="end" style="font-size:12px">last 300 km, stretched</text>
+      <text x="${Math.min(W-52,Math.max(24,px+6)).toFixed(1)}" y="34" class="k" style="font-size:11.5px">probe</text>
+      <text x="${m.l+6}" y="${botY-6}" style="font-size:11.5px;fill:var(--ink)">depth on a square-root scale</text>`;
+  }
+  [xEl,hEl,pEl].forEach(el=>el.oninput=draw);
+  goBtn.onclick=()=>{
+    if(anim){cancelAnimationFrame(anim);anim=null;goBtn.setAttribute('aria-pressed','false');goBtn.textContent='Release the wave';return}
+    xEl.value=0; goBtn.setAttribute('aria-pressed','true'); goBtn.textContent='Stop';
+    let last=0;
+    function step(ts){
+      if(last){
+        const dt=(ts-last)/1000;
+        const u=+xEl.value, dkm=uToDistKm(u), spd=Math.sqrt(G*depthAt(dkm));
+        // Advance visibly faster in deep ocean and slow on shelf
+        const du=dt*(u<550?140:140*(spd/198));
+        if(u+du>=998){xEl.value=998;draw();anim=null;goBtn.setAttribute('aria-pressed','false');goBtn.textContent='Release the wave';return}
+        xEl.value=(u+du).toFixed(1);
+        draw();
+      }
+      last=ts; anim=requestAnimationFrame(step);
+    }
+    anim=requestAnimationFrame(step);
+  };
+  draw();
+}
+
+/* ===== PART 7: HOW MUCH WATER DOES IT MOVE? ===== */
+{
+  const mEl=$('q7M'), muEl=$('q7Mu'), dipEl=$('q7Dip');
+  function draw(){
+    const mw=+mEl.value, mu=+muEl.value, dip=+dipEl.value;
+    mEl.nextElementSibling.textContent=mw.toFixed(1);
+    muEl.nextElementSibling.textContent=mu+' GPa';
+    dipEl.nextElementSibling.textContent=dip+'°';
+    const M0=10**(1.5*mw+9.1); // N m
+    const volKm3=(M0/(mu*1e9))*Math.sin(dip*RAD)/1e9;
+    // Rough Wells & Coppersmith scaling: log10(A_km2) ~ Mw - 4.0 -> M9 ~ 100,000 km2
+    const areaKm2=10**(mw-4.0);
+    const slipM=M0/(mu*1e9*areaKm2*1e6);
+    const tahoe=volKm3/148;
+    const vStr=volKm3<0.01?'~0 km³':volKm3<1?volKm3.toFixed(2)+' km³':volKm3<10?volKm3.toFixed(1)+' km³':fmt(Math.round(volKm3))+' km³';
+    $('q7Big').textContent=vStr;
+    $('q7Tag').textContent=dip===0?'pure horizontal slip lifts almost no water':`of seawater lifted, about ${tahoe<0.05?tahoe.toFixed(3):tahoe<1?tahoe.toFixed(2):tahoe.toFixed(1)} Lake Tahoes`;
+    const bars=[
+      ['This earthquake',volKm3,true],
+      ['M9 megathrust, stiff rock',173,false],
+      ['Lake Tahoe',148,false],
+      ['Lituya Bay rockslide',0.031,false]
+    ];
+    $('q7Rows').innerHTML=bars.map(([lab,val,me])=>{
+      const pct=val<=0?0:Math.max(1,Math.min(100,(Math.log10(Math.max(val,0.001))+3)/6*100));
+      const vs=val<=0?'0 km³':val<0.1?val.toFixed(3)+' km³':val<10?val.toFixed(1)+' km³':fmt(Math.round(val))+' km³';
+      return `<div class="row${me?' me':''}"><span>${lab}</span><div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div><em>${vs}</em></div>`;
+    }).join('');
+    const exp=Math.floor(Math.log10(M0)), mant=M0/10**exp;
+    ms('q7Ms',[
+      [`${mant.toFixed(1)}×10<sup>${exp}</sup> N·m`,'seismic moment'],
+      [(slipM<10?slipM.toFixed(1):Math.round(slipM))+' m','average slip for typical rupture area'],
+      [fmt(Math.round(areaKm2))+' km²','typical rupture area (rough scaling)']
+    ]);
+  }
+  [mEl,muEl,dipEl].forEach(el=>el.oninput=draw);
+  document.querySelectorAll('[data-q7]').forEach(b=>b.onclick=()=>{
+    const [m,mu,d]=b.dataset.q7.split(',');
+    mEl.value=m; muEl.value=mu; dipEl.value=d; draw();
+  });
+  draw();
+}
+
+/* ===== PART 8: PACIFIC TRAVEL TIMES FROM REAL 1° ETOPO20 BATHYMETRY ===== */
+{
+  const PG={"rows":120,"cols":180,"lat0":64,"lon0":115,"smax":86.0523,"rle":"~cAEGGHHHGGFED~'EDCCC~jADEGFDAAFFEELHHKMMJF~jAF~(HGGGFFEEEDC~lAEG~(IHDDJJHGIKKHIJLJIAAHK~MAFGDAADC~-AFIPUPKJJIHHGGGFFFEEC~kADFIIJ~+KFGG~)AGKMOMKL~LAHJIGGE~,ANMWfnppogSLJHHHGFGFFEEDC~0ACAAACE~VADHHIIJ~*KIIIF~+AFIHLO~EAE~(AGKKJIAAADEFNSiZOjqr~'srpnWK~'IHGGFFE~'DC~+ACHAAJJIKMMQOIJ~PADGHIIJKLKIIKKJEGF~+ADHJK~?AH~+IGHJKLKHGAAAEFTrrsshTdqss~'tsslVSONJIHGGFFF~(EDDC~'AEEHKKOhswtsroXOH~PAFGHHIJJHIKKJHHF~-AE~>AFIJKKKJJJKLNORQKE~)AOprttsnags~+tsrrnhLJH~)G~)FEAAKJADJMXnxxuuttsrqndLAFD~KACEEFGGHHIJJIHFDG~FAGIJKLLNLLLKKLPSTLE~*AYsstutofot~*utttsspYPNJHJIHHGGGFEAADFKDGMZsxwvtsstqssrpmhJ~RADFHIIHIGDCF~EAEHIKLNRRNNRQONNPSLE~)AXpwcisutpt~'utqsuuuttssrrpkhSKJIHFAAACFIKOWmyyywwvvuttrrqqonndME~RAEDDDGGFGG~EACDGGGFJYbZXVTRPPRMF~)AX0y2XXfrqtttsshjdarutttsssqkkgVOGFEEGIGQaqxzxvuppsuvvuutsrqponnfLIJ~TAEFE~KACAGXeedbZWUTRKF~'AQr0zruz2wkinqt~'upga~'tsrpmhcLGHJQboux01zy~)xwtvvvstutssrqpmnTAEF~SACED~MADPccbZZYWTRMHAAFYf241vuwwz0tqcJVZdkgUXrrqkNQPSQPWpy1321yxyyyxxxyxwuvuvvvuuttt~'sronYFKJ~RACCE~KADADOYbbaZYXVTPNAALq131210wptxy041udlVQUbVXPSbjntz24310zyyyxyzzz~'yzzyxwwvusttsr~'sqomiULF~RACC~KAHAAKRX~(aZXYJFMl45223230quyzxzyy1342232223445431000~3zyyxwwusssuttsssqqoniaN~|AJAAHPU~'abdhPMSw75~*30u0111zyzzz~(0z~-1~(0~.zyyxxwwvvuttuttrrponkjiV~_AKM~<AIKAFFPaccfimnbQe57~(3~'42uw42~(1~'212332211122111~'0z~,0z~'yx~'wvvuuuttooomllkUH~wAFTPAHQVopqqppagl540111234~'51x644321~43211~10zzzyyxxxwwwvvvuusponlmmjYI~uAKXZKAHlpqqqpZhgv61z001233344455r6544~7321110100~*1000zzyyyxx~'wvuutrnklmmmgI~tALdbRFFKbopaOPUl282011012333~'45xy43544~*3~(43~(42~21000zyyyxxwwwvwvutspklnnmiL~sANdjYMHAIPZLHRk5/6211~'233~'4334zl53353443~-454~'3223~'211212~'100zzyywwxwvvvuutsrnmnnokJ~[AGH~8AIkqoiS~'ADEUx+5112~'3~'233321110x30235~-453~'4~*3~'2122201~'0zyx~(wvvvuuttsqqooolL~YAFIKGE~3ALQaUrsssaAHAANau5610012~*3221101011s310244344554~'533444~+3~'2~(1000zyyyxxww~'vuutssrqpnmnM~XAEKKLKI~2AdpprrsrsqaAMXRm342~'12~,320012221q311233433~'455~)4~*32202221~*0z~'yxxwwvvuutsrpppmooT~XACFHFHZ~)AC~*APnpqpjjnnpWAAVh53012223334~*320023441p31x02~)3~,43422~(3212221000zzz~(yxyyxwwwvututrrrpqmU~UADEFGFHKYs~'ACDAADCAAAOhippcZYikdOAAQl5111222~+32220z0113334541yz2232232~'433321333233322122100122210yz0~'1000zxw~(xwwvqd~UAEIWeelpuwAACCDEEFGFAAATbhgmdgmhcRAAEWo5112~-32220wz~'122zy431xy12223332232212~'310~(2323~(2110z012~(100zzzyy~'xwurN~SAEIhnprtwyy~'ACAAEGFEAAARefbWhjMMMAAGa04223344344333210zxux0z0100s1542wty022123022112343321322~+3~)2~-1~(0zzzyyxwua~QACCGgoruvxyzz~)ACEGGFAAAJffUMWT~(ASu72333~(43332ysx0zy01221110x321uuuv0101101323433345~(4~(343332~(122212~'1~'0z0zzyxwvrd~QADLorvwxyz0z~(ADEFGGFAAAGNKJ~*AEZ433344455444321zvxxw02344321zgxzzzytvwxwwuu1334455~.4~*3~'2~,1011100~'zyxvtpR~OACDZrvwxyz0zz~(ACEFGGFCDFHI~)ALQRh2711~'4~'54331zwtuz344544322mwwuxwrqpsurp1344455443433~*4~*3222~*10zz011000zzzyywwveN~NADLqvxy011100~)ACEFGHGHIG~'ALQZljWXz813334~(54332xrsy2~)5334t00tqprnnyzyty333~'4213233~*43222333~'2~'1~(0zz0zzyyxxxwwvrZSQ~JADEJnvy0~'100z~)ACDEFGHJIHAANShuwvmWev9133450444320yyrmu13~)54331ry10110011230133~(4321y023344432111223332221~'0~(ywxwwxvwxwwvtmWYR~GACDHPaqx0~(10zw~)ACDEFFHIMOAIitxvvuobgv/3445531425430xvtx3~+43341y101100y1112z~'3~'4321y133444322111~'233210z~,yxxwwvwvvuutmccAAD~DADJRWlow0~(10zx~)ACDFFGHJQPISrxxxvwnfgt9344~(5~'43111233~)433312z0z1y010~'1011~+32223~(4322112~'10zzyyxxwwx~(yxxwwvvvuutrnhKAGF~BACFSVYpuuz~(10zy~*ADGGHHNVQWsyqxyxwpkkt5444~'54441~-4544~'321xyz110yzz1110y00~'1222022~(34433221zyzz0z0zzyyxxwwxxxyxxx~'wvvurpohLALG~4A~'CACEHJEDCAAEUVWmzxwz~'100z~*AFGHIKWVNhtrtuzywspmrp94445455443555~+4~(34343321011wpsux100xyzzz01120122334443~'210zzy~'z~'ywwwvwyxxxwvwwvvttrsrLCAI~2ACDEEFEEKZfSKFDAADRWWn0yxy1211000~)AEGHHJVXSZwzwyvyzxxqnra+3w12344242455544433432232445554432221ywuq010w~'xyz010vyz12~'322211100zzzyyyzyyxww~)xwwwvvvutttsbGAAXF~0AFMRORUXcinoaIFAAAPNYmzxyz1221001~(AEGIJKUaMVwwwzzzt1zyvnnbwtw1234443~'45~'4323344~*543332210uyus0xxwuwwyz00yxyz0121222~'100zz~)y~(xyy~'xwvvutvuuusrjFAMYG~.ACHbfegilnmoppKGDAAPGHryxz02221101~'ACFGNRaYTex2woosxqx1zwmjlorwzvx233233~*434555454555~'433322100vppldlfizyyzzyyy~'z0~+1000z~*yxxxyyyxwxxwwvuvtuuutrYHAUR~.ACIeqrppr~(qMGECDPEbXyy1~)212AAADFGAYUSSg13wvkuxvzx1zxoen3y24211z2yy0343310z12445355544~+32111zuvwwuiblwzzyxy~(xy00~)1000zy~'zyx~(yxx~(wvvvuutsrsqLAFaR~-ADTo~)sjalrlJFEKRDOShx1~'23323AADFGAYtrst342zxxvuxzwzzxreny~'413x1xs22210x21034453434333112~(32110yw~(yjmfrqsyyxwvvwz12211~'211210zzzyzzzyyyxvww~'v~(uttsnSIJiR~,AHfo~'spRFJZjnfaXONEIHSky11221333EEFFKAfz23232023331vzzyyxvmmqw66323332xzz002~'02334423322zyqz0z02322100zyzzyxuvwwrrtkxyxwxz1~(2~'322101~'0zzyyyxwwu~(vuuuvttsqpkiojP~+AFiossqRJGFFOdTGCAAAELFWXcry~'233IKOgnYfw02230y2~(32vxyyxsqomv52122231yzyywtwzyw131333222xmnmloux01121100ywvuxwxxwxnmfUg00011~-210~(10zzyyzxxxwvuuutuuuttsrqponnSG~*AEbnqoNEDDCCGhfdFSfFAAOfkecKt02122MPXlpmgp2332213~(42v~'ywnsnkrytuv13310sx03vyxt1~*2zsprortrwx00210utsvxzyzz~'yxwmPV20011~-20~(1000yzzyyxxvvvuuutttssqqpnopqN~+ANkmhPECAAAUuxwwrnmJAAAbbqegbw134ehoqspYl0332233445440xyz0yxprtls0wvty11331y11yyv0wzxv110uvpttqvyuuwyzzzqqnrstz~(1zzxwutAs001~,2321110~'10zzyzyxxwwwvuuutssrrqopppra~,AYdVJEAAAEmxwrrlmmnjtllXAAAKq6+8rstusZMbz21012344543y~(zyrounrx211y133233232y10zxxv01rhqsrtutvxsrwuqlmutruz0~)21zwuwt1001233~(233222~*10zyyyvvwvuvuutttqrqpprrqopf~,AGF~(AMuuokuwyvhjZfSMMAAAMWYOputsoAAXxtsz112~'4zy00yyzysotno060puvzx32333221001zy01xssusuvwsyzxrsnsx0110w1122232210yyzz0012322111~)2~)100zyywwvuuutttsstsrrqqrssroptZT~0AXtwuqngfcPIVaisrgroolenrsutdAAhwnsy1212343xy00yzzysntkm12yy1y2v3443332zy1z001121120xvvy000yzx12211uwz12221232200z0112~*1222~(100zz0zzzyywxwwuuttstussrpqqptpooqtthS~.AahZXRHJNYUbggnurpvwxyxxvusrhAGpptx00233221w00zyzzytqugt3w042z20x5412x2zv00121333111xuw0211z0~'2zywxz02223233221122332~'1~'2100~)z00~'zyxxwxwvv~'utttqqsttqooqrsrsscoRMG~+ACDEFVZgkorusotutwyyxvvvuoFAEFb51133432zv000yyzyrrqfz513~'4122433xz1y1yzy103332zwvy21232233110zzz0x022~)3222333~'211100~,z00~'zyyxwxw~(vuuttsquttrqopqrrqqqrutUH~,ADJaihluuurqsvwyzzxuvvrtKFGAV101334442vz1zyyywosel931454~'543332zzuu11t0z22333w0232121333131112zyy~'232232223332~(1000zzzyy~(z00zz~'yxww~)v~'ustttrqpopqrqqssuvxnIH~)ADEUbmp~(uqoqtwz0wvttkNQJRIIf32334443vy0zyvupqrv+5x13~)4001230y0wyuywxw12331334312yz~)23210z1122210220111221112110~'z0~*z0zzyzyyxxwww~)vuusttsrqpopqqrru~'vuvrXJFAAADGZlqr~'tmRQGUfnuwpQVbEDLAEGM7333~'4yyzzwusy464112345~'43x231zsnyvoioxrxz1~(34552013221110010y0z01100210100~'122110~(z000~,zyyxxxwww~(vutt~'sqpopqrrt~'vu~(tVEAAGfkposrqjaUACAAOcUYgVZMEFLGHJG043~'43wzzzxtrz00ssz01344~'3z221rsnwxwtxxsuy11~'235554432330vtzxytxyz11x011010100111011000~,z0z~)yxwwxwwwvvvutrqorrsqppqrsttvvuu~'tsqqXAAMfnqpnplL~,AHeeNKbdkcIPGY6345541uvwstkikryvruuoz011~'2110susyyutmwloy01~'234~'54443zzx00ystvwzzwx0110010z0~(1000~,z0z~)yxx~'wvvvuttrrsprqqoprrstuuttssstsrrpqaAAMZQKUdT~'AD~)AhaGVipwgOLAc734440yrtqlsoroinriojVihnp0zy~'0wwwx0xwqsuskz1223245443234432110100uvvyxwy011z~'0z0011~)0zyy~'z0zz~'yxxxwwvv~*ututsrqppprqstttstsssrrqqpkeMAAAD~1AhJEOqvoFIAAS7233yxwlytwqmmorjljgiaixbrywlywvzxyxwzzyyntulw012223343ws0444322000zyvwtuwxyz100100yy01~*0z~*yz~(xwxwvvuvuv~'utututtsrpp~'qrrstsssrrrqoiccWFAJP~0AJAAIkdHQuANW92331uqyyxxvuupkoosstrmxvruxwvplvw~+ysyotz13423332uw132444310yyyxpkquvvz0zz011yyy~(0~(zyxxxwwxxwwwxxxvvvu~'vuvuuttuuttrqpqrrrq~+sqolgeioeoqrb~/ADAAAJNaxztbl43220rvzzyxxwuslruswvtswyxisutnrvwxvwyyyxwtywsy023~'42012313443120yxwslotvwxyyzz01zzz0z00z~)yxxxwv~(wxx~'wvvww~(v~'uttrppqqrrqr~(srqmiehnpnjpqqc~2AHSryzz0bcj31xwqrzzyyxwuomrvwwvtzzzytsrrpsuvtwx~'yuyyysx0004332220012223322210yxunnvwxxyzz00zyz00zy~-xw~'xwwxxwxx~'wvv~*uttsrqpq~+rqqpokgckopqkhprU~2AUtxz0zyagipxxtttzyyyxwunpuwxxww00zyuomoprsssv~)xyyytw00z~(21zz011~)2111yyvmpwxyyzzz00zzyyyxxxwx~'w~2xwvvv~*utttsrrqq~(rqponmkjffipoomhlpiN~2ARw0110udfhQttruuuwwxxwtnpw~'xyx1zxtommnoortvwxw~(xyww01z122~(1xy111~'20z100ytmtxy~'z~*y~(x~(w~1xwvvuuu~*tsrrrpqpponnmmlkjighkoooqlnplL~3AFmmYjnYRgKOststuvwvwwwtopuwxxxzu1zwsllklmnqsvwwxwwwxxxrryzx012~,1~(21110y0xsjvyyyxvvxywxxw~*xwwxw~*xyyyxxwvvv~(utttsssrrqpqqqrpoonmkhhjlmnnpqppnP~4ASbFAAAQijKOUViuuuywvurqporstwxyx11xtnliikmotv~+wywnxx0011012y11101~'210yzz00ywvtwyxwtvvw~/xwv~/xw~'v~)uttstssrrpqqqrrrqqpnkchklmnqqolQ~4AEiOUXVhpjlLSUGNAMeSpvvrpqrstopssy11yuokhhilotwxxxvwwuwxyxpz00011220z10~(2~'1000zzzxvvxyywwwxxww~-xww~)xyyyxxw~,vuu~'tssrp~'q~'rqpTHUeilmljdeH~4AIiAAALIUVhXTOEAAAJSKIYoqrpjWdcedbiv0moigghkoruwxxxvvvwvwyrrs0011221yy0~'25322~*0zywxyyxyyy~1xw~(x~(yx~+wvvvuutttssqpqq~*rqoVVdhkkhfed~4ACEWAAAabrsmoZSJHAAKY~'AdhohcZNOedJahpniffhjomstwvvttuvvvxyvvz0123321212z012221~+0zyz0yx~'y~*xw~,x~)yxx~+wvvvuutttssqqq~,r~'qpponmmh~4ACEQAPAKlzyNRMiLWY~-AQRigaeiiXXhihffghkkpqsttssstuvwz0z0122~'4011xy2121xy~*0zy00zzz~)y~/x~(y~(x~+wvvuuuttsrqqqrr~,s~'rqrqoqc~3ACEMdNOTAazwrrqntaZUR~-AVdecciYVihfeefdijmlm~'qrstvy0yz12334333z2yz21220uqxzz0z000zz000zyzzyy~.x~(yxxxwxx~,wvvutsrrqqpqrrssstsstttuttt~(stc~3AEEMQLSaIXdrsmvxvzNfFFFD~+AWVJTIAkrXLgigTgjoqlmnoopsuy000y121223433133z122xtrvwzzz000y00y00z0y~)xwwwxxx~+yxwxxwwwvwwwvwvutsrqqoqrsss~)t~+utuusvO~3AEJOLUaZfomrwyxozeWJCEFFD~+ARdWk003nEJnokhkp~'srrtvy1000xx221233321321220ytuzwyz0211100x~(0zyxxwwvvwwwx~*y~(x~)w~'vusrrppprst~'utt~'u~(vuuvvuwlD~2APSRVqkgkqtrLnnhZMSFEGFDC~+AVp1yywxzgQMNelgjrsstuvyz~(0zwu0022232010z00ywuvvuwy121~'0zz00110zyxwuptvwwx~*y~*x~(wvvttsrqppqrttvvv~)u~,vwvvxH~2APAALLATKRYeSWdXSTNJIGFDDDCAACFIAAFHFVmumsjPXIUmjnpuwuvxz~(0zxwv0~'10ytxyxxwutvssuv01z~'0z0z00110yywujovvwxx~)yxxxwwwvwwvwwvutsrqpoprstuvvwvvvsuu~(v~*wzbD~1AolieHNjpjANaYLPOKJIHHGFFFECCCGaSAAGGVTgosttnWNKtsrflntwwz~(0zywwyzzyvvuqvywutrurouwzzxz120yzxyyzz0zyxwpkmvw~*xwwv~)u~'vutsrqooprrstv~'wvutttuvvvw~*xywF~1AstushSWWOWWMGE~*G~(FDCDSZfdSVJPalnmqhmoqWbqrZZnrtuuvyzyzyxpptvttvwvxzzw~'vrmovz~)0xzyxyyyzzyxxwtmt~(vwwv~/uttsrqpopqsstu~(wvu~'tuuvww~*xzmJ~0A3332ynkbQMIHHGFDDCCDDDFGGFDACZeimmljbUPbklipkjyz0zxaknllqqjoenrflglsqvxyyyz0001vvsmov00011100yyy0zyyyxxxwvu~,v~(utu~(tssrrqpoqrsstvww~'vuttstuuuvwww~(xy0d~0A1222xnlXLIGGHHFC~(ACFGGGEADmoquvwxxxuskhkmpfswxw1linpongponmmnjeljprqvyyy00121zsmnx~+0zxyzzz~'yxw~-v~*utttsssrrqqqooqrsttvwwvvvuutsstuu~'vwxxyzyyzuT~/A2332tkfQMIFEFGD~)ACFGGFDADbnjow~(xtlioroorrrhhkUmppoomomnmmmiinovrudlxy01222vqqz~*0zyvuxxyxwvwvuu~+vut~'utt~(srrqqpopprrsttuvvvuuu~)tuuuvvwxyzzzyxzmN~.A3332qgTKIGAAAD~*ACEGGFDAAAHgdhqv~'xprtnnprvuulfYl~+oljikhfiqsyvoory01222wy~'0zzzyyxtpllmknutpprtvuuuvvv~(u~'t~'srqqpooqrrssttuuvvtutsrstsuuuwwxxy~'zyxwxY~.A333zjVIGF~/ACDFFFDAAAGfaaXchrxxrrooosxxvtrhSdooopoonnlkkjjgggidzzy01212221y000ywwvwxxwvmaXdlrmigntuvvuuvv~'u~(t~'srrqqpoqrsssttuuutt~(stuvww~'x~)yxvssY~-AvwzkWNFDC~1ACCE~(ARZYQRWdoqpomosxxwxwwuOU~'onnmnaNJPchkhgby2y10232220xz00zywtvrjsuvseYZbikklpuvwuvvvuuu~)t~'srrqpooqrsstttvuurtttutvvwwxxxwxxyyxyyxxtnpxma~+AljkUMKG~4ACD~(AEZTPNQZimhlootuutqwxxvSjooonljkFNcYRihhcb20001~'20zz00zyyxwwwtqgruumohimppkosu~(v~'uttt~(srrqpopqrssttvu~+vwvww~+xyxxxtqrvw0zc~*AcWQKIHE~;ACFQVYcfkkjlqispogLouxyZZmooonmnXWidRjjjYl21zvy~'1xzzzxzyyyxxsutrsvwxvvqqnspokpqt~'vuu~'t~(srqppopqrsttuuu~,vu~'w~,xvqsvxxxw0eQ~(APIHFFE~=ACCEMPShopklEdlpqHgjtyjWkponoooliniXkjiUv820v0z1000zzzxuw~'yxtuutwxwvvyuttrttrqrtuvvuuutt~(srrqppoqrsst~'u~(vwvwvuvwwv~'wxxxwuqsvxyyzyvza~(ADDD~BACDGMakoleDWXUojPbZf0cjoq~'onrqjWmkcT463~'200z0zzyyxv~'yxxvxxwxwvtwwvpqsvv~+uttt~(srrqqppqrrst~(u~+vuuvvwvvwwwxxvpovxyzzzywzP~JACEDEOflddPJdZZqoAWaerjoommmptushZljVk95333221000zyyv~'ywyxxw~(xwwxxuuqpkps~*utt~)srrqppprrsstt~'u~'vuuvvuuvvvwwvvwwvohtwxyyzyyx0W~KADFGKYkfikdhcgirpLOcmvmnostvvurhdmfa464443332110yzz~(yxxwtwxxxyxxwxwvutvtuposts~'tsssrrsrrqpppqrrsstt~*uvv~)u~(vwvwtls~'xyyxxt2i~LACHSajhimfhcgknriWcgsyzwvwxwupgbjcm+~(43332000~)z~)ytxvyyzyxxwvvuurotsrorttsss~'rqqppopqrqss~(tuu~'tuutttuuv~'urrtpvwy~'xwuu3L~MADJvvnlmbeccinsobegpwxwxxxwumfafYz5~+32211000xzzzyzzyzyuvvuy~'xw~'vtutsrrqrrpnp~'qponpqrposs~*t~)stssvustsutrqqsvvwxxxwsuw2~OAEswwqmYdccgnrodhjnvv~'xwulgdeZy012~*32221~*0zzyyyxwsuw~'xwwvvvuuvusstsss~'rqopnmnoonoqr~(srrqnpnoorrrooorqsrnopmt~(vssvv0~OAFtxysqkfccdnrqblnrrtwxxxwvngigk2w133224333~'2~'1000zyyyxxvmqruvwxwww~)vuuutttsssrrrqppnnnmnnpqpoopqqoprssstsrsttusrrtuvtttruvuuwuwz~OAEotxpopjecdorreppqqosvxxvtrdjhq8z0~'2~'32221~(0110z~'yxvslmrvv~(w~)vuttt~'srssrqpommnnlpoooqqopqrssr~*srpttuutuuuvvvuvvwp~?AC~2AFnrxtnqjdcdpqrajnmolmttuuspehgw83v221223221221~)0110~(yxxwqsutvwwvwwwvvuvu~'t~'srsrqqpon~'oppp~'qr~'srsrrqpqrs~'t~'uvuvvwvyb~OAFsxxrlkfcbepppdalmljltuuurkfdl55423~)2~(1210~)10zx~(yxwwu~,wvvvuu~'tsssrrrqponoopppqrrsrr~,srrssstut~)uv~'wzR~OALxxsonhbbacmoneqqpjeiruuushjcw9331233~(2~11zy~)zyx~+wvwvv~'uttt~'srrqponmoopqqrr~/srrssstt~)uvwwxwwy~PASxxwpsdcbadkpfcmutpdlstuuqlkf663230233~(211211222~(10~'z000zyxxx~(wvvwtsuuu~'tsssrrrpnmlnopqqrr~+sttssrrsstt~)uvvvwwvux~*AF~-AFEFGGGFF~5AFpyyvptodaXcopYWfosnfkrturkois94~'31333~)21~(2~)1~+0zzyyyxxxwwvuvuusur~'tssrrrqonnoppqqrr~)ststt~)sttuttuuuvwvvwvtuK~2ADEPPPOQMIGE~3ADVxyxrurpfdXYkphZgfeedhlopoloj3943332z~,21122322~+1~)0zzzyy~'xwutuuvvuuuttsssrrrpmoppqqqrrrsr~/s~+tqrnruwvun~.AJIIGJNmuvvrgbTJGAC~1APw~)ytliaablofdegXGKZeklmjs75~(32z2~'1~'21~,2~(1~(0zzzyyyxxuqrrruttuvvussstsrrqopppqqq~(r~)srrssttuttuuutttu~(vwY~*AhTNVs~'y001221ypiePGE~0AHqyyxx~'yrohdacjmkffeSAEPekklv85~'321w00011~'211~,2111~*0zz~'ywuwvuvvstuvvvttsttsrpqoopq~(rs~)rssrsttuuttuuutt~(uvxk~+A0zzz012~-320yoKEDD~-AR~(yvzzzwrnjcbcfhjifeQADVjklxy12~(3100z0012~(1~-2~'1~'0~'zyyy~*xuvvvww~'vtrppooprrsttutsrrqqqppqstt~*ut~'uvuuwM~+A~(01344~.321tZK~-Acx~'yz~'0ysjccdXXbffdaFAKOQhusv0121211zxy1112110011~,2~)1~(0~'zyyyxyyyxwvvwvwwvutrqpnnpqrsu~'vutsrrqpprsstt~-uvvvr~,Azz000112~132ypQJAADAADGWt~)y~(zxshgiVQRWbTKDAAAMpsrsxz100zzztp~)1zxy00~(1~(2~+1~(0~)zy~'x~(wusrqpnnpqrstuu~'vuusrqqprrsstt~)u~(vm~,Azzz~'01~)2~+3220woSDEGFEFpxyyyxzy~'zyxomllXSRUSICAAAFaprsuvxzzz~'yux000110yyyz~'011~(2~)1001~(0zzyy~*xwwvtsrqpnoprrstuuvvwwxtssr~'qrrstvv~'uvvvuvgH~+Ayy~'z0~)12~'322211120xqHEEGDDrx~/yvsumYWUTNGCDAAbmooqtvww~(xyz0sz01110zz~)011~)2~(101~(0zzyyxxxw~'xwutrqponoprrsttuvvwwwvtssrppqrrstuvuuuvwvuuuY~,Axyyyzzz~(011222~'10z0110xlKAAAEtxyxyyx~'yzzyxxwpcZWRHAAEJYmnmmmopopqsuuwxyz0v0~(1~*011~)2~)1~*0zzyyxxwwvwwuutrqponoprrsstuuvwwwvuuttsssqrtssrsttsssttsQ~,Ax~(y~(z01001101000zzz0zzwbAAAGqwxyyyxyyyz0zywuwticXKAAAYfdef~'eghijgilpry000~)1~(0~'1~-2~'1~(0zzyyxxwvvvuuttrqpnmopqrrstuuvwwwvwwwvvutstsrrqprsrrrssoHC~+Axxxyxyyzyyzz~*0zzyzzyyyzyqVAEdpoux~(yzz0zyxuwukYMAAAHRMNMNQQPMHPUdhjqvw021110v0111010~*1211~(211101000~'zyxxwvtuutttrqponopqrrsttuuwwvv~(wvuttstsrqoqrssrrhDC~+Axxwwx~)yzz00~'z~*yxyyuofgtqnvxyyyzz000zyyyxtg~'AENUSUZaZXVTHUfntvz0~'2000z0001000~+1011~)211000~'zyyxxwwuuuttsrqonnoppqrsstuuvuvwv~(wvuuttsrqpprrqpqWE~,A~)w~'xyzyz~(ywxxwwyyyxytnmrvvvx~'yz000zyyyxwd~'AMbcbbfknmmooquvxz0011221~)0zxyy0001~)012~'1221~'0zzzyyxxwwvvttssrqponoppqrrsstuuv~,wvvuuuvtssrrpnnpQ~+AEGvvv~(wxwxy~*xwwwvvxxyxxwohglsxx~'y~'zyyxwvhOFAAOadefgjnooqwxxyyy~'0111~+0z~'yzz~30~'zyyyxxwwwvuutsrqponnopqqrrsttuvv~-wvuuvwurssqpppoF~+AHG~'uvvwvwv~+wvv~'uvvvwxwrkbZhuxx~+yxxxziSDHOZbbcbbbZSLYpyz~'0100z~.0z~)yzz00~*z~'0zzyyxxx~'wvuuutrrqpnmoopqrrsstuvvwww~(x~'wvvwvutttutsspH~,AEtt~+u~)vuuutssrrswvvwvuomlhkvxxx~)yxwuukIFPTXWWWXYZYTPVry000~'100z~-0zz~3yzzz0zzyxxwwwv~'uttrrrqoonoopqrssttuvvww~0xwvvvuuuttg~,AFGr~'sustu~+tsrrqpppqvutttvwwvqksw~(xyyxwvsjoRQSTTOPRSWaYYcluvw012211~10zzyy~+xy~(xyyzzzyxxwwvuutssrrrppoponopprssstuvvv~'wxx~(y~(xwwwvvutsh~+AEHHr~'svuuvuuvt~)qpoonnptutstuwwwtsvw~*xwvshpjEJRSSRRRVclovwyxvx02211~10zzxxyyxxwvwvww~+xyyxxxwwuutsssrrpommoq~'rssstuuvvwwwxwxyyzz~'y~(xwvvutsgF~)AEGHItttuuwvwwvwxutssrrqpppolnrtsrrswvwvvww~'xwvvsnruudQRRPQRRTXiyyyzzz0012211~*0~'zyzzzyxy~'xww~(vuvxxww~(xwwvuuttssrqpnnopqrr~'sttuuvvwxxxyyy~(z~'y~'xwvuttoID~(AEHIJuuuvvxwxxxyxvuuttssrrrplmprrqoquuvwuvw~(xwumwtxvdZWQIMQQUjxy~'011123222~)0zzz~'yxxyyyxxwwwvvuutsuttuvxx~'wvvuuutssrrponopqqr~'sttuuvvw~)xyy~,zyyxwwvuutNE~(ADGIJvvvwwxxxyyyxwwvvutsssrrsqoomnnqvwuvuvwwwxxxvrvuxxrdZXURRRUgwyy000~)1222~(0~'zyyxxxwwvwxxwvvuutssqqnoqrttuwwwvut~'srrqponopqrssstttuuvvwwxwwxxxy0~(z~'0zyyxwwvuvkRDAAGAAEHI~*xyyyzzyxwwwvuttuttsqmnnlnuvvuutuvwwwvit~'xkdaZYZfpy00zz0~-1~(0zz~'yxxwwvutsssttuuttsrqpomkmnpqrrsttsrrqqqpnmonopqrssttuuuv~*wxxy0010zzz~'0zzzyxwvuuvmKG~)AG~(x~(yzzzyyxwwwvvvutrrqpnlonqu~'suuvvvnxwxxyvnjllu0~(100~*1~(0~'z~'yxxxwvuusssrrrpqqrqrrqpmlnnopqqrsuurstsrpmnppqrsssttuuvvww~(xvxyy0111211~*0yyxxwvvvshRGEAEFZ"};
+  const ALPH='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+  const ROWS=PG.rows, COLS=PG.cols, LAT0=PG.lat0, LON0=PG.lon0, SMAX=PG.smax;
+  // Decode RLE grid
+  const Q=new Uint8Array(ROWS*COLS);
+  const DEPTH=new Float32Array(ROWS*COLS);
+  const SLOW=new Float32Array(ROWS*COLS);
+  {
+    const s=PG.rle; let idx=0;
+    for(let i=0;i<s.length;i++){
+      if(s[i]==='~'){
+        const cnt=s.charCodeAt(i+1)-35, v=ALPH.indexOf(s[i+2]);
+        for(let k=0;k<cnt;k++) Q[idx++]=v;
+        i+=2;
+      }else{
+        Q[idx++]=ALPH.indexOf(s[i]);
+      }
+    }
+    for(let i=0;i<Q.length;i++){
+      if(Q[i]>0){
+        const sd=Q[i]/63*SMAX;
+        DEPTH[i]=sd*sd;
+        SLOW[i]=1/(Math.sqrt(G)*sd);
+      }
+    }
+  }
+  function nearestWet(lat,lon360){
+    const r0=Math.max(0,Math.min(ROWS-1,Math.round(LAT0-0.5-lat)));
+    const c0=Math.max(0,Math.min(COLS-1,Math.round(lon360-LON0-0.5)));
+    if(Q[r0*COLS+c0]>0) return [r0,c0];
+    for(let rad=1;rad<8;rad++){
+      let best=null;
+      for(let dr=-rad;dr<=rad;dr++) for(let dc=-rad;dc<=rad;dc++){
+        const rr=r0+dr, cc=c0+dc;
+        if(rr>=0&&rr<ROWS&&cc>=0&&cc<COLS&&Q[rr*COLS+cc]>0){
+          const d2=dr*dr+dc*dc;
+          if(!best||d2<best[0]) best=[d2,rr,cc];
+        }
+      }
+      if(best) return [best[1],best[2]];
+    }
+    return [r0,c0];
+  }
+  const NBRS=[[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[-1,1],[1,-1],[1,1],
+              [-2,-1],[-2,1],[2,-1],[2,1],[-1,-2],[-1,2],[1,-2],[1,2]];
+  const RE=6371000;
+  function dijkstra(sources){
+    const N=ROWS*COLS, dist=new Float32Array(N); dist.fill(1e9);
+    // Binary min-heap
+    const hT=[], hI=[];
+    function push(t,i){
+      let k=hT.length; hT.push(t); hI.push(i);
+      while(k>0){const p=(k-1)>>1; if(hT[p]<=t) break; hT[k]=hT[p]; hI[k]=hI[p]; k=p}
+      hT[k]=t; hI[k]=i;
+    }
+    function pop(){
+      const topT=hT[0], topI=hI[0], lastT=hT.pop(), lastI=hI.pop();
+      if(hT.length){
+        let k=0, n=hT.length;
+        while(true){
+          let l=k*2+1, r=l+1, s=k;
+          if(l<n&&hT[l]<hT[s]) s=l;
+          if(r<n&&hT[r]<hT[s]) s=r;
+          if(s===k) break;
+          hT[k]=hT[s]; hI[k]=hI[s]; k=s;
+        }
+        hT[k]=lastT; hI[k]=lastI;
+      }
+      return [topT,topI];
+    }
+    for(const [sr,sc] of sources){
+      const st=sr*COLS+sc;
+      if(dist[st]>0){dist[st]=0; push(0,st)}
+    }
+    while(hT.length){
+      const [t,idx]=pop();
+      if(t>dist[idx]) continue;
+      const r=(idx/COLS)|0, c=idx-r*COLS;
+      const lat1=(LAT0-0.5-r)*RAD, s1=SLOW[idx];
+      for(let k=0;k<16;k++){
+        const dr=NBRS[k][0], dc=NBRS[k][1], nr=r+dr, nc=c+dc;
+        if(nr<0||nr>=ROWS||nc<0||nc>=COLS) continue;
+        const ni=nr*COLS+nc;
+        if(Q[ni]===0) continue;
+        if(Math.abs(dr)===2||Math.abs(dc)===2){
+          const mr=r+(Math.abs(dr)===2?dr>>1:0), mc=c+(Math.abs(dc)===2?dc>>1:0);
+          const mr2=r+(Math.abs(dr)===2?dr>>1:dr), mc2=c+(Math.abs(dc)===2?dc>>1:dc);
+          if(Q[mr*COLS+mc]===0&&Q[mr2*COLS+mc2]===0) continue;
+        }
+        const lat2=(LAT0-0.5-nr)*RAD;
+        const dlat=lat2-lat1, dlon=dc*RAD*Math.cos(0.5*(lat1+lat2));
+        const dm=RE*Math.hypot(dlat,dlon);
+        const nt=t+dm*0.5*(s1+SLOW[ni])/3600;
+        if(nt<dist[ni]){dist[ni]=nt; push(nt,ni)}
+      }
+    }
+    return dist;
+  }
+
+  const TARGETS=[
+    {name:'Hilo',lat:19.73,lon:360-155.08,lx:7,ly:4},
+    {name:'Crescent City',lat:41.75,lon:360-124.20,lx:-8,ly:4,end:true},
+    {name:'San Francisco',lat:37.81,lon:360-122.47,lx:-8,ly:14,end:true},
+    {name:'Hachinohe, Japan',lat:40.53,lon:141.53,lx:7,ly:4},
+    {name:'Valparaíso, Chile',lat:-33.04,lon:360-71.63,lx:-8,ly:4,end:true}
+  ].map(t=>{const [r,c]=nearestWet(t.lat,t.lon);return {...t,r,c}});
+
+  const PRESETS=[
+    {name:'Chile 1960',lat:-38.24,lon:360-73.05,obs:{Hilo:'14.8 h','Hachinohe, Japan':'≈ 22 h'}},
+    {name:'Aleutians 1946',lat:53.32,lon:360-163.19,obs:{Hilo:'4.9 h'}},
+    {name:'Alaska 1964',lat:58.5,lon:360-147.5,obs:{'Crescent City':'≈ 4.3 h','San Francisco':'≈ 5.1 h'}},
+    {name:'Tohoku 2011',lat:38.30,lon:142.37,obs:{Hilo:'≈ 7.7 h','Crescent City':'9.6 h','San Francisco':'10.4 h'}},
+    {name:'Alaska Peninsula scenario',lat:54.8,lon:360-158.0,obs:{'San Francisco':'≈ 5 h (USGS)'}},
+    {name:'Cascadia',pts:[[41.0,360-125.2],[42.0,360-125.2],[43.0,360-125.2],[44.0,360-125.2],[45.0,360-125.2],[46.0,360-125.4],[47.0,360-125.8],[48.0,360-126.4]],obs:{'Crescent City':'15–20 min (local)','Hachinohe, Japan':'≈ 10 h (1700)'}}
+  ];
+  function presetSources(p){
+    return p.pts ? p.pts.map(([la,lo])=>nearestWet(la,lo)) : [nearestWet(p.lat,p.lon)];
+  }
+
+  const cv=$('w8Cv'), ctx=cv.getContext('2d'), preEl=$('w8Pre'), tblEl=$('w8Tbl');
+  let curPreset=0, srcRCs=presetSources(PRESETS[0]), srcLabel=PRESETS[0].name;
+
+  // Pre-render base bathymetry image (3x3 px per cell -> 540x360)
+  const baseImg=ctx.createImageData(540,360);
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){
+    const q=Q[r*COLS+c];
+    let R,Gr,B;
+    if(q===0){R=245;Gr=246;B=240}
+    else{
+      const t=Math.min(1,q/56);
+      R=Math.round(170-t*132);
+      Gr=Math.round(188-t*134);
+      B=Math.round(230-t*74);
+    }
+    for(let dy=0;dy<3;dy++) for(let dx=0;dx<3;dx++){
+      const p=((r*3+dy)*540+(c*3+dx))*4;
+      baseImg.data[p]=R; baseImg.data[p+1]=Gr; baseImg.data[p+2]=B; baseImg.data[p+3]=255;
+    }
+  }
+
+  PRESETS.forEach((p,i)=>{
+    const b=document.createElement('button');
+    b.type='button'; b.textContent=p.name;
+    b.onclick=()=>{curPreset=i;srcRCs=presetSources(p);srcLabel=p.name;render()};
+    preEl.appendChild(b);
+  });
+
+  function render(){
+    [...preEl.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===curPreset?'true':'false'));
+    const dist=dijkstra(srcRCs);
+    // Copy base image and overlay 2-hour wavefront contours
+    const img=new ImageData(new Uint8ClampedArray(baseImg.data),540,360);
+    for(let r=0;r<ROWS-1;r++) for(let c=0;c<COLS-1;c++){
+      const i=r*COLS+c;
+      if(Q[i]===0) continue;
+      const b0=Math.floor(dist[i]/2);
+      if(b0>=20) continue;
+      const right=Q[i+1]>0 && Math.floor(dist[i+1]/2)!==b0;
+      const down=Q[i+COLS]>0 && Math.floor(dist[i+COLS]/2)!==b0;
+      if(right||down){
+        for(let dy=0;dy<3;dy++) for(let dx=0;dx<3;dx++){
+          if((right&&dx>=1)||(down&&dy>=1)){
+            const p=((r*3+dy)*540+(c*3+dx))*4;
+            img.data[p]=194; img.data[p+1]=82; img.data[p+2]=55;
+          }
+        }
+      }
+    }
+    ctx.putImageData(img,0,0);
+    // Draw targets
+    ctx.font='600 11.5px Inter,system-ui,sans-serif';
+    for(const t of TARGETS){
+      const x=t.c*3+1.5, y=t.r*3+1.5;
+      ctx.beginPath(); ctx.arc(x,y,4,0,Math.PI*2); ctx.fillStyle='#141824'; ctx.fill();
+      ctx.lineWidth=1.5; ctx.strokeStyle='#fff'; ctx.stroke();
+      ctx.textAlign=t.end?'right':'left';
+      ctx.lineWidth=3; ctx.strokeStyle='rgba(255,255,255,0.88)';
+      ctx.strokeText(t.name.split(',')[0],x+t.lx,y+t.ly);
+      ctx.fillStyle='#141824';
+      ctx.fillText(t.name.split(',')[0],x+t.lx,y+t.ly);
+    }
+    // Draw source marker (line for trench rupture, circle for point source)
+    if(srcRCs.length>1){
+      ctx.beginPath();
+      srcRCs.forEach(([r,c],i)=>{const x=c*3+1.5, y=r*3+1.5; if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y)});
+      ctx.lineCap='round'; ctx.lineWidth=7; ctx.strokeStyle='#fff'; ctx.stroke();
+      ctx.lineWidth=4; ctx.strokeStyle='#c25237'; ctx.stroke();
+    }else{
+      const sx=srcRCs[0][1]*3+1.5, sy=srcRCs[0][0]*3+1.5;
+      ctx.beginPath(); ctx.arc(sx,sy,6,0,Math.PI*2); ctx.fillStyle='#c25237'; ctx.fill();
+      ctx.lineWidth=2; ctx.strokeStyle='#fff'; ctx.stroke();
+    }
+
+    const sf=TARGETS[2], sfT=dist[sf.r*COLS+sf.c];
+    $('w8Big').textContent=sfT<100?(sfT<1?Math.round(sfT*60)+' min':sfT.toFixed(1)+' h'):'—';
+    $('w8Tag').textContent=`for the first wave to reach the Golden Gate from ${srcLabel}`;
+    const obs=curPreset>=0?PRESETS[curPreset].obs:{};
+    tblEl.innerHTML=TARGETS.map(t=>{
+      const mt=dist[t.r*COLS+t.c];
+      const fmt=mt<100?(mt<0.75?Math.round(mt*60)+' min':mt.toFixed(1)+' h'):'—';
+      return `<tr><td>${t.name}</td><td class="n">${fmt}</td><td class="n">${obs[t.name]||'·'}</td></tr>`;
+    }).join('');
+  }
+  cv.addEventListener('click',e=>{
+    const r=cv.getBoundingClientRect();
+    const c=Math.floor((e.clientX-r.left)/r.width*COLS);
+    const row=Math.floor((e.clientY-r.top)/r.height*ROWS);
+    if(row>=0&&row<ROWS&&c>=0&&c<COLS&&Q[row*COLS+c]>0){
+      curPreset=-1; srcRCs=[[row,c]];
+      const lat=(LAT0-0.5-row).toFixed(0), lon360=LON0+0.5+c;
+      const lonStr=lon360>180?`${(360-lon360).toFixed(0)}°W`:`${lon360.toFixed(0)}°E`;
+      srcLabel=`${Math.abs(lat)}°${lat>=0?'N':'S'}, ${lonStr}`;
+      render();
+    }
+  });
+  render();
+}
+
+/* ===== PART 9: STACK A WATER LEVEL AT THE GOLDEN GATE ===== */
+{
+  const svg=$('g9Svg'), slrEl=$('g9Slr'), srgEl=$('g9Srg'), tsuEl=$('g9Tsu');
+  let isKing=true;
+  function draw(){
+    const base=isKing?KING_FT:MHHW_FT;
+    const slr=+slrEl.value, srg=+srgEl.value, tsu=+tsuEl.value;
+    const tot=base+slr+srg+tsu;
+    slrEl.nextElementSibling.textContent=slr.toFixed(1)+' ft';
+    srgEl.nextElementSibling.textContent=srg.toFixed(1)+' ft';
+    tsuEl.nextElementSibling.textContent=tsu.toFixed(1)+' ft';
+    $('g9Mhhw').setAttribute('aria-pressed',!isKing?'true':'false');
+    $('g9King').setAttribute('aria-pressed',isKing?'true':'false');
+    const diff=tot-REC_FT;
+    $('g9Big').textContent=tot.toFixed(1)+' ft';
+    $('g9Tag').textContent=diff>=0?`${diff.toFixed(1)} ft above the 1983 record (8.66 ft)`:`${(-diff).toFixed(1)} ft below the highest water recorded since 1854`;
+
+    const W=460, H=245, m={l:42,r:16,t:18,b:28}, pw=W-m.l-m.r, ph=H-m.t-m.b;
+    const maxY=Math.max(12,Math.ceil(tot+1));
+    const Y=v=>H-m.b-v/maxY*ph;
+    let g='';
+    for(let yv=0;yv<=maxY;yv+=4){
+      g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(yv).toFixed(1)}" y2="${Y(yv).toFixed(1)}" stroke="var(--line)"/>`;
+      g+=`<text class="n" x="${m.l-6}" y="${Y(yv)+4}" text-anchor="end">${yv} ft</text>`;
+    }
+    const bx=m.l+22, bw=120;
+    const segs=[
+      ['Tide',base,'var(--c1)'],
+      ['Sea-level rise',slr,'var(--c5)'],
+      ['Storm surge',srg,'var(--c4)'],
+      ['Tsunami',tsu,'var(--c2)']
+    ];
+    let cur=0, labY=[];
+    segs.forEach(([nm,v,col])=>{
+      if(v<=0) return;
+      const y1=Y(cur+v), y0=Y(cur), h=y0-y1;
+      g+=`<rect x="${bx}" y="${y1.toFixed(1)}" width="${bw}" height="${Math.max(1,h).toFixed(1)}" fill="${col}" rx="2"/>`;
+      let ly=(y1+y0)/2+4;
+      if(labY.length && ly>labY[labY.length-1]-14) ly=labY[labY.length-1]-14;
+      labY.push(ly);
+      g+=`<text x="${bx+bw+10}" y="${ly.toFixed(1)}" style="font-size:12.5px;fill:var(--ink)">${nm} ${v.toFixed(1)} ft</text>`;
+      cur+=v;
+    });
+    const yr=Y(REC_FT);
+    g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${yr.toFixed(1)}" y2="${yr.toFixed(1)}" stroke="var(--ink)" stroke-dasharray="5 4" stroke-width="1.4"/>`;
+    g+=`<text x="${W-m.r}" y="${(yr-5).toFixed(1)}" text-anchor="end" class="k" style="font-size:12px">Record, Jan 27, 1983: 8.66 ft</text>`;
+    g+=`<text x="${bx}" y="${H-8}" style="font-size:12px">Feet above MLLW at the Golden Gate</text>`;
+    svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+    svg.innerHTML=g;
+  }
+  $('g9Mhhw').onclick=()=>{isKing=false;draw()};
+  $('g9King').onclick=()=>{isKing=true;draw()};
+  [slrEl,srgEl,tsuEl].forEach(el=>el.oninput=draw);
+  document.querySelectorAll('[data-g9]').forEach(b=>b.onclick=()=>{
+    const [k,slr,srg,tsu]=b.dataset.g9.split(',');
+    isKing=k==='1'; slrEl.value=slr; srgEl.value=srg; tsuEl.value=tsu; draw();
+  });
+  draw();
+}
+
+/* ===== PART 10: TIDAL BARRAGE ENERGY ===== */
+{
+  const aEl=$('e10A'), rEl=$('e10R');
+  const RHO=1025, CYCLES_YR=365.2422*24/12.4206; // 705.76 M2 cycles/yr
+  function draw(){
+    const Akm=+aEl.value, R=+rEl.value;
+    aEl.nextElementSibling.textContent=Akm+' km²';
+    rEl.nextElementSibling.textContent=R.toFixed(1)+' m';
+    const eHalf=0.5*RHO*G*(Akm*1e6)*R*R; // J per half-cycle
+    const twhCeil=eHalf*2*CYCLES_YR/3.6e15;
+    const twhReal=twhCeil*0.22; // ~22% practical capture
+    const mwCeil=twhCeil*1e6/8766, mwReal=twhReal*1e6/8766;
+    const shareWorld=30856/twhReal;
+    $('e10Big').textContent=twhReal<10?twhReal.toFixed(2)+' TWh/yr':twhReal.toFixed(1)+' TWh/yr';
+    $('e10Tag').textContent=`practical estimate (~22% of ${twhCeil.toFixed(2)} TWh theoretical ceiling)`;
+    const bars=[
+      ['This barrage (est.)',twhReal,true],
+      ['Sihwa Lake (actual)',0.552,false],
+      ['La Rance (actual)',0.50,false],
+      ['1% of world electricity',308.6,false]
+    ];
+    $('e10Rows').innerHTML=bars.map(([lab,val,me])=>{
+      const pct=Math.max(1,Math.min(100,(Math.log10(Math.max(val,0.01))+2)/4.6*100));
+      const vs=val<1?(val*1000).toFixed(0)+' GWh':val<10?val.toFixed(2)+' TWh':Math.round(val)+' TWh';
+      return `<div class="row${me?' me':''}"><span>${lab}</span><div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div><em>${vs}</em></div>`;
+    }).join('');
+    ms('e10Ms',[
+      [Math.round(mwReal)+' MW','average practical power'],
+      [Math.round(mwCeil)+' MW','theoretical ceiling (100% flood + ebb)'],
+      ['1 in '+fmt(Math.round(shareWorld)),'share of 2024 world electricity']
+    ]);
+  }
+  [aEl,rEl].forEach(el=>el.oninput=draw);
+  document.querySelectorAll('[data-e10]').forEach(b=>b.onclick=()=>{
+    const [a,r]=b.dataset.e10.split(',');
+    aEl.value=a; rEl.value=r; draw();
+  });
+  draw();
+}
+
+/* ===== PRACTICE CARDS ===== */
+{
+  const QS=[
+    {q:'If the ocean were 1,000 m deep instead of 4,000 m, how fast would a tsunami travel?',
+     opts:['Half as fast (357 km/h)','A quarter as fast (178 km/h)','The same speed (713 km/h)'],ok:0,
+     why:'Speed goes as √(gh). Quartering the depth cuts √h in half: √(9.81 × 1,000) ≈ 99 m/s ≈ 357 km/h.'},
+    {q:'If the Moon were twice as far away, how strong would its tidal force be?',
+     opts:['Half as strong','A quarter as strong','An eighth as strong'],ok:2,
+     why:'Tidal force is the gradient of gravity, so it falls with distance cubed: 1 ÷ 2³ = 1/8.'},
+    {q:'High tide at Ocean Beach is 8:00 a.m. today. Roughly when will the corresponding high tide arrive seven days from now?',
+     opts:['About 8:00 a.m.','About 2:00 p.m.','About 10:00 a.m.'],ok:1,
+     why:'Each lunar day is about 50.5 minutes longer than 24 hours. Seven days add roughly 353 minutes, nearly six hours.'},
+    {q:'By Green\'s law, a 0.5 m tsunami moves from 4,000 m of water into 10 m of water. Roughly how tall does it grow before breaking?',
+     opts:['About 2.2 m','About 20 m','About 200 m'],ok:0,
+     why:'Height scales as h⁻¹/⁴. Depth drops 400-fold, and 400¹/⁴ ≈ 4.47, so 0.5 m × 4.47 ≈ 2.2 m.'},
+    {q:'Two M8.1 earthquakes have the same dip, but one ruptures soft trench sediment (10 GPa) and the other stiff rock (40 GPa). How much more water does the soft-sediment quake lift?',
+     opts:['The same amount','About twice as much','About four times as much'],ok:2,
+     why:'Seismic moment M₀ = μ·A·slip is fixed by magnitude. Cutting rigidity μ to a quarter gives four times the slip, and roughly four times the displaced water.'}
+  ];
+  const el=$('pq');
+  QS.forEach(item=>{
+    const card=document.createElement('div'); card.className='card pq';
+    card.innerHTML=`<p><b>${item.q}</b></p><div class="opts">${item.opts.map((o,i)=>`<button type="button" data-i="${i}">${o}</button>`).join('')}</div><div class="ans" hidden></div>`;
+    const ans=card.querySelector('.ans');
+    card.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      const i=+b.dataset.i;
+      card.querySelectorAll('button').forEach((x,j)=>{x.classList.toggle('ok',j===item.ok);x.classList.toggle('no',j===i&&j!==item.ok)});
+      ans.innerHTML=`<b>${i===item.ok?'Right.':'Not quite.'}</b> ${item.why}`;
+      ans.hidden=false;
+    });
+    el.appendChild(card);
+  });
+}
+
+/* ===== TOC SCROLL HIGHLIGHT ===== */
+{
+  const links=[...document.querySelectorAll('#toc a')];
+  const map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
+  const io=new IntersectionObserver(es=>{
+    es.forEach(e=>{
+      if(e.isIntersecting){
+        links.forEach(a=>a.classList.remove('on'));
+        const a=map.get(e.target.id);
+        if(a) a.classList.add('on');
+      }
+    });
+  },{rootMargin:'-45% 0px -50% 0px'});
+  map.forEach((_,id)=>{const el=$(id); if(el) io.observe(el)});
+}
+}
+</script>
+</body>
+</html>
