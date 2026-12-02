@@ -171,6 +171,15 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 /* dark panels keep the artifact's dark palette inside, on the light site */
 .pageband{--paper:#0a0e21;--card:#15192b;--ink:#e8ebf3;--muted:#a5aabb;--line:#292d3d;--indigo:#9cadf1;--c1:#7c89e7;--c2:#d26a49;--c3:#00a7ae;--c4:#c6903a;--c5:#c367a7;--c6:#5daa61;--terra-t:#e0876a;--teal-t:#3cc4ca;--ochre-t:#d9a858;--plum-t:#d98bc2;--sage-t:#7cc47f;--crumb:#9cadf1;width:min(1240px,calc(100% - 32px));margin:14px auto;border:0!important;border-radius:14px}
 .pageband{background:var(--night)}
+aside.sidebar{background:var(--card,var(--surface,#fff));border:1px solid var(--line,#d8dad0);border-left:3px solid var(--accent,var(--indigo,#2C4A6E));border-radius:0 10px 10px 0;padding:13px 16px;margin:1.1em 0 1.3em;max-width:66ch;font-size:14.5px;line-height:1.58}
+aside.sidebar .sb-k{font:600 11.5px/1.3 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--accent,var(--indigo,#2C4A6E));margin:0 0 8px}
+aside.sidebar dl{margin:0;display:grid;gap:7px}
+aside.sidebar .sb-row{margin:0}
+aside.sidebar dt{display:inline;font-weight:600;color:var(--ink,#141824)}
+aside.sidebar dt::after{content:": ";color:var(--muted,#555);font-weight:400}
+aside.sidebar dd{display:inline;margin:0;color:var(--muted,#555)}
+aside.sidebar p{margin:0 0 .55em;font-size:14.5px;max-width:none;color:var(--muted,#555)}
+aside.sidebar p:last-child{margin-bottom:0}
 </style>
 </head>
 <body>
@@ -189,7 +198,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div class="wrap">
 <p class="crumb"><a href="/by-the-numbers/">By the Numbers</a> / Postgres</p>
 <h1>Postgres by the Numbers</h1>
-<p class="deck">Postgres runs on a handful of numbers: an 8 KiB (8,192-byte) page, a 23-byte row header, a 32-bit transaction counter, a price of 4.0 for a random read. Learn those and most production surprises stop being surprises. This page works each one out from the source and gives you a calculator to push on it.</p>
+<p class="deck">Postgres runs on a handful of hard numbers: an 8 KiB (8,192-byte) page, a 23-byte row header, a 32-bit transaction counter, and a planner price of 4.0 for a random page read. Once you know those numbers, most production surprises start making immediate sense. This guide traces each constant straight to the C source code and pairs it with a calculator so you can test your own workloads.</p>
 <p class="stamp">Version: <b>PostgreSQL 19.0</b>, released 2026-11-19, the current major release. Constants read from <a href="https://github.com/postgres/postgres/tree/f53b83450196723315af4fcfb98ac39387453fcf/src/include">reviewed src/include</a> at commit <code>f53b834</code> (2026-11-25, after the 19.0 tag; no constant on this page differs). Defaults assume a 64-bit build with 8 KiB pages.</p>
 </div>
 </header>
@@ -202,7 +211,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div class="band" style="padding-block:22px 30px">
 <div class="wrap stats">
 <div><b>8,192 B</b><span>The default page size for ordinary table and index data. A 1 TB table is about 122 million pages.</span></div>
-<div><b>28 B</b><span>What a row costs before it holds any data. In a table of two bigints, that is more than the data.</span></div>
+<div><b>28 B</b><span>What every row costs before holding a single column. In a table of two 8-byte integers (bigints), bookkeeping outweighs the data.</span></div>
 <div><b>2,032 B</b><span>The row size past which Postgres compresses large values or moves them out of line.</span></div>
 <div><b>2<sup>31</sup></b><span>Transaction IDs of history Postgres can see. At 10,000 write transactions a second, they last two and a half days.</span></div>
 </div>
@@ -214,21 +223,31 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div>
 <h2>Every row costs 28 bytes before it holds anything</h2>
 <p class="src">PG 19 · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/include/storage/bufpage.h">storage/bufpage.h</a> · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/include/storage/itemid.h">storage/itemid.h</a> · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/include/access/htup_details.h">access/htup_details.h</a> · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/include/access/heaptoast.h">access/heaptoast.h</a></p>
-<p>Start with an empty row: no columns, no data. It still takes 28 bytes. That is a 23-byte header, padded to 24, plus a 4-byte pointer that tells the page where the row lives.</p>
-<p>That sounds like nothing until you multiply it. At 10 billion rows it comes to 280 GB, about sixty DVDs of pure bookkeeping. In a table of two bigints, the bookkeeping is bigger than the 16 bytes of data it describes.</p>
+<p>Picture an empty row with zero columns and zero bytes of payload. It still consumes 28 bytes on disk: a 23-byte row header padded up to 24 bytes, plus a 4-byte line pointer telling the page where the row sits.</p>
+<p>Twenty-eight bytes feels trivial until scale multiplies it. Across 10 billion rows, empty bookkeeping adds up to 280 GB, roughly sixty single-layer DVDs of pure overhead. In a join table holding two 8-byte <code>bigint</code> IDs, the header and pointer take up more room than the 16 bytes of actual data.</p>
 <h3>Where the header came from</h3>
-<p>In 1986 Michael Stonebraker and Lawrence Rowe at Berkeley published the design for POSTGRES. The name meant "after Ingres," the database they had built before it.</p>
-<p>One of its stranger ideas was that the database would never overwrite a row. Each row would carry the ID of the transaction that created it and the one that deleted it, so old versions stayed readable. Postgres still works this way forty years later. Those two IDs, <code>xmin</code> and <code>xmax</code>, still sit in the row header.</p>
+<p>In 1986 Michael Stonebraker and Lawrence Rowe at UC Berkeley published the blueprint for POSTGRES, meaning "after Ingres," the relational database they had built earlier.</p>
+<p>One bold design choice shaped everything that followed: the database would never overwrite a row in place. Instead, every row version would carry two transaction IDs: the transaction that created it (<code>xmin</code>) and the one that deleted or replaced it (<code>xmax</code>), keeping older snapshots readable. Forty years later, Postgres still works that way, and <code>xmin</code> and <code>xmax</code> still occupy the front of every row header.</p>
 <h3>How a page fills up</h3>
-<p>Ordinary tables and indexes are stored and buffered in pages, 8 KiB by default. Other structures have different units: the write-ahead log (WAL) holds variable-length records, and control and commit-status files have their own layouts.</p>
-<p>A page fills from both ends. Row pointers grow forward from a 24-byte page header, and rows grow backward from the end. When the two meet, the page is full. The animation at the top of this page shows it happening. Why use a pointer array instead of addressing rows directly? Indexes store each row's (page number, slot number) address. When Postgres compacts space inside a page, it can slide rows toward the back and update only their 4-byte slot pointers without rewriting a single index.</p>
+<p>Ordinary tables (called heaps) and indexes are stored on disk and cached in memory as fixed 8 KiB pages by default. Specialized files follow different layouts: the write-ahead log (WAL) writes variable-length records, while control and commit-status files use their own compact formats.</p>
+<p>A heap page fills inward from both ends. Line pointers grow forward after a 24-byte page header, while rows grow backward from byte 8,192. When the two edges (<code>pd_lower</code> and <code>pd_upper</code>) meet in the middle, the page is full, as shown in the live animation above. Keeping that indirection table pays off immediately: every index points to a row by its (page number, slot number) pair. When Postgres compacts dead space inside a page, it slides surviving rows toward the back and updates only their 4-byte slot pointers, without touching a single index.</p>
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">Inside a Postgres page</div>
+<dl>
+<div class="sb-row"><dt>Heap and tuple</dt><dd>Postgres calls an ordinary table a heap (rows sit in no guaranteed physical order) and calls each physical row version a tuple.</dd></div>
+<div class="sb-row"><dt>Line pointer (slot)</dt><dd>A 4-byte offset at the front of a page pointing to where a row lives near the back, letting Postgres move rows inside a page without rewriting indexes.</dd></div>
+<div class="sb-row"><dt>pd_lower and pd_upper</dt><dd>Two markers in the 24-byte page header bracketing the free gap in the middle of the page. When they meet, the page has no room left.</dd></div>
+<div class="sb-row"><dt>Alignment and MAXALIGN</dt><dd>64-bit CPUs read multi-byte values fastest at memory addresses divisible by their size (up to 8 bytes, called <code>MAXALIGN</code>). Postgres inserts empty padding bytes to hit those boundaries.</dd></div>
+<div class="sb-row"><dt>fillfactor</dt><dd>How full Postgres packs each table page during normal inserts (default 100%). Lowering it reserves free bytes on every page for in-place updates later.</dd></div>
+</dl>
+</aside>
 <h3>Column order matters</h3>
-<p>Each column has to start at an address its type can read in one step. An 8-byte column, like a bigint or a timestamp, starts at a multiple of 8. Put a 1-byte boolean in front of it and you lose 7 bytes to padding. Then the whole row is rounded up to a multiple of 8.</p>
-<div class="math"><b>Think of a parking lot.</b> An 8-byte column is a truck that may only park in spots numbered 0, 8, 16 and so on. Park a one-byte bool first and the truck behind it skips seven spots. Ordering columns from widest alignment to narrowest parks the trucks before the motorbikes. That is all "column tetris" means.</div>
-<p>Reordering costs nothing. Load "Badly ordered events" in the tool, then press "Reorder for alignment." The same columns fit 15% more rows per page.</p>
+<p>Every fixed-width column starts at an offset divisible by its alignment requirement. An 8-byte column, like <code>bigint</code> or <code>timestamptz</code>, must land on a multiple of 8. Place a 1-byte boolean right ahead of it and Postgres inserts 7 wasted padding bytes. At the end, the entire row length rounds up to a multiple of 8 as well.</p>
+<div class="math"><b>Think of a parking lot.</b> An 8-byte column is a delivery truck that can only park in spaces numbered 0, 8, 16, and so on. Park a 1-byte boolean first and the truck behind it has to skip seven empty spots. Listing columns from widest alignment down to narrowest parks the trucks before the motorbikes. That is all "column tetris" is.</div>
+<p>Reordering columns on a new table is completely free. Click "Badly ordered events" in the calculator, then hit "Reorder for alignment": the exact same columns pack 15% more rows onto every page.</p>
 <h3>Big rows get TOASTed</h3>
-<p>Postgres aims to fit at least four rows on every 8 KiB page. Past roughly a quarter of a page (2,032 bytes), it compresses the largest values. If that is not enough, it moves them to a hidden side table and leaves an 18-byte pointer behind.</p>
-<p>The mechanism is called TOAST, short for The Oversized-Attribute Storage Technique. In 19 its default compression switched from pglz to lz4, on builds that include lz4. The release notes call lz4 the more efficient of the two.</p>
+<p>Postgres tries to keep at least four rows on every 8 KiB page. Once a row crosses roughly a quarter of a page (2,032 bytes), Postgres compresses its largest variable-length columns. If the row still exceeds the threshold, Postgres moves those oversized values into a hidden companion table and leaves a compact 18-byte pointer in the main row.</p>
+<p>This mechanism is TOAST (The Oversized-Attribute Storage Technique). In PostgreSQL 19, default TOAST compression switched from <code>pglz</code> to <code>lz4</code> on servers compiled with LZ4 support, which the release notes describe as the more efficient of the two.</p>
 <details class="aside"><summary>From the source <span>· the byte inventories and the derivations</span></summary><div>
 <p><b>Page header</b> (<code>PageHeaderData</code>, 24 bytes): <code>pd_lsn</code> 8, <code>pd_checksum</code> 2, <code>pd_flags</code> 2, <code>pd_lower</code>, <code>pd_upper</code> and <code>pd_special</code> 2 each, <code>pd_pagesize_version</code> 2, <code>pd_prune_xid</code> 4. Heap pages have no special space; B-tree pages use 16 bytes of it.</p>
 <p><b>Line pointer</b> (<code>ItemIdData</code>, 4 bytes): a 15-bit offset, a 2-bit state and a 15-bit length.</p>
@@ -258,7 +277,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div class="rows" id="pageRows"></div>
 <dl class="kv" id="toastKv"></dl>
 <dl class="kv" id="scaleKv"></dl>
-<p class="note">Toy assumptions: every column non-null; <code>numeric</code> stored as a 9-byte short varlena (an 8-byte payload, up to about 12 digits); text and jsonb payloads incompressible, so the toaster goes straight to out-of-line storage; a freshly loaded page with no dead rows.</p>
+<p class="note">Toy assumptions: every column is non-null, and the page is freshly loaded with no dead rows. <code>numeric</code> is modeled as a 9-byte short varlena (a variable-length column with a 1-byte header and 8-byte payload, holding up to about 12 digits). Text and <code>jsonb</code> payloads are treated as incompressible, so TOAST moves them straight out of line.</p>
 </div>
 </div>
 </div></section>
@@ -268,21 +287,31 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div>
 <h2>A billion rows, four page reads</h2>
 <p class="src">PG 19 · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/include/access/nbtree.h">access/nbtree.h</a> · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/include/access/itup.h">access/itup.h</a> · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/backend/access/nbtree/README">nbtree/README</a> · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/include/optimizer/cost.h">optimizer/cost.h</a></p>
-<p>Look up one row in a billion-row table by its bigint primary key. Postgres reads four index pages and one table page, and usually only the last one or two come from disk.</p>
+<p>Fetch a single row from a billion-row table by its <code>bigint</code> primary key. Postgres reads four index pages plus one table page, and usually only the last page or two even touch disk.</p>
 <h3>Fanout does the work</h3>
-<p>An index entry on a bigint key costs 20 bytes, so one page holds a few hundred of them. Each level of the tree multiplies the reach by that much again.</p>
-<div class="math"><b>Think of a phone tree.</b> If every person calls 284 others, one round reaches 284 people, two rounds reach 80,000, and three reach 23 million. Put 366 rows behind each of those last callers and four levels cover about 8.4 billion.</div>
-<p>Ten billion rows need a fifth level. Growing from a million rows to a billion adds just one level.</p>
+<p>A B-tree index entry for an 8-byte <code>bigint</code> key occupies 20 bytes total, so one 8 KiB page packs hundreds of entries. Every level of the tree multiplies its reach by that factor (its fanout).</p>
+<div class="math"><b>Think of a phone tree.</b> If each caller dials 284 people, one round reaches 284, two rounds reach 80,000, and three reach 23 million. Hang 366 table rows under each of those final callers and four levels cover about 8.4 billion rows.</div>
+<p>Reaching 10 billion rows takes a fifth level. Growing a table a thousandfold, from a million rows to a billion, adds just one extra hop.</p>
 <h3>Where B-trees came from</h3>
-<p>Rudolf Bayer and Edward McCreight introduced the B-tree in 1970 at Boeing's research labs. Postgres uses a 1981 refinement by Philip Lehman and S. Bing Yao that lets readers keep walking the tree while writers split pages. The first sentence of the README in Postgres's B-tree source folder says so.</p>
+<p>Rudolf Bayer and Edward McCreight invented the B-tree in 1970 at Boeing's research labs. Postgres implements a 1981 concurrency refinement by Philip Lehman and S. Bing Yao that lets readers keep descending the tree safely while writers split full pages. The very first sentence of Postgres's B-tree README credits their paper.</p>
 <h3>Why depth rarely matters</h3>
-<p>The top of the tree is tiny. In a billion-row bigint index, everything above the leaves fits in under 100 MB, so it stays in memory. A lookup usually pays for one leaf page and one table page from storage. Set the cache size in the tool and watch which levels miss.</p>
+<p>The upper tiers of a B-tree are tiny. In a billion-row <code>bigint</code> index, every page above the leaf level fits in under 100 MB, so those pages stay hot in RAM. A typical point lookup therefore pays disk I/O only for one leaf page and one table page. Drag the cache slider on the right to see which levels stay resident and which miss.</p>
 <h3>When Postgres skips the index</h3>
-<p>The planner prices a random page read at 4.0 and a sequential one at 1.0. The setting for the first is <code>random_page_cost</code>. The docs explain that real random reads cost far more than 4×, but most of them are expected to hit cache.</p>
-<p>SSDs closed most of the gap between random and sequential reads, and many people set <code>random_page_cost</code> between 1.1 and 2.0 on fast local SSDs <span class="unc">practice, not docs</span>. That is a bigger change than it looks. In the tool's model (100 rows per page, with rows scattered randomly across the table rather than stored in index order), an index scan wins at 4.0 only when you want less than about 0.56% of the table. At 1.1 it wins up to about 2%. Real plans also have bitmap scans in between.</p>
+<p>By default, the query planner prices a random page read at 4.0 and a sequential read at 1.0, controlled by <code>random_page_cost</code>. As the Postgres documentation notes, raw spinning-disk random reads actually cost far more than 4×, so 4.0 quietly bakes in the expectation that most random reads hit cache.</p>
+<p>Modern SSDs narrowed the gap between random and sequential reads dramatically, so many operators dial <code>random_page_cost</code> down to 1.1 to 2.0 on fast local SSDs <span class="unc">practice, not docs</span>. That single knob shifts query plans far more than you might expect. In the tool's simplified model (100 rows per page, scattered in random physical order), an index scan beats a full table scan at 4.0 only when a query wants under about 0.56% of the table. At 1.1, the index stays cheaper up to roughly 2%. Real plans also bridge the middle ground with bitmap scans.</p>
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">B-tree and scan terms</div>
+<dl>
+<div class="sb-row"><dt>Root, inner, and leaf pages</dt><dd>A B-tree starts at one root page, branches down through inner pages, and ends at leaf pages pointing directly to table rows.</dd></div>
+<div class="sb-row"><dt>Fanout</dt><dd>How many index entries fit on one 8 KiB page. High fanout keeps trees shallow even at billions of rows.</dd></div>
+<div class="sb-row"><dt>Selectivity</dt><dd>The fraction of a table's rows that pass a <code>WHERE</code> filter. Matching 0.1% of rows is highly selective; matching 30% is not.</dd></div>
+<div class="sb-row"><dt>Sequential, index, and bitmap scans</dt><dd>A sequential scan reads the table end to end. An index scan jumps straight to matching rows via random reads. A bitmap scan sits between them: it collects matching page numbers from the index first, then reads those table pages in disk order.</dd></div>
+<div class="sb-row"><dt>Correlation (pg_stats.correlation)</dt><dd>How closely physical row order on disk matches an index's sort order, ranging from −1 (reversed) through 0 (random) to +1 (identical).</dd></div>
+</dl>
+</aside>
 <details class="aside"><summary>From the source <span>· entry sizes, fill factors, depth formula</span></summary><div>
-<p>A B-tree entry is an 8-byte <code>IndexTupleData</code> (a 6-byte heap address plus 2 bytes of <code>t_info</code>) followed by the key, MAXALIGNed, plus a 4-byte line pointer. Each page loses 24 bytes to its header and 16 to <code>BTPageOpaqueData</code> (sibling links, level, flags, cycle ID). An <code>int8</code> key costs 16 + 4 = 20 bytes, so a full page holds 8,152 / 20 ≈ 407.</p>
-<p><code>CREATE INDEX</code> fills leaves to <code>BTREE_DEFAULT_FILLFACTOR</code> = 90 and inner pages to <code>BTREE_NONLEAF_FILLFACTOR</code> = 70, and ascending inserts split at the same targets. The tool's 69% option is an assumed fill for random inserts, not a measured figure. Suffix truncation keeps inner keys short; deduplication (13) stores repeated keys once. The largest entry is <code>BTMaxItemSize</code> = 2,704 bytes.</p>
+<p>A B-tree entry consists of an 8-byte <code>IndexTupleData</code> header (a 6-byte heap address plus 2 bytes of <code>t_info</code>) followed by the key, MAXALIGNed to 8 bytes, plus a 4-byte line pointer. Every page spends 24 bytes on its standard header and 16 bytes on <code>BTPageOpaqueData</code> (sibling links, tree level, flags, and cycle ID). An <code>int8</code> key takes 16 + 4 = 20 bytes, so a completely packed page holds 8,152 / 20 ≈ 407 entries.</p>
+<p><code>CREATE INDEX</code> fills leaves to <code>BTREE_DEFAULT_FILLFACTOR</code> = 90 and inner pages to <code>BTREE_NONLEAF_FILLFACTOR</code> = 70, and ascending inserts split at those same targets. The tool's 69% setting is a standard assumed fill for random inserts rather than a hardcoded constant. Suffix truncation trims redundant trailing bytes off inner keys, while deduplication (added in 13) stores repeated key values once. The largest single index entry is <code>BTMaxItemSize</code> = 2,704 bytes.</p>
 <div class="eq">leaf fanout (int8, 90%) = ⌊(8152 − 819) / 20⌋ = 366<br>inner fanout (int8, 70%) = ⌊(8152 − 2457) / 20⌋ = 284<br>4 levels hold at most 366 × 284³ ≈ 8.4 × 10⁹ rows<br>levels = 1 + ⌈log₂₈₄(N / 366)⌉</div>
 </div></details>
 </div>
@@ -300,7 +329,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div class="res"><span class="big" id="xoV" style="font-size:clamp(28px,4vw,40px)">0</span><span class="tag">of rows: break-even selectivity</span></div>
 <div class="ctl"><label for="rpc">random_page_cost</label><input type="range" id="rpc" min="1" max="10" step="0.1" value="4"><output id="rpcO"></output></div>
 <div class="sub" id="xoSub"></div>
-<p class="note">Toy assumptions: one key column, unique keys (no deduplication), ignoring the per-page high key, every level filled evenly. Break-even uses 100 rows per table page, one filter condition, and an uncorrelated index where each matching row costs a random page, ignoring the planner's correction for pages read twice. The real planner moves toward sequential cost as <code>pg_stats.correlation</code> approaches ±1.</p>
+<p class="note">Toy assumptions: one unique key column (no deduplication), evenly filled pages at each level, and ignoring each page's high key (the upper-bound key used to coordinate concurrent page splits). The break-even formula assumes 100 rows per table page, one filter condition, and an uncorrelated index where every matching row triggers a random page read, skipping the planner's adjustment for pages visited twice. In production, the planner interpolates toward sequential cost as <code>pg_stats.correlation</code> approaches ±1.</p>
 </div>
 </div></section>
 
@@ -309,21 +338,31 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div>
 <h2>Every update leaves a dead row behind, and the cleanup has a deadline</h2>
 <p class="src">PG 19 · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/backend/postmaster/autovacuum.c">postmaster/autovacuum.c</a> · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/backend/access/transam/varsup.c">access/transam/varsup.c</a> · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/include/c.h">c.h</a> · <a href="https://www.postgresql.org/docs/19/routine-vacuuming.html">docs: routine vacuuming</a> · <a href="https://www.postgresql.org/docs/19/storage-hot.html">docs: HOT</a> · <a href="https://www.postgresql.org/docs/release/19.0/">19 release notes</a></p>
-<p>On 20 July 2015, Sentry was down for most of the US working day because its database had run out of transaction IDs. In February 2019 the same wall hobbled Mailchimp's Mandrill for about 40 hours, after a hashing imbalance sent extra writes to one shard of its Postgres store.</p>
-<p>Both outages trace back to the 1986 design from the first section.</p>
+<p>On 20 July 2015, Sentry stayed offline for most of the US workday because its Postgres database ran out of transaction IDs. In February 2019 the exact same ceiling hobbled Mailchimp's Mandrill email service for about 40 hours after a hashing imbalance concentrated extra writes onto a single shard.</p>
+<p>Both outages trace straight back to the 1986 no-overwrite storage model, known as MVCC (Multi-Version Concurrency Control).</p>
 <h3>Every update writes a new row</h3>
-<p>An <code>UPDATE</code> writes a new row version instead of replacing the old version's user data. Suppose transaction 100 inserts a row (<code>xmin</code> = 100) and transaction 105 updates it: Postgres marks the old version <code>xmax</code> = 105 and writes a new version with <code>xmin</code> = 105. Any query that started at transaction 102 still reads the old row. Once every query older than 105 finishes, the old version is dead, and its space stays taken until vacuum, or a tidy-up of that one page, makes it reusable.</p>
-<p>The vacuum cleaner appeared in Stonebraker's 1987 design for POSTGRES storage. Its job was to move old row versions off magnetic disk onto write-once optical disks, so you could query the database's past. The optical archive never made it into Postgres. The vacuum did, and it picked up a second job: protecting the transaction counter.</p>
+<p>In Postgres, an <code>UPDATE</code> writes a brand-new row version instead of modifying the old version's columns in place. Suppose transaction 100 inserts a row (<code>xmin</code> = 100) and transaction 105 updates it: Postgres stamps the old version with <code>xmax</code> = 105 and inserts a new copy with <code>xmin</code> = 105. Any query that started at transaction 102 keeps reading the old version undisturbed. Once every query older than 105 finishes, the old copy becomes a dead row, occupying page space until vacuum (or single-page pruning) reclaims it.</p>
+<p>The vacuum cleaner appeared in Stonebraker's 1987 POSTGRES storage paper. Originally, its job was to sweep historical row versions off magnetic disk onto write-once optical archives so users could time-travel through old data. Optical time-travel never survived into modern Postgres, yet vacuum stayed and inherited an even higher-stakes duty: keeping the transaction counter from wrapping around.</p>
 <h3>The counter that runs out</h3>
-<p>Every write gets a 32-bit transaction ID, and only about 2.1 billion of them can count as "the past" at once. At 10,000 write transactions a second, that lasts two and a half days. Read-only queries don't use IDs. Every write does, and so does every subtransaction that writes.</p>
-<div class="math"><b>Think of a clock face.</b> Transaction IDs sit on a clock with 2<sup>32</sup> ticks. From wherever the hand points now, the half behind it is the past and the half ahead is the future. A row stamped more than half a turn ago would flip into the future and vanish from every query. Freezing marks a row as visible to everyone, which takes it off the clock. The limits in the tool are alarms set just before the half-turn. <a href="/chords/#numbers">Chords by the Numbers</a> does the same wraparound arithmetic with twelve notes.</div>
-<p>Vacuum can only freeze rows that nothing still needs to see. A transaction left open for days, a replication slot nobody reads (a bookmark that tells the primary to hold onto old row versions for a disconnected replica), or a forgotten prepared transaction will hold freezing back.</p>
-<p>Vacuum keeps running and gets nowhere. That is how a healthy-looking database ends up refusing writes. Switch the tool to "Freezing blocked" to watch the countdown.</p>
+<p>Every writing transaction claims a 32-bit transaction ID, leaving only about 2.1 billion IDs available to represent "the past" at any moment. Burn 10,000 write transactions per second and that entire horizon passes in two and a half days. Read-only queries consume zero IDs, whereas every writing transaction (and every writing subtransaction, such as a <code>SAVEPOINT</code> or PL/pgSQL exception block) burns one.</p>
+<div class="math"><b>Think of a clock face.</b> Transaction IDs march around a circular clock with 2<sup>32</sup> ticks. Relative to the current hand, the half behind it counts as the past and the half ahead counts as the future. Any row stamped more than half a turn ago would suddenly flip into the future and disappear from every query. Freezing marks an old row as unconditionally visible to everyone, taking it off the clock permanently. The red and yellow lines in the chart are alarms set just before that half-turn arrives. <a href="/chords/#numbers">Chords by the Numbers</a> uses the same circular arithmetic with twelve musical notes.</div>
+<p>Vacuum can freeze only rows that no active reader still needs to inspect. A transaction left open for days, an unread replication slot (a bookmark instructing the primary to retain old row versions for a disconnected replica), or a forgotten prepared transaction (an unfinished two-phase commit) pins that visibility horizon in place.</p>
+<p>When the horizon stalls, vacuum keeps running and accomplishes nothing. That is how a database with plenty of free disk and calm CPU suddenly locks out all writes. Switch the simulator to "Freezing blocked" to watch the countdown play out.</p>
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">MVCC and vacuum vocabulary</div>
+<dl>
+<div class="sb-row"><dt>MVCC (Multi-Version Concurrency Control)</dt><dd>Keeping old and new row versions side by side so readers never block writers and writers never block readers.</dd></div>
+<div class="sb-row"><dt>Freezing</dt><dd>Marking a row's header as visible to every future transaction, taking it off the 32-bit transaction clock forever.</dd></div>
+<div class="sb-row"><dt>Horizon</dt><dd>The oldest transaction ID that any running query, open transaction, replication slot, or prepared transaction might still need. Vacuum cannot clean up or freeze anything newer than the horizon.</dd></div>
+<div class="sb-row"><dt>HOT (Heap-Only Tuple)</dt><dd>An update that touches no indexed columns and fits on the same page, avoiding index writes and allowing fast local cleanup.</dd></div>
+<div class="sb-row"><dt>reltuples and scale_factor</dt><dd><code>reltuples</code> is Postgres's estimated live row count for a table; <code>autovacuum_vacuum_scale_factor</code> (default 0.2) sets the fraction of dead rows that wakes autovacuum up.</dd></div>
+</dl>
+</aside>
 <h3>When vacuum runs</h3>
-<p>Autovacuum visits a table once its dead rows pass 20% of the table, plus 50. On a 10-billion-row table that meant waiting for 2 billion dead rows, so Postgres 18 capped the trigger at 100 million. Try your own table sizes in the second tool.</p>
+<p>Autovacuum wakes up for a table once dead rows cross 20% of the table plus 50. On a 10-billion-row table that meant waiting for 2 billion dead rows before lifting a finger, so PostgreSQL 18 added a hard cap of 100 million dead rows. Test your own table sizes in the second calculator.</p>
 <h3>Updates that skip the cleanup</h3>
-<p>Some updates make almost no mess. If you don't change an indexed column and the new version fits on the same page, Postgres does a HOT (heap-only tuple) update. It adds no index entries, and Postgres can clean it up by tidying that one page. Pages fill all the way by default, so leaving room with a lower <code>fillfactor</code> is how you earn HOT updates.</p>
-<p>In 19 the first warning comes when 100 million IDs are left, up from 40 million. 19 also adds parallel autovacuum, off by default (<code>autovacuum_max_parallel_workers</code> is 0 in the source), and a scoring system that decides which tables autovacuum visits first.</p>
+<p>Not every update creates index churn. If an update changes no indexed columns and the new version fits on the exact same page, Postgres performs a HOT (Heap-Only Tuple) update. It writes zero new index entries and lets later visitors prune dead versions right inside that single page. Because pages default to 100% full, dialing <code>fillfactor</code> down (say to 85 or 90) is how you buy room for HOT updates.</p>
+<p>PostgreSQL 19 raises the first wraparound warning threshold from 40 million IDs remaining to 100 million, giving operators more runway. Version 19 also introduces parallel autovacuum (off by default, with <code>autovacuum_max_parallel_workers</code> set to 0 in the source) plus a priority scoring system that picks which tables autovacuum cleans first.</p>
 <details class="aside"><summary>From the source <span>· every limit, trigger and default</span></summary><div>
 <dl class="kv">
 <dt>autovacuum_freeze_max_age: forced anti-wraparound vacuum</dt><dd>200,000,000</dd>
@@ -334,7 +373,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <dt>New IDs refused: 3M left</dt><dd>2,144,483,647</dd>
 </dl>
 <div class="eq" style="margin-top:12px">vacuum when dead rows &gt; min(50 + 0.2 × reltuples, 100,000,000)<br>analyze when changed rows &gt; 50 + 0.1 × reltuples<br>insert vacuum when inserts &gt; 1,000 + 0.2 × reltuples × unfrozen fraction</div>
-<p><code>TransactionId</code> is a <code>uint32</code> (<code>c.h</code>); the wrap limit is the oldest frozen ID plus 2<sup>31</sup> − 1, and the warn and stop limits sit 100,000,000 and 3,000,000 below it (<code>varsup.c</code>). Defaults run three autovacuum workers (up to 16 slots since 18), with a 2 ms cost delay for every 200 cost units. The visibility map's all-frozen bit (9.6) lets aggressive vacuums skip frozen pages, and 18 added eager freezing of all-visible pages during normal vacuums, capped by <code>vacuum_max_eager_freeze_failure_rate</code> = 0.03. HOT also tolerates changes to columns covered only by BRIN indexes, since 16.</p>
+<p><code>TransactionId</code> is an unsigned 32-bit integer (<code>uint32</code> in <code>c.h</code>). The wrap limit sits at the oldest frozen ID plus 2<sup>31</sup> − 1, with warnings starting 100,000,000 IDs below it and writes refused 3,000,000 IDs below it (<code>varsup.c</code>). Defaults run three autovacuum workers (with up to 16 worker slots available since 18), pausing 2 ms for every 200 cost units. At 1.6 billion IDs, the vacuum failsafe drops cost throttling and skips index cleanup just to freeze pages faster. The visibility map (a compact bitmap tracking clean pages) gained an all-frozen bit in 9.6 so aggressive vacuums can skip already-frozen pages, and 18 added eager freezing of all-visible pages during routine vacuums, capped by <code>vacuum_max_eager_freeze_failure_rate</code> = 0.03. Since 16, HOT also tolerates updates to columns covered only by BRIN (Block Range Index) indexes.</p>
 <p><b>Quick check</b>: 2<sup>31</sup> / 10,000 per second = 214,748 s ≈ 2.5 days.</p>
 </div></details>
 </div>
@@ -348,7 +387,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div class="ctl"><label for="xf">freeze_max_age</label><input type="range" id="xf" min="100" max="2000" step="50" value="200"><output id="xfO"></output></div>
 <div class="ctl"><label for="xd">aggressive vacuum takes</label><input type="range" id="xd" min="0" max="2.3" step="0.05" value="0.8"><output id="xdO"></output></div>
 <div class="pre"><button type="button" data-xp="1000,200,4,0">Busy OLTP</button><button type="button" data-xp="30000,200,24,0">Hot and huge</button><button type="button" data-xp="5000,200,6,1">Forgotten replication slot</button></div>
-<p class="note">Toy assumptions: one table holds the cluster's oldest frozen ID; IDs burn at a constant rate; a vacuum that starts at age A finishes with the table frozen up to its start ID minus <code>vacuum_freeze_min_age</code> (50M), so age drops to 50M plus whatever burned while it ran. "Blocked" means something holds back the horizon, so vacuum runs but cannot advance.</p>
+<p class="note">Toy assumptions: a single table holds the cluster's oldest frozen ID, and IDs burn at a steady rate. A vacuum starting at age A finishes having frozen up to its start ID minus <code>vacuum_freeze_min_age</code> (50M), so age drops to 50M plus whatever burned while vacuum ran. "Blocked" means an open transaction or slot pins the horizon so vacuum runs without advancing it.</p>
 </div>
 <div class="tool" aria-live="polite">
 <h3>Trigger and HOT headroom</h3>
@@ -367,18 +406,18 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div>
 <h2>One small change, 8 KiB of log</h2>
 <p class="src">PG 19 · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/include/access/xlogrecord.h">access/xlogrecord.h</a> · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/backend/access/transam/xlog.c">access/transam/xlog.c</a> · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/include/pg_config_manual.h">pg_config_manual.h</a> · <a href="https://www.postgresql.org/docs/19/wal-configuration.html">docs: WAL configuration</a></p>
-<p>Every few minutes Postgres runs a checkpoint, flushing all modified pages from memory to disk so crash recovery only needs to replay log records written since then. On the first change to any page after a checkpoint, changing 120 bytes in a row writes a full 8 KiB copy to the log, nearly 70 times more. Later changes to that page cost only themselves, until the next checkpoint starts the count again.</p>
+<p>Every few minutes Postgres runs a checkpoint, flushing every modified page from RAM to disk so crash recovery (redo) only has to replay write-ahead log (WAL) records written after that moment. Right after a checkpoint, the very first change to any page writes a full 8 KiB copy of the page into WAL: editing 120 bytes emits nearly 70 times as much log. Subsequent edits to that same page log only compact 120-byte delta records, until the next checkpoint resets the cycle.</p>
 <h3>Why it copies the whole page</h3>
-<p>The 1987 POSTGRES design had no write-ahead log at all. It never overwrote data, so Stonebraker reasoned there was nothing to replay after a crash. Postgres added a write-ahead log later, and with it a problem the old design never had: torn pages.</p>
-<p>An operating system can write an 8 KiB page as two 4 KiB pieces. If power fails between them, the page is half old and half new, and an ordinary delta record cannot repair it. After each checkpoint, Postgres therefore logs a full copy of every page the first time it changes, and recovery starts from that clean copy.</p>
-<p>That means log volume depends mostly on how many different pages you touch between checkpoints, and much less on how many changes you make.</p>
-<div class="math"><b>Think of darts on a board.</b> Throw r·T darts at H squares and you hit about H(1 − e<sup>−rT/H</sup>) of them. Early in a checkpoint cycle almost every dart finds a fresh square, so almost every update pays for a whole page. Once the darts outnumber the squares, most land on squares already hit, and the cost per update falls.</div>
+<p>Stonebraker's original 1987 POSTGRES architecture had no write-ahead log at all. Because it never overwrote old data, he reasoned there was nothing to replay after a power failure. Later Postgres adopted a WAL for speed and durability, inheriting a classic disk hazard in the bargain: torn pages.</p>
+<p>Operating systems and filesystems often write an 8 KiB Postgres page as two separate 4 KiB blocks. Lose power halfway through and the page on disk ends up half old and half new, corrupting it in a way a tiny delta record cannot patch. Postgres solves this with full-page images: the first time a page changes after a checkpoint, WAL records a complete clean snapshot of the page so recovery can overwrite any torn copy before applying later deltas.</p>
+<p>As a result, WAL volume tracks how many distinct pages your workload touches (the hot set) between checkpoints far more closely than your raw write rate.</p>
+<div class="math"><b>Think of darts on a board.</b> Throw r·T darts at H squares and you hit roughly H(1 − e<sup>−rT/H</sup>) distinct squares. Early in a checkpoint cycle, nearly every dart lands on an untouched square, triggering a full 8 KiB page image. Once darts outnumber squares, most updates hit already-logged pages, and WAL cost per update plunges.</div>
 <h3>The trade-off</h3>
-<p>Longer gaps between checkpoints mean less log but slower recovery. Recovery starts from the last checkpoint that finished, and each checkpoint spreads its writes over 90% of the gap. So a crash at the worst moment replays almost two gaps' worth of log.</p>
-<p>The 5-minute timer usually isn't what sets the gap. With the default <code>max_wal_size</code> of 1 GB, Postgres asks for a checkpoint after about 520 MiB of log. The tool uses a simpler trigger, 1 GB divided by 1.9, or about 540 MiB. In its default workload that forces a checkpoint about every 14 seconds.</p>
+<p>Stretching the gap between checkpoints cuts WAL volume dramatically, at the expense of longer crash recovery. Recovery replays from the last completed checkpoint, and each checkpoint paces its disk writes across 90% of the cycle. Crash right before a checkpoint finishes and Postgres must replay nearly two full cycles of WAL.</p>
+<p>On busy servers, the 5-minute <code>checkpoint_timeout</code> timer rarely gets to fire. With the default <code>max_wal_size</code> of 1 GB, Postgres requests a checkpoint after roughly 520 MiB of WAL. The calculator approximates that trigger as 1 GB / 1.9 (about 540 MiB), which under its default workload forces a checkpoint every 14 seconds.</p>
 <h3>Commits wait for the disk</h3>
-<p>By default, a commit doesn't return until its log is on disk. On storage that takes 1 ms to flush, one connection can't commit more than about a thousand times a second.</p>
-<p>Many connections do better, because one flush covers every commit waiting behind it. Turning <code>synchronous_commit</code> off removes the wait. A crash can then lose the last fraction of a second of commits, but it can't corrupt anything.</p>
+<p>By default, <code>COMMIT</code> blocks until the OS flushes (<code>fsync</code>s) its WAL record to durable storage. On a disk taking 1 ms per flush, a single connection tops out around 1,000 commits per second.</p>
+<p>Concurrent connections scale far higher because one disk flush commits every waiting transaction together (group commit). Turning <code>synchronous_commit</code> off skips waiting for the flush altogether: a sudden power loss can lose a fraction of a second of recent commits, yet it can never corrupt the database.</p>
 <details class="aside"><summary>From the source <span>· defaults, trigger point, record sizes</span></summary><div>
 <div class="eq">checkpoint_timeout 5 min · max_wal_size 1 GB · checkpoint_completion_target 0.9<br>CheckPointSegments = ⌊(max_wal_size / wal_segment_size) / 1.9⌋ = 33<br>when a WAL segment finishes, request a checkpoint if new_segno ≥ old_segno + (CheckPointSegments − 1)<br>with 16 MiB segments: 32 or 33 segments, about 520 MiB on average, not a fixed byte threshold<br>XLOG_BLCKSZ 8 KiB · XLogRecord header 24 B</div>
 <p>The free space between <code>pd_lower</code> and <code>pd_upper</code> is left out of a full-page image, and <code>wal_compression</code> can shrink the rest; in 19, <code>on</code> picks the best method available rather than always pglz. 19 also reports full-page-image bytes in <code>pg_stat_wal</code> and in <code>EXPLAIN (ANALYZE, WAL)</code>. <code>commit_delay</code> (microseconds, default 0) can hold a flush briefly once at least <code>commit_siblings</code> (5) other transactions are active. With synchronous commit off, the loss window is at most 3 × <code>wal_writer_delay</code>, which defaults to 200 ms.</p>
@@ -398,7 +437,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div class="ctl"><label for="wl">flush latency</label><input type="range" id="wl" min="-1.7" max="1.3" step="0.05" value="0"><output id="wlO"></output></div>
 <div class="ctl"><label for="wn">committing connections</label><input type="range" id="wn" min="1" max="256" step="1" value="16"><output id="wnO"></output></div>
 <dl class="kv" id="wKv"></dl>
-<p class="note">Toy assumptions: updates land uniformly on the hot set; each log record, header included, is 120 bytes; each full-page image costs 8,192 bytes (hole removal and compression make it smaller); index pages ignored; one transaction per update. The curves show the timer alone; the dots include the max_wal_size trigger. Redo speed varies by an order of magnitude with cache state and storage, so measure your own.</p>
+<p class="note">Toy assumptions: updates hit pages across the hot set uniformly at random, one transaction per update, ignoring index pages. Each delta log record (header included) is 120 bytes, and each full-page image is counted as a full 8,192 bytes (in practice, omitting empty middle space between <code>pd_lower</code> and <code>pd_upper</code> plus <code>wal_compression</code> shrinks it). The curves plot the timer alone, while the dots mark where <code>max_wal_size</code> cuts the interval short. Actual redo speed swings by an order of magnitude depending on cache state and disks, so benchmark your own.</p>
 </div>
 </div></section>
 
@@ -407,20 +446,29 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div>
 <h2>Planner mistakes multiply, so big joins run on guesses</h2>
 <p class="src">PG 19 · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/include/optimizer/cost.h">optimizer/cost.h</a> · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/include/utils/selfuncs.h">utils/selfuncs.h</a> · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/backend/optimizer/path/costsize.c">optimizer/path/costsize.c</a> · <a href="https://www.postgresql.org/docs/19/row-estimation-examples.html">docs: row estimation</a></p>
-<p>Ask Postgres for rows where <code>city = 'SF' AND state = 'CA'</code>. It knows 1% of rows have city SF and 2% have state CA. It assumes the two are unrelated, multiplies, and expects 0.02%. The real answer is 1%, so the estimate is off by 50×, and every join above that step inherits the mistake.</p>
+<p>Filter a table for <code>city = 'SF' AND state = 'CA'</code>. Postgres checks its per-column stats and sees 1% of rows have city SF and 2% have state CA. Assuming the two columns are independent, it multiplies them and predicts 0.02% of the table. The true answer is 1%, so the row-count estimate starts off 50× too low, and every join layered above it inherits that 50× mistake.</p>
 <h3>Guessing is an old habit</h3>
-<p>In 1979 Patricia Selinger and her team at IBM's San Jose lab described how System R picked a query plan: estimate the cost of each option and take the cheapest. Every serious SQL optimizer still works this way.</p>
-<p>When a column had no index to tell System R about its values, it guessed that an equality test kept 1 row in 10. Postgres's fallback guess is 1 in 200, and both systems guess that an inequality keeps a third.</p>
+<p>In 1979 Patricia Selinger and her team at IBM's San Jose lab laid out how System R chose a query plan: estimate the row count and I/O cost of each candidate path, then run the cheapest. Nearly half a century later, every mainstream SQL optimizer still follows that exact blueprint.</p>
+<p>Whenever a column lacked an index to describe its values, System R fell back to guessing that an equality filter kept 1 row in 10. Postgres's fallback guess for equality is 1 in 200, and both systems guess that an inequality keeps a third.</p>
 <h3>Why errors snowball</h3>
-<p>One bad guess is survivable. The trouble is that a join's estimate is built by multiplying the estimates beneath it. If each of ten joins is off by 2× in the same direction, the estimate at the top is off by about 1,000×. That error changes the algorithm Postgres picks. Expecting 10 rows instead of 100,000 invites a nested-loop join that probes the inner table 100,000 times, where a hash join would have scanned it once.</p>
-<div class="math"><b>Think of a staircase and a drunk walk.</b> Logarithms turn multiplication into addition. If every join is wrong by the same factor in the same direction, the error climbs a staircase, one equal step per join. If errors point up or down at random, the error wanders like a drunk on the way home. It drifts away more slowly, growing with the square root of the number of joins. Either way, the plan near the top is chosen from numbers that can be badly wrong.</div>
-<p>This isn't theoretical. In 2015 Viktor Leis and colleagues tested real optimizers, Postgres included. Every one routinely produced large errors that grew with the number of joins, and those errors hurt plans far more than any flaw in the cost formulas.</p>
+<p>A single slightly off estimate is harmless. Trouble begins because each join estimates its output size by multiplying the estimates underneath it. If ten joins each drift off by 2× in the same direction, the final cardinality estimate misses by roughly 1,000×. That distortion flips the join algorithm Postgres chooses: expecting 10 rows instead of 100,000 tempts the planner into a nested-loop join that probes the inner table 100,000 times, where a hash join would have scanned it cleanly once.</p>
+<div class="math"><b>Think of a staircase and a drunk walk.</b> Logarithms turn multiplication into addition. If every join misses by the same factor in the same direction, the error marches straight up a staircase, one equal step per join. If errors bounce high and low at random, the error staggers like a drunk walk, drifting away more slowly with the square root of the join count. Either way, the top of a deep query tree often runs on wild guesses.</div>
+<p>This shows up constantly in production. In 2015 Viktor Leis and colleagues benchmarked major query optimizers, Postgres included, and found that every single one routinely produced massive cardinality errors across multi-way joins. Those bad row estimates wrecked query performance far more severely than any imperfection in the cost formulas themselves.</p>
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">How the planner talks about joins</div>
+<dl>
+<div class="sb-row"><dt>Cardinality estimate</dt><dd>The planner's prediction of how many rows a scan or join step will return. Join choices live or die by this number.</dd></div>
+<div class="sb-row"><dt>Nested-loop join</dt><dd>For every outer row, probe the inner table (often via an index). Blazingly fast for 10 outer rows; catastrophic when 100,000 arrive unexpectedly.</dd></div>
+<div class="sb-row"><dt>Hash join and merge join</dt><dd>A hash join builds an in-memory hash table on the smaller input and probes it once per outer row; a merge join zips two pre-sorted inputs together. Both handle large row counts predictably.</dd></div>
+<div class="sb-row"><dt>Extended statistics (CREATE STATISTICS)</dt><dd>Extra metadata teaching Postgres that columns in the same table correlate (like <code>city</code> and <code>state</code>), overriding its default independence assumption.</dd></div>
+</dl>
+</aside>
 <h3>What you can do</h3>
-<p><code>CREATE STATISTICS</code> tells the planner that two columns move together, like city and state, but only within one table. For everything else, 19 adds <code>pg_plan_advice</code>, a module that lets you pin or nudge plan choices when you can't fix the estimates. 19 also turns just-in-time (JIT) compilation off by default, because the cost estimates that switched it on turned out to be unreliable.</p>
+<p><code>CREATE STATISTICS</code> captures column correlations, though only inside a single table. When cross-table estimates go sideways, PostgreSQL 19 adds <code>pg_plan_advice</code>, a module that lets you pin or nudge plan choices directly. Version 19 also disables just-in-time (JIT) query compilation by default, since the cost estimates meant to trigger it only on genuinely expensive queries proved too unreliable.</p>
 <details class="aside"><summary>From the source <span>· cost constants and default selectivities</span></summary><div>
-<p>Costs are counted in units of one sequential page read: <code>seq_page_cost</code> 1.0, <code>random_page_cost</code> 4.0, <code>cpu_tuple_cost</code> 0.01, <code>cpu_index_tuple_cost</code> 0.005, <code>cpu_operator_cost</code> 0.0025, <code>parallel_setup_cost</code> 1000, <code>parallel_tuple_cost</code> 0.1, <code>effective_cache_size</code> 4 GB.</p>
+<p>Costs are measured in units of one sequential page read: <code>seq_page_cost</code> 1.0, <code>random_page_cost</code> 4.0, <code>cpu_tuple_cost</code> 0.01, <code>cpu_index_tuple_cost</code> 0.005, <code>cpu_operator_cost</code> 0.0025, <code>parallel_setup_cost</code> 1000, <code>parallel_tuple_cost</code> 0.1, <code>effective_cache_size</code> 4 GB.</p>
 <div class="eq">seq scan = relpages × seq_page_cost + reltuples × (cpu_tuple_cost + quals × cpu_operator_cost)<br>10,000 pages, 1M rows, 1 qual → 10,000 + 1,000,000 × 0.0125 = 22,500</div>
-<p>Without usable statistics (<code>selfuncs.h</code>): equality 0.005, inequality 1/3, range 0.005, pattern match 0.005, 200 distinct values. With statistics, estimates come from each column's most-common-values list and histogram, sized by <code>default_statistics_target</code> = 100. An equijoin's selectivity is about 1 / max(nd<sub>1</sub>, nd<sub>2</sub>). Past <code>join_collapse_limit</code> = 8 the planner stops reordering explicit joins, and at <code>geqo_threshold</code> = 12 FROM items it switches to a genetic search.</p>
+<p>Here a "qual" is a single filter condition in a <code>WHERE</code> clause. Without usable statistics (<code>selfuncs.h</code>), Postgres assumes equality keeps 0.005, inequality 1/3, range 0.005, pattern match 0.005, and 200 distinct values. With statistics collected, estimates use each column's most-common-values list and histogram, sized by <code>default_statistics_target</code> = 100. An equality join (equijoin, like <code>a.id = b.a_id</code>) estimates selectivity around 1 / max(nd<sub>1</sub>, nd<sub>2</sub>), where nd is each side's distinct value count. Past <code>join_collapse_limit</code> = 8 the planner stops reordering explicit joins, and at <code>geqo_threshold</code> = 12 <code>FROM</code> items it switches to a genetic search algorithm.</p>
 </div></details>
 </div>
 <div class="tool" aria-live="polite">
@@ -433,7 +481,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div class="ctl"><label for="pq">error per estimate</label><input type="range" id="pq" min="1" max="10" step="0.1" value="2"><output id="pqO"></output></div>
 <div class="ctl"><label for="pt">true rows at the top</label><input type="range" id="pt" min="0" max="7" step="0.1" value="5"><output id="ptO"></output></div>
 <div class="pre"><button type="button" data-pp="1.3,0">Good statistics</button><button type="button" data-pp="3,0">Default guesses</button><button type="button" data-pp="1,0,50">One correlated pair</button><button type="button" data-pp="4,1">Noisy, unbiased</button></div>
-<p class="note">Toy assumptions: each join's estimate is off by the same factor q. "Same direction" multiplies q<sup>k</sup>. "Random direction" makes each factor q or 1/q with equal odds, enumerates all 2<sup>k</sup> equally likely sign patterns, and reports the one-sided 95th-percentile product. The correlated-pair preset puts a 50-fold underestimate at the scan and makes every join above it accurate, so the 50 is simply inherited.</p>
+<p class="note">Toy assumptions: each join misses by the same multiplier q. "Same direction" raises that factor to q<sup>k</sup>. "Random direction" picks q or 1/q with equal odds at each join, enumerates all 2<sup>k</sup> sign combinations, and plots the exact one-sided 95th percentile. The "One correlated pair" preset injects a 50× underestimate at the initial table scan and makes every join above it exact, showing how one bad scan propagates straight to the top.</p>
 </div>
 </div></section>
 
@@ -442,19 +490,19 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div>
 <h2>Every connection is a process, and memory adds up fast</h2>
 <p class="src">PG 19 · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/backend/utils/misc/guc_parameters.dat">utils/misc/guc_parameters.dat</a> · <a href="https://www.postgresql.org/docs/19/runtime-config-resource.html">docs: resource consumption</a> · <a href="/by-the-numbers/queues/#servers">Queues by the Numbers: pool sizing</a></p>
-<p>Open 500 connections and suppose each runs a query with three sorts that each fill the default 4 MB <code>work_mem</code> budget. Those sort allocations alone total 6,000 MB, about 6 GB, before Postgres counts anything else.</p>
+<p>Open 500 database connections and imagine each running a query with three sort steps that fill the default 4 MB <code>work_mem</code> budget. Those sort allocations alone eat 6,000 MB, roughly 6 GB, before Postgres allocates a byte for anything else.</p>
 <h3>Where the memory goes</h3>
-<p>Postgres starts a separate operating-system process for every connection. Each process keeps its own caches of table and catalog details and its own query plans. How much that takes depends on how many tables it touches <span class="unc">no fixed figure in the docs</span>.</p>
-<p>On top of that, <code>work_mem</code> is a budget for each sort or hash step, in each process, rather than a limit per query. A query with three such steps can use three budgets. Hash steps get double, and parallel workers are separate processes with budgets of their own.</p>
-<p>Sort and hash operations generally start using temporary files when they exceed their budgets. Other allocations, temporary-file limits, and allocation failures still apply, so one big query is rarely the whole problem. The total across every process is.</p>
+<p>Beyond <code>shared_buffers</code> (Postgres's shared in-memory page cache), the server spawns a separate operating-system process for every client connection. Each backend process maintains its own private caches of table metadata (the system catalog) and prepared query plans. Exactly how much private RAM it claims grows with how many tables that session touches <span class="unc">no fixed figure in the docs</span>.</p>
+<p>On top of that baseline, <code>work_mem</code> caps each individual sort or hash operation inside a query rather than capping the whole query. A single query with three sort nodes can claim three budgets at once. Hash tables get double via <code>hash_mem_multiplier</code>, and parallel query workers run as extra processes with independent budgets of their own.</p>
+<p>Once a sort or hash outgrows its budget, Postgres spills excess data to temporary files on disk. Other allocations, temp-file caps, and out-of-memory errors still apply, which means a single heavy query rarely topples a server on its own. Multiplying moderate budgets across hundreds of concurrent processes does.</p>
 <h3>How many connections are actually busy?</h3>
-<p>In 1961 John Little proved that the average number of jobs inside a system equals how fast they arrive times how long each one stays, whatever the arrival pattern. <a href="/by-the-numbers/queues/#little">Queues by the Numbers</a> gives the law its own section. For Postgres it answers the question every connection pool raises: how many connections are doing work right now?</p>
-<div class="math"><b>Think of a highway.</b> Cars on the road equal cars entering per hour times the hours each one spends driving (<a href="https://en.wikipedia.org/wiki/Little%27s_law">L = λW</a>). At 2,000 queries a second, each spending 5 ms, 10 queries are in flight on average. A pool is a row of checkout lanes. With a few more lanes than that average, short bursts wait briefly. With far more lanes than CPU cores, every lane slows down, because the cashiers share the same processors.</div>
-<p>The answer is usually far fewer than are open. Most clients sit idle between queries, so a connection pooler in transaction mode (which lends a Postgres process to a client only for the duration of one transaction, then hands it to the next client) can serve thousands of them through a few dozen server processes.</p>
-<p><a href="/by-the-numbers/queues/#servers">Queues by the Numbers</a> sizes a pool from both ends. The floor keeps checkouts from waiting; the ceiling is about twice the database's cores. Past it, extra connections fight each other. The second tool here gives the floor for one pool.</p>
+<p>In 1961 John Little proved that the average number of jobs inside any steady system equals their arrival rate times their average stay, regardless of arrival pattern. <a href="/by-the-numbers/queues/#little">Queues by the Numbers</a> unpacks that law in detail. For Postgres, it cuts straight to the sizing question behind every connection pool: how many connections are actively running queries right now?</p>
+<div class="math"><b>Think of a highway.</b> Cars on the road equal cars entering per hour multiplied by the hours each car drives (<a href="https://en.wikipedia.org/wiki/Little%27s_law">L = λW</a>). At 2,000 queries a second taking 5 ms each, only 10 queries are in flight on average. Picture a pool as a bank of checkout lanes: adding a few lanes past that average absorbs brief bursts cleanly, whereas opening far more active lanes than CPU cores slows every lane down as cashiers fight over the same processors.</div>
+<p>The active count is almost always far smaller than the open connection count. Most application connections sit idle waiting on user input or HTTP calls, so a connection pooler running in transaction mode (lending a Postgres process to a client only for the span of one transaction, then handing it straight to the next caller) lets a few dozen server processes comfortably serve thousands of clients.</p>
+<p><a href="/by-the-numbers/queues/#servers">Queues by the Numbers</a> brackets a pool from both sides: a floor wide enough to keep checkouts from waiting, and a ceiling near twice the database's physical CPU cores where extra active processes start fighting one another. The second calculator here computes that floor for a single pool.</p>
 <details class="aside"><summary>From the source <span>· memory defaults and the worst-case sum</span></summary><div>
 <div class="eq">worst case ≈ shared_buffers + connections × (1 + workers) ×<br>(private + Σ steps × work_mem × (hash ? 2 : 1))</div>
-<p><code>work_mem</code> 4 MB; <code>hash_mem_multiplier</code> 2.0 (since 15); <code>max_parallel_workers_per_gather</code> 2; <code>max_connections</code> 100; <code>shared_buffers</code> 128 MB; <code>maintenance_work_mem</code> 64 MB. In 19, <code>max_locks_per_transaction</code> doubled from 64 to 128, and because the lock table is now sized differently, matching an old capacity means doubling an old setting. Measure a backend's real footprint with <code>pg_backend_memory_contexts</code> or its proportional set size, since resident size double-counts shared buffers.</p>
+<p><code>work_mem</code> 4 MB; <code>hash_mem_multiplier</code> 2.0 (since 15); <code>max_parallel_workers_per_gather</code> 2; <code>max_connections</code> 100; <code>shared_buffers</code> 128 MB; <code>maintenance_work_mem</code> 64 MB. In 19, <code>max_locks_per_transaction</code> doubled from 64 to 128, and because the lock table is now sized differently, preserving an older lock capacity requires doubling your old setting. Inspect a backend's actual memory footprint via <code>pg_backend_memory_contexts</code> or its proportional set size (PSS), since standard resident set size (RSS) double-counts <code>shared_buffers</code> across every process.</p>
 <p><b>Quick check</b>: 500 × 3 × 4 MB = 6,000 MB ≈ 6 GB.</p>
 </div></details>
 </div>
@@ -480,7 +528,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div class="ctl"><label for="lp">pool size</label><input type="range" id="lp" min="1" max="200" step="1" value="16"><output id="lpO"></output></div>
 <div class="ctl"><label for="lc">server cores</label><input type="range" id="lc" min="2" max="128" step="2" value="8"><output id="lcO"></output></div>
 <dl class="kv" id="lKv"></dl>
-<p class="note">Toy assumptions: an M/M/c queue, with random arrivals, exponential service times and each pooled connection as a server. It assumes query time does not grow with concurrency, which stops being true once active connections outnumber the cores doing the work. <a href="/by-the-numbers/queues/#servers">Queues by the Numbers</a> adds fleets of app instances and a p99 target.</p>
+<p class="note">Toy assumptions: an M/M/c queue (random arrivals, exponential query times, with c pooled connections acting as parallel servers). It assumes query duration stays flat as concurrency climbs, an assumption that breaks down once active queries outnumber physical CPU cores. <a href="/by-the-numbers/queues/#servers">Queues by the Numbers</a> expands this model to multi-instance app fleets and p99 wait targets.</p>
 </div>
 </div>
 </div></section>
@@ -490,22 +538,32 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div>
 <h2>A branch costs only what changes after the fork</h2>
 <p class="src">Generic model · <a href="https://www.postgresql.org/docs/19/runtime-config-resource.html">docs: file_copy_method</a> · <a href="https://openzfs.github.io/openzfs-docs/Performance%20and%20Tuning/Workload%20Tuning.html">OpenZFS performance tuning (recordsize)</a> · <a href="https://www.postgresql.org/docs/19/storage-page-layout.html">docs: page layout</a> · <a href="https://www.postgresql.org/docs/19/wal-reliability.html">docs: WAL reliability</a></p>
-<p>Copying a large database can take a fraction of a second. Since Postgres 18 you can: set <code>file_copy_method = clone</code> and run <code>CREATE DATABASE</code> with <code>STRATEGY = FILE_COPY</code> on a filesystem that supports cloning. The filesystem must support copy-on-write, and nobody else may be connected to the source database during the copy (<a href="https://thebuild.com/blog/all-your-gucs-in-a-row-file_copy_method/">Pettus</a>). The time grows far more slowly than the size, because nothing is copied until someone writes.</p>
-<p>That is copy-on-write. A new branch shares every block with its parent and costs nothing at first.</p>
-<p>Each write to a shared block gives the writer its own copy. Storage grows with the number of different blocks changed since the fork. For overwrites of shared blocks, a branch can never grow past the size of the data it shares with its parent. New rows add new blocks on top of that.</p>
+<p>Cloning a multi-terabyte database can finish in under a second. Since PostgreSQL 18, setting <code>file_copy_method = clone</code> and running <code>CREATE DATABASE</code> with <code>STRATEGY = FILE_COPY</code> does exactly that, provided the underlying filesystem supports copy-on-write cloning and nobody else holds an open connection to the source database during the copy (<a href="https://thebuild.com/blog/all-your-gucs-in-a-row-file_copy_method/">Pettus</a>). Clone time barely grows with database size because zero data blocks are duplicated upfront.</p>
+<p>That trick is copy-on-write (CoW). Right after a fork, the new branch shares every block with its parent and consumes almost no extra disk space.</p>
+<p>Only when a write touches a shared block does storage allocate a private copy for the writer. Extra storage therefore scales with how many distinct blocks diverge after the fork. Overwrites of shared blocks can never grow a branch past the size of its shared parent data, whereas newly appended rows allocate fresh blocks on top.</p>
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">Copy-on-write storage terms</div>
+<dl>
+<div class="sb-row"><dt>Copy-on-write (CoW)</dt><dd>Sharing unchanged storage blocks between a parent database and its clone, copying a block only at the moment either side modifies it.</dd></div>
+<div class="sb-row"><dt>Copy unit (recordsize)</dt><dd>The minimum chunk a filesystem duplicates on write (such as 8 KiB pages versus OpenZFS's default 128 KiB records).</dd></div>
+<div class="sb-row"><dt>Working set (hot set)</dt><dd>The active subset of pages receiving reads and writes, typically far smaller than the total database on disk.</dd></div>
+<div class="sb-row"><dt>Tablespace</dt><dd>A secondary directory on another disk or filesystem where Postgres stores specific tables or indexes outside its main data directory.</dd></div>
+</dl>
+</aside>
 <h3>The copy unit sets the price</h3>
-<p>Postgres writes 8 KiB pages. If your storage copies in 8 KiB units, a page write costs 8 KiB. If it copies 128 KiB records, a common filesystem default, one random page write copies 128 KiB. That is sixteen times as much, until every record in the working set has been copied once.</p>
-<p>Appending new rows barely notices, because new pages fill new units in order.</p>
-<div class="math"><b>Think of socks in drawers.</b> Every write grabs one random sock. The number of different socks touched is the dart formula from the WAL section, U(1 − e<sup>−n/U</sup>) for U units and n writes. Now say each drawer holds 16 socks and you pay for whole drawers. At first every grab costs 16 socks. Once every drawer has been opened, both ways cost the whole dresser and the difference disappears.</div>
+<p>Postgres always writes 8 KiB pages. If your storage layer clones in 8 KiB units, modifying one page copies 8 KiB. If it copies in 128 KiB records (a common filesystem default like OpenZFS's <code>recordsize</code>), updating a single random page forces a 128 KiB copy. That imposes a 16× storage penalty early on, fading only once every record in the working set has been copied at least once.</p>
+<p>Pure append workloads barely feel that penalty because sequential inserts pack new pages neatly into new records in order.</p>
+<div class="math"><b>Think of socks in drawers.</b> Every random write grabs one sock. The count of distinct socks touched follows the exact dart formula from the WAL section: U(1 − e<sup>−n/U</sup>) across U units and n writes. Now pack 16 socks per drawer and charge for whole drawers. Early on, every grab costs 16 socks. Once every drawer has been opened at least once, both schemes pay for the whole dresser and the gap vanishes.</div>
 <h3>Postgres writes more than you do</h3>
-<p>Each of these counts as a change on a branch, even though your app never asked for it:</p>
+<p>Even on a quiet branch, Postgres writes to disk for background bookkeeping your application never explicitly requested:</p>
 <ul>
-<li><b>Hint bits.</b> Tiny per-row flags cached right on the page recording that <code>xmin</code> or <code>xmax</code> committed, so later readers skip the commit log. The first read after a commit may set them and dirty the page, so a read-only query can make a branch grow.</li>
-<li><b>Checksums.</b> <code>initdb</code> has turned on data checksums by default since 18. That logs the first hint-bit change to each page after a checkpoint as a full-page copy.</li>
-<li><b>Vacuum and freezing</b> rewrite pages your app never touched.</li>
-<li><b>Checkpoints</b> flush every changed page in memory, so writes that only reached the buffer cache still land on storage.</li>
+<li><b>Hint bits.</b> Tiny per-row flags cached right on the heap page noting that <code>xmin</code> or <code>xmax</code> committed, letting future readers skip the commit log. The first <code>SELECT</code> after a commit can set hint bits and dirty the page, causing a read-only query to grow a branch.</li>
+<li><b>Checksums.</b> Since PostgreSQL 18, <code>initdb</code> enables page checksums by default, which forces Postgres to WAL-log the first hint-bit change to each page after a checkpoint as a full-page image.</li>
+<li><b>Vacuum and freezing</b> rewrite pages your application hasn't queried in days.</li>
+<li><b>Checkpoints</b> flush every dirty page sitting in <code>shared_buffers</code> down to storage, turning buffered memory edits into copy-on-write splits.</li>
 </ul>
-<p>A filesystem snapshot of a running cluster must capture the whole data directory, <code>pg_wal</code>, and every tablespace at the same instant. If that is impossible, use the documented continuous-archiving base-backup procedure: enable WAL archiving, call <code>pg_backup_start</code> and keep that connection open, copy all required files, call <code>pg_backup_stop</code> on the same connection, save its <code>backup_label</code> and <code>tablespace_map</code> outputs, and retain every required WAL segment. The two functions alone do not make an inconsistent snapshot safe. See <a href="https://www.postgresql.org/docs/19/backup-file.html">file-system backup</a> and the <a href="https://www.postgresql.org/docs/19/continuous-archiving.html#BACKUP-LOWLEVEL-BASE-BACKUP">low-level base-backup procedure</a>.</p>
+<p>One crucial operational rule applies to live snapshots: a filesystem snapshot of a running cluster must capture the entire data directory, <code>pg_wal</code>, and every tablespace at the exact same atomic instant.</p>
+<p>If your storage cannot snapshot all of them atomically, follow Postgres's continuous-archiving base-backup workflow instead: enable WAL archiving, call <code>pg_backup_start</code> and keep that session open, copy all required files, call <code>pg_backup_stop</code> on the same session, write out its <code>backup_label</code> and <code>tablespace_map</code> files, and retain every needed WAL segment. Calling those two functions alone never makes an inconsistent snapshot safe. See <a href="https://www.postgresql.org/docs/19/backup-file.html">file-system backup</a> and the <a href="https://www.postgresql.org/docs/19/continuous-archiving.html#BACKUP-LOWLEVEL-BASE-BACKUP">low-level base-backup procedure</a>.</p>
 </div>
 <div class="tool" aria-live="polite">
 <div class="res"><span class="big" id="bV">0</span><span class="tag" id="bTag">branch storage</span></div>
@@ -521,7 +579,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div class="ctl"><label for="bt">time since fork</label><input type="range" id="bt" min="0" max="5.113" step="0.01" value="3.16"><output id="btO"></output></div>
 <div class="chips" id="bPar"><button type="button" aria-pressed="false">Parent also writing</button></div>
 <dl class="kv" id="bKv"></dl>
-<p class="note">Toy assumptions: each page write hits one uniformly random page of the hot set (or a new page, for appends); copy units line up with pages; units smaller than 8 KiB behave like 8 KiB because PostgreSQL rewrites whole pages; the change-record line assumes 150 bytes per write and never rebuilds pages. "Parent also writing" assumes the parent changes the same hot set at the same rate, independently.</p>
+<p class="note">Toy assumptions: each page write hits one uniformly random page in the hot set (or a fresh page under Appends), and copy units align cleanly with page boundaries. Units smaller than 8 KiB behave like 8 KiB because PostgreSQL rewrites whole pages. The "change records only" reference line assumes 150 bytes per write and never materializes full pages. "Parent also writing" assumes the parent modifies the same hot set independently at the same rate.</p>
 </div>
 </div></section>
 
@@ -546,7 +604,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <!-- OPEN QUESTIONS -->
 <section class="band alt" id="open"><div class="wrap">
 <h2>Open questions</h2>
-<p>None of these shipped in 19. This is where things stand in November 2026. Cards marked "my reading" summarize mailing-list and commitfest activity, not a release note.</p>
+<p>None of these shipped in 19. Here is where each effort stands as of November 2026. Cards marked "my reading" distill mailing-list threads and commitfest (Postgres's bi-monthly patch review cycle) activity rather than official release notes.</p>
 <div class="q" id="qs"></div>
 </div></section>
 
@@ -985,9 +1043,9 @@ const TL=[
 ['8.3','2008','Heap-only tuples (HOT); multiple concurrent autovacuum workers.'],
 ['8.4','2009','Visibility map and a rewritten free space map.'],
 ['9.0','2010','Streaming replication and hot standby.'],
-['9.1','2011','Synchronous replication; unlogged tables.'],
+['9.1','2011','Synchronous replication; unlogged tables (fast tables that skip WAL and clear on crash).'],
 ['9.2','2012','Index-only scans, built on the visibility map.'],
-['9.4','2014','Logical decoding; jsonb.'],
+['9.4','2014','Logical decoding (streaming row-level changes from WAL); jsonb.'],
 ['9.6','2016','Parallel query; pages holding only frozen rows are marked in the visibility map, so wraparound-prevention vacuums can skip them.'],
 ['10','2017','Logical replication; declarative partitioning; extended statistics.'],
 ['11','2018','Optional JIT compilation.'],
@@ -1003,7 +1061,7 @@ $('tl').innerHTML=TL.map(([v,y,p])=>`<li><b>${v}<small>${y}</small></b><p>${p}</
 const QS=[
 ['64-bit transaction IDs','Rows still store 32-bit xmin and xmax, so freezing remains mandatory. Version 19 widened MultiXactOffset, which addresses multixact member storage, to 64 bits. Member transaction IDs and MultiXactId remain 32-bit. Widening the row-level xmin and xmax fields would require a different on-disk row format, and the long-running patch series has not landed.',1],
 ['Undo-based storage','An engine that updates in place and keeps old versions in an undo log would remove most bloat and much of vacuum. The table access method API (12) makes this possible outside core, but the in-core attempt (zheap) stalled, and engines built outside core have needed changes to it.',1],
-['Direct I/O','Developer-only direct I/O arrived in 16, and the asynchronous I/O of 18 supplies the read-ahead that bypassing the operating system cache would need. Production direct I/O, with shared_buffers sized as most of RAM, is the step still open.',1],
+['Direct I/O','Developer-only direct I/O (bypassing the OS page cache to talk straight to storage) arrived in 16, and the asynchronous I/O of 18 supplies the read-ahead that bypassing the OS cache requires. Production direct I/O, with shared_buffers sized to most of RAM, remains open.',1],
 ['Separating storage from compute','Core assumes a local storage manager writing ordinary files. Managed services replace that layer beneath the buffer manager, and core has no pluggable interface for it in 19.',1],
 ['Threads instead of processes','A multi-year effort to run each connection as a thread would cut the cost of a connection and simplify shared state. Nothing user-visible landed in 19.',1],
 ['Better estimates across joins','Extended statistics stop at one table. Version 19 gives you a way to pin plans (pg_plan_advice), not a way to fix the estimates. That tells you how hard the problem is.',0]];

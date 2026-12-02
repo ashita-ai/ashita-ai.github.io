@@ -179,6 +179,15 @@ h3{font-size:17px;letter-spacing:-.01em}
 .band{border-top:1px solid var(--line)}
 .hero{border-top:0;padding-top:clamp(20px,3vw,36px)}
 @media print{.toc{display:none}.band{break-inside:auto;padding-block:16px}.tool,.card{break-inside:avoid}}
+aside.sidebar{background:var(--card,var(--surface,#fff));border:1px solid var(--line,#d8dad0);border-left:3px solid var(--accent,var(--indigo,#2C4A6E));border-radius:0 10px 10px 0;padding:13px 16px;margin:1.1em 0 1.3em;max-width:66ch;font-size:14.5px;line-height:1.58}
+aside.sidebar .sb-k{font:600 11.5px/1.3 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--accent,var(--indigo,#2C4A6E));margin:0 0 8px}
+aside.sidebar dl{margin:0;display:grid;gap:7px}
+aside.sidebar .sb-row{margin:0}
+aside.sidebar dt{display:inline;font-weight:600;color:var(--ink,#141824)}
+aside.sidebar dt::after{content:": ";color:var(--muted,#555);font-weight:400}
+aside.sidebar dd{display:inline;margin:0;color:var(--muted,#555)}
+aside.sidebar p{margin:0 0 .55em;font-size:14.5px;max-width:none;color:var(--muted,#555)}
+aside.sidebar p:last-child{margin-bottom:0}
 
 </style>
 </head>
@@ -202,8 +211,8 @@ h3{font-size:17px;letter-spacing:-.01em}
 <h1>Turbulence <span>by the Numbers</span></h1>
 </div>
 <div>
-<p class="deck">In 1883 Osborne Reynolds ran water through a glass pipe in Manchester and fed a thread of dye into it. At low speed the thread ran straight as a wire. Past a certain speed it shivered, burst and filled the pipe with color. Reynolds found that one number, built from speed, size and the fluid's stickiness, predicted when that would happen.</p>
-<p class="deck">Turbulence is what a fluid does when it moves too fast for that stickiness, called viscosity, to keep it orderly. A second idea, the energy cascade, describes how it hands energy from big swirls to small ones. Nobody has a full theory of it yet. Between September and November 2026, two AI-assisted proofs claimed to answer the $1 million math question about its equations.</p>
+<p class="deck">In 1883 Osborne Reynolds ran water through a glass pipe in Manchester and fed a thin thread of dye down the center. At low speed, the thread held straight as a wire. Open the valve past a certain point and it shivered, burst, and flooded the pipe with color. Reynolds realized that one number, built from the flow's speed, the pipe's size, and the fluid's stickiness, predicted the exact moment order broke down.</p>
+<p class="deck">Turbulence is what happens when a fluid moves too fast for that internal stickiness, called viscosity, to keep it tidy. Instead of gliding in smooth layers, it breaks into swirling pockets called eddies, and an energy cascade hands motion down from large swirls to tiny ones. Nobody has a complete physical theory of it yet. Between September and November 2026, two AI-assisted proofs claimed to answer the $1 million math question about its equations.</p>
 </div>
 <div class="stats">
 <div><b>≈ 2,040</b><span>Reynolds number where pipe turbulence starts to sustain itself. A garden hose runs at about 30,000</span></div>
@@ -220,8 +229,8 @@ h3{font-size:17px;letter-spacing:-.01em}
 <button id="hPlay" aria-pressed="true">Pause</button>
 </div>
 <div class="hro" aria-live="polite" id="hRead"></div>
-<p class="hnote">A toy, solved live on a coarse grid. It uses the lattice Boltzmann method, which tracks clouds of particles hopping between neighboring grid points. For slow, nearly incompressible flow, that behaves like the equations of fluid motion (Part 9). What it gets right: a steady wake at low Reynolds number, alternating vortex shedding from a Reynolds number of about 50, and a messier wake higher up.</p>
-<p class="hnote">What it fakes: it is flat, so it can't show the 3D stretching that drives real turbulence. It raises the Reynolds number by thinning the fluid instead of speeding it up, which keeps it stable. Above a Reynolds number of a few hundred, it uses a built-in model for eddies too small for its grid. The dye is a drawing, not a measured quantity.</p>
+<p class="hnote">A toy simulation, solved live on a coarse grid using the lattice Boltzmann method. Instead of tracking smooth pressure and velocity directly, it tracks clouds of virtual particles hopping between neighboring grid points. For slow, nearly incompressible flow (fluid whose density barely changes), those hops reproduce the equations of fluid motion from Part 9. What it gets right: a steady wake at low Reynolds number, alternating swirls peeling off behind the cylinder (vortex shedding) from about Re 50, and a ragged wake higher up.</p>
+<p class="hnote">What it fakes: the grid is flat, so it misses the 3D stretching and twisting of swirls that drives real turbulence. To stay numerically stable, the slider raises the Reynolds number by thinning the fluid rather than speeding it up. Above a Reynolds number of a few hundred, a built-in approximation stands in for eddies too small for the grid. The dye is painted on top for your eyes, not a measured physical concentration.</p>
 </div>
 </div>
 </header>
@@ -233,18 +242,26 @@ h3{font-size:17px;letter-spacing:-.01em}
 <div>
 <p class="part">Part 1</p>
 <h2>One number decides</h2>
-<p>Reynolds did his experiments at Owens College in Manchester. His apparatus was a glass tube up to about an inch wide, drawing water from a large glass tank through a trumpet-shaped mouth so the water would enter calmly.</p>
-<p>He drained the tank through the tube and fed a thin stream of dye into the center. At low flow the dye stayed a sharp line the whole length of the tube. As he opened the valve, the line began to waver. Then, suddenly, it broke into curls and spread until the whole tube looked tinted.</p>
-<p>His insight was that the speed didn't matter by itself. Doubling the pipe's width, or using a less sticky fluid, had the same effect as going faster. What mattered was a ratio, now called the Reynolds number:</p>
+<p>Reynolds ran his experiments at Owens College in Manchester. His rig was a glass tube up to about an inch wide, drawing water from a large glass tank through a trumpet-shaped mouth so the flow entered calmly.</p>
+<p>As the tank drained through the tube, he injected a thin thread of dye right down the middle. At low flow, the dye stayed crisp as a stretched wire from end to end. As he opened the valve wider, the line began to waver, then abruptly broke into curls and stained the whole tube.</p>
+<p>Speed alone did not explain when the break happened. Doubling the pipe's width, or switching to a less sticky fluid, had the exact same effect as moving faster. What governed the switch was a single dimensionless ratio, now called the Reynolds number:</p>
 <div class="eq">Re = U·L ÷ ν</div>
 <ul class="sym">
-<li>U: speed; L: a size, here the pipe's diameter</li>
-<li>ν: kinematic viscosity, how sticky the fluid is for its weight. Water at room temperature is 1.0 × 10⁻⁶ m²/s; air is about 15 times higher. Water resists shearing about 55 times harder than air, but it is also 830 times denser; divide stickiness by density and air's ν comes out 15 times higher, so small wobbles damp out faster in air than in water at the same speed and size</li>
+<li>U: flow speed; L: a characteristic size, here the pipe's diameter</li>
+<li>ν: kinematic viscosity, a fluid's stickiness divided by its density. Room-temperature water sits at 1.0 × 10⁻⁶ m²/s, while air is about 15 times higher. Water resists sliding layers about 55 times harder than air, yet it is also 830 times denser. Divide stickiness by density and air's ν comes out 15 times larger, so small wobbles damp out faster in air than in water at the same speed and size</li>
 </ul>
-<p>Think of it as a contest between momentum and friction. The top of the fraction is how strongly a parcel of fluid wants to keep going; the bottom is how strongly its neighbors drag it back into line. When friction wins, disturbances die out and the flow stays smooth, or <i>laminar</i>. When momentum wins, small wobbles grow faster than viscosity can damp them.</p>
-<p>The textbook dividing line for pipes is about 2,300. In 2011 Kerstin Avila, Björn Hof and colleagues measured it more closely in very long pipes. Below a Reynolds number of 2,040, puffs of turbulence died out. Above it, they spread and kept going.</p>
-<p>The figure 2,040 is not a cutoff for every pipe. In a carefully controlled pipe, laminar flow can survive far higher.</p>
-<p>The same number covers everything that flows. For a 16 mm garden hose running at 2 m/s, Re = 2 × 0.016 ÷ 1.0 × 10⁻⁶ = 32,000, about 15 times past the pipe tipping point. A swimming bacterium lives at a Reynolds number around 10⁻⁴, where water is so thick, for its size, that the moment it stops swimming it stops moving. A person swimming is near 3 million, a car on the highway near 10 million and a jet airliner near 400 million, measured along its 60 m fuselage. Use the presets to move between them.</p>
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">Fluid motion basics</div>
+<dl>
+<div class="sb-row"><dt>Viscosity (ν)</dt><dd>Internal friction inside a fluid. Kinematic viscosity ν divides raw stickiness by density, measuring how quickly a fluid smooths out speed differences.</dd></div>
+<div class="sb-row"><dt>Laminar vs. turbulent</dt><dd>Laminar flow glides in smooth, predictable layers; turbulent flow churns into unsteady, mixing swirls.</dd></div>
+<div class="sb-row"><dt>Eddy</dt><dd>A coherent swirling pocket of fluid, from a millimeter-wide curl in coffee to a storm system hundreds of kilometers across.</dd></div>
+<div class="sb-row"><dt>Shear</dt><dd>Neighboring layers of fluid sliding past each other at different speeds, which stretches and rolls flow into eddies.</dd></div>
+</dl>
+</aside>
+<p>You can read Re as a tug-of-war between momentum and friction. The numerator measures how stubbornly a parcel of fluid wants to keep moving; the denominator measures how strongly its neighbors drag it back into line. When friction wins, stray wobbles fade away and the flow stays smooth, or <i>laminar</i>. When momentum wins, tiny disturbances feed on themselves faster than viscosity can erase them.</p>
+<p>Textbooks long put the dividing line for pipes around 2,300. In 2011 Kerstin Avila, Björn Hof, and colleagues pinpointed it in very long pipes: below Re = 2,040, isolated puffs of turbulence eventually died out; above 2,040, they split and kept themselves alive. Even that number assumes ordinary, slightly disturbed pipe inlets. In a vibration-free lab pipe with a mirror-smooth entry, laminar flow can hang on far higher.</p>
+<p>The same yardstick spans every fluid on Earth. A 16 mm garden hose running at 2 m/s hits Re = 2 × 0.016 ÷ 1.0 × 10⁻⁶ = 32,000, roughly 15 times past the pipe tipping point. A swimming bacterium lives down near 10⁻⁴, where water feels so thick at its tiny scale that the instant it stops kicking, it stops coasting. A human swimmer sits near 3 million, a highway car near 10 million, and a jet airliner near 400 million along its 60 m fuselage. Tap the presets to jump between them.</p>
 </div>
 <div class="tool" aria-live="polite">
 <h3>Dye in a pipe</h3>
@@ -254,7 +271,7 @@ h3{font-size:17px;letter-spacing:-.01em}
 <div class="ladder" id="s1Lad"><svg id="s1Svg" role="img" aria-label="Log scale of Reynolds numbers from a bacterium to the jet stream, with the current value marked"></svg></div>
 <div class="pre" id="s1Pre"></div>
 <div class="ms" id="s1Ms"></div>
-<p class="note">Toy assumptions: the dye is an illustration drawn from rules, not a simulation. Below 1,700 the thread stays straight. From 1,700 to 2,040 puffs appear and die. From 2,040 to about 2,800 they persist and multiply. Above that the flow turns fully turbulent closer and closer to the inlet. The pipe has a disturbed inlet, as most real pipes do. Some presets, like the car and the jet, are not pipes. For them the picture shows nothing real, but the number still tells you how their flow compares.</p>
+<p class="note">Toy assumptions: the dye animation follows simple rules rather than solving fluid equations. Below Re = 1,700, the thread stays straight. Between 1,700 and 2,040, turbulent puffs appear and fade out; between 2,040 and 2,800, they persist and split. Above 2,800, the flow turns fully turbulent closer and closer to the inlet, assuming a slightly disturbed entry like most real pipes. Several presets (such as the car and the jet) are not pipes at all, so the pipe drawing is only illustrative for them, though the Reynolds number still lets you compare regimes.</p>
 </div>
 </div></section>
 
@@ -263,13 +280,12 @@ h3{font-size:17px;letter-spacing:-.01em}
 <div>
 <p class="part">Part 2</p>
 <h2>Big whirls have little whirls</h2>
-<p>Lewis Fry Richardson worked out the first numerical weather forecast by hand (Part 7 tells that story). His 1922 book about it, <i>Weather Prediction by Numerical Process</i>, holds a sentence that turbulence researchers still quote. It sits as plain prose in the middle of a chapter about eddies:</p>
-<p class="eq eqs" style="font-family:Inter,sans-serif;font-size:16px">"Big whirls have little whirls that feed on their velocity, and little whirls have lesser whirls and so on to viscosity—in the molecular sense."</p>
-<p>That line states the cascade in one sentence. Energy enters a turbulent flow at the largest sizes: the spoon in your coffee, a gust hitting a building, the jet stream's shear.</p>
-<p>Those big eddies are unstable and break into smaller ones, which break into smaller ones still. Each step hands energy down with little loss, because viscosity is too weak at these sizes to matter. Only when eddies are small enough for friction to grip them does the energy turn into heat.</p>
-<p>This handing-down is the energy cascade. Its key feature is that the top sets the rate. Whatever energy the spoon puts in each second must pass through every size below and leave as heat at the bottom.</p>
-<p>Picture water from a tap running down a staircase of buckets. Viscosity decides only where the staircase ends, not how much water flows down it.</p>
-<p>The tool runs a cascade of ten eddy sizes, each half the size of the one above. Give it a kick and watch the pulse travel down. It speeds up as it goes, because small eddies turn over faster. The whole trip from largest to smallest takes only about three times as long as the first step.</p>
+<p>Lewis Fry Richardson worked out the first numerical weather forecast by hand (we will visit that heroic miscalculation in Part 7). His 1922 book about it, <i>Weather Prediction by Numerical Process</i>, hides a playful sentence in the middle of a chapter on eddies that fluid dynamicists still recite from memory:</p>
+<p class="eq eqs" style="font-family:Inter,sans-serif;font-size:16px">"Big whirls have little whirls that feed on their velocity, and little whirls have lesser whirls and so on to viscosity, in the molecular sense."</p>
+<p>That single line captures the energy cascade. Energy always enters a turbulent flow at the largest scales: the spoon circling your coffee, a wind gust hitting a skyscraper, or shear along the edge of the jet stream.</p>
+<p>Big eddies cannot stay intact for long. They tear apart into smaller eddies, which tear into smaller ones still. Through most of this handoff, viscosity is far too feeble to slow anything down, so energy moves downward with almost no loss. Only when eddies shrink to the bottom of the ladder can molecular friction finally grab hold and turn their motion into heat.</p>
+<p>The top of the cascade sets the throughput. Whatever power your spoon puts into the cup every second must travel through every eddy size below and exit as warmth at the bottom. Imagine tap water pouring down a staircase of buckets: viscosity only decides how many steps down the staircase runs, never how much water flows over each step.</p>
+<p>The tool runs a cascade of ten eddy sizes, each half as wide as the one before it. Give the big eddies a kick and watch the energy pulse race rightward. It accelerates as it goes because smaller eddies spin faster, so the entire journey from biggest to smallest takes only about three times as long as the very first step.</p>
 </div>
 <div class="tool" aria-live="polite">
 <h3>The cascade</h3>
@@ -278,7 +294,7 @@ h3{font-size:17px;letter-spacing:-.01em}
 <div class="pre"><button id="s2Kick">Kick the big eddies</button><button id="s2Stir" aria-pressed="false">Keep stirring</button><button id="s2Reset">Reset</button></div>
 <div class="ctl"><label for="s2Nu">Viscosity</label><input type="range" id="s2Nu" min="0" max="100" step="1" value="55"><output id="s2NuO"></output></div>
 <div class="ms" id="s2Ms"></div>
-<p class="note">Toy assumptions: a "shell model." Each size class passes energy to the next. The rate is its wavenumber (2π divided by its size, defined in Part 3) times its energy to the 3/2 power, the rate Kolmogorov's argument gives. It loses energy to viscosity at a rate that grows with the square of its wavenumber. Real eddies also pass some energy sideways and backward, and the drawing shows ten sizes where a real flow has a continuous range. Circle sizes are compressed so the small ones stay visible.</p>
+<p class="note">Toy assumptions: this is a "shell model," a simplified cascade that groups eddies into ten discrete size bands instead of a smooth continuum. Each band passes energy to the next at a rate equal to its wavenumber (2π divided by eddy size, explained in Part 3) times its energy to the 3/2 power, matching Kolmogorov's scaling. Viscous heating drains each band in proportion to its wavenumber squared. Real turbulence also swaps some energy sideways and occasionally backward, and the drawn circle sizes are compressed so the tiniest bands stay visible.</p>
 </div>
 </div></section>
 
@@ -287,25 +303,36 @@ h3{font-size:17px;letter-spacing:-.01em}
 <div>
 <p class="part">Part 3</p>
 <h2>The −5/3 law</h2>
-<p>In 1941 Andrey Kolmogorov published short papers in the proceedings of the Soviet Academy of Sciences. In them he asked what the cascade implies about how energy is shared among the eddy sizes, and he answered with almost no fluid mechanics at all.</p>
-<p>His argument was about the middle of the cascade, far from the spoon and far from the sizes where viscosity takes over. Fluid dynamicists call this middle stretch the inertial range, where momentum rules, and the far right the dissipation range, where viscosity turns motion to heat. In the inertial range, eddies have forgotten how they were made and haven't yet felt friction. The only thing they can depend on is ε, the rate at which energy flows down through them, measured in watts per kilogram. If that is true, the energy at each size can only be one combination of ε and size, and dimensional analysis picks it out:</p>
+<p>In 1941 Andrey Kolmogorov published short papers in the proceedings of the Soviet Academy of Sciences. He asked a deceptively simple question: if energy cascades from big swirls to small ones, how much energy sits at each eddy size? He answered it with almost no fluid mechanics at all.</p>
+<p>Kolmogorov focused on the middle of the cascade, far from the spoon stirring the pot and far from the microscopic scales where viscosity burns motion into heat. Fluid dynamicists call that middle stretch the <i>inertial range</i> and the friction-dominated tail the <i>dissipation range</i>.</p>
+<p>In the inertial range, eddies have forgotten what stirred them and cannot yet feel viscosity. The only quantity left that can matter is ε, the rate at which energy streams downward through them in watts per kilogram. Once you accept that, dimensional analysis (matching physical units on both sides of the equation) leaves only one possible formula:</p>
 <div class="eq">E(k) = C · ε<sup>2/3</sup> · k<sup>−5/3</sup></div>
 <ul class="sym">
-<li>k: wavenumber, 2π divided by eddy size, so big k means small eddies</li>
-<li>E(k): how much kinetic energy sits in eddies near that size</li>
-<li>C: a pure number, about 1.6 in the best data (the model spectrum below uses 1.5)</li>
+<li>k: wavenumber, 2π divided by eddy size, so larger k means smaller eddies</li>
+<li>E(k): kinetic energy density held by eddies near wavenumber k</li>
+<li>C: a pure number, about 1.6 in the best experiments (the model curve below uses 1.5)</li>
 </ul>
-<p>If you have read <a href="/by-the-numbers/synthesis/#recipes">Synthesis</a>, this is a familiar kind of statement. A synthesizer's sawtooth is a recipe in which the nth harmonic has 1/n of the fundamental's amplitude. Turbulence is a waveform too, a tangle of every wavelength at once. Its recipe has energy falling off as the −5/3 power of wavenumber.</p>
-<p>Plotted on logarithmic axes, that recipe is a straight line of slope −5/3. Alexander Obukhov, working in wavenumber space, also in 1941, singled out the same flux of energy as the key quantity. Measurements in a British Columbia tidal channel in 1962 by Grant, Stewart and Moilliet showed that the slope holds. It is one of the best-confirmed results in fluid dynamics, and nobody has derived it from the equations of motion.</p>
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">Reading the energy spectrum</div>
+<dl>
+<div class="sb-row"><dt>Wavenumber (k)</dt><dd>2π divided by eddy size, in waves per meter. Bigger k means smaller eddies, just as higher frequency means shorter sound waves.</dd></div>
+<div class="sb-row"><dt>Energy flux (ε)</dt><dd>The power cascading from large swirls to small ones and leaving as heat, measured in watts per kilogram of fluid.</dd></div>
+<div class="sb-row"><dt>Inertial range</dt><dd>The middle band of eddy sizes where momentum passes energy downward and friction is still negligible.</dd></div>
+<div class="sb-row"><dt>Dissipation range</dt><dd>The smallest eddy sizes, where viscosity finally grips the fluid and turns swirling motion into heat.</dd></div>
+<div class="sb-row"><dt>Intermittency</dt><dd>The patchy, bursty way real turbulence dumps energy in localized gusts rather than spreading it smoothly everywhere.</dd></div>
+</dl>
+</aside>
+<p>If you have read <a href="/by-the-numbers/synthesis/#recipes">Synthesis</a>, this kind of recipe will look familiar. A synthesizer's sawtooth wave mixes sine waves so the nth harmonic (at n times the base pitch) carries 1/n of the fundamental's amplitude. Turbulence is a waveform too, a tangle of every eddy size at once, and its recipe drops off as the −5/3 power of wavenumber.</p>
+<p>On logarithmic axes, that power law draws a crisp straight line with slope −5/3. Alexander Obukhov, working independently in wavenumber space in 1941, singled out the same energy flux as the governing quantity. In 1962, Grant, Stewart, and Moilliet towed sensitive velocity probes through a roaring British Columbia tidal channel and watched the −5/3 line emerge straight out of the ocean. It remains one of the best-confirmed laws in fluid dynamics, even though nobody has yet derived it directly from the equations of motion.</p>
 <details class="aside"><summary>Aside: what a log-log slope means</summary><div>
-<p>On ordinary axes, a power law like k<sup>−5/3</sup> is a steep curve that hugs the axes. Take logarithms of both sides and it becomes log E = constant − (5/3)·log k, a straight line. The slope is the exponent.</p>
-<p>To an economist this is an elasticity: a price elasticity of −1.5 says a 1% rise in price cuts demand by 1.5%, at any price. A spectral slope of −5/3 says that moving to eddies 1% smaller cuts the energy density by 1.67%, at any size within the range. The law says only this: the same percentage drop holds at every size. A straight line on a log-log plot is how you spot it.</p>
+<p>On ordinary linear axes, a power law like k<sup>−5/3</sup> plunges so steeply that it hugs both axes. Take logarithms of both sides and it straightens into log E = constant − (5/3)·log k, where the exponent becomes the slope of the line.</p>
+<p>Economists read the same slope as an elasticity. A price elasticity of −1.5 says a 1% price hike cuts demand by 1.5%, at any price. A spectral slope of −5/3 says moving to eddies 1% smaller cuts the energy density by 1.67%, anywhere inside the inertial range. Spotting a straight line on a log-log plot is the quickest way to confirm that the same percentage drop holds across scales.</p>
 </div></details>
-<details class="aside"><summary>Aside: dimensional analysis, the trick behind it</summary><div>
-<p>Dimensional analysis is the bookkeeping that makes sure you never add meters to seconds. Kolmogorov used it as a search tool. If E(k) depends only on ε and k, then the units have to come out right, and there turns out to be only one way to do it.</p>
-<p>E(k) has units of m³/s² (energy per kilogram, per unit of wavenumber). ε has units of m²/s³. k has units of 1/m. Try E = ε<sup>a</sup>·k<sup>b</sup>. Seconds appear only in ε, so matching s⁻² needs a = 2/3. That brings m<sup>4/3</sup>, and getting to m³ needs another m<sup>5/3</sup>, which means b = −5/3.</p>
-<p>It is like working out a recipe from the price list alone. If a dish costs only flour and you know the total bill and the price per kilo, there is only one possible amount of flour. The danger is the same too: if a hidden ingredient also matters, the answer is wrong.</p>
-<p>Kolmogorov's hidden ingredient turned out to be intermittency, the burstiness of real turbulence. It adds a small correction to the −5/3 exponent, and how large that correction is remains debated.</p>
+<details class="aside"><summary>Aside: how dimensional analysis finds the exponent</summary><div>
+<p>Dimensional analysis is the unit-checking bookkeeping that keeps you from adding meters to seconds. Kolmogorov turned it into a search tool: if E(k) depends only on ε and k, the units on both sides must match, and there is only one combination that works.</p>
+<p>E(k) has units of m³/s² (energy per kilogram, per unit of wavenumber). The energy flux ε has units of m²/s³, and k has units of 1/m. Try E = ε<sup>a</sup>·k<sup>b</sup>. Seconds show up only in ε, so matching s⁻² forces a = 2/3. That supplies m<sup>4/3</sup>, leaving m<sup>5/3</sup> still needed to reach m³, which locks in b = −5/3.</p>
+<p>Think of deducing a recipe from the grocery bill alone. If a dish uses only flour and you know the total cost and price per kilo, only one weight of flour fits. The risk is identical too: miss a hidden ingredient and the answer drifts.</p>
+<p>Kolmogorov's missing ingredient turned out to be intermittency, the burstiness of real turbulence. It nudges the true exponent slightly away from −5/3, and researchers still debate the exact size of that correction.</p>
 </div></details>
 </div>
 <div class="tool" aria-live="polite">
@@ -316,7 +343,7 @@ h3{font-size:17px;letter-spacing:-.01em}
 <div class="ctl"><label for="s3Eps">Energy flow ε</label><input type="range" id="s3Eps" min="-4" max="1" step="0.05" value="-1"><output id="s3EpsO"></output></div>
 <div class="pre" id="s3Fl"><button data-f="air" aria-pressed="false">Air</button><button data-f="water" aria-pressed="true">Water</button></div>
 <div class="ms" id="s3Ms"></div>
-<p class="note">Toy assumptions: Pope's model spectrum (Turbulent Flows, 2000). It is Kolmogorov's law with standard corrections at both ends, for energy fed in by eddies about 1 m across. The slope readout is a least-squares fit to the curve between 20 per meter and one-twentieth of the wavenumber of the smallest eddies. It approaches −5/3 = −1.667 only when that window is wide, so try raising ε or switching to water.</p>
+<p class="note">Toy assumptions: Pope's model spectrum (<i>Turbulent Flows</i>, 2000), which wraps Kolmogorov's law in standard roll-offs at both ends for energy fed in by 1 m eddies. The slope readout fits a straight line (least-squares) between k = 20 per meter and one-twentieth of the smallest-eddy wavenumber. That slope only settles near −5/3 = −1.667 when the inertial range is wide, so try turning up ε or switching to water.</p>
 </div>
 </div></section>
 
@@ -325,14 +352,15 @@ h3{font-size:17px;letter-spacing:-.01em}
 <div>
 <p class="part">Part 4</p>
 <h2>How small does it get?</h2>
-<p>The same 1941 argument told Kolmogorov where the cascade ends. At the bottom, the eddies are small and slow enough that viscosity matters as much as momentum. Using only ε and the viscosity ν, there is one length you can build, now called the Kolmogorov scale:</p>
+<p>The same 1941 dimensional argument told Kolmogorov where the cascade hits bottom. Down there, eddies have grown so small and slow that viscosity matches momentum. Combining only ε and kinematic viscosity ν yields a single length, now called the Kolmogorov scale (η):</p>
 <div class="eq">η = (ν³ ÷ ε)<sup>1/4</sup></div>
-<p>Stir a cup of hot coffee briskly, at about 10 cm/s with a 5 cm spoon. Kinetic energy per kilogram goes as U², and a big eddy turns over in time L ÷ U, so energy leaves the big eddies at roughly U² ÷ (L/U) = U³/L = 0.1³ ÷ 0.05 = 0.02 watts per kilogram, a few thousandths of a watt for the whole cup. The viscosity of water at 60 °C is about 0.47 × 10⁻⁶ m²/s, so η = (0.47 × 10⁻⁶)<sup>3/4</sup> ÷ 0.02<sup>1/4</sup> ≈ 0.05 mm. At these small scales viscosity dominates the motion, and molecular diffusion also mixes the cream.</p>
-<p>Air is 15 times more viscous than water for its weight. Near the ground the energy flow is around 0.001 to 0.01 W/kg, so the smallest eddies are about 1 mm across. In the thin air at cruising height, they end at a few millimeters. The jet stream is hundreds of kilometers wide and still finishes its cascade at a few millimeters.</p>
-<p>This range is what makes turbulence so hard to compute. The ratio of the biggest eddy to the smallest grows as Re<sup>3/4</sup> (substitute ε ≈ U³/L into η = (ν³/ε)<sup>1/4</sup>, and L ÷ η simplifies directly to (U·L/ν)<sup>3/4</sup> = Re<sup>3/4</sup>). A simulation that tracks every eddy, called a direct numerical simulation, needs that ratio cubed in grid points, or Re<sup>9/4</sup>.</p>
-<p>It also needs more time steps as the eddies shrink, so the total work grows roughly as Re³. Ten times the Reynolds number costs a thousand times the computing.</p>
-<p>P. K. Yeung's group at Georgia Tech holds the published record. On Oak Ridge's Frontier computer they used a cube with 32,768 points along each side, 35.18 trillion in all. The cube wraps around, so flow leaving one face enters the opposite one. Its Reynolds number was 2,500, measured on a mid-sized length called the Taylor scale instead of a body length, so it can't be compared with an airliner's figure.</p>
-<p>Engineers draw the same lesson anyway: they generally don't resolve every eddy around a vehicle. Large-eddy simulation computes the big eddies and models the small ones. Other methods model more of the turbulence.</p>
+<p>Test it on a cup of hot coffee stirred briskly at 10 cm/s with a 5 cm spoon. Kinetic energy per kilogram scales as U², and a large eddy turns over in roughly L ÷ U, so energy drains out of the big swirls at about U² ÷ (L/U) = U³/L = 0.1³ ÷ 0.05 = 0.02 watts per kilogram, just a few thousandths of a watt for the whole mug.</p>
+<p>At 60 °C, water's kinematic viscosity is about 0.47 × 10⁻⁶ m²/s. Plugging those numbers in gives η = (0.47 × 10⁻⁶)<sup>3/4</sup> ÷ 0.02<sup>1/4</sup> ≈ 0.05 mm. Below that width, viscosity snuffs out the swirls and molecular diffusion (random thermal jiggling of molecules) finishes blending the cream.</p>
+<p>Air is 15 times more viscous than water for its weight. Near the ground, atmospheric energy flux sits around 0.001 to 0.01 W/kg, putting the smallest eddies near 1 mm. Up in the thin air at cruising altitude, they bottom out at a few millimeters. Even a jet stream hundreds of kilometers wide still ends its cascade in swirls just a few millimeters across.</p>
+<p>That huge span of sizes is why simulating turbulence from scratch is brutally expensive. Substitute ε ≈ U³/L into η = (ν³/ε)<sup>1/4</sup> and the ratio of biggest eddy to smallest simplifies to L ÷ η = (U·L/ν)<sup>3/4</sup> = Re<sup>3/4</sup>. To track every eddy in three dimensions, a <i>direct numerical simulation</i> (DNS) needs that ratio cubed in grid points, or Re<sup>9/4</sup>.</p>
+<p>Worse, tinier eddies turn over faster, demanding more time steps too. Put space and time together and the total computing bill scales roughly as Re³. Multiply the Reynolds number by ten and your computer bill jumps a thousandfold.</p>
+<p>P. K. Yeung's group at Georgia Tech holds the published record. On Oak Ridge's Frontier supercomputer, they ran a cube with 32,768 grid points along each side, 35.18 trillion points in total. The box wraps around on itself, so fluid exiting one face re-enters the opposite one. Its Reynolds number was 2,500, measured on a mid-sized turbulence length called the Taylor scale rather than a vehicle length, so it cannot be compared head-to-head with an airliner's figure.</p>
+<p>For engineers, the takeaway is clear: nobody resolves every millimeter eddy around a full car or jet. Instead, methods like large-eddy simulation (LES) compute the big swirls directly and plug in approximate formulas for the small ones, while faster engineering codes model even more of the turbulence.</p>
 </div>
 <div class="tool" aria-live="polite">
 <h3>The bill for a direct simulation</h3>
@@ -342,7 +370,7 @@ h3{font-size:17px;letter-spacing:-.01em}
 <div class="eq eqs" id="s4Eq"></div>
 <div class="ms" id="s4Ms"></div>
 <div class="rows" id="s4Rows"></div>
-<p class="note">Toy assumptions: biggest-to-smallest ratio Re<sup>3/4</sup>, one grid point per Kolmogorov length, and 10 large-eddy lifetimes of simulated time with Re<sup>3/4</sup> steps each. Each point costs 1,000 floating-point operations per step. The computer runs at 10% of the 2.198 exaflops that China's LineShine scored on HPL, the standard speed test, to rank No. 1 on the November 2026 TOP500 list. This is an order-of-magnitude teaching estimate, not a forecast for an aircraft code. The ε line uses U³/L for the coffee (in hot water), river, car and airliner. For the two atmosphere presets U³/L overstates ε badly, because the flow is a thin, layered sheet. They use typical values instead: 0.003 W/kg near the ground and 0.001 W/kg in the jet stream, the edge of light turbulence on the EDR scale in Part 8. For those two atmosphere presets, η uses that typical atmospheric ε, while the grid-point and ratio rows keep the uniform-box Re<sup>3/4</sup> formula so every flow uses the same ruler.</p>
+<p class="note">Toy assumptions: order-of-magnitude teaching estimate, not a forecast for aircraft design codes. It assumes a biggest-to-smallest eddy ratio of Re<sup>3/4</sup>, one grid point per Kolmogorov length, 10 large-eddy lifetimes of simulated time (with Re<sup>3/4</sup> time steps each), and 1,000 math operations per point per step. Speed is set to 10% of the 2.198 exaflops (2.198 quintillion operations per second) that China's LineShine scored on HPL, the standard supercomputer speed test, to rank No. 1 on the November 2026 TOP500 list. The coffee (hot water), river, car, and airliner presets estimate ε from U³/L. Because the atmosphere is a thin, layered sheet where U³/L badly overstates ε, the two atmospheric presets use typical measured values instead (0.003 W/kg near the ground and 0.001 W/kg in the jet stream, the edge of light turbulence on the EDR scale in Part 8) to compute η, while keeping the uniform-box Re<sup>3/4</sup> ruler for grid points and scale ratios.</p>
 </div>
 </div></section>
 
@@ -351,12 +379,22 @@ h3{font-size:17px;letter-spacing:-.01em}
 <div>
 <p class="part">Part 5</p>
 <h2>Boundary layers and the golf ball</h2>
-<p>On 8 August 1904, Ludwig Prandtl read a paper at the International Congress of Mathematicians in Heidelberg. It tackled a puzzle d'Alembert had posed in 1752. Theory that ignored viscosity said a body moving through a fluid feels no drag at all. Real bodies do.</p>
-<p>Prandtl's answer was that viscosity matters only in a thin layer next to the surface, where the fluid must slow to a stop. Outside that <i>boundary layer</i>, the flow behaves as if friction didn't exist. Inside it, the slowed fluid can lose its grip on a curved surface and peel away, or separate, leaving a wide, low-pressure wake behind the body. The wake is what creates most of the drag on a blunt object.</p>
-<p>In 1912 Gustave Eiffel reported that the drag on a sphere suddenly falls as it goes faster. The boundary layer is the reason. Below a critical Reynolds number, near 3 × 10⁵ for a smooth sphere, the layer is laminar and separates early, near the sphere's equator.</p>
-<p>Above it, the layer turns turbulent. Swirling eddies constantly mix fast air from outside down toward the surface, giving the sluggish boundary layer fresh momentum so it can push farther around the back of the ball before peeling away. The low-pressure wake narrows, and the drag coefficient falls from about 0.5 to about 0.2. Engineers call this the drag crisis.</p>
-<p>A golf ball is too slow and too small to get through that crisis on its own. A 160 mph drive is a Reynolds number of only about 2 × 10⁵. Dimples trip the boundary layer into turbulence early. In wind-tunnel tests such as Bearman and Harvey's, dimples move the crisis to a much lower Reynolds number. The exact value depends on dimple geometry and spin.</p>
-<p>Scientific American puts a smooth ball hit by a professional at about half the distance of a dimpled one. The tool below lands close to that.</p>
+<p>On 8 August 1904, Ludwig Prandtl read a short paper at the International Congress of Mathematicians in Heidelberg. He was tackling an embarrassing puzzle d'Alembert had posed back in 1752: fluid equations that ignored viscosity predicted that an object gliding through water or air should feel zero drag. Every boat, bullet, and bicyclist knew otherwise.</p>
+<p>Prandtl resolved the paradox with a simple geographic split. Viscosity matters intensely inside a paper-thin skin hugging the surface, where the fluid must slow to a dead stop against the solid wall. Outside that <i>boundary layer</i>, the flow behaves almost as if friction did not exist. Inside it, however, the slowed fluid can lose its grip on a curved surface and peel away (separate), leaving a wide, low-pressure wake behind the object. That suction zone is where most of the drag on a blunt shape comes from.</p>
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">Drag, wakes, and boundary layers</div>
+<dl>
+<div class="sb-row"><dt>Boundary layer</dt><dd>The thin skin of fluid clinging to a moving surface, slowed by friction while the outer flow rushes past.</dd></div>
+<div class="sb-row"><dt>Separation &amp; wake</dt><dd>Where the sluggish boundary layer detaches from a curved body, leaving a wide, churning, low-pressure pocket behind it that pulls the object back.</dd></div>
+<div class="sb-row"><dt>Drag coefficient</dt><dd>A pure number scoring how much air resistance a shape creates for its size and speed. Lower means slipperier.</dd></div>
+<div class="sb-row"><dt>Drag crisis</dt><dd>The sudden drop in a sphere's drag when its boundary layer turns turbulent, clings farther around the back, and shrinks the wake.</dd></div>
+<div class="sb-row"><dt>Lift coefficient</dt><dd>The matching dimensionless score for upward lift, here generated by the golf ball's backspin.</dd></div>
+</dl>
+</aside>
+<p>In 1912 Gustave Eiffel noticed something bizarre in his wind tunnel: push a smooth sphere past a certain speed and its drag suddenly drops. The boundary layer explains why. Below a critical Reynolds number near 3 × 10⁵, the boundary layer stays laminar and peels off early, right around the sphere's equator.</p>
+<p>Above that threshold, the boundary layer turns turbulent. Swirling eddies constantly stir fast outer air down toward the surface, recharging the sluggish skin with fresh momentum so it hugs farther around the back of the sphere before detaching. The low-pressure wake narrows sharply, and the drag coefficient plunges from about 0.5 to about 0.2. Engineers call this sudden reprieve the drag crisis.</p>
+<p>A golf ball is too small and too slow to trigger the crisis on its own: a 160 mph pro drive only reaches Re ≈ 2 × 10⁵. Dimples trip the boundary layer into turbulence early. In wind-tunnel tests such as Bearman and Harvey's, dimples push the drag crisis down to a much lower Reynolds number, with the exact drop depending on dimple shape and spin.</p>
+<p><i>Scientific American</i> puts a pro's smooth-ball drive at roughly half the distance of a dimpled one, and the flight simulator beside this text lands right in that neighborhood.</p>
 </div>
 <div class="tool" aria-live="polite">
 <h3>Smooth against dimpled</h3>
@@ -367,7 +405,7 @@ h3{font-size:17px;letter-spacing:-.01em}
 <div class="ctl"><label for="s5V">Ball speed</label><input type="range" id="s5V" min="60" max="200" step="1" value="160"><output id="s5VO"></output></div>
 <div class="ctl"><label for="s5A">Launch angle</label><input type="range" id="s5A" min="6" max="20" step="0.5" value="11"><output id="s5AO"></output></div>
 <div class="ms" id="s5Ms"></div>
-<p class="note">Toy assumptions: drag curves are hand-drawn smoothed shapes, with the smooth sphere's crisis near 3.8 × 10⁵ and the dimpled ball's between 4 × 10⁴ and 8 × 10⁴. <span class="flag">approximate</span> Backspin gives a constant lift coefficient of 0.17 for the dimpled ball and 0.08 for the smooth one. The air is at sea level, with no wind, no roll and spin that never decays. Distance is carry to first landing.</p>
+<p class="note">Toy assumptions: drag curves are hand-drawn smooth shapes, placing the smooth sphere's drag crisis near Re = 3.8 × 10⁵ and the dimpled ball's between 4 × 10⁴ and 8 × 10⁴. <span class="flag">approximate</span> Backspin supplies a constant lift coefficient of 0.17 for the dimpled ball and 0.08 for the smooth one. The flight assumes sea-level air, zero wind, unchanging spin, and carry distance to first bounce (no roll).</p>
 </div>
 </div></section>
 
@@ -376,17 +414,16 @@ h3{font-size:17px;letter-spacing:-.01em}
 <div>
 <p class="part">Part 6</p>
 <h2>Vortex shedding</h2>
-<p>An Aeolian harp is a box with strings stretched across it that sing when the wind blows over them. In 1878 the physicist Vincenc Strouhal studied wires that sing in the wind.</p>
-<p>The wire was not vibrating like a plucked string. The air was making the sound.</p>
-<p>In 1911 Theodore von Kármán worked out why. Behind a cylinder in a steady wind, the wake doesn't stay symmetric. Swirls peel off alternately from the top and the bottom, spinning in opposite directions, and arrange themselves into two staggered rows that drift downstream. The pattern is called a von Kármán vortex street, and the flow at the top of this page grows one.</p>
-<p>Each swirl leaving gives the cylinder a small sideways shove, so the cylinder feels a push that alternates at the shedding frequency:</p>
+<p>An Aeolian harp is a wooden box strung with wires that sing whenever wind blows across them. In 1878, the physicist Vincenc Strouhal measured the pitch of singing wires and found something surprising: the tone came straight from the air itself, rather than from the wire vibrating like a plucked guitar string.</p>
+<p>In 1911 Theodore von Kármán worked out the mechanics. Behind a cylinder in a steady breeze, the wake refuses to stay symmetric. Swirls peel off alternately from the top and bottom, spinning in opposite directions, and march downstream in two staggered rows. Fluid dynamicists call this braided trail a <i>von Kármán vortex street</i>, and you can watch one form live in the hero simulation at the top of this page.</p>
+<p>Every swirl that breaks away gives the cylinder a tiny sideways kick, creating a rhythmic back-and-forth push at the shedding frequency:</p>
 <div class="eq">f = St · U ÷ D</div>
 <ul class="sym">
-<li>U: wind speed; D: diameter</li>
-<li>St: the Strouhal number, about 0.2 for a round cylinder over a wide range of Reynolds numbers</li>
+<li>U: wind speed; D: cylinder diameter</li>
+<li>St: the Strouhal number, a dimensionless constant close to 0.2 for a round cylinder across a wide swath of Reynolds numbers</li>
 </ul>
-<p>A 2 mm wire in a 10 m/s breeze sheds at 0.2 × 10 ÷ 0.002 = 1,000 Hz, a high whistle. A factory chimney 3 m across sheds at under 1 Hz. If that matches the chimney's own natural sway, the pushes add up and rock it. Many tall chimneys carry spiral fins, called strakes, to break up the shedding. The spiral fins knock vortex shedding out of sync along the chimney's height, so sideways pushes at different levels cancel instead of adding up.</p>
-<p>At Tacoma Narrows in 1940, the bridge's collapse was first blamed on vortex shedding. It was actually caused by flutter, a different instability, in which the bridge's own motion feeds the wind's push.</p>
+<p>Plug in a 2 mm wire in a 10 m/s breeze and you get 0.2 × 10 ÷ 0.002 = 1,000 Hz (cycles per second), a bright, high whistle. Scale up to a 3 m factory chimney and the shedding frequency drops below 1 Hz. If that slow beat happens to match the chimney's own natural sway, each shove builds on the last until the stack rocks dangerously. That is why tall industrial smokestacks wear spiral fins called <i>strakes</i>: they knock vortex shedding out of sync along the chimney's height so sideways pushes at different levels cancel out.</p>
+<p>People initially blamed vortex shedding for the famous 1940 collapse of the Tacoma Narrows Bridge. Later analysis traced the disaster to <i>flutter</i>, a different instability in which the bridge deck's own twisting motion redirects the wind and pumps even more energy into the sway.</p>
 </div>
 <div class="tool" aria-live="polite">
 <h3>Hear an Aeolian harp</h3>
@@ -397,7 +434,7 @@ h3{font-size:17px;letter-spacing:-.01em}
 <div class="ctl"><label for="s6D">Diameter</label><input type="range" id="s6D" min="-3" max="0.7" step="0.001" value="-2.699"><output id="s6DO"></output></div>
 <div class="pre"><button id="s6Play" aria-pressed="false">Play the tone</button></div>
 <div class="ms" id="s6Ms"></div>
-<p class="note">Toy assumptions: St = 0.2 throughout. It holds for round cylinders from a Reynolds number of a few hundred to about 2 × 10⁵ and drifts outside that range, and the readout flags it there. The street is a drawing, not a simulation, slowed down when the real frequency is too fast to see. The tone is a sine wave at the shedding frequency with a little filtered noise. Frequencies below 60 Hz or above 6 kHz are shifted by whole octaves into a comfortable range, and the readout says so. Sound starts only when you tap Play.</p>
+<p class="note">Toy assumptions: St = 0.2 everywhere. For real round cylinders, St holds near 0.2 from roughly Re = 300 to 2 × 10⁵ and drifts outside that band (the readout warns you when you leave it). The animation is an illustration rather than a fluid simulation, slowed down whenever real shedding is too fast for the eye. Audio combines a sine wave at the shedding frequency with lightly filtered noise. Pitches below 60 Hz or above 6 kHz are shifted by whole octaves (doublings or halvings of pitch) into comfortable hearing range, noted in the readout. Sound only starts when you tap Play.</p>
 </div>
 </div></section>
 
@@ -406,19 +443,18 @@ h3{font-size:17px;letter-spacing:-.01em}
 <div>
 <p class="part">Part 7</p>
 <h2>Chaos and the limit of forecasting</h2>
-<p>Richardson's forecast came first. Using weather observations from May 20, 1910, he calculated by hand how the pressure over central Europe should change in the next six hours. His answer was a rise of 145 hectopascals, as if a deep storm had appeared from nowhere; the barometers that day had barely moved.</p>
-<p>Richardson wrote that the work took him "the best part of six weeks." The meteorologist Peter Lynch has studied the forecast closely. From the volume of the computing forms, he estimates that the work was spread over about two years. Richardson published the result anyway.</p>
-<p>His book also described a scheme for a roomful of human computers, 64,000 of them, each working on their own section of the equations.</p>
-<p>His method was right; his starting data were the problem. Lynch later reran the calculation on a computer and explains it in his 2006 book. Noise in the 1910 observations had set off fast pressure ripples in the model that drowned out the real weather. Once the starting data were balanced by a method Richardson couldn't have known, the six-hour change came out near −0.9 hectopascal, in line with the steady barometers.</p>
-<p>The deeper limit was found by accident. In 1961 Edward Lorenz at MIT was running a numerical weather model. To look again at one stretch, he restarted it from numbers on a printout. The printout showed 0.506 where the machine had stored 0.506127.</p>
-<p>The new run drifted away from the old one and produced a completely different weather scenario. In 1963 he boiled the effect down to three equations, the ones in the tool. He showed that any error, however small, grows exponentially until it is as large as the weather itself.</p>
-<p>Exponential growth means that precision buys little time. In theory, each tenfold improvement in the starting accuracy adds about 2.5 time units of warning. The tool agrees on average: 2.6 per step across the slider's 11 steps. Single steps are lumpy, from 0.2 to 8.8, because the two runs tend to part when the path jumps from one loop of the figure to the other.</p>
-<p>A 2019 study by Fuqing Zhang and colleagues put the practical limit for midlatitude weather at about 10 days and the intrinsic limit near 2 weeks, in model experiments. Cutting the starting uncertainty tenfold bought up to 5 days. These are estimates from models, not a fixed ceiling. Forecasters now run ensembles, sets of slightly different forecasts, as <a href="/by-the-numbers/hurricanes/#forecast">Hurricanes</a> explains for storm tracks.</p>
+<p>Richardson's hand-built forecast came first. Using weather observations from May 20, 1910, he worked out with pencil and slide rule how air pressure over central Europe should shift over six hours. His calculation predicted a monstrous 145-hectopascal jump (a standard unit of air pressure), as though a historic storm had materialized from thin air. Actual barometers that day had barely budged.</p>
+<p>Richardson wrote that the arithmetic took him "the best part of six weeks," though meteorologist Peter Lynch, inspecting the stack of computing forms, estimates the effort actually stretched across about two years. Richardson published his flop anyway, alongside a vision of a grand "forecast factory" staffed by 64,000 human computers working side by side on neighboring patches of the map.</p>
+<p>As it turned out, his equations were sound; his raw starting numbers were the culprit. Lynch later re-ran the 1910 calculation on a computer (recounted in his 2006 book) and traced the wild spike to measurement noise that triggered fast, artificial pressure ripples inside the model. Once those starting data were smoothed using a balancing technique Richardson could not have known, the six-hour change dropped to about −0.9 hectopascal, right alongside the real barometers.</p>
+<p>A far deeper ceiling turned up by accident half a century later. In 1961 Edward Lorenz at MIT was running a stripped-down weather model and wanted to replay one stretch of output. He typed the starting numbers straight off a printout, entering 0.506 where the computer's memory had stored 0.506127.</p>
+<p>To his shock, the restarted weather gradually drifted away from the first run until the two forecasts looked completely unrelated. In 1963 Lorenz distilled the behavior into three compact equations, the ones running in the tool beside you, proving that any initial error, however tiny, grows exponentially until it swallows the entire forecast.</p>
+<p>Exponential growth is a cruel bargain: paying for ten times sharper measurements buys only a fixed slice of extra warning. In Lorenz's equations, each tenfold gain in precision adds roughly 2.5 time units before two runs part ways. The tool averages 2.6 across its 11 slider steps, though individual jumps range from 0.2 to 8.8 depending on when a path hops from one wing of the butterfly shape to the other.</p>
+<p>In 2019, Fuqing Zhang and colleagues ran model experiments putting the practical forecast limit for midlatitude weather around 10 days and the intrinsic limit near two weeks, with a tenfold drop in starting error buying up to 5 extra days. Those are model estimates rather than a hard wall. To cope with the uncertainty, weather centers run <i>ensembles</i>, bundles of forecasts launched from slightly nudged starting states, as <a href="/by-the-numbers/hurricanes/#forecast">Hurricanes</a> shows for storm tracks.</p>
 <details class="aside"><summary>Aside: what the three equations say</summary><div>
 <div class="eq">dx/dt = 10(y − x)<br>dy/dt = x(28 − z) − y<br>dz/dt = xy − (8/3)z</div>
-<p>A differential equation is a rule for the next step: given where things are now, it says which way and how fast they are moving. Here x is roughly how fast a roll of heated air is turning, and y and z describe its temperature pattern. You start somewhere, take a tiny step in the direction the rule says, ask again, and repeat. The computer does it hundreds of times per time unit.</p>
-<p>The trouble is the products xy and xz, where one quantity multiplies another. They make the rule depend on where you already are. Two nearby starting points get pushed by slightly different rules, then by more different rules, and so on.</p>
-<p>The average growth rate has a name, the Lyapunov exponent. For this system it is about 0.906 per time unit. At that rate the gap between two runs doubles about every ln(2) ÷ 0.906 ≈ 0.765 time units and grows tenfold about every ln(10) ÷ 0.906 ≈ 2.54. The rule holds until the gap grows as large as the figure itself.</p>
+<p>A differential equation is simply a rule for the next step: tell it where things stand right now, and it tells you which way and how fast they are moving. Here x tracks how fast a roll of heated air is turning, while y and z describe its temperature pattern. The computer starts at one point, takes a tiny step along the rule, asks again, and repeats hundreds of times per time unit.</p>
+<p>The troublemakers are the products xy and xz, where two variables multiply each other. Because the rule depends on where you already sit, two nearly identical starting points feel slightly different pushes, drift apart, feel more different pushes, and soon go their separate ways.</p>
+<p>Physicists name that average separation rate the <i>Lyapunov exponent</i>. For Lorenz's parameters it is about 0.906 per time unit, which means the gap between two runs doubles every ln(2) ÷ 0.906 ≈ 0.765 time units and grows tenfold every ln(10) ÷ 0.906 ≈ 2.54, right up until the gap spans the whole butterfly.</p>
 </div></details>
 </div>
 <div class="tool" aria-live="polite">
@@ -430,7 +466,7 @@ h3{font-size:17px;letter-spacing:-.01em}
 <div class="ctl"><label for="s7Off">Starting offset</label><input type="range" id="s7Off" min="-12" max="-1" step="1" value="-4"><output id="s7OffO"></output></div>
 <div class="pre"><button id="s7Run">Run again</button><button data-off="-4">Rounding-scale offset (10⁻⁴)</button></div>
 <div class="ms" id="s7Ms"></div>
-<p class="note">Toy assumptions: Lorenz's 1963 system with his parameters (10, 28, 8/3), solved by fourth-order Runge-Kutta with a step of 0.005. Run B starts with x shifted by the offset. "Disagree" means the runs are 10 units apart, about half the width of the butterfly-shaped figure. The time units are the model's own, not days.</p>
+<p class="note">Toy assumptions: Lorenz's 1963 system with his original parameters (10, 28, 8/3), stepped forward numerically with a standard fourth-order Runge-Kutta solver (step size 0.005). Run B begins with x nudged by the chosen offset. "Disagree" marks the moment the two paths stand 10 units apart, roughly half the width of the butterfly figure. Time is measured in the model's own dimensionless units, not calendar days.</p>
 </div>
 </div></section>
 
@@ -439,15 +475,25 @@ h3{font-size:17px;letter-spacing:-.01em}
 <div>
 <p class="part">Part 8</p>
 <h2>Turbulence you feel</h2>
-<p>Sometimes the sky shows you the mechanism. When a layer of fast air slides over slower air, the boundary between them can roll up into a row of breaking waves. If a thin cloud sits at that height, it rolls up too. These Kelvin-Helmholtz clouds, named for the two physicists who worked out the instability in the 1860s and 1870s, look like a cartoon of surf.</p>
-<p>Usually there is no cloud to show it. Turbulence in cloudless air is called clear-air turbulence. It can form where the jet stream's speed changes quickly with height.</p>
-<p>Stable layering, warm air on cool, resists overturning. Layering strength is measured by the buoyancy frequency N, how fast a nudged air parcel bobs up and down like a cork (about 0.01/s in the troposphere, 0.02/s in the stratosphere). Shear, a change in wind speed with height, tries to drive overturning. The Richardson number, Ri = N² ÷ (wind shear)², named for the same Lewis Fry Richardson, scores that contest.</p>
-<p>A classical rule covers the textbook case. If Ri stays above one-quarter everywhere, the layers are stable. Billows can grow only where Ri drops below one-quarter, and even there they may not.</p>
-<p>Aviation measures turbulence by the eddy dissipation rate, or EDR. It is the cube root of the same ε from Part 3, in units of m<sup>2/3</sup>/s. It measures the air, not the airplane, so a reading from one aircraft can warn another, though how rough it feels still depends on the aircraft. ECMWF puts the start of severe turbulence at 0.45. ICAO's 2001 thresholds for a mid-sized aircraft are 0.1, 0.3 and 0.5 for light, moderate and severe.</p>
-<p>It is getting more common. Mark Prosser, Paul Williams and colleagues at the University of Reading studied 42 years of reanalysis data, past weather rebuilt from old observations by a forecast model. At a typical point over the North Atlantic, severe clear-air turbulence rose from 17.7 hours a year in 1979 to 27.4 hours in 2020.</p>
-<p>The authors call the rise consistent with the expected effects of climate change. A 2019 study by Simon Lee, Paul Williams and Thomas Frame found 15% more vertical wind shear at cruising height over the North Atlantic since 1979. The jet's speed itself had not changed.</p>
-<p>The injury numbers say who gets hurt. The FAA counts 207 serious turbulence injuries on US airlines from 2009 through 2024, and 166 of them were crew. Crew are on their feet and working when the air turns rough. The FAA's advice is direct: passengers can prevent injuries from unexpected turbulence by "keeping their seat belt buckled at all times."</p>
-<p>The National Transportation Safety Board looked at US airline accidents from 2009 to 2018. Turbulence was the most common type, 109 of 295, or 36.9%. Flight attendants were 97 of the 123 people seriously injured in turbulence-related accidents. In 33 of the 111 turbulence-related accidents (those 109 plus 2 where turbulence was a secondary factor), the flight crew was not aware beforehand of the risk of turbulence.</p>
+<p>Every once in a while, the sky sketches fluid mechanics for you in plain sight. When a layer of fast air slides over slower air, the boundary between them can curl into a row of breaking waves. If a thin sheet of cloud happens to sit at that altitude, it curls right along with the wind. These <i>Kelvin-Helmholtz clouds</i>, named for the two physicists who worked out the instability in the 1860s and 1870s, look like a row of cartoon ocean surf frozen mid-break.</p>
+<p>Most of the time there is no cloud to warn you. Rough air in blue sky is called <i>clear-air turbulence</i>, and it often forms where the jet stream's speed shifts sharply with altitude.</p>
+<p>Two forces wrestle over whether those layers stay calm or roll up. Stable layering (warm, buoyant air resting over cooler, denser air) resists overturning, measured by the buoyancy frequency N (about 0.01/s in the lower atmosphere, or troposphere, and 0.02/s in the calmer stratosphere above). Wind shear, a rapid jump in wind speed with height, tries to tip the layers over. The Richardson number, Ri = N² ÷ (wind shear)², named for the same Lewis Fry Richardson, keeps score.</p>
+<p>A classic stability theorem (the Miles-Howard theorem) sets the dividing line for idealized layers: if Ri stays above 0.25 everywhere, the air remains smooth. Rolling billows can only grow where Ri dips below 0.25, and even then they are not guaranteed.</p>
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">Sky and aviation terms</div>
+<dl>
+<div class="sb-row"><dt>Buoyancy frequency (N)</dt><dd>How fast a nudged air parcel bobs up and down like a cork. Higher N means stiffer vertical layering.</dd></div>
+<div class="sb-row"><dt>Richardson number (Ri)</dt><dd>Layer stability squared divided by wind shear squared. Below 0.25 (the Miles-Howard threshold), shear can curl the boundary into breaking waves.</dd></div>
+<div class="sb-row"><dt>Eddy dissipation rate (EDR)</dt><dd>Aviation's turbulence scale, equal to the cube root of ε (in m<sup>2/3</sup>/s). Because it measures the air rather than the aircraft, one plane's reading warns the next.</dd></div>
+<div class="sb-row"><dt>Reanalysis data</dt><dd>Historical weather rebuilt by feeding decades of old observations into a consistent modern forecast model.</dd></div>
+<div class="sb-row"><dt>ECMWF &amp; ICAO</dt><dd>The European Centre for Medium-Range Weather Forecasts and the International Civil Aviation Organization, which set standard EDR thresholds.</dd></div>
+</dl>
+</aside>
+<p>Pilots and forecasters rate turbulence using the eddy dissipation rate, or EDR, the cube root of the energy flux ε from Part 3. Because EDR describes the air itself, an aircraft flying ahead can broadcast readings to planes behind it, though how rough a given number feels still depends on a plane's size and weight. ECMWF marks severe turbulence starting at 0.45 m<sup>2/3</sup>/s, while ICAO's 2001 thresholds for a mid-sized airliner sit at 0.1, 0.3, and 0.5 for light, moderate, and severe.</p>
+<p>Clear-air turbulence is also becoming more frequent. Mark Prosser, Paul Williams, and colleagues at the University of Reading examined 42 years of reanalysis data and found that at a typical spot over the North Atlantic, severe clear-air turbulence climbed from 17.7 hours a year in 1979 to 27.4 hours in 2020.</p>
+<p>The authors note that the trend matches what climate models expect. An earlier 2019 study by Simon Lee, Paul Williams, and Thomas Frame measured 15% more vertical wind shear at cruising altitude over the North Atlantic since 1979, even though the jet stream's speed itself had not changed.</p>
+<p>The injury record shows who bears the brunt. From 2009 through 2024, the Federal Aviation Administration (FAA) counted 207 serious turbulence injuries on US airlines, and 166 of them were crew members, who are often on their feet serving the cabin when the air drops out from under them. The FAA's takeaway for passengers is blunt: prevent injuries from surprise bumps by "keeping their seat belt buckled at all times."</p>
+<p>A National Transportation Safety Board (NTSB) review of US airline accidents from 2009 to 2018 found the same pattern. Turbulence was the single most common accident category, accounting for 109 of 295 accidents (36.9%). Flight attendants suffered 97 of the 123 serious injuries in turbulence-related accidents, and in 33 of those 111 cases (the 109 primary accidents plus 2 where turbulence played a secondary role), the flight crew had no prior warning that rough air lay ahead.</p>
 </div>
 <div class="tool" aria-live="polite">
 <h3>When shear wins</h3>
@@ -461,7 +507,7 @@ h3{font-size:17px;letter-spacing:-.01em}
 <tbody><tr><td>None</td><td class="n">below 0.10</td></tr><tr><td>Light</td><td class="n">0.10 to 0.20</td></tr><tr><td>Moderate</td><td class="n">0.20 to 0.45</td></tr><tr><td>Severe</td><td class="n">above 0.45</td></tr></tbody></table>
 <h3 style="font-size:17px">Serious turbulence injuries, US airlines, 2009 to 2024</h3>
 <div class="rows" id="s8Rows"></div>
-<p class="note">Toy assumptions: wind change in knots per 1,000 ft and stability as the buoyancy frequency N in radians per second (about 0.01 in the troposphere and 0.02 in the stratosphere). The wave amplitude is a qualitative sketch indexed to how far Ri falls below 0.25, not a computed growth rate or a fluid simulation. Ri below 0.25 makes the classical instability possible, not certain. EDR categories follow the table ECMWF uses; ICAO's own 2001 values for a mid-sized aircraft are 0.1, 0.3 and 0.5 (Sharman, NCAR). FAA injury counts are for scheduled US airlines (Part 121 carriers). The FAA table's heading says 2009 to 2023, but its rows and its total of 207 run through 2024. Its 2022 row prints 4 passengers plus 13 crew as 18, which accounts for the one-injury gap.</p>
+<p class="note">Toy assumptions: wind change is in knots (nautical miles per hour) per 1,000 ft, and stability is the buoyancy frequency N in radians per second (roughly 0.01 in the troposphere and 0.02 in the stratosphere). The wave drawing is a visual sketch scaled to how far Ri drops below 0.25, not a fluid simulation; dipping below 0.25 makes classical instability possible, not inevitable. EDR bands follow ECMWF's table; ICAO's 2001 thresholds for a mid-sized aircraft are 0.1, 0.3, and 0.5 (Sharman, National Center for Atmospheric Research, or NCAR). FAA counts cover scheduled US commercial airlines (Part 121 carriers). The FAA table's heading reads 2009 to 2023, though its rows and total of 207 run through 2024; its 2022 row prints 4 passengers plus 13 crew as 18, explaining the one-injury difference.</p>
 </div>
 </div></section>
 
@@ -470,26 +516,32 @@ h3{font-size:17px;letter-spacing:-.01em}
 <div>
 <p class="part">Part 9</p>
 <h2>The open problem, and the 2026 claims</h2>
-<p>The equations behind every tool on this page were first written down by Claude-Louis Navier in 1822 and completed by George Gabriel Stokes in the 1840s. They are Newton's second law applied to every parcel of a fluid. In 1934 the French mathematician Jean Leray proved that they always have solutions in a loose, averaged sense. But nobody could show that a flow which starts smooth stays smooth.</p>
-<p>It might not. Somewhere, the speed could become infinite in a finite time, and the equations would stop making sense. Mathematicians call that a blowup.</p>
-<p>In May 2000 the Clay Mathematics Institute put $1 million on the question as one of seven Millennium Prize Problems. Charles Fefferman's official statement offers four ways to win.</p>
-<p>A and B ask for a proof that smooth solutions last forever, with no outside force. A is set in open space and B in a repeating box, one that wraps around like the cube in Part 4. C and D ask for a counterexample, meaning a blowup, and they allow a smooth outside force to stir the fluid.</p>
-<p>On September 8, 2026, OpenAI published a paper claiming a blowup. A fluid starts at rest, a carefully built smooth force stirs it, and its speed becomes infinite in finite time while its energy stays bounded. OpenAI also released the proof in Lean, a programming language in which a computer checks every logical step.</p>
-<p>The company says this settles C and D. It reports that about 10,000 AI agents working at once found the proof in 88 hours, and that turning it into Lean and checking it took 17 more. It says it will not claim the prize.</p>
-<p>Three days later the Clay Institute said the problem had "apparently been settled" and promised an unhurried review. Its problem page still says Active. <span class="lv">Last verified: Nov 29, 2026</span></p>
-<p>On October 6, Bastounis, Circelli and Hansen posted a paper on how Lean checks can mislead. They write that "the formalised Lean proof does not correspond to the NL proof," the proof written in ordinary mathematical language. In their reading, the written proof claims more than the Lean code establishes, and the two proofs take different routes. They make no claim that OpenAI's written proof is wrong, but they say it still needs ordinary peer review. <span class="lv">Last verified: Nov 29, 2026</span></p>
-<p>C and D allow a smooth force, so the September work uses no loophole. It does not answer A or B, the unforced versions most people mean.</p>
-<p>On November 20, Alpöge and Buckmaster posted a 79-page paper, written with heavy AI help, that claims an unforced blowup. Part of their proof rests on a large computer calculation. It has to be done in interval arithmetic, which carries every rounding error along so the computer's answer counts as proof. Their repository says that calculation and its record, the certificate, are not in it yet, and the patched Lean package was not rebuilt.</p>
-<p>Terence Tao says the general strategy is broadly clear but more work is needed for a properly written proof. <span class="lv">Last verified: Nov 29, 2026</span></p>
-<p>So AI has not solved turbulence. It helped produce two kinds of candidate proof. One is a forced result with a public Lean proof, though critics dispute that the Lean code matches the paper. The other is an unforced claim whose math and computation are still being checked.</p>
-<p>In his 1963 <i>Lectures on Physics</i>, Richard Feynman named one problem, common to many fields and over a century old, that still had no satisfactory mathematical analysis: "the analysis of circulating or turbulent fluids."</p>
-<p>The 2026 claims bear on the mathematicians' question. Feynman's physical problem is still open.</p>
+<p>Every tool on this page rests on equations first sketched by Claude-Louis Navier in 1822 and completed by George Gabriel Stokes in the 1840s. They are simply Newton's second law (force equals mass times acceleration) written for every tiny parcel of fluid. In 1934, French mathematician Jean Leray proved that the equations always admit solutions in a loose, averaged ("weak") sense. Yet nobody could prove whether a flow that starts out completely smooth must stay smooth forever.</p>
+<p>It might not. In theory, fluid speed at some tiny point could shoot to infinity in a finite amount of time, breaking the equations altogether. Mathematicians call that catastrophe a <i>blowup</i>.</p>
+<p>In May 2000, the Clay Mathematics Institute offered $1 million for an answer as one of its seven Millennium Prize Problems. Charles Fefferman's official problem statement lays out four routes to victory. Statements A and B ask for a proof that smooth solutions survive forever with no outside stirring force: A in open space, B in a wrap-around repeating box like the simulation cube in Part 4. Statements C and D ask for the opposite, a counterexample showing a blowup, and they permit a smooth outside force to stir the fluid.</p>
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">Math and proof terms</div>
+<dl>
+<div class="sb-row"><dt>Blowup</dt><dd>A singularity where fluid speed predicted by the equations rockets to infinity in finite time, causing the math to break down.</dd></div>
+<div class="sb-row"><dt>Forced vs. unforced</dt><dd>Whether a smooth outside stirring force is allowed (Clay problems C and D) or the fluid must blow up purely on its own momentum (A and B).</dd></div>
+<div class="sb-row"><dt>Lean</dt><dd>A proof-assistant programming language that checks every logical step automatically, though humans still have to confirm the code matches the intended theorem.</dd></div>
+<div class="sb-row"><dt>Interval arithmetic</dt><dd>Computing with guaranteed upper and lower error bounds around every number so rounding error can never invalidate a computer-assisted proof.</dd></div>
+<div class="sb-row"><dt>Continuum description</dt><dd>Treating a fluid as smooth and infinitely divisible rather than a swarm of individual molecules.</dd></div>
+</dl>
+</aside>
+<p>On September 8, 2026, OpenAI released a paper claiming a blowup under C and D. Starting from water at rest, a carefully designed smooth force stirs the fluid until its speed hits infinity in finite time while its total energy stays finite. OpenAI also published the argument in Lean, reporting that roughly 10,000 AI agents working in parallel found the proof in 88 hours, with another 17 hours to formalize and machine-check it. The company announced it would not claim the prize money.</p>
+<p>Three days later, the Clay Institute wrote that the problem had "apparently been settled" and promised an unhurried review. Its official problem page still lists the status as Active. <span class="lv">Last verified: Nov 29, 2026</span></p>
+<p>Then came pushback. On October 6, Bastounis, Circelli, and Hansen posted a critique warning how automated Lean checks can mislead readers. In their analysis, "the formalised Lean proof does not correspond to the NL proof" (the natural-language paper written for human mathematicians): the written paper claims more than the Lean code actually proves, and the two take different routes. They stop short of calling OpenAI's written proof wrong, but argue it still needs ordinary human peer review. <span class="lv">Last verified: Nov 29, 2026</span></p>
+<p>Because statements C and D explicitly allow a smooth force, OpenAI's September construction is no loophole. Still, it leaves A and B untouched, and those unforced versions are what most physicists and mathematicians really want to know.</p>
+<p>On November 20, Alpöge and Buckmaster posted a 79-page paper, written with heavy AI assistance, claiming an unforced blowup. A key piece of their argument relies on a large computer calculation carried out in interval arithmetic so the machine's output counts as rigorous proof. As of late November, their public repository notes that this calculation and its verification record (the certificate) are not yet uploaded, and their patched Lean package has not been rebuilt. Terence Tao commented that the overall strategy looks broadly clear, while emphasizing that more work is needed before it stands as a finished proof. <span class="lv">Last verified: Nov 29, 2026</span></p>
+<p>Put simply, AI has not solved turbulence. It helped generate two distinct candidate proofs: a forced construction with a public Lean check whose correspondence to the paper is disputed, and an unforced claim whose math and numerical certificate are still in progress.</p>
+<p>In his 1963 <i>Lectures on Physics</i>, Richard Feynman pointed to one century-old puzzle shared across science that still lacked a satisfactory mathematical analysis: "the analysis of circulating or turbulent fluids." The 2026 claims address the mathematicians' question about blowup; Feynman's physical problem remains wide open.</p>
 <details class="aside"><summary>Aside: the Navier-Stokes equations in words</summary><div>
 <div class="eq">∂u/∂t + (u·∇)u = −∇p/ρ + ν∇²u + f, with ∇·u = 0</div>
-<p>Read it as a ledger kept for every tiny parcel of fluid. The left side is how the parcel's velocity changes. Part of the change comes from the flow at a fixed spot changing. The rest comes from the parcel being carried somewhere the flow is different.</p>
-<p>The right side lists what pays for that change. Pressure pushes from high to low. Viscous rubbing against slower or faster neighbors smooths out differences, the way averaging smooths a noisy series. Any outside force adds its push.</p>
-<p>The second equation says water can't be squeezed: what flows into any small box must flow out.</p>
-<p>The hard part is (u·∇)u, velocity moving velocity around. It is a feedback loop, like a market in which price moves drive trades that move the price. Viscosity damps it; the feedback can amplify it. Whether the damping always wins, at every point, forever, is the Millennium question; the 2026 claims say that in carefully arranged flows it doesn't.</p>
+<p>Read this as an accounting ledger kept for every tiny parcel of fluid. Here u is velocity, p is pressure, ρ is density, ν is kinematic viscosity, f is any outside force, and the upside-down triangle (∇) measures how steeply a quantity changes across space.</p>
+<p>The left side tracks how a parcel's velocity changes. The first piece (∂u/∂t) is the flow speeding up or slowing down at a fixed spot; the second, (u·∇)u, is the parcel getting carried into a region where the flow moves differently.</p>
+<p>The right side lists what pays for that acceleration. Pressure pushes fluid from high pressure toward low (−∇p/ρ). Viscous rubbing against neighboring fluid smooths out sharp speed differences (ν∇²u), much like a moving average smooths noisy data. Any external force f adds its own shove. The side condition ∇·u = 0 says the fluid cannot be compressed: whatever flows into a tiny box must flow back out.</p>
+<p>All the trouble lives in (u·∇)u, velocity carrying velocity around. It creates a feedback loop, like a financial market where price moves trigger trades that push prices further. Viscosity damps that feedback; the loop can amplify it. Whether damping always wins, at every point and for all time, is the Millennium question, and the 2026 claims argue that in carefully contrived flows, viscosity loses.</p>
 </div></details>
 </div>
 <div class="tool" aria-live="polite">
@@ -500,7 +552,7 @@ h3{font-size:17px;letter-spacing:-.01em}
 <div class="fig" id="s9Fig" style="min-height:110px"><svg id="s9Svg" role="img" aria-label="A logarithmic ruler from a millimeter down to a molecule, with the shrinking core of the blowup marked"></svg></div>
 <div class="ctl"><label for="s9T">Time left</label><input type="range" id="s9T" min="-14" max="0" step="0.1" value="-6"><output id="s9TO"></output></div>
 <div class="ms" id="s9Ms"></div>
-<p class="note">Toy assumptions: Leray's self-similar scaling. The core's own Reynolds number, Re = u·ℓ/ν, is held at 100, and the core is 1 mm across one second before blowup. As the core width ℓ shrinks as √(time left), its speed u = 100·ν/ℓ blows up as 1/√(time left). The 2026 constructions are more intricate. Still, Leray showed that in any blowup the peak speed must grow at least as fast as one over the square root of the time left. Speed of sound in water 1,480 m/s; water molecules about 0.3 nm apart.</p>
+<p class="note">Toy assumptions: Leray's self-similar scaling, where the shrinking core keeps the same shape as it collapses. The core's own Reynolds number (Re = u·ℓ/ν) stays fixed at 100, starting 1 mm across one second before blowup. As the core width ℓ shrinks with √(time left), its edge speed u = 100·ν/ℓ climbs as 1/√(time left). Real 2026 constructions are far more intricate, though Leray proved that peak speed in any blowup must grow at least as fast as one over the square root of the remaining time. Sound travels at 1,480 m/s in water, and water molecules sit about 0.3 nm apart.</p>
 </div>
 </div></section>
 
@@ -545,16 +597,16 @@ h3{font-size:17px;letter-spacing:-.01em}
 <div class="q" id="qs">
 <div class="card"><h3>Do the 2026 proofs hold?</h3><p>The forced construction has a public Lean proof. A machine check certifies the statement as formalized, and humans still have to confirm that it matches the intended mathematics. In October, Bastounis, Circelli and Hansen argued that it does not match OpenAI's written proof. The unforced claim awaits its numerical certificate and interval-arithmetic computation, and its patched Lean package was not rebuilt. Clay still lists the problem Active, and its rules require publication and two years of scrutiny before an award.</p></div>
 <div class="card"><h3>What would a blowup mean for real water?</h3><p>A blowup in the equations doesn't mean water does something infinite. It means the continuum description fails, and molecules, compressibility or something else takes over. Whether such blowups ever occur in nature, or only in carefully arranged starting states, is a separate and open question.</p></div>
-<div class="card"><h3>Why 2,040?</h3><p>The transition in pipes looks like a percolation problem: puffs that split and decay like a spreading epidemic, with a sharp threshold. Why the threshold sits where it does, and how it connects to the equations, is still being worked out.</p></div>
-<div class="card"><h3>Can machine learning model the small eddies?</h3><p>Every practical simulation needs a model of the eddies too small to resolve, the closure problem. Whether learned closures generalize to new geometries and Reynolds numbers, and stay physically consistent, is the open question.</p></div>
-<div class="card"><h3>How much bumpier will flights get?</h3><p>Climate models project more clear-air turbulence along the jet streams. One high-emissions study finds the volume of severe turbulence roughly doubling over North America and Europe by 2050 to 2080. A 2026 conference abstract, built on a kilometer-scale model, asks whether a more stable tropical upper atmosphere could suppress it in places. The size of the change, and how much better forecasting can offset it, are open.</p></div>
+<div class="card"><h3>Why 2,040?</h3><p>The transition in pipes behaves like a percolation problem (think of water finding connected paths through porous rock, or an epidemic passing from person to person): turbulent puffs split and die out with a sharp tipping point. Why that threshold sits at 2,040, and how to derive it straight from Navier-Stokes, is still being worked out.</p></div>
+<div class="card"><h3>Can machine learning model the small eddies?</h3><p>Every practical simulation needs a shortcut for eddies too small to resolve, known as the closure problem. Whether machine-learned closures generalize reliably to new shapes and Reynolds numbers without violating physics remains an open question.</p></div>
+<div class="card"><h3>How much bumpier will flights get?</h3><p>Climate models project more clear-air turbulence along the jet streams, with one high-emissions study finding the volume of severe turbulence roughly doubling over North America and Europe by 2050 to 2080. A 2026 conference abstract, using a fine kilometer-scale model, asks whether a more stable tropical upper atmosphere could dampen turbulence in some regions. Both the size of the shift and how much better forecasting can blunt it remain open.</p></div>
 </div>
 </div></section>
 
 <!-- READING -->
 <section class="band books" id="reading"><div class="wrap">
 <h2>Further reading</h2>
-<p><b><i>Chaos: Making a New Science</i>, James Gleick (Viking, 1987).</b> The book that brought Lorenz, the butterfly effect and the people who chased strange attractors to a general audience. It is told as a story of personalities and accidents, including the printout in Part 7, and it reads quickly. Some of its science has since been refined, but its picture of how the field came together holds up.</p>
+<p><b><i>Chaos: Making a New Science</i>, James Gleick (Viking, 1987).</b> The classic narrative that introduced Lorenz, the butterfly effect, and the people chasing strange attractors (the tangled butterfly-like paths chaotic systems trace) to a wide audience. Told through personalities and happy accidents, including the printout in Part 7, it moves briskly. Some of the science has evolved since 1987, yet its portrait of how the field came together still shines.</p>
 <p><b><i>Turbulence: An Introduction for Scientists and Engineers</i>, P. A. Davidson (Oxford University Press, 2nd edition, 2015).</b> A Cambridge professor's textbook that puts physical insight ahead of mathematical machinery, which few textbooks do. The early chapters on the cascade and on Richardson, Taylor and Kolmogorov are within reach of a numerate reader willing to skim the equations; the later ones go deep. It pairs with Parts 2 to 4.</p>
 <p><b><i>Weather Prediction by Numerical Process</i>, Lewis Fry Richardson (Cambridge University Press, 1922; Dover reprint).</b> The original, with the forecast factory and the whirls. Read it alongside Peter Lynch's <i>The Emergence of Numerical Weather Prediction: Richardson's Dream</i> (Cambridge, 2006), which explains what went wrong and repeats the forecast.</p>
 </div></section>
@@ -831,7 +883,7 @@ const fitSlope=(lo,hi,eps,L,nu)=>{const n=60;let sx=0,sy=0,sxx=0,sxy=0;for(let i
 const s3=()=>{const eps=10**+$('s3Eps').value,nu=NU[s3f],L=1;$('s3EpsO').textContent=sci(eps,2)+' W/kg';
   const et=Math.pow(nu**3/eps,0.25),kE=1/et;const lo=20/L,hi=0.05*kE;const okR=hi>lo*2;const sl=okR?fitSlope(lo,hi,eps,L,nu):NaN;
   $('s3Big').textContent=okR?fmt(sl,3):'n/a';
-  ms('s3Ms',[[fmt(et*1000,et<1e-3?3:2)+' mm','Kolmogorov scale η'],[fmt(L/et,0),'big to small eddy ratio, L/η'],[okR?fmt(Math.log10(hi/lo),1)+' decades':'too short','width of the fitting window'],['−1.667','Kolmogorov\'s slope']]);
+  ms('s3Ms',[[fmt(et*1000,et<1e-3?3:2)+' mm','Kolmogorov scale η'],[fmt(L/et,0),'big to small eddy ratio, L/η'],[okR?fmt(Math.log10(hi/lo),1)+' decades':'too short','width of the fitting window (factors of 10)'],['−1.667','Kolmogorov\'s slope']]);
   const svg=$('s3Svg');const kmax=3*kE;const x0=0.1,x1=Math.max(1e3,10**Math.ceil(Math.log10(kmax)));
   const Emax=popeE(1.3,eps,L,nu)*4;const y1=10**Math.ceil(Math.log10(Emax));const y0=y1*1e-12;
   const nar=sz(svg)[0]<460;const xt=[];for(let e=-1;e<=Math.log10(x1);e+=(Math.log10(x1)>5||nar?2:1))xt.push(10**e);const yt=[];for(let e=Math.log10(y0);e<=Math.log10(y1)+0.01;e+=3)yt.push(10**e);
@@ -1014,12 +1066,12 @@ $('s9T').addEventListener('input',s9);watch($('s9Svg'),s9);
 const etaCoffee=Math.pow((0.47e-6)**3/0.02,0.25)*1000;
 const gDim=fly(CdD,0.17,71.5,11).x,gSm=fly(CdS,0.08,71.5,11).x;
 const prac=[
-['What is the Reynolds number of a person swimming at 1.5 m/s?',['3 × 10³','3 × 10⁶','3 × 10⁹'],1,'<b>About 3 million.</b> Re = 1.5 m/s × 1.8 m ÷ 1.0 × 10⁻⁶ m²/s = 2.7 × 10⁶. It is far past the pipe threshold, so a swimmer leaves a turbulent wake.'],
-['And a jet airliner at cruise, by fuselage length?',['4 × 10⁵','4 × 10⁸','4 × 10¹¹'],1,'<b>About 400 million.</b> 250 m/s × 60 m ÷ 3.9 × 10⁻⁵ m²/s = 3.8 × 10⁸. Thin air at 11 km is about 2.6 times more viscous for its weight than at sea level.'],
-['How small are the smallest eddies in briskly stirred hot coffee?',['5 µm','0.05 mm','5 mm'],1,`<b>About ${fmt(etaCoffee,2)} mm.</b> ε ≈ 0.1³ ÷ 0.05 = 0.02 W/kg, and η = (ν³ ÷ ε)<sup>1/4</sup> with ν = 0.47 × 10⁻⁶ m²/s. Viscosity dominates at these scales, and molecular diffusion contributes to the mixing.`],
-['A pro hits a perfectly smooth golf ball at 160 mph. Compared with a dimpled ball, it carries about',['the same','half as far','a tenth as far'],1,`<b>About half.</b> In the toy, ${fmt(gSm/0.9144)} yards against ${fmt(gDim/0.9144)}. At a Reynolds number of 2 × 10⁵ the smooth ball is still below its drag crisis, so it drags a wide wake.`],
-['Make Lorenz\'s starting error 1,000 times smaller. How much longer until the runs disagree?',['1,000 times longer','About 3 times longer','About 7.6 more time units, on average'],2,`<b>About 7.6 more, on average.</b> Errors grow as e<sup>0.906t</sup>, so a thousandfold head start buys ln(1000) ÷ 0.906 ≈ ${fmt(Math.log(1000)/0.906,1)} time units, however small you start. Single runs in the tool gain anywhere from 5.4 to 11.4, because the runs part during jumps between the two loops.`],
-['What pitch does a 2 mm wire sing in a 10 m/s wind?',['10 Hz','100 Hz','1,000 Hz'],2,'<b>About 1,000 Hz.</b> f = 0.2 × 10 ÷ 0.002. Thicker wires sing lower: a 2.5 cm power line in the same wind hums at 80 Hz.']];
+['What is the Reynolds number of a person swimming at 1.5 m/s?',['3 × 10³','3 × 10⁶','3 × 10⁹'],1,'<b>About 3 million.</b> Re = 1.5 m/s × 1.8 m ÷ 1.0 × 10⁻⁶ m²/s = 2.7 × 10⁶. That is well past the pipe threshold, so a swimmer always trails a turbulent wake.'],
+['And a jet airliner at cruise, by fuselage length?',['4 × 10⁵','4 × 10⁸','4 × 10¹¹'],1,'<b>About 400 million.</b> 250 m/s × 60 m ÷ 3.9 × 10⁻⁵ m²/s = 3.8 × 10⁸. Thin air at 11 km has about 2.6 times higher kinematic viscosity than sea-level air.'],
+['How small are the smallest eddies in briskly stirred hot coffee?',['5 µm','0.05 mm','5 mm'],1,`<b>About ${fmt(etaCoffee,2)} mm.</b> ε ≈ 0.1³ ÷ 0.05 = 0.02 W/kg, and η = (ν³ ÷ ε)<sup>1/4</sup> with ν = 0.47 × 10⁻⁶ m²/s. Viscosity dominates below that width, while molecular diffusion helps blend the cream.`],
+['A pro hits a perfectly smooth golf ball at 160 mph. Compared with a dimpled ball, it carries about',['the same','half as far','a tenth as far'],1,`<b>About half.</b> In the tool, ${fmt(gSm/0.9144)} yards versus ${fmt(gDim/0.9144)}. At Re = 2 × 10⁵, the smooth ball sits below its drag crisis and drags a wide, low-pressure wake behind it.`],
+['Make Lorenz\'s starting error 1,000 times smaller. How much longer until the runs disagree?',['1,000 times longer','About 3 times longer','About 7.6 more time units, on average'],2,`<b>About 7.6 more, on average.</b> Errors grow as e<sup>0.906t</sup>, so a thousandfold head start buys only ln(1000) ÷ 0.906 ≈ ${fmt(Math.log(1000)/0.906,1)} time units, no matter how tiny you start. Individual runs in the tool gain anywhere from 5.4 to 11.4 depending on when they hop between the butterfly's two loops.`],
+['What pitch does a 2 mm wire sing in a 10 m/s wind?',['10 Hz','100 Hz','1,000 Hz'],2,'<b>About 1,000 Hz.</b> Using f = St · U ÷ D gives 0.2 × 10 ÷ 0.002 = 1,000 Hz. Thicker cylinders sing lower: a 2.5 cm power line in the same breeze hums at 80 Hz.']];
 $('pq').innerHTML=prac.map(([q,o,k,a],i)=>`<div class="card pq" data-i="${i}"><p style="margin:0 0 4px;font-weight:500">${q}</p><div class="opts">${o.map((t,j)=>`<button data-j="${j}">${t}</button>`).join('')}</div><div class="ans" hidden>${a}</div></div>`).join('');
 document.querySelectorAll('.pq').forEach(card=>{const k=prac[+card.dataset.i][2];card.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{card.querySelectorAll('button').forEach(x=>{x.classList.remove('ok','no');if(+x.dataset.j===k)x.classList.add('ok')});if(+b.dataset.j!==k)b.classList.add('no');card.querySelector('.ans').hidden=false}))});
 

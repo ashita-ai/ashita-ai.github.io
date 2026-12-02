@@ -194,6 +194,15 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 /* dark panels keep the artifact's dark palette inside, on the light site */
 header.hero{--paper:#0a0e21;--card:#15192b;--ink:#e8ebf3;--muted:#a5aabb;--line:#292d3d;--indigo:#9cadf1;--c1:#7c89e7;--c2:#d26a49;--c3:#00a7ae;--c4:#c6903a;--c5:#c367a7;--c6:#5daa61;--tt:#d26a49;--key:#23273a;--aside:#141a42;--on-sig:#0a0e21;--crumb:#9cadf1;width:min(1240px,calc(100% - 32px));margin:14px auto;border:0!important;border-radius:14px}
 header.hero{background:var(--night)}
+aside.sidebar{background:var(--card,var(--surface,#fff));border:1px solid var(--line,#d8dad0);border-left:3px solid var(--accent,var(--indigo,#2C4A6E));border-radius:0 10px 10px 0;padding:13px 16px;margin:1.1em 0 1.3em;max-width:66ch;font-size:14.5px;line-height:1.58}
+aside.sidebar .sb-k{font:600 11.5px/1.3 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--accent,var(--indigo,#2C4A6E));margin:0 0 8px}
+aside.sidebar dl{margin:0;display:grid;gap:7px}
+aside.sidebar .sb-row{margin:0}
+aside.sidebar dt{display:inline;font-weight:600;color:var(--ink,#141824)}
+aside.sidebar dt::after{content:": ";color:var(--muted,#555);font-weight:400}
+aside.sidebar dd{display:inline;margin:0;color:var(--muted,#555)}
+aside.sidebar p{margin:0 0 .55em;font-size:14.5px;max-width:none;color:var(--muted,#555)}
+aside.sidebar p:last-child{margin-bottom:0}
 </style>
 </head>
 <body>
@@ -215,10 +224,10 @@ header.hero{background:var(--night)}
 <h1>Rhythm by the Numbers</h1>
 <p>When Roger Linn taught a drum machine to swing in the late 1970s, he made every other 16th note wait a little. That small sum runs through this whole page. Rhythm is arithmetic on time, the same way chords are arithmetic on pitch.</p>
 <div class="stats">
-<div><b>500 ms</b><span>One beat at 120 BPM, about one step of a brisk walk</span></div>
+<div><b>500 ms</b><span>One beat at 120 BPM (beats per minute), about one step of a brisk walk</span></div>
 <div><b>48 ticks/s</b><span>MIDI clock at 120 BPM, twice the frame rate of film</span></div>
 <div><b>≈ 6 ms</b><span>Smallest shift listeners heard in one lab test with fast, even tones; sound crosses about 2 m in that time</span></div>
-<div><b>≈ 30 Hz</b><span>Where a pulse train becomes a note, just above the piano's lowest A (27.5 Hz)</span></div>
+<div><b>≈ 30 Hz</b><span>Where a stream of clicks fuses into a pitched note, just above the piano's lowest A (27.5 Hz)</span></div>
 </div>
 </div>
 <div class="wheel">
@@ -239,15 +248,27 @@ header.hero{background:var(--night)}
 <div>
 <p class="kick">Part 1 · Tempo</p>
 <h2>Tempo is one division, and the rest is multiplication</h2>
-<p>Beethoven loved the metronome. Johann Maelzel patented it in 1815, and Beethoven went back and added tempo marks to the eight symphonies he'd already published.</p>
-<p>In 2020 two researchers in Madrid analyzed more than 169 hours of recordings by 36 conductors. Every group played slower than the marks, on average: by 6 BPM for historically informed conductors, 8 for those influenced by them and 13 for Romantic-style ones. The authors' best guess is that Beethoven or an assistant misread the metronome. Its first sliding weight was a triangle pointing down, so the mark is easy to read from the wrong edge. That slip would make every mark about 12 BPM too fast. It is a hypothesis, not a proven fact.</p>
-<p>The math he was fighting with is easy. A beat lasts <span class="m">60,000 ÷ BPM</span> milliseconds, so 120 BPM is 500 ms. People left to walk at their own pace settle into about two steps a second, so 120 BPM is a walking beat.</p>
-<p>Every other note value scales from that beat. At 120 BPM (500 ms per beat), an 8th note is half as long (250 ms), a dotted 8th adds half again (375 ms), and an 8th-note triplet takes two thirds of a straight 8th (167 ms, fitting three into one beat). The table in the tool does them all.</p>
-<p>Flip the division over and you get a frequency. 120 BPM is two beats a second, or 2 Hz. A synced LFO (a slow wave that moves a setting in time with the song), a synced delay and the drum pattern all use that one number. <a href="/by-the-numbers/synthesis/#envelopes">Synthesis by the Numbers</a> covers LFOs from the oscillator side.</p>
-<p>Machines need a finer ruler than the beat. Since 1983, MIDI has sent a timing tick 24 times per quarter note, so a 16th is 6 ticks. At 120 BPM that's 48 ticks a second.</p>
-<p>Here's the odd part. At 48 clicks a second, the ticks come fast enough to be a pitch. Feed MIDI clock to a speaker and you'd hear a low hum, not a rhythm. Part 5 explains why.</p>
-<p>Elektron's sequencers slice even finer. Their micro timing moves a trig (a step that fires a sound) in steps of 1/384 of a whole note. That puts 24 steps inside every 16th, and at 120 BPM each step is 5.2 ms.</p>
-<p>That step is close to the 6 ms shift listeners heard in Friberg and Sundberg's lab test with fast, even tones (Part 2). The 6 ms figure comes from one task and is not a universal limit of hearing.</p>
+<p>Beethoven loved the metronome. As soon as Johann Maelzel patented it in 1815, Beethoven went back and added tempo marks to all eight symphonies he had already published.</p>
+<p>In 2020, two researchers in Madrid analyzed more than 169 hours of recordings by 36 conductors and found that every group played slower than Beethoven's marks, on average: by 6 BPM for historically informed conductors, 8 for those influenced by them, and 13 for Romantic-style ones.</p>
+<p>Their best guess is a wonderfully human slip. Maelzel's first sliding weight was a downward-pointing triangle, easy to read from the wrong edge, which would push every mark about 12 BPM too fast. It remains a hypothesis, still unproven.</p>
+<p>The arithmetic underneath tempo is straightforward. One beat lasts <span class="m">60,000 ÷ BPM</span> milliseconds, so 120 BPM gives 500 ms per beat. Left to walk at their own pace, people naturally settle near two steps a second, which makes 120 BPM a brisk walking beat.</p>
+<p>Every other note value scales from that beat. At 120 BPM (500 ms per beat), an 8th note is half as long (250 ms), a dotted 8th adds half again (375 ms), and an 8th-note triplet takes two thirds of a straight 8th (167 ms, fitting three equal hits into one beat). The table in the tool calculates the whole set.</p>
+<p>Flip the division over and you get a frequency in hertz (Hz, cycles per second). 120 BPM is two beats a second, or 2 Hz. A synced LFO (a slow wave that sweeps a synth setting in time with the song), a synced echo, and the drum loop all run on that same number. <a href="/by-the-numbers/synthesis/#envelopes">Synthesis by the Numbers</a> looks at LFOs from the oscillator side.</p>
+<p>Electronic gear needs a finer ruler than the quarter-note beat. Since 1983, MIDI clock has fired 24 timing ticks per quarter note (24 PPQN, for pulses per quarter note), putting 6 ticks inside every 16th. At 120 BPM, that adds up to 48 ticks a second.</p>
+<p>At 48 clicks a second, those ticks cross a strange threshold: pipe MIDI clock straight into a speaker and you would hear a low hum instead of a rhythm. Part 5 unpacks why.</p>
+<p>Elektron's sequencers slice time finer still. Their micro timing nudges a trig (a programmed step that fires a sound) in increments of 1/384 of a whole note. That places 24 micro steps inside every 16th, or 5.2 ms per step at 120 BPM.</p>
+<p>That 5.2 ms step lands right beside the 6 ms timing shift listeners spotted in Friberg and Sundberg's lab test with fast, even tones (Part 2). Keep in mind that 6 ms comes from one controlled task rather than a universal limit of human hearing.</p>
+
+<aside class="sidebar" aria-label="Tempo and clock vocabulary">
+<div class="sb-k">Tempo &amp; clock terms</div>
+<dl>
+<div class="sb-row"><dt>BPM and ms</dt><dd>Beats per minute and milliseconds (thousandths of a second). Divide 60,000 by BPM to find one beat in ms.</dd></div>
+<div class="sb-row"><dt>Subdivisions</dt><dd>Slices of a beat: two 8th notes or four 16ths fill one quarter-note beat. A dot adds half a note's length (1.5×), and a triplet fits three even notes into the space of two.</dd></div>
+<div class="sb-row"><dt>MIDI clock and PPQN</dt><dd>MIDI is the digital link that syncs drum machines and synths. Its clock ticks at 24 PPQN (pulses per quarter note).</dd></div>
+<div class="sb-row"><dt>Trig and micro timing</dt><dd>On Elektron sequencers, a trig is a step that triggers a sound, and micro timing nudges that single step slightly early or late off the grid.</dd></div>
+</dl>
+</aside>
+
 <details class="aside"><summary>Source note on Elektron's 1/384 step</summary>
 <p>Elektron's manual does not define the micro timing unit or its range. A Bonedo review gives the resolution as 1/384. Forum users report that Elektron machines run at 96 steps per quarter note, which is 1/384 of a whole note, and that a trig can move 23 steps either way, one short of the next 16th. One Digitone user shows −23/384 as the far-left setting. <span class="unc">Reviewer and forum reports, not the manual</span></p>
 </details>
@@ -261,7 +282,7 @@ header.hero{background:var(--night)}
 <div><div class="lbl">Click on top of the beat</div><div class="chips" id="tpSubdiv"></div></div>
 <div class="fig" style="min-height:190px"><svg id="tpSvg" role="img" aria-label="One beat divided into MIDI clocks, sixteenths, triplets and Elektron micro timing steps"></svg></div>
 <div class="scroll"><table id="tpTable"></table></div>
-<p class="note">Toy assumptions: clicks come from a 24-pulse-per-quarter counter scheduled ahead on the audio clock, the grid MIDI clock (timing byte 0xF8) uses. No MIDI is sent. Tap tempo uses the four intervals between your last five taps. Elektron figures assume a track scale of 1X. A ✕ marks a value that is not a whole number of clocks. The scheduler keeps about 120 ms of notes queued, so by Little's Law (<a href="/by-the-numbers/queues/#little">Queues by the Numbers</a>) roughly rate × 0.12 s notes are waiting at any moment.</p>
+<p class="note">Toy assumptions: clicks come from a 24-pulse-per-quarter counter scheduled ahead on the browser's audio clock, matching MIDI clock's grid (timing byte 0xF8), though no actual MIDI is sent. Tap tempo averages the four gaps between your last five taps. Elektron figures assume standard 1X track speed, and a ✕ marks any note value that does not divide into whole MIDI clocks. The scheduler keeps about 120 ms of events queued ahead, so by Little's Law (<a href="/by-the-numbers/queues/#little">Queues by the Numbers</a>) roughly rate × 0.12 s notes sit waiting at any moment.</p>
 </div>
 </div></section>
 
@@ -270,17 +291,17 @@ header.hero{background:var(--night)}
 <div>
 <p class="kick">Part 2 · Swing</p>
 <h2>Swing is a ratio, and microtiming is a nudge</h2>
-<p>Roger Linn announced the LM-1, the first drum machine to use samples, in 1979; the commercial unit shipped in 1980. Linn says Leon Russell taught him about swing timing, which Russell called shuffle.</p>
-<p>In interviews Linn has given slightly different accounts of whether swing started as an accident while squeezing drum patterns into limited memory. Either way, he built shuffle on purpose by delaying every other 16th note, a design he later carried into the Akai MPC60 (released December 1988).</p>
-<p>Here's how the percentage works. Take a pair of 16ths. The first gets <i>s</i> percent of the 8th note and the second gets what's left. At 50% they're equal and the beat is straight.</p>
-<p>At 66.7% the first 16th is twice as long as the second. That is triplet swing. At 75% the first is three times as long. An 8th note is two 16ths wide (<span class="m">2d</span>). Swing gives the first hit <span class="m">s%</span> of that 8th (<span class="m">2d × s/100</span>), instead of the straight <span class="m">1d</span>. Subtract the straight time and the second 16th of every pair moves late by</p>
+<p>Roger Linn announced the LM-1, the first drum machine built around recorded drum samples, in 1979; the commercial unit shipped in 1980. Linn credits Leon Russell with introducing him to swing feel, which Russell called shuffle.</p>
+<p>In interviews, Linn has given slightly different versions of whether swing began as a happy accident while cramming drum patterns into tight memory. Either way, he engineered shuffle deliberately by delaying every second 16th note, and carried the same idea into the Akai MPC60 (released December 1988).</p>
+<p>The percentage works on each pair of 16ths (one 8th note). The first 16th gets <i>s</i> percent of that 8th note, and the second gets whatever remains. At 50% both halves match and the beat plays straight.</p>
+<p>At 66.7%, the first 16th lasts twice as long as the second: classic triplet swing. At 75%, the first lasts three times as long. Because an 8th note is two 16ths wide (<span class="m">2d</span>), giving the first hit <span class="m">s%</span> of it (<span class="m">2d × s/100</span>) instead of a straight <span class="m">1d</span> pushes every second 16th late by:</p>
 <div class="eq">delay = (2 × s/100 − 1) × one 16th, where s is measured in percent</div>
-<p>At 120 BPM a 16th is 125 ms, so a light 54% swing pushes the off-beats 10 ms late. Sound travels about 34 cm in a millisecond. A 10 ms delay is what you'd get from standing 3.4 m farther from the speaker. You'd never notice the distance, yet the swing changes how the beat feels.</p>
-<p>The number of swing settings depends on how finely a machine's clock slices the beat. The tool lists them for three common clocks. Linn has said he rarely needs finer steps than 48 pulses per quarter note allow.</p>
-<div class="math"><b>Swing as a warp of time.</b> Picture each 8th note as a rubber band with a mark in the middle. Swing slides the mark to the right: the first half stretches, the second compresses, and both ends stay pinned to the grid. Micro timing is different, because it moves one trig without touching anything else.</div>
+<p>At 120 BPM a 16th lasts 125 ms, so a light 54% swing delays the off-beats by 10 ms. Sound travels about 34 cm per millisecond, so 10 ms is the delay you get simply by stepping 3.4 m farther from a speaker. You would never spot that distance consciously, yet the pocket changes immediately.</p>
+<p>How many swing percentages a drum machine can offer depends on how finely its internal clock slices the beat. The tool lists the exact grid splits for three common clocks. Linn has said he rarely needs finer resolution than 48 pulses per quarter note (48 PPQN).</p>
+<div class="math"><b>Swing as a warp of time.</b> Picture each 8th note as a rubber band with a mark right in the middle. Turning up swing slides that mark to the right: the first half stretches, the second compresses, and both endpoints stay pinned to the grid. Micro timing works differently, nudging one individual trig without touching its neighbors.</div>
 <h3>How small a nudge can you hear?</h3>
-<p>In 1995 Anders Friberg and Johan Sundberg asked 30 listeners to move one note in an even run until it sounded right. With fast notes, closer than about 240 ms apart, people could hear a shift of about 6 ms. With slower notes the smallest audible shift grew to about 2.5% of the gap.</p>
-<p>Real music is more forgiving. In Butterfield's tests, listeners couldn't reliably spot offsets of up to 30 ms inside a groove. A 54% swing at 120 BPM (10 ms) sits just over the 6 ms mark for bare tones and well under the 30 ms that Butterfield's listeners missed in a groove. Part 7 picks this up with J Dilla, who built a whole style out of offsets like these.</p>
+<p>In 1995, Anders Friberg and Johan Sundberg asked 30 listeners to nudge a single note inside an even pulse until it sounded right. When notes came fast, less than about 240 ms apart, listeners caught shifts as small as 6 ms. On slower pulses, the smallest audible shift grew to roughly 2.5% of the gap between hits.</p>
+<p>Full musical grooves are much more forgiving. In Butterfield's tests, listeners could not reliably detect timing offsets of up to 30 ms buried inside a beat. A 54% swing at 120 BPM (10 ms) sits just above the 6 ms mark for bare tones and well below the 30 ms listeners missed in a groove. Part 7 picks up this thread with J Dilla, who turned offsets like these into an unmistakable signature.</p>
 </div>
 <div class="tool">
 <div class="thead"><span class="tname">Hi-hat loop with swing and per-step nudges</span><button class="btn" id="swPlay" aria-pressed="false">Play</button></div>
@@ -294,7 +315,7 @@ header.hero{background:var(--night)}
 <div class="ctl"><label for="swNudge" id="swNudgeL">Nudge</label><input type="range" id="swNudge" min="-23" max="23" step="1" value="0"><output id="swNudgeO"></output></div>
 <div class="fig" style="min-height:170px"><svg id="swSvg" role="img" aria-label="Where each hit lands compared with the straight grid"></svg></div>
 <dl class="dl" id="swSplits"></dl>
-<p class="note">Toy assumptions: swing delays every second 16th on lanes with swing turned on. Nudges are in Elektron steps of 1/384 of a whole note, capped here at ±23. Grey ticks show the straight grid, dots show where each hit sounds, and the line between them is the offset. The Digitakt manual gives swing as 51 to 80%, default 50%. Drums are synthesized: noise for hats and snare, a falling sine for the kick. The Dilla-ish preset illustrates Part 7's idea and transcribes no track.</p>
+<p class="note">Toy assumptions: swing delays every second 16th on lanes where swing is active. Nudges move in Elektron steps of 1/384 of a whole note, capped here at ±23. Grey ticks mark the straight grid, colored dots show where each hit actually lands, and the bar between them is the offset. The Digitakt manual lists swing from 51 to 80% (default 50%). Drums are synthesized on the fly: filtered noise for hats and snare, plus a falling sine wave (a pitch-dropping tone mimicking a drumhead) for the kick. The Dilla-ish preset illustrates Part 7's idea rather than transcribing any specific track.</p>
 </div>
 </div></section>
 
@@ -303,15 +324,27 @@ header.hero{background:var(--night)}
 <div>
 <p class="kick">Part 3 · Euclidean rhythms</p>
 <h2>Spread the hits evenly and the world's rhythms fall out</h2>
-<p>This one starts in a particle accelerator. E. Bjorklund, at Los Alamos, needed to space timing pulses as evenly as possible for the Spallation Neutron Source, so he wrote an algorithm to do it. In 2004 Godfried Toussaint, a computational geometer at McGill, noticed something strange, and he published it in 2005. Ask Bjorklund's algorithm to put 3 pulses in 8 slots and you get the Cuban tresillo, the habanera bass line.</p>
-<p>The rule is simple: spread k hits over n steps as evenly as you can. Toussaint wrote it <span class="m">E(k,n)</span>. <span class="m">E(3,8)</span> is <span class="m">x..x..x.</span>, with gaps of 3, 3 and 2.</p>
-<p><span class="m">E(5,8)</span> is the Cuban cinquillo, <span class="m">E(7,12)</span> a West African bell pattern and <span class="m">E(5,16)</span> the bossa nova, give or take where the bar starts. His paper names many more, and the tool knows them.</p>
-<p>The circle is the chord clock from <a href="/chords/#clockTool">Chords by the Numbers</a> with steps in place of semitones. A chord was a set of numbers mod 12. A rhythm is a set of numbers mod n.</p>
+<p>This story starts inside a particle accelerator. At Los Alamos, E. Bjorklund needed to space timing pulses as evenly as possible for the Spallation Neutron Source, so he wrote a short algorithm to distribute them. In 2004, Godfried Toussaint, a computational geometer at McGill, noticed something unexpected and published it in 2005: ask Bjorklund's algorithm to place 3 pulses across 8 slots and out pops the Cuban tresillo, the classic habanera bass line.</p>
+<p>The goal is clean: spread <span class="m">k</span> hits across <span class="m">n</span> steps as evenly as possible, written <span class="m">E(k,n)</span>. <span class="m">E(3,8)</span> comes out as <span class="m">x..x..x.</span>, with gaps of 3, 3, and 2.</p>
+<p><span class="m">E(5,8)</span> gives the Cuban cinquillo, <span class="m">E(7,12)</span> gives a West African bell pattern, and <span class="m">E(5,16)</span> gives the bossa nova, depending on which step starts the bar. Toussaint's paper catalogues dozens more, and the tool recognizes them as you dial.</p>
+<p>The circle mirrors the chord clock from <a href="/chords/#clockTool">Chords by the Numbers</a>, with time steps taking the place of semitones. A chord is a set of numbers wrapping around 12 (<span class="m">mod 12</span>); a looping rhythm is a set of numbers wrapping around <span class="m">n</span> (<span class="m">mod n</span>).</p>
+
+<aside class="sidebar" aria-label="Euclidean rhythm vocabulary">
+<div class="sb-k">Euclidean rhythm terms</div>
+<dl>
+<div class="sb-row"><dt>E(k, n) and x / .</dt><dd>Spreads k hits as evenly as possible across n circular steps. In pattern shorthand, x is a hit and . is a silent rest.</dd></div>
+<div class="sb-row"><dt>Modular arithmetic (mod n)</dt><dd>Counting that wraps back to 0 once you hit n, just like a clock wrapping past 12.</dd></div>
+<div class="sb-row"><dt>Downbeat and rotation</dt><dd>The downbeat is step 1, where the bar feels anchored. Rotating a pattern moves step 1 to a new slot while keeping every gap between hits intact.</dd></div>
+<div class="sb-row"><dt>Necklace</dt><dd>A family of circular rhythms that are rotations of one another. Moving the downbeat around the same ring of gaps can turn one traditional groove into another.</dd></div>
+<div class="sb-row"><dt>gcd (greatest common divisor)</dt><dd>The largest whole number that divides two integers cleanly. Euclid's ancient recipe for finding it pairs hits and rests in the exact same sequence as Bjorklund's algorithm.</dd></div>
+</dl>
+</aside>
+
 <details class="aside"><summary>Derivation: why it's Euclid's algorithm, and Bresenham's</summary>
-<p>Bjorklund starts with k groups <span class="m">[x]</span> and n−k groups <span class="m">[.]</span>, then keeps tacking one leftover group onto each leading group until at most one is left over. For <span class="m">E(3,8)</span>: start with <span class="m">[x][x][x][.][.][.][.][.]</span> (3 hits, 5 rests), pair off 3 rests to get <span class="m">[x.][x.][x.][.][.]</span>, then pair off the remaining 2 rests to get <span class="m">[x..][x..][x.]</span>, and read straight across: <span class="m">x..x..x.</span>. The group counts follow Euclid's gcd (greatest common divisor) on (k, n−k), done by repeated division. The tool prints each step.</p>
-<p>You get the same pattern from Bresenham's line algorithm, the one that draws slanted lines on a pixel grid. Draw a line with slope k/n across n columns and put a hit wherever it climbs a row, so step i is a hit when <span class="m">(i·k) mod n &lt; k</span>. The error Bresenham carries along is Euclid's remainder. For every k ≤ n ≤ 32 the two give the same pattern up to rotation, and the tool checks each pattern you pick.</p>
+<p>Bjorklund starts with <span class="m">k</span> groups <span class="m">[x]</span> and <span class="m">n−k</span> groups <span class="m">[.]</span>, then repeatedly tacks one leftover group onto each leading group until at most one leftover remains. For <span class="m">E(3,8)</span>: begin with <span class="m">[x][x][x][.][.][.][.][.]</span> (3 hits, 5 rests), pair off 3 rests to get <span class="m">[x.][x.][x.][.][.]</span>, then pair off the last 2 rests to get <span class="m">[x..][x..][x.]</span>. Read straight across: <span class="m">x..x..x.</span>. Those shrinking group counts trace Euclid's greatest common divisor algorithm on <span class="m">(k, n−k)</span> via repeated division. The tool prints every step.</p>
+<p>Bresenham's line algorithm, the classic computer-graphics trick for drawing slanted lines on a pixel grid, generates the very same pattern. Draw a line of slope <span class="m">k/n</span> across <span class="m">n</span> columns and place a hit wherever the line climbs a row, so step <span class="m">i</span> fires when <span class="m">(i·k) mod n &lt; k</span>. Bresenham's running error term is Euclid's remainder in disguise. For every <span class="m">k ≤ n ≤ 32</span>, both methods match up to rotation, and the tool verifies each one live.</p>
 </details>
-<div class="math"><b>Rotation is a relabeling, not a new rhythm.</b> Rotating by r sends step i to (i + r) mod n. Think of a round table where everyone moves r seats clockwise. Nobody is added or removed and neighbors stay neighbors, so the gaps between hits don't change. Only the seat you call "step 1", the downbeat, moves. (As a matrix, it's an identity matrix with its diagonal slid r places sideways.) Steve Reich built a whole piece on this. In <i>Clapping Music</i> (1972) one performer repeats a pattern. The other shifts it ahead one eighth note at a time, twelve shifts in all, until they're clapping in unison again.</div>
+<div class="math"><b>Rotation relabels the downbeat.</b> Rotating by <span class="m">r</span> moves step <span class="m">i</span> to <span class="m">(i + r) mod n</span>. Picture a round table where everyone shifts <span class="m">r</span> seats clockwise: nobody leaves, neighbors stay neighbors, and every gap stays identical. Only the seat labeled "step 1", the downbeat, moves. (In linear algebra, that shift is an identity matrix whose diagonal slides <span class="m">r</span> columns sideways.) Steve Reich built an entire piece on this single operation. In <i>Clapping Music</i> (1972), one performer loops a pattern steadily while the other shifts it forward one 8th note at a time, twelve rotations in all, until both land back in unison.</div>
 </div>
 <div class="tool">
 <div class="thead"><span class="tname">Euclidean circle</span><button class="btn" id="euPlay" aria-pressed="false">Play</button></div>
@@ -339,16 +372,16 @@ header.hero{background:var(--night)}
 <div>
 <p class="kick">Part 4 · Polyrhythm and polymeter</p>
 <h2>Layered loops line up again at the least common multiple</h2>
-<p>Try this. Program a 16-step kick, a 12-step rim and a 7-step hat, press play, and wait for the first bar to come back. At 120 BPM you'll wait 42 seconds. The 7 shares no factor with 16 or 12, so the loops have to run 336 steps before they all land on step 1 together.</p>
-<p>Loops like these make a polymeter. People mix it up with a polyrhythm, so here's the difference:</p>
+<p>Try this on a drum machine: program a 16-step kick, a 12-step rim, and a 7-step hi-hat, press play, and wait for the very first bar to come back around. At 120 BPM you will wait 42 seconds. Because 7 shares no factor with 16 or 12, the three loops have to tick through 336 steps before they all strike step 1 together again.</p>
+<p>Stacking unequal loop lengths creates a polymeter. Musicians often confuse it with a polyrhythm, so keep the two apart:</p>
 <ul>
-<li><b>Polyrhythm:</b> one span split into different counts, like three even hits against two in the same bar. Everything meets at every barline.</li>
-<li><b>Polymeter:</b> one step length, different loop lengths, like the 16, 12 and 7 above. The loops drift apart and only meet at the least common multiple of their lengths.</li>
+<li><b>Polyrhythm:</b> one shared time span divided into different counts, such as three even hits against two inside the same bar. Every layer meets again at each barline.</li>
+<li><b>Polymeter:</b> one shared step length, different loop lengths, like the 16, 12, and 7 above. The loops drift out of phase and only realign at the least common multiple (<span class="m">lcm</span>) of their lengths.</li>
 </ul>
-<div class="math"><b>Gears, not matrices.</b> Take two meshed gears with 16 and 12 teeth, mark the touching teeth and turn. The marks touch again after lcm(16, 12) = 48 teeth have passed: 3 turns of the big gear and 4 of the small one. Add a 7-tooth gear and nothing shares a factor with 7, so the wait jumps to 336. Coprime lengths (lengths that share no factor) give you the longest cycles.</div>
-<p>Two loops that differ by a single step, say 16 and 15, slide apart and back together. Two slightly detuned oscillators beat against each other the same way. <a href="/by-the-numbers/synthesis/#unison">Synthesis by the Numbers</a> covers that beating in its detune section.</p>
-<p>Elektron boxes do both. On the Digitakt, per-track scale mode gives each track its own length. A master length decides how many steps play before everything restarts, so a 336-step polymeter plays out only if the master length lets it.</p>
-<p>Each track also gets one of seven speeds, from 1/8X to 2X. Put one track at 3/2X and another at 1X and you have a 3:2 polyrhythm. You can't get 5:4 from those speeds, though. For that you'd use track lengths.</p>
+<div class="math"><b>Picture meshed gears.</b> Imagine two gears with 16 and 12 teeth, mark the two teeth that touch at the start, and turn. Those marked teeth meet again after <span class="m">lcm(16, 12) = 48</span> teeth pass: 3 full turns of the larger gear and 4 of the smaller one. Mesh a 7-tooth gear onto them and nothing shares a factor with 7, so the cycle jumps to 336. Coprime lengths (numbers sharing no common factor larger than 1) yield the longest cycles.</div>
+<p>Two loops just one step apart, like 16 and 15, slide slowly apart and back into focus, mirroring how two slightly detuned synth oscillators beat against each other. <a href="/by-the-numbers/synthesis/#unison">Synthesis by the Numbers</a> covers that beating in its detune section.</p>
+<p>Elektron sequencers support both setups. On the Digitakt, per-track scale mode lets each track hold its own step count while a master length sets when the whole pattern resets, so a 336-step polymeter only finishes its full lap if the master length allows it.</p>
+<p>Each track can also run at one of seven playback speeds, from 1/8X to 2X. Put one track at 3/2X against another at 1X and you get a 3:2 polyrhythm right away. Those seven speeds cannot produce 5:4 directly, so for that ratio you build it from track lengths instead.</p>
 <details class="aside"><summary>Derivation: the common grid for a polyrhythm</summary>
 <p>To write a and b even hits on one grid you need a number of slots both divide, and the smallest is lcm(a, b). Three against two needs 6 slots: the triplet lands on 0, 2 and 4 and the pair on 0 and 3. Four against three needs 12. The tool builds this grid in polyrhythm mode and checks which ratios the seven Elektron speeds can make.</p>
 </details>
@@ -363,7 +396,7 @@ header.hero{background:var(--night)}
 <div id="pmMeterCtl" style="display:grid;gap:2px"></div>
 <div id="pmRhythmCtl" style="display:grid;gap:2px" hidden></div>
 <div class="ctl"><label for="pmBpm">Tempo</label><input type="range" id="pmBpm" min="60" max="180" step="1" value="120"><output id="pmBpmO"></output></div>
-<p class="note">Toy assumptions: in polymeter mode every track steps in 16ths, and each track's hits are spread with the Euclidean rule from Part 3. In polyrhythm mode each ring spreads its count evenly over one 4/4 bar. Outer ring is a kick, middle a rim click, inner a high blip. The Elektron line checks whether the seven speed settings (1/8X, 1/4X, 1/2X, 3/4X, 1X, 3/2X, 2X) can produce the ratio.</p>
+<p class="note">Toy assumptions: in polymeter mode every track steps in 16ths, distributing its hits via Part 3's Euclidean rule. In polyrhythm mode each ring spreads its count evenly across one standard four-beat (4/4) bar. The outer ring plays a kick, the middle a rim click, and the inner a high blip. The Elektron readout checks whether the seven speed settings (1/8X, 1/4X, 1/2X, 3/4X, 1X, 3/2X, 2X) can generate that ratio.</p>
 </div>
 </div></section>
 
@@ -372,18 +405,28 @@ header.hero{background:var(--night)}
 <div>
 <p class="kick">Part 5 · Rhythm becomes pitch</p>
 <h2>Play a polyrhythm fast enough and it turns into a chord</h2>
-<p>In 1957 Karlheinz Stockhausen published an essay called <i>"...how time passes..."</i> with a big claim: rhythm and pitch are the same thing at different speeds. Speed up a pulse and at some point you stop hearing beats and start hearing a note. He put the switch at about 16 pulses a second. <span class="unc">His figure, as summarized by Lavastre</span></p>
-<p>Critics have called the essay's acoustics questionable. The core idea holds up, and the tool lets you hear it.</p>
-<p>Take a 3:2 polyrhythm, two click trains whose rates are in the ratio 3 to 2. A perfect fifth is two tones whose frequencies are in the ratio 3 to 2. The ratio is the same and only the speed differs.</p>
-<p>At one cycle a second you hear three clicks against two. At 100 cycles a second the voices run at 300 and 200 Hz and you hear a fifth. It is 702 cents wide, 2 cents wider than a piano's fifth. <a href="/chords/#sound">Chords by the Numbers</a> tabulates the same gap.</p>
-<p>John Chowning hit the same boundary from the other side in 1967. He pushed vibrato up into the audio range, and it stopped sounding like a wobble and turned into tone color. That discovery became FM synthesis. <a href="/by-the-numbers/synthesis/#fm">Synthesis by the Numbers</a> takes it apart.</p>
-<p>So where does rhythm turn into pitch? Research puts the change in three stages:</p>
+<p>In 1957, Karlheinz Stockhausen published an essay titled <i>"...how time passes..."</i> with a bold claim: rhythm and pitch are the same physical phenomenon heard at different speeds. Accelerate a steady pulse far enough and you stop counting beats and start hearing a musical note. He placed the crossover near 16 pulses a second. <span class="unc">His figure, as summarized by Lavastre</span></p>
+<p>Critics later faulted several details of the essay's acoustics, yet the central insight holds, and you can hear it happen right beside you.</p>
+<p>Take a 3:2 polyrhythm: two steady click trains pulsing in a 3-to-2 ratio. A perfect fifth is two musical tones vibrating in that exact same 3-to-2 ratio. Only the speed separates them.</p>
+<p>At one cycle a second, your ear easily tracks three clicks against two. Speed that up to 100 cycles a second and the two voices pulse at 300 and 200 Hz, fusing into a pure perfect fifth: 702 cents wide, just 2 cents wider than a piano's equal-tempered fifth. <a href="/chords/#sound">Chords by the Numbers</a> tabulates that same tuning gap.</p>
+<p>John Chowning stumbled onto the same boundary from the opposite side in 1967. He cranked a slow vibrato up into audio frequencies, and the pitch wobble melted into new tone color. That discovery launched FM synthesis, which <a href="/by-the-numbers/synthesis/#fm">Synthesis by the Numbers</a> takes apart.</p>
+<p>Where exactly does rhythm cross over into pitch? Listening research divides the climb into three zones:</p>
 <ul>
-<li><b>Below about 10 per second, it's rhythm.</b> Justin London puts the fastest rhythm we can follow at about 100 ms between hits. A beat needs more room: hits 100 to 300 ms apart "are too fast to be heard as beats," he writes. Bruno Repp's review puts the upper limit for tapping in sync with sounds at 8 to 10 Hz, or 100 to 125 ms between hits, when the body's own limits are avoided.</li>
-<li><b>From about 10 to 30 per second, it's a flutter:</b> too fast to count and not yet a note. Listeners hear the biggest change somewhere between 10 and 20.</li>
-<li><b>Above about 30 per second, it's a note</b> good enough to carry a melody. The lowest A on a piano is 27.5 Hz.</li>
+<li><b>Below about 10 per second, it is rhythm.</b> Justin London puts the fastest rhythm we can track near 100 ms between hits, while a true felt beat needs more breathing room (hits 100 to 300 ms apart "are too fast to be heard as beats," he writes). Bruno Repp's review likewise places the upper ceiling for tapping in sync around 8 to 10 Hz, or 100 to 125 ms between hits, once physical limb limits are factored out.</li>
+<li><b>From about 10 to 30 per second, it is a flutter:</b> too quick to count cleanly, yet too slow to sing along with. Listeners report the sharpest shift in texture somewhere between 10 and 20 Hz.</li>
+<li><b>Above about 30 per second, it becomes a pitch</b> clear enough to carry a melody. For comparison, the lowest A on a piano vibrates at 27.5 Hz.</li>
 </ul>
-<p>So "around 20 Hz" is a fair rule of thumb for where things start to change. The fifth doesn't sound like a fifth until both voices pass 30. Hit Sweep and listen for the moment the rhythm melts.</p>
+<p>Around 20 Hz works well as a rule of thumb for where the transition begins, though a 3:2 fifth only clicks into tune as a real interval once both voices pass 30 Hz. Hit Sweep in the tool and listen for the exact moment the rhythm melts into harmony.</p>
+
+<aside class="sidebar" aria-label="Pitch and acoustics terms">
+<div class="sb-k">Where rhythm meets pitch</div>
+<dl>
+<div class="sb-row"><dt>Click train (pulse train)</dt><dd>A repeating stream of sharp, identical clicks at a fixed rate. Past roughly 30 clicks per second, the ear blends individual clicks into a continuous pitched buzz.</dd></div>
+<div class="sb-row"><dt>Cent (¢)</dt><dd>One hundredth of a piano semitone (1,200 cents per octave). A pure 3:2 fifth measures 702 cents, 2 cents wider than a piano's 700-cent fifth.</dd></div>
+<div class="sb-row"><dt>Vibrato, timbre, and FM</dt><dd>Vibrato is a slow pitch wobble; timbre is a sound's tone color. Speeding vibrato into the audio range reshapes timbre directly, the basis of FM (frequency modulation) synthesis.</dd></div>
+<div class="sb-row"><dt>Low-pass filter</dt><dd>Trims away harsh upper frequencies while letting lower tones through, keeping a synthesized click train pleasant to listen to.</dd></div>
+</dl>
+</aside>
 </div>
 <div class="tool">
 <div class="thead"><span class="tname">Rhythm to pitch</span><div class="row"><button id="ptSweep" type="button">Sweep current rate → 130 Hz</button><button class="btn" id="ptPlay" aria-pressed="false">Play</button></div></div>
@@ -393,7 +436,7 @@ header.hero{background:var(--night)}
 <div class="ctl"><label for="ptRate">Cycles per second</label><input type="range" id="ptRate" min="0" max="1000" step="1" value="0"><output id="ptRateO"></output></div>
 <div class="fig" style="min-height:205px"><svg id="ptSvg" role="img" aria-label="Pulse positions for both voices over two cycles, and where their rates fall on a frequency axis"></svg></div>
 <dl class="dl"><dt>Faster voice</dt><dd id="ptA"></dd><dt>Slower voice</dt><dd id="ptB"></dd><dt>Interval</dt><dd id="ptI"></dd></dl>
-<p class="note">Toy assumptions: each voice is a band-limited click train (a sum of equal harmonics), lightly low-passed. The top strip always shows two cycles, so the picture stays the same while the time scale shrinks. Band edges at 10 and 30 Hz are approximate, taken from the studies cited.</p>
+<p class="note">Toy assumptions: each voice is a band-limited click train (built from a finite stack of equal harmonics so it stays clean digitally), softened by a gentle low-pass filter. The top strip always shows two full cycles, so the geometry stays fixed while the time window shrinks. The 10 Hz and 30 Hz zone boundaries are approximate, drawn from the studies cited above.</p>
 </div>
 </div></section>
 
@@ -402,10 +445,20 @@ header.hero{background:var(--night)}
 <div>
 <p class="kick">Part 6 · Odd meters</p>
 <h2>Odd meters can be built from 2s and 3s</h2>
-<p>In 1958 Dave Brubeck heard street musicians in Turkey playing in 9/8. They didn't count it as three groups of three. They counted 2+2+2+3, and a local musician told him the rhythm was to them what the blues was to Americans. Brubeck turned it into "Blue Rondo à la Turk", the opening track of <i>Time Out</i> in 1959.</p>
-<p>Players often hear an odd meter as a chain of short, unequal groups, and in these examples the groups are 2s and 3s. 2+2+3 and 3+2+2 are the same length but feel different, because the long group lands in a different place. That is rotation again.</p>
-<p>These groupings turn out to be Euclidean. 2+2+3 is <span class="m">E(3,7)</span>, 3+3+2 is the tresillo <span class="m">E(3,8)</span>, and Brubeck's 2+2+2+3 is <span class="m">E(4,9)</span>, the Turkish aksak.</p>
-<p>How many ways can you split a bar into 2s and 3s? Seven pulses split 3 ways, but 16 split 37 ways. The count follows <span class="m">c(n) = c(n−2) + c(n−3)</span>, because every split ends in either a 2 or a 3. The builder counts every ordered split and lists them when there are at most 12.</p>
+<p>In 1958, Dave Brubeck heard street musicians in Turkey playing in 9/8. Instead of counting three even groups of three, they grouped the bar 2+2+2+3, and a local musician told him that rhythm was to them what the blues was to Americans. Brubeck brought the groove home and turned it into "Blue Rondo à la Turk", the opening track of <i>Time Out</i> (1959).</p>
+<p>Musicians feel odd meters as chains of short, unequal clusters, usually built from 2s and 3s. Both 2+2+3 and 3+2+2 fill seven pulses, yet they sway completely differently because the long 3-pulse step lands in a new spot. Once again, rotation changes the feel without changing the math.</p>
+<p>Many of those groupings turn out to be Euclidean too. 2+2+3 matches <span class="m">E(3,7)</span>, 3+3+2 is the tresillo <span class="m">E(3,8)</span>, and Brubeck's 2+2+2+3 is <span class="m">E(4,9)</span>, the Turkish aksak.</p>
+<p>How many ways can you tile a bar with 2s and 3s? Seven pulses allow just 3 ordered splits, while 16 pulses allow 37. Because every valid split ends with either a 2 or a 3, the count obeys the recurrence <span class="m">c(n) = c(n−2) + c(n−3)</span>. The builder counts every ordered split and prints the full list whenever there are 12 or fewer.</p>
+
+<aside class="sidebar" aria-label="Time signatures and odd meter terms">
+<div class="sb-k">Reading time signatures</div>
+<dl>
+<div class="sb-row"><dt>Time signature (9/8, 7/8, 4/4)</dt><dd>The top number tells you how many pulses fill one bar; the bottom number names each pulse's note value (4 = quarter note, 8 = eighth note). So 7/8 packs seven eighth-note pulses into each bar.</dd></div>
+<div class="sb-row"><dt>Additive meter</dt><dd>A bar built by stringing together unequal pulse groups (like 2+2+3 in 7/8 or 2+2+2+3 in 9/8), rather than splitting evenly into halves or thirds.</dd></div>
+<div class="sb-row"><dt>Aksak</dt><dd>A Turkish word ("limping") for lively Balkan and Middle Eastern meters woven from uneven 2-pulse and 3-pulse steps.</dd></div>
+</dl>
+</aside>
+
 <h3>Odd meters you've heard</h3>
 <ul class="songs">
 <li><b>29/8</b><span>Nine Inch Nails, "March of the Pigs": three bars of 7/8 then one of 8/8, so 7+7+7+8. The chorus stays in 4/4 (Billboard, via Wikipedia, and Mixdown).</span></li>
@@ -433,13 +486,23 @@ header.hero{background:var(--night)}
 <div>
 <p class="kick">Part 7 · Groove</p>
 <h2>Nobody fully knows what makes a groove</h2>
-<p>J Dilla, a Detroit producer, settled on the Akai MPC3000, the successor to Linn's MPC60. Many of his beats were played in by hand and unquantized. The MPC let him set swing for each sound individually, so he could pit different amounts of swing against each other.</p>
-<p>Dan Charnas's 2022 book <i>Dilla Time</i> argues this wasn't sloppiness. It was a new kind of time, with straight and swung feels colliding at once. Charnas calls the popular shorthand, that Dilla simply didn't quantize, a huge oversimplification. The point was intention.</p>
-<p>Musicians had a theory for why this works long before anyone tested it. In 1987 the ethnomusicologist Charles Keil argued that music has to be a little "out of time" to pull people in. He called the small gaps between players participatory discrepancies.</p>
-<p>The lab hasn't been kind to that idea. In 2013, studies by Matthew Davies and colleagues and by Frühauf, Kopiez and Platz mostly found lower groove ratings as microtiming offsets grew, with quantized versions rating highest. Davies found one exception, a simple short–long jazz shuffle.</p>
-<p>Kilchenmann and Senn (2015) found a small to moderate effect the other way, and only in experts. Experts moved a bit more when a performance's own timing quirks were scaled back by 60% than when it was fully quantized. In Senn's 2016 study, quantized and original performances rated the same, and exaggerated timing did worse.</p>
-<p>Syncopation gives a clearer answer. A rhythm is syncopated when a hit lands on a weak subdivision (like an offbeat 16th) and the stronger beat right after it stays silent, creating a brief rhythmic surprise. Maria Witek and colleagues (2014) had 66 people rate 50 drum breaks. Medium syncopation got the most pleasure and the strongest urge to move, and both dropped off with too little or too much. The curve is an inverted U, and it was strongest in people who dance.</p>
-<p>EEG (electrodes on the scalp that record brain activity) adds a clue, though the method is disputed. Sylvie Nozaradan and colleagues (2011) recorded EEG while people listened to a steady beat and found a signal at the beat frequency. When listeners imagined a march or a waltz over the same sound, a second signal showed up at the imagined meter.</p>
+<p>Detroit producer J Dilla made his mark on the Akai MPC3000, the successor to Linn's MPC60. He played many of his beats by hand, unquantized (leaving hits off the rigid grid), and took advantage of the MPC's per-sound swing to pit different feels against one another in the same bar.</p>
+<p>In his 2022 book <i>Dilla Time</i>, Dan Charnas argues that Dilla was inventing a new rhythmic language, deliberately colliding straight and swung time. Charnas calls the popular shorthand, that Dilla simply turned quantize off, a huge oversimplification: every clash was intentional.</p>
+<p>Musicians had a theory for why loose timing feels alive well before psychologists tested it. In 1987, ethnomusicologist Charles Keil proposed that music needs small timing gaps between players, which he named participatory discrepancies, to pull listeners in.</p>
+<p>Controlled listening labs have pushed back hard on that claim. In 2013, studies by Matthew Davies and colleagues and by Frühauf, Kopiez, and Platz generally found groove ratings dropping as microtiming offsets grew, with quantized beats scoring highest. Davies spotted just one exception: a simple short–long jazz shuffle.</p>
+<p>Kilchenmann and Senn (2015) saw a small-to-moderate boost in the other direction, though only among musical experts: experts moved slightly more when a drummer's natural timing quirks were dialed back by 60% than when the beat was snapped strictly to the grid. In Senn's 2016 study, quantized and original performances rated equally well, while exaggerated offsets fared worse.</p>
+<p>Syncopation tells a much cleaner story. A beat is syncopated when a hit strikes a weak off-beat and the stronger beat right after it stays silent, creating a tiny jolt of rhythmic surprise. Maria Witek and colleagues (2014) asked 66 listeners to rate 50 drum breaks. Medium syncopation sparked the highest pleasure and the strongest urge to move, while very plain or overly tangled beats fell flat. That inverted-U peak stood out sharpest in people who dance regularly.</p>
+<p>Brain recordings add another clue, though researchers still debate how to read them. In 2011, Sylvie Nozaradan and colleagues recorded EEG (scalp electrodes tracking electrical brain activity) while listeners heard a steady pulse and saw brainwaves lock onto the beat frequency. When listeners simply imagined a march or a waltz over that exact same pulse, a second brainwave peak appeared at the imagined meter.</p>
+
+<aside class="sidebar" aria-label="Groove and timing research terms">
+<div class="sb-k">Groove &amp; lab terms</div>
+<dl>
+<div class="sb-row"><dt>Quantize and unquantized</dt><dd>Quantizing snaps hand-played notes onto the nearest exact grid line. Unquantized beats preserve a player's raw, human placement.</dd></div>
+<div class="sb-row"><dt>Participatory discrepancies</dt><dd>Charles Keil's name for the tiny, expressive push-and-pull timing gaps between musicians playing together.</dd></div>
+<div class="sb-row"><dt>Syncopation</dt><dd>Placing an accent on a weak subdivision while leaving the stronger beat right after it silent, creating rhythmic tension that nudges your body to fill the gap.</dd></div>
+<div class="sb-row"><dt>Gaussian jitter and standard deviation</dt><dd>Random timing scatter drawn from a bell curve. A 12 ms standard deviation means most hits fall within about 12 ms of the grid, with occasional wider drifts.</dd></div>
+</dl>
+</aside>
 </div>
 <div class="tool">
 <div class="thead"><span class="tname">Groove lab: syncopation and timing</span><button class="btn" id="grPlay" aria-pressed="false">Play</button></div>
@@ -450,7 +513,7 @@ header.hero{background:var(--night)}
 <div class="sub" id="grSub"></div>
 <div class="lanes" id="grLanes"></div>
 <div class="fig" style="min-height:180px"><svg id="grSvg" role="img" aria-label="Schematic inverted U of groove against syncopation, with this pattern marked"></svg></div>
-<p class="note">Toy assumptions: the score is a simplified Longuet-Higgins and Lee measure on kick plus snare. It adds up the cases where a hit on a weak 16th is followed by silence on a stronger one. Witek et al. used a modified version of the same family, with instrument weights, so the numbers are not comparable to theirs. The curve is a schematic of their finding, not their data. Random jitter is drawn independently for each hit from a Gaussian distribution, clamped to ±80 ms; the clamp slightly reduces the actual standard deviation at large settings. Systematic pushes offbeat hats and the snare late by fixed amounts.</p>
+<p class="note">Toy assumptions: the syncopation score uses a simplified Longuet-Higgins and Lee metric on kick plus snare, tallying every weak 16th hit followed by silence on a stronger beat. Witek et al. used an instrument-weighted variant of that family, so the raw numbers here are not directly comparable, and the plotted curve illustrates their inverted-U shape rather than their dataset. Random jitter draws an independent Gaussian offset per hit, capped at ±80 ms (which trims the effective spread at high settings). Systematic push shifts offbeat hi-hats and the snare late by fixed amounts every bar.</p>
 </div>
 </div></section>
 
@@ -462,14 +525,14 @@ header.hero{background:var(--night)}
 <div class="two" style="margin-top:18px">
 <div class="tool">
 <div class="thead"><span class="tname">Tap the tresillo</span><button class="btn" id="tapPlay" aria-pressed="false">Play</button></div>
-<p style="margin:0;font-size:15.5px">How close to the beat can you tap? Write down a guess in milliseconds, hit Play, and tap the pad (or the space bar) on every kick of <span class="m">x..x..x.</span>. After eight taps you'll get your average miss in milliseconds, early or late. The 6 ms line comes from a listening test, not a tapping test, so it is a reference and not a pass mark.</p>
+<p style="margin:0;font-size:15.5px">How tightly can you lock onto a beat? Type a guess in milliseconds, hit Play, and tap the pad (or the space bar) on every kick of the tresillo <span class="m">x..x..x.</span>. After eight taps you will see your mean absolute error (average miss in milliseconds, whether early or late). Remember that the shaded 6 ms band comes from a listening test rather than a tapping test, so treat it as a reference point, not a passing grade.</p>
 <div class="row"><label for="tapGuess" class="lbl">Your guess, ms</label><input type="number" id="tapGuess" min="0" max="200" step="1" placeholder="e.g. 20"><button type="button" id="tapGuide" aria-pressed="true">Guide kick on</button><button type="button" id="tapReset">Reset</button></div>
 <button type="button" class="pad" id="tapPad" aria-label="Tap pad: tap on each tresillo hit">Tap</button>
 <div class="res"><span class="big" id="tapBig">–</span><span class="tag" id="tapTag">mean absolute error</span></div>
 <div class="sub" id="tapSub">Press Play, then tap.</div>
 <div class="fig" style="min-height:150px"><svg id="tapSvg" role="img" aria-label="Your recent tap errors in milliseconds, with the 6 ms listening-task reference shaded"></svg></div>
 <div class="ctl"><label for="tapBpm">Tempo</label><input type="range" id="tapBpm" min="70" max="140" step="1" value="100"><output id="tapBpmO"></output></div>
-<p class="note">Toy assumptions: the tresillo is three hits on 8th notes in a 4/4 bar, with a quiet hat on every 8th. Each tap counts against the nearest hit if it lands within half an 8th. The tool removes output latency using the browser's own audio timestamp. Touchscreens and Bluetooth audio add delays it cannot see, so treat the mean (early or late) as partly your device and the spread as mostly you.</p>
+<p class="note">Toy assumptions: the tresillo plays three hits on 8th notes inside a 4/4 bar, with a soft hat on every 8th. Each tap matches the nearest hit within half an 8th note. The tool subtracts output latency (the built-in delay between software triggering a sound and your speaker playing it) using the browser's audio timestamp. Touchscreens and Bluetooth headphones add extra hidden delay, so read your average bias (early vs. late) as partly your hardware and your spread (SD) as mostly you.</p>
 </div>
 <div class="tool">
 <div class="thead"><span class="tname">When do three loops meet again?</span><button class="btn" id="rgPlay" aria-pressed="false">Play to check</button></div>
@@ -495,7 +558,7 @@ header.hero{background:var(--night)}
 <div>
 <p class="kick">What changed</p>
 <h2>Two centuries of machines that keep time</h2>
-<p>The math of rhythm hasn't changed since Euclid. What changed is who does it. First it was a clockwork pendulum, then drum machines that quantize and swing for you, and now sequencers with a grid finer than you can hear. Researchers, meanwhile, went from arguing about what rhythm is to measuring what it does to people.</p>
+<p>The underlying math of rhythm has barely budged since Euclid. What changed is who carries out the arithmetic: first a wind-up pendulum, then drum machines that quantize and swing automatically, and today sequencers with grids finer than a human ear can separate. Over the same span, researchers shifted from arguing philosophically about rhythm to measuring how beats move bodies and brains.</p>
 </div>
 <ol class="tl" id="tl"></ol>
 </div></section>
@@ -505,10 +568,10 @@ header.hero{background:var(--night)}
 <p class="kick">Open questions</p>
 <h2>What nobody can explain yet</h2>
 <div class="cards" style="margin-top:18px">
-<div class="card"><h3>Is microtiming signal or noise?</h3><p>Lab studies keep finding that quantized grooves rate as well as human ones, yet producers spend hours nudging hits. Maybe the effect only shows up in experts. Maybe it depends on how busy the rhythm is (Senn et al., 2017). Or maybe it shows up in how people move, which ratings don't capture.</p></div>
-<div class="card"><h3>Is a steady offset the same as feel?</h3><p>Random jitter is noise, but a fixed offset is a pattern you could learn to predict, so you'd expect it to read as feel. Senn et al. (2017) found the opposite in experts, in a funk recording: a snare pushed by a fixed amount bothered them more than the drummer's own, looser timing. Try both in the groove lab at 10 to 15 ms and see what you think.</p></div>
-<div class="card"><h3>Where is the syncopation sweet spot?</h3><p>The inverted U says there's a best amount, and that it depends on who's listening, since dancers showed it most. It probably moves with tempo and style too. Nobody can yet look at a new groove and predict where its peak will be.</p></div>
-<div class="card"><h3>How does locking on turn into moving?</h3><p>EEG studies report the brain locking to the beat and the meter, and low bass sounds make that locking stronger (Lenc et al., 2018). Critics argue the method can't tell beat tracking apart from the brain's plain response to each sound, and the authors dispute that. Nobody yet knows how that signal becomes the urge to nod your head.</p></div>
+<div class="card"><h3>Is microtiming signal or noise?</h3><p>Lab studies keep finding that quantized grooves rate just as highly as human ones, yet producers still spend hours nudging snare hits by hand. Perhaps the magic shows up mostly for seasoned listeners, depends on how dense the drum pattern is (Senn et al., 2017), or lives in physical movement that questionnaire scores miss.</p></div>
+<div class="card"><h3>Is a steady offset the same as feel?</h3><p>Random jitter sounds like plain error, whereas a consistent push feels like something your ear should learn to ride. Yet Senn et al. (2017) found the opposite among experts listening to a funk track: a snare shifted late by a rigid amount grated more than the drummer's own looser timing. Compare both modes in the groove lab at 10 to 15 ms and trust your own ears.</p></div>
+<div class="card"><h3>Where is the syncopation sweet spot?</h3><p>The inverted-U curve shows that medium syncopation hits hardest, especially for people who dance. That peak almost certainly shifts with tempo and genre too, yet nobody can look at a brand-new drum pattern and predict exactly where its sweet spot will land.</p></div>
+<div class="card"><h3>How does locking on turn into moving?</h3><p>EEG experiments report brainwaves locking onto a beat and its meter, with deep bass sounds strengthening that lock (Lenc et al., 2018). Critics counter that the technique cannot cleanly separate beat tracking from the brain's raw response to each incoming drum hit, a point the authors dispute. Either way, how neural locking turns into the sudden urge to nod your head remains open.</p></div>
 </div>
 </div></section>
 
@@ -517,10 +580,10 @@ header.hero{background:var(--night)}
 <p class="kick">Further reading</p>
 <h2>Four books worth your time</h2>
 <div class="books">
-<p><b>Justin London, <i>Hearing in Time</i></b> (Oxford, 2004; second edition 2012). He explains meter as entrainment, the habit that makes you fall into step with anything that repeats. His limits frame Part 5: rhythm lives between about 100 ms and 5 to 6 s between hits, and a beat between about 300 ms and 1.5 s.</p>
-<p><b>Godfried Toussaint, <i>The Geometry of Musical Rhythm</i></b> (CRC, 2013; second edition 2020). Its author is the geometer who spotted the Euclidean link in Part 3. The book treats rhythm as geometry and asks what makes a rhythm good, including why the clave son works so well.</p>
-<p><b>Dan Charnas, <i>Dilla Time</i></b> (2022). Part biography and part musicology, it makes the case that J Dilla's timing was a new rhythmic idea, not sloppiness. If Part 7 made you curious, start here.</p>
-<p><b>Charles Keil and Steven Feld, <i>Music Grooves</i></b> (Chicago, 1994). Collects essays and dialogues on groove, including the ideas behind Keil's 1987 "participatory discrepancies" paper from Part 7.</p>
+<p><b>Justin London, <i>Hearing in Time</i></b> (Oxford, 2004; second edition 2012). Explains musical meter through entrainment, the human reflex to synchronize with anything that repeats. His perceptual limits frame Part 5: rhythm spans roughly 100 ms to 5 to 6 s between hits, and a felt beat lives between about 300 ms and 1.5 s.</p>
+<p><b>Godfried Toussaint, <i>The Geometry of Musical Rhythm</i></b> (CRC, 2013; second edition 2020). Written by the geometer who uncovered Part 3's Euclidean connection. Treats rhythms as geometric polygons and asks what makes timeless timelines like the clave son (the foundational five-hit Afro-Cuban rhythm) work so well.</p>
+<p><b>Dan Charnas, <i>Dilla Time</i></b> (2022). Part biography and part musicology, making the case that J Dilla's colliding straight-and-swung pockets were a deliberate new rhythmic system rather than loose playing. If Part 7 hooked you, start here.</p>
+<p><b>Charles Keil and Steven Feld, <i>Music Grooves</i></b> (Chicago, 1994). Collects essays and dialogues on groove, including the thinking behind Keil's 1987 "participatory discrepancies" paper from Part 7.</p>
 </div>
 </div></section>
 
@@ -573,7 +636,7 @@ header.hero{background:var(--night)}
 </div></section>
 
 <section class="band"><div class="wrap">
-<p class="note">All tools are deliberately simple models running on Web Audio in your browser. Times assume the audio clock is accurate. Real hardware and MIDI connections add latency and jitter of their own, which none of these tools model.</p>
+<p class="note">All tools are deliberately simple models running on Web Audio in your browser. Times assume an ideal audio clock. Real hardware and MIDI cables introduce their own latency (delay) and jitter (timing wobble), which none of these tools model.</p>
 <p class="more"><span class="grp">Music</span><a href="/chords/">Chords</a><a href="/by-the-numbers/blues/">Blues</a><a href="/by-the-numbers/jazz-harmony/">Jazz Harmony</a><a href="/by-the-numbers/synthesis/">Synthesis</a><a href="/by-the-numbers/midi/">MIDI</a><a href="/by-the-numbers/voice/">Voice</a><a href="/by-the-numbers/guitar-and-bass/">Guitar and Bass</a><span class="grp">Software</span><a href="/by-the-numbers/queues/">Queues</a><a href="/by-the-numbers/postgres/">Postgres</a><span class="grp">Infrastructure</span><a href="/by-the-numbers/the-grid/">The Grid</a><a href="/by-the-numbers/data-centers/">Data Centers</a><span class="grp">Earth</span><a href="/by-the-numbers/hurricanes/">Hurricanes</a><a href="/by-the-numbers/earthquakes/">Earthquakes</a><a href="/by-the-numbers/turbulence/">Turbulence</a><a href="/by-the-numbers/tides-and-tsunamis/">Tides and Tsunamis</a><span class="grp">Mathematics</span><a href="/by-the-numbers/randomness/">Randomness</a><a href="/by-the-numbers/riemann/">Riemann</a><span class="grp">Startups</span><a href="/by-the-numbers/founder-equity/">Founder Equity</a><a href="/by-the-numbers/venture-math/">Venture Math</a></p>
 </div></section>
 <footer class="site-foot gutter"><div class="wrap">
@@ -747,7 +810,7 @@ function renderSw(){
   swCells.forEach((arr,li)=>arr.forEach((b,i)=>{const ln=sw.lanes[li];b.classList.toggle('on',ln.on[i]);b.classList.toggle('now',swNow===i);b.classList.toggle('sel',li===sw.lane&&i===sw.step&&sw.mode===1);b.textContent=ln.nudge[i]?(ln.nudge[i]>0?'+':'')+ln.nudge[i]:'';}));
   drawSw();
 }
-$('swSplits').innerHTML=`<dt>Splits at 24 PPQN</dt><dd>${splits(24).join(', ')}%</dd><dt>At 48 PPQN</dt><dd>${splits(48).join(', ')}%</dd><dt>At 96 PPQN</dt><dd>${splits(96).length} grid positions from 50 to 75%, 2.1% apart (a 96 PPQN clock; machines with 1% swing knobs either interpolate or snap to the nearest tick)</dd><dt>One μ step on off-beats</dt><dd>25/48 = 52.1%</dd>`;
+$('swSplits').innerHTML=`<dt>Splits at 24 PPQN</dt><dd>${splits(24).join(', ')}%</dd><dt>At 48 PPQN</dt><dd>${splits(48).join(', ')}%</dd><dt>At 96 PPQN</dt><dd>${splits(96).length} grid positions from 50 to 75%, 2.1% apart (a 96 PPQN clock; machines with 1% swing knobs either interpolate or snap to the nearest tick)</dd><dt>One micro (μ) step on off-beats</dt><dd>25/48 = 52.1%</dd>`;
 function drawSw(){
   const s=$('swSvg'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
   const X0=W<480?44:56,X1=W-10,barW=X1-X0,st=barW/16,D=swD(),rad=W<480?4:5;let g='';
@@ -1055,7 +1118,7 @@ const TL=[
 ['2011','Watching the brain keep time','Nozaradan and colleagues report EEG signals locked to the beat, and to a meter people only imagine.'],
 ['2014','The syncopation sweet spot','Witek and colleagues find that medium syncopation makes people want to move most.'],
 ['2020','MIDI 2.0','The core specs are adopted, including timestamps that trade a little latency for steadier timing.'],
-['2022','Dilla Time','Dan Charnas argues that J Dilla\'s timing, straight and swung at once, was a new idea, not sloppiness.']];
+['2022','Dilla Time','Dan Charnas argues that J Dilla\'s timing, colliding straight and swung feels at once, was a deliberate new rhythmic idea.']];
 $('tl').innerHTML=TL.map(([y,h,p])=>`<li><b>${y}</b><p><strong>${h}</strong>${p}</p></li>`).join('');
 }
 </script>

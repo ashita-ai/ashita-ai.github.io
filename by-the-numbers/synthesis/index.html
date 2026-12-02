@@ -178,6 +178,15 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 /* dark panels keep the artifact's dark palette inside, on the light site */
 header.hero{--paper:#0a0e21;--card:#15192b;--ink:#e8ebf3;--muted:#a5aabb;--line:#292d3d;--indigo:#9cadf1;--c1:#7c89e7;--c2:#d26a49;--c3:#00a7ae;--c4:#c6903a;--c5:#c367a7;--c6:#5daa61;--res:#e0805f;--warn:#d9a54c;--alt:#0f1428;--t3:#00a7ae;--t4:#c6903a;--t5:#c367a7;--crumb:#9cadf1;width:min(1240px,calc(100% - 32px));margin:14px auto;border:0!important;border-radius:14px}
 header.hero{background:var(--night)}
+aside.sidebar{background:var(--card,var(--surface,#fff));border:1px solid var(--line,#d8dad0);border-left:3px solid var(--accent,var(--indigo,#2C4A6E));border-radius:0 10px 10px 0;padding:13px 16px;margin:1.1em 0 1.3em;max-width:66ch;font-size:14.5px;line-height:1.58}
+aside.sidebar .sb-k{font:600 11.5px/1.3 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--accent,var(--indigo,#2C4A6E));margin:0 0 8px}
+aside.sidebar dl{margin:0;display:grid;gap:7px}
+aside.sidebar .sb-row{margin:0}
+aside.sidebar dt{display:inline;font-weight:600;color:var(--ink,#141824)}
+aside.sidebar dt::after{content:": ";color:var(--muted,#555);font-weight:400}
+aside.sidebar dd{display:inline;margin:0;color:var(--muted,#555)}
+aside.sidebar p{margin:0 0 .55em;font-size:14.5px;max-width:none;color:var(--muted,#555)}
+aside.sidebar p:last-child{margin-bottom:0}
 </style>
 </head>
 <body>
@@ -197,13 +206,13 @@ header.hero{background:var(--night)}
 <div>
 <p class="crumb"><a href="/by-the-numbers/">By the Numbers</a> / Synthesis</p>
 <h1>Synthesis by the Numbers</h1>
-<p class="thesis">A synth note is a recipe of sine waves. Every module on the panel, from the filter to FM to unison, changes that recipe in a way you can work out with arithmetic.</p>
-<p><a href="/chords/">Chords</a> covers the space between notes. This page stays inside one. Every tool plays when you tap it, never before.</p>
+<p class="thesis">Every synthesizer note is a recipe of sine waves. Turn a filter knob, push frequency modulation (FM), or stack detuned voices in unison, and you are editing that recipe in ways you can predict with arithmetic.</p>
+<p><a href="/chords/">Chords</a> explores the space between notes. This guide zooms inside a single one. Nothing plays until you tap a control.</p>
 <div class="stats">
-<div><b>8.95%</b><span>The limiting overshoot beside an ideal jump as the number of Fourier partials grows without bound</span></div>
-<div><b>k = 4</b><span>Feedback where a Moog ladder starts to sing on its own, like a mic howling once the PA beats the room</span></div>
-<div><b>6.02 dB</b><span>Range each bit adds. 16 bits give 65,536 steps: a 65-metre tape measure marked in millimetres</span></div>
-<div><b>$20M+</b><span>What FM earned Stanford from Yamaha by 1994, about the price of 10,000 DX7s</span></div>
+<div><b>8.95%</b><span>The stubborn overshoot beside a sudden jump, no matter how many sine waves (Fourier partials) you add</span></div>
+<div><b>k = 4</b><span>The feedback level where a Moog ladder filter sings on its own, like a microphone howling into a PA speaker</span></div>
+<div><b>6.02 dB</b><span>Dynamic range added by each bit of audio depth. At 16 bits you get 65,536 steps: a 65-metre tape measure marked in millimetres</span></div>
+<div><b>$20M+</b><span>What FM synthesis earned Stanford from Yamaha by 1994, roughly the retail value of 10,000 DX7 synths</span></div>
 </div>
 </div>
 <div class="scope" role="img" aria-label="Oscilloscope view: a waveform built up from its harmonics, with the harmonic amplitudes as bars below"><div class="cap" id="scopeCap">Saw, 1 partial</div><svg id="scopeSvg"></svg></div>
@@ -217,21 +226,31 @@ header.hero{background:var(--night)}
 <section class="band" id="recipes"><div class="wrap two">
 <div>
 <h2>Every waveform is a recipe of sine waves</h2>
-<p>In 1898 the physicist Albert Michelson and his colleague Stratton built a machine that added up 80 sine waves and drew the total. That October Michelson wrote to <i>Nature</i> about Fourier series. Josiah Willard Gibbs joined the exchange in December and corrected himself in April: as you add partials, the sine waves in the sum, the peak beside a jump settles at a fixed height. Henry Wilbraham had shown the same thing in 1848, in a paper almost nobody read.</p>
-<p>That height is 8.95% of the jump. A sum with a finite number of partials can land a little below it or above it. Double the harmonics and the first spike gets half as wide, while its height closes in on 8.95%. In this tool, 64 partials give about 8.18% for the saw and 8.95% for the square.</p>
-<p>Each sine wave in the recipe is a harmonic, a whole-number multiple of the note's frequency. The classic synth waves differ only in which harmonics they use and how loud each one is:</p>
+<p>In 1898, the physicist Albert Michelson and his colleague Stratton built a mechanical harmonic analyser that summed 80 sine waves and plotted the result on paper. When they drew a square wave, tiny horns kept poking out right next to the vertical cliffs. Michelson wrote to <i>Nature</i> that October expecting the horns to vanish with more terms. Josiah Willard Gibbs joined the exchange in December, then corrected himself in April: as you stack more partials (the individual sine waves in the sum), the spike beside a jump settles at a stubborn fixed height. Henry Wilbraham had actually proved the same result in 1848, in a paper almost nobody noticed.</p>
+<p>That limiting horn is 8.95% of the jump. Finite sums can land slightly below or above it. Double the number of harmonics and the spike squeezes to half its width, while its peak refuses to drop below 8.95%. In the tool opposite, 64 partials give about 8.18% overshoot for the saw and 8.95% for the square.</p>
+<p>Each sine ingredient in a pitched waveform is a harmonic, a whole-number multiple of the note's base frequency. The three classic synth shapes differ only in which harmonics they include and how fast those harmonics fade:</p>
 <ul>
-<li><b>Saw:</b> every harmonic, with harmonic n at 1/n of the fundamental, so harmonic 10 is a tenth as loud. That works out to 6 dB quieter per octave. All those upper harmonics make a saw sound bright.</li>
-<li><b>Square:</b> only the odd harmonics, at the same 1/n. Losing the even ones gives it a hollow, clarinet-like sound.</li>
-<li><b>Triangle:</b> odd harmonics at 1/n², so they fade twice as fast (12 dB per octave instead of 6). It sounds like a sine with a slight edge, and because it has no jump, it has no overshoot.</li>
+<li><b>Saw:</b> every harmonic, with harmonic n at 1/n of the fundamental's height (harmonic 10 is a tenth as loud). That slope works out to 6 dB quieter per octave. Packed with bright upper harmonics, a saw sounds buzzy and brassy, ideal for carving with a filter.</li>
+<li><b>Square:</b> odd harmonics only (1, 3, 5, ...), at the same 1/n height. Dropping the even harmonics leaves a hollow, clarinet-like timbre.</li>
+<li><b>Triangle:</b> odd harmonics fading as 1/n², twice as fast as a square (12 dB per octave instead of 6). You hear a soft sine with a faint edge. Because a triangle has corners instead of vertical cliffs, it never overshoots.</li>
 </ul>
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">Waveforms and harmonics</div>
+<dl>
+<div class="sb-row"><dt>Fundamental</dt><dd>The lowest, main frequency of a note, which sets the pitch your ear hums.</dd></div>
+<div class="sb-row"><dt>Harmonic (partial)</dt><dd>A sine wave at a whole-number multiple of the fundamental (2×, 3×, 4×). "Partial" is the broader name for any sine ingredient, whether or not it fits that whole-number grid.</dd></div>
+<div class="sb-row"><dt>Octave</dt><dd>A doubling of frequency. Moving from 220 Hz to 440 Hz is one octave up.</dd></div>
+<div class="sb-row"><dt>Decibel (dB)</dt><dd>A logarithmic ratio for loudness or signal strength. Dropping 6.02 dB cuts a wave's amplitude in half; dropping 20 dB cuts it to a tenth.</dd></div>
+<div class="sb-row"><dt>Phase</dt><dd>Where a wave sits in its repeating cycle at a given instant, measured from 0° to 360°.</dd></div>
+</dl>
+</aside>
 <aside class="deriv" aria-label="The three recipes">
 <h3>The three recipes</h3>
 <div class="eq">saw      = (2/π) Σ sin(nωt)/n          every n<br>square   = (4/π) Σ sin(nωt)/n          odd n<br>triangle = (8/π²) Σ (−1)ᵏ sin(nωt)/n²   odd n = 2k+1</div>
-<p>The overshoot limit is (1/π)·Si(π) − ½ = 0.0895 of the jump, where Si is the sine integral.</p>
+<p>Here ω = 2πf turns frequency f into radians per second. The overshoot limit is (1/π)·Si(π) − ½ = 0.0895 of the jump, where Si is the sine integral.</p>
 </aside>
-<div class="math"><b>Fourier analysis is a change of basis.</b> The same 2,048 samples (about 43 ms of audio at 48 kHz) can be described two ways: the value at each instant, or the amount of sine and cosine at each frequency. Think of a smoothie. You can describe it sip by sip (time) or by its recipe (fruit amounts). Unlike fruit, each frequency also has a phase, which says where in its cycle the wave starts. To find the amounts, multiply the signal by a sine and by a cosine at that frequency and add up each product; the two totals give amplitude and phase. The sines and cosines are orthogonal: multiply two different ones, add up the products, and you get zero. So the full set rebuilds the samples exactly. The DFT matrix stacks these reference waves, one row per frequency.</div>
-<p>Harmonics also explain why some intervals sound smooth: when two notes share harmonics, they blend. <a href="/chords/#freq">Chords</a> covers that side.</p>
+<div class="math"><b>Fourier analysis is a change of basis.</b> Take 2,048 audio samples (about 43 ms at a 48 kHz sample rate). You can describe that slice as a list of air-pressure values moment by moment, or as a recipe of sine and cosine waves at each frequency. Think of a smoothie described sip by sip versus by its list of fruit. Unlike fruit, each frequency also carries a phase telling you where in its cycle it starts. To measure one ingredient, multiply the signal by a sine and a cosine at that frequency and sum the products. Because distinct sines and cosines are orthogonal (multiply any two different ones and their sum cancels to zero), the full set rebuilds the original samples without losing a drop. The Discrete Fourier Transform (DFT) matrix simply stacks those reference waves, one row per frequency.</div>
+<p>Shared harmonics also govern harmony: when two notes line up their upper partials, they lock together smoothly. <a href="/chords/#freq">Chords</a> takes up that side of the story.</p>
 </div>
 <div>
 <div class="tool">
@@ -243,7 +262,7 @@ header.hero{background:var(--night)}
 <div class="ctl"><label for="addF">Pitch</label><input type="range" id="addF"><output id="addFO"></output></div>
 <h3 style="margin-top:12px">Overshoot as you add partials</h3>
 <div class="fig s"><svg id="gibSvg" role="img" aria-label="Overshoot percentage versus number of partials, levelling at 8.95 percent"></svg></div>
-<p class="note"><b>Toy assumptions.</b> Ideal Fourier partial sums, played from a wavetable built from exactly the partials drawn. Partials above half the sample rate are left out of the sound and greyed in the bars. Overshoot is measured on a 4,000-point grid next to the jump.</p>
+<p class="note"><b>Toy assumptions.</b> Audio plays from a wavetable (one precomputed cycle of the wave) built directly from the partials shown. Any partial above half the sample rate is omitted from the sound and greyed out in the bars so it cannot fold back as aliasing. Overshoot is measured on a 4,000-point grid next to the jump.</p>
 </div>
 </div>
 </div></section>
@@ -251,21 +270,31 @@ header.hero{background:var(--night)}
 <section class="band alt" id="filters"><div class="wrap two">
 <div>
 <h2>A filter removes harmonics, and the Moog ladder fights back</h2>
-<p>In the summer of 1964, Robert Moog was in a workshop in Trumansburg, New York, building circuits for the composer Herb Deutsch. In California, Don Buchla built modules for the San Francisco Tape Music Center.</p>
-<p>The usual story says they took different routes. Buchla shaped the sound at the oscillator. Moog started with a bright wave and cut it down with a filter. The synth historian Marc Doty argues that this east-coast, west-coast split is overstated.</p>
-<p>That filter is the only part of his synthesizer Moog patented. He filed in October 1966.</p>
-<p>Turn a Moog's resonance all the way up and the filter starts to sing on its own: a sine wave at the cutoff, with nothing going in. It happens when the feedback gain, k, reaches 4. A microphone howls the same way once the PA is turned up past what the room soaks up.</p>
-<p>The simplest filter is one resistor and one capacitor, called a one-pole lowpass. It passes low frequencies and cuts high ones, starting at the cutoff frequency. Well above the cutoff it cuts 6.02 dB per octave, so each octave up the signal halves. One stage like this cannot resonate.</p>
-<p>Moog's ladder stacks four of those stages, so it cuts four times as steeply: 24 dB per octave. Then it feeds the output back to the input, flipped upside down.</p>
-<p>At the cutoff, each stage lets through 71% of the signal and delays it by an eighth of a cycle. After four stages, a quarter of the signal is left, half a cycle late, and half a cycle late is upside down. Flip it again on the way back and it lines up with the input. Multiply it by 4 and it exactly replaces what the four stages lost.</p>
+<p>In the summer of 1964, Robert Moog was in a small workshop in Trumansburg, New York, building circuits for the composer Herb Deutsch. Across the country in California, Don Buchla was designing modules for the San Francisco Tape Music Center.</p>
+<p>Synth folklore turns them into opposite camps: Buchla shaping complex waves right at the oscillator, Moog starting with a bright saw or square and carving it down with a filter. The synth historian Marc Doty argues that this neat east-coast, west-coast split is overstated. Either way, that transistor ladder filter became the signature Moog sound, and the only part of his synthesizer Moog ever patented (filed in October 1966).</p>
+<p>Crank a Moog's resonance knob all the way up and the filter starts singing on its own: a pure sine wave at the cutoff frequency, even with no oscillator plugged in. That threshold hits when the feedback gain, k, reaches 4. It is the exact same physics that makes a live microphone howl once a PA system feeds back more energy than the room absorbs.</p>
+<p>To see why k = 4, start with the simplest filter in electronics: one resistor and one capacitor, known as a one-pole lowpass. It passes low frequencies and trims high ones above its cutoff frequency. Well past the cutoff, it drops 6.02 dB per octave, halving the signal's amplitude every time frequency doubles. A single stage like that can never resonate.</p>
+<p>Moog's ladder stacks four one-pole stages in a row, making the slope four times steeper: 24 dB per octave. Then it loops the output back to the input, flipped upside down.</p>
+<p>Right at the cutoff frequency, each stage passes 71% of the wave and delays it by an eighth of a cycle (45°). Pass through four stages and only a quarter of the amplitude survives, now half a cycle late (180°). Half a cycle late means the wave is upside down. Flip it upside down again on the feedback path and it lines right back up with the input. Multiply that returning quarter by k = 4, and it replaces 100% of what the four stages lost.</p>
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">Filter anatomy</div>
+<dl>
+<div class="sb-row"><dt>Cutoff frequency</dt><dd>The boundary where a lowpass filter starts attenuating higher harmonics (specifically, where one stage drops the signal by 3 dB, to 71% amplitude).</dd></div>
+<div class="sb-row"><dt>Pole</dt><dd>One resistor-capacitor filtering stage. Each pole adds 6.02 dB per octave of steepness, so a four-pole ladder rolls off at 24 dB per octave.</dd></div>
+<div class="sb-row"><dt>Resonance (k)</dt><dd>Routing the filter's output back to its input to sharpen a peak at the cutoff. At k = 4, the ladder sustains a sine wave by itself (self-oscillation).</dd></div>
+<div class="sb-row"><dt>Passband &amp; DC gain</dt><dd>The passband is the low-frequency range a lowpass filter leaves intact. DC (0 Hz) sits at the very bottom of that band.</dd></div>
+<div class="sb-row"><dt>Bode plot</dt><dd>A paired chart showing a filter's volume change (top, in dB) and timing lag (bottom, in degrees of phase) across frequency.</dd></div>
+<div class="sb-row"><dt>tanh (saturation)</dt><dd>The hyperbolic tangent, an S-shaped curve that leaves quiet waves clean while gently rounding off loud peaks instead of clipping them flat.</dd></div>
+</dl>
+</aside>
 <aside class="deriv" aria-label="Why k equals 4">
 <h3>The arithmetic of k = 4</h3>
 <div class="eq">one stage at cutoff:   G = 1/(1+j) = 0.707 ∠ −45°<br>four stages:          G⁴ = 0.25 ∠ −180° = −1/4<br>loop with feedback k: H = G⁴ / (1 + k·G⁴) = (−1/4) / (1 − k/4)</div>
-<p>Here j is a 90° phase turn and ∠ −45° means delayed by an eighth of a cycle. The denominator reaches zero at k = 4: the loop returns exactly what it receives, and the filter rings forever as a sine at cutoff.</p>
+<p>Here j represents a 90° phase turn and ∠ −45° means a delay of an eighth of a cycle. At k = 4, the denominator hits zero: the loop returns every bit of what it receives, so the filter rings indefinitely as a sine wave at the cutoff.</p>
 </aside>
-<p>Resonance costs you bass. The low end comes through at 1/(1 + k) of its level, so at full resonance it drops to a fifth, 14 dB down. You hear it as a thin, quiet bottom end when you turn a ladder's resonance up. Some designs add makeup gain (a boost after the filter) to cover it, and the tool has a toggle so you can hear both.</p>
-<div class="math"><b>Eigenvalues as a swing.</b> Write the ladder as four coupled equations, x′ = A·x + b·u. The matrix A is a "who pushes whom" table: each capacitor is pulled by the one before it, and the first is pulled back by the last through k. Its eigenvalues are the filter's poles: s = ω<sub>c</sub>(−1 + k<sup>1/4</sup>·e<sup>jπ(2m+1)/4</sup>), where ω<sub>c</sub> = 2π·f<sub>c</sub> is the cutoff in radians per second and m = 0, 1, 2, 3 indexes the four poles. Picture a swing. The real part of an eigenvalue is friction, how fast the ringing dies; the imaginary part is how fast it swings. Raising k is pushing the swing at the right moment. At k = 4 two poles land on ±jω<sub>c</sub>: the push exactly cancels the friction.</div>
-<p>Real transistors don't stay linear: double a loud input and you get less than double the output. Each pair in the ladder bends loud signals along a smooth curve called tanh instead of clipping them, so a self-oscillating Moog settles at a steady volume. Antti Huovilainen's 2004 model put a tanh in every stage. The toy here keeps only the one at the input.</p>
+<p>Resonance comes with a trade-off: it thins out the bass. Low frequencies pass through at 1/(1 + k) of their normal level, so at full resonance the bottom end drops to a fifth, 14 dB quieter. Many later synths add makeup gain (a boost after the filter) to restore that weight. Flip the checkbox in the tool to hear both versions back to back.</p>
+<div class="math"><b>Eigenvalues as a playground swing.</b> You can write the ladder as four coupled equations, x′ = A·x + b·u. The matrix A maps out who pulls on whom: each capacitor tracks the stage before it, and the first stage is pulled back by the last through k. The matrix's eigenvalues are the filter's poles: s = ω<sub>c</sub>(−1 + k<sup>1/4</sup>·e<sup>jπ(2m+1)/4</sup>), where ω<sub>c</sub> = 2π·f<sub>c</sub> is the cutoff in radians per second and m = 0, 1, 2, 3 numbers the four poles. Picture a swing. The real part of an eigenvalue acts like friction, dictating how fast the ringing fades; the imaginary part sets how fast it oscillates. Turning up k is pushing the swing right in time. At k = 4, two poles land on ±jω<sub>c</sub>: the push cancels friction completely.</div>
+<p>Real transistors are never perfectly linear: double a loud input and you get less than double the output. Each transistor pair in Moog's ladder bends hot signals along a smooth S-curve called tanh rather than slicing their tops off. That soft ceiling is why a self-oscillating Moog settles at a warm, steady volume instead of exploding to infinity. Antti Huovilainen's 2004 digital model placed a tanh in every stage; the toy here keeps a single one at the input.</p>
 </div>
 <div>
 <div class="tool">
@@ -284,7 +313,7 @@ header.hero{background:var(--night)}
 <div class="fig s"><svg id="tanhSvg" role="img" aria-label="tanh transfer curve at the current drive"></svg></div>
 <div class="rows" id="tanhRows"></div>
 </div>
-<p class="note"><b>Toy assumptions.</b> The Bode plot is the linear model above, with ω<sub>c</sub> as the stage cutoff. The sound is a 110 Hz anti-aliased saw through a 2× oversampled ladder: four trapezoidal one-poles, a tanh at the input, and a one-sample delay in the feedback. That delay adds phase lag, so the toy self-oscillates before k reaches 4: at 48 kHz, near 3.97 at 100 Hz, 3.84 at 660 Hz and 3.55 at 2 kHz. Fixing that is what zero-delay-feedback filters are for (see History).</p>
+<p class="note"><b>Toy assumptions.</b> The Bode plot shows the ideal linear model above, using ω<sub>c</sub> as the stage cutoff. The audio feeds an anti-aliased 110 Hz saw into a 2× oversampled ladder (running at twice the audio sample rate): four digital trapezoidal one-pole stages, a single tanh curve at the input, and a one-sample delay in the feedback loop. That extra sample adds phase lag, so the toy begins self-oscillating slightly below k = 4 (at 48 kHz, near 3.97 at 100 Hz, 3.84 at 660 Hz, and 3.55 at 2 kHz). Eliminating that lag is the job of zero-delay-feedback filters, covered in What changed.</p>
 </div>
 </div>
 </div></section>
@@ -292,14 +321,23 @@ header.hero{background:var(--night)}
 <section class="band" id="envelopes"><div class="wrap two">
 <div>
 <h2>An envelope is a capacitor filling up</h2>
-<p>Herb Deutsch wanted notes that swelled and faded instead of switching on and off. So Moog wired a doorbell button to the synthesizer and used a capacitor to hold the voltage and let it leak away slowly.</p>
-<p>In 1965, after talks with the composer Vladimir Ussachevsky, Moog built a four-stage envelope with stages labelled T1, T2, Esus and T3. ARP later renamed them attack, decay, sustain and release: the ADSR you know.</p>
-<p>A capacitor doesn't fill at a steady rate. It fills fast at first and slows down as it gets close. After one time constant, written τ, it's 63% of the way there. After five, it's within 1%.</p>
-<p>So what does "attack 10 ms" on your synth mean? It depends on the convention. Read as τ, the curve doesn't reach 99% until 46 ms; read as time to 90%, τ is 4.3 ms; read as time to 99%, τ is 2.2 ms. One option in the tool charges toward a target above the peak and stops at the peak, hitting 100% in 10 ms with τ = 9.1 ms for a punchier onset. Pick a convention in the tool and watch the same 10 ms draw different curves.</p>
-<p>The curve also explains how releases sound. An exponential fade drops the same 8.7 dB every τ. Your ear hears loudness on a log scale, so that sounds like a smooth, even fade.</p>
-<p>A linear fade looks neat on a voltage plot but collapses at the end. Halfway through it's only 6 dB down, and the last tenth of the time covers everything below −20 dB. So a linear release seems to hang and then vanish.</p>
-<div class="math"><b>Why exponential.</b> The capacitor's current is proportional to how far it still has to go: dv/dt = (target − v)/τ. Picture filling a bathtub where the tap slows as the water rises. "Rate proportional to gap" is the simplest linear differential equation, and its only solution is an exponential.</div>
-<p>An LFO (low-frequency oscillator) is the same idea on a loop, with no key involved, usually between 0.1 and 20 Hz. Hertz and tempo are the same scale: a 2 Hz LFO is a quarter note at 120 BPM, the conversion <a href="/by-the-numbers/rhythm/#tempo">Rhythm</a> works through. Speed an LFO up past about 20 Hz and it stops sounding like wobble. The next section starts there.</p>
+<p>Herb Deutsch wanted notes that bloomed and faded instead of snapping on and off like a light switch. Moog wired a doorbell button to the synthesizer and used a capacitor to store the control voltage, then let it drain away gradually.</p>
+<p>In 1965, after conversations with the composer Vladimir Ussachevsky, Moog built a four-stage envelope generator labelled T1, T2, Esus, and T3. Rival maker ARP later renamed those four controls attack, decay, sustain, and release, giving us the ADSR found on nearly every synth today.</p>
+<p>As a capacitor charges, it slows down. It races upward at the start, then eases toward its ceiling: after one time constant, written τ (tau), it has covered 63% of the gap, and after five, it sits within 1%.</p>
+<p>Because an exponential curve only approaches its ceiling asymptotically, "attack 10 ms" means different things on different synths. If 10 ms sets τ directly, the note does not reach 99% until 46 ms. If 10 ms means time to 90%, then τ is 4.3 ms; if it means time to 99%, τ shrinks to 2.2 ms. Analog synths often cheat by charging toward a target voltage above the peak and stopping once the wave hits 100%, reaching full level in 10 ms with τ = 9.1 ms for a snappier punch. Switch conventions in the tool and watch the exact same "10 ms" setting draw five noticeably different shapes.</p>
+<p>That curved decay also matches how human hearing works. An exponential fade drops a steady 8.7 dB every τ. Because your ear judges loudness on a logarithmic scale, a constant decibel drop feels like a smooth, natural fade to silence.</p>
+<p>A straight linear fade looks tidy on a voltage graph, yet sounds awkward in practice. Halfway through the release, the volume has only dropped 6 dB, while the final tenth of the time has to cram in everything below −20 dB. To the ear, a linear release hovers near full volume and then falls off a cliff.</p>
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">Envelopes and modulation</div>
+<dl>
+<div class="sb-row"><dt>ADSR</dt><dd>The four stages of a classic synth envelope: <b>Attack</b> (rise time on key press), <b>Decay</b> (drop from the peak), <b>Sustain</b> (level held while the key stays down), and <b>Release</b> (fade-out after letting go).</dd></div>
+<div class="sb-row"><dt>Time constant (τ)</dt><dd>The time a resistor-capacitor (RC) circuit takes to close 63% of the remaining gap toward its target. Five time constants get it within 1%.</dd></div>
+<div class="sb-row"><dt>Gate</dt><dd>The on/off signal from a key press that starts the envelope and tells it when to release.</dd></div>
+<div class="sb-row"><dt>LFO</dt><dd>Low-frequency oscillator: a slow repeating wave (typically 0.1 to 20 Hz) that wiggles a parameter automatically, creating effects like vibrato (pitch wobble).</dd></div>
+</dl>
+</aside>
+<div class="math"><b>Why exponential.</b> The current flowing into a capacitor is proportional to how much headroom remains: dv/dt = (target − v)/τ. Imagine filling a bathtub whose tap shuts off gradually as the water rises. "Speed proportional to remaining gap" is the simplest linear differential equation, and its only solution is an exponential curve.</div>
+<p>An LFO applies the same control-voltage idea on a continuous loop, with no key press needed, usually between 0.1 and 20 Hz. Hertz and musical tempo live on the same scale: a 2 Hz LFO ticks once per quarter note at 120 BPM (beats per minute), the conversion <a href="/by-the-numbers/rhythm/#tempo">Rhythm</a> walks through. Push an LFO past about 20 Hz and the wobble blurs into a brand-new tone. That threshold is where the next section begins.</p>
 </div>
 <div>
 <div class="tool">
@@ -316,7 +354,7 @@ header.hero{background:var(--night)}
 <div class="ctl"><label for="lfoR">LFO rate</label><input type="range" id="lfoR"><output id="lfoRO"></output></div>
 <div class="ctl"><label for="lfoD">Vibrato depth</label><input type="range" id="lfoD"><output id="lfoDO"></output></div>
 <div class="pre"><button type="button" class="play" id="envGate" aria-pressed="false">Hold to play</button><button type="button" data-epre="10,300,0.6,400">Pluck-ish</button><button type="button" data-epre="400,800,0.8,1500">Pad</button><button type="button" data-epre="2,80,0,80">Click</button></div>
-<p class="note"><b>Toy assumptions.</b> Single-segment RC curves; decay and release use the same convention as attack, without overshoot. "Overshoot target" charges toward 1.5× the peak and ends the attack at the peak, so the stated time is 1.1τ; its decay and release use time = τ. Hold the button (or Space while it has focus) to gate a 220 Hz saw; release to hear the release stage.</p>
+<p class="note"><b>Toy assumptions.</b> Each stage uses a single resistor-capacitor (RC) curve. Decay and release follow the chosen convention, without overshoot. "Overshoot target" charges toward 1.5× the peak and stops right at the peak, making the stated attack time equal to 1.1τ, while its decay and release use time = τ. Hold the play button (or press Space while it has focus) to gate a 220 Hz saw, then let go to hear the release.</p>
 </div>
 </div>
 </div></section>
@@ -324,19 +362,30 @@ header.hero{background:var(--night)}
 <section class="band alt" id="fm"><div class="wrap two">
 <div>
 <h2>FM: two sine waves, a whole spectrum</h2>
-<p>One evening in the autumn of 1967, John Chowning, a percussionist and composer, was using the big computer in Stanford's Artificial Intelligence Laboratory to move sounds around a room. He tried vibrato, then kept making it faster and deeper, far past anything a cellist could play. At some point the wobble got too fast to hear as wobble, and the note turned into a new sound with a new colour. He later called it "a discovery of the ear."</p>
-<p>No American instrument maker wanted it, so Stanford licensed the patent to Yamaha, which turned it into the DX7. The patent went on to earn Stanford more than $20 million.</p>
-<p>FM uses two sine waves. The carrier, at frequency C, is the one you hear; the modulator, at frequency M, wobbles the carrier's pitch. The index, I, says how hard it pushes. At I = 0 you hear a plain sine.</p>
-<p>Raise I and new frequencies, called sidebands, appear on both sides of the carrier, at C ± M, C ± 2M and so on. Their levels rise and fall as I grows, and at I = 2.4 the carrier itself goes silent. Put the index on an envelope and each note starts bright and darkens as it fades. Chowning's brass works this way.</p>
-<p>A ratio of whole numbers gives a harmonic spectrum, one whose partials all sit on multiples of a single pitch. If C:M = N₁:N₂ in lowest terms, every sideband lands on a multiple of C/N₁. That common pitch can be very low, or too quiet to hear. Small-number ratios make it clearer.</p>
-<p>A 1:1 ratio can fill every harmonic, like a saw, and 1:2 only the odd ones, like a square, though the levels differ from either wave. Irrational ratios such as 1:√2 cannot be written as a fraction of whole numbers. They give inharmonic spectra, good for bells, gongs and clangs.</p>
+<p>One evening in the autumn of 1967, the percussionist and composer John Chowning was working on the mainframe in Stanford's Artificial Intelligence Laboratory, experimenting with moving sounds around a room. He added vibrato to a tone, then kept cranking the wobble faster and deeper, far beyond what any cellist's left hand could manage. Suddenly the quiver fused into a completely new tone colour. Chowning later called it "a discovery of the ear."</p>
+<p>American synth builders passed on the idea. Stanford licensed the patent to Yamaha instead, which built it into the 1983 DX7 and paid Stanford more than $20 million in royalties.</p>
+<p>At its core, frequency modulation (FM) needs only two sine waves. The carrier, at frequency C, is the oscillator wired to the speakers; the modulator, at frequency M, wiggles the carrier's pitch at audio speed. The modulation index, I, measures how far that pitch swings. At I = 0, you hear an untouched sine wave.</p>
+<p>Turn I up and fresh frequencies called sidebands sprout symmetrically around the carrier at C ± M, C ± 2M, and beyond. Their heights rise and fall like ripples as I increases. Right around I = 2.4, the carrier itself vanishes completely. Tie the index to an envelope and a note opens bright with sidebands, then darkens smoothly as it decays, just like a trumpet blast. Chowning's famous brass patch uses that exact trick.</p>
+<p>Pick a whole-number ratio between C and M and you get a harmonic spectrum, where every partial lines up on multiples of one shared pitch. If C:M = N₁:N₂ in lowest terms, every sideband lands on a multiple of C/N₁. Small-number ratios keep that shared fundamental clear and hummable; larger ratios can push it so low, or leave it so quiet, that the ear stops hearing a single pitch.</p>
+<p>A 1:1 ratio populates every harmonic like a brassy saw, while 1:2 fills only the odd ones like a hollow square, though with different amplitudes than either wave. Switch to an irrational ratio such as 1:√2 (which cannot be written as a ratio of whole numbers) and the sidebands scatter into an inharmonic clang tailor-made for bells, gongs, and metallic strikes.</p>
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">FM vocabulary</div>
+<dl>
+<div class="sb-row"><dt>Carrier (C)</dt><dd>The sine wave whose output you hear directly.</dd></div>
+<div class="sb-row"><dt>Modulator (M)</dt><dd>A second sine wave that rapidly bends the carrier's pitch (or phase) at audio rates.</dd></div>
+<div class="sb-row"><dt>Modulation index (I)</dt><dd>How hard the modulator pushes the carrier. Higher values spread energy out into wider, brighter sidebands.</dd></div>
+<div class="sb-row"><dt>Sidebands</dt><dd>New frequencies created on both sides of the carrier at C ± M, C ± 2M, and so on.</dd></div>
+<div class="sb-row"><dt>Operator &amp; algorithm</dt><dd>In Yamaha and Elektron FM synths, an operator is one oscillator with its own envelope; an algorithm is the routing diagram showing which operators modulate which.</dd></div>
+<div class="sb-row"><dt>Inharmonic</dt><dd>A spectrum whose partials do not fall on whole-number multiples of a shared fundamental, creating bell-like or metallic tones.</dd></div>
+</dl>
+</aside>
 <aside class="deriv" aria-label="FM sidebands and Carson's rule">
 <h3>Sidebands and bandwidth</h3>
 <div class="eq">sin(2πCt + I·sin 2πMt) = Σ Jₙ(I)·sin(2π(C + nM)t),  n = −∞…∞</div>
-<p>Jₙ is the Bessel function of order n, a family of wavy amplitude curves controlled by I: as I grows, energy shifts outward from the carrier J₀ (which crosses zero at I ≈ 2.405) into higher sidebands. Sidebands below 0 Hz reflect back with inverted phase and mix with the positive ones: for C = 220 Hz and M = 220 Hz, sideband C − 2M = −220 Hz folds to +220 Hz upside down and partly cancels the carrier. If C:M = N₁:N₂ in lowest terms, every partial is a multiple of C/N₁.</p>
-<p>Carson's rule, from 1922 radio engineering, estimates the bandwidth as B ≈ 2M(I + 1). It usually captures about 98% of the power. By this page's own calculation it drops to about 96% just below each whole-number index from 2 to 12. At the whole number the next sideband pair enters the band, and the share jumps back to about 99%.</p>
+<p>Jₙ is the Bessel function of order n, a family of wavy amplitude curves driven by I. As I climbs, energy shifts outward from the carrier J₀ (which crosses zero at I ≈ 2.405) into higher sidebands. Any sideband pushed below 0 Hz bounces back into positive frequencies upside down (inverted in phase) and mixes with what is already there. Take C = 220 Hz and M = 220 Hz: the sideband C − 2M = −220 Hz reflects to +220 Hz upside down and partly cancels the carrier. Whenever C:M = N₁:N₂ in lowest terms, every partial lands on a multiple of C/N₁.</p>
+<p>Carson's rule, borrowed from 1922 radio engineering, estimates the total spread of active frequencies (bandwidth) as B ≈ 2M(I + 1). That band typically holds about 98% of the signal's power. By this page's own calculation, the share dips to roughly 96% just below each whole-number index from 2 to 12; as soon as I crosses the integer, the next pair of sidebands enters the band and the share jumps back near 99%.</p>
 </aside>
-<p>A Digitone is this idea in a box: four operators in eight algorithms, and a filter after them. The DX7 had six operators and 32 algorithms. Strictly, the DX7 uses phase modulation, which is mathematically equivalent to FM with sine waves. Turning a fast pulse into a pitch is the same jump <a href="/by-the-numbers/rhythm/#pitch">Rhythm</a> makes with clicks.</p>
+<p>Modern boxes like Elektron's Digitone pack this math into a desktop instrument: four operators arranged in eight algorithms, followed by a subtractive filter. The 1983 DX7 gave players six operators and 32 algorithms. Strictly speaking, Yamaha's chips compute phase modulation rather than pure frequency modulation, which produces identical spectra for sine waves while keeping tuning rock solid. Pushing a slow pulse fast enough to cross into pitch is the same perceptual leap <a href="/by-the-numbers/rhythm/#pitch">Rhythm</a> explores with clicks.</p>
 </div>
 <div>
 <div class="tool">
@@ -352,7 +401,7 @@ header.hero{background:var(--night)}
 <div class="pre" role="group" aria-label="Note shape"><button type="button" data-fshape="strike" aria-pressed="true">Strike</button><button type="button" data-fshape="hold" aria-pressed="false">Sustain</button><button type="button" class="play" data-play="fm" aria-pressed="false">Play</button></div>
 <h3 style="margin-top:10px">Sideband levels Jₙ(I)</h3>
 <div class="fig s"><svg id="besSvg" role="img" aria-label="Bessel functions J0 to J3 against modulation index with the current index marked"></svg></div>
-<p class="note"><b>Toy assumptions.</b> Two sine operators, phase-modulation form, no feedback. Levels are signed Jₙ(I) with reflected negative-frequency sidebands summed in. With the envelope option on, the effective index scales with loudness, so the strike starts bright and darkens as it fades.</p>
+<p class="note"><b>Toy assumptions.</b> Two sine operators using phase modulation, with no self-feedback. Spectrum lines show signed Jₙ(I) values after summing in reflected negative-frequency sidebands. With the envelope toggle enabled, the modulation index scales with amplitude, so each strike begins bright and darkens as it fades.</p>
 </div>
 </div>
 </div></section>
@@ -360,24 +409,33 @@ header.hero{background:var(--night)}
 <section class="band" id="digital"><div class="wrap two">
 <div>
 <h2>Digital: what sampling folds back</h2>
-<p>Yamaha's DX7 went on sale in May 1983 for $1,995. For most musicians, it was the first synth that worked out every sample of its sound as numbers, which came with two rules every digital synth still lives by.</p>
-<p>The first rule: a digital system can only make frequencies below half its sample rate, the number of samples it takes each second. That limit is called the Nyquist frequency.</p>
-<p>The CD's 44.1 kHz rate came from videotape. Early digital recorders stored audio on video cassettes, three samples per line of the picture. On monochrome NTSC video that is 245 lines × 60 fields × 3 samples = 44,100 samples a second. PAL gives the same number (294 × 50 × 3). Colour NTSC runs at 59.94 fields a second and gives 44,056. Half of that, 22.05 kHz, sits a little above the roughly 20 kHz limit of young ears.</p>
-<p>A frequency above Nyquist does not vanish. It folds back, or aliases, to <span class="m">|f − fs·round(f/fs)|</span>, where fs is the sample rate. As the original frequency rises, the alias zigzags between Nyquist and 0 Hz. It can land between the note's harmonics, on an existing harmonic, or at 0 Hz.</p>
-<p>A naive digital saw, the kind you'd write as 2·phase − 1, has a perfectly sharp edge, so its harmonics go on forever and most of them fold. Take the tool's default 1,760 Hz note at 48 kHz. Harmonic 14 sits at 24,640 Hz and folds to 23,360 Hz, 13.27 times the note, so it lands between harmonics. The tool walks through that note in detail.</p>
-<p>There are two common fixes. Oversampling runs the oscillator two or four times faster, filters out what's too high, and then throws away the extra samples.</p>
-<p>BLEP methods, short for band-limited step, round off each sharp edge so less of the sound folds. Eli Brandt's BLEP method (2001) reads its correction from a table. Vesa Välimäki and Antti Huovilainen's polyBLEP (2007) computes a short polynomial instead.</p>
-<p>The second rule is about loudness. Each extra bit doubles the number of steps a converter can represent, which adds 6.02 dB of range. Sixteen bits give 65,536 steps, like a tape measure 65 metres long, marked in millimetres.</p>
+<p>Yamaha's DX7 hit stores in May 1983 at $1,995. For most musicians, it was the first instrument that computed every instant of sound as numbers, bringing two hard rules of digital audio straight onto the stage.</p>
+<p>Rule one governs pitch: a digital system can only represent frequencies below half its sample rate (the number of snapshots it records each second). That ceiling is called the Nyquist frequency.</p>
+<p>The compact disc's quirky 44.1 kHz sample rate actually came from videotape. Early digital studio recorders piggybacked audio onto video cassettes, storing three audio samples per horizontal picture line. On monochrome NTSC (the North American television standard), that came out to 245 lines × 60 fields × 3 samples = 44,100 samples a second. Europe's PAL standard landed on the exact same figure (294 × 50 × 3). Colour NTSC ran slightly slower at 59.94 fields a second, yielding 44,056. Half of 44.1 kHz is 22.05 kHz, sitting comfortably above the roughly 20 kHz limit of young human ears.</p>
+<p>Instead of vanishing, any frequency above Nyquist bounces back into the audible band like a reflection in a mirror. This fold-back, called aliasing, lands at <span class="m">|f − fs·round(f/fs)|</span>, where fs is the sample rate. Sweep the original pitch upward and its alias zigzags back and forth between Nyquist and 0 Hz, landing between your note's real harmonics, colliding with an existing harmonic, or hitting 0 Hz.</p>
+<p>Write a naive digital saw wave in code as 2·phase − 1, and its instantaneous vertical cliff creates harmonics stretching to infinity. Almost all of them fold back as metallic grit. At the tool's default 1,760 Hz note and 48 kHz sample rate, harmonic 14 sits at 24,640 Hz and folds back to 23,360 Hz, which is 13.27 times the note's pitch: right in the crack between true harmonics.</p>
+<p>Synth programmers use two main fixes. Oversampling runs the oscillator two or four times faster than the final rate, filters away everything above the real Nyquist limit, and discards the extra samples. BLEP methods (short for band-limited step) take a leaner route by gently rounding each sharp jump so far less energy ever crosses Nyquist. Eli Brandt's original BLEP (2001) pulls that rounding curve from a lookup table; Vesa Välimäki and Antti Huovilainen's polyBLEP (2007) computes a tiny polynomial on the fly.</p>
+<p>Rule two governs loudness. Every extra bit of depth doubles the number of amplitude steps a converter can resolve, adding 6.02 dB of dynamic range. Sixteen bits yield 65,536 steps: picture a 65-metre tape measure marked in single millimetres.</p>
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">Sampling, bits, and analog drift</div>
+<dl>
+<div class="sb-row"><dt>Sample rate (fs) &amp; Nyquist</dt><dd>The sample rate is how many audio snapshots a digital system captures per second. Half that rate is the Nyquist frequency, the highest pitch it can represent without folding back.</dd></div>
+<div class="sb-row"><dt>Aliasing</dt><dd>A mirror-like artifact where frequencies above Nyquist fold back downward into the audible spectrum as out-of-tune harmonics.</dd></div>
+<div class="sb-row"><dt>Bit depth &amp; SQNR</dt><dd>Bit depth is the number of binary digits storing each sample's level. More bits shrink rounding noise (quantization error) and raise the signal-to-quantization-noise ratio (SQNR), the gap between full volume and rounding hiss.</dd></div>
+<div class="sb-row"><dt>Cent</dt><dd>One hundredth of a semitone (1,200 cents make an octave).</dd></div>
+<div class="sb-row"><dt>VCO &amp; tempco</dt><dd>A voltage-controlled oscillator (VCO) sets pitch from an electrical voltage. A tempco (temperature-compensating) resistor shifts resistance with heat to cancel out a transistor's thermal pitch drift.</dd></div>
+</dl>
+</aside>
 <aside class="deriv" aria-label="Bits and decibels">
 <h3>Where 6.02 dB comes from</h3>
 <div class="eq">20·log₁₀ 2 = 6.02 dB per bit<br>ideal SNR, full-scale sine = 6.02·N + 1.76 dB<br>16 bits: 98.1 dB    24 bits: 146.2 dB</div>
-<p>The extra +1.76 dB comes from comparing the average power of a full-scale sine wave (1/2) with uniform rounding noise (step²/12).</p>
+<p>That extra +1.76 dB comes from comparing the average power of a full-scale sine wave (1/2) against uniform rounding noise (step²/12), giving the ideal signal-to-noise ratio (SNR, or SQNR for quantization noise).</p>
 </aside>
-<p>Analog has its own problem: drift. A VCO (voltage-controlled oscillator) turns a voltage into a pitch using a transistor, and transistors change with temperature. An uncompensated one drifts about 4 cents (hundredths of a semitone) flat per octave for every degree it warms up.</p>
-<p>Under stage lights, 5 degrees is enough to put a note three octaves above the tuning point about 59 cents flat, more than half a semitone. So old synths need to warm up before you tune them. Some people now ask software emulations to add the drift back.</p>
+<p>Analog hardware dodges aliasing, then runs straight into temperature drift. A VCO converts control voltage into pitch using an exponential transistor pair, and transistors respond to heat. Left uncompensated, a VCO drifts roughly 4 cents flat per octave for every degree it warms up.</p>
+<p>Hot stage lights can easily raise a synth's internals by 5 degrees, dragging a note three octaves above its tuning point about 59 cents flat, more than half a semitone off key. That is why vintage synths need fifteen minutes to warm up before a gig, and why some modern plugin makers deliberately add slow pitch drift back in.</p>
 <aside class="deriv" aria-label="Drift arithmetic">
 <h3>The drift arithmetic</h3>
-<p>The exponential converter's thermal voltage is V_T = kT/q, 25.9 mV at 300 K. Its scale is S(T) = ln(2)·kT/q, or 17.9 mV per octave. </p><p>Warm it and the mV/octave scale grows, so a fixed control voltage produces a lower octave count and the note goes flat. The signed error is −1200·n·ΔT/(300 + ΔT) cents; for n = 3 and ΔT = 5 K, that is −59.0 cents. Near 300 K its magnitude is about 4n cents per kelvin.</p>
+<p>An exponential converter's thermal voltage is V_T = kT/q (Boltzmann's constant times temperature in kelvin divided by electron charge), which sits at 25.9 mV near room temperature (300 K). Its tuning scale is S(T) = ln(2)·kT/q, or 17.9 mV per octave.</p><p>Warm the transistor by ΔT and that mV/octave scale widens, so the same control voltage spans fewer octaves and the note drops flat. At n octaves above the tuning point, the signed error is −1200·n·ΔT/(300 + ΔT) cents. For n = 3 and ΔT = 5 K, that comes to −59.0 cents. Near 300 K, the size is roughly 4n cents per kelvin.</p>
 </aside>
 </div>
 <div>
@@ -391,7 +449,7 @@ header.hero{background:var(--night)}
 <div class="pre" role="group" aria-label="Sample rate"><button type="button" data-fs="44100" aria-pressed="false">44.1 kHz</button><button type="button" data-fs="48000" aria-pressed="true">48 kHz</button><button type="button" class="play" data-play="dig" aria-pressed="false">Play</button><label class="chk"><input type="checkbox" id="digSweep"> Sweep pitch</label></div>
 <div class="ctl"><label for="digF">Pitch</label><input type="range" id="digF"><output id="digFO"></output></div>
 <div class="ctl"><label for="digB">Bit depth</label><input type="range" id="digB" min="3" max="24" step="1" value="24"><output id="digBO"></output></div>
-<p class="note"><b>Toy assumptions.</b> The spectrum is an 8,192-point FFT (Blackman-Harris window) of the selected method at the selected rate. Energy outside the ±4-bin harmonic masks includes alias, quantization, window and filter residuals, including folded copies above 20 kHz. It is separate from the ideal full-scale-sine SQNR formula. Oversampling uses a 64-tap windowed-sinc decimator, so some alias leaks through its transition band. Audio runs at your device's rate (<span id="ctxRate">set on first tap</span>).</p>
+<p class="note"><b>Toy assumptions.</b> The spectrum comes from an 8,192-point Fast Fourier Transform (FFT) smoothed with a Blackman-Harris window. Narrow ±4-bin masks carve out each true harmonic; everything outside those masks counts as stray energy (aliases, quantization noise, window leakage, and filter leftovers, including folded copies above 20 kHz). That total is separate from the ideal full-scale-sine SQNR formula. Oversampling downsamples through a 64-tap windowed-sinc lowpass filter (decimator), so a small amount of aliasing leaks through its gentle cutoff slope. Audio plays at your device's native sample rate (<span id="ctxRate">set on first tap</span>).</p>
 </div>
 <div class="tool">
 <div class="res"><span class="big" id="drBig">0¢</span><span class="tag">signed pitch error from warm-up</span></div>
@@ -400,7 +458,7 @@ header.hero{background:var(--night)}
 <div class="ctl"><label for="drO">Octaves from tuning point</label><input type="range" id="drO"><output id="drOO"></output></div>
 <div class="ctl"><label for="drC">Compensation</label><input type="range" id="drC"><output id="drCO"></output></div>
 <div class="pre"><button type="button" class="play" data-play="drift" aria-pressed="false">Play vs. reference</button></div>
-<p class="note"><b>Toy assumptions.</b> An uncompensated exponential converter at 300 K, where only the thermal voltage changes; the matched pair cancels the saturation-current drift. Compensation scales the modelled error down by a fixed fraction. It does not model how a tempco resistor or a heated chip works. Real VCOs also drift from capacitors and op-amp offsets. The sound is two saws: an ideal reference and the drifted one, so the absolute error becomes beating.</p>
+<p class="note"><b>Toy assumptions.</b> Models an uncompensated exponential converter at 300 K where only the thermal voltage drifts (a matched transistor pair cancels out saturation-current drift). Compensation simply scales the modelled error down by a fixed percentage rather than simulating a physical tempco resistor or heated chip. Real VCOs also wander due to capacitor drift and op-amp (operational amplifier) voltage offsets. Audio plays an ideal reference saw beside the drifted one so you hear the error as beating.</p>
 </div>
 </div>
 </div></section>
@@ -408,15 +466,15 @@ header.hero{background:var(--night)}
 <section class="band alt" id="unison"><div class="wrap two">
 <div>
 <h2>Detune: beating on purpose</h2>
-<p>In 2010 Adam Szabo, a student at KTH in Stockholm, wrote a whole thesis about one oscillator: the supersaw in Roland's JP-8000 (1997). He recorded the synth and took the sound apart. Roland had said it was seven saw waves; Szabo found they were spaced unevenly, weren't band-limited, and went through what looks like a highpass filter.</p>
-<p>Two oscillators a few cents apart don't sound like two notes. They sound like one note that swells and fades as the two waves drift in and out of line. The swell rate is the difference between their frequencies. Seven cents apart at A4 (440 Hz), that's 1.8 times a second, about the pulse of a song at 107 BPM.</p>
-<p>Cents measure a ratio, so the same detune beats faster on higher notes. It also beats faster on the higher harmonics of a single note: harmonic n is n times the frequency, so its two copies are n times as far apart. So a detuned saw shimmers at the top while the bottom swells slowly. You can hear the same kind of beating between two notes under "Hear the difference" in <a href="/chords/#sound">Chords</a>.</p>
+<p>In 2010, Adam Szabo, a student at KTH in Stockholm, devoted his entire thesis to a single oscillator: the supersaw inside Roland's 1997 JP-8000. He recorded the synth and dissected its output. Roland advertised seven stacked saw waves; Szabo discovered they were spaced asymmetrically, lacked band-limiting (meaning their high harmonics aliased), and passed through what looked like a highpass filter (trimming away sub-bass rumble).</p>
+<p>Tune two oscillators a few cents apart and your ear fuses them into one wide note that swells and fades as the two waves slide in and out of phase. The swell rate equals the gap between their frequencies. Seven cents apart at A4 (440 Hz) beats 1.8 times a second, right around the tempo of a 107 BPM track.</p>
+<p>Because cents measure a pitch ratio rather than a fixed number of hertz, the same detune beats faster on higher notes. It also speeds up inside a single note: harmonic n vibrates n times faster than the fundamental, so its two detuned copies sit n times further apart in hertz. As a result, a detuned saw shimmers briskly up top while its low end breathes slowly. You can hear the same beating between two distinct notes under "Hear the difference" in <a href="/chords/#sound">Chords</a>.</p>
 <aside class="deriv" aria-label="Beat frequency">
 <h3>The beat formula</h3>
 <div class="eq">beat = f·(2^(c/1200) − 1) ≈ f·c/1731   (Hz, for c cents)</div>
-<p>1,731 is 1,200 / ln(2), the small-angle linear step from cents to a frequency ratio. 7 cents at 440 Hz: 1.78 Hz. At A2 (110 Hz): 0.45 Hz.</p>
+<p>Here 1,731 is 1,200 / ln(2), the small-angle conversion from cents to a frequency ratio. At 440 Hz, 7 cents beats at 1.78 Hz; two octaves lower at A2 (110 Hz), it slows to 0.45 Hz.</p>
 </aside>
-<p>Szabo's thesis puts the seven voices at about −202, −112, −34, 0, +34, +104 and +177 cents with Detune all the way up. Because the gaps are uneven, the beats never line up into one obvious pulse. The voices also start at random points in their cycles, so they add up more slowly than you'd expect. Seven random-phase saws at equal level have √7 times the RMS amplitude of one, an 8.45 dB level increase.</p>
+<p>With the JP-8000's Detune slider maxed out, Szabo measured the seven voices at roughly −202, −112, −34, 0, +34, +104, and +177 cents. Because those gaps are uneven, the beats never lock into a single obvious throb. Each voice also starts at a random point in its cycle, so their combined volume grows more gently than simple addition: seven equal-level random-phase saws produce √7 times the RMS (root-mean-square, average energy) amplitude of one saw, an 8.45 dB boost.</p>
 </div>
 <div>
 <div class="tool">
@@ -430,7 +488,7 @@ header.hero{background:var(--night)}
 <div class="ctl"><label for="uniM">Side level</label><input type="range" id="uniM"><output id="uniMO"></output></div>
 <div class="ctl"><label for="uniF">Pitch</label><input type="range" id="uniF"><output id="uniFO"></output></div>
 <div class="pre"><button type="button" data-upre="2,3.5,100,440,even">Two VCOs, 7¢ apart</button><button type="button" data-upre="3,12,80,220,even">Three, ±12¢</button><button type="button" data-upre="7,30,70,220,szabo">Supersaw, light</button><button type="button" data-upre="7,177,80,220,szabo">Supersaw, max</button></div>
-<p class="note"><b>Toy assumptions.</b> Spread is the cents of the highest voice. The JP-8000 pattern scales Szabo's seven measured offsets linearly so the highest voice sits at the spread; the real Detune fader is nonlinear. With fewer than seven voices it uses the middle ones first. Voices are anti-aliased saws with random start phase; the loudness trace uses their first 8 harmonics. No highpass.</p>
+<p class="note"><b>Toy assumptions.</b> Spread sets the detune of the highest voice in cents. The JP-8000 mode scales Szabo's seven measured offsets linearly up to that spread (the hardware's real Detune fader uses a nonlinear curve). Choosing fewer than seven voices keeps the inner ones first. Audio uses anti-aliased saws with random starting phases and no highpass filter; the loudness trace sums their first 8 harmonics.</p>
 </div>
 </div>
 </div></section>
@@ -467,7 +525,7 @@ header.hero{background:var(--night)}
 <section class="band alt" id="changed"><div class="wrap two">
 <div>
 <h2>What changed</h2>
-<p>Analog circuits dominated early commercial synthesizers, but digital instruments such as the Synclavier and the 1979 Fairlight CMI came before the DX7. The DX7 made digital synthesis mass-market and sold by the hundred thousand. Most of the forty years since have gone into making that arithmetic sound like the old circuits. The work has meant reducing aliasing, closing feedback loops without a delay, and lately, learning circuits straight from recordings.</p>
+<p>Analog circuits ruled early commercial synthesizers, though pioneering digital systems like the Synclavier and the 1979 Fairlight CMI arrived before Yamaha's DX7. The DX7 took digital synthesis mainstream, selling by the hundred thousand. Much of the forty years since has gone into coaxing that clean arithmetic to behave like old analog hardware: taming aliasing, closing filter feedback loops without a sample of lag, and more recently, training neural networks on circuits straight from audio recordings.</p>
 </div>
 <ol class="tl" id="tl"></ol>
 </div></section>
@@ -480,11 +538,11 @@ header.hero{background:var(--night)}
 <section class="band alt" id="reading"><div class="wrap">
 <h2>Further reading</h2>
 <div class="books">
-<p><b>Trevor Pinch and Frank Trocco, <i>Analog Days</i> (Harvard University Press, 2002).</b> How the Moog synthesizer came to be, told through interviews with Moog, Buchla and the musicians around them. If you want to know why synths look the way they do, start here. It reads like a story.</p>
-<p><b>John Chowning and David Bristow, <i>FM Theory and Applications</i> (Yamaha Music Foundation, 1986).</b> FM explained by the man who found it, written for DX7 owners. It covers the ratios, the algorithms and the Bessel tables, and most of its patches still work on a Digitone.</p>
-<p><b>Curtis Roads, <i>The Computer Music Tutorial</i> (MIT Press, 1996; second edition 2023).</b> The standard reference on digital synthesis, from oscillators and sampling to physical modeling. It's huge, but you can read any chapter on its own.</p>
-<p><b>Vadim Zavalishin, <i>The Art of VA Filter Design</i> (Native Instruments, free PDF).</b> How to turn an analog filter circuit into code without the one-sample delay that throws off this page's ladder. It's math-heavy, and the clearest explanation of zero-delay feedback I know.</p>
-<p><b>Mark Vail, <i>The Synthesizer</i> (Oxford University Press, 2014).</b> A hands-on guide to synthesis and playing technique from a long-time <i>Keyboard</i> magazine writer, with plenty of history and interviews along the way.</p>
+<p><b>Trevor Pinch and Frank Trocco, <i>Analog Days</i> (Harvard University Press, 2002).</b> The origin story of the Moog synthesizer, told through interviews with Moog, Buchla, and the musicians who first patched them. If you want to understand why synths look and feel the way they do, start here. It reads like a novel.</p>
+<p><b>John Chowning and David Bristow, <i>FM Theory and Applications</i> (Yamaha Music Foundation, 1986).</b> FM explained by its discoverer, written straight for DX7 players. It walks through ratios, algorithms, and Bessel tables, and most of its patches translate cleanly to a modern Digitone.</p>
+<p><b>Curtis Roads, <i>The Computer Music Tutorial</i> (MIT Press, 1996; second edition 2023).</b> The encyclopedic reference on digital synthesis, spanning oscillators, sampling, and physical modeling. It is huge, yet every chapter stands comfortably on its own.</p>
+<p><b>Vadim Zavalishin, <i>The Art of VA Filter Design</i> (Native Instruments, free PDF).</b> A deep dive into turning analog filter circuits into code without the one-sample lag that bends this page's ladder. It is math-heavy, and still the clearest guide to zero-delay feedback in print.</p>
+<p><b>Mark Vail, <i>The Synthesizer</i> (Oxford University Press, 2014).</b> A practical tour of synthesis techniques and playing craft from a longtime <i>Keyboard</i> magazine writer, packed with history and artist interviews.</p>
 </div>
 </div></section>
 
@@ -906,7 +964,7 @@ function makeOsc(meth){/* returns stateful generator(f, fs) */
 }
 function noteName(f){const m=69+12*Math.log2(f/440),r=Math.round(m);if(Math.abs(m-r)>0.05)return '';return ' ('+['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'][r%12]+(Math.floor(r/12)-1)+')'}
 function aliasDescription(fold,f0){
-  if(fold===0)return 'DC';
+  if(fold===0)return '0 Hz (DC)';
   const ratio=fold/f0,nearest=Math.round(ratio);
   return nearest>0&&Math.abs(ratio-nearest)<1e-9?`existing harmonic ${nearest} of the note`:'a frequency between the note\'s harmonics';
 }
@@ -1003,31 +1061,31 @@ observe(uniSvg,drawUni);
 
 /* ======================= 7. HISTORY + OPEN QUESTIONS ======================= */
 const TL=[
-['1964','Moog and Deutsch','Moog builds circuits with Herb Deutsch in Trumansburg, New York.'],
-['1965','Four stages','After talks with Ussachevsky, Moog builds an envelope with stages T1, T2, Esus and T3. ARP later renames them ADSR. Buchla assembles his modules into the Series 100 system the same year.'],
-['1966','Moog files the ladder','Patent 3,475,623, filed Oct 10, 1966, issued Oct 28, 1969. EMS later built a diode ladder to work around it.'],
-['1967','Chowning hears FM','On the mainframe in Stanford\'s AI Lab, vibrato pushed too fast to hear as wobble turns into a new sound. <span class="unc">Sources give different years</span>'],
-['1970','Minimoog Model D','Ladder filter and three VCOs in a box sold through music stores. Over 12,000 made through 1981.'],
-['1973','The FM paper','"The Synthesis of Complex Audio Spectra by Means of Frequency Modulation", JAES 21(7).'],
-['1975','Stanford licenses FM to Yamaha','Stanford\'s archive holds a license agreement dated 19 Mar 1975; other sources say 1973 or 1974. <span class="unc">Sources disagree</span> The patent, US 4,018,121, issued Apr 19, 1977.'],
-['1978','Audio on videotape','Sony\'s PCM-1600 launches, recording digital audio as video. The 44.1 kHz rate of these video-based recorders becomes the CD rate. <span class="unc">Sources disagree: 1978 or 1979</span>'],
-['1983','DX7','May 1983, $1,995: six operators, 32 algorithms, 16 voices, and the first synth to sell more than 100,000 units.'],
-['1994','Physical modeling','Yamaha introduces the VL1 in the US at NAMM, built on Stanford\'s waveguide synthesis.'],
-['1995','"Virtual analog"','Clavia\'s Nord Lead coins the term: analog subtractive synthesis computed on DSPs.'],
-['1996','Analysis meets DSP','Stilson and Smith present a digital analysis of the Moog VCF and a method for alias-free classic waveforms.'],
-['1997','Supersaw','Roland JP-8000: seven detuned saws in one oscillator.'],
-['2001','BLEP','Brandt: band-limited steps, used for hard sync without aliasing.'],
-['2004','Nonlinear ladder','Huovilainen models the tanh in every ladder stage.'],
-['2007','polyBLEP','Välimäki and Huovilainen: a short polynomial correction instead of a table.'],
-['2018','Digitone','Elektron: four-operator FM in eight algorithms, with a subtractive filter after it. Digitone II follows in 2024.'],
-['2020','Zero-delay feedback','Zavalishin\'s <i>The Art of VA Filter Design</i> (rev. 2.1.2, February 2020) works through delay-free filter loops.'],
-['2020','DDSP','Engel and colleagues make oscillators and filters differentiable, so neural networks can drive classic DSP.']];
+['1964','Moog and Deutsch','Moog builds his first modular circuits with Herb Deutsch in Trumansburg, New York.'],
+['1965','Four stages','After talks with Ussachevsky, Moog designs an envelope with stages T1, T2, Esus, and T3 (later renamed ADSR by ARP). Buchla assembles his modules into the Series 100 system the same year.'],
+['1966','Moog files the ladder','Patent 3,475,623, filed Oct 10, 1966 and issued Oct 28, 1969. British maker EMS later builds a diode ladder to sidestep the patent.'],
+['1967','Chowning hears FM','On the mainframe in Stanford\'s AI Lab, vibrato pushed past audio speed fuses into a brand-new tone colour. <span class="unc">Sources give different years</span>'],
+['1970','Minimoog Model D','A ladder filter and three VCOs packed into a portable keyboard sold in regular music stores. Over 12,000 are built through 1981.'],
+['1973','The FM paper','"The Synthesis of Complex Audio Spectra by Means of Frequency Modulation", published in JAES 21(7).'],
+['1975','Stanford licenses FM to Yamaha','Stanford\'s archive holds a license agreement dated 19 Mar 1975, though other accounts say 1973 or 1974. <span class="unc">Sources disagree</span> The patent, US 4,018,121, issues Apr 19, 1977.'],
+['1978','Audio on videotape','Sony\'s PCM-1600 launches, storing digital audio inside video frames. The 44.1 kHz rate of these video-based recorders becomes the CD standard. <span class="unc">Sources disagree: 1978 or 1979</span>'],
+['1983','DX7','May 1983, $1,995: six operators, 32 algorithms, 16 voices, and the first synthesizer to top 100,000 units sold.'],
+['1994','Physical modeling','Yamaha unveils the VL1 in the US at NAMM, built on Stanford\'s waveguide synthesis (simulating vibrating tubes and strings with delay lines).'],
+['1995','"Virtual analog"','Clavia\'s Nord Lead coins the phrase: classic analog subtractive synthesis computed on digital signal processors (DSPs).'],
+['1996','Analysis meets DSP','Stilson and Smith publish a digital analysis of the Moog voltage-controlled filter (VCF) alongside a method for alias-free classic waveforms.'],
+['1997','Supersaw','Roland JP-8000 packs seven detuned saw waves into a single oscillator.'],
+['2001','BLEP','Brandt introduces band-limited steps, enabling hard sync (forcing one oscillator to restart whenever another cycles) without harsh aliasing.'],
+['2004','Nonlinear ladder','Huovilainen models the tanh saturation inside every stage of the ladder.'],
+['2007','polyBLEP','Välimäki and Huovilainen replace the BLEP lookup table with a compact polynomial correction.'],
+['2018','Digitone','Elektron pairs four-operator FM (eight algorithms) with a subtractive filter. Digitone II arrives in 2024.'],
+['2020','Zero-delay feedback','Zavalishin\'s <i>The Art of VA Filter Design</i> (rev. 2.1.2, February 2020) codifies delay-free digital filter loops.'],
+['2020','DDSP','Engel and colleagues introduce Differentiable Digital Signal Processing (DDSP), making oscillators and filters differentiable so neural networks can steer classic DSP blocks.']];
 $('tl').innerHTML=TL.map(([y,h,p])=>`<li><b>${y}</b><p><strong>${h}</strong>${p}</p></li>`).join('');
 const QS=[
-['Zero-delay feedback, but at what cost?','The one-sample delay in a simple digital feedback loop is why the ladder on this page starts singing early. A zero-delay-feedback filter solves the loop exactly at every sample. For a clean, linear filter that\'s cheap algebra. Put tanh inside the loop and it becomes a small equation to solve over and over, often with Newton\'s method, and how long that takes depends on the signal. How much CPU per voice to spend on accuracy is still each designer\'s trade-off.'],
-['Can a neural network learn a circuit?','One approach trains a network on recordings and treats the circuit as a black box. Another, DDSP, keeps real oscillators and filters and only learns how to turn the knobs. Both still struggle with aliasing inside the learned parts, with knob settings nobody recorded, and with running in real time. A 2026 DAFx paper points out that digital ladder filters are still mostly judged on their linear response, which misses the nonlinear behaviour that makes them sound like ladders.'],
-['What do people actually hear as "analog"?','The usual candidates are oscillators that start each note at a random point in their cycle, slow drift, small differences between voices, filter saturation and noise. I couldn\'t find a large, peer-reviewed blind test. The evidence I found is small: an undergraduate A/B test in which listeners couldn\'t pick out the analog synth, plus magazine polls. <span class="unc">Thin evidence</span>'],
-['Is aliasing sometimes the point?','Szabo found that the JP-8000\'s saws weren\'t band-limited. Some of a much-loved sound may be exactly what modern, cleaner oscillators remove. If so, "more accurate" is a strange goal.']];
+['Zero-delay feedback, at what cost?','A one-sample lag in a basic digital feedback loop is why this page\'s ladder starts singing early. Zero-delay-feedback filters solve the loop cleanly at every sample. For a pure linear filter, that takes cheap algebra. Drop tanh saturation inside the loop, though, and each sample requires solving a nonlinear equation repeatedly (often with Newton\'s method, an iterative solver), whose workload changes with the signal. Deciding how much CPU per voice to spend on accuracy remains an open trade-off for every synth designer.'],
+['Can a neural network learn a circuit?','One camp trains a network straight on audio recordings, treating the circuit as a black box. Another, DDSP, keeps real oscillators and filters and lets the network learn how to turn the knobs. Both approaches still wrestle with aliasing inside learned layers, unfamiliar knob combinations never seen in training, and strict real-time latency budgets. A 2026 Digital Audio Effects (DAFx) paper notes that digital ladder filters are still judged mostly by their linear curves, overlooking the nonlinear saturation that gives real ladders their character.'],
+['What do people actually hear as "analog"?','The usual suspects are free-running oscillators that begin each note at a random phase, slow thermal drift, subtle voice-to-voice mismatches, filter saturation, and circuit noise. Large, peer-reviewed blind tests are hard to find. The published evidence here is thin: an undergraduate A/B listening test where listeners could not reliably spot the analog synth, alongside informal magazine polls. <span class="unc">Thin evidence</span>'],
+['Is aliasing sometimes the point?','Szabo found that the JP-8000\'s celebrated supersaw was not band-limited at all. Part of what players love about classic digital synths may be the exact grit modern, cleaner oscillators scrub away. When imperfection is the signature, chasing mathematical purity becomes a curious target.']];
 $('qs').innerHTML=QS.map(([h,p])=>`<div class="card"><h3>${h}</h3><p>${p}</p></div>`).join('');
 
 
