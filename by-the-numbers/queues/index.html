@@ -242,8 +242,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <p>Here is a trick that works on almost anything with a line. Count how fast things arrive and how long each one stays. Multiply, and you know how many are inside.</p>
 <div class="eq">L = λ · W</div>
 <p>A supermarket that lets in two shoppers a minute, each staying fifteen minutes, holds thirty shoppers on average. You don't need to know the layout, how many tills are open or who is holding up the deli counter. A service handling 2,000 queries a second, each holding a database connection for 4 ms, keeps eight connections busy. Same arithmetic.</p>
-<p>People leaned on this long before anyone proved it in general. John Little published the proof in 1961. He had been the first doctoral student in operations research in the United States, and was then a young professor at the Case Institute of Technology in Cleveland.</p>
-<p>Until then it was a formula that kept turning up in specific queue models, with no general proof. He lived to 96.</p>
+<p>People leaned on this long before anyone proved it in general. Until John Little published a general proof in 1961, it was a formula that kept turning up in specific queue models without one.</p>
 <div class="math"><b>Why it works.</b> Draw every request as a bar from when it arrives to when it leaves, like the figure on the right. At any moment, the number of bars you cut through is how many are inside. Now add up the area of all the bars. You can sum it column by column (average number inside × time) or bar by bar (number of requests × average time each). It's the same area either way, so the two have to match.</div>
 <p>The catch is that it only talks about averages. Multiply p99 latency (the 99th percentile, slower than 99% of requests) by the request rate and you get nothing useful. Count only what got in: if you're shedding load, rejected requests never took up any room.</p>
 <p>Measure over a long window on a system that isn't growing. While a backlog is building, the formula describes the past, not what the next request will face. The agent preset shows this: 90-second tasks measured over a 48-second window don't add up.</p>
@@ -276,7 +275,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <p>where ρ (rho) is the share of time the cashier is busy. Try a few values. Half busy, you wait one service time. At 80%, four. At 90%, nine. At 99%, ninety-nine.</p>
 <p>Why does the denominator (1 − ρ) punish you so hard? Idle time is the only time a backlog can drain. At 80% busy the cashier is free 20% of the time; at 90% busy, only 10%. Any random clump of arrivals now takes twice as long to clear, and while it is clearing, more shoppers arrive.</p>
 <p>So the step from 80% to 90% more than doubles the wait. Going from 80% to 90% adds five service times of waiting, more than the first eighty points did (four). A database at 95% busy isn't efficient. It's one bad minute away from a very long line.</p>
-<p>Randomness is the other ingredient. In 1961, the same year as Little's proof, John Kingman, a young Cambridge mathematician in his early twenties, showed how much it matters. (He went on to run the University of Bristol.) His approximation works for any pattern of arrivals and service:</p>
+<p>Randomness is the other ingredient. In 1961, the same year as Little's proof, John Kingman showed how much it matters. His approximation works for any pattern of arrivals and service:</p>
 <div class="eq">W<sub>q</sub> ≈ ρ/(1−ρ) · (c<sub>a</sub>² + c<sub>s</sub>²)/2 · τ</div>
 <p>Here c is the standard deviation divided by the mean (the coefficient of variation), so c² = variance / mean². The two c² terms measure how uneven the arrival gaps and service times are. Clockwork intervals have zero spread (c² = 0); memoryless random intervals have standard deviation equal to the mean (c² = 1); bursty traffic or mixed query sizes push c² above 1. Because they multiply the utilization term, smoothing things out works like adding capacity. Split long queries from short ones, or spread out bursty clients, and the line shrinks as if you'd bought hardware.</p>
 <p>If everything were perfectly regular there would be no line at all, even at 99% busy. Nothing real works that way, but it tells you where the waiting comes from.</p>
@@ -306,7 +305,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <p>Ever notice that the other line always moves faster? With three checkouts, it usually does. The chance that yours is the fastest is only one in three.</p>
 <p>Airport security gets around this with one long snake feeding every lane. It looks worse and works far better.</p>
 <p>With 8 lanes, 80% busy and a minute per traveler, the shared snake averages about 17 seconds of waiting. Eight separate lines average four minutes, fourteen times longer. With one line, no lane sits idle while people are stuck behind a slow traveler next door.</p>
-<p>The math behind this comes from Copenhagen. In 1908 the Copenhagen Telephone Company hired a schoolteacher named Agner Krarup Erlang. Its chief engineer, Johan Jensen (the Jensen of Jensen's inequality), had met him through the Danish mathematical association, and he put Erlang in charge of a new lab.</p>
+<p>The math behind this comes from Copenhagen. In 1908 the Copenhagen Telephone Company hired Agner Krarup Erlang and put him in charge of a new lab to study its exchanges.</p>
 <p>By 1909 Erlang had shown that phone calls arrive at random in exactly the sense this page uses. By 1917 he had a formula for the chance a call is lost or has to wait. Your service asks the same question about database connections.</p>
 <div class="eq">W<sub>q</sub> = C(c, a) / (cμ − λ)</div>
 <p>Here c is the number of servers, μ = 1/τ is one server's service rate, and a = λ/μ is how many servers are busy on average (Little's Law again). The denominator cμ − λ is the pool's spare capacity, and C is Erlang's formula for the chance an arrival has to wait at all. Bigger pools can also run hotter for the same wait. That is why huge call centers look so efficient.</p>
@@ -570,10 +569,8 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <h2>Sources</h2>
 <ul class="src">
 <li><a href="https://doi.org/10.1287/opre.9.3.383">Little (1961), A Proof for the Queuing Formula: L = λW, Operations Research 9(3)</a></li>
-<li><a href="https://www.informs.org/Explore/History-of-O.R.-Excellence/Biographical-Profiles/Little-John-D.-C">INFORMS biographical profile: John D.C. Little</a></li>
 <li><a href="https://people.cs.umass.edu/~emery/classes/cmpsci691st/readings/OS/Littles-Law-50-Years-Later.pdf">Little (2011), Little's Law as Viewed on Its 50th Anniversary</a></li>
 <li><a href="https://doi.org/10.1017/S0305004100036094">Kingman (1961), The single server queue in heavy traffic</a></li>
-<li><a href="https://mathshistory.st-andrews.ac.uk/Biographies/Kingman/">MacTutor: John Kingman</a></li>
 <li><a href="https://arxiv.org/abs/2206.09844">Boon, Janssen, van Leeuwaarden (2022), heavy-traffic limit of the G/G/1 wait</a></li>
 <li><a href="https://www.informs.org/Explore/History-of-O.R.-Excellence/Biographical-Profiles/Erlang-Agner-Krarup">INFORMS biographical profile: Agner Krarup Erlang</a></li>
 <li><a href="https://wiki.postgresql.org/wiki/Number_Of_Database_Connections">PostgreSQL wiki: Number Of Database Connections</a></li>
