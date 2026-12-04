@@ -1,0 +1,2522 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Game Theory by the Numbers | Ashita AI</title>
+<link rel="icon" href="/assets/images/favicon.ico">
+<link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
+<meta name="description" content="Almost every famous dilemma is the same 2×2 payoff table with the numbers moved. Explore Nash equilibria, Hawk-Dove, repeated play, zero-determinant strategies, El Farol, Aumann's correlated equilibria, linear programming duality, Ellsberg's urns, quantum games and Braess's paradox.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;
+--paper:#f5f6f0;--card:#fbfbf8;
+--ink:#141824;--muted:#555a6c;
+--line:#dad7cf;
+--indigo:#4350b6;--navy:#2c4a6e;--night:#0a0e21;--accent:#2C4A6E;
+--c1:#4856bd;--c2:#c25237;--c3:#008e95;
+--c4:#d09033;--c5:#a5458a;--c6:#4e9a52;
+--terra-t:#a7391e;--teal-t:#00747a;--ochre-t:#915c08;
+--plum-t:#913378;--sage-t:#2f7434;--band:#ecede6;
+--font-display:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+--font-mono:var(--font-display)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;padding-top:env(safe-area-inset-top,0px);background:var(--paper);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--font-display);font-weight:600;letter-spacing:-.02em;line-height:1.25;text-wrap:balance;margin:0 0 .45em}
+h1{font-size:clamp(26px,5vw,36px)}
+h2{font-size:clamp(20px,3.4vw,24px)}
+h3{font-size:17px;letter-spacing:-.01em;margin-top:1.3em}
+p{margin:0 0 1em;max-width:66ch}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--indigo);outline-offset:2px}
+.mono,.big,.ms b,output,.stats b,.tl b,.eq{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.gutter{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.site-nav{max-width:1240px;margin:0 auto;padding:1rem 0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.site-nav img{height:64px;width:auto;display:block}
+.site-nav ul{list-style:none;margin:0 0 0 auto;padding:0;display:flex;gap:1.5rem;flex-wrap:wrap;max-width:none}
+.site-nav li{margin:0}
+.site-nav a{color:#000;font-family:var(--font-mono);font-size:14px;font-weight:500;text-decoration:underline}
+.site-nav a:hover{color:var(--accent)}
+.band{padding-block:clamp(32px,4.5vw,68px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));border-top:1px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{border-top:0;padding-top:clamp(20px,3vw,36px);padding-bottom:20px}
+.hero .top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:10px 44px;align-items:start}
+.hero .top>.head{grid-column:1/-1}
+.series{font:500 12px/1.4 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
+.series a{color:var(--accent);text-decoration:underline}
+.deck{font-size:18px;line-height:1.55;color:var(--ink);max-width:62ch}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px;margin-top:6px}
+.stats div{border-top:2px solid var(--ink);padding-top:8px}
+.stats b{display:block;font-weight:700;font-size:26px;line-height:1.15;color:var(--ink);white-space:nowrap}
+.stats span{font-size:14px;color:var(--muted);display:block;line-height:1.4}
+.herofig{margin-top:24px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:14px 16px}
+.herogrid{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:14px 20px;align-items:center}
+.heromap{position:relative;height:256px;background:var(--paper);border:1px solid var(--line);border-radius:10px;overflow:hidden;touch-action:none}
+.herostrip{position:relative;height:256px;background:var(--paper);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.heromap svg,.herostrip svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.heroctl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px 18px;align-items:center;margin-top:12px}
+.hro{font-family:var(--font-mono);font-size:13.5px;color:var(--muted);margin:10px 0 0;line-height:1.5}
+.hro b{color:var(--ink)}
+.hnote{font-size:13.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin:10px 0 0;max-width:none}
+/* nav */
+.toc{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;gap:2px;overflow-x:auto;padding:7px max(16px,env(safe-area-inset-left,0px));background:var(--paper);border-bottom:1px solid var(--line);scrollbar-width:thin}
+.toc a{flex:none;color:var(--muted);text-decoration:none;font-size:14.5px;padding:0 11px;min-height:44px;display:inline-flex;align-items:center;border-radius:8px;white-space:nowrap}
+.toc a:hover,.toc a:focus-visible{background:var(--card);color:var(--ink)}
+.toc a.on{background:var(--card);color:var(--ink);box-shadow:inset 0 -2px 0 var(--indigo)}
+/* layout */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:clamp(24px,4vw,56px);align-items:start}
+.tool{border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.4vw,24px);background:var(--card)}
+.tool+.tool{margin-top:18px}
+.tool h3:first-child{margin-top:0}
+.part{font-family:var(--font-mono);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--indigo);margin:0 0 6px}
+.res{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-bottom:6px}
+.big{font-weight:700;font-size:clamp(28px,4vw,42px);line-height:1.05;letter-spacing:-.03em;white-space:nowrap}
+.tag{font-weight:600;color:var(--indigo)}
+.sub{font-size:14.5px;color:var(--muted);margin:0 0 8px;max-width:none}
+.ms{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.4em,1fr));gap:8px 14px;margin:10px 0 4px}
+.ms div{border-top:1px solid var(--line);padding-top:6px}
+.ms b{display:block;font-size:16.5px;line-height:1.25;white-space:nowrap}
+.ms span{font-size:13.5px;color:var(--muted);line-height:1.35;display:block}
+.ctl{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 5.8em;align-items:center;gap:4px 12px;margin:2px 0}
+.ctl label{font-size:14.5px}
+.ctl output{text-align:right;white-space:nowrap;font-weight:600;font-size:14.5px}
+input[type=range]{width:100%;height:42px;accent-color:var(--indigo);cursor:pointer;margin:0}
+.pre{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 6px}
+button,select{font:500 14px Inter,sans-serif;min-height:40px;padding:0 13px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--indigo)}
+button[aria-pressed=true]{border-color:var(--indigo);background:color-mix(in srgb,var(--indigo) 10%,var(--paper));box-shadow:inset 0 0 0 1px var(--indigo);color:var(--ink);font-weight:600}
+.fig{position:relative;min-height:240px;margin-top:10px}
+.fig.tall{min-height:290px}
+.fig.short{min-height:190px}
+.fig.xs{min-height:92px}
+.fig.plane{min-height:300px;touch-action:none}
+.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+svg text{font:12px Inter,sans-serif;fill:var(--muted)}
+svg text.n{font-family:var(--font-mono);font-size:11.5px}
+svg text.k{fill:var(--ink);font-weight:600}
+.eq{font-size:14.5px;line-height:1.55;background:var(--card);border-left:3px solid var(--indigo);padding:10px 14px;border-radius:0 8px 8px 0;margin:0 0 1em;overflow-x:auto}
+details.aside{border:1px solid var(--line);border-radius:10px;background:var(--card);margin:0 0 1em;max-width:66ch}
+details.aside summary{cursor:pointer;padding:12px 14px;font-weight:600;min-height:44px;color:var(--indigo)}
+details.aside>div{padding:0 14px 6px}
+details.aside p{font-size:15.5px}
+.note{font-size:13.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin:12px 0 0;max-width:none}
+.note b{color:var(--ink);font-weight:600}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin:8px 0 0}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.key i{display:inline-block;width:16px;height:4px;border-radius:2px}
+.key i.dot{width:10px;height:10px;border-radius:50%}
+.key i.ring{width:10px;height:10px;border-radius:50%;background:transparent;border:2px solid var(--ink)}
+.key i.dash{height:0;border-top:2px dashed var(--ink);background:transparent}
+.flag{display:inline-block;font:500 11.5px/1.3 var(--font-mono);letter-spacing:.03em;padding:2px 8px;border-radius:999px;border:1px solid color-mix(in srgb,var(--ochre-t) 38%,var(--line));background:color-mix(in srgb,var(--c4) 14%,var(--card));color:var(--ochre-t);vertical-align:1px;margin-left:5px;white-space:nowrap}
+.rows{display:grid;gap:7px;margin-top:10px}
+.row{display:grid;grid-template-columns:9.5em minmax(0,1fr) 4.6em;gap:10px;align-items:center;font-size:14px}
+.bar{height:16px;background:var(--line);border-radius:4px;position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--c1);border-radius:4px}
+.row.me .bar i{background:var(--c3)}
+.row.me{font-weight:600}
+.row em{font-style:normal;text-align:right;white-space:nowrap;font-family:var(--font-mono);font-size:13.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card h3{margin:0 0 6px}
+.card p{font-size:15.5px;margin:0}
+.q{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.pq .inp{display:flex;gap:8px;margin:10px 0;align-items:center;flex-wrap:wrap}
+.pq input[type=number]{width:7.5em;min-height:40px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--paper);font:600 15px var(--font-mono);color:var(--ink)}
+.pq .ans{font-size:14.5px;border-top:1px solid var(--line);padding-top:10px;margin-top:8px}
+.pq .ans b.ok{color:var(--teal-t)}
+.pq .ans b.no{color:var(--terra-t)}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:18px;padding:13px 0;border-top:1px solid var(--line)}
+.tl b{font-size:19px;line-height:1.15;color:var(--indigo)}
+.tl p{margin:0;font-size:15.5px}
+.tl strong{display:block;margin-bottom:2px}
+.books p{max-width:72ch}
+.src{font-size:14px;columns:2 340px;column-gap:40px;padding-left:1.3em}
+.src li{margin-bottom:6px;break-inside:avoid}
+.verified{font-size:14.5px;color:var(--muted);margin-top:14px;max-width:none}
+.more{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;max-width:none;margin:18px 0 0;border-top:1px solid var(--line);padding-top:12px}
+.more .grp{font:500 12px/1 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);flex-basis:100%;margin-top:10px}
+.more .grp:first-child{margin-top:0}
+footer.site-foot{background:transparent;color:var(--ink);font-size:14px;border-top:1px solid #000;padding-block:2rem}
+.site-foot .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px}
+.site-foot p{margin:0;max-width:none}
+.site-foot a{color:var(--accent)}
+aside.sidebar{background:var(--card,var(--surface,#fff));border:1px solid var(--line,#d8dad0);border-left:3px solid var(--accent,var(--indigo,#2C4A6E));border-radius:0 10px 10px 0;padding:13px 16px;margin:1.1em 0 1.3em;max-width:66ch;font-size:14.5px;line-height:1.58}
+aside.sidebar .sb-k{font:600 11.5px/1.3 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--accent,var(--indigo,#2C4A6E));margin:0 0 8px}
+aside.sidebar dl{margin:0;display:grid;gap:7px}
+aside.sidebar .sb-row{margin:0}
+aside.sidebar dt{display:inline;font-weight:600;color:var(--ink,#141824)}
+aside.sidebar dt::after{content:": ";color:var(--muted,#555);font-weight:400}
+aside.sidebar dd{display:inline;margin:0;color:var(--muted,#555)}
+aside.sidebar p{margin:0 0 .55em;font-size:14.5px;max-width:none;color:var(--muted,#555)}
+aside.sidebar p:last-child{margin-bottom:0}
+/* Tool-specific components */
+.mat-tbl{border-collapse:separate;border-spacing:6px;margin:8px 0 10px;width:100%}
+.mat-tbl th{font:600 12.5px var(--font-mono);color:var(--muted);text-align:center;padding:2px 4px}
+.mat-tbl td{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:6px 8px;text-align:center}
+.mat-pair{display:inline-flex;align-items:center;gap:4px;justify-content:center}
+.mat-in{width:4.1em;padding:5px 4px;border:1px solid var(--line);border-radius:6px;background:var(--card);font:600 14px var(--font-mono);text-align:center;color:var(--ink)}
+.mat-in.r{border-bottom:2px solid var(--c1)}
+.mat-in.c{border-bottom:2px solid var(--c2)}
+.mat-in.z{width:4.8em;border-bottom:2px solid var(--indigo)}
+.split2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:8px}
+.dots100{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:4px;margin-top:8px}
+.dots100 i{display:block;aspect-ratio:1;border-radius:50%;background:var(--line)}
+.dots100 i.in{background:var(--c1)}
+.worlds{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.wchip{font:500 13px/1.2 var(--font-mono);padding:4px 8px;border-radius:6px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+.wchip.real{border:2px solid var(--indigo);font-weight:700;background:color-mix(in srgb,var(--indigo) 10%,var(--card))}
+.wchip.out{opacity:.32;text-decoration:line-through;background:transparent}
+.kids{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:12px 0 8px}
+.kid{display:flex;flex-direction:column;align-items:center;gap:4px;font:500 12.5px var(--font-mono);color:var(--muted)}
+.kid .stepped{color:var(--teal-t);font-weight:700}
+.ell-q{border-top:1px solid var(--line);padding:10px 0}
+.ell-q:first-of-type{border-top:0;padding-top:4px}
+.ell-q p{margin:0 0 8px;font-size:15px;max-width:none}
+.ell-res{border-radius:10px;padding:12px 14px;margin-top:10px;border:1px solid var(--line);background:var(--paper);font-size:14.5px;line-height:1.55}
+.ell-res.inc{border-color:color-mix(in srgb,var(--c2) 45%,var(--line));background:color-mix(in srgb,var(--c2) 8%,var(--card))}
+.ell-res.con{border-color:color-mix(in srgb,var(--c3) 45%,var(--line));background:color-mix(in srgb,var(--c3) 8%,var(--card))}
+.pill-ok{display:inline-block;font:600 12.5px var(--font-mono);padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--c3) 14%,var(--paper));color:var(--teal-t)}
+.pill-no{display:inline-block;font:600 12.5px var(--font-mono);padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--c2) 14%,var(--paper));color:var(--terra-t)}
+.zd-probs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0}
+.zd-probs div{border:1px solid var(--line);border-radius:8px;padding:7px 8px;background:var(--paper);text-align:center}
+.zd-probs b{display:block;font:700 16px var(--font-mono);color:var(--ink)}
+.zd-probs span{font:500 12px var(--font-mono);color:var(--muted)}
+.drag-dot{cursor:grab}
+.drag-dot:active{cursor:grabbing}
+.wc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:20px}
+@media(max-width:900px){.two,.hero .top,.herogrid,.split2,.wc-grid{grid-template-columns:minmax(0,1fr)}.heroctl{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.ctl{grid-template-columns:minmax(0,1fr) 5.4em}.ctl input{grid-column:1/-1;grid-row:2}.row{grid-template-columns:7.6em minmax(0,1fr) 4.2em}.stats b{font-size:22px}.deck{font-size:17px}body{font-size:16px}.tl li{grid-template-columns:3.8em minmax(0,1fr);gap:12px}.tl b{font-size:17px}.ms b{white-space:normal}.dots100{grid-template-columns:repeat(10,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+@media print{.toc{display:none}.band{break-inside:auto;padding-block:16px}.tool,.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="gutter"><div class="site-nav">
+  <a href="/" style="border:none"><img src="/assets/images/ashita.jpg" alt="Ashita AI"></a>
+  <ul>
+    <li><a href="/">Home</a></li>
+    <li><a href="/blog/">Blog</a></li>
+    <li><a href="/by-the-numbers/">By the Numbers</a></li>
+    <li><a href="/about/">About</a></li>
+    <li><a href="/contact/">Contact</a></li>
+  </ul>
+</div></header>
+
+<header class="band hero" id="top">
+<div class="wrap">
+<div class="top">
+<div class="head">
+<p class="series"><a href="/by-the-numbers/">By the Numbers</a> / Game Theory</p>
+<h1>Game Theory by the Numbers</h1>
+</div>
+<div>
+<p class="deck">Early in 1950, two mathematicians at the RAND Corporation, Merrill Flood and Melvin Dresher, drew a little table of payoffs and asked two colleagues to play it a hundred times. Theory said both should take the selfish choice every round. They mostly didn't, and that small table became the most argued-over object in social science.</p>
+<p class="deck">Almost every famous dilemma is that same 2×2 table with the numbers moved. Sliding two payoffs turns the Prisoner's Dilemma into biology's Hawk-Dove contest; repeating it, adding players, or hiding information transforms what counts as rational. Beneath all those shifts runs a single question: what can players guarantee when they know what the other side knows?</p>
+</div>
+<div class="stats">
+<div><b>~1 page</b><span>Length of John Nash's 1950 PNAS paper (printed across pages 48–49), which defined equilibrium points and proved every finite game has one.</span></div>
+<div><b>60 of 100</b><span>Rounds of mutual cooperation in the first Prisoner's Dilemma experiment, where theory predicted none. Two players flipping coins would manage about 25.</span></div>
+<div><b>4/3</b><span>Worst case for selfish drivers on roads whose delay grows in a straight line with traffic: a commute a planner could make in 30 minutes takes at most 40.</span></div>
+<div><b>&lt; $150</b><span>Cloud computing needed to train Pluribus, which beat elite professionals at six-player poker in 2019.</span></div>
+</div>
+</div>
+<div class="herofig">
+<div class="herogrid">
+<div class="heromap" id="hMapBox"><svg id="hMap" role="img" aria-label="Interactive 2x2 game map over sucker's payoff S and temptation T; drag the dot or use arrow keys to move across Prisoner's Dilemma, Snowdrift, Stag Hunt and Harmony"></svg></div>
+<div class="herostrip"><svg id="hSim" role="img" aria-label="Seeded 160-player evolutionary trajectory showing cooperator share over 120 rounds"></svg></div>
+</div>
+<div class="heroctl">
+<div class="ctl"><label for="hS">S, sucker's payoff</label><input type="range" id="hS" min="-1" max="1" step="0.02" value="-0.5"><output id="hSO">-0.50</output></div>
+<div class="ctl"><label for="hT">T, temptation</label><input type="range" id="hT" min="0" max="2" step="0.02" value="1.5"><output id="hTO">1.50</output></div>
+<button type="button" id="hReset">Reset to PD</button>
+</div>
+<p class="hro" id="hRead" aria-live="polite"></p>
+<p class="hnote">Drag the dot, use the sliders or the arrow keys. Mutual cooperation pays R = 1 and mutual defection P = 0, so only S and T move. Toy population: 160 players meet random partners; each round a few compare scores with a random other player and copy the better one with a probability proportional to the gap, plus 1% random switching. Seeded, so a run repeats exactly.</p>
+</div>
+</div>
+</header>
+
+<nav class="toc" aria-label="Sections" id="toc"><a href="#birth">A dilemma is born</a><a href="#map">One map</a><a href="#hawkdove">Hawk-Dove</a><a href="#future">Repeated play</a><a href="#zd">Zero-determinant</a><a href="#many">Many players</a><a href="#elfarol">El Farol</a><a href="#aumann">Aumann</a><a href="#lp">Zero-sum and LP</a><a href="#ellsberg">Ellsberg</a><a href="#quantum">Quantum games</a><a href="#recent">Last 20 years</a><a href="#practice">Practice</a><a href="#changed">What changed</a><a href="#open">Open questions</a><a href="#reading">Reading</a><a href="#sources">Sources</a></nav>
+
+<main>
+<!-- PART 1: BIRTH -->
+<section class="band" id="birth"><div class="wrap two">
+<div>
+<p class="part">Part 1</p>
+<h2>A table drawn at RAND, a story told at Stanford</h2>
+<p>RAND in 1950 was an Air Force think tank full of mathematicians paid to think about nuclear war, and the most fashionable tool in the building was a 1944 book by John von Neumann and Oskar Morgenstern, <i>Theory of Games and Economic Behavior</i>. It had solved two-person games where one side's gain is the other's loss, and it had a theory of coalitions. What it lacked was a satisfying answer for games where both sides could win or lose together, which is to say most of real life.</p>
+<p>John Nash had just proposed one. His 1950 paper in the <i>Proceedings of the National Academy of Sciences</i> ran to barely over a page (pages 48–49). It defined an equilibrium point as a set of strategies, one per player, where nobody can do better by changing only their own, and it proved that every finite game has at least one if players may randomize.</p>
+<p>Flood and Dresher wanted to know whether real people would find it. They built a game whose equilibrium was obviously bad for both players, and recruited colleagues Armen Alchian and John Williams to play it 100 times while writing down their thoughts.</p>
+<p>Mutual cooperation turned up in 60 of the 100 rounds. Williams cooperated early and kept cooperating; Alchian took longer to trust him, and their margin notes read like a quarrel between neighbors. Both defected near the end, when there was no future left to protect. Nash, shown the results, pointed out that a game repeated 100 times is a different game from the one-shot version, a remark this page returns to in the section on repeated play.</p>
+<p>The game got its name from Albert Tucker, who needed something vivid for a talk to psychologists at Stanford later that year. He told it as two prisoners questioned separately, each offered a deal to testify.</p>
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">Equilibrium terms</div>
+<dl>
+<div class="sb-row"><dt>Dominant strategy</dt><dd>A move that earns at least as much as every alternative no matter what the other player does (and strictly more in at least one case).</dd></div>
+<div class="sb-row"><dt>Nash equilibrium</dt><dd>A strategy for every player such that nobody can improve their payoff by changing only their own move.</dd></div>
+<div class="sb-row"><dt>Mixed strategy</dt><dd>Choosing randomly among moves with chosen probabilities, picked in equilibrium to leave the opponent indifferent.</dd></div>
+</dl>
+</aside>
+<h3>How to read a payoff table</h3>
+<p>Each cell holds two numbers: the row player's payoff, then the column player's. A best response is your best row given the other player's column. Draw an arrow from each cell toward the cell you'd rather switch to, and a <b>Nash equilibrium</b> is a cell no arrow leaves. If one of your strategies beats the other against everything the opponent might do, it <b>dominates</b>, and the Prisoner's Dilemma is the game where defecting dominates for both players even though both prefer mutual cooperation to mutual defection.</p>
+<p>Some games have no cell where the arrows stop. Matching pennies just circles. Nash's theorem rescues these by letting players mix, and the logic of a mixed equilibrium is backwards from what most people expect: you choose your odds to make your <i>opponent</i> indifferent, because an opponent who strictly preferred one move would exploit any predictable pattern of yours. <a href="/by-the-numbers/randomness/#coins">Randomness by the Numbers</a> covers the coin flips themselves; here the coin's bias is the strategy.</p>
+<details class="aside"><summary>The one piece of matrix algebra you need, as a weighted average</summary><div>
+<p>Suppose the column player plays Left with probability q. Your expected payoff from Top is q × (Top, Left) + (1 − q) × (Top, Right): the row's two numbers averaged with weights q and 1 − q, exactly like a course grade where homework counts q and the exam counts the rest. Do this for every row and you have multiplied the payoff matrix by the column player's probability vector. That is all "matrix times vector" means in game theory: one weighted average per row.</p>
+<p>The mixed equilibrium sets two of those averages equal. For the row player to be indifferent between Top (payoffs a and b) and Bottom (c and d), q must solve q·a + (1 − q)·b = q·c + (1 − q)·d, which gives q = (d − b) / (a − b − c + d). The tool does exactly this arithmetic, once for each player, and reports the mix only if both answers land strictly between 0 and 1.</p>
+</div></details>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Payoff editor: arrows, dominance and equilibria</h3>
+<div class="pre" id="p1Pre">
+<button type="button" data-p1="pd" aria-pressed="true">Prisoner's Dilemma</button>
+<button type="button" data-p1="stag">Stag Hunt</button>
+<button type="button" data-p1="chicken">Chicken / Hawk-Dove</button>
+<button type="button" data-p1="bos">Battle of the Sexes</button>
+<button type="button" data-p1="mp">Matching Pennies</button>
+</div>
+<table class="mat-tbl" aria-label="2 by 2 payoff matrix editor">
+<thead><tr><th></th><th>Col: Left (q)</th><th>Col: Right (1−q)</th></tr></thead>
+<tbody>
+<tr><th>Row: Top (p)</th>
+<td><div class="mat-pair"><input class="mat-in r" type="number" step="0.5" id="r00" value="3" aria-label="Row Top Left"><span>,</span><input class="mat-in c" type="number" step="0.5" id="c00" value="3" aria-label="Col Top Left"></div></td>
+<td><div class="mat-pair"><input class="mat-in r" type="number" step="0.5" id="r01" value="0" aria-label="Row Top Right"><span>,</span><input class="mat-in c" type="number" step="0.5" id="c01" value="5" aria-label="Col Top Right"></div></td></tr>
+<tr><th>Row: Bottom (1−p)</th>
+<td><div class="mat-pair"><input class="mat-in r" type="number" step="0.5" id="r10" value="5" aria-label="Row Bottom Left"><span>,</span><input class="mat-in c" type="number" step="0.5" id="c10" value="0" aria-label="Col Bottom Left"></div></td>
+<td><div class="mat-pair"><input class="mat-in r" type="number" step="0.5" id="r11" value="1" aria-label="Row Bottom Right"><span>,</span><input class="mat-in c" type="number" step="0.5" id="c11" value="1" aria-label="Col Bottom Right"></div></td></tr>
+</tbody>
+</table>
+<div class="ms" id="p1Ms"></div>
+<div class="split2">
+<div>
+<p class="sub">Arrows point toward the better choice: vertical for the row player, horizontal for the column player. A ringed cell is a pure Nash equilibrium.</p>
+<div class="fig short"><svg id="p1Arr" role="img" aria-label="2x2 payoff table with best-response arrows and ringed pure Nash equilibria"></svg></div>
+</div>
+<div>
+<p class="sub">Best responses as the other player's mix changes. Where the row player's and column player's lines cross is an equilibrium, pure at a corner, mixed inside.</p>
+<div class="fig short"><svg id="p1Br" role="img" aria-label="Best response correspondence plot showing pure and mixed equilibrium intersections"></svg></div>
+</div>
+</div>
+<p class="note">Type any payoffs. The analysis is exact for 2×2 games: pure equilibria by checking every cell, the mixed equilibrium by the indifference formula in the aside. When a player is exactly indifferent across a whole column or row, a game can have infinitely many equilibria; the tool flags ties rather than listing them.</p>
+</div>
+</div></section>
+
+<!-- PART 2: ONE MAP -->
+<section class="band" id="map"><div class="wrap two">
+<div>
+<p class="part">Part 2</p>
+<h2>One map for all the games</h2>
+<p>In 1966 Anatol Rapoport and Melvin Guyer sat down to count every two-person game with two moves each and strictly ranked payoffs, and found 78 that were genuinely different. Decades later, David Robinson and David Goforth arranged them into something like a periodic table, with neighbors differing by a single swap of two payoffs. You don't need all 78 to see the pattern, because the famous symmetric ones fit on one small map.</p>
+<p>The trick is that payoffs only matter relative to each other. Add the same amount to every payoff, or multiply them all by the same positive number, and nobody's best response changes. So set mutual cooperation, R, to 1 and mutual defection, P, to 0. Two numbers are left: T, the temptation to defect on a cooperator, and S, the sucker's payoff for cooperating with a defector. Every symmetric 2×2 game is now a point on a plane.</p>
+<div class="eq">PD: T &gt; 1, S &lt; 0<br>Snowdrift: T &gt; 1, S &gt; 0<br>Stag Hunt: T &lt; 1, S &lt; 0<br>Harmony: T &lt; 1, S &gt; 0</div>
+<p>The lines between regions are where the story changes. Cross <b>S = 0</b> from the Prisoner's Dilemma and the sucker's payoff turns positive: cooperating alone now beats mutual defection, so a population settles into a mix instead of collapsing to all-defect. That mix is the Snowdrift game, also called Chicken and, by biologists, Hawk-Dove. Cross <b>T = 1</b> and the temptation disappears; the Stag Hunt is a game of trust, not greed, with two stable outcomes and a tipping point between them.</p>
+<p>The colors in the tool show where a population that starts half cooperators and half defectors ends up under <b>replicator dynamics</b>, where better-paying strategies spread in proportion to their advantage. In the Snowdrift region the cooperator share is S / (S + T − 1), so it shades smoothly. In the Stag Hunt it jumps, and the jump sits on the diagonal T = 1 + S. That diagonal is the same one John Harsanyi and Reinhard Selten used in 1988 to define <i>risk dominance</i>: below it, cooperating is the safer bet when you are unsure what your partner will do.</p>
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">Selection &amp; dynamics</div>
+<dl>
+<div class="sb-row"><dt>Risk dominance</dt><dd>Between two pure equilibria, the safer choice when you think your partner is equally likely to play either move; in Stag Hunt, cooperation is risk-dominant below T = 1 + S.</dd></div>
+<div class="sb-row"><dt>Replicator dynamics</dt><dd>The evolutionary rule where every strategy's share grows or shrinks in proportion to how much its payoff beats or trails the population average.</dd></div>
+</dl>
+</aside>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Slide S and T across the 2&times;2 map</h3>
+<div class="res"><span class="big" id="p2Name">Snowdrift</span><span class="tag" id="p2Tag">stable mix 50% cooperators</span></div>
+<div class="fig plane" id="p2Box"><canvas id="p2Can" aria-hidden="true"></canvas><svg id="p2Svg" role="img" aria-label="Interactive S-T plane shaded by replicator outcome from 50 percent cooperators, with draggable game point"></svg></div>
+<div class="key">
+<span><i style="background:var(--c3)"></i>ends all cooperate</span>
+<span><i style="background:var(--c2)"></i>ends all defect</span>
+<span><i class="dash" style="border-color:var(--indigo)"></i>Hawk-Dove line S + T = 2</span>
+<span><i class="dash" style="border-color:var(--ink)"></i>risk dominance T = 1 + S</span>
+</div>
+<div class="ctl"><label for="p2S">S</label><input type="range" id="p2S" min="-1" max="1" step="0.02" value="0.5"><output id="p2SO">0.50</output></div>
+<div class="ctl"><label for="p2T">T</label><input type="range" id="p2T" min="0" max="2" step="0.02" value="1.5"><output id="p2TO">1.50</output></div>
+<p class="sub" style="margin-top:10px">Which way the cooperator share moves, from 0% to 100%. Filled dots are stable resting points; open dots are tipping points.</p>
+<div class="fig xs"><svg id="p2Phase" role="img" aria-label="One-dimensional replicator phase line from 0 to 100 percent cooperators"></svg></div>
+<p class="note">Shading: where the replicator equation takes a population that starts at 50% cooperators. Drag the dot on the map or use the sliders.</p>
+</div>
+</div></section>
+
+<!-- PART 3: HAWK-DOVE -->
+<section class="band" id="hawkdove"><div class="wrap two">
+<div>
+<p class="part">Part 3</p>
+<h2>How the Prisoner's Dilemma turns into Hawk-Dove</h2>
+<p>Stags rut, crabs spar, and rattlesnakes wrestle without biting. Why don't animals with lethal weapons use them on each other more often? In the early 1970s the textbook answer was "for the good of the species," which made evolutionary biologists squirm, because natural selection works on individuals.</p>
+<p>George Price had written a long manuscript arguing that restraint could pay the individual. John Maynard Smith saw how to make the idea precise, and in November 1973 the two published "The Logic of Animal Conflict" in <i>Nature</i>, simulating contests between five fighting styles.</p>
+<p>Maynard Smith later boiled the problem down to two styles. A hawk escalates until it wins or gets hurt; a dove displays and backs off if the other escalates. The prize is worth V and an injury costs C. Two hawks split the prize and the injuries, (V − C)/2 each on average. A hawk facing a dove takes V. Two doves share, V/2 each.</p>
+<p>The useful question is not which style is best but which mix can't be invaded. Maynard Smith and Price called it an <b>evolutionarily stable strategy</b>: a behavior that, once nearly everyone has it, does better than any rare mutant trying something else. In plain words, it's a strategy that is its own best defense when it is common.</p>
+<p>When the prize is worth more than the injury, V &gt; C, hawk beats dove against everyone and the population goes all hawk, even though everyone would do better as doves. That's the Prisoner's Dilemma with fur. When injuries cost more, C &gt; V, hawks do well when rare and badly when common. At the mix where hawks and doves earn the same average, h(V − C)/2 + (1 − h)V = (1 − h)V/2, the population settles at a hawk share of exactly</p>
+<div class="eq">hawk share = V / C</div>
+<p>With a prize of 2 and an injury costing 5, two animals in five escalate. On the map, normalizing gives S = 1 − V/C and T = 1 + V/C, so every Hawk-Dove game sits on the line S + T = 2, and crossing V = C is crossing S = 0. The PD-to-Hawk-Dove boundary is the moment a fight starts costing more than the thing being fought over.</p>
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">Evolutionary stability</div>
+<dl>
+<div class="sb-row"><dt>Evolutionarily stable strategy (ESS)</dt><dd>A strategy (or mix) that cannot be invaded by any rare mutant once common: every ESS is a Nash equilibrium, while weak equilibria can still be invaded.</dd></div>
+<div class="sb-row"><dt>Replicator equation</dt><dd>The continuous population rule d(share)/dt = share &times; (payoff − average payoff), whose steady states match evolutionary stability.</dd></div>
+</dl>
+</aside>
+<details class="aside"><summary>The replicator equation, as a market</summary><div>
+<p>Think of each strategy as a product and its share of the population as its market share. Each period, a product's share grows in proportion to how much better than the average it pays. A strategy that earns 10% more than average grows its share about 10% faster. Written down, d(share)/dt = share × (its payoff − average payoff). Peter Taylor and Leo Jonker wrote this dynamic down in 1978 and it was soon named the replicator equation.</p>
+<p>Nothing in it requires genes or brains. The simulation in the tool uses people who occasionally copy someone who scored better, with a probability proportional to the gap; in a large population that copying behaves like the equation, which is why the dots track the curve.</p>
+</div></details>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Pit prize V against injury cost C</h3>
+<div class="res"><span class="big" id="p3Big">40%</span><span class="tag" id="p3Tag">hawks at the stable mix</span></div>
+<div class="ctl"><label for="p3V">Prize V</label><input type="range" id="p3V" min="1" max="10" step="0.5" value="2"><output id="p3VO">2.0</output></div>
+<div class="ctl"><label for="p3C">Injury cost C</label><input type="range" id="p3C" min="1" max="12" step="0.5" value="5"><output id="p3CO">5.0</output></div>
+<div class="pre"><button type="button" id="p3New">New run</button><button type="button" data-p3="2,5">Classic (V=2, C=5)</button><button type="button" data-p3="6,4">Lethal PD (V=6, C=4)</button></div>
+<p class="sub" style="margin-top:8px">Hawk share over generations</p>
+<div class="fig"><svg id="p3Svg" role="img" aria-label="Simulated 400-animal hawk share compared with the replicator ODE curve and analytic V/C line"></svg></div>
+<div class="key">
+<span><i class="dot" style="background:var(--c2)"></i>simulated population</span>
+<span><i style="background:var(--c1)"></i>replicator equation</span>
+<span><i class="dash" style="border-color:var(--teal-t)"></i>V / C, analytic</span>
+</div>
+<div class="ms" id="p3Ms"></div>
+<p class="note">Toy assumptions: 400 animals; each generation every animal fights 6 random others; then each compares its average score with one random animal and copies a better one with probability proportional to the gap; 0.2% of animals switch at random so neither style dies out. The replicator curve uses the same starting share. Seeded; "New run" changes the seed.</p>
+</div>
+</div></section>
+
+<!-- PART 4: REPEATED PLAY -->
+<section class="band" id="future"><div class="wrap two">
+<div>
+<p class="part">Part 4</p>
+<h2>The shadow of the future</h2>
+<p>In 1980 Robert Axelrod invited game theorists, economists, psychologists and mathematicians to send him computer programs that would play the Prisoner's Dilemma against each other, 200 rounds a match. Fourteen came in, and he added one that played at random. Some were elaborate, with statistical models of the opponent. The winner was the simplest: Tit for Tat, entered by Anatol Rapoport. Cooperate first, then copy whatever the other player did last.</p>
+<p>Axelrod published the results and ran a second round; 62 entries arrived from six countries, everyone knew what had won, and Tit for Tat won again. Among the losers were a Grim strategy from James Friedman, which never forgives a single defection, and, in the second round, Tit for Two Tats from John Maynard Smith.</p>
+<p>Why should copying work when the one-shot logic says defect? Because a repeated game has a future, and the future can punish. Let δ be the chance that there is another round. Against a partner who plays Grim, cooperating forever pays R every round:</p>
+<div class="eq">R + δR + δ²R + … = R / (1 − δ)</div>
+<p>Defecting once pays T now and P forever after, T + δP / (1 − δ). Cooperation holds if the first is at least the second. Multiply both sides by (1 − δ) and rearrange:</p>
+<div class="eq">δ ≥ δ* = (T − R) / (T − P)</div>
+<p>With Axelrod's payoffs, T = 5, R = 3, P = 1, the threshold δ* is 2/4 = 0.50, so cooperation needs only a coin-flip chance of meeting again. The tool's δ slider shows this threshold live.</p>
+<p>The general version is the <b>folk theorem</b>, so called because game theorists passed it around for years before anyone bothered to publish it: if the future matters enough, almost any outcome that gives each player at least what they could guarantee alone can be sustained as an equilibrium.</p>
+<p>James Friedman proved a version in 1971 using threats to revert to the one-shot equilibrium. Robert Aumann and Lloyd Shapley, and separately Ariel Rubinstein, proved the strongest forms, with punishments that are themselves credible; Aumann and Shapley's paper circulated from 1976 but was not published until 1994. Its implication is broad: peaceful cooperation can be an equilibrium of a repeated game even between parties with sharply opposed short-run interests.</p>
+<p>The catch is the word "almost any." Mutual defection forever is also an equilibrium, so the folk theorem says what is possible, not what will happen.</p>
+<p>Tit for Tat also has a weakness Axelrod's error-free tournaments hid. Add noise, a hand that slips or a message misread, and two Tit for Tat players echo one mistake back and forth for ever. Martin Nowak and Karl Sigmund showed in 1992 that <b>Generous Tit for Tat</b>, which forgives a defection just often enough to break accidental feuds without inviting defectors (1/3 of the time with these payoffs), takes over noisy populations, and in 1993 that <b>Win-Stay, Lose-Shift</b> (repeat your move if it paid well, switch if not) can do better still. Turn the noise up in the tool and switch to evolution to watch it happen.</p>
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">Repeated game terms</div>
+<dl>
+<div class="sb-row"><dt>Discount factor δ</dt><dd>The probability the game continues another round (equivalently, how much a dollar next round is worth today).</dd></div>
+<div class="sb-row"><dt>Folk theorem</dt><dd>The result that when δ is close enough to 1, nearly any mutually beneficial payoff above what an opponent could force you down to can be sustained as an equilibrium of the repeated game.</dd></div>
+</dl>
+</aside>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Test how long a shadow the future casts</h3>
+<div class="res"><span class="big" id="p4Big">δ* = 0.50</span><span class="tag" id="p4Tag">cooperation sustainable</span></div>
+<div class="ctl"><label for="p4D">Chance of another round δ</label><input type="range" id="p4D" min="0.10" max="0.98" step="0.01" value="0.95"><output id="p4DO">0.95</output></div>
+<div class="ctl"><label for="p4N">Noise (slipped moves)</label><input type="range" id="p4N" min="0" max="0.20" step="0.01" value="0.00"><output id="p4NO">0%</output></div>
+<div class="pre">
+<button type="button" id="p4ModeT" aria-pressed="true">Tournament</button>
+<button type="button" id="p4ModeE" aria-pressed="false">Evolution</button>
+<button type="button" data-p4="0.95,0.00">Clean Axelrod</button>
+<button type="button" data-p4="0.95,0.06">Noisy (6%)</button>
+<button type="button" data-p4="0.35,0.00">Short shadow (δ=0.35)</button>
+</div>
+<p class="sub" id="p4Sub" style="margin-top:8px">Average payoff per round against the whole field, including a copy of itself</p>
+<div id="p4Tour" class="rows"></div>
+<div id="p4EvoWrap" hidden>
+<div class="fig tall"><svg id="p4Svg" role="img" aria-label="Population shares of seven Prisoner's Dilemma strategies over 300 generations of replicator dynamics"></svg></div>
+<div class="key" id="p4Key"></div>
+</div>
+<p class="note">Payoffs T = 5, R = 3, P = 1, S = 0. Each pair plays 12 matches whose length is random with continuation probability δ (capped at 2,000 rounds); noise flips each intended move with the probability shown. Generous TFT forgives with probability 1/3; Extort-2 is the zero-determinant strategy (8/9, 1/2, 1/3, 0) from the next section. Evolution: shares grow in proportion to payoff against the current mix. Seeded and reproducible.</p>
+</div>
+</div></section>
+
+<!-- PART 5: ZERO-DETERMINANT -->
+<section class="band" id="zd"><div class="wrap two">
+<div>
+<p class="part">Part 5</p>
+<h2>What the last twenty years added to repeated play</h2>
+<p>By 2012 the iterated Prisoner's Dilemma looked like a mined-out seam. Then William Press and Freeman Dyson published a short paper in PNAS with a provocative title: the game "contains strategies that dominate any evolutionary opponent." The name comes from the proof, in which a certain determinant is made to vanish.</p>
+<p>A <b>zero-determinant</b> rule is a <b>memory-one</b> strategy: it looks only at the previous round and cooperates with four fixed probabilities after CC, CD, DC and DD. Tuned right, it forces a straight-line relationship between the two players' long-run payoffs, whatever the opponent does.</p>
+<p>An <b>equalizer</b> pins the opponent's average to any value between P and R. An <b>extortioner</b> makes its own surplus over mutual defection a fixed multiple of yours: s<sub>X</sub> − P = χ(s<sub>Y</sub> − P). If you try to improve your score against it, it improves its own faster. The tool draws hundreds of random opponents and every one lands on the enforced line.</p>
+<p>The twist came within a year. Alexander Stewart and Joshua Plotkin put zero-determinant strategies into evolving populations, where extortioners mostly meet each other and drag each other down to mutual defection. What won were <b>generous</b> zero-determinant strategies, which enforce s<sub>X</sub> − R = χ(s<sub>Y</sub> − R): they never do better than the partner, but they make sure the partner does well only by cooperating. Christian Hilbe, Martin Nowak and Karl Sigmund, and separately Christoph Adami and Arend Hintze, reached related conclusions the same year. Unilateral control is real, and it is a poor way to make friends.</p>
+<p>Nowak had already stepped back to ask what makes cooperation evolve at all. His 2006 paper in <i>Science</i>, "Five Rules for the Evolution of Cooperation," reduced the field to five mechanisms comparing benefit b to cost c: kin selection (r &gt; c/b, Hamilton's rule), direct reciprocity (w &gt; c/b, this section's δ in other clothes), indirect reciprocity through reputation, network reciprocity (b/c greater than the number of neighbors), and group selection.</p>
+<p>Space alone can sustain cooperation. In 1992 Nowak and Robert May put cooperators and defectors on a grid where each plays only its neighbors, and clusters of cooperators survived in shifting, kaleidoscopic patterns that never settle.</p>
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">Press-Dyson terms</div>
+<dl>
+<div class="sb-row"><dt>Memory-one strategy</dt><dd>A repeated-game rule defined by four numbers (p₁, p₂, p₃, p₄): your chance of cooperating after CC, CD, DC, and DD.</dd></div>
+<div class="sb-row"><dt>Zero-determinant strategy</dt><dd>A memory-one rule tuned so a determinant vanishes, unilaterally locking the two players' long-run payoffs onto a straight line.</dd></div>
+</dl>
+</aside>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Pin your opponent's payoff line</h3>
+<div class="pre" id="p5Mode">
+<button type="button" data-zd="extort" aria-pressed="true">Extortioner</button>
+<button type="button" data-zd="equal">Equalizer</button>
+<button type="button" data-zd="generous">Generous ZD</button>
+</div>
+<div class="ctl" id="p5ChiRow"><label for="p5Chi">Multiple χ</label><input type="range" id="p5Chi" min="1.2" max="6" step="0.1" value="3"><output id="p5ChiO">3.0</output></div>
+<div class="ctl" id="p5PinRow" hidden><label for="p5Pin">Opponent's payoff fixed at</label><input type="range" id="p5Pin" min="1.2" max="2.8" step="0.05" value="2.0"><output id="p5PinO">2.00</output></div>
+<div class="eq" id="p5Eq" style="margin:8px 0">s<sub>X</sub> − 1 = 3.0(s<sub>Y</sub> − 1)</div>
+<p class="sub">Chance the zero-determinant player cooperates after each outcome (its move first)</p>
+<div class="zd-probs" id="p5Probs"></div>
+<p class="sub" style="margin-top:8px">Long-run payoffs against 150 random memory-one opponents</p>
+<div class="fig tall"><svg id="p5Svg" role="img" aria-label="Feasible payoff polygon with enforced zero-determinant line, 150 simulated memory-one opponents, and exact named opponents"></svg></div>
+<div class="key">
+<span><i style="background:var(--indigo)"></i>enforced line, formula</span>
+<span><i class="dot" style="background:var(--c3)"></i>simulated 2,000-round match</span>
+<span><i class="ring" style="border-color:var(--c2)"></i>named opponent, exact</span>
+<span><i style="background:var(--line)"></i>all possible payoffs</span>
+</div>
+<p class="note">Payoffs T = 5, R = 3, P = 1, S = 0. Each opponent cooperates with four random probabilities after CC, CD, DC and DD. The strategy uses half the largest feasible scaling, as Press and Dyson's own example does (their extortioner with χ = 3 is (11/13, 1/2, 7/26, 0)). Dots are finite noisy matches, so they scatter a little; the exact Markov-chain answer for every opponent lies on the line to within 10⁻¹⁴, which the page's tests check.</p>
+</div>
+</div></section>
+
+<!-- PART 6: MANY PLAYERS -->
+<section class="band" id="many"><div class="wrap two">
+<div>
+<p class="part">Part 6</p>
+<h2>Many players: the commons, the snowdrift and the volunteer</h2>
+<p>In 1833 the economist William Forster Lloyd asked why the cattle on common pastures were so much scrawnier than those on private fields. Each herder who adds a cow gets all of its milk but shares the cost of the thinner grass with everyone. Garrett Hardin made the argument famous in <i>Science</i> in 1968 as "the tragedy of the commons," and it is the Prisoner's Dilemma with N players.</p>
+<p>In the laboratory version, the <b>public goods game</b>, everyone may put money in a pot that is multiplied by r and split equally. As long as r is less than the group size, every coin you put in returns less than a coin to you, so keeping it dominates, and the group ends poorer than if everyone had given. Elinor Ostrom spent a career showing that real communities often escape this with rules, monitoring and graduated sanctions.</p>
+<p>The many-player Snowdrift is different. Several drivers are stuck behind a drift and someone has to shovel; each would rather someone else did, but each would rather shovel alone than stay stuck. In 1985 the sociologist Andreas Diekmann distilled the extreme case, the <b>volunteer's dilemma</b>: N people, a benefit U to everyone if at least one person acts, and a cost K &lt; U to whoever does. In the symmetric equilibrium each person volunteers with probability p and is indifferent between acting and waiting. Acting pays U − K for sure. Waiting pays U only if someone else acts, which happens with probability 1 − (1 − p)<sup>N−1</sup>. Setting the two equal:</p>
+<div class="eq">(1 − p)<sup>N−1</sup> = K / U, &nbsp;so&nbsp; P(nobody acts) = (K / U)<sup>N/(N−1)</sup></div>
+<p>The second expression rises with N toward K/U. With the cost a fifth of the benefit, two people leave the job undone 4% of the time, ten people 17%, a hundred people 20%. Larger groups make each person much less likely to act, and that more than offsets the extra people. Founders know a version of this: everyone in a round wants another investor to lead, which is part of why <a href="/by-the-numbers/venture-math/#habits">Venture Math by the Numbers</a> spends time on who sets terms.</p>
+<p>The obvious analogy is the bystander effect, and it should be held loosely. In 1968 John Darley and Bibb Latané had students overhear what sounded like a seizure over an intercom; 85% went for help when they believed they were the only listener, 62% with one other, and 31% with four others. The equilibrium predicts the same direction for individuals, and with K/U = 0.2 its value for five potential helpers is close to their 31%, though its other values are not.</p>
+<p>A match in direction proves nothing about mechanism. The group-level prediction also fails in the field: when Richard Philpot and colleagues studied 219 real public conflicts on CCTV in three countries, at least one bystander intervened in nine of ten, and more often when more people were present. <span class="flag">analogy, not cause</span></p>
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">Multiplayer dilemmas</div>
+<dl>
+<div class="sb-row"><dt>Free-rider problem</dt><dd>The incentive to enjoy a shared benefit without paying the personal cost of providing it, driving both commons depletion and low public-goods contributions.</dd></div>
+<div class="sb-row"><dt>Symmetric mixed equilibrium</dt><dd>An equilibrium where every player uses the same randomization probability p; without a way to single out one volunteer, bigger groups shrink p faster than N grows.</dd></div>
+</dl>
+</aside>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Watch group size shrink individual action</h3>
+<div class="res"><span class="big" id="p6Big">83%</span><span class="tag" id="p6Tag">chance someone acts</span></div>
+<div class="ctl"><label for="p6N">Group size N</label><input type="range" id="p6N" min="2" max="50" step="1" value="10"><output id="p6NO">10</output></div>
+<div class="ctl"><label for="p6R">Cost / benefit K/U</label><input type="range" id="p6R" min="0.05" max="0.80" step="0.05" value="0.20"><output id="p6RO">0.20</output></div>
+<div class="ms" id="p6Ms"></div>
+<p class="sub" style="margin-top:8px">Against group size: chance nobody acts, and each person's chance of acting</p>
+<div class="fig"><svg id="p6Svg" role="img" aria-label="Volunteer's dilemma curves showing probability nobody acts, simulated groups, individual probability p, and Darley and Latane 1968 points"></svg></div>
+<div class="key">
+<span><i style="background:var(--c2)"></i>P(nobody acts), formula</span>
+<span><i class="dot" style="background:var(--c2)"></i>simulated, 20,000 groups</span>
+<span><i style="background:var(--c1)"></i>each person's p, formula</span>
+<span><i class="ring" style="border-color:var(--ochre-t)"></i>Darley &amp; Latané 1968, share who helped</span>
+</div>
+<p class="note">Toy assumptions: everyone plays the symmetric mixed equilibrium, independently. Darley and Latané's points are plotted at N = 1, 2 and 5 potential helpers (alone, one other, four others) for comparison only; their subjects were not playing this game. Seeded simulation.</p>
+</div>
+</div></section>
+
+<!-- PART 7: EL FAROL -->
+<section class="band" id="elfarol"><div class="wrap two">
+<div>
+<p class="part">Part 7</p>
+<h2>El Farol: a bar nobody can outguess</h2>
+<p>In the early 1990s the economist Brian Arthur noticed that El Farol, a bar in Santa Fe, was either pleasantly busy or miserably packed on Thursday nights, and turned it into a 1994 puzzle. A hundred people each decide independently whether to go. The evening is fun if fewer than 60 show up and not if more do. Nobody can coordinate, and the only information is how many came in past weeks.</p>
+<p>Try to solve it deductively and you hit something like the liar's paradox. If there were a forecasting method everyone could see was correct and everyone used it, it would predict either a crowd, so everyone stays home and it is wrong, or a quiet night, so everyone comes and it is wrong again. There is no shared rational forecast to deduce. Arthur's point was that people in such situations reason <i>inductively</i>: they carry a few rules of thumb (same as last week, the average of the last month, a mirror image of last week around 50) and trust whichever has lately worked best.</p>
+<p>So he simulated exactly that, and attendance organized itself around the threshold without anyone planning it. The forecasting rules in use formed an ecology: at any moment, a mix of them predicted a crowd and a mix predicted a quiet night, in roughly the proportions that kept the bar near capacity. Arthur's runs hovered around 60. Replications with different menus of rules, including this one, tend to settle a few people below, because a tie goes to staying home, but the self-organization is robust.</p>
+<p>The toggle shows what breaks it. Give everyone the same rule and the bar swings between empty and mobbed, since a hundred identical forecasts are one forecast. In 1997 the physicists Damien Challet and Yi-Cheng Zhang stripped the problem to its bones as the <b>Minority Game</b>, in which an odd number of players each pick a side and those on the less crowded side win. It became a workhorse model for markets, where profit comes from being on the side most people are not.</p>
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">Bounded rationality</div>
+<dl>
+<div class="sb-row"><dt>Deductive vs. inductive</dt><dd>Deductive reasoning derives one logically consistent forecast from shared assumptions; inductive reasoning tests competing rules of thumb against history and switches to what works.</dd></div>
+<div class="sb-row"><dt>Ecology of predictors</dt><dd>A shifting population of diverse forecasting rules whose errors cancel out in aggregate, holding attendance near capacity even though no single rule stays right.</dd></div>
+</dl>
+</aside>
+</div>
+<div class="tool" aria-live="polite">
+<h3>See 100 predictors balance El Farol</h3>
+<div class="res"><span class="big" id="p7Big">57</span><span class="tag" id="p7Tag">average attendance</span></div>
+<div class="ctl"><label for="p7K">Rules each person keeps</label><input type="range" id="p7K" min="1" max="12" step="1" value="6"><output id="p7KO">6</output></div>
+<div class="pre">
+<button type="button" id="p7Same" aria-pressed="false">Same rule (boom-bust)</button>
+<button type="button" id="p7New">New run</button>
+</div>
+<div class="fig"><svg id="p7Svg" role="img" aria-label="Simulated El Farol bar attendance over 200 weeks with 20-week moving average and capacity line at 60"></svg></div>
+<div class="key">
+<span><i style="background:var(--c1)"></i>attendance, simulated</span>
+<span><i class="dash" style="border-color:var(--c2)"></i>capacity, 60</span>
+<span><i style="background:var(--c3)"></i>20-week moving average</span>
+</div>
+<p class="sub" style="margin-top:10px">The last week simulated: who went (<span id="p7Last" class="mono"></span>)</p>
+<div class="dots100" id="p7Dots" aria-label="100 people showing who attended in week 200"></div>
+<p class="note">Toy assumptions: 100 people; 19 forecasting rules (repeat a past week, mirror last week around 50, moving averages, linear trends, two fixed guesses); each person holds k of them at random and goes if their currently most accurate rule predicts fewer than 60. Accuracy is a decaying average of past errors. "Same rule" gives everyone "same as last week". 200 weeks, seeded.</p>
+</div>
+</div></section>
+
+<!-- PART 8: AUMANN -->
+<section class="band" id="aumann"><div class="wrap two">
+<div>
+<p class="part">Part 8</p>
+<h2>Aumann's ideas: signals, common knowledge and focal points</h2>
+<h3>A traffic light for Chicken</h3>
+<p>Two drivers approach an intersection. If both go, they crash (0 each). If one goes and the other waits, the one who goes gains 7 and the waiter 2. If both wait, they lose a little time but are safe, 6 each. This is Chicken, the Snowdrift game from the map. Its Nash equilibria are bad deals: one driver always goes (7 and 2), the other always goes (2 and 7), or each goes a third of the time and they average 4.67 each while crashing one time in nine.</p>
+<p>Robert Aumann's 1974 paper asked what happens if a neutral device sends each player a private recommendation. Suppose a light picks one of three outcomes with equal odds, (wait, wait), (go, wait) or (wait, go), and tells each driver only their own instruction.</p>
+<p>A driver told "go" knows the other was told "wait," so going is best. A driver told "wait" knows the other was told "go" half the time and "wait" half the time, and waiting pays 4 on average against 3.5 for going. Nobody wants to disobey, nobody signed anything, and each driver averages 5, better than the symmetric Nash equilibrium. That is a <b>correlated equilibrium</b>. Click <b>Max symmetric (5.25)</b> in the tool to hit the corner of the blue correlated-equilibrium region, then try <b>Too generous</b> to watch drivers disobey.</p>
+<h3>Agreeing to disagree</h3>
+<p>Two years later Aumann published a four-page note in the <i>Annals of Statistics</i> with a title that has become a saying. He defined <b>common knowledge</b> precisely: both know a fact, each knows the other knows it, each knows the other knows that, and so on forever. Then he proved that two people who start from the same prior beliefs and whose current estimates of some event are common knowledge must have the same estimate. They cannot agree to disagree. If they still disagree, either their priors differ or one of them doesn't know where the other stands.</p>
+<p>The muddy children puzzle shows how much work the "and so on forever" does. Some children have mud on their foreheads; each can see the others but not themselves. Their father says, "At least one of you is muddy," and then asks, round after round, whether anyone knows. If two or more are muddy, everyone already knew what he said. Yet without his announcement nobody ever steps forward, and with it the k muddy children step forward together in round k. What he added was not information but common knowledge. Versions of the puzzle go back at least to the 19th century; J. E. Littlewood printed one, with three ladies on a train, in 1953. Step through 3 children and 2 muddy foreheads in the tool to watch the 2<sup>N</sup> possible-world chips get crossed out round by round.</p>
+<p>Thomas Schelling's <i>The Strategy of Conflict</i> (1960) introduced <b>focal points</b>: when people must coordinate without talking, they converge on whatever stands out. Asked where to meet a stranger in New York with no way to communicate, many of his respondents chose the information booth at Grand Central Station at noon. A correlated equilibrium is a focal point you can build.</p>
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">Knowledge &amp; coordination</div>
+<dl>
+<div class="sb-row"><dt>Correlated equilibrium</dt><dd>A probability distribution over joint outcomes recommended privately by a signal so that every player prefers to obey their recommendation.</dd></div>
+<div class="sb-row"><dt>Common knowledge</dt><dd>A fact that everyone knows, everyone knows everyone knows, and so on to every depth.</dd></div>
+<div class="sb-row"><dt>Focal point</dt><dd>A salient option (like Grand Central at noon) that players converge on without communication when several equilibria exist.</dd></div>
+</dl>
+</aside>
+</div>
+<div>
+<div class="tool" aria-live="polite">
+<h3>Chicken with a traffic light</h3>
+<div class="res"><span class="big" id="p8aBig">5.00</span><span class="tag" id="p8aTag">each, on average</span><span id="p8aStat" class="pill-ok">obedient</span></div>
+<div class="ctl"><label for="p8aW">Light says both wait</label><input type="range" id="p8aW" min="0" max="1" step="0.01" value="0.33"><output id="p8aWO">33%</output></div>
+<div class="ctl"><label for="p8aG">Light says both go</label><input type="range" id="p8aG" min="0" max="1" step="0.01" value="0"><output id="p8aGO">0%</output></div>
+<div class="pre">
+<button type="button" data-p8a="0.333333,0">Aumann 1/3 (5.00)</button>
+<button type="button" data-p8a="0.5,0">Max symmetric (5.25)</button>
+<button type="button" data-p8a="0.444444,0.111111">Mixed Nash (4.67)</button>
+<button type="button" data-p8a="0.8,0">Too generous (disobeyed)</button>
+</div>
+<div class="fig"><svg id="p8aSvg" role="img" aria-label="Payoff space of Chicken showing feasible payoffs, exact correlated equilibrium polytope, Nash equilibria, and current traffic light"></svg></div>
+<div class="key">
+<span><i style="background:var(--line)"></i>anything a light could produce</span>
+<span><i style="background:var(--c1)"></i>correlated equilibria</span>
+<span><i class="ring" style="border-color:var(--c4)"></i>Nash equilibria</span>
+<span><i class="dot" style="background:var(--c3)"></i>this light</span>
+</div>
+<div class="ms" id="p8aMs"></div>
+<p class="note">The remaining probability is split equally between "you go, they wait" and "you wait, they go." The region is computed exactly: the corners of the set of probability tables that satisfy all four obedience conditions, mapped to payoffs, then wrapped in a hull.</p>
+</div>
+
+<div class="tool" aria-live="polite">
+<h3>Muddy children, round by round</h3>
+<div class="ctl"><label for="p8bN">Children</label><input type="range" id="p8bN" min="2" max="5" step="1" value="3"><output id="p8bNO">3</output></div>
+<div class="ctl"><label for="p8bK">Muddy</label><input type="range" id="p8bK" min="1" max="3" step="1" value="2"><output id="p8bKO">2</output></div>
+<div class="pre">
+<button type="button" id="p8bStep">Father speaks / Next round</button>
+<button type="button" id="p8bReset">Reset</button>
+</div>
+<p class="sub" id="p8bStatus" style="margin-top:8px"></p>
+<div class="kids" id="p8bKids"></div>
+<p class="sub">Possible worlds still consistent with what has been said (1 = muddy, child 1 first). The real world is outlined.</p>
+<div class="worlds" id="p8bWorlds"></div>
+<p class="note">Each child sees every forehead but its own and reasons perfectly. After each round, everyone sees who stepped forward, and that public fact removes worlds. Mud is drawn as a dark smudge.</p>
+</div>
+</div>
+</div></section>
+
+<!-- PART 9: ZERO-SUM AND LP -->
+<section class="band" id="lp"><div class="wrap two">
+<div>
+<p class="part">Part 9</p>
+<h2>Zero-sum games are linear programs</h2>
+<p>John von Neumann published the theorem that started game theory in 1928 in <i>Mathematische Annalen</i>. In any two-person game where one player's gain is the other's loss, there is a number v and a pair of mixed strategies such that the row player can guarantee at least v whatever the column player does, and the column player can hold the row player to at most v whatever the row player does. The cautious plan from each side meets at the same number. He later said there was nothing worth publishing about games until that theorem was proved.</p>
+<p>Nineteen years later George Dantzig, who had just invented a method for planning military logistics, explained it to von Neumann, who conjectured what is now called <b>duality</b>: that Dantzig's planning problems and his own zero-sum games were the same mathematics. David Gale, Harold Kuhn and Albert Tucker proved the duality theorem in 1951, and Dantzig published a proof of the equivalence that same year. In 2013 Ilan Adler pointed out that the hard direction of Dantzig's argument, turning any linear program into a game, had a gap that textbooks had repeated for sixty years, and filled it.</p>
+<p>The practical upshot is that solving a zero-sum game is easy. Write the row player's problem as "choose probabilities to maximize the worst-case payoff," and it becomes a linear program; the column player's problem is its dual; their optimal values coincide, and that common value is v. The tool solves your matrix with the simplex method in your browser and prints the game value v alongside both players' optimal mixes.</p>
+<details class="aside"><summary>Duality without the algebra: the factory and the buyer</summary><div>
+<p>A furniture shop has wood and labor hours and decides how many tables and chairs to make to earn the most. That is the primal problem. Now imagine an outside buyer who wants to purchase the shop's entire stock of wood and labor and must offer prices high enough that the owner would rather sell than build anything. The buyer wants to pay as little as possible. That is the dual problem.</p>
+<p>The buyer's cheapest acceptable offer and the shop's best production plan come out to exactly the same total. At those prices, every product the shop actually makes earns precisely what its ingredients are worth, and any product it skips would earn less. In a zero-sum game the row player is the shop, the column player is the buyer setting prices on the row player's options, and the meeting point is the value of the game.</p>
+</div></details>
+<p>Two more threads tie in. In 1951 Julia Robinson proved that a naive learning rule called <b>fictitious play</b>, where each player best-responds to the other's history so far, converges to the value of any zero-sum game; the tool runs it alongside the exact answer. And the correlated equilibria of the previous section are also the solutions of a linear program, which is why they are easy to compute while Nash equilibria, as the last section explains, are not.</p>
+<p>Does anyone actually play minimax? Ignacio Palacios-Huerta studied more than 1,400 penalty kicks in professional soccer and found kickers and goalkeepers mixing their sides close to the minimax prediction, with scoring rates statistically equal across the sides each chose. The penalty-kick preset uses his estimated scoring rates.</p>
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">Optimization &amp; learning</div>
+<dl>
+<div class="sb-row"><dt>Primal &amp; dual</dt><dd>Two mirror-image linear programs (one maximizing a floor, the other minimizing a ceiling) whose optimal values meet at the exact game value v.</dd></div>
+<div class="sb-row"><dt>Fictitious play</dt><dd>A simple learning loop where each player repeatedly plays a best response to the opponent's empirical frequency so far.</dd></div>
+</dl>
+</aside>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Solve a zero-sum game two ways</h3>
+<div class="pre" id="p9Pre">
+<button type="button" data-p9="pk" aria-pressed="true">Penalty kicks</button>
+<button type="button" data-p9="rps">Rock-Paper-Scissors</button>
+<button type="button" data-p9="mp">Matching Pennies</button>
+<button type="button" data-p9="asym">Asymmetric 3×3</button>
+</div>
+<div id="p9MatWrap"></div>
+<div class="res" style="margin-top:8px"><span class="big" id="p9Val">v = 79.6</span><span class="tag">value of the game, to the row player</span><span id="p9Chk" class="pill-ok">verified</span></div>
+<div class="ms" id="p9Ms"></div>
+<p class="sub" style="margin-top:10px">Fictitious play: the best payoff the row player could get against the column player's history (top) and what the column player could hold it to (bottom), closing in on v</p>
+<div class="fig short"><svg id="p9Svg" role="img" aria-label="Fictitious play upper and lower payoff bounds over 4,000 rounds converging to the exact linear programming game value"></svg></div>
+<div class="key">
+<span><i style="background:var(--c1)"></i>fictitious play bounds, simulated</span>
+<span><i class="dash" style="border-color:var(--c2)"></i>LP value</span>
+</div>
+<p class="note">The solver shifts the matrix so every entry is positive, solves the column player's linear program by a dense simplex with Bland's anti-cycling rule, and reads the row player's mix from the dual prices. Every result is checked: each column against the row mix pays at least v and each row against the column mix pays at most v. (Penalty-kick entries are the kicker's percentage chance of scoring.) Fictitious play: 4,000 rounds, ties broken by lowest index.</p>
+</div>
+</div></section>
+
+<!-- PART 10: ELLSBERG -->
+<section class="band" id="ellsberg"><div class="wrap two">
+<div>
+<p class="part">Part 10</p>
+<h2>The Ellsberg pieces: when the odds themselves are unknown</h2>
+<p>In December 1956 the <i>American Economic Review</i> published Daniel Ellsberg's "Theory of the Reluctant Duelist," which argued that the minimax strategy of the previous section is a poor guide to real conflict. A player who doubts that the opponent is a perfect minimaxer may reasonably play something else, raising the question of what decision rule a person should use when unsure what the other side, or the world, will do.</p>
+<p>His 1961 paper in the <i>Quarterly Journal of Economics</i> turned that question into a pair of urns. In one urn there are 100 red and black balls in unknown proportions. In the other there are exactly 50 of each. You win if you draw the color you bet on. Most people would rather bet on red from the known urn, and also on black from the known urn. But if you think the unknown urn has red with probability p, the first choice says p &lt; ½ and the second says p &gt; ½. No single probability explains both. Leonard Savage's theory, then the standard account of rational choice under uncertainty, said one must exist.</p>
+<p>Ellsberg called the missing ingredient <b>ambiguity</b>, and the preference for known odds is now called ambiguity aversion. It is a different thing from risk aversion, since both urns are equally risky if you take the unknown one as 50-50. Decision theorists later built models for it, most influentially Itzhak Gilboa and David Schmeidler's 1989 rule of maximizing the worst expected payoff over a set of plausible probabilities, which is minimax again, now played against nature.</p>
+<p>How common is it? In a representative survey of Americans, Stephen Dimmock and colleagues classed about half as ambiguity averse, with a sizable minority seeking ambiguity instead; and Martin Kocher, Amrei Lahno and Stefan Trautmann found that outside the classic setting of moderate odds and gains, aversion is the exception rather than the rule. <span class="flag">varies by study</span></p>
+<p>Ellsberg's urns have an older sibling: Maurice Allais's 1953 paradox, which showed people also violate expected utility even when probabilities are known, later helping motivate Kahneman and Tversky's prospect theory.</p>
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">Uncertainty &amp; choice</div>
+<dl>
+<div class="sb-row"><dt>Risk vs. ambiguity</dt><dd>Risk has known probabilities (a fair coin or a 50-50 urn); ambiguity means the odds themselves are unknown.</dd></div>
+<div class="sb-row"><dt>Maxmin expected utility</dt><dd>Gilboa and Schmeidler's rule: evaluate each bet by its worst expected payoff across all plausible probability distributions.</dd></div>
+</dl>
+</aside>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Test yourself on Ellsberg's urns</h3>
+<p class="sub">You win $100 if you draw the color you bet on. Pick whichever you would genuinely prefer. Your answers stay in this browser tab and are never saved or sent.</p>
+<div class="ell-q">
+<p><b>1.</b> Bet on <b style="color:var(--terra-t)">red</b>. Which urn?</p>
+<div class="pre"><button type="button" data-eq="1" data-ev="known">Known urn (50 red, 50 black)</button><button type="button" data-eq="1" data-ev="unknown">Unknown urn (100 red/black)</button></div>
+</div>
+<div class="ell-q">
+<p><b>2.</b> Bet on <b>black</b>. Which urn?</p>
+<div class="pre"><button type="button" data-eq="2" data-ev="known">Known urn (50 red, 50 black)</button><button type="button" data-eq="2" data-ev="unknown">Unknown urn (100 red/black)</button></div>
+</div>
+<div class="ell-q">
+<p>A second urn holds 90 balls: 30 red, and 60 that are <b>black</b> or yellow in unknown proportion.<br><b>3.</b> Which bet?</p>
+<div class="pre"><button type="button" data-eq="3" data-ev="red">Red (30 of 90)</button><button type="button" data-eq="3" data-ev="black">Black (0 to 60 of 90)</button></div>
+</div>
+<div class="ell-q">
+<p><b>4.</b> Same 90-ball urn. Which bet?</p>
+<div class="pre"><button type="button" data-eq="4" data-ev="ry">Red or yellow (30 to 90)</button><button type="button" data-eq="4" data-ev="by">Black or yellow (60 of 90)</button></div>
+</div>
+<div class="pre"><button type="button" id="p10Classic">Fill typical Ellsberg pattern</button><button type="button" id="p10Clear">Clear choices</button></div>
+<div class="ell-res" id="p10Out">Answer all four to see whether any single set of probabilities could explain your choices.</div>
+<p class="note">The typical pattern, which Ellsberg reported from informal polls of decision theorists and economists, is the known urn twice, then red, then black or yellow. Both pairs are inconsistent with any one probability: question 3 says P(black) &lt; 1/3, question 4 says P(black) &gt; 1/3. There is no right answer here, only a consistent or an inconsistent pair under expected utility.</p>
+</div>
+</div></section>
+
+<!-- PART 11: QUANTUM GAMES -->
+<section class="band" id="quantum"><div class="wrap two">
+<div>
+<p class="part">Part 11</p>
+<h2>Quantum games, with the caveats left in</h2>
+<p>In 1999 the physicists Jens Eisert, Martin Wilkens and Maciej Lewenstein published a short paper in <i>Physical Review Letters</i> with a striking claim: if the Prisoner's Dilemma is played with quantum strategies, the dilemma goes away. Their setup has a referee who prepares two linked quantum bits, one per player. Each player turns their own bit, the referee undoes the link and measures, and the outcome is read as cooperate or defect. With the bits maximally linked, a new move they called Q becomes an equilibrium that pays both players 3, the cooperative payoff.</p>
+<p>The critique arrived quickly and deserves the same space. Simon Benjamin and Patrick Hayden pointed out that Eisert and colleagues had allowed each player only a two-parameter family of turns (θ, φ), without physical reason. Give players every turn quantum mechanics permits (the full <b>SU(2)</b> set of three-angle rotations) and, at maximal entanglement, there is no equilibrium in unmixed quantum strategies at all: whatever you play, the other player has a counter that earns the temptation payoff of 5.</p>
+<p>Steven van Enk and R. Pike made a broader point in a 2002 comment: the quantum version is a different game with new rules, and a classical game with suitably expanded rules can reproduce its solution. "Quantum strategies escape the dilemma" is better read as "changing the rules changes the game."</p>
+<p>The tool lets you watch the escape appear and disappear. Turn the entanglement angle γ up from 0 toward π/2 (≈ 1.57) in the restricted two-angle family (θ, φ), and mutual defection stops being an equilibrium near γ = 0.46 while (Q, Q) becomes one near 0.68. Jiangfeng Du and colleagues found these two thresholds, which the tool reproduces at arcsin √(1/5) and arcsin √(2/5), and in 2002 they ran the game on a two-qubit nuclear magnetic resonance quantum computer. Switch to the full SU(2) set and the escape vanishes at every level of entanglement above zero.</p>
+<p>Biologists' games got the same treatment. Azhar Iqbal and Abdul Toor studied evolutionarily stable strategies in quantum games from 2001, and Ahmad Nawaz and Toor quantized Hawk-Dove; Lindsell and Karoline Wiesner later found mutually better (Pareto-optimal) stable outcomes in a generalized quantum Hawk-Dove, again by restricting the strategy space. The argument continues: Nilesh Vyas and Colin Benjamin have used a quantum Hawk-Dove game to dispute van Enk and Pike's claim that nothing new appears. <span class="flag">contested</span> None of this has practical applications today, and the honest summary is that quantum games are a lens on entanglement, not a way out of social dilemmas.</p>
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">Quantum game terms</div>
+<dl>
+<div class="sb-row"><dt>Entanglement (γ)</dt><dd>A joint preparation linking two qubits before players act, parameterized from γ = 0 (classical) to γ = π/2 (maximally linked).</dd></div>
+<div class="sb-row"><dt>SU(2)</dt><dd>The full three-angle group of all legal single-qubit rotations; allowing all of SU(2) destroys the pure (Q, Q) equilibrium.</dd></div>
+</dl>
+</aside>
+<details class="aside"><summary>Quantum states without the matrices</summary><div>
+<p>Picture each player's bit as a dial whose pointer can rest anywhere on a sphere: straight up means cooperate, straight down means defect, and anywhere else means "cooperate with this probability when measured." A classical mixed strategy only lets you pick a latitude. A quantum turn also sets a longitude, a phase, which does nothing on its own but changes how two dials interfere when they are linked.</p>
+<p>Entanglement is the referee welding the two dials together before the players touch them, so that the outcome depends on both turns jointly in a way no pair of independent coins can mimic. The Q move works by turning your dial's phase so that, through the weld, the other player's attempt to defect is cancelled. Benjamin and Hayden's objection is that if you can turn the phase, so can your opponent, and in the full set there is always a turn that cancels yours back.</p>
+</div></details>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Watch the quantum escape appear and vanish</h3>
+<div class="res"><span class="big" id="p11Big">γ = 1.57</span><span class="tag" id="p11Tag">maximal entanglement</span></div>
+<div class="ctl"><label for="p11G">Entanglement γ</label><input type="range" id="p11G" min="0" max="1.5708" step="0.01" value="1.5708"><output id="p11GO">1.57</output></div>
+<div class="pre">
+<button type="button" id="p11Rest" aria-pressed="true">Restricted (θ, φ)</button>
+<button type="button" id="p11Full" aria-pressed="false">Full SU(2)</button>
+<button type="button" data-p11="0">Classical (0)</button>
+<button type="button" data-p11="0.57">Middle (0.57)</button>
+<button type="button" data-p11="1.5708">Max (π/2)</button>
+</div>
+<div class="ms" id="p11Ms"></div>
+<p class="sub" style="margin-top:8px">Best payoff a player can get by deviating, against an opponent playing Q or D, as entanglement grows. An equilibrium holds where the deviation line is at or below the staying payoff.</p>
+<div class="fig tall"><svg id="p11Svg" role="img" aria-label="Quantum Prisoner's Dilemma best-deviation curves against Q and D across entanglement gamma from 0 to pi/2"></svg></div>
+<div class="key">
+<span><i style="background:var(--c1)"></i>best reply to Q, restricted</span>
+<span><i style="background:var(--c2)"></i>best reply to Q, full set</span>
+<span><i style="background:var(--c3)"></i>best reply to D, restricted</span>
+<span><i class="dash" style="border-color:var(--muted)"></i>payoff for staying: 3 at (Q, Q), 1 at (D, D)</span>
+</div>
+<p class="note">Payoffs 3, 0, 5, 1. Exact quantum arithmetic on two qubits in the Eisert-Wilkens-Lewenstein scheme; best replies found by grid search over the restricted family (θ, φ) or over all of SU(2) (three angles).</p>
+</div>
+</div></section>
+
+<!-- PART 12: LAST 20 YEARS -->
+<section class="band" id="recent"><div class="wrap two">
+<div>
+<p class="part">Part 12</p>
+<h2>The last twenty years, more broadly</h2>
+<h3>Hard equilibria and costly shortcuts</h3>
+<p>Nash proved that equilibria exist. He did not say how to find one, and for half a century nobody knew whether that was merely hard to program or fundamentally hard. In 1991 Christos Papadimitriou defined a complexity class, <b>PPAD</b>, for search problems whose answers are guaranteed to exist by a parity argument, with Nash equilibria as the motivating example.</p>
+<p>In 2005 (published in 2006) Constantinos Daskalakis, Paul Goldberg and Papadimitriou showed that finding a Nash equilibrium is PPAD-complete for games with four players; within weeks it was extended to three, and in 2006 Xi Chen and Xiaotie Deng settled it for two. Unless the whole class is easy, no fast general algorithm exists, which gives a sharp reason to doubt that real players always find equilibria. Zero-sum games and correlated equilibria remain easy, because they are linear programs.</p>
+<p>Computer scientists also started asking how much selfishness costs. Elias Koutsoupias and Papadimitriou defined the ratio between the worst equilibrium and the best possible outcome in 1999, and Papadimitriou named it the <b>price of anarchy</b>. Tim Roughgarden and Éva Tardos then proved that when every road's delay grows in a straight line with its traffic, selfish routing is never more than 4/3 as slow as the best a planner could do, and that the bound is tight.</p>
+<p>The tool shows Dietrich Braess's 1968 paradox, the classic way to approach it: build a free shortcut, and everyone's commute gets worse. In the network beside you, 4,000 drivers average 65 minutes with no shortcut; open a zero-minute shortcut and everyone's equilibrium commute worsens to 80 minutes. The congestion arithmetic is the same that runs <a href="/by-the-numbers/queues/#servers">Queues by the Numbers</a>.</p>
+<h3>Learning, markets and real players</h3>
+<p>The biggest practical surprise came from learning. Players who simply avoid regret (making sure that, looking back, no fixed strategy would have done much better) drive the long-run frequency of play toward a <b>coarse correlated equilibrium</b>, where each player does at least as well as any single fixed strategy chosen upfront even if they ignore signals. Sergiu Hart and Andreu Mas-Colell showed in 2000 that a slightly stronger rule, regret matching, reaches correlated equilibrium, and in two-player zero-sum games the average of no-regret play converges to the minimax solution.</p>
+<p>Martin Zinkevich and colleagues extended regret minimization to poker's hidden cards in 2007 as counterfactual regret minimization. That line led to Libratus, which beat four top professionals over 120,000 hands of heads-up no-limit Hold'em in January 2017, and Pluribus, which beat elite players at six-player Hold'em in 2019. Pluribus has no equilibrium guarantee, since six-player poker is not zero-sum between two sides, and it won anyway.</p>
+<p>Game theory also started building institutions. Stable matching grew from Gale and Shapley's 1962 deferred-acceptance algorithm to Alvin Roth's redesigns of medical residency matching, school choice in New York and Boston, and kidney exchange. Paul Milgrom and Robert Wilson developed auction theory and invented new auction formats, used among other things to sell radio spectrum.</p>
+<p>And economists kept checking theory against people. In the <b>ultimatum game</b>, first run by Werner Güth and colleagues in 1982, one player proposes a split and the other accepts or both get nothing. Theory says offer the minimum, but student proposers typically offer 40 to 50%, and in Joseph Henrich's study of 15 small-scale societies even the stingiest group's average offer was above a quarter of the pie.</p>
+<p>In Rosemarie Nagel's 1995 "guess two-thirds of the average" experiments, guesses cluster where one or two steps of reasoning would put them, far from the equilibrium of zero, which inspired <b>level-k</b> and cognitive-hierarchy models. Richard McKelvey and Thomas Palfrey's <b>quantal response equilibrium</b> (1995) keeps the equilibrium logic but lets players choose better options more often rather than always.</p>
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">Algorithmic game theory</div>
+<dl>
+<div class="sb-row"><dt>PPAD</dt><dd>The complexity class of guaranteed-to-exist search problems; finding a two-player Nash equilibrium is PPAD-complete.</dd></div>
+<div class="sb-row"><dt>Price of anarchy</dt><dd>The ratio between the cost of the worst selfish equilibrium and the best outcome a central planner could assign.</dd></div>
+<div class="sb-row"><dt>No-regret learning</dt><dd>Adaptive play whose average loss compared with the best fixed move in hindsight shrinks to zero; its long-run frequencies reach coarse correlated equilibrium.</dd></div>
+</dl>
+</aside>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Open the shortcut and time the commute</h3>
+<div class="res"><span class="big" id="p12Big">80 min</span><span class="tag" id="p12Tag">average commute at equilibrium</span></div>
+<div class="pre">
+<button type="button" id="p12On" aria-pressed="true">Shortcut A→B open</button>
+<button type="button" id="p12Off" aria-pressed="false">No shortcut</button>
+</div>
+<div class="ctl"><label for="p12T">Shortcut travel time</label><input type="range" id="p12T" min="0" max="30" step="1" value="0"><output id="p12TO">0 min</output></div>
+<div class="ms" id="p12Ms"></div>
+<div class="fig short"><svg id="p12Net" role="img" aria-label="Braess network diagram with 4,000 drivers traveling from Home to Work via nodes A and B and optional shortcut A to B"></svg></div>
+<p class="sub" style="margin-top:8px">Drivers learning day by day: each day 5% of drivers switch to yesterday's fastest route</p>
+<div class="fig short"><svg id="p12Svg" role="img" aria-label="Day-by-day simulated average commute converging to Wardrop equilibrium versus planner's optimum"></svg></div>
+<div class="key">
+<span><i style="background:var(--c1)"></i>average commute, simulated</span>
+<span><i class="dash" style="border-color:var(--c2)"></i>equilibrium, computed</span>
+<span><i class="dash" style="border-color:var(--c3)"></i>planner's optimum</span>
+</div>
+<p class="note">Braess's textbook numbers: 4,000 drivers; the roads Home→A and B→Work take (drivers ÷ 100) minutes; Home→B and A→Work take 45 minutes regardless. Equilibrium (nobody can switch to a faster route) and optimum (least total time) are found by minimizing the matching convex function. Learning starts from random routes, seeded.</p>
+</div>
+</div></section>
+
+<!-- PRACTICE -->
+<section class="band" id="practice"><div class="wrap">
+<h2>Practice: predict, then reveal</h2>
+<p>Commit to a number before you look. Each answer comes from the same formulas the tools use, and "New numbers" deals a fresh version.</p>
+<div class="pre"><button type="button" id="pqNew">New numbers</button></div>
+<div class="q" id="pq"></div>
+</div></section>
+
+<!-- WHAT CHANGED & TIMELINE -->
+<section class="band" id="changed"><div class="wrap">
+<h2>What changed</h2>
+<div class="wc-grid">
+<div class="card"><h3>From existence to computation</h3><p>Nash showed equilibria exist; PPAD-completeness showed finding them can be intractable. Linear programs, correlated equilibria and no-regret learning are the parts that stay easy.</p></div>
+<div class="card"><h3>From one-shot to repeated</h3><p>The folk theorem made cooperation an equilibrium whenever the future matters enough, and moved the hard question to which equilibrium gets played.</p></div>
+<div class="card"><h3>From rational to evolved</h3><p>Evolutionary stability and replicator dynamics need no beliefs at all, which is why the same table describes stags, bacteria and trading desks.</p></div>
+<div class="card"><h3>From analysis to design</h3><p>Matching markets, auctions and kidney exchanges are now built on purpose with game theory.</p></div>
+</div>
+<h3>Timeline</h3>
+<ol class="tl">
+<li><b>1928</b><p><strong>Minimax theorem</strong>Von Neumann proves every two-person zero-sum game has a value.</p></li>
+<li><b>1944</b><p><strong><i>Theory of Games and Economic Behavior</i></strong>Von Neumann and Morgenstern found the field.</p></li>
+<li><b>1950</b><p><strong>Nash equilibrium; the RAND experiment</strong>Nash's ~1-page PNAS note (pp. 48–49); Flood and Dresher's 100 rounds; Tucker's prisoners.</p></li>
+<li><b>1973</b><p><strong>Evolutionarily stable strategies</strong>Maynard Smith and Price, "The Logic of Animal Conflict."</p></li>
+<li><b>1974</b><p><strong>Correlated equilibrium</strong>Aumann defines correlated equilibrium in the inaugural issue of the <i>Journal of Mathematical Economics</i>.</p></li>
+<li><b>1976</b><p><strong>Agreeing to Disagree</strong>Aumann defines common knowledge; Aumann and Shapley's folk theorem begins to circulate.</p></li>
+<li><b>1980</b><p><strong>Axelrod's tournaments</strong>Tit for Tat wins twice.</p></li>
+<li><b>1994</b><p><strong>El Farol</strong>Arthur's bar problem models inductive reasoning and bounded rationality.</p></li>
+<li><b>1999</b><p><strong>Quantum games; price of anarchy</strong>Eisert, Wilkens and Lewenstein; Koutsoupias and Papadimitriou.</p></li>
+<li><b>2006</b><p><strong>Nash is PPAD-complete</strong>Daskalakis, Goldberg and Papadimitriou (2005 preprint, 2006 publication); Chen and Deng settle two players.</p></li>
+<li><b>2006</b><p><strong>Five rules for cooperation</strong>Nowak unifies kin selection, reciprocity, reputation, networks and group selection.</p></li>
+<li><b>2012</b><p><strong>Zero-determinant strategies</strong>Press and Dyson find memory-one strategies that enforce linear payoff relations.</p></li>
+<li><b>2017</b><p><strong>Libratus</strong>Regret minimization beats professionals at heads-up no-limit poker.</p></li>
+<li><b>2019</b><p><strong>Pluribus</strong>Six-player poker, trained for under $150 of computing.</p></li>
+</ol>
+</div></section>
+
+<!-- OPEN QUESTIONS -->
+<section class="band" id="open"><div class="wrap">
+<h2>Open questions</h2>
+<div class="q">
+<div class="card"><h3>Which equilibrium?</h3><p>The folk theorem and coordination games leave many equilibria standing. Risk dominance, focal points and learning dynamics each pick one, and they often disagree. There is no accepted general theory of equilibrium selection.</p></div>
+<div class="card"><h3>Learning when the other players are learning too</h3><p>No-regret dynamics reach coarse correlated equilibria, but in general-sum games they can cycle or wander rather than settle, and what they do when every player is an adaptive AI agent is largely unmapped.</p></div>
+<div class="card"><h3>Will LLM agents cooperate?</h3><p>Language-model agents already negotiate and trade, and researchers now run them through repeated dilemmas. Whether they reciprocate, extort or collude depends on prompts and training in ways no theory yet predicts, and algorithmic collusion in pricing is a live regulatory question.</p></div>
+<div class="card"><h3>Does ambiguity aversion matter in markets?</h3><p>Lab evidence is mixed and depends on framing. Whether it explains asset-market puzzles such as home bias or low stock-market participation is still argued.</p></div>
+</div>
+</div></section>
+
+<!-- FURTHER READING -->
+<section class="band" id="reading"><div class="wrap">
+<h2>Further reading</h2>
+<div class="books">
+<p><b>Robert J. Aumann, "War and Peace," Nobel Prize lecture, 8 December 2005.</b> Aumann uses his lecture to argue that war should be studied as a rational, repeated-game phenomenon rather than dismissed as irrational, and that peace comes from changing incentives. Short, opinionated and free on nobelprize.org.</p>
+<p><b>Robert Axelrod, <i>The Evolution of Cooperation</i> (Basic Books, 1984).</b> The tournaments told by the person who ran them, with the four properties he credited for Tit for Tat's success and chapters on trench warfare and biology. Read it alongside the noise results above, which it predates.</p>
+<p><b>Thomas C. Schelling, <i>The Strategy of Conflict</i> (Harvard University Press, 1960).</b> Commitment, threats and focal points, written with almost no equations. Many of the ideas economists later formalized are first stated here.</p>
+<p><b>Martin A. Nowak with Roger Highfield, <i>SuperCooperators</i> (Free Press, 2011).</b> A popular account of the five mechanisms of cooperation by the person who classified them, mixing the mathematics of repeated and spatial games with his own career.</p>
+<p><b>Tim Roughgarden, <i>Twenty Lectures on Algorithmic Game Theory</i> (Cambridge University Press, 2016).</b> Lecture notes turned book: price of anarchy, auctions, no-regret learning and the complexity of equilibria, each lecture a self-contained session. The clearest bridge from this page to the research.</p>
+</div>
+</div></section>
+
+<!-- SOURCES -->
+<section class="band" id="sources"><div class="wrap">
+<h2>Sources</h2>
+<ol class="src">
+<li><a href="https://plato.stanford.edu/entries/prisoner-dilemma/">Stanford Encyclopedia of Philosophy, Prisoner's Dilemma</a> (Flood and Dresher, Tucker, the label's history)</li>
+<li>Flood (1952), Some Experimental Games, RAND RM-789-1; summarized in <a href="https://cs.stanford.edu/people/eroberts/courses/soco/projects/game-theory/flood.html">Stanford CS: The Flood-Dresher Experiment</a></li>
+<li><a href="https://doi.org/10.1073/pnas.36.1.48">Nash (1950), Equilibrium Points in n-Person Games, PNAS 36(1):48-49</a></li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC384684">Holt and Roth (2004), The Nash equilibrium: A perspective, PNAS</a></li>
+<li>von Neumann (1928), Zur Theorie der Gesellschaftsspiele, Mathematische Annalen 100:295-320</li>
+<li>von Neumann and Morgenstern (1944), Theory of Games and Economic Behavior, Princeton University Press</li>
+<li>Rapoport and Guyer (1966), A taxonomy of 2×2 games, General Systems 11:203-214; Robinson and Goforth (2005), The Topology of the 2×2 Games, Routledge</li>
+<li>Harsanyi and Selten (1988), A General Theory of Equilibrium Selection in Games, MIT Press</li>
+<li><a href="https://doi.org/10.1038/246015a0">Maynard Smith and Price (1973), The Logic of Animal Conflict, Nature 246:15-18</a></li>
+<li>Maynard Smith (1982), Evolution and the Theory of Games, Cambridge University Press</li>
+<li>Taylor and Jonker (1978), Evolutionarily stable strategies and game dynamics, Mathematical Biosciences 40:145-156</li>
+<li><a href="https://ideas.repec.org/a/sae/jocore/v24y1980i3p379-403.html">Axelrod (1980), Effective Choice and More Effective Choice in the Prisoner's Dilemma, Journal of Conflict Resolution 24</a></li>
+<li><a href="https://axelrod.readthedocs.io/en/latest/discussion/overview_of_past_tournaments.html">Axelrod-Python project, Overview of past tournaments</a> (entrants and authors)</li>
+<li><a href="https://doi.org/10.1007/978-1-4612-2648-2_1">Aumann and Shapley (1994, circulated 1976), Long-Term Competition: A Game-Theoretic Analysis</a></li>
+<li><a href="https://users.ssc.wisc.edu/~lsmith9/wp-content/uploads/2016/12/NEU1.pdf">Folk theorem history: Friedman (1971), Aumann and Shapley (1976), Rubinstein (1979), Fudenberg and Maskin (1986)</a></li>
+<li><a href="https://doi.org/10.1038/355250a0">Nowak and Sigmund (1992), Tit for tat in heterogeneous populations, Nature 355:250-253</a></li>
+<li><a href="https://doi.org/10.1038/364056a0">Nowak and Sigmund (1993), A strategy of win-stay, lose-shift that outperforms tit-for-tat, Nature 364:56-58</a></li>
+<li><a href="https://doi.org/10.1073/pnas.1206569109">Press and Dyson (2012), Iterated Prisoner's Dilemma contains strategies that dominate any evolutionary opponent, PNAS 109:10409</a></li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3387035">Stewart and Plotkin (2012), Extortion and cooperation in the Prisoner's Dilemma, PNAS</a></li>
+<li><a href="https://doi.org/10.1073/pnas.1306246110">Stewart and Plotkin (2013), From extortion to generosity, evolution in the Iterated Prisoner's Dilemma, PNAS 110:15348</a></li>
+<li><a href="https://arxiv.org/abs/1212.1067">Hilbe, Nowak and Sigmund (2013), The evolution of extortion in iterated Prisoner's Dilemma games, PNAS</a>; Adami and Hintze (2013), Nature Communications 4:2193</li>
+<li><a href="https://doi.org/10.1126/science.1133755">Nowak (2006), Five Rules for the Evolution of Cooperation, Science 314:1560</a></li>
+<li>Nowak and May (1992), Evolutionary games and spatial chaos, Nature 359:826-829</li>
+<li>Lloyd (1833), Two Lectures on the Checks to Population; Hardin (1968), The Tragedy of the Commons, Science 162:1243-1248</li>
+<li><a href="https://doi.org/10.1177/0022002785029004003">Diekmann (1985), Volunteer's Dilemma, Journal of Conflict Resolution 29:605-610</a></li>
+<li><a href="https://doi.org/10.1037/h0025589">Darley and Latané (1968), Bystander intervention in emergencies, JPSP 8:377-383</a></li>
+<li><a href="https://doi.org/10.1037/amp0000469">Philpot et al. (2020), Would I be helped? Cross-national CCTV footage, American Psychologist 75:66-75</a></li>
+<li><a href="https://sites.santafe.edu/~wbarthur/elfarol.htm">Arthur (1994), Inductive Reasoning and Bounded Rationality, AER Papers and Proceedings 84:406-411</a></li>
+<li>Challet and Zhang (1997), Emergence of cooperation and organization in an evolutionary game, Physica A 246:407-418</li>
+<li><a href="https://doi.org/10.1016/0304-4068%2874%2990037-8">Aumann (1974), Subjectivity and correlation in randomized strategies, Journal of Mathematical Economics 1:67-96</a></li>
+<li><a href="https://projecteuclid.org/euclid.aos/1176343654">Aumann (1976), Agreeing to Disagree, Annals of Statistics 4:1236-1239</a></li>
+<li><a href="https://www.nobelprize.org/prizes/economic-sciences/2005/aumann/lecture/">Aumann (2005), Nobel Prize lecture, War and Peace</a></li>
+<li><a href="https://arxiv.org/abs/2606.13703">van Ditmarsch (2026), History of the Muddy Children Puzzle</a>; Littlewood (1953), A Mathematician's Miscellany</li>
+<li>Schelling (1960), The Strategy of Conflict, Harvard University Press</li>
+<li><a href="https://arxiv.org/abs/2205.11196">von Stengel (2023), Zero-Sum Games and Linear Programming Duality</a> (Dantzig and von Neumann, October 1947)</li>
+<li>Gale, Kuhn and Tucker (1951) and Dantzig (1951), in Koopmans (ed.), Activity Analysis of Production and Allocation, Wiley</li>
+<li><a href="https://doi.org/10.1007/s00182-012-0328-8">Adler (2013), The equivalence of linear programs and zero-sum games, International Journal of Game Theory 42:165-177</a></li>
+<li>Robinson (1951), An iterative method of solving a game, Annals of Mathematics 54:296-301</li>
+<li><a href="https://doi.org/10.1111/1467-937X.00249">Palacios-Huerta (2003), Professionals Play Minimax, Review of Economic Studies 70:395-415</a></li>
+<li><a href="https://www.jstor.org/stable/1811911">Ellsberg (1956), Theory of the Reluctant Duelist, AER 46(5):909-923</a></li>
+<li>Ellsberg (1961), Risk, Ambiguity, and the Savage Axioms, Quarterly Journal of Economics 75:643-669</li>
+<li><a href="https://link.springer.com/article/10.1007/s10203-024-00437-1">Moscati (2024), on Ellsberg's 1961 paper and its context</a></li>
+<li>Gilboa and Schmeidler (1989), Maxmin expected utility with non-unique prior, Journal of Mathematical Economics 18:141-153</li>
+<li><a href="https://repub.eur.nl/pub/80063/DKMP-JFE-2016.pdf">Dimmock, Kouwenberg, Mitchell and Peijnenburg (2016), Ambiguity aversion and household portfolio choice puzzles, JFE</a></li>
+<li><a href="https://epub.ub.uni-muenchen.de/23817/1/Kocher.pdf">Kocher, Lahno and Trautmann, Ambiguity aversion is the exception</a></li>
+<li><a href="https://arxiv.org/abs/quant-ph/9806088">Eisert, Wilkens and Lewenstein (1999), Quantum games and quantum strategies, PRL 83:3077</a></li>
+<li><a href="https://arxiv.org/abs/quant-ph/0003036">Benjamin and Hayden (2001), Comment on "Quantum Games and Quantum Strategies", PRL 87:069801</a></li>
+<li><a href="https://arxiv.org/abs/quant-ph/0203133">van Enk and Pike (2002), Classical rules in quantum games, PRA 66:024306</a></li>
+<li><a href="https://arxiv.org/abs/quant-ph/0104087">Du et al. (2002), Experimental realization of quantum games on a quantum computer, PRL 88:137902</a></li>
+<li><a href="https://arxiv.org/abs/quant-ph/0108075">Nawaz and Toor, Evolutionarily stable strategies in quantum Hawk-Dove game</a>; <a href="https://arxiv.org/abs/1410.3631">Lindsell and Wiesner (2014)</a>; <a href="https://arxiv.org/abs/1701.08573">Vyas and Benjamin</a></li>
+<li><a href="https://www.cs.ox.ac.uk/people/paul.goldberg/papers/SICOMP-dgp09.pdf">Daskalakis, Goldberg and Papadimitriou (2009), The Complexity of Computing a Nash Equilibrium, SIAM J. Computing 39:195-259</a></li>
+<li><a href="https://scholars.cityu.edu.hk/en/publications/settling-the-complexity-of-two-player-nash-equilibrium/">Chen and Deng (2006), Settling the complexity of two-player Nash equilibrium, FOCS</a></li>
+<li><a href="https://gtl.csa.iisc.ac.in/files/selfish_routing_jacm.pdf">Roughgarden and Tardos (2002), How Bad Is Selfish Routing?, JACM 49:236-259</a>; Koutsoupias and Papadimitriou (1999), Worst-case equilibria, STACS</li>
+<li>Braess (1968), Über ein Paradoxon aus der Verkehrsplanung, Unternehmensforschung 12:258-268</li>
+<li><a href="https://www.ma.imperial.ac.uk/~dturaev/Hart0.pdf">Hart and Mas-Colell (2000), A Simple Adaptive Procedure Leading to Correlated Equilibrium, Econometrica 68:1127-1150</a></li>
+<li>Zinkevich, Johanson, Bowling and Piccione (2007), Regret Minimization in Games with Incomplete Information, NIPS</li>
+<li><a href="https://par.nsf.gov/servlets/purl/10077416">Brown and Sandholm (2018), Superhuman AI for heads-up no-limit poker: Libratus, Science</a>; <a href="https://www.cs.cmu.edu/news/2017/carnegie-mellon-artificial-intelligence-beats-top-poker-pros">CMU (2017)</a></li>
+<li><a href="https://par.nsf.gov/servlets/purl/10119653">Brown and Sandholm (2019), Superhuman AI for multiplayer poker, Science 365:885-890</a>; <a href="https://ai.meta.com/blog/pluribus-first-ai-to-beat-pros-in-6-player-poker/">Meta AI, Pluribus</a></li>
+<li><a href="https://www.nobelprize.org/prizes/economic-sciences/2012/summary/">Nobel Prize in Economic Sciences 2012 (Roth, Shapley)</a>; <a href="https://www.nobelprize.org/prizes/economic-sciences/2020/summary/">2020 (Milgrom, Wilson)</a></li>
+<li>Güth, Schmittberger and Schwarze (1982), An experimental analysis of ultimatum bargaining, JEBO 3:367-388</li>
+<li><a href="https://collections.lib.utah.edu/dl_files/ca/98/ca984df92c572134e7bc40ed50392adc4a2c28db.pdf">Henrich et al. (2001), In Search of Homo Economicus, AER 91(2):73-78</a></li>
+<li>Nagel (1995), Unraveling in Guessing Games, AER 85:1313-1326; McKelvey and Palfrey (1995), Quantal Response Equilibria for Normal Form Games, GEB 10:6-38</li>
+</ol>
+<p class="verified">Last verified: December 4, 2026. Every tool runs in your browser with a fixed random seed, so the same settings give the same results, and the math behind each one was checked in code before publishing: the 2×2 equilibria against hand-solved games, the LP solver against known game values, the replicator dynamics against V/C, the zero-determinant lines against hundreds of random opponents, and the tournaments for reproducibility. Interpretive or contested claims carry a flag.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<p class="note">Every tool is a deliberately small model with its assumptions printed beneath it. Real strategic interactions involve framing, reputation, institutions and emotions that payoff tables leave out.</p>
+<p class="more"><span class="grp">Music</span><a href="/by-the-numbers/chords/">Chords</a><a href="/by-the-numbers/rhythm/">Rhythm</a><a href="/by-the-numbers/blues/">Blues</a><a href="/by-the-numbers/jazz-harmony/">Jazz Harmony</a><a href="/by-the-numbers/synthesis/">Synthesis</a><a href="/by-the-numbers/midi/">MIDI</a><a href="/by-the-numbers/voice/">Voice</a><a href="/by-the-numbers/guitar-and-bass/">Guitar and Bass</a><span class="grp">Software</span><a href="/by-the-numbers/queues/">Queues</a><a href="/by-the-numbers/postgres/">Postgres</a><span class="grp">Infrastructure</span><a href="/by-the-numbers/the-grid/">The Grid</a><a href="/by-the-numbers/data-centers/">Data Centers</a><span class="grp">Earth</span><a href="/by-the-numbers/hurricanes/">Hurricanes</a><a href="/by-the-numbers/earthquakes/">Earthquakes</a><a href="/by-the-numbers/turbulence/">Turbulence</a><a href="/by-the-numbers/tides-and-tsunamis/">Tides and Tsunamis</a><span class="grp">Mathematics</span><a href="/by-the-numbers/randomness/">Randomness</a><a href="/by-the-numbers/riemann/">Riemann</a><a href="/by-the-numbers/symmetry/">Symmetry</a><span class="grp">Startups</span><a href="/by-the-numbers/founder-equity/">Founder Equity</a><a href="/by-the-numbers/venture-math/">Venture Math</a></p>
+</div></section>
+</main>
+
+<footer class="site-foot gutter"><div class="wrap">
+  <p>&copy; 2026 Ashita AI</p>
+  <p><a href="https://github.com/ashita-ai" target="_blank" rel="noopener">GitHub</a> &middot; <a href="/contact/">Contact</a></p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=(x,d=0)=>Number(x).toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const ms=(id,a)=>{$(id).innerHTML=a.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')};
+const C={ink:'#141824',muted:'#555a6c',line:'#dad7cf',paper:'#f5f6f0',card:'#fbfbf8',
+  indigo:'#4350b6',c1:'#4856bd',c2:'#c25237',c3:'#008e95',c4:'#d09033',c5:'#a5458a',c6:'#4e9a52',
+  terra:'#a7391e',teal:'#00747a',ochre:'#915c08'};
+
+function mulberry32(a){
+  return function(){
+    a|=0; a=a+0x6D2B79F5|0;
+    let t=Math.imul(a^a>>>15,1|a);
+    t=t+Math.imul(t^t>>>7,61|t)^t;
+    return ((t^t>>>14)>>>0)/4294967296;
+  };
+}
+
+function classifyST(S,T){
+  if(Math.abs(S)<1e-6 && Math.abs(T-1)<1e-6) return 'Border (all four)';
+  if(T>1 && S<0) return "Prisoner's Dilemma";
+  if(T>1 && S>0) return 'Snowdrift (Hawk-Dove)';
+  if(T<1 && S<0) return 'Stag Hunt';
+  if(T<1 && S>0) return 'Harmony';
+  if(Math.abs(S)<1e-6) return T>1 ? 'PD / Snowdrift border' : 'Stag Hunt / Harmony border';
+  return S<0 ? 'PD / Stag Hunt border' : 'Snowdrift / Harmony border';
+}
+
+function replicatorLimit50(S,T){
+  if(T>1 && S<0) return 0;
+  if(T<1 && S>0) return 1;
+  if(T>1 && S>0) return clamp(S/(S+T-1),0,1);
+  if(T<1 && S<0) return T < 1 + S ? 1 : 0;
+  if(Math.abs(S)<1e-6) return T>1 ? 0 : 1;
+  return S>0 ? 1 : 0;
+}
+
+/* ===== HERO: INTERACTIVE 2x2 MAP + 160-PLAYER POPULATION ===== */
+let hSVal=-0.5, hTVal=1.5;
+function simHeroPop(S,T,seed=202604){
+  const rng=mulberry32(seed), N=160, rounds=120;
+  const s=new Uint8Array(N);
+  for(let i=0;i<N/2;i++) s[i]=1; // 50% cooperators
+  const scores=new Float64Array(N);
+  const hist=[0.5];
+  const minP=Math.min(0,1,S,T), maxP=Math.max(0,1,S,T), span=Math.max(1e-6,maxP-minP);
+  const idx=new Int32Array(N);
+  for(let i=0;i<N;i++) idx[i]=i;
+  for(let r=0;r<rounds;r++){
+    scores.fill(0);
+    // 4 random pairings per round
+    for(let k=0;k<4;k++){
+      for(let i=N-1;i>0;i--){const j=(rng()*(i+1))|0; const tmp=idx[i]; idx[i]=idx[j]; idx[j]=tmp;}
+      for(let i=0;i<N;i+=2){
+        const a=idx[i], b=idx[i+1], sa=s[a], sb=s[b];
+        scores[a]+=sa ? (sb?1:S) : (sb?T:0);
+        scores[b]+=sb ? (sa?1:S) : (sa?T:0);
+      }
+    }
+    for(let i=0;i<N;i++) scores[i]/=4;
+    // Update 24 random players via proportional imitation + 1% mutation
+    const next=s.slice();
+    for(let m=0;m<24;m++){
+      const i=(rng()*N)|0, j=(rng()*N)|0;
+      if(scores[j]>scores[i] && rng()<(scores[j]-scores[i])/span) next[i]=s[j];
+    }
+    for(let i=0;i<N;i++) if(rng()<0.01) next[i]^=1;
+    s.set(next);
+    let c=0; for(let i=0;i<N;i++) c+=s[i];
+    hist.push(c/N);
+  }
+  return hist;
+}
+
+function drawHero(){
+  const S=hSVal, T=hTVal;
+  $('hS').value=S.toFixed(2); $('hSO').textContent=S.toFixed(2);
+  $('hT').value=T.toFixed(2); $('hTO').textContent=T.toFixed(2);
+  const name=classifyST(S,T);
+  const lim=replicatorLimit50(S,T);
+  const hist=simHeroPop(S,T,1950);
+  const fin=hist[hist.length-1];
+
+  // Left: (S, T) map
+  const W=320, H=256, L=38, R=14, TP=14, BT=30;
+  const xOf=v=>L+(v+1)/2*(W-L-R), yOf=v=>H-BT-(v/2)*(H-TP-BT);
+  const x0=xOf(0), y1=yOf(1), px=xOf(S), py=yOf(T);
+  $('hMap').setAttribute('viewBox',`0 0 ${W} ${H}`);
+  $('hMap').innerHTML=`
+    <rect x="${L}" y="${TP}" width="${x0-L}" height="${y1-TP}" fill="${C.c2}" fill-opacity="0.14"/>
+    <rect x="${x0}" y="${TP}" width="${W-R-x0}" height="${y1-TP}" fill="${C.c4}" fill-opacity="0.16"/>
+    <rect x="${L}" y="${y1}" width="${x0-L}" height="${H-BT-y1}" fill="${C.c5}" fill-opacity="0.11"/>
+    <rect x="${x0}" y="${y1}" width="${W-R-x0}" height="${H-BT-y1}" fill="${C.c3}" fill-opacity="0.15"/>
+    <line x1="${x0}" y1="${TP}" x2="${x0}" y2="${H-BT}" stroke="${C.ink}" stroke-width="1.2" opacity="0.45"/>
+    <line x1="${L}" y1="${y1}" x2="${W-R}" y2="${y1}" stroke="${C.ink}" stroke-width="1.2" opacity="0.45"/>
+    <line x1="${xOf(0)}" y1="${yOf(2)}" x2="${xOf(1)}" y2="${yOf(1)}" stroke="${C.indigo}" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <line x1="${xOf(-1)}" y1="${yOf(0)}" x2="${xOf(0)}" y2="${yOf(1)}" stroke="${C.ink}" stroke-width="1.2" stroke-dasharray="2 3" opacity="0.6"/>
+    <rect x="${L}" y="${TP}" width="${W-L-R}" height="${H-TP-BT}" fill="none" stroke="${C.line}"/>
+    <text x="${(L+x0)/2}" y="${TP+20}" text-anchor="middle" class="k" style="font-size:11.5px;fill:${C.terra}">Prisoner's</text>
+    <text x="${(L+x0)/2}" y="${TP+33}" text-anchor="middle" class="k" style="font-size:11.5px;fill:${C.terra}">Dilemma</text>
+    <text x="${(x0+W-R)/2}" y="${TP+20}" text-anchor="middle" class="k" style="font-size:11.5px;fill:${C.ochre}">Snowdrift /</text>
+    <text x="${(x0+W-R)/2}" y="${TP+33}" text-anchor="middle" class="k" style="font-size:11.5px;fill:${C.ochre}">Hawk-Dove</text>
+    <text x="${(L+x0)/2}" y="${H-BT-16}" text-anchor="middle" class="k" style="font-size:11.5px;fill:#7b2b65">Stag Hunt</text>
+    <text x="${(x0+W-R)/2}" y="${H-BT-16}" text-anchor="middle" class="k" style="font-size:11.5px;fill:${C.teal}">Harmony</text>
+    <text x="${L}" y="${H-BT+14}" text-anchor="middle" class="n">−1</text>
+    <text x="${x0}" y="${H-BT+14}" text-anchor="middle" class="n">0</text>
+    <text x="${W-R}" y="${H-BT+14}" text-anchor="middle" class="n">+1</text>
+    <text x="${(L+W-R)/2}" y="${H-4}" text-anchor="middle" style="font-size:11.5px">S (sucker's payoff)</text>
+    <text x="${L-6}" y="${yOf(0)+4}" text-anchor="end" class="n">0</text>
+    <text x="${L-6}" y="${y1+4}" text-anchor="end" class="n">1</text>
+    <text x="${L-6}" y="${yOf(2)+4}" text-anchor="end" class="n">2</text>
+    <text x="12" y="${(TP+H-BT)/2}" text-anchor="middle" transform="rotate(-90 12 ${(TP+H-BT)/2})" style="font-size:11.5px">T (temptation)</text>
+    <circle id="hDot" class="drag-dot" tabindex="0" role="slider" aria-label="Game point on S-T plane" cx="${px}" cy="${py}" r="8" fill="${C.indigo}" stroke="#fff" stroke-width="2.5"/>
+  `;
+
+  // Right: 160-player trajectory
+  const SW=520, SH=256, SL=44, SR=16, ST=24, SB=32;
+  const sx=i=>SL+(i/(hist.length-1))*(SW-SL-SR);
+  const sy=v=>SH-SB-v*(SH-ST-SB);
+  const d=hist.map((v,i)=>(i?'L':'M')+sx(i).toFixed(1)+','+sy(v).toFixed(1)).join('');
+  const area=d+`L${sx(hist.length-1).toFixed(1)},${sy(0).toFixed(1)}L${sx(0).toFixed(1)},${sy(0).toFixed(1)}Z`;
+  $('hSim').setAttribute('viewBox',`0 0 ${SW} ${SH}`);
+  $('hSim').innerHTML=`
+    <line x1="${SL}" y1="${sy(0)}" x2="${SW-SR}" y2="${sy(0)}" stroke="${C.line}"/>
+    <line x1="${SL}" y1="${sy(0.5)}" x2="${SW-SR}" y2="${sy(0.5)}" stroke="${C.line}" stroke-dasharray="3 3"/>
+    <line x1="${SL}" y1="${sy(1)}" x2="${SW-SR}" y2="${sy(1)}" stroke="${C.line}"/>
+    <line x1="${SL}" y1="${sy(lim)}" x2="${SW-SR}" y2="${sy(lim)}" stroke="${C.teal}" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <path d="${area}" fill="${C.c1}" fill-opacity="0.12"/>
+    <path d="${d}" fill="none" stroke="${C.c1}" stroke-width="2.2"/>
+    <text x="${SL}" y="15" class="k" style="font-size:12px">Cooperators in 160-player population (%)</text>
+    <text x="${SW-SR}" y="15" text-anchor="end" class="n" style="fill:${C.teal}">replicator target: ${Math.round(lim*100)}%</text>
+    <text x="${SL-7}" y="${sy(1)+4}" text-anchor="end" class="n">100%</text>
+    <text x="${SL-7}" y="${sy(0.5)+4}" text-anchor="end" class="n">50%</text>
+    <text x="${SL-7}" y="${sy(0)+4}" text-anchor="end" class="n">0%</text>
+    <text x="${SL}" y="${SH-12}" class="n">Round 0</text>
+    <text x="${(SL+SW-SR)/2}" y="${SH-12}" text-anchor="middle" class="n">60</text>
+    <text x="${SW-SR}" y="${SH-12}" text-anchor="end" class="n">120</text>
+  `;
+
+  $('hRead').innerHTML=`<b>${name}</b> &middot; S = <b>${S.toFixed(2)}</b>, T = <b>${T.toFixed(2)}</b> (R = 1, P = 0) &middot; Round-120 cooperators: <b>${Math.round(fin*100)}%</b> (replicator limit from 50%: <b>${Math.round(lim*100)}%</b>)`;
+}
+
+function wirePlaneDrag(svgId, bounds, onChange){
+  const svg=$(svgId);
+  let dragging=false;
+  function pt(e){
+    const rect=svg.getBoundingClientRect();
+    const vb=svg.viewBox.baseVal;
+    const x=(e.clientX-rect.left)/rect.width*vb.width;
+    const y=(e.clientY-rect.top)/rect.height*vb.height;
+    const S=clamp(-1+2*(x-bounds.L)/(bounds.W-bounds.L-bounds.R),-1,1);
+    const T=clamp(2*(1-(y-bounds.TP)/(bounds.H-bounds.TP-bounds.BT)),0,2);
+    onChange(Math.round(S*50)/50, Math.round(T*50)/50);
+  }
+  svg.addEventListener('pointerdown',e=>{dragging=true; svg.setPointerCapture(e.pointerId); pt(e);});
+  svg.addEventListener('pointermove',e=>{if(dragging) pt(e);});
+  svg.addEventListener('pointerup',()=>{dragging=false;});
+  svg.addEventListener('pointercancel',()=>{dragging=false;});
+  svg.addEventListener('keydown',e=>{
+    const step=e.shiftKey?0.1:0.02;
+    let dS=0,dT=0;
+    if(e.key==='ArrowLeft') dS=-step;
+    else if(e.key==='ArrowRight') dS=step;
+    else if(e.key==='ArrowUp') dT=step;
+    else if(e.key==='ArrowDown') dT=-step;
+    else return;
+    e.preventDefault();
+    onChange(null,null,dS,dT);
+  });
+}
+
+$('hS').addEventListener('input',e=>{hSVal=+e.target.value; drawHero();});
+$('hT').addEventListener('input',e=>{hTVal=+e.target.value; drawHero();});
+$('hReset').addEventListener('click',()=>{hSVal=-0.5; hTVal=1.5; drawHero();});
+wirePlaneDrag('hMap',{W:320,H:256,L:38,R:14,TP:14,BT:30},(S,T,dS,dT)=>{
+  if(S===null){hSVal=clamp(hSVal+dS,-1,1); hTVal=clamp(hTVal+dT,0,2);}
+  else{hSVal=S; hTVal=T;}
+  drawHero();
+});
+
+/* ===== PART 1: 2x2 PAYOFF EDITOR ===== */
+const P1_PRESETS={
+  pd:[[3,0,5,1],[3,5,0,1]],
+  stag:[[4,0,3,2],[4,3,0,2]],
+  chicken:[[6,2,7,0],[6,7,2,0]],
+  bos:[[3,0,0,2],[2,0,0,3]],
+  mp:[[1,-1,-1,1],[-1,1,1,-1]]
+};
+function analyze2x2(r00,r01,r10,r11,c00,c01,c10,c11){
+  const R=[[r00,r01],[r10,r11]], Co=[[c00,c01],[c10,c11]];
+  const pure=[];
+  for(let i=0;i<2;i++) for(let j=0;j<2;j++){
+    if(R[i][j]>=R[1-i][j] && Co[i][j]>=Co[i][1-j]) pure.push([i,j]);
+  }
+  const ties=(r00===r10)||(r01===r11)||(c00===c01)||(c10===c11);
+  // Dominance
+  let domR='None', domC='None';
+  if(r00>r10 && r01>r11) domR='Top (strict)';
+  else if(r10>r00 && r11>r01) domR='Bottom (strict)';
+  else if(r00>=r10 && r01>=r11 && (r00>r10||r01>r11)) domR='Top (weak)';
+  else if(r10>=r00 && r11>=r01 && (r10>r00||r11>r01)) domR='Bottom (weak)';
+  if(c00>c01 && c10>c11) domC='Left (strict)';
+  else if(c01>c00 && c11>c10) domC='Right (strict)';
+  else if(c00>=c01 && c10>=c11 && (c00>c01||c10>c11)) domC='Left (weak)';
+  else if(c01>=c00 && c11>=c10 && (c01>c00||c11>c10)) domC='Right (weak)';
+  // Mixed NE
+  const dR=(r00-r01-r10+r11), dC=(c00-c01-c10+c11);
+  const q=Math.abs(dR)>1e-12 ? (r11-r01)/dR : NaN;
+  const p=Math.abs(dC)>1e-12 ? (c11-c10)/dC : NaN;
+  const hasMixed=!isNaN(p) && !isNaN(q) && p>1e-9 && p<1-1e-9 && q>1e-9 && q<1-1e-9;
+  return {R,Co,pure,ties,domR,domC,p,q,hasMixed};
+}
+
+function drawP1(){
+  const vals=['r00','r01','r10','r11','c00','c01','c10','c11'].map(id=>parseFloat($(id).value)||0);
+  const res=analyze2x2(...vals);
+  const rNames=['Top','Bottom'], cNames=['Left','Right'];
+  const pureTxt=res.pure.length ? res.pure.map(([i,j])=>`(${rNames[i]}, ${cNames[j]})`).join(', ') : 'None';
+  const mixTxt=res.hasMixed ? `p=${fmt(res.p*100,1)}%, q=${fmt(res.q*100,1)}%` : (res.ties ? 'Ties (continuum possible)' : 'None');
+  ms('p1Ms',[
+    [pureTxt,'Pure Nash equilibria'],
+    [mixTxt,'Mixed Nash: p = P(Top), q = P(Left)'],
+    [res.domR,'Row dominance'],
+    [res.domC,'Col dominance']
+  ]);
+
+  // SVG 1: Best-response arrows
+  const W=260, H=200, X=[72,188], Y=[62,148];
+  const isPure=(i,j)=>res.pure.some(([a,b])=>a===i&&b===j);
+  let out=`<defs>
+    <marker id="arR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L9 5L0 9Z" fill="${C.c1}"/></marker>
+    <marker id="arC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L9 5L0 9Z" fill="${C.c2}"/></marker>
+  </defs>`;
+  out+=`<text x="${X[0]}" y="18" text-anchor="middle" class="n">Left</text><text x="${X[1]}" y="18" text-anchor="middle" class="n">Right</text>`;
+  out+=`<text x="14" y="${Y[0]+4}" text-anchor="middle" class="n">T</text><text x="14" y="${Y[1]+4}" text-anchor="middle" class="n">B</text>`;
+  for(let i=0;i<2;i++) for(let j=0;j<2;j++){
+    const cx=X[j], cy=Y[i], ring=isPure(i,j);
+    out+=`<rect x="${cx-44}" y="${cy-26}" width="88" height="52" rx="10" fill="${ring?'#eef7f7':C.paper}" stroke="${ring?C.teal:C.line}" stroke-width="${ring?2.6:1}"/>`;
+    out+=`<text x="${cx}" y="${cy+5}" text-anchor="middle" class="n" style="font-size:14px"><tspan fill="${C.c1}" font-weight="700">${res.R[i][j]}</tspan><tspan fill="${C.muted}"> , </tspan><tspan fill="${C.c2}" font-weight="700">${res.Co[i][j]}</tspan></text>`;
+  }
+  // Vertical arrows (row best response per col j)
+  for(let j=0;j<2;j++){
+    const x=X[j];
+    if(res.R[0][j]>res.R[1][j]) out+=`<line x1="${x}" y1="${Y[1]-28}" x2="${x}" y2="${Y[0]+29}" stroke="${C.c1}" stroke-width="2.2" marker-end="url(#arR)"/>`;
+    else if(res.R[1][j]>res.R[0][j]) out+=`<line x1="${x}" y1="${Y[0]+28}" x2="${x}" y2="${Y[1]-29}" stroke="${C.c1}" stroke-width="2.2" marker-end="url(#arR)"/>`;
+    else out+=`<text x="${x}" y="${(Y[0]+Y[1])/2+4}" text-anchor="middle" class="n" style="fill:${C.c1}">tie</text>`;
+  }
+  // Horizontal arrows (col best response per row i)
+  for(let i=0;i<2;i++){
+    const y=Y[i];
+    if(res.Co[i][0]>res.Co[i][1]) out+=`<line x1="${X[1]-46}" y1="${y}" x2="${X[0]+48}" y2="${y}" stroke="${C.c2}" stroke-width="2.2" marker-end="url(#arC)"/>`;
+    else if(res.Co[i][1]>res.Co[i][0]) out+=`<line x1="${X[0]+46}" y1="${y}" x2="${X[1]-48}" y2="${y}" stroke="${C.c2}" stroke-width="2.2" marker-end="url(#arC)"/>`;
+    else out+=`<text x="${(X[0]+X[1])/2}" y="${y+4}" text-anchor="middle" class="n" style="fill:${C.c2}">tie</text>`;
+  }
+  $('p1Arr').setAttribute('viewBox',`0 0 ${W} ${H}`);
+  $('p1Arr').innerHTML=out;
+
+  // SVG 2: Best-response correspondence plot (x=q, y=p)
+  const BW=260, BH=200, BL=40, BR=18, BT=18, BB=34;
+  const bx=v=>BL+v*(BW-BL-BR), by=v=>BH-BB-v*(BH-BT-BB);
+  const segs=[];
+  // Row BR p*(q): compare f(q)=q*(r00-r10)+(1-q)*(r01-r11)
+  const d0=res.R[0][1]-res.R[1][1], d1=res.R[0][0]-res.R[1][0];
+  function brPathRow(){
+    if(Math.abs(d0)<1e-12 && Math.abs(d1)<1e-12) return `<rect x="${bx(0)}" y="${by(1)}" width="${bx(1)-bx(0)}" height="${by(0)-by(1)}" fill="${C.c1}" fill-opacity="0.1"/>`;
+    if(d0>=0 && d1>=0){
+      let s=`<line x1="${bx(0)}" y1="${by(1)}" x2="${bx(1)}" y2="${by(1)}" stroke="${C.c1}" stroke-width="2.8"/>`;
+      if(Math.abs(d0)<1e-12) s+=`<line x1="${bx(0)}" y1="${by(0)}" x2="${bx(0)}" y2="${by(1)}" stroke="${C.c1}" stroke-width="2.8"/>`;
+      if(Math.abs(d1)<1e-12) s+=`<line x1="${bx(1)}" y1="${by(0)}" x2="${bx(1)}" y2="${by(1)}" stroke="${C.c1}" stroke-width="2.8"/>`;
+      return s;
+    }
+    if(d0<=0 && d1<=0){
+      let s=`<line x1="${bx(0)}" y1="${by(0)}" x2="${bx(1)}" y2="${by(0)}" stroke="${C.c1}" stroke-width="2.8"/>`;
+      if(Math.abs(d0)<1e-12) s+=`<line x1="${bx(0)}" y1="${by(0)}" x2="${bx(0)}" y2="${by(1)}" stroke="${C.c1}" stroke-width="2.8"/>`;
+      if(Math.abs(d1)<1e-12) s+=`<line x1="${bx(1)}" y1="${by(0)}" x2="${bx(1)}" y2="${by(1)}" stroke="${C.c1}" stroke-width="2.8"/>`;
+      return s;
+    }
+    const qS=res.q, yL=d0>0?1:0, yR=d1>0?1:0;
+    return `<polyline points="${bx(0)},${by(yL)} ${bx(qS)},${by(yL)} ${bx(qS)},${by(yR)} ${bx(1)},${by(yR)}" fill="none" stroke="${C.c1}" stroke-width="2.8"/>`;
+  }
+  const e0=res.Co[1][0]-res.Co[1][1], e1=res.Co[0][0]-res.Co[0][1];
+  function brPathCol(){
+    if(Math.abs(e0)<1e-12 && Math.abs(e1)<1e-12) return `<rect x="${bx(0)}" y="${by(1)}" width="${bx(1)-bx(0)}" height="${by(0)-by(1)}" fill="${C.c2}" fill-opacity="0.1"/>`;
+    if(e0>=0 && e1>=0){
+      let s=`<line x1="${bx(1)}" y1="${by(0)}" x2="${bx(1)}" y2="${by(1)}" stroke="${C.c2}" stroke-width="2.4" stroke-dasharray="6 3"/>`;
+      if(Math.abs(e0)<1e-12) s+=`<line x1="${bx(0)}" y1="${by(0)}" x2="${bx(1)}" y2="${by(0)}" stroke="${C.c2}" stroke-width="2.4" stroke-dasharray="6 3"/>`;
+      if(Math.abs(e1)<1e-12) s+=`<line x1="${bx(0)}" y1="${by(1)}" x2="${bx(1)}" y2="${by(1)}" stroke="${C.c2}" stroke-width="2.4" stroke-dasharray="6 3"/>`;
+      return s;
+    }
+    if(e0<=0 && e1<=0){
+      let s=`<line x1="${bx(0)}" y1="${by(0)}" x2="${bx(0)}" y2="${by(1)}" stroke="${C.c2}" stroke-width="2.4" stroke-dasharray="6 3"/>`;
+      if(Math.abs(e0)<1e-12) s+=`<line x1="${bx(0)}" y1="${by(0)}" x2="${bx(1)}" y2="${by(0)}" stroke="${C.c2}" stroke-width="2.4" stroke-dasharray="6 3"/>`;
+      if(Math.abs(e1)<1e-12) s+=`<line x1="${bx(0)}" y1="${by(1)}" x2="${bx(1)}" y2="${by(1)}" stroke="${C.c2}" stroke-width="2.4" stroke-dasharray="6 3"/>`;
+      return s;
+    }
+    const pS=res.p, xB=e0>0?1:0, xT=e1>0?1:0;
+    return `<polyline points="${bx(xB)},${by(0)} ${bx(xB)},${by(pS)} ${bx(xT)},${by(pS)} ${bx(xT)},${by(1)}" fill="none" stroke="${C.c2}" stroke-width="2.4" stroke-dasharray="6 3"/>`;
+  }
+  let dots='';
+  for(const [i,j] of res.pure){
+    const qv=j===0?1:0, pv=i===0?1:0;
+    dots+=`<circle cx="${bx(qv)}" cy="${by(pv)}" r="5.5" fill="${C.teal}" stroke="#fff" stroke-width="1.8"/>`;
+  }
+  if(res.hasMixed){
+    dots+=`<circle cx="${bx(res.q)}" cy="${by(res.p)}" r="6" fill="${C.indigo}" stroke="#fff" stroke-width="2"/>`;
+  }
+  $('p1Br').setAttribute('viewBox',`0 0 ${BW} ${BH}`);
+  $('p1Br').innerHTML=`
+    <rect x="${BL}" y="${BT}" width="${BW-BL-BR}" height="${BH-BT-BB}" fill="${C.paper}" stroke="${C.line}"/>
+    ${brPathRow()}${brPathCol()}${dots}
+    <text x="${BL}" y="${BH-BB+14}" text-anchor="middle" class="n">0</text>
+    <text x="${BW-BR}" y="${BH-BB+14}" text-anchor="middle" class="n">1</text>
+    <text x="${(BL+BW-BR)/2}" y="${BH-6}" text-anchor="middle" style="font-size:11px">q = P(Col plays Left)</text>
+    <text x="${BL-6}" y="${by(0)+4}" text-anchor="end" class="n">0</text>
+    <text x="${BL-6}" y="${by(1)+4}" text-anchor="end" class="n">1</text>
+    <text x="12" y="${(BT+BH-BB)/2}" text-anchor="middle" transform="rotate(-90 12 ${(BT+BH-BB)/2})" style="font-size:11px">p = P(Top)</text>
+  `;
+}
+
+document.querySelectorAll('[data-p1]').forEach(btn=>btn.addEventListener('click',()=>{
+  document.querySelectorAll('[data-p1]').forEach(b=>b.setAttribute('aria-pressed',b===btn?'true':'false'));
+  const [R,Co]=P1_PRESETS[btn.dataset.p1];
+  ['r00','r01','r10','r11'].forEach((id,k)=>$(id).value=R[k]);
+  ['c00','c01','c10','c11'].forEach((id,k)=>$(id).value=Co[k]);
+  drawP1();
+}));
+['r00','r01','r10','r11','c00','c01','c10','c11'].forEach(id=>$(id).addEventListener('input',()=>{
+  document.querySelectorAll('[data-p1]').forEach(b=>b.setAttribute('aria-pressed','false'));
+  drawP1();
+}));
+
+/* ===== PART 2: ONE MAP + PHASE LINE ===== */
+let p2SVal=0.5, p2TVal=1.5;
+let p2BgDrawn=false;
+function drawP2Bg(){
+  if(p2BgDrawn) return;
+  p2BgDrawn=true;
+  const can=$('p2Can');
+  const W=440, H=300, L=44, R=18, TP=16, BT=34;
+  can.width=W; can.height=H;
+  const ctx=can.getContext('2d');
+  ctx.fillStyle=C.paper; ctx.fillRect(0,0,W,H);
+  const pw=W-L-R, ph=H-TP-BT;
+  const img=ctx.createImageData(pw,ph);
+  // Blend between all-defect terra (#c25237 -> 194,82,55) and all-cooperate teal (#008e95 -> 0,142,149) softly over paper (#f5f6f0 -> 245,246,240)
+  for(let py=0;py<ph;py++){
+    const T=2*(1-py/(ph-1));
+    for(let px=0;px<pw;px++){
+      const S=-1+2*px/(pw-1);
+      const u=replicatorLimit50(S,T);
+      const r=194*(1-u)+0*u, g=82*(1-u)+142*u, b=55*(1-u)+149*u;
+      const a=0.28;
+      const idx=(py*pw+px)*4;
+      img.data[idx]=Math.round(245*(1-a)+r*a);
+      img.data[idx+1]=Math.round(246*(1-a)+g*a);
+      img.data[idx+2]=Math.round(240*(1-a)+b*a);
+      img.data[idx+3]=255;
+    }
+  }
+  ctx.putImageData(img,L,TP);
+}
+
+function drawP2(){
+  drawP2Bg();
+  const S=p2SVal, T=p2TVal;
+  $('p2S').value=S.toFixed(2); $('p2SO').textContent=S.toFixed(2);
+  $('p2T').value=T.toFixed(2); $('p2TO').textContent=T.toFixed(2);
+  const name=classifyST(S,T);
+  const lim=replicatorLimit50(S,T);
+  $('p2Name').textContent=name;
+  let tag='';
+  if(T>1 && S>0) tag=`stable mix ${Math.round(lim*100)}% cooperators`;
+  else if(T<1 && S<0){
+    const tip=-S/(1-T-S);
+    tag=`tipping point ${Math.round(tip*100)}% · from 50% → ${lim? 'all cooperate':'all defect'}`;
+  } else tag=lim ? 'all cooperate' : 'all defect';
+  $('p2Tag').textContent=tag;
+
+  const W=440, H=300, L=44, R=18, TP=16, BT=34;
+  const xOf=v=>L+(v+1)/2*(W-L-R), yOf=v=>H-BT-(v/2)*(H-TP-BT);
+  const x0=xOf(0), y1=yOf(1);
+  $('p2Svg').setAttribute('viewBox',`0 0 ${W} ${H}`);
+  $('p2Svg').innerHTML=`
+    <rect x="${L}" y="${TP}" width="${W-L-R}" height="${H-TP-BT}" fill="none" stroke="${C.line}"/>
+    <line x1="${x0}" y1="${TP}" x2="${x0}" y2="${H-BT}" stroke="${C.ink}" stroke-width="1.3" opacity="0.5"/>
+    <line x1="${L}" y1="${y1}" x2="${W-R}" y2="${y1}" stroke="${C.ink}" stroke-width="1.3" opacity="0.5"/>
+    <line x1="${xOf(0)}" y1="${yOf(2)}" x2="${xOf(1)}" y2="${yOf(1)}" stroke="${C.indigo}" stroke-width="2" stroke-dasharray="6 4"/>
+    <line x1="${xOf(-1)}" y1="${yOf(0)}" x2="${xOf(0)}" y2="${yOf(1)}" stroke="${C.ink}" stroke-width="1.7" stroke-dasharray="3 4"/>
+    <text x="${(L+x0)/2}" y="${TP+24}" text-anchor="middle" class="k" style="fill:${C.terra}">Prisoner's Dilemma</text>
+    <text x="${(x0+W-R)/2}" y="${TP+24}" text-anchor="middle" class="k" style="fill:${C.ochre}">Snowdrift / Hawk-Dove</text>
+    <text x="${(L+x0)/2}" y="${H-BT-16}" text-anchor="middle" class="k">Stag Hunt</text>
+    <text x="${(x0+W-R)/2}" y="${H-BT-16}" text-anchor="middle" class="k" style="fill:${C.teal}">Harmony</text>
+    <text x="${L}" y="${H-BT+15}" text-anchor="middle" class="n">−1</text>
+    <text x="${x0}" y="${H-BT+15}" text-anchor="middle" class="n">0</text>
+    <text x="${W-R}" y="${H-BT+15}" text-anchor="middle" class="n">+1</text>
+    <text x="${(L+W-R)/2}" y="${H-4}" text-anchor="middle">S (sucker's payoff)</text>
+    <text x="${L-7}" y="${yOf(0)+4}" text-anchor="end" class="n">0</text>
+    <text x="${L-7}" y="${y1+4}" text-anchor="end" class="n">1</text>
+    <text x="${L-7}" y="${yOf(2)+4}" text-anchor="end" class="n">2</text>
+    <text x="13" y="${(TP+H-BT)/2}" text-anchor="middle" transform="rotate(-90 13 ${(TP+H-BT)/2})">T (temptation)</text>
+    <circle class="drag-dot" tabindex="0" role="slider" aria-label="Point on S-T game map" cx="${xOf(S)}" cy="${yOf(T)}" r="8.5" fill="${C.indigo}" stroke="#fff" stroke-width="2.5"/>
+  `;
+
+  // 1D phase line
+  const PW=440, PH=92, PL=32, PR=32, py=46;
+  const px=u=>PL+u*(PW-PL-PR);
+  const f=x=>x*(1-x)*(S+(1-T-S)*x);
+  let interior=null, intStable=false;
+  const den=S+T-1;
+  if(Math.abs(den)>1e-9){
+    const xs=S/den;
+    if(xs>0.01 && xs<0.99){interior=xs; intStable=(T>1 && S>0);}
+  }
+  const stable0 = f(0.02)<0;
+  const stable1 = f(0.98)>0;
+  let arrows='';
+  for(const pos of [0.1,0.22,0.35,0.5,0.65,0.78,0.9]){
+    if(interior!==null && Math.abs(pos-interior)<0.05) continue;
+    const v=f(pos);
+    if(Math.abs(v)<1e-6) continue;
+    const x=px(pos), dir=v>0?1:-1;
+    arrows+=`<path d="M${x-dir*5},${py-5}L${x+dir*5},${py}L${x-dir*5},${py+5}" fill="none" stroke="${dir>0?C.teal:C.terra}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+  }
+  const dot=(x,filled,lbl)=>`<circle cx="${px(x)}" cy="${py}" r="6.5" fill="${filled?C.ink:C.card}" stroke="${C.ink}" stroke-width="2.2"/><text x="${px(x)}" y="${py-13}" text-anchor="middle" class="n k">${lbl}</text>`;
+  $('p2Phase').setAttribute('viewBox',`0 0 ${PW} ${PH}`);
+  $('p2Phase').innerHTML=`
+    <line x1="${PL}" y1="${py}" x2="${PW-PR}" y2="${py}" stroke="${C.ink}" stroke-width="2" opacity="0.35"/>
+    ${arrows}
+    ${dot(0,stable0,'0%')}
+    ${dot(1,stable1,'100%')}
+    ${interior!==null ? dot(interior,intStable,Math.round(interior*100)+'%') : ''}
+    <text x="${PL}" y="${PH-10}" text-anchor="start" class="n">all defect</text>
+    <text x="${PW-PR}" y="${PH-10}" text-anchor="end" class="n">all cooperate</text>
+  `;
+}
+
+$('p2S').addEventListener('input',e=>{p2SVal=+e.target.value; drawP2();});
+$('p2T').addEventListener('input',e=>{p2TVal=+e.target.value; drawP2();});
+wirePlaneDrag('p2Svg',{W:440,H:300,L:44,R:18,TP:16,BT:34},(S,T,dS,dT)=>{
+  if(S===null){p2SVal=clamp(p2SVal+dS,-1,1); p2TVal=clamp(p2TVal+dT,0,2);}
+  else{p2SVal=S; p2TVal=T;}
+  drawP2();
+});
+
+/* ===== PART 3: HAWK-DOVE ===== */
+let p3Seed=1973;
+function simHawkDove(V,Ccost,seed){
+  const rng=mulberry32(seed), N=400, gens=100, h0=0.15;
+  const pop=new Uint8Array(N);
+  for(let i=0;i<Math.round(N*h0);i++) pop[i]=1; // 1=Hawk
+  const HH=(V-Ccost)/2, HD=V, DH=0, DD=V/2;
+  const span=Math.max(1e-6, Math.max(HH,HD,DH,DD)-Math.min(HH,HD,DH,DD));
+  const sim=[h0], ode=[h0];
+  let h=h0;
+  const scores=new Float64Array(N);
+  for(let g=0;g<gens;g++){
+    // 6 random fights per animal
+    for(let i=0;i<N;i++){
+      let sc=0, si=pop[i];
+      for(let f=0;f<6;f++){
+        let j=(rng()*(N-1))|0; if(j>=i) j++;
+        const sj=pop[j];
+        sc+=si ? (sj?HH:HD) : (sj?DH:DD);
+      }
+      scores[i]=sc/6;
+    }
+    const next=pop.slice();
+    for(let i=0;i<N;i++){
+      const j=(rng()*N)|0;
+      if(scores[j]>scores[i] && rng()<(scores[j]-scores[i])/span) next[i]=pop[j];
+      if(rng()<0.002) next[i]^=1;
+    }
+    pop.set(next);
+    let c=0; for(let i=0;i<N;i++) c+=pop[i];
+    sim.push(c/N);
+    // Replicator ODE step (4 RK4 substeps, dt=1)
+    for(let k=0;k<4;k++){
+      const deriv=x=>{
+        const fH=x*HH+(1-x)*HD, fD=x*DH+(1-x)*DD;
+        return x*(1-x)*(fH-fD)/span;
+      };
+      const dt=0.25, k1=deriv(h), k2=deriv(h+0.5*dt*k1), k3=deriv(h+0.5*dt*k2), k4=deriv(h+dt*k3);
+      h=clamp(h+dt*(k1+2*k2+2*k3+k4)/6,0,1);
+    }
+    ode.push(h);
+  }
+  return {sim,ode,ess:Math.min(1,V/Ccost)};
+}
+
+function drawP3(){
+  const V=+$('p3V').value, Cc=+$('p3C').value;
+  $('p3VO').textContent=V.toFixed(1); $('p3CO').textContent=Cc.toFixed(1);
+  const {sim,ode,ess}=simHawkDove(V,Cc,p3Seed);
+  $('p3Big').textContent=Math.round(ess*100)+'%';
+  $('p3Tag').textContent=V>=Cc ? 'all hawk (Prisoner\'s Dilemma regime)' : 'hawks at the stable mix (V / C)';
+  const W=460, H=235, L=42, R=16, TP=16, BT=30;
+  const sx=i=>L+(i/(sim.length-1))*(W-L-R), sy=v=>H-BT-v*(H-TP-BT);
+  const dSim=sim.map((v,i)=>(i?'L':'M')+sx(i).toFixed(1)+','+sy(v).toFixed(1)).join('');
+  const dOde=ode.map((v,i)=>(i?'L':'M')+sx(i).toFixed(1)+','+sy(v).toFixed(1)).join('');
+  $('p3Svg').setAttribute('viewBox',`0 0 ${W} ${H}`);
+  $('p3Svg').innerHTML=`
+    <line x1="${L}" y1="${sy(0)}" x2="${W-R}" y2="${sy(0)}" stroke="${C.line}"/>
+    <line x1="${L}" y1="${sy(0.5)}" x2="${W-R}" y2="${sy(0.5)}" stroke="${C.line}" stroke-dasharray="3 3"/>
+    <line x1="${L}" y1="${sy(1)}" x2="${W-R}" y2="${sy(1)}" stroke="${C.line}"/>
+    <line x1="${L}" y1="${sy(ess)}" x2="${W-R}" y2="${sy(ess)}" stroke="${C.teal}" stroke-width="1.8" stroke-dasharray="5 4"/>
+    <path d="${dOde}" fill="none" stroke="${C.c1}" stroke-width="2.4"/>
+    <path d="${dSim}" fill="none" stroke="${C.c2}" stroke-width="1.6" opacity="0.85"/>
+    <text x="${L-7}" y="${sy(1)+4}" text-anchor="end" class="n">100%</text>
+    <text x="${L-7}" y="${sy(0.5)+4}" text-anchor="end" class="n">50%</text>
+    <text x="${L-7}" y="${sy(0)+4}" text-anchor="end" class="n">0%</text>
+    <text x="${L}" y="${H-10}" class="n">Gen 0</text>
+    <text x="${(L+W-R)/2}" y="${H-10}" text-anchor="middle" class="n">50</text>
+    <text x="${W-R}" y="${H-10}" text-anchor="end" class="n">100</text>
+  `;
+  const Snorm=1-V/Cc, Tnorm=1+V/Cc;
+  ms('p3Ms',[
+    [fmt(ess*100,1)+'%','Analytic V/C'],
+    [fmt(sim[sim.length-1]*100,1)+'%','Simulated (gen 100)'],
+    [`S=${Snorm.toFixed(2)}, T=${Tnorm.toFixed(2)}`,'Normalized map point']
+  ]);
+}
+$('p3V').addEventListener('input',drawP3);
+$('p3C').addEventListener('input',drawP3);
+$('p3New').addEventListener('click',()=>{p3Seed+=17; drawP3();});
+document.querySelectorAll('[data-p3]').forEach(b=>b.addEventListener('click',()=>{
+  const [v,c]=b.dataset.p3.split(',').map(Number);
+  $('p3V').value=v; $('p3C').value=c; drawP3();
+}));
+
+/* ===== PART 4: SHADOW OF THE FUTURE ===== */
+let p4Mode='tour';
+const P4_STRATS=[
+  {id:'tft',name:'Tit for Tat',col:C.c1, act:(me,opp,rng)=>opp===null?1:opp},
+  {id:'gtft',name:'Generous TFT',col:C.c3, act:(me,opp,rng)=>opp===null?1:(opp===1?1:(rng()<1/3?1:0))},
+  {id:'wsls',name:'Win-Stay Lose-Shift',col:C.c6, act:(me,opp,rng)=>opp===null?1:(me===opp?1:0)},
+  {id:'grim',name:'Grim',col:C.c5, act:(me,opp,rng,st)=>{if(opp===0)st.g=1; return st.g?0:1;}},
+  {id:'ext2',name:'Extort-2',col:C.c4, act:(me,opp,rng)=>{
+    if(opp===null) return 1;
+    const p=me?(opp?8/9:1/2):(opp?1/3:0);
+    return rng()<p?1:0;
+  }},
+  {id:'allc',name:'All-Cooperate',col:'#6b7999', act:()=>1},
+  {id:'alld',name:'All-Defect',col:C.c2, act:()=>0}
+];
+function runP4Matrix(delta,noise){
+  const rng=mulberry32(198004), K=P4_STRATS.length;
+  const mat=Array.from({length:K},()=>new Float64Array(K));
+  const pay=(a,b)=>a?(b?3:0):(b?5:1);
+  for(let i=0;i<K;i++){
+    for(let j=i;j<K;j++){
+      let sumI=0, sumJ=0, totR=0;
+      for(let m=0;m<12;m++){
+        let stI={g:0}, stJ={g:0}, prevI=null, prevJ=null;
+        for(let r=0;r<2000;r++){
+          let a=P4_STRATS[i].act(prevI,prevJ,rng,stI);
+          let b=P4_STRATS[j].act(prevJ,prevI,rng,stJ);
+          if(noise>0){if(rng()<noise) a^=1; if(rng()<noise) b^=1;}
+          sumI+=pay(a,b); sumJ+=pay(b,a); totR++;
+          prevI=a; prevJ=b;
+          if(rng()>=delta) break;
+        }
+      }
+      mat[i][j]=sumI/totR;
+      mat[j][i]=sumJ/totR;
+    }
+  }
+  return mat;
+}
+function drawP4(){
+  const delta=+$('p4D').value, noise=+$('p4N').value;
+  $('p4DO').textContent=delta.toFixed(2);
+  $('p4NO').textContent=Math.round(noise*100)+'%';
+  const thresh=(5-3)/(5-1); // 0.50
+  $('p4Big').textContent=`δ* = ${thresh.toFixed(2)}`;
+  $('p4Tag').textContent=delta>=thresh ? `δ = ${delta.toFixed(2)} ≥ 0.50: cooperation sustainable` : `δ = ${delta.toFixed(2)} < 0.50: defection dominates`;
+  const mat=runP4Matrix(delta,noise);
+  const K=P4_STRATS.length;
+  if(p4Mode==='tour'){
+    $('p4Tour').hidden=false; $('p4EvoWrap').hidden=true;
+    $('p4Sub').textContent='Average payoff per round against the whole field, including a copy of itself';
+    const scores=P4_STRATS.map((s,i)=>{
+      let avg=0; for(let j=0;j<K;j++) avg+=mat[i][j];
+      return {s,avg:avg/K};
+    }).sort((a,b)=>b.avg-a.avg);
+    const maxS=Math.max(3.5,scores[0].avg);
+    $('p4Tour').innerHTML=scores.map((o,idx)=>`<div class="row${idx===0?' me':''}"><span>${o.s.name}</span><div class="bar"><i style="width:${(o.avg/maxS*100).toFixed(1)}%;background:${o.s.col}"></i></div><em>${o.avg.toFixed(2)}</em></div>`).join('');
+  } else {
+    $('p4Tour').hidden=true; $('p4EvoWrap').hidden=false;
+    $('p4Sub').textContent='Population shares over 300 generations of the replicator equation';
+    let x=Array(K).fill(1/K);
+    const hist=[x.slice()];
+    for(let g=0;g<300;g++){
+      const f=Array(K).fill(0); let favg=0;
+      for(let i=0;i<K;i++){for(let j=0;j<K;j++) f[i]+=mat[i][j]*x[j]; favg+=x[i]*f[i];}
+      x=x.map((xi,i)=>xi*(f[i]/Math.max(1e-9,favg)));
+      const s=x.reduce((a,b)=>a+b,0); x=x.map(v=>v/s);
+      if(g%2===1) hist.push(x.slice());
+    }
+    const W=460, H=255, L=42, R=16, TP=16, BT=30;
+    const sx=i=>L+(i/(hist.length-1))*(W-L-R), sy=v=>H-BT-v*(H-TP-BT);
+    let paths='';
+    for(let k=0;k<K;k++){
+      const d=hist.map((h,i)=>(i?'L':'M')+sx(i).toFixed(1)+','+sy(h[k]).toFixed(1)).join('');
+      paths+=`<path d="${d}" fill="none" stroke="${P4_STRATS[k].col}" stroke-width="2.1"/>`;
+    }
+    $('p4Svg').setAttribute('viewBox',`0 0 ${W} ${H}`);
+    $('p4Svg').innerHTML=`
+      <line x1="${L}" y1="${sy(0)}" x2="${W-R}" y2="${sy(0)}" stroke="${C.line}"/>
+      <line x1="${L}" y1="${sy(0.5)}" x2="${W-R}" y2="${sy(0.5)}" stroke="${C.line}" stroke-dasharray="3 3"/>
+      <line x1="${L}" y1="${sy(1)}" x2="${W-R}" y2="${sy(1)}" stroke="${C.line}"/>
+      ${paths}
+      <text x="${L-7}" y="${sy(1)+4}" text-anchor="end" class="n">100%</text>
+      <text x="${L-7}" y="${sy(0.5)+4}" text-anchor="end" class="n">50%</text>
+      <text x="${L-7}" y="${sy(0)+4}" text-anchor="end" class="n">0%</text>
+      <text x="${L}" y="${H-10}" class="n">Gen 0</text>
+      <text x="${(L+W-R)/2}" y="${H-10}" text-anchor="middle" class="n">150</text>
+      <text x="${W-R}" y="${H-10}" text-anchor="end" class="n">300</text>
+    `;
+    const last=hist[hist.length-1];
+    $('p4Key').innerHTML=P4_STRATS.map((s,k)=>`<span><i style="background:${s.col}"></i>${s.name} (${Math.round(last[k]*100)}%)</span>`).join('');
+  }
+}
+$('p4D').addEventListener('input',drawP4);
+$('p4N').addEventListener('input',drawP4);
+$('p4ModeT').addEventListener('click',()=>{p4Mode='tour'; $('p4ModeT').setAttribute('aria-pressed','true'); $('p4ModeE').setAttribute('aria-pressed','false'); drawP4();});
+$('p4ModeE').addEventListener('click',()=>{p4Mode='evo'; $('p4ModeE').setAttribute('aria-pressed','true'); $('p4ModeT').setAttribute('aria-pressed','false'); drawP4();});
+document.querySelectorAll('[data-p4]').forEach(b=>b.addEventListener('click',()=>{
+  const [d,n]=b.dataset.p4.split(',').map(Number);
+  $('p4D').value=d; $('p4N').value=n; drawP4();
+}));
+
+/* ===== PART 5: ZERO-DETERMINANT (PRESS & DYSON 2012) ===== */
+let p5Mode='extort';
+function zdStrategy(mode,param){
+  const R=3, S=0, T=5, P=1;
+  if(mode==='extort'){
+    const chi=param;
+    const phiMax=Math.min(1/(chi*(T-P)+(P-S)), 1/((T-P)+chi*(P-S)), chi>1?1/((chi-1)*(R-P)):1e9);
+    const phi=phiMax/2;
+    return [1-phi*(chi-1)*(R-P), 1-phi*(chi*(T-P)+(P-S)), phi*((T-P)+chi*(P-S)), 0];
+  } else if(mode==='generous'){
+    const chi=param;
+    const phiMax=Math.min(1/((R-S)+chi*(T-R)), 1/((T-R)+chi*(R-S)), chi>1?1/((chi-1)*(R-P)):1e9);
+    const phi=phiMax/2;
+    return [1, 1-phi*((R-S)+chi*(T-R)), phi*((T-R)+chi*(R-S)), phi*(chi-1)*(R-P)];
+  } else {
+    const c=param;
+    const phiMax=Math.min(1/(T-c), 1/(c-S));
+    const phi=phiMax/2;
+    return [1-phi*(R-c), 1-phi*(T-c), phi*(c-S), phi*(c-P)];
+  }
+}
+
+function solveLinear(A,b){
+  const n=b.length;
+  const M=A.map((row,i)=>row.concat([b[i]]));
+  for(let col=0;col<n;col++){
+    let piv=col;
+    for(let r=col+1;r<n;r++) if(Math.abs(M[r][col])>Math.abs(M[piv][col])) piv=r;
+    if(Math.abs(M[piv][col])<1e-13) return null;
+    [M[col],M[piv]]=[M[piv],M[col]];
+    const div=M[col][col];
+    for(let c=col;c<=n;c++) M[col][c]/=div;
+    for(let r=0;r<n;r++){
+      if(r===col) continue;
+      const f=M[r][col];
+      for(let c=col;c<=n;c++) M[r][c]-=f*M[col][c];
+    }
+  }
+  return M.map(row=>row[n]);
+}
+
+function markovPayoffs(p,q){
+  // States: 0=CC, 1=CD, 2=DC, 3=DD (X's view). Y sees CC, DC, CD, DD!
+  const qMap=[q[0],q[2],q[1],q[3]];
+  const M=Array.from({length:4},()=>[0,0,0,0]);
+  for(let k=0;k<4;k++){
+    const px=p[k], qy=qMap[k];
+    M[k][0]=px*qy; M[k][1]=px*(1-qy); M[k][2]=(1-px)*qy; M[k][3]=(1-px)*(1-qy);
+  }
+  // Solve (M^T - I) v = 0, sum v = 1
+  const A=Array.from({length:4},(_,i)=>Array.from({length:4},(_,j)=>M[j][i]-(i===j?1:0)));
+  A[3]=[1,1,1,1];
+  let v=solveLinear(A,[0,0,0,1]);
+  if(!v || v.some(x=>isNaN(x)||x<-1e-7)){
+    // Fallback power iteration from uniform
+    v=[0.25,0.25,0.25,0.25];
+    for(let it=0;it<400;it++){
+      const nv=[0,0,0,0];
+      for(let i=0;i<4;i++) for(let j=0;j<4;j++) nv[j]+=v[i]*M[i][j];
+      v=nv;
+    }
+  }
+  const SX=[3,0,5,1], SY=[3,5,0,1];
+  let sX=0, sY=0;
+  for(let k=0;k<4;k++){sX+=v[k]*SX[k]; sY+=v[k]*SY[k];}
+  return {sX,sY,v};
+}
+
+function simZDMatch(p,q,rounds,rng){
+  const qMap=[q[0],q[2],q[1],q[3]];
+  const SX=[3,0,5,1], SY=[3,5,0,1];
+  let st=(rng()*4)|0, sX=0, sY=0;
+  for(let r=0;r<rounds;r++){
+    const x=rng()<p[st]?1:0, y=rng()<qMap[st]?1:0;
+    st=x?(y?0:1):(y?2:3);
+    sX+=SX[st]; sY+=SY[st];
+  }
+  return {sX:sX/rounds, sY:sY/rounds};
+}
+
+function drawP5(){
+  const param=p5Mode==='equal'?+$('p5Pin').value:+$('p5Chi').value;
+  $('p5ChiRow').hidden=(p5Mode==='equal');
+  $('p5PinRow').hidden=(p5Mode!=='equal');
+  $('p5ChiO').textContent=(+$('p5Chi').value).toFixed(1);
+  $('p5PinO').textContent=(+$('p5Pin').value).toFixed(2);
+  const p=zdStrategy(p5Mode,param);
+  if(p5Mode==='extort') $('p5Eq').innerHTML=`s<sub>X</sub> − 1 = ${param.toFixed(1)}(s<sub>Y</sub> − 1)`;
+  else if(p5Mode==='generous') $('p5Eq').innerHTML=`s<sub>X</sub> − 3 = ${param.toFixed(1)}(s<sub>Y</sub> − 3)`;
+  else $('p5Eq').innerHTML=`s<sub>Y</sub> = ${param.toFixed(2)} &nbsp;(for every opponent)`;
+  const labs=['after CC','after CD','after DC','after DD'];
+  $('p5Probs').innerHTML=p.map((v,i)=>`<div><b>${v.toFixed(3)}</b><span>${labs[i]}</span></div>`).join('');
+
+  const rng=mulberry32(201205);
+  const pts=[];
+  for(let i=0;i<150;i++){
+    const q=[rng(),rng(),rng(),rng()];
+    pts.push(simZDMatch(p,q,2000,rng));
+  }
+  const named=[
+    ['AllC',[1,1,1,1]],
+    ['AllD',[0,0,0,0]],
+    ['TFT',[1,0,1,0]],
+    ['WSLS',[1,0,0,1]],
+    ['Random',[0.5,0.5,0.5,0.5]]
+  ].map(([nm,q])=>({nm,...markovPayoffs(p,q)}));
+
+  const W=460, H=290, L=44, R=20, TP=16, BT=34;
+  const sx=v=>L+(v/5)*(W-L-R), sy=v=>H-BT-(v/5)*(H-TP-BT);
+  // Feasible polygon in (sY, sX): (0,5), (3,3), (5,0), (1,1)
+  const poly=[[0,5],[3,3],[5,0],[1,1]].map(([y,x])=>`${sx(y)},${sy(x)}`).join(' ');
+  // Enforced line clipped to box [0,5]x[0,5]
+  let lineSvg='';
+  if(p5Mode==='equal'){
+    // Intersection with feasible polygon: at sY=c, sX goes from bottom edge (1,1)->(5,0) to top edge (0,5)->(3,3)
+    const xLo=1-(param-1)/4, xHi=param<=3?5-2/3*param:3-1.5*(param-3);
+    lineSvg=`<line x1="${sx(param)}" y1="${sy(xLo)}" x2="${sx(param)}" y2="${sy(xHi)}" stroke="${C.indigo}" stroke-width="2.4"/>`;
+  } else if(p5Mode==='extort'){
+    // From (1,1) along sX = 1 + chi*(sY - 1) until hitting top edge (0,5)->(3,3): 1 + chi*(y-1) = 5 - 2/3 y
+    const yEnd=(4+param)/(param+2/3), xEnd=1+param*(yEnd-1);
+    lineSvg=`<line x1="${sx(1)}" y1="${sy(1)}" x2="${sx(yEnd)}" y2="${sy(xEnd)}" stroke="${C.indigo}" stroke-width="2.4"/>`;
+  } else {
+    // Generous: from (3,3) down along sX = 3 + chi*(sY - 3) until hitting bottom edge (1,1)->(5,0) or (0,5)->(1,1)
+    // Line (1,1)->(0,5) has x=5-4y; line (1,1)->(5,0) has x=(5-y)/4. Since chi>=1, slope >=1, hits bottom edge (1,1)->(5,0) or (0,5)->(1,1)? At y=1, x=3-2chi<=1, so hits (1,1)->(5,0)!
+    // Solve 3 + chi*(y-3) = (5-y)/4 => 12 + 4chi y - 12chi = 5 - y => y*(4chi+1) = 12chi - 7
+    const yStart=(12*param-7)/(4*param+1), xStart=(5-yStart)/4;
+    lineSvg=`<line x1="${sx(yStart)}" y1="${sy(xStart)}" x2="${sx(3)}" y2="${sy(3)}" stroke="${C.indigo}" stroke-width="2.4"/>`;
+  }
+  const dotsSvg=pts.map(o=>`<circle cx="${sx(o.sY).toFixed(1)}" cy="${sy(o.sX).toFixed(1)}" r="2.6" fill="${C.c3}" fill-opacity="0.55"/>`).join('');
+  const namedSvg=named.map((o,i)=>{
+    const dx=o.sY>3.6?-8:8, anc=o.sY>3.6?'end':'start', dy=(i%2===0?-7:13);
+    return `<circle cx="${sx(o.sY).toFixed(1)}" cy="${sy(o.sX).toFixed(1)}" r="5" fill="${C.card}" stroke="${C.c2}" stroke-width="2.2"/><text x="${(sx(o.sY)+dx).toFixed(1)}" y="${(sy(o.sX)+dy).toFixed(1)}" text-anchor="${anc}" class="n k" style="font-size:11px">${o.nm}</text>`;
+  }).join('');
+  $('p5Svg').setAttribute('viewBox',`0 0 ${W} ${H}`);
+  $('p5Svg').innerHTML=`
+    <rect x="${L}" y="${TP}" width="${W-L-R}" height="${H-TP-BT}" fill="${C.paper}" stroke="${C.line}"/>
+    <polygon points="${poly}" fill="${C.line}" fill-opacity="0.45" stroke="${C.muted}" stroke-opacity="0.3"/>
+    <line x1="${sx(0)}" y1="${sy(0)}" x2="${sx(5)}" y2="${sy(5)}" stroke="${C.muted}" stroke-dasharray="2 3" opacity="0.4"/>
+    ${lineSvg}${dotsSvg}${namedSvg}
+    ${[0,1,2,3,4,5].map(v=>`<text x="${sx(v)}" y="${H-BT+14}" text-anchor="middle" class="n">${v}</text><text x="${L-7}" y="${sy(v)+4}" text-anchor="end" class="n">${v}</text>`).join('')}
+    <text x="${(L+W-R)/2}" y="${H-4}" text-anchor="middle">Opponent's payoff s<tspan dy="3" font-size="9">Y</tspan></text>
+    <text x="13" y="${(TP+H-BT)/2}" text-anchor="middle" transform="rotate(-90 13 ${(TP+H-BT)/2})">ZD player's payoff s<tspan dy="3" font-size="9">X</tspan></text>
+  `;
+}
+document.querySelectorAll('[data-zd]').forEach(btn=>btn.addEventListener('click',()=>{
+  p5Mode=btn.dataset.zd;
+  document.querySelectorAll('[data-zd]').forEach(b=>b.setAttribute('aria-pressed',b===btn?'true':'false'));
+  drawP5();
+}));
+$('p5Chi').addEventListener('input',drawP5);
+$('p5Pin').addEventListener('input',drawP5);
+
+/* ===== PART 6: VOLUNTEER'S DILEMMA ===== */
+const p6SimCache=new Map();
+function volunteerFormulas(N,ku){
+  const p=1-Math.pow(ku,1/(N-1));
+  const pNone=Math.pow(ku,N/(N-1));
+  return {p,pNone,pSome:1-pNone};
+}
+function simVolGroups(ku){
+  const key=ku.toFixed(2);
+  if(p6SimCache.has(key)) return p6SimCache.get(key);
+  const rng=mulberry32(198506+Math.round(ku*100));
+  const Ns=[2,3,5,8,12,18,25,35,50];
+  const out=Ns.map(N=>{
+    const {p}=volunteerFormulas(N,ku);
+    let none=0;
+    for(let g=0;g<20000;g++){
+      let acted=false;
+      for(let i=0;i<N;i++) if(rng()<p){acted=true; break;}
+      if(!acted) none++;
+    }
+    return {N,pNone:none/20000};
+  });
+  p6SimCache.set(key,out);
+  return out;
+}
+function drawP6(){
+  const N=+$('p6N').value, ku=+$('p6R').value;
+  $('p6NO').textContent=N; $('p6RO').textContent=ku.toFixed(2);
+  const {p,pNone,pSome}=volunteerFormulas(N,ku);
+  $('p6Big').textContent=Math.round(pSome*100)+'%';
+  ms('p6Ms',[
+    [fmt(pNone*100,1)+'%','P(nobody acts)'],
+    [fmt(p*100,1)+'%','Each person\'s p'],
+    [fmt(ku*100,0)+'%','Large-N limit of P(nobody)']
+  ]);
+  const simPts=simVolGroups(ku);
+  const W=460, H=235, L=44, R=16, TP=16, BT=32;
+  const sx=n=>L+((n-1)/49)*(W-L-R), sy=v=>H-BT-v*(H-TP-BT);
+  let dNone='', dP='';
+  for(let n=2;n<=50;n++){
+    const f=volunteerFormulas(n,ku);
+    dNone+=(n===2?'M':'L')+sx(n).toFixed(1)+','+sy(f.pNone).toFixed(1);
+    dP+=(n===2?'M':'L')+sx(n).toFixed(1)+','+sy(f.p).toFixed(1);
+  }
+  const dl=[[1,0.85],[2,0.62],[5,0.31]];
+  $('p6Svg').setAttribute('viewBox',`0 0 ${W} ${H}`);
+  $('p6Svg').innerHTML=`
+    <line x1="${L}" y1="${sy(0)}" x2="${W-R}" y2="${sy(0)}" stroke="${C.line}"/>
+    <line x1="${L}" y1="${sy(0.5)}" x2="${W-R}" y2="${sy(0.5)}" stroke="${C.line}" stroke-dasharray="3 3"/>
+    <line x1="${L}" y1="${sy(1)}" x2="${W-R}" y2="${sy(1)}" stroke="${C.line}"/>
+    <line x1="${L}" y1="${sy(ku)}" x2="${W-R}" y2="${sy(ku)}" stroke="${C.c2}" stroke-dasharray="4 4" opacity="0.45"/>
+    <line x1="${sx(N)}" y1="${TP}" x2="${sx(N)}" y2="${H-BT}" stroke="${C.indigo}" stroke-width="1.4" stroke-dasharray="3 3"/>
+    <path d="${dNone}" fill="none" stroke="${C.c2}" stroke-width="2.4"/>
+    <path d="${dP}" fill="none" stroke="${C.c1}" stroke-width="2.2"/>
+    ${simPts.map(o=>`<circle cx="${sx(o.N).toFixed(1)}" cy="${sy(o.pNone).toFixed(1)}" r="3.6" fill="${C.c2}"/>`).join('')}
+    ${dl.map(([n,v])=>`<circle cx="${sx(n).toFixed(1)}" cy="${sy(v).toFixed(1)}" r="5" fill="${C.card}" stroke="${C.ochre}" stroke-width="2.2"/>`).join('')}
+    <circle cx="${sx(N)}" cy="${sy(pNone)}" r="5.5" fill="${C.c2}" stroke="#fff" stroke-width="2"/>
+    <circle cx="${sx(N)}" cy="${sy(p)}" r="5.5" fill="${C.c1}" stroke="#fff" stroke-width="2"/>
+    <text x="${L-7}" y="${sy(1)+4}" text-anchor="end" class="n">100%</text>
+    <text x="${L-7}" y="${sy(0.5)+4}" text-anchor="end" class="n">50%</text>
+    <text x="${L-7}" y="${sy(0)+4}" text-anchor="end" class="n">0%</text>
+    ${[1,10,20,30,40,50].map(n=>`<text x="${sx(n)}" y="${H-BT+14}" text-anchor="middle" class="n">${n}</text>`).join('')}
+    <text x="${(L+W-R)/2}" y="${H-3}" text-anchor="middle">Group size N</text>
+  `;
+}
+$('p6N').addEventListener('input',drawP6);
+$('p6R').addEventListener('input',drawP6);
+
+/* ===== PART 7: EL FAROL BAR ===== */
+let p7Same=false, p7Seed=1994;
+const EL_RULES=[
+  h=>h[h.length-1],
+  h=>h[h.length-2],
+  h=>h[h.length-3],
+  h=>h[h.length-4],
+  h=>100-h[h.length-1],
+  h=>100-h[h.length-2],
+  h=>(h[h.length-1]+h[h.length-2])/2,
+  h=>(h[h.length-1]+h[h.length-2]+h[h.length-3])/3,
+  h=>(h[h.length-1]+h[h.length-2]+h[h.length-3]+h[h.length-4])/4,
+  h=>h.slice(-6).reduce((a,b)=>a+b,0)/6,
+  h=>clamp(2*h[h.length-1]-h[h.length-2],0,100),
+  h=>clamp(h[h.length-1]+0.5*(h[h.length-1]-h[h.length-3]),0,100),
+  h=>0.5*h[h.length-1]+25,
+  h=>0.5*h[h.length-1]+30,
+  h=>Math.max(h[h.length-1],h[h.length-2],h[h.length-3]),
+  h=>Math.min(h[h.length-1],h[h.length-2],h[h.length-3]),
+  h=>[h[h.length-1],h[h.length-2],h[h.length-3]].sort((a,b)=>a-b)[1],
+  ()=>45,
+  ()=>70
+];
+function simElFarol(k,sameRule,seed){
+  const rng=mulberry32(seed), N=100, weeks=200;
+  const hist=[];
+  for(let i=0;i<8;i++) hist.push(Math.round(35+rng()*45));
+  const agents=Array.from({length:N},()=>{
+    if(sameRule) return {rules:[0],err:[0]};
+    const pool=EL_RULES.map((_,i)=>i);
+    for(let i=pool.length-1;i>0;i--){const j=(rng()*(i+1))|0; [pool[i],pool[j]]=[pool[j],pool[i]];}
+    return {rules:pool.slice(0,k), err:Array(k).fill(0)};
+  });
+  const series=[];
+  let lastWent=new Uint8Array(N);
+  for(let w=0;w<weeks;w++){
+    const preds=EL_RULES.map(fn=>fn(hist));
+    let count=0;
+    const went=new Uint8Array(N);
+    for(let i=0;i<N;i++){
+      const ag=agents[i];
+      let best=0;
+      for(let r=1;r<ag.rules.length;r++) if(ag.err[r]<ag.err[best]) best=r;
+      if(preds[ag.rules[best]]<60){went[i]=1; count++;}
+    }
+    hist.push(count); series.push(count); lastWent=went;
+    for(let i=0;i<N;i++){
+      const ag=agents[i];
+      for(let r=0;r<ag.rules.length;r++){
+        ag.err[r]=0.75*ag.err[r]+0.25*Math.abs(preds[ag.rules[r]]-count);
+      }
+    }
+  }
+  return {series,lastWent};
+}
+function drawP7(){
+  const k=+$('p7K').value;
+  $('p7KO').textContent=p7Same ? '1 (same)' : k;
+  const {series,lastWent}=simElFarol(k,p7Same,p7Seed);
+  const tail=series.slice(50);
+  const avg=tail.reduce((a,b)=>a+b,0)/tail.length;
+  $('p7Big').textContent=Math.round(avg);
+  $('p7Tag').textContent=p7Same ? 'oscillating (0 ↔ 100)' : 'average attendance (weeks 51–200)';
+  const W=460, H=230, L=40, R=14, TP=16, BT=30;
+  const sx=i=>L+(i/(series.length-1))*(W-L-R), sy=v=>H-BT-(v/100)*(H-TP-BT);
+  const dAtt=series.map((v,i)=>(i?'L':'M')+sx(i).toFixed(1)+','+sy(v).toFixed(1)).join('');
+  let dMa='';
+  for(let i=19;i<series.length;i++){
+    let s=0; for(let j=i-19;j<=i;j++) s+=series[j];
+    dMa+=(i===19?'M':'L')+sx(i).toFixed(1)+','+sy(s/20).toFixed(1);
+  }
+  $('p7Svg').setAttribute('viewBox',`0 0 ${W} ${H}`);
+  $('p7Svg').innerHTML=`
+    <line x1="${L}" y1="${sy(0)}" x2="${W-R}" y2="${sy(0)}" stroke="${C.line}"/>
+    <line x1="${L}" y1="${sy(50)}" x2="${W-R}" y2="${sy(50)}" stroke="${C.line}" stroke-dasharray="3 3"/>
+    <line x1="${L}" y1="${sy(100)}" x2="${W-R}" y2="${sy(100)}" stroke="${C.line}"/>
+    <line x1="${L}" y1="${sy(60)}" x2="${W-R}" y2="${sy(60)}" stroke="${C.c2}" stroke-width="1.7" stroke-dasharray="5 4"/>
+    <path d="${dAtt}" fill="none" stroke="${C.c1}" stroke-width="1.35" opacity="0.8"/>
+    <path d="${dMa}" fill="none" stroke="${C.c3}" stroke-width="2.3"/>
+    <text x="${L-7}" y="${sy(100)+4}" text-anchor="end" class="n">100</text>
+    <text x="${L-7}" y="${sy(60)+4}" text-anchor="end" class="n" style="fill:${C.terra}">60</text>
+    <text x="${L-7}" y="${sy(0)+4}" text-anchor="end" class="n">0</text>
+    <text x="${L}" y="${H-10}" class="n">Week 1</text>
+    <text x="${(L+W-R)/2}" y="${H-10}" text-anchor="middle" class="n">100</text>
+    <text x="${W-R}" y="${H-10}" text-anchor="end" class="n">200</text>
+  `;
+  const lastCount=series[series.length-1];
+  $('p7Last').textContent=`${lastCount} of 100 went`;
+  $('p7Dots').innerHTML=Array.from(lastWent,v=>`<i class="${v?'in':''}"></i>`).join('');
+}
+$('p7K').addEventListener('input',drawP7);
+$('p7Same').addEventListener('click',()=>{
+  p7Same=!p7Same; $('p7Same').setAttribute('aria-pressed',p7Same?'true':'false'); drawP7();
+});
+$('p7New').addEventListener('click',()=>{p7Seed+=23; drawP7();});
+
+/* ===== PART 8a: AUMANN TRAFFIC LIGHT (CHICKEN) ===== */
+function convexHull2D(pts){
+  const p=pts.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cross=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[], hi=[];
+  for(const pt of p){
+    while(lo.length>=2 && cross(lo[lo.length-2],lo[lo.length-1],pt)<=1e-9) lo.pop();
+    lo.push(pt);
+  }
+  for(let i=p.length-1;i>=0;i--){
+    const pt=p[i];
+    while(hi.length>=2 && cross(hi[hi.length-2],hi[hi.length-1],pt)<=1e-9) hi.pop();
+    hi.push(pt);
+  }
+  lo.pop(); hi.pop();
+  return lo.concat(hi);
+}
+
+function chickenCEPolytope(){
+  // Variables: [a,b,c,d] = [P(W,W), P(G,W), P(W,G), P(G,G)]
+  // Constraints >= 0: a, b, c, d, 2c-a, b-2d, 2b-a, c-2d
+  const ineq=[
+    [1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1],
+    [-1,0,2,0],[0,1,0,-2],[-1,2,0,0],[0,0,1,-2]
+  ];
+  const payPts=[];
+  for(let i=0;i<ineq.length;i++)
+    for(let j=i+1;j<ineq.length;j++)
+      for(let k=j+1;k<ineq.length;k++){
+        const v=solveLinear([[1,1,1,1],ineq[i],ineq[j],ineq[k]],[1,0,0,0]);
+        if(!v) continue;
+        const ok=ineq.every(row=>row[0]*v[0]+row[1]*v[1]+row[2]*v[2]+row[3]*v[3]>=-1e-9);
+        if(!ok) continue;
+        const u1=6*v[0]+7*v[1]+2*v[2], u2=6*v[0]+2*v[1]+7*v[2];
+        payPts.push([u1,u2]);
+      }
+  return convexHull2D(payPts);
+}
+const CE_HULL=chickenCEPolytope();
+
+function evalChickenLight(a,d){
+  a=clamp(a,0,1); d=clamp(d,0,1-a);
+  const b=(1-a-d)/2, c=b;
+  const u=6*a+7*b+2*c;
+  const obeyWait=(2*c>=a-1e-9), obeyGo=(b>=2*d-1e-9);
+  return {a,b,c,d,u,obeyWait,obeyGo,ok:obeyWait&&obeyGo};
+}
+
+function drawP8a(){
+  let a=+$('p8aW').value, d=+$('p8aG').value;
+  if(a+d>1){d=Math.max(0,1-a); $('p8aG').value=d.toFixed(2);}
+  const res=evalChickenLight(a,d);
+  $('p8aWO').textContent=Math.round(res.a*100)+'%';
+  $('p8aGO').textContent=Math.round(res.d*100)+'%';
+  $('p8aBig').textContent=res.u.toFixed(2);
+  $('p8aStat').textContent=res.ok ? 'correlated equilibrium' : 'disobeyed!';
+  $('p8aStat').className=res.ok ? 'pill-ok' : 'pill-no';
+
+  const W=440, H=250, L=42, R=18, TP=14, BT=34;
+  const sx=v=>L+(v/7.5)*(W-L-R), sy=v=>H-BT-(v/7.5)*(H-TP-BT);
+  const feas=[[0,0],[7,2],[6,6],[2,7]].map(([x,y])=>`${sx(x)},${sy(y)}`).join(' ');
+  const cePoly=CE_HULL.map(([x,y])=>`${sx(x).toFixed(1)},${sy(y).toFixed(1)}`).join(' ');
+  const nash=[[7,2],[2,7],[14/3,14/3]];
+  $('p8aSvg').setAttribute('viewBox',`0 0 ${W} ${H}`);
+  $('p8aSvg').innerHTML=`
+    <rect x="${L}" y="${TP}" width="${W-L-R}" height="${H-TP-BT}" fill="${C.paper}" stroke="${C.line}"/>
+    <polygon points="${feas}" fill="${C.line}" fill-opacity="0.45" stroke="${C.muted}" stroke-opacity="0.3"/>
+    <polygon points="${cePoly}" fill="${C.c1}" fill-opacity="0.24" stroke="${C.c1}" stroke-width="2"/>
+    ${nash.map(([x,y])=>`<circle cx="${sx(x).toFixed(1)}" cy="${sy(y).toFixed(1)}" r="5" fill="${C.card}" stroke="${C.c4}" stroke-width="2.3"/>`).join('')}
+    <circle cx="${sx(res.u).toFixed(1)}" cy="${sy(res.u).toFixed(1)}" r="6.5" fill="${res.ok?C.c3:C.c2}" stroke="#fff" stroke-width="2.2"/>
+    ${[0,2,4,6].map(v=>`<text x="${sx(v)}" y="${H-BT+14}" text-anchor="middle" class="n">${v}</text><text x="${L-7}" y="${sy(v)+4}" text-anchor="end" class="n">${v}</text>`).join('')}
+    <text x="${(L+W-R)/2}" y="${H-4}" text-anchor="middle">Driver 1 payoff</text>
+    <text x="13" y="${(TP+H-BT)/2}" text-anchor="middle" transform="rotate(-90 13 ${(TP+H-BT)/2})">Driver 2 payoff</text>
+  `;
+  ms('p8aMs',[
+    [`${Math.round(res.b*100)}% / ${Math.round(res.c*100)}%`,'(Go,Wait) / (Wait,Go)'],
+    [res.obeyWait?'Obeys':'Tempted to go','When told "wait"'],
+    [res.obeyGo?'Obeys':'Tempted to wait','When told "go"']
+  ]);
+}
+$('p8aW').addEventListener('input',drawP8a);
+$('p8aG').addEventListener('input',drawP8a);
+document.querySelectorAll('[data-p8a]').forEach(b=>b.addEventListener('click',()=>{
+  const [w,g]=b.dataset.p8a.split(',').map(Number);
+  $('p8aW').value=w; $('p8aG').value=g; drawP8a();
+}));
+
+/* ===== PART 8b: MUDDY CHILDREN ===== */
+let p8bRound=0;
+function drawP8b(){
+  const n=+$('p8bN').value;
+  $('p8bK').max=n;
+  let k=+$('p8bK').value;
+  if(k>n){k=n; $('p8bK').value=k;}
+  $('p8bNO').textContent=n; $('p8bKO').textContent=k;
+  if(p8bRound>k) p8bRound=k;
+
+  const done=(p8bRound===k);
+  if(p8bRound===0) $('p8bStatus').innerHTML=`<b>Before father speaks:</b> all ${1<<n} worlds are consistent with public knowledge. Nobody steps forward.`;
+  else if(!done) $('p8bStatus').innerHTML=`<b>Round ${p8bRound}:</b> public knowledge rules out every world with fewer than ${p8bRound} muddy child${p8bRound>1?'ren':''}. Nobody knows yet, so everyone learns there must be at least ${p8bRound+1} muddy.`;
+  else $('p8bStatus').innerHTML=`<b>Round ${k}: solved!</b> Each of the ${k} muddy children sees ${k-1} muddy forehead${k-1===1?'':'s'}, knows at least ${k} must be muddy, and steps forward together.`;
+
+  $('p8bStep').textContent=p8bRound===0 ? 'Father speaks (Round 1)' : (done ? 'Solved!' : `Next round (Round ${p8bRound+1})`);
+  $('p8bStep').disabled=done;
+
+  // Render kids
+  let kidsHtml='';
+  for(let i=0;i<n;i++){
+    const muddy=i<k, stepped=done && muddy;
+    kidsHtml+=`<div class="kid"><svg width="46" height="48" viewBox="0 0 46 48" aria-hidden="true">
+      <circle cx="23" cy="24" r="19" fill="${stepped?'#e4f4f4':C.paper}" stroke="${stepped?C.teal:C.ink}" stroke-width="${stepped?2.4:1.6}"/>
+      ${muddy?'<ellipse cx="23" cy="13" rx="6.5" ry="3.2" fill="#4e3828"/>':''}
+      <circle cx="16.5" cy="24" r="2.2" fill="${C.ink}"/><circle cx="29.5" cy="24" r="2.2" fill="${C.ink}"/>
+      <path d="M16 32 Q23 ${stepped?37:34} 30 32" fill="none" stroke="${C.ink}" stroke-width="1.6" stroke-linecap="round"/>
+    </svg><span class="${stepped?'stepped':''}">#${i+1}${stepped?' ↑':''}</span></div>`;
+  }
+  $('p8bKids').innerHTML=kidsHtml;
+
+  // Render all 2^n worlds
+  const realBits='1'.repeat(k)+'0'.repeat(n-k);
+  let wHtml='';
+  for(let mask=0;mask<(1<<n);mask++){
+    let bits='', ones=0;
+    for(let b=n-1;b>=0;b--){const bit=(mask>>b)&1; bits+=bit; ones+=bit;}
+    const out = p8bRound>0 && ones<p8bRound;
+    const real = bits===realBits;
+    wHtml+=`<span class="wchip${real?' real':''}${out?' out':''}">${bits}</span>`;
+  }
+  $('p8bWorlds').innerHTML=wHtml;
+}
+$('p8bN').addEventListener('input',()=>{p8bRound=0; drawP8b();});
+$('p8bK').addEventListener('input',()=>{p8bRound=0; drawP8b();});
+$('p8bStep').addEventListener('click',()=>{p8bRound++; drawP8b();});
+$('p8bReset').addEventListener('click',()=>{p8bRound=0; drawP8b();});
+
+/* ===== PART 9: ZERO-SUM GAMES & DENSE SIMPLEX LP DUALITY ===== */
+const P9_PRESETS={
+  pk:{r:['Natural','Non-natural'],c:['Natural','Non-natural'],A:[[70.0,92.9],[95.0,58.3]]},
+  rps:{r:['Rock','Paper','Scissors'],c:['Rock','Paper','Scissors'],A:[[0,-1,1],[1,0,-1],[-1,1,0]]},
+  mp:{r:['Heads','Tails'],c:['Heads','Tails'],A:[[1,-1],[-1,1]]},
+  asym:{r:['R1','R2','R3'],c:['C1','C2','C3'],A:[[3,-1,2],[-2,4,-1],[1,0,2]]}
+};
+let p9Cur={r:P9_PRESETS.pk.r.slice(), c:P9_PRESETS.pk.c.slice(), A:P9_PRESETS.pk.A.map(r=>r.slice())};
+
+function solveZeroSumLP(A){
+  const m=A.length, n=A[0].length;
+  let minA=Infinity;
+  for(let i=0;i<m;i++) for(let j=0;j<n;j++) if(A[i][j]<minA) minA=A[i][j];
+  const shift=minA<=0 ? (1-minA) : 0;
+  // Build tableau: m constraints sum_j (A_ij+shift) y_j + s_i = 1, max sum y_j
+  const cols=n+m+1, rhs=n+m;
+  const tab=Array.from({length:m+1},()=>new Float64Array(cols));
+  const basis=Array.from({length:m},(_,i)=>n+i);
+  for(let i=0;i<m;i++){
+    for(let j=0;j<n;j++) tab[i][j]=A[i][j]+shift;
+    tab[i][n+i]=1;
+    tab[i][rhs]=1;
+  }
+  for(let j=0;j<n;j++) tab[m][j]=-1;
+
+  // Simplex with Bland's anti-cycling rule
+  for(let iter=0;iter<500;iter++){
+    let enter=-1;
+    for(let c=0;c<n+m;c++) if(tab[m][c]<-1e-11){enter=c; break;}
+    if(enter===-1) break;
+    let leave=-1, bestRatio=Infinity;
+    for(let i=0;i<m;i++){
+      if(tab[i][enter]>1e-11){
+        const ratio=tab[i][rhs]/tab[i][enter];
+        if(ratio<bestRatio-1e-12 || (Math.abs(ratio-bestRatio)<=1e-12 && (leave===-1 || basis[i]<basis[leave]))){
+          bestRatio=ratio; leave=i;
+        }
+      }
+    }
+    if(leave===-1) break;
+    const piv=tab[leave][enter];
+    for(let c=0;c<cols;c++) tab[leave][c]/=piv;
+    for(let r=0;r<=m;r++){
+      if(r===leave) continue;
+      const f=tab[r][enter];
+      if(Math.abs(f)>1e-15) for(let c=0;c<cols;c++) tab[r][c]-=f*tab[leave][c];
+    }
+    basis[leave]=enter;
+  }
+  const Z=tab[m][rhs];
+  const vShift=1/Z, v=vShift-shift;
+  const q=Array(n).fill(0);
+  for(let i=0;i<m;i++) if(basis[i]<n) q[basis[i]]=Math.max(0,tab[i][rhs]*vShift);
+  const sumQ=q.reduce((a,b)=>a+b,0); for(let j=0;j<n;j++) q[j]/=sumQ;
+  const p=Array(m).fill(0);
+  for(let i=0;i<m;i++) p[i]=Math.max(0,tab[m][n+i]*vShift);
+  const sumP=p.reduce((a,b)=>a+b,0); for(let i=0;i<m;i++) p[i]/=sumP;
+
+  // Verify minimax saddle conditions
+  let minCol=Infinity, maxRow=-Infinity;
+  for(let j=0;j<n;j++){let s=0; for(let i=0;i<m;i++) s+=p[i]*A[i][j]; if(s<minCol) minCol=s;}
+  for(let i=0;i<m;i++){let s=0; for(let j=0;j<n;j++) s+=A[i][j]*q[j]; if(s>maxRow) maxRow=s;}
+  const err=Math.max(Math.abs(minCol-v),Math.abs(maxRow-v));
+  return {v,p,q,err,minCol,maxRow};
+}
+
+function fictitiousPlay(A,rounds=4000){
+  const m=A.length, n=A[0].length;
+  const rCnt=new Float64Array(m), cCnt=new Float64Array(n);
+  rCnt[0]=1; cCnt[0]=1;
+  const pts=[];
+  for(let t=1;t<=rounds;t++){
+    // Row best response to cCnt
+    let bi=0, bv=-Infinity;
+    for(let i=0;i<m;i++){
+      let s=0; for(let j=0;j<n;j++) s+=A[i][j]*cCnt[j];
+      if(s>bv+1e-12){bv=s; bi=i;}
+    }
+    // Col best response (minimizing) to rCnt
+    let bj=0, cv=Infinity;
+    for(let j=0;j<n;j++){
+      let s=0; for(let i=0;i<m;i++) s+=rCnt[i]*A[i][j];
+      if(s<cv-1e-12){cv=s; bj=j;}
+    }
+    if(t<=30 || t%25===0 || t===rounds){
+      pts.push({t, hi:bv/t, lo:cv/t});
+    }
+    rCnt[bi]++; cCnt[bj]++;
+  }
+  return pts;
+}
+
+function renderP9Table(){
+  const {r,c,A}=p9Cur;
+  let html=`<table class="mat-tbl" aria-label="Zero-sum payoff matrix"><thead><tr><th></th>${c.map(n=>`<th>${n}</th>`).join('')}</tr></thead><tbody>`;
+  for(let i=0;i<A.length;i++){
+    html+=`<tr><th>${r[i]}</th>${A[i].map((v,j)=>`<td><input class="mat-in z" type="number" step="0.5" data-p9i="${i}" data-p9j="${j}" value="${v}" aria-label="${r[i]} vs ${c[j]}"></td>`).join('')}</tr>`;
+  }
+  html+='</tbody></table>';
+  $('p9MatWrap').innerHTML=html;
+  $('p9MatWrap').querySelectorAll('input').forEach(inp=>inp.addEventListener('input',()=>{
+    p9Cur.A[+inp.dataset.p9i][+inp.dataset.p9j]=parseFloat(inp.value)||0;
+    document.querySelectorAll('[data-p9]').forEach(b=>b.setAttribute('aria-pressed','false'));
+    drawP9();
+  }));
+}
+
+function drawP9(){
+  const sol=solveZeroSumLP(p9Cur.A);
+  const fp=fictitiousPlay(p9Cur.A,4000);
+  $('p9Val').textContent=`v = ${fmt(sol.v,2)}`;
+  const ok=sol.err<1e-7;
+  $('p9Chk').textContent=ok ? `verified (err < 10⁻⁷)` : `err ${sol.err.toExponential(1)}`;
+  $('p9Chk').className=ok ? 'pill-ok' : 'pill-no';
+  const rMix=sol.p.map((v,i)=>`${p9Cur.r[i]} ${fmt(v*100,1)}%`).join(' · ');
+  const cMix=sol.q.map((v,j)=>`${p9Cur.c[j]} ${fmt(v*100,1)}%`).join(' · ');
+  ms('p9Ms',[
+    [rMix,'Primal: row player\'s mix'],
+    [cMix,'Dual: column player\'s mix']
+  ]);
+
+  const W=460, H=190, L=48, R=16, TP=14, BT=30;
+  let yMin=sol.v, yMax=sol.v;
+  for(const pt of fp){if(pt.lo<yMin)yMin=pt.lo; if(pt.hi>yMax)yMax=pt.hi;}
+  const pad=Math.max(0.4,(yMax-yMin)*0.12);
+  yMin-=pad; yMax+=pad;
+  const sx=t=>L+(t/4000)*(W-L-R), sy=v=>H-BT-((v-yMin)/(yMax-yMin))*(H-TP-BT);
+  const dHi=fp.map((o,i)=>(i?'L':'M')+sx(o.t).toFixed(1)+','+sy(o.hi).toFixed(1)).join('');
+  const dLo=fp.map((o,i)=>(i?'L':'M')+sx(o.t).toFixed(1)+','+sy(o.lo).toFixed(1)).join('');
+  $('p9Svg').setAttribute('viewBox',`0 0 ${W} ${H}`);
+  $('p9Svg').innerHTML=`
+    <rect x="${L}" y="${TP}" width="${W-L-R}" height="${H-TP-BT}" fill="${C.paper}" stroke="${C.line}"/>
+    <line x1="${L}" y1="${sy(sol.v)}" x2="${W-R}" y2="${sy(sol.v)}" stroke="${C.c2}" stroke-width="1.8" stroke-dasharray="5 4"/>
+    <path d="${dHi}" fill="none" stroke="${C.c1}" stroke-width="2"/>
+    <path d="${dLo}" fill="none" stroke="${C.c1}" stroke-width="2" opacity="0.72"/>
+    <text x="${L-7}" y="${sy(yMax)+4}" text-anchor="end" class="n">${fmt(yMax,1)}</text>
+    <text x="${L-7}" y="${sy(sol.v)+4}" text-anchor="end" class="n" style="fill:${C.terra}">${fmt(sol.v,1)}</text>
+    <text x="${L-7}" y="${sy(yMin)+4}" text-anchor="end" class="n">${fmt(yMin,1)}</text>
+    <text x="${L}" y="${H-10}" class="n">Round 1</text>
+    <text x="${(L+W-R)/2}" y="${H-10}" text-anchor="middle" class="n">2,000</text>
+    <text x="${W-R}" y="${H-10}" text-anchor="end" class="n">4,000</text>
+  `;
+}
+
+document.querySelectorAll('[data-p9]').forEach(btn=>btn.addEventListener('click',()=>{
+  document.querySelectorAll('[data-p9]').forEach(b=>b.setAttribute('aria-pressed',b===btn?'true':'false'));
+  const pr=P9_PRESETS[btn.dataset.p9];
+  p9Cur={r:pr.r.slice(), c:pr.c.slice(), A:pr.A.map(r=>r.slice())};
+  renderP9Table(); drawP9();
+}));
+
+/* ===== PART 10: ELLSBERG PARADOX ===== */
+const ellAns={1:null,2:null,3:null,4:null};
+function drawP10(){
+  document.querySelectorAll('[data-eq]').forEach(b=>{
+    b.setAttribute('aria-pressed', ellAns[b.dataset.eq]===b.dataset.ev ? 'true' : 'false');
+  });
+  const a1=ellAns[1], a2=ellAns[2], a3=ellAns[3], a4=ellAns[4];
+  const out=$('p10Out');
+  if(!a1 && !a2 && !a3 && !a4){
+    out.className='ell-res';
+    out.textContent='Answer all four to see whether any single set of probabilities could explain your choices.';
+    return;
+  }
+  const lines=[];
+  let anyInc=false;
+  if(a1 && a2){
+    if(a1==='known' && a2==='known'){
+      anyInc=true;
+      lines.push('<b>Two-color urn (Q1–Q2): Inconsistent (classic ambiguity aversion).</b> Preferring the known urn on red says <code>p(red) &lt; 1/2</code>; preferring it on black says <code>p(black) &lt; 1/2</code>, which means <code>p(red) &gt; 1/2</code>. No single probability satisfies both.');
+    } else if(a1==='unknown' && a2==='unknown'){
+      anyInc=true;
+      lines.push('<b>Two-color urn (Q1–Q2): Inconsistent (ambiguity seeking).</b> Choosing the unknown urn twice implies both <code>p(red) &gt; 1/2</code> and <code>p(red) &lt; 1/2</code>.');
+    } else {
+      const side=a1==='known'?'black (p ≤ 1/2)':'red (p ≥ 1/2)';
+      lines.push(`<b>Two-color urn (Q1–Q2): Consistent.</b> One probability distribution can explain both choices: believing the unknown urn leans toward ${side}.`);
+    }
+  }
+  if(a3 && a4){
+    if(a3==='red' && a4==='by'){
+      anyInc=true;
+      lines.push('<b>Three-color urn (Q3–Q4): Inconsistent (classic Ellsberg paradox).</b> Q3 says <code>P(black) &lt; 1/3</code>, while Q4 prefers black-or-yellow over red-or-yellow, which cancels yellow and says <code>P(black) &gt; P(red) = 1/3</code>.');
+    } else if(a3==='black' && a4==='ry'){
+      anyInc=true;
+      lines.push('<b>Three-color urn (Q3–Q4): Inconsistent (ambiguity seeking).</b> Q3 says <code>P(black) &gt; 1/3</code>, while Q4 says <code>P(black) &lt; 1/3</code>.');
+    } else {
+      const side=a3==='red'?'P(black) ≤ 1/3':'P(black) ≥ 1/3';
+      lines.push(`<b>Three-color urn (Q3–Q4): Consistent.</b> Both answers fit a single belief with <code>${side}</code>.`);
+    }
+  }
+  if(!lines.length){
+    out.className='ell-res';
+    out.textContent='Finish answering at least one complete pair (Q1–Q2 or Q3–Q4) to check consistency.';
+  } else {
+    out.className='ell-res '+(anyInc?'inc':'con');
+    out.innerHTML=lines.join('<br>');
+  }
+}
+document.querySelectorAll('[data-eq]').forEach(b=>b.addEventListener('click',()=>{
+  ellAns[b.dataset.eq]=b.dataset.ev; drawP10();
+}));
+$('p10Classic').addEventListener('click',()=>{ellAns[1]='known'; ellAns[2]='known'; ellAns[3]='red'; ellAns[4]='by'; drawP10();});
+$('p10Clear').addEventListener('click',()=>{ellAns[1]=ellAns[2]=ellAns[3]=ellAns[4]=null; drawP10();});
+
+/* ===== PART 11: QUANTUM PRISONER'S DILEMMA (EXACT 2-QUBIT EWL) ===== */
+let p11FullMode=false;
+// Complex helpers: [re, im]
+const cmul=(a,b)=>[a[0]*b[0]-a[1]*b[1], a[0]*b[1]+a[1]*b[0]];
+const cadd=(a,b)=>[a[0]+b[0], a[1]+b[1]];
+const cabs2=a=>a[0]*a[0]+a[1]*a[1];
+
+function su2(theta,alpha,beta){
+  const ct=Math.cos(theta/2), st=Math.sin(theta/2);
+  return [
+    [[Math.cos(alpha)*ct, Math.sin(alpha)*ct], [Math.cos(beta)*st, Math.sin(beta)*st]],
+    [[-Math.cos(beta)*st, Math.sin(beta)*st], [Math.cos(alpha)*ct, -Math.sin(alpha)*ct]]
+  ];
+}
+function ewlPayoffRow(UA,UB,gamma){
+  const cg=Math.cos(gamma/2), sg=Math.sin(gamma/2);
+  // J|00> = cg |00> + i*sg |11>
+  // (UA x UB) on |00> and |11>:
+  const s=[0,1,2,3].map(idx=>{
+    const a=idx>>1, b=idx&1;
+    const t0=cmul(UA[a][0],UB[b][0]);
+    const t1=cmul(UA[a][1],UB[b][1]);
+    // cg*t0 + i*sg*t1
+    return [cg*t0[0]-sg*t1[1], cg*t0[1]+sg*t1[0]];
+  });
+  // Apply J^dagger:
+  // J^d |00> = cg|00> - i sg|11>; J^d |11> = cg|11> - i sg|00>
+  // J^d |01> = cg|01> + i sg|10>; J^d |10> = cg|10> + i sg|01>
+  const f0=cadd([cg*s[0][0],cg*s[0][1]], [sg*s[3][1],-sg*s[3][0]]);
+  const f3=cadd([cg*s[3][0],cg*s[3][1]], [sg*s[0][1],-sg*s[0][0]]);
+  const f1=cadd([cg*s[1][0],cg*s[1][1]], [-sg*s[2][1],sg*s[2][0]]);
+  const f2=cadd([cg*s[2][0],cg*s[2][1]], [-sg*s[1][1],sg*s[1][0]]);
+  return 3*cabs2(f0) + 0*cabs2(f1) + 5*cabs2(f2) + 1*cabs2(f3);
+}
+
+const Q_GATE=su2(0,Math.PI/2,0);
+const D_GATE=su2(Math.PI,0,0);
+
+function computeQuantumCurves(){
+  // Build grids once: restricted (theta, phi) and full SU(2) (theta, alpha, beta)
+  const restGrid=[];
+  for(let it=0;it<=24;it++){
+    const th=it/24*Math.PI;
+    for(let ip=0;ip<=12;ip++) restGrid.push(su2(th, ip/12*Math.PI/2, 0));
+  }
+  const fullGrid=[];
+  for(let it=0;it<=12;it++){
+    const th=it/12*Math.PI;
+    for(let ia=0;ia<12;ia++){
+      const al=ia/12*2*Math.PI;
+      for(let ib=0;ib<12;ib++) fullGrid.push(su2(th, al, ib/12*2*Math.PI));
+    }
+  }
+  const pts=[];
+  for(let k=0;k<=60;k++){
+    const g=k/60*(Math.PI/2);
+    let brQr=0, brDr=0, brQf=0;
+    for(const U of restGrid){
+      const vQ=ewlPayoffRow(U,Q_GATE,g); if(vQ>brQr) brQr=vQ;
+      const vD=ewlPayoffRow(U,D_GATE,g); if(vD>brDr) brDr=vD;
+    }
+    for(const U of fullGrid){
+      const vQ=ewlPayoffRow(U,Q_GATE,g); if(vQ>brQf) brQf=vQ;
+    }
+    pts.push({g,brQr,brDr,brQf});
+  }
+  return pts;
+}
+let p11Curves=null;
+
+function drawP11(){
+  if(!p11Curves) p11Curves=computeQuantumCurves();
+  const g=+$('p11G').value;
+  $('p11GO').textContent=g.toFixed(2);
+  $('p11Big').textContent=`γ = ${g.toFixed(2)}`;
+  const g1=Math.asin(Math.sqrt(1/5)), g2=Math.asin(Math.sqrt(2/5));
+  $('p11Tag').textContent=g<0.02?'classical game (no entanglement)':(g>1.55?'maximal entanglement':(g<g1?'(D, D) equilibrium regime':(g<g2?'transition: neither (D, D) nor (Q, Q)':'(Q, Q) equilibrium in restricted set')));
+
+  // Exact best replies at current g
+  const brQr=Math.max(3, 5*Math.cos(g)*Math.cos(g));
+  const brDr=Math.max(1, 5*Math.sin(g)*Math.sin(g));
+  const brDf=Math.max(1+2*Math.sin(g)*Math.sin(g), 5*Math.sin(g)*Math.sin(g));
+  const brQf=5;
+  const brQNow=p11FullMode ? brQf : brQr;
+  const brDNow=p11FullMode ? brDf : brDr;
+  const qqEq=(brQNow<=3+1e-9);
+  const ddEq=(brDNow<=1+1e-9);
+
+  ms('p11Ms',[
+    [brQNow.toFixed(2)+(qqEq?' (≤ 3, NE)':' (> 3, broken)'),'Best reply to Q'],
+    [brDNow.toFixed(2)+(ddEq?' (≤ 1, NE)':' (> 1, broken)'),'Best reply to D'],
+    [`${g1.toFixed(2)} / ${g2.toFixed(2)}`,'Thresholds γ₁ / γ₂']
+  ]);
+
+  const W=460, H=255, L=40, R=16, TP=18, BT=34;
+  const sx=v=>L+(v/(Math.PI/2))*(W-L-R), sy=v=>H-BT-(v/5.4)*(H-TP-BT);
+  const mkPath=fn=>p11Curves.map((o,i)=>(i?'L':'M')+sx(o.g).toFixed(1)+','+sy(fn(o)).toFixed(1)).join('');
+  $('p11Svg').setAttribute('viewBox',`0 0 ${W} ${H}`);
+  $('p11Svg').innerHTML=`
+    <rect x="${L}" y="${TP}" width="${W-L-R}" height="${H-TP-BT}" fill="${C.paper}" stroke="${C.line}"/>
+    <line x1="${L}" y1="${sy(3)}" x2="${W-R}" y2="${sy(3)}" stroke="${C.muted}" stroke-width="1.3" stroke-dasharray="4 4"/>
+    <line x1="${L}" y1="${sy(1)}" x2="${W-R}" y2="${sy(1)}" stroke="${C.muted}" stroke-width="1.3" stroke-dasharray="4 4"/>
+    <line x1="${sx(g1)}" y1="${TP}" x2="${sx(g1)}" y2="${H-BT}" stroke="${C.line}" stroke-width="1.2"/>
+    <line x1="${sx(g2)}" y1="${TP}" x2="${sx(g2)}" y2="${H-BT}" stroke="${C.line}" stroke-width="1.2"/>
+    <line x1="${sx(g)}" y1="${TP}" x2="${sx(g)}" y2="${H-BT}" stroke="${C.indigo}" stroke-width="1.6" stroke-dasharray="3 3"/>
+    <path d="${mkPath(o=>o.brQf)}" fill="none" stroke="${C.c2}" stroke-width="${p11FullMode?3:1.8}" opacity="${p11FullMode?1:0.55}"/>
+    <path d="${mkPath(o=>o.brQr)}" fill="none" stroke="${C.c1}" stroke-width="${p11FullMode?1.6:2.8}" opacity="${p11FullMode?0.45:1}"/>
+    <path d="${mkPath(o=>o.brDr)}" fill="none" stroke="${C.c3}" stroke-width="${p11FullMode?1.6:2.4}" opacity="${p11FullMode?0.45:1}"/>
+    <circle cx="${sx(g)}" cy="${sy(brQNow)}" r="5.5" fill="${p11FullMode?C.c2:C.c1}" stroke="#fff" stroke-width="2"/>
+    <text x="${sx(g1)}" y="${TP+12}" text-anchor="middle" class="n">0.46</text>
+    <text x="${sx(g2)}" y="${TP+12}" text-anchor="middle" class="n">0.68</text>
+    ${[0,1,2,3,4,5].map(v=>`<text x="${L-7}" y="${sy(v)+4}" text-anchor="end" class="n">${v}</text>`).join('')}
+    <text x="${L}" y="${H-BT+14}" text-anchor="middle" class="n">0</text>
+    <text x="${sx(Math.PI/4)}" y="${H-BT+14}" text-anchor="middle" class="n">π/4</text>
+    <text x="${W-R}" y="${H-BT+14}" text-anchor="middle" class="n">π/2</text>
+    <text x="${(L+W-R)/2}" y="${H-3}" text-anchor="middle">Entanglement γ</text>
+  `;
+}
+$('p11G').addEventListener('input',drawP11);
+$('p11Rest').addEventListener('click',()=>{p11FullMode=false; $('p11Rest').setAttribute('aria-pressed','true'); $('p11Full').setAttribute('aria-pressed','false'); drawP11();});
+$('p11Full').addEventListener('click',()=>{p11FullMode=true; $('p11Full').setAttribute('aria-pressed','true'); $('p11Rest').setAttribute('aria-pressed','false'); drawP11();});
+document.querySelectorAll('[data-p11]').forEach(b=>b.addEventListener('click',()=>{$('p11G').value=b.dataset.p11; drawP11();}));
+
+/* ===== PART 12: BRAESS'S PARADOX & PRICE OF ANARCHY ===== */
+let p12Shortcut=true;
+function braessExact(open,tAB){
+  if(!open){
+    return {f1:2000,f2:2000,f3:0,eqTime:65,optTime:65,poa:1};
+  }
+  const f3Eq=clamp(200*(25-tAB),0,4000);
+  const f1Eq=(4000-f3Eq)/2, f2Eq=f1Eq;
+  const fHA=f1Eq+f3Eq, fBW=f2Eq+f3Eq;
+  const eqTime=f3Eq===4000 ? (fHA/100 + tAB + fBW/100) : (fHA/100 + 45);
+  const f3Opt=clamp(100*(5-tAB),0,4000);
+  const optTot=260000 + (tAB-5)*f3Opt + (f3Opt*f3Opt)/200;
+  const optTime=optTot/4000;
+  return {f1:f1Eq,f2:f2Eq,f3:f3Eq,eqTime,optTime,poa:eqTime/optTime};
+}
+function simBraessDays(open,tAB){
+  const rng=mulberry32(196812);
+  let f=[0,0,0];
+  if(open){const a=rng(), b=rng(), c=rng(), s=a+b+c; f=[4000*a/s, 4000*b/s, 4000*c/s];}
+  else{const a=rng(), b=rng(), s=a+b; f=[4000*a/s, 4000*b/s, 0];}
+  const hist=[];
+  for(let d=0;d<=80;d++){
+    const fHA=f[0]+f[2], fBW=f[1]+f[2];
+    const t1=fHA/100+45, t2=45+fBW/100, t3=fHA/100+tAB+fBW/100;
+    const avg=(f[0]*t1 + f[1]*t2 + f[2]*t3)/4000;
+    hist.push(avg);
+    let best=0;
+    if(t2<t1) best=1;
+    if(open && t3<Math.min(t1,t2)) best=2;
+    let moved=0;
+    for(let r=0;r<3;r++) if(r!==best){const dm=0.05*f[r]; f[r]-=dm; moved+=dm;}
+    f[best]+=moved;
+  }
+  return hist;
+}
+function drawP12(){
+  const tAB=+$('p12T').value;
+  $('p12TO').textContent=`${tAB} min`;
+  $('p12T').disabled=!p12Shortcut;
+  const ex=braessExact(p12Shortcut,tAB);
+  const hist=simBraessDays(p12Shortcut,tAB);
+  $('p12Big').textContent=`${fmt(ex.eqTime,1)} min`;
+  $('p12Tag').textContent=p12Shortcut && ex.eqTime>65.05 ? `(+${fmt(ex.eqTime-65,1)} min worse than no shortcut!)` : 'average commute at equilibrium';
+  ms('p12Ms',[
+    [`${fmt(ex.optTime,1)} min`,"Planner's optimum"],
+    [`${ex.poa.toFixed(3)} (≤ 1.333)`,'Price of anarchy'],
+    [`${Math.round(ex.f3)} / 4,000`,'Drivers using shortcut']
+  ]);
+
+  // Network diagram
+  const NW=460, NH=185;
+  const Hpt=[54,92], Apt=[230,36], Bpt=[230,148], Wpt=[406,92];
+  const fHA=ex.f1+ex.f3, fBW=ex.f2+ex.f3;
+  $('p12Net').setAttribute('viewBox',`0 0 ${NW} ${NH}`);
+  $('p12Net').innerHTML=`
+    <defs>
+      <marker id="arB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L9 5L0 9Z" fill="${C.ink}"/></marker>
+      <marker id="arS" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L9 5L0 9Z" fill="${C.c2}"/></marker>
+    </defs>
+    <line x1="${Hpt[0]+22}" y1="${Hpt[1]-7}" x2="${Apt[0]-20}" y2="${Apt[1]+7}" stroke="${C.c1}" stroke-width="${2+fHA/1000}" marker-end="url(#arB)"/>
+    <line x1="${Apt[0]+20}" y1="${Apt[1]+7}" x2="${Wpt[0]-22}" y2="${Wpt[1]-7}" stroke="${C.muted}" stroke-width="${1.5+ex.f1/1000}" marker-end="url(#arB)"/>
+    <line x1="${Hpt[0]+22}" y1="${Hpt[1]+7}" x2="${Bpt[0]-20}" y2="${Bpt[1]-7}" stroke="${C.muted}" stroke-width="${1.5+ex.f2/1000}" marker-end="url(#arB)"/>
+    <line x1="${Bpt[0]+20}" y1="${Bpt[1]-7}" x2="${Wpt[0]-22}" y2="${Wpt[1]+7}" stroke="${C.c1}" stroke-width="${2+fBW/1000}" marker-end="url(#arB)"/>
+    ${p12Shortcut ? `<line x1="${Apt[0]}" y1="${Apt[1]+18}" x2="${Bpt[0]}" y2="${Bpt[1]-20}" stroke="${C.c2}" stroke-width="${1.8+ex.f3/1000}" stroke-dasharray="${ex.f3>0?'none':'4 4'}" marker-end="url(#arS)"/>` : `<line x1="${Apt[0]}" y1="${Apt[1]+18}" x2="${Bpt[0]}" y2="${Bpt[1]-18}" stroke="${C.line}" stroke-width="1.5" stroke-dasharray="4 4"/>`}
+    <text x="128" y="48" text-anchor="middle" class="n k" style="fill:${C.c1}">${Math.round(fHA)} · ${(fHA/100).toFixed(0)}m</text>
+    <text x="332" y="48" text-anchor="middle" class="n">${Math.round(ex.f1)} · 45m</text>
+    <text x="128" y="144" text-anchor="middle" class="n">${Math.round(ex.f2)} · 45m</text>
+    <text x="332" y="144" text-anchor="middle" class="n k" style="fill:${C.c1}">${Math.round(fBW)} · ${(fBW/100).toFixed(0)}m</text>
+    <text x="${Apt[0]+14}" y="96" class="n" style="fill:${p12Shortcut?C.terra:C.muted}">${p12Shortcut?`${Math.round(ex.f3)} · ${tAB}m`:'closed'}</text>
+    ${[[Hpt,'Home'],[Apt,'A'],[Bpt,'B'],[Wpt,'Work']].map(([[x,y],lbl])=>`<circle cx="${x}" cy="${y}" r="18" fill="${C.card}" stroke="${C.ink}" stroke-width="1.8"/><text x="${x}" y="${y+4}" text-anchor="middle" class="k" style="font-size:11.5px">${lbl}</text>`).join('')}
+  `;
+
+  // Learning curve
+  const W=460, H=185, L=44, R=16, TP=14, BT=30;
+  const yMin=55, yMax=95;
+  const sx=i=>L+(i/(hist.length-1))*(W-L-R), sy=v=>H-BT-((v-yMin)/(yMax-yMin))*(H-TP-BT);
+  const dSim=hist.map((v,i)=>(i?'L':'M')+sx(i).toFixed(1)+','+sy(v).toFixed(1)).join('');
+  $('p12Svg').setAttribute('viewBox',`0 0 ${W} ${H}`);
+  $('p12Svg').innerHTML=`
+    <rect x="${L}" y="${TP}" width="${W-L-R}" height="${H-TP-BT}" fill="${C.paper}" stroke="${C.line}"/>
+    <line x1="${L}" y1="${sy(ex.optTime)}" x2="${W-R}" y2="${sy(ex.optTime)}" stroke="${C.c3}" stroke-width="1.7" stroke-dasharray="5 4"/>
+    <line x1="${L}" y1="${sy(ex.eqTime)}" x2="${W-R}" y2="${sy(ex.eqTime)}" stroke="${C.c2}" stroke-width="1.7" stroke-dasharray="5 4"/>
+    <path d="${dSim}" fill="none" stroke="${C.c1}" stroke-width="2.2"/>
+    ${[60,70,80,90].map(v=>`<text x="${L-7}" y="${sy(v)+4}" text-anchor="end" class="n">${v}m</text>`).join('')}
+    <text x="${L}" y="${H-10}" class="n">Day 0</text>
+    <text x="${(L+W-R)/2}" y="${H-10}" text-anchor="middle" class="n">40</text>
+    <text x="${W-R}" y="${H-10}" text-anchor="end" class="n">80</text>
+  `;
+}
+$('p12On').addEventListener('click',()=>{p12Shortcut=true; $('p12On').setAttribute('aria-pressed','true'); $('p12Off').setAttribute('aria-pressed','false'); drawP12();});
+$('p12Off').addEventListener('click',()=>{p12Shortcut=false; $('p12Off').setAttribute('aria-pressed','true'); $('p12On').setAttribute('aria-pressed','false'); drawP12();});
+$('p12T').addEventListener('input',drawP12);
+
+/* ===== PRACTICE: PREDICT THEN REVEAL ===== */
+let pqSeed=4201;
+function buildPractice(){
+  const rng=mulberry32(pqSeed);
+  const pick=arr=>arr[(rng()*arr.length)|0];
+  // Q1: Hawk share
+  const V=pick([2,3,4,5,6]), Cc=V+pick([2,3,4,5,6,8]);
+  const a1=100*V/Cc;
+  // Q2: Min delta
+  const P=1, R=pick([3,4,5]), T=R+pick([1,2,3,4]);
+  const a2=(T-R)/(T-P);
+  // Q3: Volunteer's dilemma P(nobody acts)
+  const N=pick([4,5,6,8,10,12,15]), ku=pick([0.1,0.2,0.25,0.3,0.4]);
+  const a3=100*Math.pow(ku,N/(N-1));
+  // Q4: 2x2 zero-sum value (guarantee mixed saddle-free game: a>b, d>c, a>c? no: a>c && b<d && a>b? Wait: a>b, d>b, a>c? No, need a>b & d>c & b<c? Standard: a>b, d>c, d>b? Wait: for mixed zero-sum, need min(a,d)>max(b,c) or max(a,d)<min(b,c)!)
+  const hi1=pick([4,5,6,7]), hi2=pick([3,4,5,6]), lo1=pick([-2,-1,0,1]), lo2=pick([-3,-2,-1,0]);
+  const M=[[hi1,lo1],[lo2,hi2]];
+  const sol4=solveZeroSumLP(M);
+  const a4=sol4.v;
+
+  const qs=[
+    {title:'Hawk share (%)',prompt:`In a Hawk-Dove contest with prize <b>V = ${V}</b> and injury cost <b>C = ${Cc}</b>, what percentage of the population plays Hawk at the stable mix?`,
+     unit:'%', ans:a1, tol:1.5, fmtAns:`${fmt(a1,1)}%`,
+     exp:`V / C = ${V} / ${Cc} = ${fmt(a1,1)}%.`},
+    {title:'Minimum δ',prompt:`In a repeated Prisoner's Dilemma with <b>T = ${T}</b>, <b>R = ${R}</b>, and <b>P = ${P}</b>, what is the smallest continuation probability δ that sustains cooperation against Grim?`,
+     unit:'', ans:a2, tol:0.03, fmtAns:a2.toFixed(2),
+     exp:`δ* = (T − R) / (T − P) = (${T} − ${R}) / (${T} − ${P}) = ${T-R}/${T-P} = ${a2.toFixed(2)}.`},
+    {title:'Chance nobody acts (%)',prompt:`In a volunteer's dilemma with <b>N = ${N}</b> people and cost-to-benefit ratio <b>K/U = ${ku}</b>, what is the percent chance that nobody volunteers?`,
+     unit:'%', ans:a3, tol:1.5, fmtAns:`${fmt(a3,1)}%`,
+     exp:`(K/U)<sup>N/(N−1)</sup> = (${ku})<sup>${N}/${N-1}</sup> = ${fmt(a3,1)}%.`},
+    {title:'Value to the row player',prompt:`What is the minimax value <b>v</b> of the zero-sum game with rows <code>[${hi1}, ${lo1}]</code> and <code>[${lo2}, ${hi2}]</code>?`,
+     unit:'', ans:a4, tol:0.15, fmtAns:a4.toFixed(2),
+     exp:`Row mixes at ${fmt(sol4.p[0]*100,1)}% / ${fmt(sol4.p[1]*100,1)}%; v = (${hi1}×${hi2} − ${lo1}×${lo2}) / (${hi1} − ${lo1} − ${lo2} + ${hi2}) = ${a4.toFixed(2)}.`}
+  ];
+
+  $('pq').innerHTML=qs.map((q,idx)=>`<div class="card pq" data-qi="${idx}">
+    <h3>${q.title}</h3>
+    <p>${q.prompt}</p>
+    <div class="inp"><input type="number" step="any" id="pqi${idx}" placeholder="Your guess" aria-label="${q.title}"><button type="button" data-rev="${idx}">Check &amp; reveal</button></div>
+    <div class="ans" id="pqa${idx}" hidden></div>
+  </div>`).join('');
+
+  $('pq').querySelectorAll('[data-rev]').forEach(btn=>btn.addEventListener('click',()=>{
+    const idx=+btn.dataset.rev, q=qs[idx];
+    const raw=$('pqi'+idx).value.trim();
+    const box=$('pqa'+idx);
+    let prefix='';
+    if(raw!==''){
+      const g=parseFloat(raw);
+      const close=Math.abs(g-q.ans)<=q.tol;
+      prefix=close ? `<b class="ok">Close! (${g}${q.unit})</b> ` : `<b class="no">You guessed ${g}${q.unit}.</b> `;
+    }
+    box.innerHTML=`${prefix}Exact answer: <b>${q.fmtAns}</b>. ${q.exp}`;
+    box.hidden=false;
+  }));
+}
+$('pqNew').addEventListener('click',()=>{pqSeed+=31; buildPractice();});
+
+/* ===== STICKY TOC ACTIVE HIGHLIGHT ===== */
+const tocLinks=[...document.querySelectorAll('#toc a')];
+const secs=tocLinks.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
+if('IntersectionObserver' in window){
+  const io=new IntersectionObserver(entries=>{
+    for(const e of entries){
+      if(e.isIntersecting){
+        tocLinks.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id));
+      }
+    }
+  },{rootMargin:'-20% 0px -70% 0px'});
+  secs.forEach(s=>io.observe(s));
+}
+
+/* ===== INIT ALL TOOLS ===== */
+drawHero();
+drawP1();
+drawP2();
+drawP3();
+drawP4();
+drawP5();
+drawP6();
+drawP7();
+drawP8a();
+drawP8b();
+renderP9Table(); drawP9();
+drawP10();
+drawP11();
+drawP12();
+buildPractice();
+}
+</script>
+</body>
+</html>

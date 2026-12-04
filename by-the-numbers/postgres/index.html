@@ -260,6 +260,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 </div>
 <div>
 <div class="tool" aria-live="polite">
+<h3>Page and row layout calculator</h3>
 <div class="res"><span class="big" id="rpV">0</span><span class="tag">rows per page</span></div>
 <div class="sub" id="rpSub"></div>
 <div class="lbl">Columns, in order (tap one to remove it)</div>
@@ -316,6 +317,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 </div></details>
 </div>
 <div class="tool" aria-live="polite">
+<h3>B-tree depth and cache footprint</h3>
 <div class="res"><span class="big" id="btV">0</span><span class="tag">levels</span></div>
 <div class="sub" id="btSub"></div>
 <div class="lbl">Key</div>
@@ -373,12 +375,14 @@ aside.sidebar p:last-child{margin-bottom:0}
 <dt>New IDs refused: 3M left</dt><dd>2,144,483,647</dd>
 </dl>
 <div class="eq" style="margin-top:12px">vacuum when dead rows &gt; min(50 + 0.2 × reltuples, 100,000,000)<br>analyze when changed rows &gt; 50 + 0.1 × reltuples<br>insert vacuum when inserts &gt; 1,000 + 0.2 × reltuples × unfrozen fraction</div>
-<p><code>TransactionId</code> is an unsigned 32-bit integer (<code>uint32</code> in <code>c.h</code>). The wrap limit sits at the oldest frozen ID plus 2<sup>31</sup> − 1, with warnings starting 100,000,000 IDs below it and writes refused 3,000,000 IDs below it (<code>varsup.c</code>). Defaults run three autovacuum workers (with up to 16 worker slots available since 18), pausing 2 ms for every 200 cost units. At 1.6 billion IDs, the vacuum failsafe drops cost throttling and skips index cleanup just to freeze pages faster. The visibility map (a compact bitmap tracking clean pages) gained an all-frozen bit in 9.6 so aggressive vacuums can skip already-frozen pages, and 18 added eager freezing of all-visible pages during routine vacuums, capped by <code>vacuum_max_eager_freeze_failure_rate</code> = 0.03. Since 16, HOT also tolerates updates to columns covered only by BRIN (Block Range Index) indexes.</p>
+<p><code>TransactionId</code> is an unsigned 32-bit integer (<code>uint32</code> in <code>c.h</code>). The wrap limit sits at the oldest frozen ID plus 2<sup>31</sup> − 1, with warnings starting 100,000,000 IDs below it and writes refused 3,000,000 IDs below it (<code>varsup.c</code>). Defaults run three autovacuum workers (with up to 16 worker slots available since 18), pausing 2 ms for every 200 cost units; at 1.6 billion IDs, the vacuum failsafe drops cost throttling and skips index cleanup just to freeze pages faster.</p>
+<p>The visibility map (a compact bitmap tracking clean pages) gained an all-frozen bit in 9.6 so aggressive vacuums can skip already-frozen pages, and 18 added eager freezing of all-visible pages during routine vacuums, capped by <code>vacuum_max_eager_freeze_failure_rate</code> = 0.03. Since 16, HOT also tolerates updates to columns covered only by BRIN (Block Range Index) indexes.</p>
 <p><b>Quick check</b>: 2<sup>31</sup> / 10,000 per second = 214,748 s ≈ 2.5 days.</p>
 </div></details>
 </div>
 <div>
 <div class="tool" aria-live="polite">
+<h3>Transaction ID age and wraparound</h3>
 <div class="res"><span class="big" id="xV">0</span><span class="tag" id="xTag"></span></div>
 <div class="sub" id="xSub"></div>
 <div class="fig"><svg id="xSvg" role="img" aria-label="Oldest transaction ID age over time with wraparound limits"></svg></div>
@@ -411,6 +415,15 @@ aside.sidebar p:last-child{margin-bottom:0}
 <p>Stonebraker's original 1987 POSTGRES architecture had no write-ahead log at all. Because it never overwrote old data, he reasoned there was nothing to replay after a power failure. Later Postgres adopted a WAL for speed and durability, inheriting a classic disk hazard in the bargain: torn pages.</p>
 <p>Operating systems and filesystems often write an 8 KiB Postgres page as two separate 4 KiB blocks. Lose power halfway through and the page on disk ends up half old and half new, corrupting it in a way a tiny delta record cannot patch. Postgres solves this with full-page images: the first time a page changes after a checkpoint, WAL records a complete clean snapshot of the page so recovery can overwrite any torn copy before applying later deltas.</p>
 <p>As a result, WAL volume tracks how many distinct pages your workload touches (the hot set) between checkpoints far more closely than your raw write rate.</p>
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">WAL and checkpoint terms</div>
+<dl>
+<div class="sb-row"><dt>Checkpoint</dt><dd>A periodic flush of every modified page from RAM to disk, marking a safe point so crash recovery only replays newer WAL records.</dd></div>
+<div class="sb-row"><dt>Full-page image (FPI)</dt><dd>A complete 8 KiB copy of a page written to WAL on its first modification after a checkpoint, ensuring recovery can rebuild a clean page before applying deltas.</dd></div>
+<div class="sb-row"><dt>Torn page</dt><dd>A half-written 8 KiB Postgres page left on disk when power fails between two 4 KiB filesystem block writes.</dd></div>
+<div class="sb-row"><dt>Group commit (fsync)</dt><dd>Flushing WAL records for multiple concurrent committing transactions in a single durable disk write (<code>fsync</code>), sharing its latency across connections.</dd></div>
+</dl>
+</aside>
 <div class="math"><b>Think of darts on a board.</b> Throw r·T darts at H squares and you hit roughly H(1 − e<sup>−rT/H</sup>) distinct squares. Early in a checkpoint cycle, nearly every dart lands on an untouched square, triggering a full 8 KiB page image. Once darts outnumber squares, most updates hit already-logged pages, and WAL cost per update plunges.</div>
 <h3>The trade-off</h3>
 <p>Stretching the gap between checkpoints cuts WAL volume dramatically, at the expense of longer crash recovery. Recovery replays from the last completed checkpoint, and each checkpoint paces its disk writes across 90% of the cycle. Crash right before a checkpoint finishes and Postgres must replay nearly two full cycles of WAL.</p>
@@ -425,6 +438,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 </div></details>
 </div>
 <div class="tool" aria-live="polite">
+<h3>WAL rate and crash recovery time</h3>
 <div class="res"><span class="big" id="wV">0</span><span class="tag">log written</span></div>
 <div class="sub" id="wSub"></div>
 <div class="fig" style="min-height:300px"><svg id="wSvg" role="img" aria-label="Log rate and worst-case recovery time against checkpoint interval"></svg></div>
@@ -472,6 +486,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 </div></details>
 </div>
 <div class="tool" aria-live="polite">
+<h3>Join cardinality error</h3>
 <div class="res"><span class="big" id="pV">0</span><span class="tag bad" id="pTag"></span></div>
 <div class="sub" id="pSub"></div>
 <div class="fig"><svg id="pSvg" role="img" aria-label="Estimate error against number of joins"></svg></div>
@@ -508,6 +523,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 </div>
 <div>
 <div class="tool" aria-live="polite">
+<h3>Worst-case connection memory</h3>
 <div class="res"><span class="big" id="mV">0</span><span class="tag" id="mTag"></span></div>
 <div class="sub" id="mSub"></div>
 <div class="rows" id="mRows"></div>
@@ -566,6 +582,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <p>If your storage cannot snapshot all of them atomically, follow Postgres's continuous-archiving base-backup workflow instead: enable WAL archiving, call <code>pg_backup_start</code> and keep that session open, copy all required files, call <code>pg_backup_stop</code> on the same session, write out its <code>backup_label</code> and <code>tablespace_map</code> files, and retain every needed WAL segment. Calling those two functions alone never makes an inconsistent snapshot safe. See <a href="https://www.postgresql.org/docs/19/backup-file.html">file-system backup</a> and the <a href="https://www.postgresql.org/docs/19/continuous-archiving.html#BACKUP-LOWLEVEL-BASE-BACKUP">low-level base-backup procedure</a>.</p>
 </div>
 <div class="tool" aria-live="polite">
+<h3>Copy-on-write branch growth</h3>
 <div class="res"><span class="big" id="bV">0</span><span class="tag" id="bTag">branch storage</span></div>
 <div class="sub" id="bSub"></div>
 <div class="fig"><svg id="bSvg" role="img" aria-label="Branch storage against time since fork for different copy units"></svg></div>
@@ -674,7 +691,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 </div></section>
 <section class="band"><div class="wrap">
 <p class="note">The calculators are deliberately simple models with their assumptions stated beside them. The constants are exact for a default PostgreSQL 19 build on a 64-bit platform.</p>
-<p class="more"><span class="grp">Music</span><a href="/by-the-numbers/chords/">Chords</a><a href="/by-the-numbers/rhythm/">Rhythm</a><a href="/by-the-numbers/blues/">Blues</a><a href="/by-the-numbers/jazz-harmony/">Jazz Harmony</a><a href="/by-the-numbers/synthesis/">Synthesis</a><a href="/by-the-numbers/midi/">MIDI</a><a href="/by-the-numbers/voice/">Voice</a><a href="/by-the-numbers/guitar-and-bass/">Guitar and Bass</a><span class="grp">Software</span><a href="/by-the-numbers/queues/">Queues</a><span class="grp">Infrastructure</span><a href="/by-the-numbers/the-grid/">The Grid</a><a href="/by-the-numbers/data-centers/">Data Centers</a><span class="grp">Earth</span><a href="/by-the-numbers/hurricanes/">Hurricanes</a><a href="/by-the-numbers/earthquakes/">Earthquakes</a><a href="/by-the-numbers/turbulence/">Turbulence</a><a href="/by-the-numbers/tides-and-tsunamis/">Tides and Tsunamis</a><span class="grp">Mathematics</span><a href="/by-the-numbers/randomness/">Randomness</a><a href="/by-the-numbers/riemann/">Riemann</a><span class="grp">Startups</span><a href="/by-the-numbers/founder-equity/">Founder Equity</a><a href="/by-the-numbers/venture-math/">Venture Math</a></p>
+<p class="more"><span class="grp">Music</span><a href="/by-the-numbers/chords/">Chords</a><a href="/by-the-numbers/rhythm/">Rhythm</a><a href="/by-the-numbers/blues/">Blues</a><a href="/by-the-numbers/jazz-harmony/">Jazz Harmony</a><a href="/by-the-numbers/synthesis/">Synthesis</a><a href="/by-the-numbers/midi/">MIDI</a><a href="/by-the-numbers/voice/">Voice</a><a href="/by-the-numbers/guitar-and-bass/">Guitar and Bass</a><span class="grp">Software</span><a href="/by-the-numbers/queues/">Queues</a><span class="grp">Infrastructure</span><a href="/by-the-numbers/the-grid/">The Grid</a><a href="/by-the-numbers/data-centers/">Data Centers</a><span class="grp">Earth</span><a href="/by-the-numbers/hurricanes/">Hurricanes</a><a href="/by-the-numbers/earthquakes/">Earthquakes</a><a href="/by-the-numbers/turbulence/">Turbulence</a><a href="/by-the-numbers/tides-and-tsunamis/">Tides and Tsunamis</a><span class="grp">Mathematics</span><a href="/by-the-numbers/randomness/">Randomness</a><a href="/by-the-numbers/riemann/">Riemann</a><a href="/by-the-numbers/symmetry/">Symmetry</a><a href="/by-the-numbers/game-theory/">Game Theory</a><span class="grp">Startups</span><a href="/by-the-numbers/founder-equity/">Founder Equity</a><a href="/by-the-numbers/venture-math/">Venture Math</a></p>
 </div></section>
 <footer class="site-foot gutter"><div class="wrap">
   <p>&copy; 2026 Ashita AI</p>
@@ -842,8 +859,9 @@ const drawB=()=>{
 const xidSim=(rate,fma,Dh,blocked,horizonS)=>{
   const D=Dh*3600,pts=[[0,K.FMIN]];let t=0,a=K.FMIN,peak=a,cycles=0;
   if(blocked){const tEnd=(K.XSTOP-a)/rate;pts.push([Math.min(tEnd,horizonS),a+rate*Math.min(tEnd,horizonS)]);return{pts,peak:K.XSTOP,tStop:tEnd}}
-  while(t<horizonS&&cycles<400){const trig=Math.max(0,(fma-a)/rate);t+=trig;a=Math.max(a,fma);pts.push([t,a]);t+=D;a+=rate*D;pts.push([t,a]);peak=Math.max(peak,a);
-    if(a>=K.XSTOP)return{pts,peak,tStop:t-(a-K.XSTOP)/rate};a=K.FMIN+rate*D;pts.push([t,a]);cycles++}
+  while(t<horizonS&&cycles<400){const trig=Math.max(0,(fma-a)/rate);t+=trig;a=Math.max(a,fma);pts.push([t,a]);t+=D;a+=rate*D;
+    if(a>=K.XSTOP){const ts=t-(a-K.XSTOP)/rate;pts.push([ts,K.XSTOP]);return{pts,peak:K.XSTOP,tStop:ts}}
+    pts.push([t,a]);peak=Math.max(peak,a);a=K.FMIN+rate*D;pts.push([t,a]);cycles++}
   return{pts,peak,tStop:Infinity};
 };
 window.PGM.xidSim=xidSim;
@@ -901,7 +919,7 @@ const drawW=()=>{
   $('wKv').innerHTML=`<dt>Worst-case log to replay</dt><dd>${human(w.replay)}</dd><dt>Worst-case redo time</dt><dd>${dur(w.replay/y)}</dd><dt>Commits/s, one connection</dt><dd>${big(per)}</dd><dt>Commits/s, ${nc} connections sharing flushes</dt><dd>≤ ${big(per*nc)}</dd><dt>Offered commit rate</dt><dd>${big(r)}/s${r>per*nc?' · over the ceiling':''}</dd>`;
   const c=chart(wSvg,{x0:5,x1:3600,xlog:1,y0:0,y1:1,xt:[5,30,300,900,3600],xl:v=>dur(v),m:{l:56,t:16}});if(!c)return;
   const ptsW=[],ptsR=[];for(let i=0;i<=60;i++){const t=5*720**(i/60),m=walModel(r,hot,t,1e6,REC);ptsW.push([t,m.rate]);ptsR.push([t,m.replay/y])}
-  const mw=Math.max(...ptsW.map(p=>p[1]))*1.1,mr=Math.max(...ptsR.map(p=>p[1]))*1.1;
+  const mw=Math.max(w.rate,...ptsW.map(p=>p[1]))*1.1,mr=Math.max(w.replay/y,...ptsR.map(p=>p[1]))*1.1;
   const mid=c.m.t+(c.H-c.m.t-c.m.b)/2,gap=18;
   const Yw=v=>mid-gap/2-v/mw*(mid-gap/2-c.m.t),Yr=v=>c.H-c.m.b-v/mr*(c.H-c.m.b-mid-gap/2);
   let s=c.s;

@@ -1,0 +1,2305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Symmetry by the Numbers | Ashita AI</title>
+<link rel="icon" href="/assets/images/favicon.ico">
+<link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
+<meta name="description" content="Every repeating wallpaper belongs to one of 17 groups, 4,096 musical chords collapse to 224 shapes, and Noether's theorem turns continuous symmetry into energy conservation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;
+--paper:#f5f6f0;--card:#fbfbf8;
+--ink:#141824;--muted:#555a6c;
+--line:#dad7cf;
+--indigo:#4350b6;--navy:#2c4a6e;--night:#0a0e21;--accent:#2C4A6E;
+--c1:#4856bd;--c2:#c25237;--c3:#008e95;
+--c4:#d09033;--c5:#a5458a;--c6:#4e9a52;
+--terra-t:#a7391e;--teal-t:#00747a;--ochre-t:#915c08;
+--plum-t:#913378;--sage-t:#2f7434;--band:#ecede6;
+--font-display:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+--font-mono:var(--font-display)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;padding-top:env(safe-area-inset-top,0px);background:var(--paper);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--font-display);font-weight:600;letter-spacing:-.02em;line-height:1.25;text-wrap:balance;margin:0 0 .45em}
+h1{font-size:clamp(26px,5vw,36px)}
+h2{font-size:clamp(20px,3.4vw,24px)}
+h3{font-size:17px;letter-spacing:-.01em;margin-top:1.3em}
+p{margin:0 0 1em;max-width:66ch}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,canvas:focus-visible{outline:2px solid var(--indigo);outline-offset:2px}
+.mono,.big,.ms b,output,.stats b,.tl b,.eq{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.gutter{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.site-nav{max-width:1240px;margin:0 auto;padding:1rem 0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.site-nav img{height:64px;width:auto;display:block}
+.site-nav ul{list-style:none;margin:0 0 0 auto;padding:0;display:flex;gap:1.5rem;flex-wrap:wrap;max-width:none}
+.site-nav li{margin:0}
+.site-nav a{color:#000;font-family:var(--font-mono);font-size:14px;font-weight:500;text-decoration:underline}
+.site-nav a:hover{color:var(--accent)}
+.band{padding-block:clamp(32px,4.5vw,68px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));border-top:1px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{border-top:0;padding-top:clamp(20px,3vw,36px);padding-bottom:20px}
+.hero .top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:10px 44px;align-items:start}
+.hero .top>.head{grid-column:1/-1}
+.series{font:500 12px/1.4 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
+.series a{color:var(--accent);text-decoration:underline}
+.deck{font-size:18px;line-height:1.55;color:var(--ink);max-width:62ch}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px;margin-top:6px}
+.stats div{border-top:2px solid var(--ink);padding-top:8px}
+.stats b{display:block;font-weight:700;font-size:26px;line-height:1.15;color:var(--ink);white-space:nowrap}
+.stats span{font-size:14px;color:var(--muted);display:block;line-height:1.4}
+.herofig{margin-top:24px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:14px 16px}
+.herocanvas{position:relative;height:250px;background:var(--paper);border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:grab;touch-action:none}
+.herocanvas:active{cursor:grabbing}
+.herocanvas canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.heroctl{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:12px}
+.hro{font-family:var(--font-mono);font-size:13.5px;color:var(--muted);margin:10px 0 0;line-height:1.5}
+.hro b{color:var(--ink)}
+.hnote{font-size:13.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin:10px 0 0;max-width:none}
+/* nav */
+.toc{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;gap:2px;overflow-x:auto;padding:7px max(16px,env(safe-area-inset-left,0px));background:var(--paper);border-bottom:1px solid var(--line);scrollbar-width:thin}
+.toc a{flex:none;color:var(--muted);text-decoration:none;font-size:14.5px;padding:0 11px;min-height:44px;display:inline-flex;align-items:center;border-radius:8px;white-space:nowrap}
+.toc a:hover,.toc a:focus-visible{background:var(--card);color:var(--ink)}
+.toc a.on{background:var(--card);color:var(--ink);box-shadow:inset 0 -2px 0 var(--indigo)}
+/* layout */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:clamp(24px,4vw,56px);align-items:start}
+.tool{border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.4vw,24px);background:var(--card)}
+.tool h3:first-child{margin-top:0}
+.part{font-family:var(--font-mono);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--indigo);margin:0 0 6px}
+.res{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-bottom:6px}
+.big{font-weight:700;font-size:clamp(28px,4vw,42px);line-height:1.05;letter-spacing:-.03em;white-space:nowrap}
+.tag{font-weight:600;color:var(--indigo)}
+.sub{font-size:15px;color:var(--muted);margin:0 0 8px}
+.ms{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.4em,1fr));gap:8px 14px;margin:10px 0 4px}
+.ms div{border-top:1px solid var(--line);padding-top:6px}
+.ms b{display:block;font-size:17px;line-height:1.25;white-space:nowrap}
+.ms span{font-size:13.5px;color:var(--muted);line-height:1.35;display:block}
+.ctl{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 6.6em;align-items:center;gap:4px 12px;margin:2px 0}
+.ctl label{font-size:15px}
+.ctl output{text-align:right;white-space:nowrap;font-weight:600;font-size:15px}
+input[type=range]{width:100%;height:44px;accent-color:var(--indigo);cursor:pointer;margin:0}
+.pre{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 6px}
+button,select{font:500 14px Inter,sans-serif;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--indigo)}
+button:disabled{opacity:.42;cursor:not-allowed;border-color:var(--line)}
+button[aria-pressed=true]{border-color:var(--indigo);background:color-mix(in srgb,var(--indigo) 10%,var(--paper));box-shadow:inset 0 0 0 1px var(--indigo);color:var(--ink);font-weight:600}
+button.sm{min-height:34px;padding:0 9px;font-size:13px;border-radius:8px}
+button.act-i{border-color:var(--c1);color:var(--c1)}
+button.act-t{border-color:var(--terra-t);color:var(--terra-t)}
+button.act-g{border-color:var(--teal-t);color:var(--teal-t)}
+.fig{position:relative;min-height:240px;margin-top:10px}
+.fig.tall{min-height:280px}
+.fig.short{min-height:185px}
+.fig.sq{min-height:260px}
+.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+svg text{font:12.5px Inter,sans-serif;fill:var(--muted)}
+svg text.n{font-family:var(--font-mono);font-size:11.5px}
+svg text.k{fill:var(--ink);font-weight:600}
+.eq{font-size:14.5px;line-height:1.5;background:var(--card);border-left:3px solid var(--indigo);padding:10px 14px;border-radius:0 8px 8px 0;margin:0 0 1em;overflow-x:auto}
+details.aside{border:1px solid var(--line);border-radius:10px;background:var(--card);margin:0 0 1em;max-width:66ch}
+details.aside summary{cursor:pointer;padding:12px 14px;font-weight:600;min-height:44px;color:var(--indigo)}
+details.aside>div{padding:0 14px 6px}
+details.aside p{font-size:15.5px}
+.note{font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin:12px 0 0;max-width:none}
+.note b{color:var(--ink);font-weight:600}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin:8px 0 0}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.key i{display:inline-block;width:14px;height:4px;border-radius:2px}
+.key i.dot{width:10px;height:10px;border-radius:50%}
+.key i.box{width:11px;height:11px;border-radius:2px}
+.rows{display:grid;gap:7px;margin-top:10px}
+.row{display:grid;grid-template-columns:9.2em minmax(0,1fr) 5.8em;gap:10px;align-items:center;font-size:13.5px}
+.bar{height:15px;background:var(--line);border-radius:4px;position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--c1);border-radius:4px}
+.row.me .bar i{background:var(--c2)}
+.row.me{font-weight:600}
+.row em{font-style:normal;text-align:right;white-space:nowrap;font-family:var(--font-mono);font-size:13px}
+table.t{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0 1em;max-width:66ch}
+table.t th,table.t td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line)}
+table.t th{font-weight:600;color:var(--muted);font-size:13px}
+table.t td.n{text-align:right;font-family:var(--font-mono);white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card h3{margin:0 0 6px}
+.card p{font-size:15.5px;margin:0}
+.q{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.pq .opts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.pq button.ok{border-color:var(--teal-t);background:color-mix(in srgb,var(--c3) 12%,var(--paper));box-shadow:inset 0 0 0 1px var(--teal-t)}
+.pq button.no{border-color:var(--terra-t)}
+.pq .ans{font-size:15px;border-top:1px solid var(--line);padding-top:10px;margin-top:8px}
+.pq .ans b{color:var(--teal-t)}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:18px;padding:13px 0;border-top:1px solid var(--line)}
+.tl b{font-size:19px;line-height:1.15;color:var(--indigo)}
+.tl p{margin:0;font-size:15.5px}
+.tl strong{display:block;margin-bottom:2px}
+.books p{max-width:72ch}
+.src{font-size:14px;columns:2 340px;column-gap:40px;padding-left:1.3em}
+.src li{margin-bottom:6px;break-inside:avoid}
+.verified{font-size:14.5px;color:var(--muted);margin-top:14px}
+.more{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;max-width:none;margin:18px 0 0;border-top:1px solid var(--line);padding-top:12px}
+.more .grp{font:500 12px/1 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);flex-basis:100%;margin-top:10px}
+.more .grp:first-child{margin-top:0}
+footer.site-foot{background:transparent;color:var(--ink);font-size:14px;border-top:1px solid #000;padding-block:2rem}
+.site-foot .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px}
+.site-foot p{margin:0;max-width:none}
+.site-foot a{color:var(--accent)}
+aside.sidebar{background:var(--card,var(--surface,#fff));border:1px solid var(--line,#d8dad0);border-left:3px solid var(--accent,var(--indigo,#2C4A6E));border-radius:0 10px 10px 0;padding:13px 16px;margin:1.1em 0 1.3em;max-width:66ch;font-size:14.5px;line-height:1.58}
+aside.sidebar .sb-k{font:600 11.5px/1.3 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--accent,var(--indigo,#2C4A6E));margin:0 0 8px}
+aside.sidebar dl{margin:0;display:grid;gap:7px}
+aside.sidebar .sb-row{margin:0}
+aside.sidebar dt{display:inline;font-weight:600;color:var(--ink,#141824)}
+aside.sidebar dt::after{content:": ";color:var(--muted,#555);font-weight:400}
+aside.sidebar dd{display:inline;margin:0;color:var(--muted,#555)}
+aside.sidebar p{margin:0 0 .55em;font-size:14.5px;max-width:none;color:var(--muted,#555)}
+aside.sidebar p:last-child{margin-bottom:0}
+/* Symmetry-specific styles */
+.flag{display:inline-block;font:500 11px/1.2 var(--font-mono);letter-spacing:.03em;padding:2px 7px;border-radius:99px;border:1px solid color-mix(in srgb,var(--ochre-t) 40%,var(--line));background:color-mix(in srgb,var(--c4) 12%,var(--paper));color:var(--ochre-t);vertical-align:1px;margin-left:4px;white-space:nowrap}
+.cayley-wrap{overflow-x:auto;margin-top:10px}
+table.cayley{border-collapse:collapse;font-family:var(--font-mono);font-size:12px;margin:0 auto;table-layout:fixed}
+table.cayley th,table.cayley td{width:32px;height:28px;text-align:center;border:1px solid var(--line);padding:0;transition:background .15s}
+table.cayley th{background:var(--band);font-weight:600;color:var(--muted);cursor:pointer}
+table.cayley th:hover{color:var(--ink);background:var(--paper)}
+table.cayley th.r{color:var(--c1)}
+table.cayley th.f{color:var(--terra-t)}
+table.cayley td.rot{background:color-mix(in srgb,var(--c1) 11%,var(--card));color:var(--c1);font-weight:600}
+table.cayley td.flp{background:color-mix(in srgb,var(--c2) 11%,var(--card));color:var(--terra-t);font-weight:600}
+table.cayley td.nc{box-shadow:inset 0 0 0 2px var(--c4)}
+table.cayley td.cur{outline:2px solid var(--ink);outline-offset:-2px}
+.split2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+.orbit-pills{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 8px}
+.orbit-pills span{font-family:var(--font-mono);font-size:12px;padding:3px 7px;border-radius:6px;background:var(--paper);border:1px solid var(--line)}
+.orbit-pills span.now{border-color:var(--indigo);background:color-mix(in srgb,var(--indigo) 12%,var(--paper));font-weight:600;color:var(--ink)}
+.sample-grid{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.sample-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);font-family:var(--font-mono);font-size:12px}
+.sample-dots{display:inline-flex;gap:2px}
+.sample-dots i{width:8px;height:8px;border-radius:50%;display:inline-block;border:1px solid rgba(20,24,36,.25)}
+.wp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:5px;margin:8px 0}
+.wp-grid button{min-height:32px;padding:0 4px;font-family:var(--font-mono);font-size:12.5px;border-radius:7px}
+.wp-canvas-wrap{position:relative;height:270px;border:1px solid var(--line);border-radius:10px;background:var(--paper);overflow:hidden;cursor:crosshair;touch-action:none}
+.wp-canvas-wrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.frieze-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin-top:10px}
+.frieze-item{border:1px solid var(--line);border-radius:9px;background:var(--paper);padding:7px 9px}
+.frieze-item .flab{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px}
+.frieze-item .flab b{color:var(--ink)}
+.frieze-item .flab span{font-family:var(--font-mono);color:var(--muted)}
+.frieze-item svg{width:100%;height:34px;display:block}
+.quiz-box{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.quiz-row{display:grid;grid-template-columns:140px minmax(0,1fr);gap:12px;align-items:center;margin-top:8px}
+.quiz-thumb{width:140px;height:110px;border:1px solid var(--line);border-radius:8px;background:var(--paper);overflow:hidden}
+.quiz-thumb canvas{width:100%;height:100%;display:block}
+.solid-wrap{position:relative;height:270px;border:1px solid var(--line);border-radius:10px;background:var(--paper);overflow:hidden;cursor:grab;touch-action:none}
+.solid-wrap:active{cursor:grabbing}
+.solid-wrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.factors{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 10px}
+.factors button{font-family:var(--font-mono);font-size:13.5px;min-height:38px;padding:4px 10px}
+.big-exact{font-family:var(--font-mono);font-weight:700;font-size:clamp(16px,2.2vw,22px);letter-spacing:-.02em;word-break:break-all;line-height:1.25;color:var(--ink);margin:4px 0}
+.torus-wrap{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:8px}
+.torus-grid{display:grid;grid-template-columns:repeat(3,48px);gap:5px}
+.torus-cell{width:48px;height:48px;border-radius:8px;border:2px solid var(--line);background:var(--paper);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:18px;font-weight:700;color:var(--ink);transition:border-color .15s,background .15s}
+.torus-cell.out{border-color:var(--c4);background:color-mix(in srgb,var(--c4) 15%,var(--paper));color:var(--ochre-t)}
+.torus-cell.toprow{box-shadow:inset 0 3px 0 color-mix(in srgb,var(--c1) 45%,transparent)}
+.torus-cell.leftcol{box-shadow:inset 3px 0 0 color-mix(in srgb,var(--c3) 45%,transparent)}
+.torus-cell.toprow.leftcol{box-shadow:inset 0 3px 0 color-mix(in srgb,var(--c1) 45%,transparent),inset 3px 0 0 color-mix(in srgb,var(--c3) 45%,transparent)}
+.orbit-wrap{position:relative;height:245px;border:1px solid var(--line);border-radius:10px;background:var(--night);overflow:hidden}
+.orbit-wrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.toggles{display:grid;gap:6px;margin:10px 0}
+.tog{display:flex;align-items:center;gap:10px;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:var(--paper);cursor:pointer}
+.tog input{width:17px;height:17px;accent-color:var(--c2);cursor:pointer;flex:none}
+.tog b{font-weight:600;color:var(--ink)}
+.tog span{color:var(--muted);font-size:13px}
+.pir-row{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;margin-top:8px}
+.pir-box{width:96px;height:96px;border:1px solid var(--line);border-radius:10px;background:var(--paper);overflow:hidden}
+.pir-box canvas{width:100%;height:100%;display:block}
+.well-wrap{position:relative;height:230px;border:1px solid var(--line);border-radius:10px;background:var(--paper);overflow:hidden}
+.well-wrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.monster-exact{font-family:var(--font-mono);font-size:13.5px;line-height:1.5;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:9px 11px;word-break:break-all;margin:6px 0}
+.moon-box{font-family:var(--font-mono);font-size:13.5px;line-height:1.65;background:var(--paper);border-left:3px solid var(--indigo);padding:8px 12px;border-radius:0 8px 8px 0;margin-top:8px}
+.pq-thumb{width:100%;height:110px;border:1px solid var(--line);border-radius:8px;background:var(--paper);margin:8px 0;overflow:hidden}
+.pq-thumb canvas{width:100%;height:100%;display:block}
+@media(max-width:900px){.two,.hero .top,.split2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.quiz-row,.pir-row{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.ctl{grid-template-columns:minmax(0,1fr) 6.4em}.ctl input{grid-column:1/-1;grid-row:2}.row{grid-template-columns:7.4em minmax(0,1fr) 5em}.stats b{font-size:22px}.deck{font-size:17px}body{font-size:16px}.tl li{grid-template-columns:3.8em minmax(0,1fr);gap:12px}.tl b{font-size:17px}.ms b{white-space:normal}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+@media print{.toc{display:none}.band{break-inside:auto;padding-block:16px}.tool,.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="gutter"><div class="site-nav">
+  <a href="/" style="border:none"><img src="/assets/images/ashita.jpg" alt="Ashita AI"></a>
+  <ul>
+    <li><a href="/">Home</a></li>
+    <li><a href="/blog/">Blog</a></li>
+    <li><a href="/by-the-numbers/">By the Numbers</a></li>
+    <li><a href="/about/">About</a></li>
+    <li><a href="/contact/">Contact</a></li>
+  </ul>
+</div></header>
+
+<header class="band hero" id="top">
+<div class="wrap">
+<div class="top">
+<div class="head">
+<p class="series"><a href="/by-the-numbers/">By the Numbers</a> / Symmetry</p>
+<h1>Symmetry by the Numbers</h1>
+</div>
+<div>
+<p class="deck">In 1936, M. C. Escher visited the Alhambra in Granada and copied its tile patterns into his sketchbooks. He came home and spent much of the rest of his life fitting birds, fish and lizards together.</p>
+<p class="deck">What the walls could not tell him is that every repeating pattern belongs to one of exactly 17 families. The moves that leave a pattern looking unchanged obey a strict arithmetic: this page tracks what that arithmetic counts, what it forbids, and why physicists think it explains conservation laws.</p>
+</div>
+<div class="stats">
+<div><b>17</b><span>kinds of wallpaper pattern; fewer than the 24 major and minor keys</span></div>
+<div><b>230</b><span>kinds of crystal; every mineral in a museum drawer uses one</span></div>
+<div><b>43 quintillion</b><span>Rubik's Cube positions; at one a second, 100 times the age of the universe</span></div>
+<div><b>8 &times; 10&sup5;&sup3;</b><span>moves in the Monster group, about as many as the atoms in 5,900 Earths</span></div>
+</div>
+</div>
+<div class="herofig">
+<div class="herocanvas" id="hWrap"><canvas id="hWall" tabindex="0" role="img" aria-label="Interactive wallpaper symmetry explorer; drag or press arrow keys to move the ringed motif"></canvas></div>
+<div class="heroctl">
+<div class="pre" id="hGroups" style="margin:0"></div>
+<button type="button" id="hTurn">Turn the motif</button>
+<span class="mono" style="font-size:13px;color:var(--muted);margin-left:auto" id="hHint">Drag here to move the motif. Arrow keys work too.</span>
+</div>
+<p class="hro" id="hRead" aria-live="polite"></p>
+<p class="hnote">The ringed motif is the one you move; every other copy is placed by the group's moves. Names are the crystallographers' short codes: <b>p</b> means a plain repeating cell, <b>c</b> a centered one, the digit is the highest turn (4 = quarter-turn), <b>m</b> a mirror and <b>g</b> a glide (flip plus half-step slide).</p>
+</div>
+</div>
+</header>
+
+<nav class="toc" aria-label="Sections" id="toc"><a href="#moves">Moves</a><a href="#music">Music</a><a href="#counting">Counting</a><a href="#wallpaper">Wallpaper</a><a href="#solids">3D</a><a href="#cube">Cube</a><a href="#noether">Noether</a><a href="#broken">Broken</a><a href="#monster">Monster</a><a href="#practice">Practice</a><a href="#changed">What changed</a><a href="#open">Open questions</a><a href="#reading">Reading</a><a href="#sources">Sources</a></nav>
+
+<main>
+<!-- PART 1: MOVES -->
+<section class="band" id="moves"><div class="wrap two">
+<div>
+<p class="part">Part 1 &middot; Moves that change nothing</p>
+<h2>A symmetry is a move you can't see</h2>
+<p>On 29 May 1832, &Eacute;variste Galois wrote a letter to his friend Auguste Chevalier summarizing work he had been sending to the Academy of Sciences, work the Academy had mislaid twice and turned down once. His main ideas dated from 1829 and 1830, and Joseph Liouville finally published the work in 1846.</p>
+<p>Galois's central trick was to stop staring at the solutions of an equation and look instead at the ways you can shuffle them without breaking any rule. The same trick works on shapes, patterns, chords and the laws of physics.</p>
+<p>Take a square. Turn it a quarter-turn and it looks exactly as it did; you can only tell it moved if you secretly numbered the corners. Turning it 0&deg;, 90&deg;, 180&deg; or 270&deg;, or flipping it across either diagonal or either midline, gives 8 moves that leave it looking the same. Those 8 moves are the square's <b>symmetries</b>, and they obey three plain rules. Doing one move and then another is always the same as doing some single move from the list. Every move can be undone by another move on the list. And doing nothing counts as a move. Any collection of moves that follows those rules is called a <b>group</b>, and the number of moves in it is the group's <b>size</b>.</p>
+<p>What a group does not promise is that order is irrelevant. Turn the square a quarter-turn and then flip it top to bottom, and corner 1 ends up somewhere different from where it lands if you flip first and turn second. Try clicking <b>Turn CCW</b> then <b>Flip (f0)</b>, hitting <b>Reset</b>, and reversing the order: corner 1 lands in a different spot, and two ochre boxes light up in the move table.</p>
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">Group-theory terms</div>
+<dl>
+<div class="sb-row"><dt>Dihedral group (D<sub><i>n</i></sub>)</dt><dd>All 2<i>n</i> rotations and mirror flips of a regular <i>n</i>-sided polygon; a square (D<sub>4</sub>) has 8.</dd></div>
+<div class="sb-row"><dt>Commutative (abelian)</dt><dd>A group where order never matters (A then B equals B then A), like clock shifts; dihedral groups with 3 or more sides are not abelian.</dd></div>
+<div class="sb-row"><dt>Inverse</dt><dd>The move that undoes another move so their combination equals doing nothing (r0).</dd></div>
+</dl>
+</aside>
+<details class="aside"><summary>Aside: the group rules, as a remote control</summary><div>
+<p>Picture a remote with one button per move. The rules say: pressing any two buttons in a row always equals pressing some single button (<i>closure</i>); there is a button that does nothing (<i>identity</i>); every button has an undo button (<i>inverses</i>); and if you press three buttons, it doesn't matter whether you think of the first two or the last two as a unit (<i>associativity</i>, which is automatic for moves of a physical object).</p>
+<p>The rules don't say buttons commute. Groups where every pair commutes, like the clock arithmetic in Part 2, are called abelian, after Niels Henrik Abel, who proved the quintic unsolvable a few years before Galois explained why.</p>
+</div></details>
+<details class="aside"><summary>Aside: moves as matrices (no algebra required)</summary><div>
+<p>A matrix is just a recipe that says where two arrows land. Draw an arrow pointing east and one pointing north. A quarter-turn sends east to north and north to west, so its recipe is "east becomes (0, 1), north becomes (&minus;1, 0)". Write those two landing spots as columns and you have the matrix.</p>
+<div class="eq">quarter-turn = [ 0 &minus;1 ; 1 0 ] &middot; flip top to bottom = [ 1 0 ; 0 &minus;1 ]</div>
+<p>Doing one move after another is multiplying the matrices, which is why order matters: matrix multiplication isn't commutative for the same reason turning and flipping aren't. Every symmetry of the square is a matrix with entries 0, 1 and &minus;1. Turns have determinant +1 (they keep the clockwise order of the corners); flips have determinant &minus;1 (they reverse it). Physicists call a set of matrices that multiply like a group a <i>representation</i>, and it comes back in Part 9 with 196,883 rows.</p>
+</div></details>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Turn and flip a shape, and watch the move table fill in</h3>
+<div class="pre" id="p1Shapes">
+  <button type="button" data-n="3">Triangle (D<sub>3</sub>)</button>
+  <button type="button" data-n="4" aria-pressed="true">Square (D<sub>4</sub>)</button>
+  <button type="button" data-n="5">Pentagon (D<sub>5</sub>)</button>
+  <button type="button" data-n="6">Hexagon (D<sub>6</sub>)</button>
+</div>
+<div class="split2">
+  <div>
+    <div class="res"><span class="big" id="p1Cur">r0</span><span class="tag">as one move from start</span></div>
+    <div class="fig short"><svg id="p1Svg" role="img" aria-label="Regular polygon with numbered corners showing current symmetry state"></svg></div>
+    <div class="pre">
+      <button type="button" class="act-i" id="p1Turn">Turn CCW</button>
+      <button type="button" class="act-t" id="p1Flip">Flip (f0)</button>
+      <button type="button" id="p1Reset">Reset</button>
+      <button type="button" id="p1Fill">Fill all</button>
+    </div>
+  </div>
+  <div>
+    <div class="ms" id="p1Ms" style="margin-top:0"></div>
+    <div class="cayley-wrap" id="p1Table"></div>
+    <div class="key">
+      <span><i class="box" style="background:color-mix(in srgb,var(--c1) 25%,var(--card));border:1px solid var(--c1)"></i>turn (rotation)</span>
+      <span><i class="box" style="background:color-mix(in srgb,var(--c2) 25%,var(--card));border:1px solid var(--c2)"></i>flip (reflection)</span>
+      <span><i class="box" style="border:2px solid var(--c4)"></i>two orders disagree</span>
+    </div>
+  </div>
+</div>
+<p class="note"><b>How to read it:</b> row = the move made first, column = the move made second, cell = the single move that does both. Each button press (or tapping any column header in the table) fills the cell for (where you were, what you pressed). Corner 1 is marked in teal so you can track it. <b>Toy assumptions:</b> turns are counterclockwise; flip f<i>k</i> mirrors across the line through corner 1 turned a further <i>k</i> &times; 180&deg;/<i>n</i>.</p>
+</div>
+</div></section>
+
+<!-- PART 2: MUSIC -->
+<section class="band" id="music"><div class="wrap two">
+<div>
+<p class="part">Part 2 &middot; Music is a group</p>
+<h2>Twelve transpositions, twelve inversions, and why there are only four augmented chords</h2>
+<p>In 1739 Leonhard Euler published the <i>Tentamen novae theoriae musicae</i>, an attempt to put musical pleasure on a mathematical footing. Most of its theory of consonance is forgotten, but one diagram survived: a grid of notes in which one direction steps up a fifth and another steps up a major third. Nineteenth-century theorists redrew it and called it the <i>Tonnetz</i>, the tone network, and in the 1980s and 1990s David Lewin and Richard Cohn turned it into a working tool for analyzing Wagner and Liszt.</p>
+<p><a href="/by-the-numbers/chords/#numbers">Chords by the Numbers</a> treats notes as numbers on a 12-hour clock, and that clock is already a group. Transposing a chord up <i>n</i> semitones (T<sub><i>n</i></sub>) rotates the clock, so 12 steps (T<sub>12</sub>) bring you back to T<sub>0</sub>. Mathematicians call this cyclic group Z<sub>12</sub>.</p>
+<p>Add the mirror flip, inversion (I<sub><i>n</i></sub> sends note <i>x</i> to <i>n</i> &minus; <i>x</i>), and you get 24 moves: the symmetries of a 12-sided polygon from Part 1. Tap <b>I (mirror)</b> in the chord clock and C major {0, 4, 7} flips straight into F minor, showing why major and minor triads are mirror images.</p>
+<p>Now the counting. Rotate a major triad through all 12 transpositions and you get 12 different chords. Rotate an augmented triad {0, 4, 8} and after T<sub>4</sub> it lands on itself, because its notes are evenly spaced. So the 12 rotations produce only 4 different augmented chords, each one reached 3 times.</p>
+<p>The rule behind this is called <b>orbit-stabilizer</b>: the number of different versions of a thing (its <b>orbit</b>) times the number of moves that leave it unchanged (its <b>stabilizer</b>) equals the size of the group. For the augmented chord, 4 &times; 3 = 12. For the diminished seventh, which repeats every 3 semitones, 3 &times; 4 = 12, so there are only 3 of them, which is why jazz players learn exactly three diminished-seventh shapes.</p>
+<p>The Tonnetz adds a different set of moves. Each triad is a triangle on the grid, and the neo-Riemannian moves P, L and R flip it across one of its edges, keeping two notes and nudging the third by a semitone or two. P (parallel) swaps C major for C minor, L (leading tone) swaps C major for E minor, and R (relative) swaps C major for A minor. Each is its own undo. Chained together they let a progression wander through every major and minor triad while moving only one voice at a time, a sound film composers lean on when they want harmony that floats without settling in a key.</p>
+<p>Rhythm has the same structure. A loop of <i>n</i> steps is a clock with <i>n</i> hours, and rotating a pattern around the loop is a transposition in time. <a href="/by-the-numbers/rhythm/#euclid">Rhythm by the Numbers</a> shows that many traditional rhythms are rotations, or necklaces, of the same evenly spread pattern. Part 3 counts how many genuinely different necklaces there are.</p>
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">Music &amp; orbit terms</div>
+<dl>
+<div class="sb-row"><dt>Orbit</dt><dd>All distinct versions of a chord or pattern you can reach by applying every move in the group (its family).</dd></div>
+<div class="sb-row"><dt>Stabilizer</dt><dd>The subgroup of moves that leave a particular chord looking unchanged; orbit &times; stabilizer = group size.</dd></div>
+<div class="sb-row"><dt>Tonnetz</dt><dd>Euler's lattice of pitches where fifths run horizontally and thirds diagonally, turning major and minor triads into edge-sharing triangles.</dd></div>
+</dl>
+</aside>
+<details class="aside"><summary>Aside: orbit-stabilizer, as a round table</summary><div>
+<p>Seat a pattern at a round table with 12 chairs and rotate it one chair at a time. If the pattern has no repeats, each of the 12 rotations shows you a different picture. If it repeats every 4 chairs, the picture after 4 rotations is the one you started with, and the 12 rotations come in batches of 3 that all show the same picture. You see only 12 &divide; 3 = 4 pictures. That's the whole theorem: (different pictures) &times; (rotations that change nothing) = (all rotations).</p>
+</div></details>
+</div>
+<div class="tool" aria-live="polite">
+<h3>The chord clock: transpose, invert, and count the family</h3>
+<div class="pre" id="p2Presets">
+  <button type="button" class="sm" data-set="0,4,7" aria-pressed="true">Major triad</button>
+  <button type="button" class="sm" data-set="0,3,7">Minor triad</button>
+  <button type="button" class="sm" data-set="0,4,8">Augmented</button>
+  <button type="button" class="sm" data-set="0,3,6,9">Diminished 7</button>
+  <button type="button" class="sm" data-set="0,2,4,6,8,10">Whole-tone</button>
+  <button type="button" class="sm" data-set="0,2,4,7,9">Pentatonic</button>
+</div>
+<div class="split2">
+  <div>
+    <div class="res"><span class="big" id="p2Name">C</span><span class="tag mono" id="p2Pc">{0, 4, 7}</span></div>
+    <div class="fig sq"><svg id="p2Clock" role="img" aria-label="12-note pitch clock; click notes to toggle them"></svg></div>
+    <div class="pre">
+      <button type="button" class="sm act-i" id="p2T1">T<sub>1</sub> (+1)</button>
+      <button type="button" class="sm act-t" id="p2Inv">I (mirror)</button>
+      <button type="button" class="sm act-g" id="p2P">P</button>
+      <button type="button" class="sm act-g" id="p2L">L</button>
+      <button type="button" class="sm act-g" id="p2R">R</button>
+    </div>
+  </div>
+  <div>
+    <div class="ms" id="p2Ms" style="margin-top:0"></div>
+    <p class="sub" style="margin:10px 0 4px;font-size:13px">Its family (orbit) under transposition:</p>
+    <div class="orbit-pills" id="p2Orbit"></div>
+    <p class="sub" style="margin:10px 0 4px;font-size:13px">On Euler's Tonnetz (tap a triangle):</p>
+    <div class="fig short" style="min-height:175px;margin-top:0"><svg id="p2Tonnetz" role="img" aria-label="Euler's Tonnetz grid showing the active triad and its P, L and R neighbors"></svg></div>
+  </div>
+</div>
+<p class="note"><b>How to use it:</b> tap notes on the clock to build any set, or pick a preset. T<sub>1</sub> rotates the clock (indigo, a turn); I mirrors it across the C to F&#x266f; line (terracotta, a flip); combine them to reach all 24 moves. P, L and R only apply to major and minor triads. <b>Toy assumptions:</b> equal temperament, so A&#x266d; = G&#x266f;; colors for the chord follow <a href="/by-the-numbers/chords/">Chords by the Numbers</a>.</p>
+</div>
+</div></section>
+
+<!-- PART 3: COUNTING -->
+<section class="band" id="counting"><div class="wrap two">
+<div>
+<p class="part">Part 3 &middot; Counting up to symmetry</p>
+<h2>4,096 chords, but only 352 kinds</h2>
+<p>In 1937 George P&oacute;lya published a hundred-page paper in <i>Acta Mathematica</i> on how to count chemical compounds. Two molecules that differ only by a rotation are the same molecule, so you can't just count arrangements; you have to count arrangements up to symmetry.</p>
+<p>The engine underneath is often called Burnside's lemma, though Augustin-Louis Cauchy stated a version in 1845 and Ferdinand Frobenius published it in 1887 before William Burnside included it (crediting Frobenius) in his 1897 textbook; many writers now call it the Cauchy-Frobenius lemma.</p>
+<p>Here is what it does for music. There are 2&sup1;&sup2; = 4,096 subsets of the 12 notes, from silence to the full chromatic cluster. Group them so that two subsets are in the same family whenever one is a transposition of the other, and you get 352 families. Allow inversion as well and the count drops to 224. The tool checks both by brute force, sorting all 4,096 sets into families one at a time, and the lemma's average matches exactly. That's the whole harmonic vocabulary of equal temperament, every chord, scale and cluster that could ever be named, in 224 shapes.</p>
+<p>The same arithmetic counts rhythms. Three hits in an 8-step loop can be placed 56 ways, but only 7 are different once you allow rotation. Switch the tool to <b>Rhythms (k in n)</b> to see all 7 chips, including the tresillo (<span class="mono">x..x..x.</span>) that drives a huge share of popular music.</p>
+<details class="aside"><summary>Aside: the Cauchy-Frobenius lemma, as counting families at a reunion</summary><div>
+<p>You want to know how many families came to a reunion, but everyone's mixed together. Here's a sneaky way. Each move in the group takes a turn: count how many arrangements it leaves completely still, then average those counts over all the moves. The average is the number of families.</p>
+<div class="eq">families = (1 / size of group) &times; &Sigma; (arrangements each move leaves unchanged)</div>
+<p>Why it works: by orbit-stabilizer, every member of a family of size <i>s</i> is left still by exactly |G| &divide; <i>s</i> moves. A family has <i>s</i> members, so it collects (|G| &divide; <i>s</i>) &times; <i>s</i> = |G| "stillnesses" in total, whatever its size. Every family contributes the same |G|, so dividing the total by |G| counts the families. P&oacute;lya's contribution was bookkeeping: he noticed that a move leaves an arrangement still exactly when the arrangement is constant on each cycle of elements that the move shuffles among themselves, which turns the count into a short formula.</p>
+</div></details>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Pick an object and a group; compare formula and brute force</h3>
+<div class="pre" id="p3Objs">
+  <button type="button" class="sm" data-obj="chords12" aria-pressed="true">12-note chords (all)</button>
+  <button type="button" class="sm" data-obj="triads">3-note chords</button>
+  <button type="button" class="sm" data-obj="rhythm">Rhythms (k in n)</button>
+  <button type="button" class="sm" data-obj="necklace">Necklaces (n, c)</button>
+</div>
+<div class="pre" id="p3Grp" style="margin-top:4px">
+  <button type="button" class="sm" data-g="rot" aria-pressed="true">Rotations only (Z<sub><i>n</i></sub>)</button>
+  <button type="button" class="sm" data-g="dih">Rotations + flips (D<sub><i>n</i></sub>)</button>
+</div>
+<div id="p3Sliders" hidden>
+  <div class="ctl"><label for="p3N" id="p3NL">Steps (n)</label><input type="range" id="p3N" min="4" max="12" step="1" value="8"><output id="p3NO">8</output></div>
+  <div class="ctl"><label for="p3K" id="p3KL">Hits (k)</label><input type="range" id="p3K" min="1" max="7" step="1" value="3"><output id="p3KO">3</output></div>
+</div>
+<div class="res" style="margin-top:8px"><span class="big" id="p3Big">352</span><span class="tag">distinct families</span></div>
+<div class="ms" id="p3Ms"></div>
+<p class="sub" style="margin:10px 0 4px;font-size:13px">Arrangements each move leaves unchanged:</p>
+<div class="rows" id="p3Bars" style="gap:4px"></div>
+<p class="sub" style="margin:12px 0 4px;font-size:13px">Some families, with how many members each has:</p>
+<div class="sample-grid" id="p3Samples"></div>
+<p class="note"><b>Toy assumptions:</b> a chord is any subset of the 12 notes (or only those of a chosen size); a rhythm is <i>k</i> hits in an <i>n</i>-step loop; a necklace has <i>n</i> beads in <i>c</i> colors. Rotations are r<i>k</i> (shift by <i>k</i> steps), flips f<i>k</i>. Brute force enumerates every arrangement and runs when there are at most 70,000.</p>
+</div>
+</div></section>
+
+<!-- PART 4: WALLPAPER -->
+<section class="band" id="wallpaper"><div class="wrap two">
+<div>
+<p class="part">Part 4 &middot; The 17 wallpapers</p>
+<h2>Every repeating pattern is one of 17, and none can turn by fifths</h2>
+<p>A pattern that repeats along a single strip, like a frieze around a room, can have only 7 types of symmetry. A pattern that repeats in two directions, like wallpaper, can have only 17. The crystallographer Evgraf Fedorov proved the 17 in 1891, and George P&oacute;lya rederived them in 1924 in a short paper with a hand-drawn example of each. P&oacute;lya's paper later reached Escher, who copied its 17 diagrams into his notebooks.</p>
+<p>Every wallpaper is built on a repeating grid (a <b>lattice</b>) using four kinds of move: slides, rotations, mirrors, and <b>glide reflections</b> (a flip followed by a half-step slide along the mirror line, drawn in teal on the canvas). The list stays short because of the <b>crystallographic restriction</b>: a repeating pattern can only have 2-fold, 3-fold, 4-fold or 6-fold rotations. Five-fold is impossible, and so is anything above six. You can see why in a tiled floor: squares, triangles and hexagons cover it, but regular pentagons always leave gaps.</p>
+<p>Whether all 17 already sit on the Alhambra's walls is still argued. Edith M&uuml;ller's 1944 doctoral thesis classified the repeating patterns of the fourteenth-century Nasrid palace and found 11. Later authors reported finding all 17, while Branko Gr&uuml;nbaum, Zdenka Gr&uuml;nbaum and G. C. Shephard counted 13 in 1986. In 2006 Gr&uuml;nbaum argued in the <i>Notices of the AMS</i> that claims of all 17 depend on shifting rules: counting colors or ignoring them, accepting restored tiles, and reading damaged fragments generously. <span class="flag">contested</span> What everyone agrees on is that the Nasrid craftsmen hit most of the 17 centuries before Fedorov proved the list was complete.</p>
+<p>Then the exception. On 8 April 1982, Dan Shechtman saw a diffraction pattern in an aluminum-manganese alloy with ten-fold symmetry, the kind of sharp pattern only ordered crystals make. By the restriction, it couldn't exist. It did, because the atoms were ordered without repeating: the discovery of <b>quasicrystals</b>.</p>
+<p>The mathematics had arrived first. In 1974 Roger Penrose had published tilings that fill the plane with local five-fold symmetry but never repeat, and in 2023 a team of four, starting from a shape found by David Smith, proved that a single tile, "the hat" (together with its mirror image), does the same job alone.</p>
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">Pattern &amp; tiling terms</div>
+<dl>
+<div class="sb-row"><dt>Lattice</dt><dd>The repeating grid of translation steps (oblique, rectangular, centered, square, or hexagonal) underlying a periodic pattern.</dd></div>
+<div class="sb-row"><dt>Glide reflection</dt><dd>A mirror flip combined with a half-step slide along the mirror line, like footprints in sand.</dd></div>
+<div class="sb-row"><dt>Frieze group</dt><dd>Symmetry of a strip that repeats along one direction only; exactly 7 exist, nicknamed Hop, Step, Sidle, Jump and three spinning variants by John Conway.</dd></div>
+<div class="sb-row"><dt>Quasicrystal</dt><dd>A solid with sharp, long-range atomic order (such as 5- or 10-fold diffraction) that never repeats periodically.</dd></div>
+</dl>
+</aside>
+<details class="aside"><summary>Aside: why five-fold rotation can't repeat</summary><div>
+<p>Take two nearby points of a repeating pattern that are copies of each other, as close together as copies get. If the pattern has a 5-fold rotation, rotating the pair by 72&deg; about each point makes new copies, and two of those new copies end up closer together than the original pair. That contradicts "as close together as copies get". The same argument rules out 7-, 8- and higher-fold turns. For 2, 3, 4 and 6 the new copies never get closer, which is why those survive.</p>
+</div></details>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Draw a motif; the group repeats it live</h3>
+<div class="wp-grid" id="p4Btns"></div>
+<div class="wp-canvas-wrap"><canvas id="p4Canvas" role="img" aria-label="Interactive wallpaper drawing canvas repeating strokes in the chosen symmetry group"></canvas></div>
+<div class="pre">
+  <button type="button" class="sm" id="p4Flag">Preset: flag</button>
+  <button type="button" class="sm" id="p4Bird">Preset: chevron</button>
+  <button type="button" class="sm" id="p4Clear">Clear</button>
+  <button type="button" class="sm" id="p4Over" aria-pressed="true">Show symmetries</button>
+</div>
+<p class="hro" id="p4Desc" style="margin-top:4px"></p>
+<div class="key">
+  <span><i class="dot" style="background:var(--c1)"></i>rotation center (2, 3, 4 or 6 sides)</span>
+  <span><i style="background:var(--c2)"></i>mirror</span>
+  <span><i style="background:repeating-linear-gradient(90deg,var(--c3) 0 5px,transparent 5px 8px)"></i>glide</span>
+  <span><i style="background:repeating-linear-gradient(90deg,var(--muted) 0 4px,transparent 4px 7px)"></i>repeating cell</span>
+</div>
+<h3 style="margin-top:16px">The 7 frieze patterns, with John Conway's nicknames</h3>
+<div class="frieze-list" id="p4Frieze"></div>
+<div class="quiz-box">
+  <h3 style="margin:0">Which group is this?</h3>
+  <div class="quiz-row">
+    <div class="quiz-thumb"><canvas id="p4QuizC" aria-label="Mystery wallpaper pattern"></canvas></div>
+    <div>
+      <div class="pre" id="p4QuizOpts" style="margin-top:0"></div>
+      <div class="pre" style="margin-top:4px">
+        <button type="button" class="sm" id="p4QuizHint">Toggle symmetry overlay</button>
+        <button type="button" class="sm" id="p4QuizNext">New pattern</button>
+      </div>
+      <p class="sub" id="p4QuizRes" style="margin:6px 0 0;font-size:13.5px"></p>
+    </div>
+  </div>
+</div>
+<p class="note"><b>Toy assumptions:</b> the cell shapes are fixed per lattice (oblique, rectangular, centered, square, hexagonal); a lopsided motif shows exactly the group's symmetry, while a symmetric one can add more. Every renderer was checked in code: each group's moves are true rigid motions, close up into a group, and map the drawn pattern onto itself.</p>
+</div>
+</div></section>
+
+<!-- PART 5: 3D SOLIDS -->
+<section class="band" id="solids"><div class="wrap two">
+<div>
+<p class="part">Part 5 &middot; Three dimensions</p>
+<h2>Five perfect solids, 32 crystal classes, 230 crystal groups</h2>
+<p>Plato's <i>Timaeus</i>, written around 360 BC, assigned four of the regular solids to the elements (the cube to earth, the icosahedron to water) and the fifth to the heavens. Euclid closed the subject in the last book of the <i>Elements</i> by proving there are no others. At each corner, at least three faces meet and their angles must sum to less than 360&deg;, or the corner flattens out. Checking triangles (60&deg;), squares (90&deg;), pentagons (108&deg;) and hexagons (120&deg;) leaves five solutions and no more:</p>
+<table class="t">
+  <thead><tr><th>Faces at a corner</th><th class="n">Angle sum</th><th>Solid</th></tr></thead>
+  <tbody>
+    <tr><td>3 triangles</td><td class="n">180&deg;</td><td>tetrahedron</td></tr>
+    <tr><td>4 triangles</td><td class="n">240&deg;</td><td>octahedron</td></tr>
+    <tr><td>5 triangles</td><td class="n">300&deg;</td><td>icosahedron</td></tr>
+    <tr><td>3 squares</td><td class="n">270&deg;</td><td>cube</td></tr>
+    <tr><td>3 pentagons</td><td class="n">324&deg;</td><td>dodecahedron</td></tr>
+  </tbody>
+</table>
+<p>Their rotation groups are even fewer. The tetrahedron has 12 rotations, the cube and octahedron share a group of 24 (put a dot in the middle of each cube face and you get an octahedron), and the dodecahedron and icosahedron share a group of 60. Counting mirror images doubles each. Leonhard Euler noticed in the 1750s that for any such solid, corners minus edges plus faces equals 2, a fact the tool checks for each one.</p>
+<p>Nature found the 60. In 1962 Donald Caspar and Aaron Klug explained why so many viruses are icosahedral: a virus has room in its genome for only a few kinds of coat protein, so it builds its shell from many identical copies. The icosahedron is the largest closed shape you can make from identical pieces in identical surroundings, and their rule, slightly relaxed, still underpins structural virology.</p>
+<p>Crystals are the three-dimensional version of wallpaper. The turns and flips a crystal can have around a single point come in 32 combinations, the crystal classes, and the crystallographic restriction still bans five-fold turns. Add the ways a crystal can repeat in space and you get 230 space groups, found almost simultaneously in 1891 by Fedorov and Arthur Schoenflies, who corrected each other's lists by letter; William Barlow derived them independently in 1894. Every crystal structure ever solved, from table salt to the silicon in your phone, carries one of those 230 labels.</p>
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">3D &amp; crystal terms</div>
+<dl>
+<div class="sb-row"><dt>Dual solids</dt><dd>A pair of polyhedra where placing a vertex at the center of each face of one produces the other (cube and octahedron; dodecahedron and icosahedron); dual pairs share the exact same symmetry group.</dd></div>
+<div class="sb-row"><dt>Space group</dt><dd>The 3D analogue of a wallpaper group: all rotations, mirrors, glides and screw axes compatible with a 3D crystal lattice (230 in total).</dd></div>
+</dl>
+</aside>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Spin a solid and count the turns that change nothing</h3>
+<div class="pre" id="p5Solids">
+  <button type="button" class="sm" data-s="tet">Tetrahedron</button>
+  <button type="button" class="sm" data-s="cube" aria-pressed="true">Cube</button>
+  <button type="button" class="sm" data-s="oct">Octahedron</button>
+  <button type="button" class="sm" data-s="dod">Dodecahedron</button>
+  <button type="button" class="sm" data-s="ico">Icosahedron</button>
+</div>
+<div class="res"><span class="big" id="p5Big">24</span><span class="tag" id="p5Tag">rotations, 48 with mirrors</span></div>
+<div class="solid-wrap"><canvas id="p5Canvas" role="img" aria-label="Interactive 3D Platonic solid; drag to rotate"></canvas></div>
+<div class="pre" id="p5Axes"></div>
+<p class="hro" id="p5Sum" style="margin-top:4px"></p>
+<div class="ms" id="p5Ms"></div>
+<p class="note"><b>How to use it:</b> drag to turn the solid by hand. Tap an axis type and the solid turns about one of those axes (drawn in indigo) and lands looking exactly as before. Each axis of order <i>k</i> contributes <i>k</i> &minus; 1 turns; add 1 for doing nothing. <b>Checked in code:</b> a brute-force search for every rotation that maps the corners onto themselves finds 12, 24, 24, 60 and 60.</p>
+</div>
+</div></section>
+
+<!-- PART 6: RUBIK'S CUBE -->
+<section class="band" id="cube"><div class="wrap two">
+<div>
+<p class="part">Part 6 &middot; The Rubik's Cube</p>
+<h2>Forty-three quintillion positions, and none is more than 20 turns from home</h2>
+<p>In 1974 Ern&#x151; Rubik built a wooden cube of small blocks to show his architecture students how parts could move around a center without falling apart. After giving it a few twists, he couldn't get it back and spent roughly a month working out how to solve it.</p>
+<p>The number of positions is 43,252,003,274,489,856,000, and here the exact figure is the point, so it is worth seeing where every digit comes from. Count the ways to arrange the pieces, then divide out the arrangements no sequence of turns can reach. The 8 corners can sit in 8! orders, and each can be twisted 3 ways, but the twist of the last corner is forced by the other seven. The 12 edges can sit in 12! orders, and each can be flipped 2 ways, with the last flip forced.</p>
+<p>Finally, every quarter turn cycles four corners and four edges at once, so corner order and edge order always share the same <b>parity</b> (both even or both odd), cutting reachable states in half. Tap each factor button in the tool to toggle one constraint on or off.</p>
+<p>At one position per second, visiting them all would take 1.4 trillion years, about 100 times the 13.8-billion-year age of the universe.</p>
+<p>Yet in July 2010 Tomas Rokicki, Herbert Kociemba, Morley Davidson and John Dethridge proved that every position can be solved in 20 moves or fewer, counting a half turn as one move. They used symmetry to shrink the problem, split the rest into 55,882,296 pieces, and ran them on about 35 CPU-years of computer time donated by Google. In 2014 Rokicki and Davidson showed the answer is 26 if only quarter turns count. Mathematicians call that worst case God's number.</p>
+<p>Speedcubers use group theory without naming it. A <b>commutator</b> is a sequence of the form A B A&prime; B&prime;: do A, do B, undo A, undo B. If A and B overlap in only one place, almost everything they disturb gets put back, and what's left is a small, predictable cycle of a few pieces. That's how most solving methods fix the last few pieces without wrecking the rest. The toy on the right shows it on a 3 &times; 3 sliding puzzle, where a row slide and a column slide that share one corner combine into a clean cycle of exactly three tiles.</p>
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">Cube-group terms</div>
+<dl>
+<div class="sb-row"><dt>Commutator</dt><dd>A move sequence A B A&prime; B&prime; that cancels out everywhere A and B do not overlap, isolating a tiny cycle of pieces.</dd></div>
+<div class="sb-row"><dt>Parity</dt><dd>Whether a permutation is an even or odd number of swaps; a single quarter turn flips both corner and edge parity together, cutting reachable states in half.</dd></div>
+<div class="sb-row"><dt>Metric (HTM vs. QTM)</dt><dd>Half-turn metric counts any 90&deg; or 180&deg; face turn as 1 move (God's number = 20); quarter-turn metric counts 180&deg; as 2 moves (26).</dd></div>
+</dl>
+</aside>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Build the count, one factor at a time</h3>
+<div class="factors" id="p6Factors">
+  <button type="button" data-f="cperm" aria-pressed="true">8! corners</button>
+  <button type="button" data-f="cori" aria-pressed="true">3&sup7; twists</button>
+  <button type="button" data-f="eperm" aria-pressed="true">12! edges</button>
+  <button type="button" data-f="eori" aria-pressed="true">2&sup1;&sup1; flips</button>
+  <button type="button" data-f="par" aria-pressed="true">&divide; 2 parity</button>
+</div>
+<p class="sub" id="p6Why" style="font-size:13.5px;margin-bottom:4px">All five constraints active: exact reachable positions.</p>
+<div class="big-exact" id="p6Exact">43,252,003,274,489,856,000</div>
+<div class="ms" id="p6Ms"></div>
+<h3 style="margin-top:16px">How far from solved? Positions at each distance (half-turn moves)</h3>
+<div class="fig short" style="min-height:175px;margin-top:4px"><svg id="p6Chart" role="img" aria-label="Log-scale bar chart of Rubik's Cube positions at distances 0 through 20 moves"></svg></div>
+<p class="sub" id="p6Hover" style="font-size:13px;margin:4px 0 0">Log scale. Hatched bars (16&ndash;20) are estimates published by the team at cube20.org. Tap or hover a bar for its count.</p>
+<h3 style="margin-top:16px">A commutator on a 3 &times; 3 sliding puzzle</h3>
+<div class="torus-wrap">
+  <div class="torus-grid" id="p6Grid" aria-label="3 by 3 sliding torus puzzle"></div>
+  <div style="flex:1;min-width:190px">
+    <div class="pre" style="margin-top:0">
+      <button type="button" class="sm act-i" data-tm="R">R (row &rarr;)</button>
+      <button type="button" class="sm act-g" data-tm="C">C (col &darr;)</button>
+      <button type="button" class="sm act-i" data-tm="Rp">R&prime; (&larr;)</button>
+      <button type="button" class="sm act-g" data-tm="Cp">C&prime; (&uarr;)</button>
+    </div>
+    <div class="pre" style="margin-top:4px">
+      <button type="button" class="sm" id="p6Comm" style="border-color:var(--ochre-t);color:var(--ochre-t)">Run commutator R C R&prime; C&prime;</button>
+      <button type="button" class="sm" id="p6TReset">Reset</button>
+    </div>
+    <p class="hro" id="p6TLog" style="margin-top:6px">Solved (0 out of place).</p>
+  </div>
+</div>
+<p class="note"><b>Toy assumptions:</b> R slides the top row one place right and wraps; C slides the left column one place down and wraps; primes undo them. Tiles outlined in ochre are out of place. The cube count fixes the centers as the frame of reference.</p>
+</div>
+</div></section>
+
+<!-- PART 7: NOETHER -->
+<section class="band" id="noether"><div class="wrap two">
+<div>
+<p class="part">Part 7 &middot; Noether: symmetry is conservation</p>
+<h2>Why energy, momentum and spin are conserved at all</h2>
+<p>In 1915 David Hilbert and Felix Klein brought Emmy Noether to G&ouml;ttingen. Einstein's new theory of gravity had a puzzle in it (how to say what energy conservation even means when space itself bends), and Noether had the algebraic methods needed to settle it.</p>
+<p>On 26 July 1918 Klein presented her paper "Invariante Variationsprobleme" to the Royal Society of Sciences in G&ouml;ttingen. It contains what is now called Noether's theorem: every continuous symmetry of the laws of physics comes with a quantity that is conserved. If the laws are the same today as tomorrow, energy is conserved. If they're the same here as a meter to the left, momentum is conserved. If they're the same facing north as facing east, angular momentum is conserved. Conservation laws stopped being lucky facts and became consequences of symmetry.</p>
+<p>Angular momentum is the one you can feel. A spinning dancer who pulls her arms in spins faster, because her angular momentum, the product of how spread out her mass is (her <b>moment of inertia</b>) and how fast she turns, can't change unless something twists her. A hurricane spins up for the same reason as air spirals inward, as <a href="/by-the-numbers/hurricanes/#spin">Hurricanes by the Numbers</a> shows. Noether's theorem says why nothing can change it: the laws of physics don't care which way you face.</p>
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">Symmetry &amp; conservation terms</div>
+<dl>
+<div class="sb-row"><dt>Continuous symmetry</dt><dd>A symmetry you can dial by arbitrarily tiny amounts (smooth shifts in time, position, or angle), unlike the discrete flips of a square.</dd></div>
+<div class="sb-row"><dt>Conserved quantity</dt><dd>A number computed from positions and speeds (energy, momentum, or angular momentum) that stays strictly constant as the system evolves.</dd></div>
+<div class="sb-row"><dt>Moment of inertia</dt><dd>How spread out a spinning object's mass is from its spin axis; pulling mass inward lowers it, forcing spin rate up to keep angular momentum constant.</dd></div>
+</dl>
+</aside>
+<details class="aside"><summary>Aside: Noether's theorem, as a bank with no calendar</summary><div>
+<p>Suppose you could store energy today and release it tomorrow under different rules, so it was worth more. You'd have a machine for making energy from nothing: store, wait, release, repeat. What stops you is that the rules on Tuesday are the same as on Monday. Noether made that precise: if the equations of motion don't change when you shift time, a particular combination of the system's quantities stays fixed, and that combination is what we call energy. Swap "shift time" for "shift position" and you get momentum; swap it for "rotate" and you get angular momentum.</p>
+<p>The theorem needs a <i>continuous</i> symmetry, one you can do by a tiny amount. The 8 moves of a square don't give a conservation law; the endless smooth rotations of a circle do.</p>
+</div></details>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Two stars in orbit: break one symmetry, watch one quantity drift</h3>
+<div class="orbit-wrap"><canvas id="p7Orbit" role="img" aria-label="Two-star gravitational orbit simulator demonstrating Noether's theorem"></canvas></div>
+<div class="pre">
+  <button type="button" class="sm" id="p7Play" aria-pressed="true">Pause</button>
+  <button type="button" class="sm" id="p7Reset">Reset orbit</button>
+</div>
+<div class="toggles">
+  <label class="tog"><input type="checkbox" id="p7Time"><span><b>Break time symmetry:</b> gravity oscillates G(t) &rarr; Energy drifts</span></label>
+  <label class="tog"><input type="checkbox" id="p7Space"><span><b>Break space symmetry:</b> radial anchor pulls toward origin &rarr; Momentum drifts</span></label>
+  <label class="tog"><input type="checkbox" id="p7Rot"><span><b>Break rotational symmetry:</b> gravity stretches north-south &rarr; Angular momentum drifts</span></label>
+</div>
+<div class="ms" id="p7Ms"></div>
+<p class="note" style="margin-top:8px"><b>What to expect:</b> with every symmetry intact, energy stays within about one part in a million and momentum and angular momentum within rounding error (checked over 120 time units in code). Each switch breaks one symmetry and only its own quantity wanders. <b>Toy assumptions:</b> two point masses (1 and 0.35), softened gravity, leapfrog steps of 0.001; momentum is shown as its absolute size, which starts at zero.</p>
+<h3 style="margin-top:16px">A pirouette</h3>
+<p class="sub">Pull arms in from 0.60 m to 0.15 m and spin rate triples while angular momentum stays locked.</p>
+<div class="pir-row">
+  <div class="pir-box"><canvas id="p7PirC" role="img" aria-label="Top-down view of a spinning dancer pulling arms in and speeding up"></canvas></div>
+  <div>
+    <div class="ctl"><label for="p7Arm">Arm radius</label><input type="range" id="p7Arm" min="0.15" max="0.80" step="0.01" value="0.60"><output id="p7ArmO">0.60 m</output></div>
+    <div class="ms" id="p7PirMs" style="margin-top:4px"></div>
+  </div>
+</div>
+<p class="note"><b>Toy assumptions:</b> body 1.0 kg&middot;m&sup2; about the spin axis, two arms of 3.5 kg each at the given radius, 1 turn per second with arms out at 0.60 m, no friction.</p>
+</div>
+</div></section>
+
+<!-- PART 8: BROKEN SYMMETRY -->
+<section class="band" id="broken"><div class="wrap two">
+<div>
+<p class="part">Part 8 &middot; Broken symmetry</p>
+<h2>Symmetric laws, lopsided outcomes</h2>
+<p>Balance a pencil on its point. The situation is perfectly symmetric: nothing about the pencil or gravity prefers north to south. The pencil falls anyway, in one direction, chosen by a breath of air too small to measure. The laws keep their symmetry; the outcome doesn't. Physicists call this <b>spontaneous symmetry breaking</b>, and it's everywhere. Heat a bar of iron above about 770 &deg;C and its atomic magnets point every which way, so the bar has no preferred direction. Cool it and they line up, in a direction the bar picks for itself.</p>
+<p>The Higgs mechanism, proposed in 1964 and confirmed when CERN found the Higgs boson in 2012, applies the same idea to the whole universe: the laws treat certain particles symmetrically, but the state the early universe cooled into doesn't, and that's why some particles have mass. In the double-well tool, drop one ball when Cooling <i>a</i> is positive and it picks a valley at random; drop 20 and they split roughly even, keeping the underlying symmetry alive in the statistics.</p>
+<p>Sometimes the laws themselves are lopsided. Physicists long assumed nature couldn't tell left from right: any experiment, seen in a mirror, would look like another possible experiment. In 1956 Tsung-Dao Lee and Chen-Ning Yang pointed out that no one had checked this for the weak force, which drives radioactive decay.</p>
+<p>Chien-Shiung Wu, working with a low-temperature team at the National Bureau of Standards, cooled cobalt-60 to near absolute zero, lined up its nuclei with a magnetic field, and found that the electrons came out preferentially in one direction. The mirror image of her experiment would have given the opposite result, so nature does tell left from right. The results were in by the end of 1956 and published in February 1957.</p>
+<p>Biology picked a hand too. In 1848 Louis Pasteur sorted crystals of a tartaric acid salt into left- and right-handed piles with tweezers and showed the two forms twisted light in opposite directions. Life builds its proteins almost entirely from left-handed amino acids, and your nose can tell mirror molecules apart: one form of carvone smells of spearmint, its mirror image of caraway.</p>
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">Broken-symmetry terms</div>
+<dl>
+<div class="sb-row"><dt>Spontaneous symmetry breaking</dt><dd>Symmetric laws whose lowest-energy state must choose one lopsided outcome, like a pencil falling from its tip or iron cooling into a magnet.</dd></div>
+<div class="sb-row"><dt>Parity</dt><dd>Mirror symmetry of the laws of physics (swapping left for right); respected by gravity and electromagnetism, broken by the weak nuclear force.</dd></div>
+<div class="sb-row"><dt>Chirality</dt><dd>"Handedness": molecules or shapes that cannot be rotated onto their own mirror image.</dd></div>
+</dl>
+</aside>
+</div>
+<div class="tool" aria-live="polite">
+<h3>A ball on a hill that can't decide</h3>
+<div class="well-wrap"><canvas id="p8Canvas" role="img" aria-label="Double-well potential curve V(x) = x⁴/4 − a x²/2 with balls rolling into left or right valleys"></canvas></div>
+<div class="ctl" style="margin-top:8px"><label for="p8A">Cooling (a)</label><input type="range" id="p8A" min="-1.0" max="1.8" step="0.05" value="1.20"><output id="p8AO">cold (+1.20)</output></div>
+<div class="pre">
+  <button type="button" class="sm act-i" id="p8Drop1">Drop 1 ball</button>
+  <button type="button" class="sm act-g" id="p8Drop20">Drop 20 balls</button>
+  <button type="button" class="sm" id="p8Reset">Reset counts</button>
+</div>
+<div class="ms" id="p8Ms"></div>
+<p class="note"><b>Toy assumptions:</b> the hill is V(<i>x</i>) = <i>x</i>&sup4;/4 &minus; <i>a</i>&middot;<i>x</i>&sup2;/2, where <i>a</i> is the cooling setting; above zero the top becomes a peak between two valleys. Friction is constant and each nudge is random in sign and about a millionth of a unit. One ball always ends up on one side; many balls split evenly, so the symmetry survives in the statistics.</p>
+</div>
+</div></section>
+
+<!-- PART 9: THE MONSTER -->
+<section class="band" id="monster"><div class="wrap two">
+<div>
+<p class="part">Part 9 &middot; The Monster</p>
+<h2>The periodic table of symmetry, and its largest strange element</h2>
+<p>Every finite group can be broken down into pieces that can't be broken further, the way a number breaks into primes. These pieces are the <b>finite simple groups</b>, and in the 1950s a loose army of mathematicians set out to list them all. The finished list has 18 infinite families, such as the clock groups of prime size, plus 26 exceptions that fit no family, the <b>sporadic groups</b>.</p>
+<p>The proof runs to tens of thousands of pages in several hundred journal articles by about 100 authors, published mostly between 1955 and 2004. Daniel Gorenstein announced it complete in 1983, too soon: one case, the "quasithin" groups, had a gap, and Michael Aschbacher and Stephen Smith closed it in 2004 with about 1,200 pages of their own.</p>
+<p>The largest sporadic group is the <b>Monster</b>. Bernd Fischer and Robert Griess independently predicted it around 1973, and Griess built it by hand, publishing in 1982, as the symmetries of a strange algebra. It has about 8 &times; 10&sup5;&sup3; elements, and its smallest faithful picture as matrices needs 196,883 rows and columns.</p>
+<p>In 1978 John McKay was reading about the <i>j</i>-function, a central object in number theory with nothing apparent to do with groups. Its first interesting coefficient is 196,884, and McKay noticed it equals 1 + 196,883: the size of the Monster's trivial 1 &times; 1 identity matrix plus its smallest non-trivial matrix picture (the next coefficient splits into 1 + 196,883 + 21,296,876, shown in the tool). John Conway and Simon Norton found more coincidences of the same kind and in 1979 called the whole thing "monstrous moonshine", moonshine in the sense of crazy talk. Richard Borcherds proved the moonshine conjectures in 1992, using ideas borrowed from string theory.</p>
+<p>How big is 8 &times; 10&sup5;&sup3;? The Earth contains roughly 1.36 &times; 10&sup5;&sup0; atoms, so the Monster has about as many elements as 5,900 Earths have atoms. Counting them at a billion per second for the whole age of the universe would get you through about 4 &times; 10&sup2;&sup6;, roughly one part in two billion billion billion of the way.</p>
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">Classification terms</div>
+<dl>
+<div class="sb-row"><dt>Finite simple group</dt><dd>An indivisible building block of finite symmetry, playing the same role for groups that prime numbers play for integers.</dd></div>
+<div class="sb-row"><dt>Sporadic group</dt><dd>One of the 26 finite simple groups that belong to none of the 18 infinite families; the Monster is the largest.</dd></div>
+<div class="sb-row"><dt>Monstrous moonshine</dt><dd>The unexpected bridge linking the matrix dimensions of the Monster group to the coefficients of number theory's modular <i>j</i>-function.</dd></div>
+</dl>
+</aside>
+</div>
+<div class="tool" aria-live="polite">
+<h3>From a square to the Monster, on a log ladder</h3>
+<div class="rows" id="p9Ladder"></div>
+<div class="pre" style="align-items:center;margin-top:12px">
+  <span class="mono" style="font-size:13.5px">Monster &divide;</span>
+  <select id="p9Div" aria-label="Divide Monster order by reference quantity">
+    <option value="earth">Earth atoms (~1.36 &times; 10⁵⁰)</option>
+    <option value="cube">Rubik's Cube positions (4.33 &times; 10¹⁹)</option>
+    <option value="univ">Seconds in universe (4.35 &times; 10¹⁷)</option>
+    <option value="sun">Sun atoms (~1.19 &times; 10⁵⁷)</option>
+  </select>
+</div>
+<div class="res" style="margin-top:4px"><span class="big" id="p9Ratio">5,900</span><span class="tag" id="p9RatioTag">Earths' worth of atoms</span></div>
+<h3 style="margin-top:14px">The Monster's size, exactly</h3>
+<div class="monster-exact" id="p9Exact"></div>
+<p class="sub mono" style="font-size:12px;margin:0" id="p9Primes"></p>
+<h3 style="margin-top:14px">The moonshine coincidences</h3>
+<div class="moon-box">
+  196,884 = <b>1</b> + <b>196,883</b><br>
+  21,493,760 = <b>1</b> + <b>196,883</b> + <b>21,296,876</b>
+</div>
+<p class="note">Left side: coefficients of the <i>j</i>-function. Right side: sizes of the Monster's smallest matrix pictures. <b>Estimates:</b> atoms in the Earth from its mass and a typical bulk composition (about a third iron, a third oxygen, the rest mostly silicon and magnesium), atoms in the Sun from its mass and hydrogen and helium fractions; both are good to a few tens of percent. The group sizes and the cube count are exact.</p>
+</div>
+</div></section>
+
+<!-- PRACTICE -->
+<section class="band" id="practice"><div class="wrap">
+<h2>Practice: predict, then reveal</h2>
+<p>Write your guess down before you tap. The reveals show the arithmetic.</p>
+<div class="q" id="pq"></div>
+</div></section>
+
+<!-- WHAT CHANGED -->
+<section class="band" id="changed"><div class="wrap two">
+<div>
+<h2>What changed</h2>
+<p>Symmetry began as a trick for solving equations and classifying crystals, then grew into the organizing language of modern physics, combinatorics and number theory.</p>
+</div>
+<ol class="tl">
+<li><b>1739</b><p>Euler's <i>Tentamen</i> draws the first Tonnetz, a map where triads tile the plane.</p></li>
+<li><b>1832</b><p>Galois summarizes his theory of equations in a letter to Chevalier; Liouville publishes the work in 1846.</p></li>
+<li><b>1887</b><p>Frobenius publishes the orbit-counting lemma later credited to Burnside.</p></li>
+<li><b>1891</b><p>Fedorov and Schoenflies finish the 230 space groups; Fedorov proves there are 17 wallpaper groups.</p></li>
+<li><b>1918</b><p>Klein presents Noether's theorem: each continuous symmetry gives a conservation law.</p></li>
+<li><b>1924</b><p>P&oacute;lya rederives the 17 with a drawing of each; the paper later reaches Escher.</p></li>
+<li><b>1937</b><p>P&oacute;lya's enumeration theorem turns counting up to symmetry into a formula.</p></li>
+<li><b>1957</b><p>Wu's cobalt-60 result is published: the weak force tells left from right.</p></li>
+<li><b>1962</b><p>Caspar and Klug explain why viruses are built like icosahedra.</p></li>
+<li><b>1974</b><p>Penrose publishes tilings with five-fold symmetry that never repeat; Rubik builds his first cube.</p></li>
+<li><b>1978</b><p>McKay notices 196,884 = 196,883 + 1, the start of monstrous moonshine.</p></li>
+<li><b>1982</b><p>Shechtman observes ten-fold symmetry in an alloy, discovering quasicrystals; Griess publishes the Monster.</p></li>
+<li><b>1992</b><p>Borcherds proves the moonshine conjectures.</p></li>
+<li><b>2004</b><p>Aschbacher and Smith close the last gap in the classification of finite simple groups.</p></li>
+<li><b>2010</b><p>God's number is 20, with computer time from Google; 26 in quarter turns follows in 2014.</p></li>
+<li><b>2023</b><p>Smith, Myers, Kaplan and Goodman-Strauss find "the hat", a single tile that (with its mirror image) can only tile without repeating.</p></li>
+</ol>
+</div></section>
+
+<!-- OPEN QUESTIONS -->
+<section class="band" id="open"><div class="wrap">
+<h2>Open questions</h2>
+<div class="q">
+<div class="card"><h3>What makes a quasicrystal form?</h3><p>Forty years on, physicists can describe quasicrystals mathematically and make many of them, but there is still no settled account of why particular alloys choose non-repeating order over ordinary crystals, or a reliable way to predict which ones will.</p></div>
+<div class="card"><h3>Should machines be told about symmetry?</h3><p>Image networks share weights across positions, which builds in translation symmetry, and "geometric deep learning" generalizes the idea to rotations, graphs and molecules. Whether large models should have symmetries built in or will learn them from enough data is an open, practical argument.</p></div>
+<div class="card"><h3>Counting that won't simplify</h3><p>The Cauchy-Frobenius (Burnside) average makes necklaces easy, but many close cousins have no known formula: the number of polyominoes (shapes made of <i>n</i> squares) is known only by computer for small <i>n</i>. On the cube, God's number in the slice-turn metric, where middle-layer turns count as one move, is still unknown.</p></div>
+<div class="card"><h3>A shorter proof of the classification</h3><p>No one person has read the whole classification of finite simple groups. A streamlined "second-generation" proof has been in progress for decades, partly so the result doesn't depend on the memory of a generation of specialists.</p></div>
+</div>
+</div></section>
+
+<!-- READING -->
+<section class="band" id="reading"><div class="wrap">
+<h2>Further reading</h2>
+<div class="books">
+<p><b>Ian Stewart, <i>Why Beauty Is Truth: A History of Symmetry</i></b> (Basic Books, 2007). A chronological tour from Babylonian equations to string theory, strongest on the long road from the quadratic formula to Galois.</p>
+<p><b>Marcus du Sautoy, <i>Finding Moonshine</i></b> (Fourth Estate, 2008; published in the US as <i>Symmetry</i>). A year in a working mathematician's life, mixing the Alhambra, the Monster and his own research on symmetry.</p>
+<p><b>Mario Livio, <i>The Equation That Couldn't Be Solved</i></b> (Simon &amp; Schuster, 2005). Abel and Galois, the unsolvable quintic, and how group theory came out of the failure.</p>
+<p><b>John H. Conway, Heidi Burgiel and Chaim Goodman-Strauss, <i>The Symmetries of Things</i></b> (A K Peters, 2008). The pattern book this page wishes it were: every wallpaper and frieze group in color, with Conway's orbifold notation, which makes the 17 easier to remember than the crystallographers' codes.</p>
+<p>In this series: <a href="/by-the-numbers/chords/">Chords</a> for the mod-12 clock, <a href="/by-the-numbers/rhythm/">Rhythm</a> for necklaces, <a href="/by-the-numbers/hurricanes/">Hurricanes</a> for angular momentum, <a href="/by-the-numbers/queues/">Queues</a> for the formula-against-simulation habit, and <a href="/by-the-numbers/randomness/">Randomness</a> for what counting arguments look like once chance enters.</p>
+</div>
+</div></section>
+
+<!-- SOURCES -->
+<section class="band" id="sources"><div class="wrap">
+<h2>Sources</h2>
+<ol class="src">
+<li>Galois: <a href="https://www.lindahall.org/about/news/scientist-of-the-day/evariste-galois/">Linda Hall Library</a>; <a href="https://www.gresham.ac.uk/sites/default/files/the_memoirs_and_legacy_of_evariste_galois.pdf">P. M. Neumann, Gresham College</a>.</li>
+<li>Euler's Tonnetz: <a href="https://dlc.library.columbia.edu/catalog/ldpd:112713"><i>Tentamen novae theoriae musicae</i>, 1739 (Columbia)</a>; R. Cohn, "Introduction to Neo-Riemannian Theory", <i>J. Music Theory</i> 42 (1998).</li>
+<li>Counting: <a href="https://en.wikipedia.org/wiki/Burnside%27s_lemma">Wikipedia, Burnside's lemma</a> (Cauchy 1845, Frobenius 1887, Burnside 1897); <a href="https://doi.org/10.1007/BF02546665">G. P&oacute;lya, <i>Acta Math.</i> 68 (1937) 145&ndash;254</a>; OEIS <a href="https://oeis.org/A000031">A000031</a> (352) and <a href="https://oeis.org/A000029">A000029</a> (224).</li>
+<li>Wallpaper and space groups: <a href="https://www.iucr.org/people/crystallographers/fedorov">IUCr, E. S. Fedorov</a>; G. P&oacute;lya, "&Uuml;ber die Analogie der Kristallsymmetrie in der Ebene", <i>Z. Kristallogr.</i> 60 (1924).</li>
+<li>Alhambra: <a href="https://faculty.washington.edu/moishe/branko/BG262.Alhambra.pdf">B. Gr&uuml;nbaum, <i>Notices AMS</i> 53 (2006) 670&ndash;673</a>; <a href="https://sites.uwm.edu/ancel/files/2017/04/Grunbaum-Grunbaum-Shephard.Symmetry-in-Moorish-and-other-ornaments.1986-12jyvah.pdf">Gr&uuml;nbaum, Gr&uuml;nbaum and Shephard (1986)</a>; <a href="https://www.jointmathematicsmeetings.org/amsmtgs/2109_abstracts/1035-n1-56.pdf">B. L. Bodner on M&uuml;ller (1944)</a>.</li>
+<li>Escher: <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Escher/">MacTutor biography</a>; <a href="https://www.escherinhetpaleis.nl/escher-today/development-i/?lang=en">Escher in het Paleis</a>; <a href="https://www.ams.org/notices/201006/rtx100600706p.pdf">D. Schattschneider, <i>Notices AMS</i> 57 (2010)</a>.</li>
+<li>Quasicrystals and tilings: <a href="https://www.nobelprize.org/prizes/chemistry/2011/press-release/">Nobel Prize in Chemistry 2011 press release</a>; <a href="https://en.wikipedia.org/wiki/Penrose_tiling">Penrose tiling (1974)</a>; <a href="https://arxiv.org/abs/2303.10798">Smith, Myers, Kaplan and Goodman-Strauss, "An aperiodic monotile" (2023)</a>.</li>
+<li>Viruses: D. L. D. Caspar and A. Klug, "Physical principles in the construction of regular viruses", <i>Cold Spring Harb. Symp. Quant. Biol.</i> 27 (1962) 1&ndash;24; <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC524849">Zandi et al., PNAS (2004)</a>.</li>
+<li>Rubik's Cube: <a href="https://cube20.org/">cube20.org</a> (God's number 20, distance table); <a href="https://www.cube20.org/qtm/">cube20.org/qtm</a> (26); <a href="https://lemelson.mit.edu/resources/erno-rubik">Lemelson-MIT, Ern&#x151; Rubik</a>.</li>
+<li>Noether: <a href="https://arxiv.org/abs/1902.01989">C. Quigg, "Colloquium: A Century of Noether's Theorem"</a>; <a href="https://arxiv.org/abs/1912.03269">D. Rowe, "Emmy Noether on Energy Conservation in General Relativity"</a>.</li>
+<li>Parity: <a href="https://aps.org/apsnews/2022/09/lee-yang-parity">APS News, Lee and Yang</a>; C. S. Wu et al., <i>Phys. Rev.</i> 105 (1957) 1413.</li>
+<li>Finite simple groups: <a href="https://mathshistory.st-andrews.ac.uk/Extras/Simple_groups_classification/">M. Aschbacher, <i>Notices AMS</i> 51 (2004)</a>; <a href="https://handwiki.org/wiki/Classification_of_finite_simple_groups">classification overview</a>.</li>
+<li>Monster and moonshine: <a href="https://ncatlab.org/nlab/show/Monster+group">nLab, Monster group (order)</a>; <a href="https://www.ias.edu/ideas/2013/roberts-monster">IAS, "Pursuing the Monster"</a>; <a href="https://arxiv.org/abs/math/0402345">T. Gannon, "Monstrous Moonshine: the first twenty-five years"</a>.</li>
+<li>Machine learning: <a href="https://arxiv.org/abs/2104.13478">Bronstein, Bruna, Cohen and Veli&#x10d;kovi&#x107;, <i>Geometric Deep Learning</i> (2021)</a>.</li>
+<li>Earth and Sun masses for the atom estimates: <a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html">NASA Earth fact sheet</a>; <a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html">NASA Sun fact sheet</a>.</li>
+</ol>
+<p class="verified">Last verified: December 4, 2026. Every count on the page is computed in the page's own code or taken from the sources above, and the chord classes, necklaces, cube count, wallpaper symmetries, solid rotation groups and Noether tolerances were rechecked by brute force before publishing. Unpinned or disputed historical claims carry a flag.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<p class="note">Every tool is a deliberately small model with its assumptions printed beneath it. Back to the <a href="/by-the-numbers/">By the Numbers series hub</a>.</p>
+<p class="more"><span class="grp">Music</span><a href="/by-the-numbers/chords/">Chords</a><a href="/by-the-numbers/rhythm/">Rhythm</a><a href="/by-the-numbers/blues/">Blues</a><a href="/by-the-numbers/jazz-harmony/">Jazz Harmony</a><a href="/by-the-numbers/synthesis/">Synthesis</a><a href="/by-the-numbers/midi/">MIDI</a><a href="/by-the-numbers/voice/">Voice</a><a href="/by-the-numbers/guitar-and-bass/">Guitar and Bass</a><span class="grp">Software</span><a href="/by-the-numbers/queues/">Queues</a><a href="/by-the-numbers/postgres/">Postgres</a><span class="grp">Infrastructure</span><a href="/by-the-numbers/the-grid/">The Grid</a><a href="/by-the-numbers/data-centers/">Data Centers</a><span class="grp">Earth</span><a href="/by-the-numbers/hurricanes/">Hurricanes</a><a href="/by-the-numbers/earthquakes/">Earthquakes</a><a href="/by-the-numbers/turbulence/">Turbulence</a><a href="/by-the-numbers/tides-and-tsunamis/">Tides and Tsunamis</a><span class="grp">Mathematics</span><a href="/by-the-numbers/randomness/">Randomness</a><a href="/by-the-numbers/riemann/">Riemann</a><a href="/by-the-numbers/game-theory/">Game Theory</a><span class="grp">Startups</span><a href="/by-the-numbers/founder-equity/">Founder Equity</a><a href="/by-the-numbers/venture-math/">Venture Math</a></p>
+</div></section>
+</main>
+
+<footer class="site-foot gutter"><div class="wrap">
+  <p>&copy; 2026 Ashita AI</p>
+  <p><a href="https://github.com/ashita-ai" target="_blank" rel="noopener">GitHub</a> &middot; <a href="/contact/">Contact</a></p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=(x,d=0)=>x.toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
+const fmtBig=b=>b.toString().replace(/\B(?=(\d{3})+(?!\d))/g,',');
+const toSup=n=>String(n).replace(/./g,c=>({'-':'\u2212','0':'\u2070','1':'\u00b9','2':'\u00b2','3':'\u00b3','4':'\u2074','5':'\u2075','6':'\u2076','7':'\u2077','8':'\u2078','9':'\u2079'}[c]||c));
+const ms=(id,a)=>{$(id).innerHTML=a.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')};
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const DPR=()=>Math.min(window.devicePixelRatio||1,2);
+const C={ink:'#141824',muted:'#555a6c',line:'#dad7cf',paper:'#f5f6f0',card:'#fbfbf8',c1:'#4856bd',c2:'#c25237',c3:'#008e95',c4:'#d09033',c5:'#a5458a',c6:'#4e9a52',night:'#0a0e21'};
+
+function fitCanvas(cv){
+  const r=cv.getBoundingClientRect();
+  const d=DPR();
+  const w=Math.max(1,Math.round(r.width*d)), h=Math.max(1,Math.round(r.height*d));
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+  const ctx=cv.getContext('2d');
+  ctx.setTransform(d,0,0,d,0,0);
+  return {ctx,w:r.width,h:r.height};
+}
+
+/* ==========================================================================
+   SHARED 17 WALLPAPER GROUP ENGINE (International Tables, exact isometries)
+   ========================================================================== */
+const S32=Math.sqrt(3)/2;
+const LATTICES={
+  oblique:{v1:[1,0],v2:[0.32,0.92],scale:72},
+  rect:{v1:[1,0],v2:[0,0.78],scale:76},
+  crect:{v1:[1.15,0],v2:[0,0.82],scale:74},
+  square:{v1:[1,0],v2:[0,1],scale:74},
+  hex:{v1:[1,0],v2:[-0.5,S32],scale:82}
+};
+const m1=x=>((x%1)+1)%1;
+const WP_LIST=['p1','p2','pm','pg','cm','pmm','pmg','pgg','cmm','p4','p4m','p4g','p3','p3m1','p31m','p6','p6m'];
+const WP={
+  p1:{lat:'oblique',desc:'Translations only (no turns, mirrors or glides).',
+    ops:[(u,v)=>[u,v]],
+    rots:[],mirs:[],glds:[]},
+  p2:{lat:'oblique',desc:'180\u00b0 half-turns at four centers per cell.',
+    ops:[(u,v)=>[u,v],(u,v)=>[-u,-v]],
+    rots:[[0,0,2],[.5,0,2],[0,.5,2],[.5,.5,2]],mirs:[],glds:[]},
+  pm:{lat:'rect',desc:'Parallel mirror lines, no rotations.',
+    ops:[(u,v)=>[u,v],(u,v)=>[-u,v]],
+    rots:[],mirs:[[[0,0],[0,1]],[[.5,0],[.5,1]]],glds:[]},
+  pg:{lat:'rect',desc:'Parallel glide reflections (flip + half-step slide).',
+    ops:[(u,v)=>[u,v],(u,v)=>[-u,v+.5]],
+    rots:[],mirs:[],glds:[[[0,0],[0,1]],[[.5,0],[.5,1]]]},
+  cm:{lat:'crect',desc:'Centered cell with alternating parallel mirrors and glides.',
+    ops:[(u,v)=>[u,v],(u,v)=>[-u,v],(u,v)=>[u+.5,v+.5],(u,v)=>[-u+.5,v+.5]],
+    rots:[],mirs:[[[0,0],[0,1]],[[.5,0],[.5,1]]],glds:[[[.25,0],[.25,1]],[[.75,0],[.75,1]]]},
+  pmm:{lat:'rect',desc:'Perpendicular mirrors meeting at 180\u00b0 rotation centers.',
+    ops:[(u,v)=>[u,v],(u,v)=>[-u,v],(u,v)=>[u,-v],(u,v)=>[-u,-v]],
+    rots:[[0,0,2],[.5,0,2],[0,.5,2],[.5,.5,2]],
+    mirs:[[[0,0],[0,1]],[[.5,0],[.5,1]],[[0,0],[1,0]],[[0,.5],[1,.5]]],glds:[]},
+  pmg:{lat:'rect',desc:'Mirrors in one direction, perpendicular glides, 180\u00b0 turns off the mirrors.',
+    ops:[(u,v)=>[u,v],(u,v)=>[-u,-v],(u,v)=>[-u+.5,v],(u,v)=>[u+.5,-v]],
+    rots:[[0,0,2],[.5,0,2],[0,.5,2],[.5,.5,2]],
+    mirs:[[[.25,0],[.25,1]],[[.75,0],[.75,1]]],
+    glds:[[[0,0],[1,0]],[[0,.5],[1,.5]]]},
+  pgg:{lat:'rect',desc:'Perpendicular glides and 180\u00b0 turns, with no mirrors at all.',
+    ops:[(u,v)=>[u,v],(u,v)=>[-u,-v],(u,v)=>[-u+.5,v+.5],(u,v)=>[u+.5,-v+.5]],
+    rots:[[0,0,2],[.5,0,2],[0,.5,2],[.5,.5,2]],
+    mirs:[],glds:[[[.25,0],[.25,1]],[[.75,0],[.75,1]],[[0,.25],[1,.25]],[[0,.75],[1,.75]]]},
+  cmm:{lat:'crect',desc:'Centered rectangular cell with perpendicular mirrors, glides and 180\u00b0 turns.',
+    ops:[(u,v)=>[u,v],(u,v)=>[-u,v],(u,v)=>[u,-v],(u,v)=>[-u,-v],
+         (u,v)=>[u+.5,v+.5],(u,v)=>[-u+.5,v+.5],(u,v)=>[u+.5,-v+.5],(u,v)=>[-u+.5,-v+.5]],
+    rots:[[0,0,2],[.5,0,2],[0,.5,2],[.5,.5,2],[.25,.25,2],[.75,.25,2],[.25,.75,2],[.75,.75,2]],
+    mirs:[[[0,0],[0,1]],[[.5,0],[.5,1]],[[0,0],[1,0]],[[0,.5],[1,.5]]],
+    glds:[[[.25,0],[.25,1]],[[.75,0],[.75,1]],[[0,.25],[1,.25]],[[0,.75],[1,.75]]]},
+  p4:{lat:'square',desc:'Quarter-turns (90\u00b0) and half-turns on a square grid; no mirrors.',
+    ops:[(u,v)=>[u,v],(u,v)=>[-v,u],(u,v)=>[-u,-v],(u,v)=>[v,-u]],
+    rots:[[0,0,4],[.5,.5,4],[.5,0,2],[0,.5,2]],mirs:[],glds:[]},
+  p4m:{lat:'square',desc:'Full square symmetry: 90\u00b0 turns plus horizontal, vertical and diagonal mirrors.',
+    ops:[(u,v)=>[u,v],(u,v)=>[-v,u],(u,v)=>[-u,-v],(u,v)=>[v,-u],
+         (u,v)=>[v,u],(u,v)=>[-u,v],(u,v)=>[-v,-u],(u,v)=>[u,-v]],
+    rots:[[0,0,4],[.5,.5,4],[.5,0,2],[0,.5,2]],
+    mirs:[[[0,0],[0,1]],[[.5,0],[.5,1]],[[0,0],[1,0]],[[0,.5],[1,.5]],[[0,0],[1,1]],[[0,1],[1,0]]],
+    glds:[[[0,.5],[.5,1]],[[.5,0],[1,.5]],[[0,.5],[.5,0]],[[.5,1],[1,.5]]]},
+  p4g:{lat:'square',desc:'90\u00b0 turns sitting off the mirrors; mirrors form a diagonal diamond lattice.',
+    ops:[(u,v)=>[u,v],(u,v)=>[-v,u],(u,v)=>[-u,-v],(u,v)=>[v,-u],
+         (u,v)=>[-u+.5,v+.5],(u,v)=>[u+.5,-v+.5],(u,v)=>[v+.5,u+.5],(u,v)=>[-v+.5,-u+.5]],
+    rots:[[0,0,4],[.5,.5,4],[.5,0,2],[0,.5,2]],
+    mirs:[[[0,.5],[.5,0]],[[.5,1],[1,.5]],[[0,.5],[.5,1]],[[.5,0],[1,.5]]],
+    glds:[[[.25,0],[.25,1]],[[.75,0],[.75,1]],[[0,.25],[1,.25]],[[0,.75],[1,.75]]]},
+  p3:{lat:'hex',desc:'120\u00b0 three-fold turns on a hexagonal grid; no mirrors.',
+    ops:[(u,v)=>[u,v],(u,v)=>[-v,u-v],(u,v)=>[v-u,-u]],
+    rots:[[0,0,3],[1/3,2/3,3],[2/3,1/3,3]],mirs:[],glds:[]},
+  p3m1:{lat:'hex',desc:'120\u00b0 turns with mirrors running through every 3-fold center.',
+    ops:[(u,v)=>[u,v],(u,v)=>[-v,u-v],(u,v)=>[v-u,-u],
+         (u,v)=>[-v,-u],(u,v)=>[v-u,v],(u,v)=>[u,u-v]],
+    rots:[[0,0,3],[1/3,2/3,3],[2/3,1/3,3]],
+    mirs:[[[0,1],[1,0]],[[0,0],[1,2]],[[0,0],[2,1]]],glds:[]},
+  p31m:{lat:'hex',desc:'120\u00b0 turns with mirrors missing two of the three 3-fold centers.',
+    ops:[(u,v)=>[u,v],(u,v)=>[-v,u-v],(u,v)=>[v-u,-u],
+         (u,v)=>[v,u],(u,v)=>[u-v,-v],(u,v)=>[-u,v-u]],
+    rots:[[0,0,3],[1/3,2/3,3],[2/3,1/3,3]],
+    mirs:[[[0,0],[1,1]],[[0,0],[1,0]],[[0,0],[0,1]]],glds:[]},
+  p6:{lat:'hex',desc:'60\u00b0 six-fold, 120\u00b0 three-fold and 180\u00b0 two-fold turns; no mirrors.',
+    ops:[(u,v)=>[u,v],(u,v)=>[u-v,u],(u,v)=>[-v,u-v],(u,v)=>[-u,-v],(u,v)=>[v-u,-u],(u,v)=>[v,v-u]],
+    rots:[[0,0,6],[1/3,2/3,3],[2/3,1/3,3],[.5,0,2],[0,.5,2],[.5,.5,2]],mirs:[],glds:[]},
+  p6m:{lat:'hex',desc:'Full hexagonal kaleidoscope: 6-fold turns and mirrors in six directions.',
+    ops:[(u,v)=>[u,v],(u,v)=>[u-v,u],(u,v)=>[-v,u-v],(u,v)=>[-u,-v],(u,v)=>[v-u,-u],(u,v)=>[v,v-u],
+         (u,v)=>[v,u],(u,v)=>[u,u-v],(u,v)=>[u-v,-v],(u,v)=>[-v,-u],(u,v)=>[-u,v-u],(u,v)=>[v-u,v]],
+    rots:[[0,0,6],[1/3,2/3,3],[2/3,1/3,3],[.5,0,2],[0,.5,2],[.5,.5,2]],
+    mirs:[[[0,0],[1,1]],[[0,0],[1,0]],[[0,0],[0,1]],[[0,1],[1,0]],[[0,0],[1,2]],[[0,0],[2,1]]],glds:[]}
+};
+
+function uvToXY(lat,u,v,ox,oy,sc){
+  const s=sc||lat.scale;
+  return [ox+(u*lat.v1[0]+v*lat.v2[0])*s, oy+(u*lat.v1[1]+v*lat.v2[1])*s];
+}
+function xyToUV(lat,x,y,ox,oy,sc){
+  const s=sc||lat.scale;
+  const dx=(x-ox)/s, dy=(y-oy)/s;
+  const det=lat.v1[0]*lat.v2[1]-lat.v1[1]*lat.v2[0];
+  return [(dx*lat.v2[1]-dy*lat.v2[0])/det, (lat.v1[0]*dy-lat.v1[1]*dx)/det];
+}
+function drawWpSym(ctx,gname,w,h,ox,oy,sc){
+  const g=WP[gname], lat=LATTICES[g.lat];
+  const s=sc||lat.scale;
+  const cols=Math.ceil(w/s)+3, rows=Math.ceil(h/s)+3;
+  ctx.save();
+  // Repeating cell outline at (0,0)
+  ctx.strokeStyle='rgba(85,90,108,0.55)';
+  ctx.lineWidth=1.2;
+  ctx.setLineDash([4,4]);
+  const c0=uvToXY(lat,0,0,ox,oy,s), c1=uvToXY(lat,1,0,ox,oy,s), c2=uvToXY(lat,1,1,ox,oy,s), c3=uvToXY(lat,0,1,ox,oy,s);
+  ctx.beginPath(); ctx.moveTo(c0[0],c0[1]); ctx.lineTo(c1[0],c1[1]); ctx.lineTo(c2[0],c2[1]); ctx.lineTo(c3[0],c3[1]); ctx.closePath(); ctx.stroke();
+  ctx.setLineDash([]);
+  for(let i=-cols;i<=cols;i++){
+    for(let j=-rows;j<=rows;j++){
+      const [bx,by]=uvToXY(lat,i,j,ox,oy,s);
+      if(bx<-s*2||bx>w+s*2||by<-s*2||by>h+s*2) continue;
+      // Mirrors
+      ctx.strokeStyle='rgba(194,82,55,0.45)'; ctx.lineWidth=1.3; ctx.setLineDash([]);
+      for(const [a,b] of g.mirs){
+        const p1=uvToXY(lat,i+a[0],j+a[1],ox,oy,s), p2=uvToXY(lat,i+b[0],j+b[1],ox,oy,s);
+        ctx.beginPath(); ctx.moveTo(p1[0],p1[1]); ctx.lineTo(p2[0],p2[1]); ctx.stroke();
+      }
+      // Glides
+      ctx.strokeStyle='rgba(0,142,149,0.55)'; ctx.lineWidth=1.3; ctx.setLineDash([5,4]);
+      for(const [a,b] of g.glds){
+        const p1=uvToXY(lat,i+a[0],j+a[1],ox,oy,s), p2=uvToXY(lat,i+b[0],j+b[1],ox,oy,s);
+        ctx.beginPath(); ctx.moveTo(p1[0],p1[1]); ctx.lineTo(p2[0],p2[1]); ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      // Rotation centers
+      ctx.fillStyle=C.c1;
+      for(const [ru,rv,ord] of g.rots){
+        const [px,py]=uvToXY(lat,i+ru,j+rv,ox,oy,s);
+        if(px<-12||px>w+12||py<-12||py>h+12) continue;
+        ctx.beginPath();
+        const rad=ord===2?3.6:ord===3?4.3:ord===4?4.3:4.8;
+        if(ord===2){
+          ctx.ellipse(px,py,rad*1.25,rad*0.7,0,0,Math.PI*2);
+        }else{
+          for(let k=0;k<ord;k++){
+            const ang=-Math.PI/2+k*2*Math.PI/ord;
+            const x=px+Math.cos(ang)*rad, y=py+Math.sin(ang)*rad;
+            k?ctx.lineTo(x,y):ctx.moveTo(x,y);
+          }
+          ctx.closePath();
+        }
+        ctx.fill();
+      }
+    }
+  }
+  ctx.restore();
+}
+function renderWallpaper(cv,gname,strokes,opts={}){
+  const {ctx,w,h}=fitCanvas(cv);
+  const g=WP[gname], lat=LATTICES[g.lat];
+  const sc=opts.scale||lat.scale;
+  const ox=opts.ox??w*0.5, oy=opts.oy??h*0.5;
+  ctx.fillStyle=C.paper; ctx.fillRect(0,0,w,h);
+  if(opts.showSym) drawWpSym(ctx,gname,w,h,ox,oy,sc);
+  const rangeU=Math.ceil(w/sc)+3, rangeV=Math.ceil(h/sc)+3;
+  ctx.lineCap='round'; ctx.lineJoin='round';
+  for(let i=-rangeU;i<=rangeU;i++){
+    for(let j=-rangeV;j<=rangeV;j++){
+      const [bx,by]=uvToXY(lat,i,j,ox,oy,sc);
+      if(bx<-sc*2.2||bx>w+sc*2.2||by<-sc*2.2||by>h+sc*2.2) continue;
+      for(let oi=0;oi<g.ops.length;oi++){
+        const op=g.ops[oi];
+        for(const st of strokes){
+          if(st.pts.length<2) continue;
+          ctx.beginPath();
+          ctx.strokeStyle=st.color||C.ink;
+          ctx.lineWidth=st.width||2.1;
+          for(let k=0;k<st.pts.length;k++){
+            const [tu,tv]=op(st.pts[k][0],st.pts[k][1]);
+            const [px,py]=uvToXY(lat,i+tu,j+tv,ox,oy,sc);
+            k?ctx.lineTo(px,py):ctx.moveTo(px,py);
+          }
+          if(st.fill){
+            ctx.closePath();
+            ctx.fillStyle=st.fill;
+            ctx.fill();
+          }
+          ctx.stroke();
+        }
+      }
+    }
+  }
+  if(opts.ring){
+    const [rx,ry]=uvToXY(lat,opts.ring[0],opts.ring[1],ox,oy,sc);
+    ctx.save();
+    ctx.strokeStyle=C.c1; ctx.lineWidth=2; ctx.setLineDash([4,3]);
+    ctx.beginPath(); ctx.arc(rx,ry,opts.ringR||19,0,Math.PI*2); ctx.stroke();
+    ctx.restore();
+  }
+}
+
+/* ==========================================================================
+   HERO: INTERACTIVE WALLPAPER MOTIF EXPLORER
+   ========================================================================== */
+{
+  const HERO_GROUPS=['p4m','p6m','p3','p4g','pgg','cm','p1'];
+  let cur='p4m', mu=0.22, mv=0.12, ang=0.15;
+  const cv=$('hWall'), gWrap=$('hGroups');
+  gWrap.innerHTML=HERO_GROUPS.map(g=>`<button type="button" class="sm mono" data-hg="${g}" aria-pressed="${g===cur}">${g}</button>`).join('');
+  function buildMotif(){
+    const lat=LATTICES[WP[cur].lat];
+    const [cx,cy]=uvToXY(lat,mu,mv,0,0,lat.scale);
+    const rot=(dx,dy)=>{
+      const ca=Math.cos(ang), sa=Math.sin(ang);
+      return xyToUV(lat,cx+dx*ca-dy*sa,cy+dx*sa+dy*ca,0,0,lat.scale);
+    };
+    const body=[rot(-10,7),rot(-10,-11),rot(9,-4),rot(-3,-1),rot(5,6),rot(-10,7)];
+    const fin=[rot(-10,-11),rot(1,-14),rot(9,-4)];
+    return [
+      {pts:body,color:C.ink,fill:'rgba(72,86,189,0.22)',width:1.8},
+      {pts:fin,color:C.c2,width:2.0}
+    ];
+  }
+  function draw(){
+    const g=WP[cur];
+    renderWallpaper(cv,cur,buildMotif(),{showSym:true,ring:[mu,mv],ringR:21,scale:82});
+    $('hRead').innerHTML=`<b>${cur}:</b> ${g.desc} (${g.ops.length} ${g.ops.length===1?'copy':'copies'} per cell)`;
+  }
+  gWrap.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    cur=b.dataset.hg;
+    gWrap.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    draw();
+  });
+  $('hTurn').onclick=()=>{ang+=Math.PI/6; draw()};
+  let drag=false;
+  const setFromEv=e=>{
+    const r=cv.getBoundingClientRect();
+    const x=e.clientX-r.left, y=e.clientY-r.top;
+    const lat=LATTICES[WP[cur].lat];
+    const [u,v]=xyToUV(lat,x,y,r.width*0.5,r.height*0.5,82);
+    mu=u-Math.floor(u); mv=v-Math.floor(v);
+    draw();
+  };
+  cv.addEventListener('pointerdown',e=>{drag=true;cv.setPointerCapture(e.pointerId);setFromEv(e)});
+  cv.addEventListener('pointermove',e=>{if(drag)setFromEv(e)});
+  cv.addEventListener('pointerup',()=>{drag=false});
+  cv.addEventListener('keydown',e=>{
+    const step=0.04;
+    if(e.key==='ArrowRight'){mu=m1(mu+step);e.preventDefault();draw()}
+    if(e.key==='ArrowLeft'){mu=m1(mu-step);e.preventDefault();draw()}
+    if(e.key==='ArrowDown'){mv=m1(mv+step);e.preventDefault();draw()}
+    if(e.key==='ArrowUp'){mv=m1(mv-step);e.preventDefault();draw()}
+  });
+  window.addEventListener('resize',draw);
+  draw();
+}
+
+/* ==========================================================================
+   PART 1: DIHEDRAL POLYGON SYMMETRY EXPLORER & CAYLEY TABLE
+   ========================================================================== */
+{
+  let n=4, cur=0, found=new Set();
+  // Element index: 0..n-1 = r0..r{n-1}, n..2n-1 = f0..f{n-1}
+  const label=(i,N)=>i<N?`r${i}`:`f${i-N}`;
+  function compose(a,b,N){
+    const fa=a>=N, fb=b>=N, ja=a%N, jb=b%N;
+    if(!fa&&!fb) return (ja+jb)%N;
+    if(!fa&&fb) return N+((jb-ja)%N+N)%N;
+    if(fa&&!fb) return N+(ja+jb)%N;
+    return ((jb-ja)%N+N)%N;
+  }
+  function applyVertex(el,v,N){
+    return el<N ? (v+el)%N : ((el-N-v)%N+N)%N;
+  }
+  function drawPoly(){
+    const svg=$('p1Svg');
+    const W=220,H=200,cx=110,cy=100,R=72;
+    const pts=[];
+    for(let i=0;i<n;i++){
+      const a=-Math.PI/2 - i*2*Math.PI/n;
+      pts.push([cx+R*Math.cos(a), cy+R*Math.sin(a)]);
+    }
+    const polyPts=pts.map(p=>p.join(',')).join(' ');
+    let out=`<svg viewBox="0 0 ${W} ${H}">`;
+    // f0 mirror axis (vertical through top corner 1)
+    out+=`<line x1="${cx}" y1="14" x2="${cx}" y2="${H-14}" stroke="${C.c2}" stroke-opacity="0.35" stroke-dasharray="4 4" stroke-width="1.3"/>`;
+    out+=`<polygon points="${polyPts}" fill="${cur<n?'rgba(72,86,189,0.10)':'rgba(194,82,55,0.12)'}" stroke="${C.ink}" stroke-width="2"/>`;
+    // Corner positions: original corner v (1..n) now sits at slot applyVertex(cur, v, n)
+    for(let v=0;v<n;v++){
+      const slot=applyVertex(cur,v,n);
+      const [x,y]=pts[slot];
+      const is1=v===0;
+      out+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${is1?14:11}" fill="${is1?C.c3:C.card}" stroke="${is1?C.c3:C.ink}" stroke-width="1.8"/>`;
+      out+=`<text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="middle" class="n" style="fill:${is1?'#fff':C.ink};font-weight:700">${v+1}</text>`;
+    }
+    out+=`</svg>`;
+    svg.outerHTML=out.replace('<svg ',`<svg id="p1Svg" role="img" aria-label="Regular ${n}-gon in state ${label(cur,n)}" `);
+  }
+  function drawTable(){
+    const G=2*n;
+    let ncPairs=0;
+    const ncCells=new Set();
+    for(let a=0;a<G;a++){
+      for(let b=a+1;b<G;b++){
+        const k1=`${a},${b}`, k2=`${b},${a}`;
+        if(found.has(k1)&&found.has(k2)&&compose(a,b,n)!==compose(b,a,n)){
+          ncPairs++; ncCells.add(k1); ncCells.add(k2);
+        }
+      }
+    }
+    $('p1Cur').textContent=label(cur,n);
+    ms('p1Ms',[
+      [G,'moves in the group'],
+      [`${found.size} of ${G*G}`,'table cells found'],
+      [ncPairs,'pairs where order matters']
+    ]);
+    let html='<table class="cayley"><thead><tr><th>&middot;</th>';
+    for(let b=0;b<G;b++) html+=`<th class="${b<n?'r':'f'}" data-mv="${b}" title="Apply ${label(b,n)}">${label(b,n)}</th>`;
+    html+='</tr></thead><tbody>';
+    for(let a=0;a<G;a++){
+      html+=`<tr><th class="${a<n?'r':'f'}" data-mv="${a}">${label(a,n)}</th>`;
+      for(let b=0;b<G;b++){
+        const k=`${a},${b}`;
+        const known=found.has(k);
+        const prod=compose(a,b,n);
+        const cls=[];
+        if(known) cls.push(prod<n?'rot':'flp');
+        if(ncCells.has(k)) cls.push('nc');
+        if(a===cur&&b===0) cls.push('cur');
+        html+=`<td class="${cls.join(' ')}">${known?label(prod,n):'&middot;'}</td>`;
+      }
+      html+='</tr>';
+    }
+    html+='</tbody></table>';
+    $('p1Table').innerHTML=html;
+    $('p1Table').querySelectorAll('th[data-mv]').forEach(th=>th.onclick=()=>doMove(+th.dataset.mv));
+  }
+  function doMove(mv){
+    found.add(`${cur},${mv}`);
+    cur=compose(cur,mv,n);
+    drawPoly(); drawTable();
+  }
+  function setShape(newN){
+    n=newN; cur=0; found=new Set();
+    $('p1Shapes').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===n));
+    drawPoly(); drawTable();
+  }
+  $('p1Shapes').querySelectorAll('button').forEach(b=>b.onclick=()=>setShape(+b.dataset.n));
+  $('p1Turn').onclick=()=>doMove(1);
+  $('p1Flip').onclick=()=>doMove(n);
+  $('p1Reset').onclick=()=>{cur=0;found=new Set();drawPoly();drawTable()};
+  $('p1Fill').onclick=()=>{
+    const G=2*n;
+    for(let a=0;a<G;a++) for(let b=0;b<G;b++) found.add(`${a},${b}`);
+    drawPoly(); drawTable();
+  };
+  setShape(4);
+}
+
+/* ==========================================================================
+   PART 2: 12-NOTE CHORD CLOCK & EULER'S TONNETZ
+   ========================================================================== */
+{
+  const NOTES=['C','C\u266f','D','E\u266d','E','F','F\u266f','G','A\u266d','A','B\u266d','B'];
+  const COLORS=[C.c1,C.c2,C.c3,C.c4,C.c5,C.c6,C.c1,C.c2,C.c3,C.c4,C.c5,C.c6];
+  let pcs=new Set([0,4,7]);
+  const keyOf=s=>[...s].sort((a,b)=>a-b).join(',');
+  const trans=(s,k)=>new Set([...s].map(x=>(x+k+12)%12));
+  const inv=(s,k=0)=>new Set([...s].map(x=>((k-x)%12+12)%12));
+
+  function identifyTriad(s){
+    if(s.size!==3) return null;
+    for(let r=0;r<12;r++){
+      if(s.has(r)&&s.has((r+4)%12)&&s.has((r+7)%12)) return {root:r,type:'maj',name:NOTES[r]};
+      if(s.has(r)&&s.has((r+3)%12)&&s.has((r+7)%12)) return {root:r,type:'min',name:NOTES[r]+'m'};
+    }
+    return null;
+  }
+  function chordName(s){
+    if(s.size===0) return 'Silence';
+    if(s.size===1) return NOTES[[...s][0]];
+    const tr=identifyTriad(s);
+    if(tr) return tr.name;
+    for(let r=0;r<12;r++){
+      if(s.size===3&&s.has(r)&&s.has((r+4)%12)&&s.has((r+8)%12)) return NOTES[r]+'+';
+      if(s.size===3&&s.has(r)&&s.has((r+3)%12)&&s.has((r+6)%12)) return NOTES[r]+'dim';
+      if(s.size===4&&s.has(r)&&s.has((r+3)%12)&&s.has((r+6)%12)&&s.has((r+9)%12)) return NOTES[r]+'dim7';
+      if(s.size===5&&[0,2,4,7,9].every(d=>s.has((r+d)%12))) return NOTES[r]+' pent.';
+      if(s.size===6&&[0,2,4,6,8,10].every(d=>s.has((r+d)%12))) return 'Whole-tone';
+    }
+    return `${s.size}-note set`;
+  }
+  function plr(tr,op){
+    if(!tr) return null;
+    const r=tr.root;
+    if(tr.type==='maj'){
+      if(op==='P') return new Set([r,(r+3)%12,(r+7)%12]);
+      if(op==='L') return new Set([(r+4)%12,(r+7)%12,(r+11)%12]);
+      if(op==='R') return new Set([(r+9)%12,r,(r+4)%12]);
+    }else{
+      if(op==='P') return new Set([r,(r+4)%12,(r+7)%12]);
+      if(op==='L') return new Set([(r+8)%12,r,(r+3)%12]);
+      if(op==='R') return new Set([(r+3)%12,(r+7)%12,(r+10)%12]);
+    }
+    return null;
+  }
+  function drawClock(){
+    const W=240,H=240,cx=120,cy=120,R=88;
+    const pos=i=>{const a=-Math.PI/2+i*Math.PI/6;return [cx+R*Math.cos(a),cy+R*Math.sin(a)]};
+    const arr=[...pcs].sort((a,b)=>a-b);
+    const tr=identifyTriad(pcs);
+    const fillCol=tr?(tr.type==='maj'?'rgba(72,86,189,0.18)':'rgba(194,82,55,0.18)'):'rgba(0,142,149,0.16)';
+    const strokeCol=tr?(tr.type==='maj'?C.c1:C.c2):C.c3;
+    let out=`<svg id="p2Clock" viewBox="0 0 ${W} ${H}" role="img" aria-label="12-note chord clock">`;
+    // Inversion mirror axis C - F#
+    out+=`<line x1="${cx}" y1="16" x2="${cx}" y2="${H-16}" stroke="${C.c2}" stroke-opacity="0.32" stroke-dasharray="4 4" stroke-width="1.2"/>`;
+    out+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${C.line}" stroke-width="1.5"/>`;
+    if(arr.length>=2){
+      const pts=arr.map(i=>pos(i).map(v=>v.toFixed(1)).join(',')).join(' ');
+      out+=arr.length>=3
+        ? `<polygon points="${pts}" fill="${fillCol}" stroke="${strokeCol}" stroke-width="2.2"/>`
+        : `<polyline points="${pts}" fill="none" stroke="${strokeCol}" stroke-width="2.2"/>`;
+    }
+    for(let i=0;i<12;i++){
+      const [x,y]=pos(i), on=pcs.has(i);
+      out+=`<g data-pc="${i}" style="cursor:pointer">`;
+      out+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${on?15:13}" fill="${on?strokeCol:C.card}" stroke="${on?strokeCol:C.line}" stroke-width="1.8"/>`;
+      out+=`<text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="middle" class="n" style="fill:${on?'#fff':C.ink};font-weight:${on?700:500}">${NOTES[i]}</text>`;
+      out+=`</g>`;
+    }
+    out+=`</svg>`;
+    $('p2Clock').outerHTML=out;
+    $('p2Clock').querySelectorAll('g[data-pc]').forEach(g=>g.onclick=()=>{
+      const p=+g.dataset.pc;
+      if(pcs.has(p)) pcs.delete(p); else pcs.add(p);
+      render();
+    });
+  }
+  function drawTonnetz(){
+    const W=300,H=180;
+    const dx=46, dy=39;
+    const tr=identifyTriad(pcs);
+    const curKey=keyOf(pcs);
+    const pKey=tr?keyOf(plr(tr,'P')):'';
+    const lKey=tr?keyOf(plr(tr,'L')):'';
+    const rKey=tr?keyOf(plr(tr,'R')):'';
+    // Grid: col c (+7 fifths), row r (up-right +4 major third => down-right +3? Let's put y going down: row r shifts (+dx/2, +dy) and pitch +4 or +3)
+    // Standard Tonnetz: right = +7 (fifth), up-right = +4 (M3), down-right = +3 (m3).
+    // If row r increases downward: node(c, r) has x = 24 + c*dx + r*(dx/2), y = 26 + r*dy, pitch = (5 + 7*c + 3*r) % 12 (Wait: going right +7, going down-right (c, r+1) = +3, going up-right (c+1, r-1) = +7 - 3 = +4! YES!)
+    const pt=(c,r)=>[18+c*dx+r*(dx/2), 26+r*dy];
+    const pc=(c,r)=>((5+7*c+3*r)%12+12)%12;
+    let out=`<svg id="p2Tonnetz" viewBox="0 0 ${W} ${H}" role="img" aria-label="Euler's Tonnetz lattice">`;
+    // Triangles:
+    // Upward triangle pointing UP? Wait: (c,r), (c+1,r), (c+1,r-1) has pitches p, p+7, p+4 -> MAJOR triad!
+    // Downward triangle: (c,r), (c+1,r), (c,r+1) has pitches p, p+7, p+3 -> MINOR triad!
+    for(let r=0;r<=3;r++){
+      for(let c=-1;c<=5;c++){
+        // Major: (c,r+1), (c+1,r+1), (c+1,r) -> pitches q, q+7, q+4 where q = pc(c,r+1)
+        const majNodes=[[c,r+1],[c+1,r+1],[c+1,r]];
+        const minNodes=[[c,r],[c+1,r],[c,r+1]];
+        for(const [nodes,kind] of [[majNodes,'maj'],[minNodes,'min']]){
+          const coords=nodes.map(([nc,nr])=>pt(nc,nr));
+          const cx=(coords[0][0]+coords[1][0]+coords[2][0])/3;
+          const cy=(coords[0][1]+coords[1][1]+coords[2][1])/3;
+          if(cx<12||cx>W-12||cy<12||cy>H-12) continue;
+          const set=new Set(nodes.map(([nc,nr])=>pc(nc,nr)));
+          const k=keyOf(set);
+          let fill='rgba(251,251,248,0.6)', stroke=C.line, sw=1, badge='';
+          if(k===curKey){
+            fill=kind==='maj'?'rgba(72,86,189,0.28)':'rgba(194,82,55,0.28)';
+            stroke=kind==='maj'?C.c1:C.c2; sw=2.2;
+          }else if(k===pKey){fill='rgba(0,142,149,0.18)';stroke=C.c3;sw=1.6;badge='P'}
+          else if(k===lKey){fill='rgba(208,144,51,0.20)';stroke=C.c4;sw=1.6;badge='L'}
+          else if(k===rKey){fill='rgba(165,69,138,0.18)';stroke=C.c5;sw=1.6;badge='R'}
+          const pstr=coords.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ');
+          out+=`<polygon points="${pstr}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" data-tri="${k}" style="cursor:pointer"/>`;
+          if(badge) out+=`<text x="${cx.toFixed(1)}" y="${(cy+4).toFixed(1)}" text-anchor="middle" class="n k" style="pointer-events:none;font-size:11px;fill:${stroke}">${badge}</text>`;
+          else if(k===curKey) out+=`<text x="${cx.toFixed(1)}" y="${(cy+4).toFixed(1)}" text-anchor="middle" class="n k" style="pointer-events:none;font-size:10.5px;fill:${stroke}">${chordName(set)}</text>`;
+        }
+      }
+    }
+    // Nodes
+    for(let r=0;r<=4;r++){
+      for(let c=-1;c<=6;c++){
+        const [x,y]=pt(c,r);
+        if(x<6||x>W-6||y<8||y>H-8) continue;
+        const p=pc(c,r), on=pcs.has(p);
+        out+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${on?10:8.5}" fill="${on?C.ink:C.card}" stroke="${on?C.ink:C.line}" stroke-width="1.2" style="pointer-events:none"/>`;
+        out+=`<text x="${x.toFixed(1)}" y="${(y+3.5).toFixed(1)}" text-anchor="middle" class="n" style="pointer-events:none;font-size:9.5px;fill:${on?'#fff':C.muted}">${NOTES[p]}</text>`;
+      }
+    }
+    out+=`</svg>`;
+    $('p2Tonnetz').outerHTML=out;
+    $('p2Tonnetz').querySelectorAll('polygon[data-tri]').forEach(el=>el.onclick=()=>{
+      pcs=new Set(el.dataset.tri.split(',').map(Number));
+      render();
+    });
+  }
+  function render(){
+    const arr=[...pcs].sort((a,b)=>a-b);
+    $('p2Name').textContent=chordName(pcs);
+    $('p2Pc').textContent=`{${arr.join(', ')}}`;
+    const z12=new Map();
+    for(let k=0;k<12;k++){
+      const s=trans(pcs,k), key=keyOf(s);
+      if(!z12.has(key)) z12.set(key,{s,name:chordName(s)});
+    }
+    const d12=new Set([...z12.keys()]);
+    for(let k=0;k<12;k++) d12.add(keyOf(inv(pcs,k)));
+    ms('p2Ms',[
+      [z12.size,`in family under 12 transpositions (stabilizer ${12/z12.size})`],
+      [d12.size,`under all 24 moves (stabilizer ${24/d12.size})`]
+    ]);
+    const curKey=keyOf(pcs);
+    $('p2Orbit').innerHTML=[...z12.entries()].map(([k,o])=>`<span class="${k===curKey?'now':''}">${o.name}</span>`).join('');
+    const tr=identifyTriad(pcs);
+    ['p2P','p2L','p2R'].forEach(id=>{$(id).disabled=!tr});
+    drawClock(); drawTonnetz();
+  }
+  $('p2Presets').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    pcs=new Set(b.dataset.set.split(',').map(Number));
+    $('p2Presets').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    render();
+  });
+  $('p2T1').onclick=()=>{pcs=trans(pcs,1);render()};
+  $('p2Inv').onclick=()=>{pcs=inv(pcs,0);render()};
+  $('p2P').onclick=()=>{const t=identifyTriad(pcs);if(t){pcs=plr(t,'P');render()}};
+  $('p2L').onclick=()=>{const t=identifyTriad(pcs);if(t){pcs=plr(t,'L');render()}};
+  $('p2R').onclick=()=>{const t=identifyTriad(pcs);if(t){pcs=plr(t,'R');render()}};
+  render();
+}
+
+/* ==========================================================================
+   PART 3: CAUCHY-FROBENIUS / POLYA COUNTER
+   ========================================================================== */
+{
+  const gcd=(a,b)=>b?gcd(b,a%b):a;
+  function choose(n,k){
+    if(k<0||k>n) return 0;
+    k=Math.min(k,n-k);
+    let r=1;
+    for(let i=1;i<=k;i++) r=r*(n-k+i)/i;
+    return Math.round(r);
+  }
+  let obj='chords12', grp='rot', nVal=8, kVal=3;
+  function fixedCount(moveType,j,N,mode,K,Colors){
+    if(moveType==='r'){
+      const d=gcd(N,j), L=N/d;
+      if(mode==='fixedK') return K%L===0 ? choose(d, K/L) : 0;
+      return Math.pow(Colors, d);
+    }else{
+      // Reflection f_j: x -> (j - x) mod N
+      let a=0, b=0; // a = 1-cycles, b = 2-cycles
+      if(N%2===1){a=1;b=(N-1)/2}
+      else if(j%2===0){a=2;b=(N-2)/2}
+      else{a=0;b=N/2}
+      if(mode==='fixedK'){
+        let s=0;
+        for(let i=0;i<=a;i++){
+          const rem=K-i;
+          if(rem>=0&&rem%2===0&&rem/2<=b) s+=choose(a,i)*choose(b,rem/2);
+        }
+        return s;
+      }
+      return Math.pow(Colors, a+b);
+    }
+  }
+  function bruteForce(N,mode,K,Colors,withFlips){
+    const raw=mode==='fixedK'?choose(N,K):Math.pow(Colors,N);
+    if(raw>70000) return null;
+    const families=new Map();
+    const canon=arr=>{
+      let best=null;
+      const check=a=>{const s=a.join('');if(best===null||s<best) best=s};
+      for(let s=0;s<N;s++){
+        const rot=new Array(N);
+        for(let i=0;i<N;i++) rot[i]=arr[(i+s)%N];
+        check(rot);
+        if(withFlips){
+          const flp=new Array(N);
+          for(let i=0;i<N;i++) flp[i]=rot[(N-i)%N];
+          check(flp);
+        }
+      }
+      return best;
+    };
+    const visit=arr=>{
+      const c=canon(arr);
+      families.set(c,(families.get(c)||0)+1);
+    };
+    if(mode==='fixedK'){
+      const arr=new Array(N).fill(0);
+      const gen=(idx,left)=>{
+        if(left===0){visit(arr);return}
+        if(N-idx<left) return;
+        arr[idx]=1; gen(idx+1,left-1);
+        arr[idx]=0; gen(idx+1,left);
+      };
+      gen(0,K);
+    }else{
+      const arr=new Array(N).fill(0);
+      const gen=idx=>{
+        if(idx===N){visit(arr);return}
+        for(let c=0;c<Colors;c++){arr[idx]=c;gen(idx+1)}
+      };
+      gen(0);
+    }
+    return families;
+  }
+  function updateSliders(){
+    const sl=$('p3Sliders');
+    if(obj==='chords12'||obj==='triads'){sl.hidden=true;return}
+    sl.hidden=false;
+    const nEl=$('p3N'), kEl=$('p3K');
+    if(obj==='rhythm'){
+      $('p3NL').textContent='Steps (n)'; nEl.min=4; nEl.max=12; nVal=Math.max(4,Math.min(12,nVal)); nEl.value=nVal;
+      $('p3KL').textContent='Hits (k)'; kEl.min=1; kEl.max=nVal-1; kVal=Math.max(1,Math.min(nVal-1,kVal)); kEl.value=kVal;
+    }else{
+      $('p3NL').textContent='Beads (n)'; nEl.min=3; nEl.max=10; nVal=Math.max(3,Math.min(10,nVal)); nEl.value=nVal;
+      $('p3KL').textContent='Colors (c)'; kEl.min=2; kEl.max=4; kVal=Math.max(2,Math.min(4,kVal)); kEl.value=kVal;
+    }
+    $('p3NO').textContent=nVal;
+    $('p3KO').textContent=kVal;
+  }
+  function render(){
+    updateSliders();
+    let N=12, mode='all', K=3, Colors=2;
+    if(obj==='chords12'){N=12;mode='all';Colors=2}
+    else if(obj==='triads'){N=12;mode='fixedK';K=3;Colors=2}
+    else if(obj==='rhythm'){N=nVal;mode='fixedK';K=kVal;Colors=2}
+    else{N=nVal;mode='all';Colors=kVal}
+    const withFlips=grp==='dih';
+    const G=withFlips?2*N:N;
+    const moves=[];
+    let sum=0;
+    for(let j=0;j<N;j++){
+      const f=fixedCount('r',j,N,mode,K,Colors);
+      moves.push({lbl:`r${j}`,f,isFlip:false}); sum+=f;
+    }
+    if(withFlips){
+      for(let j=0;j<N;j++){
+        const f=fixedCount('f',j,N,mode,K,Colors);
+        moves.push({lbl:`f${j}`,f,isFlip:true}); sum+=f;
+      }
+    }
+    const familiesCount=sum/G;
+    const raw=mode==='fixedK'?choose(N,K):Math.pow(Colors,N);
+    const bf=bruteForce(N,mode,K,Colors,withFlips);
+    $('p3Big').textContent=fmt(familiesCount);
+    ms('p3Ms',[
+      [fmt(raw),'raw arrangements'],
+      [`${fmt(sum)} \u00f7 ${G}`,'Cauchy-Frobenius average'],
+      [bf?fmt(bf.size):'skipped (>70k)','brute-force check']
+    ]);
+    // Bar chart (show non-zero moves + r0, or compact summary if many zeros)
+    const maxF=Math.max(1,...moves.map(m=>m.f));
+    const shown=moves.filter((m,idx)=>idx<6||m.f>0).slice(0,12);
+    $('p3Bars').innerHTML=shown.map(m=>{
+      const pct=m.f>0?Math.max(2,Math.log10(m.f+1)/Math.log10(maxF+1)*100):0;
+      return `<div class="row${m.isFlip?' me':''}"><span class="mono">${m.lbl}</span><div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div><em>${fmt(m.f)}</em></div>`;
+    }).join('');
+    // Sample families
+    const dotCols=[C.paper,C.c1,C.c2,C.c3];
+    const sampEl=$('p3Samples');
+    if(bf){
+      // Pick up to 8 interesting families (mix of small and full orbits)
+      const list=[...bf.entries()].sort((a,b)=>a[1]-b[1]);
+      const picks=[];
+      if(list.length<=8) picks.push(...list);
+      else{
+        picks.push(list[0],list[1],list[2],list[Math.floor(list.length*0.3)],list[Math.floor(list.length*0.6)],list[list.length-3],list[list.length-2],list[list.length-1]);
+      }
+      sampEl.innerHTML=picks.map(([pat,sz])=>{
+        const dots=[...pat].map(ch=>`<i style="background:${dotCols[+ch]||C.ink}"></i>`).join('');
+        return `<span class="sample-chip"><span class="sample-dots">${dots}</span><span>&times;${sz}</span></span>`;
+      }).join('');
+    }else{
+      sampEl.innerHTML='<span class="sub" style="font-size:13px">Too many raw arrangements for live brute-force listing; Cauchy-Frobenius formula remains exact.</span>';
+    }
+  }
+  $('p3Objs').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    obj=b.dataset.obj;
+    if(obj==='rhythm'){nVal=8;kVal=3}
+    if(obj==='necklace'){nVal=6;kVal=2}
+    $('p3Objs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    render();
+  });
+  $('p3Grp').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    grp=b.dataset.g;
+    $('p3Grp').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    render();
+  });
+  $('p3N').oninput=e=>{nVal=+e.target.value;render()};
+  $('p3K').oninput=e=>{kVal=+e.target.value;render()};
+  render();
+}
+
+/* ==========================================================================
+   PART 4: ALL 17 WALLPAPER GROUPS + 7 FRIEZES + QUIZ
+   ========================================================================== */
+{
+  let cur='p4m', showSym=true;
+  const cv=$('p4Canvas');
+  const flagPreset=()=>[
+    {pts:[[.14,.08],[.14,.28],[.32,.21],[.14,.17]],color:C.ink,fill:'rgba(72,86,189,0.22)',width:2},
+    {pts:[[.14,.08],[.23,.06]],color:C.c2,width:2.2}
+  ];
+  const birdPreset=()=>[
+    {pts:[[.12,.14],[.26,.09],[.36,.22],[.22,.20],[.27,.30],[.12,.14]],color:C.c3,fill:'rgba(0,142,149,0.18)',width:1.9},
+    {pts:[[.24,.13],[.30,.15]],color:C.c2,width:2.2}
+  ];
+  let strokes=flagPreset();
+  const btnWrap=$('p4Btns');
+  btnWrap.innerHTML=WP_LIST.map(g=>`<button type="button" data-wp="${g}" aria-pressed="${g===cur}">${g}</button>`).join('');
+  function draw(){
+    renderWallpaper(cv,cur,strokes,{showSym});
+    const g=WP[cur];
+    $('p4Desc').innerHTML=`<b>${cur}</b> (${g.lat} cell, ${g.ops.length} ${g.ops.length===1?'copy':'copies'}/cell): ${g.desc}`;
+  }
+  btnWrap.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    cur=b.dataset.wp;
+    btnWrap.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    draw();
+  });
+  $('p4Flag').onclick=()=>{strokes=flagPreset();draw()};
+  $('p4Bird').onclick=()=>{strokes=birdPreset();draw()};
+  $('p4Clear').onclick=()=>{strokes=[];draw()};
+  $('p4Over').onclick=e=>{showSym=!showSym;e.target.setAttribute('aria-pressed',showSym);draw()};
+  let drawing=null;
+  const ptUV=e=>{
+    const r=cv.getBoundingClientRect();
+    const lat=LATTICES[WP[cur].lat];
+    return xyToUV(lat,e.clientX-r.left,e.clientY-r.top,r.width*0.5,r.height*0.5,lat.scale);
+  };
+  cv.addEventListener('pointerdown',e=>{
+    cv.setPointerCapture(e.pointerId);
+    const p=ptUV(e);
+    drawing={pts:[p],color:C.ink,width:2.2};
+    strokes.push(drawing);
+    draw();
+  });
+  cv.addEventListener('pointermove',e=>{
+    if(!drawing) return;
+    drawing.pts.push(ptUV(e));
+    draw();
+  });
+  cv.addEventListener('pointerup',()=>{drawing=null});
+  window.addEventListener('resize',draw);
+  draw();
+
+  // 7 Frieze patterns with Conway nicknames (IUCr notation)
+  const FRIEZES=[
+    {name:'Hop',code:'p1',ops:[[1,1,0]]},
+    {name:'Step',code:'p11g',ops:[[1,1,0],[1,-1,0.5]]},
+    {name:'Sidle',code:'p1m1',ops:[[1,1,0],[-1,1,0]]},
+    {name:'Jump',code:'p11m',ops:[[1,1,0],[1,-1,0]]},
+    {name:'Spinning hop',code:'p2',ops:[[1,1,0],[-1,-1,0.5]]},
+    {name:'Spinning sidle',code:'p2mg',ops:[[1,1,0],[-1,1,0],[1,-1,0.5],[-1,-1,0.5]]},
+    {name:'Spinning jump',code:'p2mm',ops:[[1,1,0],[-1,1,0],[1,-1,0],[-1,-1,0]]}
+  ];
+  $('p4Frieze').innerHTML=FRIEZES.map(f=>{
+    let paths='';
+    for(let k=0;k<7;k++){
+      for(const [sx,sy,dx] of f.ops){
+        const cx=18+(k+dx)*34, cy=17;
+        // Asymmetric footprint/flag motif inside [-11,11] x [-11,11]
+        const pts=[[2,-10],[2,-2],[10,-4],[4,-8]].map(([px,py])=>`${(cx+sx*px).toFixed(1)},${(cy+sy*py).toFixed(1)}`).join(' ');
+        paths+=`<polygon points="${pts}" fill="${sx*sy>0?'rgba(72,86,189,0.28)':'rgba(194,82,55,0.28)'}" stroke="${sx*sy>0?C.c1:C.c2}" stroke-width="1.3"/>`;
+      }
+    }
+    return `<div class="frieze-item"><div class="flab"><b>${f.name}</b><span>${f.code}</span></div><svg viewBox="0 0 240 34" role="img" aria-label="${f.name} frieze pattern (${f.code})"><line x1="0" y1="17" x2="240" y2="17" stroke="${C.line}" stroke-dasharray="3 3"/>${paths}</svg></div>`;
+  }).join('');
+
+  // Wallpaper quiz
+  const Q_POOL=['p1','p2','pm','p4','p4m','p3','p6m','pgg'];
+  let qAns='p4m', qHint=false;
+  function newQuiz(){
+    qAns=Q_POOL[Math.floor(Math.random()*Q_POOL.length)];
+    qHint=false;
+    const opts=[qAns];
+    while(opts.length<4){
+      const cand=Q_POOL[Math.floor(Math.random()*Q_POOL.length)];
+      if(!opts.includes(cand)) opts.push(cand);
+    }
+    opts.sort(()=>Math.random()-0.5);
+    $('p4QuizOpts').innerHTML=opts.map(o=>`<button type="button" class="sm mono" data-qo="${o}">${o}</button>`).join('');
+    $('p4QuizRes').textContent='Pick the matching wallpaper group.';
+    drawQuiz();
+    $('p4QuizOpts').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      const pick=b.dataset.qo;
+      qHint=true; drawQuiz();
+      $('p4QuizOpts').querySelectorAll('button').forEach(x=>{
+        x.classList.toggle('ok',x.dataset.qo===qAns);
+        x.classList.toggle('no',x.dataset.qo===pick&&pick!==qAns);
+      });
+      $('p4QuizRes').innerHTML=`<b>${pick===qAns?'Correct!':'That one is '+qAns+'.'}</b> ${WP[qAns].desc}`;
+    });
+  }
+  function drawQuiz(){
+    renderWallpaper($('p4QuizC'),qAns,flagPreset(),{showSym:qHint,scale:44});
+  }
+  $('p4QuizHint').onclick=()=>{qHint=!qHint;drawQuiz()};
+  $('p4QuizNext').onclick=newQuiz;
+  newQuiz();
+}
+
+/* ==========================================================================
+   PART 5: INTERACTIVE 3D PLATONIC SOLIDS VIEWER
+   ========================================================================== */
+{
+  const PHI=(1+Math.sqrt(5))/2;
+  const norm=v=>{const l=Math.hypot(v[0],v[1],v[2])||1;return [v[0]/l,v[1]/l,v[2]/l]};
+  const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+  const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  function orientFaces(verts,faces){
+    return faces.map(f=>{
+      const c=[0,0,0];
+      f.forEach(i=>{c[0]+=verts[i][0];c[1]+=verts[i][1];c[2]+=verts[i][2]});
+      const n=cross(sub(verts[f[1]],verts[f[0]]),sub(verts[f[2]],verts[f[0]]));
+      return dot(n,c)<0 ? [...f].reverse() : f;
+    });
+  }
+  function buildSolid(rawV,rawF,rotCount,axes){
+    const verts=rawV.map(norm);
+    const faces=orientFaces(verts,rawF);
+    const edgeSet=new Set();
+    faces.forEach(f=>{
+      for(let i=0;i<f.length;i++){
+        const a=f[i],b=f[(i+1)%f.length];
+        edgeSet.add(a<b?`${a},${b}`:`${b},${a}`);
+      }
+    });
+    const edges=[...edgeSet].map(s=>s.split(',').map(Number));
+    return {verts,faces,edges,V:verts.length,E:edges.length,F:faces.length,rotCount,axes};
+  }
+  // Exact Platonic solids
+  const TET=buildSolid(
+    [[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]],
+    [[0,1,2],[0,3,1],[0,2,3],[1,3,2]],
+    12,
+    [{label:'4 \u00d7 3-fold (vertex\u2013face)',ord:3,cnt:4,axis:norm([1,1,1])},
+     {label:'3 \u00d7 2-fold (edge\u2013edge)',ord:2,cnt:3,axis:[1,0,0]}]
+  );
+  const CUBE=buildSolid(
+    [[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]],
+    [[0,3,2,1],[4,5,6,7],[0,1,5,4],[2,3,7,6],[1,2,6,5],[0,4,7,3]],
+    24,
+    [{label:'3 \u00d7 4-fold (face\u2013face)',ord:4,cnt:3,axis:[0,1,0]},
+     {label:'4 \u00d7 3-fold (vertex\u2013vertex)',ord:3,cnt:4,axis:norm([1,1,1])},
+     {label:'6 \u00d7 2-fold (edge\u2013edge)',ord:2,cnt:6,axis:norm([1,1,0])}]
+  );
+  const OCT=buildSolid(
+    [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]],
+    [[0,2,4],[2,1,4],[1,3,4],[3,0,4],[2,0,5],[1,2,5],[3,1,5],[0,3,5]],
+    24,
+    [{label:'3 \u00d7 4-fold (vertex\u2013vertex)',ord:4,cnt:3,axis:[0,1,0]},
+     {label:'4 \u00d7 3-fold (face\u2013face)',ord:3,cnt:4,axis:norm([1,1,1])},
+     {label:'6 \u00d7 2-fold (edge\u2013edge)',ord:2,cnt:6,axis:norm([1,1,0])}]
+  );
+  const icoV=[
+    [-1,PHI,0],[1,PHI,0],[-1,-PHI,0],[1,-PHI,0],
+    [0,-1,PHI],[0,1,PHI],[0,-1,-PHI],[0,1,-PHI],
+    [PHI,0,-1],[PHI,0,1],[-PHI,0,-1],[-PHI,0,1]
+  ];
+  const icoF=[
+    [0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],
+    [1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],
+    [3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],
+    [4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]
+  ];
+  const ICO=buildSolid(
+    icoV,icoF,60,
+    [{label:'6 \u00d7 5-fold (vertex\u2013vertex)',ord:5,cnt:6,axis:norm([0,1,PHI])},
+     {label:'10 \u00d7 3-fold (face\u2013face)',ord:3,cnt:10,axis:norm([1,1,1])},
+     {label:'15 \u00d7 2-fold (edge\u2013edge)',ord:2,cnt:15,axis:[0,0,1]}]
+  );
+  // Dodecahedron as exact dual of icosahedron (face centroids of ICO, 12 pentagonal faces around each ICO vertex)
+  const dodV=ICO.faces.map(f=>{
+    const s=[0,0,0];
+    f.forEach(i=>{s[0]+=ICO.verts[i][0];s[1]+=ICO.verts[i][1];s[2]+=ICO.verts[i][2]});
+    return norm(s);
+  });
+  const dodF=ICO.verts.map((v,vi)=>{
+    const adj=[];
+    ICO.faces.forEach((f,fi)=>{if(f.includes(vi)) adj.push(fi)});
+    // Sort adj cyclically around axis v
+    const ref=Math.abs(v[0])<0.9?[1,0,0]:[0,1,0];
+    const u1=norm(cross(v,ref)), u2=cross(v,u1);
+    adj.sort((a,b)=>Math.atan2(dot(dodV[a],u2),dot(dodV[a],u1))-Math.atan2(dot(dodV[b],u2),dot(dodV[b],u1)));
+    return adj;
+  });
+  const DOD=buildSolid(
+    dodV,dodF,60,
+    [{label:'6 \u00d7 5-fold (face\u2013face)',ord:5,cnt:6,axis:norm([0,1,PHI])},
+     {label:'10 \u00d7 3-fold (vertex\u2013vertex)',ord:3,cnt:10,axis:norm([1,1,1])},
+     {label:'15 \u00d7 2-fold (edge\u2013edge)',ord:2,cnt:15,axis:[0,0,1]}]
+  );
+  const SOLIDS={tet:TET,cube:CUBE,oct:OCT,dod:DOD,ico:ICO};
+  // 3x3 rotation matrix helpers
+  const mulM=(A,B)=>[0,1,2].map(r=>[0,1,2].map(c=>A[r][0]*B[0][c]+A[r][1]*B[1][c]+A[r][2]*B[2][c]));
+  const appM=(M,v)=>[M[0][0]*v[0]+M[0][1]*v[1]+M[0][2]*v[2], M[1][0]*v[0]+M[1][1]*v[1]+M[1][2]*v[2], M[2][0]*v[0]+M[2][1]*v[1]+M[2][2]*v[2]];
+  function rotAxis(u,ang){
+    const [x,y,z]=norm(u), c=Math.cos(ang), s=Math.sin(ang), t=1-c;
+    return [
+      [t*x*x+c, t*x*y-s*z, t*x*z+s*y],
+      [t*x*y+s*z, t*y*y+c, t*y*z-s*x],
+      [t*x*z-s*y, t*y*z+s*x, t*z*z+c]
+    ];
+  }
+  let curKey='cube', rotM=mulM(rotAxis([1,0,0],0.48),rotAxis([0,1,0],0.62));
+  let activeAxis=null, anim=null;
+  const cv=$('p5Canvas');
+  function draw(){
+    const {ctx,w,h}=fitCanvas(cv);
+    ctx.fillStyle=C.paper; ctx.fillRect(0,0,w,h);
+    const S=SOLIDS[curKey];
+    const R=Math.min(w,h)*0.36;
+    const cx=w/2, cy=h/2;
+    const persp=v=>{const z=v[2]+3.6; const k=3.6/z; return [cx+v[0]*R*k, cy-v[1]*R*k, v[2]]};
+    const tv=S.verts.map(v=>appM(rotM,v));
+    const pv=tv.map(persp);
+    // Optional back half of active axis
+    if(activeAxis){
+      const a=appM(rotM,activeAxis);
+      const p1=persp([a[0]*1.32,a[1]*1.32,a[2]*1.32]);
+      const p2=persp([-a[0]*1.32,-a[1]*1.32,-a[2]*1.32]);
+      ctx.save();
+      ctx.strokeStyle=C.c1; ctx.lineWidth=2.4; ctx.setLineDash([5,4]);
+      ctx.beginPath(); ctx.moveTo(p1[0],p1[1]); ctx.lineTo(p2[0],p2[1]); ctx.stroke();
+      ctx.restore();
+    }
+    const light=norm([0.45,0.65,0.9]);
+    const faceList=S.faces.map(f=>{
+      let mz=0;
+      f.forEach(i=>{mz+=tv[i][2]});
+      mz/=f.length;
+      const n=norm(cross(sub(tv[f[1]],tv[f[0]]),sub(tv[f[2]],tv[f[0]])));
+      return {f,mz,n};
+    }).sort((a,b)=>a.mz-b.mz);
+    for(const {f,n} of faceList){
+      if(n[2]<-0.15) continue;
+      const shade=Math.max(0.15,Math.min(1,0.42+0.55*dot(n,light)));
+      const lum=Math.round(245-shade*44);
+      ctx.beginPath();
+      f.forEach((vi,k)=>k?ctx.lineTo(pv[vi][0],pv[vi][1]):ctx.moveTo(pv[vi][0],pv[vi][1]));
+      ctx.closePath();
+      ctx.fillStyle=`rgba(${lum-10},${lum-6},${Math.min(255,lum+8)},0.92)`;
+      ctx.fill();
+      ctx.strokeStyle=C.ink; ctx.lineWidth=1.45; ctx.stroke();
+    }
+    if(activeAxis){
+      const a=appM(rotM,activeAxis);
+      const p1=persp([a[0]*1.32,a[1]*1.32,a[2]*1.32]);
+      const p2=persp([-a[0]*1.32,-a[1]*1.32,-a[2]*1.32]);
+      ctx.save();
+      ctx.strokeStyle=C.c1; ctx.lineWidth=2.5;
+      ctx.beginPath();
+      if(p1[2]>=0){ctx.moveTo(cx,cy);ctx.lineTo(p1[0],p1[1])}
+      if(p2[2]>=0){ctx.moveTo(cx,cy);ctx.lineTo(p2[0],p2[1])}
+      ctx.stroke();
+      [p1,p2].forEach(p=>{ctx.fillStyle=C.c1;ctx.beginPath();ctx.arc(p[0],p[1],4.5,0,Math.PI*2);ctx.fill()});
+      ctx.restore();
+    }
+  }
+  function selectSolid(k){
+    curKey=k; activeAxis=null; anim=null;
+    const S=SOLIDS[k];
+    $('p5Solids').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===k));
+    $('p5Big').textContent=S.rotCount;
+    $('p5Tag').textContent=`rotations, ${S.rotCount*2} with mirrors`;
+    ms('p5Ms',[
+      [S.V,'corners (V)'],
+      [S.E,'edges (E)'],
+      [S.F,'faces (F)'],
+      [S.V-S.E+S.F,'V \u2212 E + F']
+    ]);
+    const terms=['1 (do nothing)',...S.axes.map(a=>`${a.cnt}\u00d7${a.ord-1}`)];
+    $('p5Sum').innerHTML=`Turn count: <b>${terms.join(' + ')} = ${S.rotCount}</b>`;
+    $('p5Axes').innerHTML=S.axes.map((a,i)=>`<button type="button" class="sm act-i" data-ax="${i}">${a.label}</button>`).join('');
+    $('p5Axes').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      const a=S.axes[+b.dataset.ax];
+      activeAxis=a.axis;
+      const target=2*Math.PI/a.ord;
+      if(RM){rotM=mulM(rotM,rotAxis(a.axis,target));draw();return}
+      const base=rotM, t0=performance.now(), dur=620;
+      anim={base,axis:a.axis,target,t0,dur};
+      const tick=now=>{
+        if(!anim) return;
+        const p=Math.min(1,(now-anim.t0)/anim.dur);
+        const ease=p<0.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+        rotM=mulM(anim.base,rotAxis(anim.axis,anim.target*ease));
+        draw();
+        if(p<1) requestAnimationFrame(tick); else anim=null;
+      };
+      requestAnimationFrame(tick);
+    });
+    draw();
+  }
+  $('p5Solids').querySelectorAll('button').forEach(b=>b.onclick=()=>selectSolid(b.dataset.s));
+  let drag=false, lx=0, ly=0;
+  cv.addEventListener('pointerdown',e=>{drag=true;anim=null;lx=e.clientX;ly=e.clientY;cv.setPointerCapture(e.pointerId)});
+  cv.addEventListener('pointermove',e=>{
+    if(!drag) return;
+    const dx=e.clientX-lx, dy=e.clientY-ly; lx=e.clientX; ly=e.clientY;
+    rotM=mulM(rotAxis([0,1,0],dx*0.011),mulM(rotAxis([1,0,0],dy*0.011),rotM));
+    draw();
+  });
+  cv.addEventListener('pointerup',()=>{drag=false});
+  window.addEventListener('resize',draw);
+  selectSolid('cube');
+}
+
+/* ==========================================================================
+   PART 6: RUBIK'S CUBE FACTOR BUILDER + GOD'S NUMBER + 3x3 TORUS COMMUTATOR
+   ========================================================================== */
+{
+  const FAC={
+    cperm:{val:40320n,why:'8! = 40,320 ways to place the 8 corners.'},
+    cori:{val:2187n,why:'3\u2077 = 2,187 legal corner twists (8th corner is forced).'},
+    eperm:{val:479001600n,why:'12! = 479,001,600 ways to place the 12 edges.'},
+    eori:{val:2048n,why:'2\u00b9\u00b9 = 2,048 legal edge flips (12th edge is forced).'},
+    par:{div:2n,why:'\u00f7 2 because corner and edge permutations share parity.'}
+  };
+  const on={cperm:true,cori:true,eperm:true,eori:true,par:true};
+  let lastTouched='All five constraints active: exact reachable positions.';
+  function renderFac(){
+    let prod=1n;
+    if(on.cperm) prod*=FAC.cperm.val;
+    if(on.cori) prod*=FAC.cori.val;
+    if(on.eperm) prod*=FAC.eperm.val;
+    if(on.eori) prod*=FAC.eori.val;
+    if(on.par&&prod%2n===0n) prod/=2n;
+    $('p6Exact').textContent=fmtBig(prod);
+    $('p6Why').textContent=lastTouched;
+    const num=Number(prod);
+    const secsPerYr=365.2425*86400;
+    const yrs=num/secsPerYr;
+    const univ=num/4.35e17;
+    const fmtSci=v=>v>=1e6?`${(v/Math.pow(10,Math.floor(Math.log10(v)))).toFixed(2)} \u00d7 10${toSup(Math.floor(Math.log10(v)))}`:(v>=10?fmt(v,0):v.toFixed(2));
+    ms('p6Ms',[
+      [fmtSci(yrs),'years at 1 position/sec'],
+      [univ>=1?`\u2248 ${fmtSci(univ)}\u00d7`:`${(univ*100).toExponential(1)}%`,'age of the universe (4.35 \u00d7 10\u00b9\u2077 s)']
+    ]);
+  }
+  $('p6Factors').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.f;
+    on[k]=!on[k];
+    b.setAttribute('aria-pressed',on[k]);
+    lastTouched=(on[k]?'Included: ':'Removed: ')+FAC[k].why;
+    renderFac();
+  });
+  renderFac();
+
+  // God's number distance table (cube20.org, HTM 0..20)
+  const DIST=[
+    [0,1,false,'1'],[1,18,false,'18'],[2,243,false,'243'],[3,3240,false,'3,240'],
+    [4,43239,false,'43,239'],[5,574908,false,'574,908'],[6,7618438,false,'7,618,438'],
+    [7,100803036,false,'100,803,036'],[8,1332343288,false,'1,332,343,288'],
+    [9,17596479795,false,'17,596,479,795'],[10,232248063316,false,'232,248,063,316'],
+    [11,3063288809012,false,'3.06 \u00d7 10\u00b9\u00b2'],[12,40374425656248,false,'4.04 \u00d7 10\u00b9\u00b3'],
+    [13,531653418284628,false,'5.32 \u00d7 10\u00b9\u2074'],[14,6989320578825358,false,'6.99 \u00d7 10\u00b9\u2075'],
+    [15,91365146187124313,false,'9.14 \u00d7 10\u00b9\u2076'],
+    [16,1.1e18,true,'\u2248 1.1 \u00d7 10\u00b9\u2078 (est.)'],[17,1.2e19,true,'\u2248 1.2 \u00d7 10\u00b9\u2079 (est.)'],
+    [18,2.9e19,true,'\u2248 2.9 \u00d7 10\u00b9\u2079 (est.)'],[19,1.5e18,true,'\u2248 1.5 \u00d7 10\u00b9\u2078 (est.)'],
+    [20,4.9e8,true,'\u2248 4.9 \u00d7 10\u2078 (est.)']
+  ];
+  {
+    const W=460,H=172,pl=38,pr=10,pt=12,pb=28,pw=W-pl-pr,ph=H-pt-pb;
+    const maxLog=20;
+    const bw=pw/DIST.length;
+    let out=`<svg id="p6Chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Rubik's Cube distance distribution">`;
+    out+=`<defs><pattern id="hatch" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="rgba(72,86,189,0.22)"/><line x1="0" y1="0" x2="0" y2="6" stroke="${C.c1}" stroke-width="2"/></pattern></defs>`;
+    for(const exp of [0,5,10,15,20]){
+      const y=pt+ph*(1-exp/maxLog);
+      out+=`<line x1="${pl}" y1="${y.toFixed(1)}" x2="${W-pr}" y2="${y.toFixed(1)}" stroke="${C.line}" stroke-width="1"/>`;
+      out+=`<text x="${pl-5}" y="${(y+4).toFixed(1)}" text-anchor="end" class="n">10${exp===0?'\u2070':exp===5?'\u2075':exp===10?'\u00b9\u2070':exp===15?'\u00b9\u2075':'\u00b2\u2070'}</text>`;
+    }
+    DIST.forEach(([d,cnt,est,lbl],i)=>{
+      const lg=Math.max(0.35,Math.log10(cnt));
+      const bh=ph*(lg/maxLog), x=pl+i*bw+2, y=pt+ph-bh;
+      const fill=est?'url(#hatch)':C.c1;
+      out+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(bw-4).toFixed(1)}" height="${bh.toFixed(1)}" rx="2" fill="${fill}" stroke="${C.c1}" stroke-width="0.7" data-di="${i}" style="cursor:pointer"/>`;
+      if(d%2===0||d===19) out+=`<text x="${(x+(bw-4)/2).toFixed(1)}" y="${H-10}" text-anchor="middle" class="n">${d}</text>`;
+    });
+    out+=`</svg>`;
+    $('p6Chart').outerHTML=out;
+    $('p6Chart').querySelectorAll('rect[data-di]').forEach(r=>{
+      const show=()=>{const [d,,est,lbl]=DIST[+r.dataset.di]; $('p6Hover').innerHTML=`Distance <b>${d}</b> moves: <b>${lbl}</b> ${est?'(cube20.org estimate)':'(exact)'}.`};
+      r.addEventListener('mouseenter',show);
+      r.addEventListener('click',show);
+    });
+  }
+
+  // 3x3 sliding torus commutator
+  let grid=[1,2,3,4,5,6,7,8,9], hist=[];
+  function stepTorus(m){
+    const g=[...grid];
+    if(m==='R'){g[0]=grid[2];g[1]=grid[0];g[2]=grid[1]}
+    if(m==='Rp'){g[0]=grid[1];g[1]=grid[2];g[2]=grid[0]}
+    if(m==='C'){g[0]=grid[6];g[3]=grid[0];g[6]=grid[3]}
+    if(m==='Cp'){g[0]=grid[3];g[3]=grid[6];g[6]=grid[0]}
+    grid=g; hist.push(m.replace('p','\u2032'));
+    renderTorus();
+  }
+  function renderTorus(){
+    let outCnt=0;
+    $('p6Grid').innerHTML=grid.map((val,i)=>{
+      const out=val!==i+1; if(out) outCnt++;
+      const cls=['torus-cell'];
+      if(out) cls.push('out');
+      if(i<3) cls.push('toprow');
+      if(i%3===0) cls.push('leftcol');
+      return `<div class="${cls.join(' ')}">${val}</div>`;
+    }).join('');
+    $('p6TLog').innerHTML=hist.length
+      ? `Moves: <b>${hist.slice(-12).join(' ')}</b> &middot; <b>${outCnt}</b> of 9 tiles out of place.`
+      : 'Solved (0 out of place).';
+  }
+  document.querySelectorAll('[data-tm]').forEach(b=>b.onclick=()=>stepTorus(b.dataset.tm));
+  $('p6TReset').onclick=()=>{grid=[1,2,3,4,5,6,7,8,9];hist=[];renderTorus()};
+  $('p6Comm').onclick=()=>{
+    const seq=['R','C','Rp','Cp'];
+    if(RM){seq.forEach(stepTorus);return}
+    seq.forEach((m,i)=>setTimeout(()=>stepTorus(m),i*260));
+  };
+  renderTorus();
+}
+
+/* ==========================================================================
+   PART 7: NOETHER 2-BODY LEAPFROG SIMULATOR + PIROUETTE
+   ========================================================================== */
+{
+  const M1=1.0, M2=0.35, EPS2=0.14*0.14, DT=0.001, K_SPACE=0.22, ANISO_Y=1.35;
+  let s, running=true, trail1=[], trail2=[];
+  let bTime=false, bSpace=false, bRot=false;
+  let E0=0, L0=0;
+
+  function gravG(t){return bTime ? 1+0.35*Math.sin(2.4*t) : 1.0}
+  function accel(st){
+    const dx=st.x2-st.x1, dy=st.y2-st.y1;
+    const ay=bRot?ANISO_Y:1.0;
+    const r2=dx*dx+ay*ay*dy*dy+EPS2;
+    const inv3=gravG(st.t)/(r2*Math.sqrt(r2));
+    // Force on 1 from 2: F1x = G m1 m2 dx / r³, F1y = G m1 m2 ay² dy / r³
+    let ax1=M2*dx*inv3, ay1=M2*ay*ay*dy*inv3;
+    let ax2=-M1*dx*inv3, ay2=-M1*ay*ay*dy*inv3;
+    if(bSpace){
+      // Static radial harmonic potential V_ext = 0.5 * K * (r1² + r2²):
+      // Conserves E (time-independent) and L (radial torque = 0), breaks P since M1 != M2!
+      ax1-=K_SPACE*st.x1/M1; ay1-=K_SPACE*st.y1/M1;
+      ax2-=K_SPACE*st.x2/M2; ay2-=K_SPACE*st.y2/M2;
+    }
+    return [ax1,ay1,ax2,ay2];
+  }
+  function invariants(st){
+    const K=0.5*M1*(st.vx1*st.vx1+st.vy1*st.vy1)+0.5*M2*(st.vx2*st.vx2+st.vy2*st.vy2);
+    const dx=st.x2-st.x1, dy=st.y2-st.y1;
+    const ay=bRot?ANISO_Y:1.0;
+    let V=-gravG(st.t)*M1*M2/Math.sqrt(dx*dx+ay*ay*dy*dy+EPS2);
+    if(bSpace) V+=0.5*K_SPACE*(st.x1*st.x1+st.y1*st.y1+st.x2*st.x2+st.y2*st.y2);
+    const Px=M1*st.vx1+M2*st.vx2, Py=M1*st.vy1+M2*st.vy2;
+    const P=Math.hypot(Px,Py);
+    const L=M1*(st.x1*st.vy1-st.y1*st.vx1)+M2*(st.x2*st.vy2-st.y2*st.vx2);
+    return {E:K+V,P,L};
+  }
+  function stepLeapfrog(st){
+    const [ax1,ay1,ax2,ay2]=accel(st);
+    st.vx1+=0.5*DT*ax1; st.vy1+=0.5*DT*ay1;
+    st.vx2+=0.5*DT*ax2; st.vy2+=0.5*DT*ay2;
+    st.x1+=DT*st.vx1; st.y1+=DT*st.vy1;
+    st.x2+=DT*st.vx2; st.y2+=DT*st.vy2;
+    st.t+=DT;
+    const [bx1,by1,bx2,by2]=accel(st);
+    st.vx1+=0.5*DT*bx1; st.vy1+=0.5*DT*by1;
+    st.vx2+=0.5*DT*bx2; st.vy2+=0.5*DT*by2;
+  }
+  function resetOrbit(){
+    const r0=1.55, vc=Math.sqrt((M1+M2)/r0)*0.84;
+    s={
+      t:0,
+      x1:-r0*M2/(M1+M2), y1:0, vx1:0, vy1:-vc*M2/(M1+M2),
+      x2:r0*M1/(M1+M2), y2:0, vx2:0, vy2:vc*M1/(M1+M2)
+    };
+    const inv0=invariants(s);
+    E0=inv0.E; L0=inv0.L;
+    trail1=[]; trail2=[];
+    drawOrbit();
+  }
+  function rebaseline(){
+    const inv0=invariants(s);
+    E0=inv0.E; L0=inv0.L;
+  }
+  function drawOrbit(){
+    const cv=$('p7Orbit');
+    const {ctx,w,h}=fitCanvas(cv);
+    ctx.fillStyle=C.night; ctx.fillRect(0,0,w,h);
+    const sc=Math.min(w,h)*0.24, cx=w/2, cy=h/2;
+    // Subtle crosshair at origin
+    ctx.strokeStyle='rgba(255,255,255,0.12)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(cx-12,cy); ctx.lineTo(cx+12,cy); ctx.moveTo(cx,cy-12); ctx.lineTo(cx,cy+12); ctx.stroke();
+    const drawTrail=(tr,col)=>{
+      if(tr.length<2) return;
+      ctx.beginPath();
+      tr.forEach(([x,y],i)=>{const px=cx+x*sc, py=cy-y*sc; i?ctx.lineTo(px,py):ctx.moveTo(px,py)});
+      ctx.strokeStyle=col; ctx.lineWidth=1.8; ctx.stroke();
+    };
+    drawTrail(trail1,'rgba(122,138,245,0.55)');
+    drawTrail(trail2,'rgba(240,136,102,0.65)');
+    // Stars
+    const p1=[cx+s.x1*sc,cy-s.y1*sc], p2=[cx+s.x2*sc,cy-s.y2*sc];
+    ctx.fillStyle='#8c9bff'; ctx.beginPath(); ctx.arc(p1[0],p1[1],8,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#ff9a76'; ctx.beginPath(); ctx.arc(p2[0],p2[1],5.5,0,Math.PI*2); ctx.fill();
+    const inv=invariants(s);
+    const dE=Math.abs((inv.E-E0)/E0)*100;
+    const dL=Math.abs((inv.L-L0)/L0)*100;
+    const fmtPct=v=>v<0.005?'0.00%':(v<1?v.toFixed(2)+'%':v.toFixed(1)+'%');
+    ms('p7Ms',[
+      [fmtPct(dE),bTime?'Energy drift (BROKEN)':'Energy drift'],
+      [inv.P<1e-4?'0.000':inv.P.toFixed(3),bSpace?'Momentum |P| (BROKEN)':'Momentum |P|'],
+      [fmtPct(dL),bRot?'Angular mom. drift (BROKEN)':'Angular momentum drift']
+    ]);
+  }
+  $('p7Play').onclick=e=>{running=!running;e.target.textContent=running?'Pause':'Play';e.target.setAttribute('aria-pressed',running)};
+  $('p7Reset').onclick=resetOrbit;
+  $('p7Time').onchange=e=>{bTime=e.target.checked;rebaseline()};
+  $('p7Space').onchange=e=>{bSpace=e.target.checked;rebaseline()};
+  $('p7Rot').onchange=e=>{bRot=e.target.checked;rebaseline()};
+  resetOrbit();
+  let lastT=0;
+  function loop(now){
+    if(running&&!RM){
+      for(let i=0;i<22;i++) stepLeapfrog(s);
+      trail1.push([s.x1,s.y1]); trail2.push([s.x2,s.y2]);
+      if(trail1.length>260){trail1.shift();trail2.shift()}
+      drawOrbit();
+    }else if(running&&RM&&now-lastT>350){
+      lastT=now;
+      for(let i=0;i<60;i++) stepLeapfrog(s);
+      trail1.push([s.x1,s.y1]); trail2.push([s.x2,s.y2]);
+      if(trail1.length>120){trail1.shift();trail2.shift()}
+      drawOrbit();
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  // Pirouette tool
+  const I_BODY=1.0, M_ARMS=7.0, R0=0.60, I0=I_BODY+M_ARMS*R0*R0, L_CONST=I0*2*Math.PI;
+  let pirAng=0, pirR=0.60;
+  function updatePir(){
+    pirR=+$('p7Arm').value;
+    $('p7ArmO').textContent=pirR.toFixed(2)+' m';
+    const I=I_BODY+M_ARMS*pirR*pirR;
+    const freq=I0/I; // turns/s
+    ms('p7PirMs',[
+      [freq.toFixed(2)+' turns/s','spin rate'],
+      [I.toFixed(2)+' kg\u00b7m\u00b2','moment of inertia'],
+      [L_CONST.toFixed(1)+' kg\u00b7m\u00b2/s','angular momentum (fixed)']
+    ]);
+  }
+  function drawPir(){
+    const cv=$('p7PirC');
+    const {ctx,w,h}=fitCanvas(cv);
+    ctx.fillStyle=C.paper; ctx.fillRect(0,0,w,h);
+    const cx=w/2, cy=h/2, armPx=12+((pirR-0.15)/0.65)*28;
+    ctx.save();
+    ctx.translate(cx,cy); ctx.rotate(pirAng);
+    // Arms
+    ctx.strokeStyle=C.c1; ctx.lineWidth=4; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(-armPx,0); ctx.lineTo(armPx,0); ctx.stroke();
+    // Hands
+    ctx.fillStyle=C.c2;
+    ctx.beginPath(); ctx.arc(-armPx,0,4.5,0,Math.PI*2); ctx.arc(armPx,0,4.5,0,Math.PI*2); ctx.fill();
+    // Torso & head
+    ctx.fillStyle=C.ink; ctx.beginPath(); ctx.ellipse(0,0,10,7,0,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle=C.c3; ctx.beginPath(); ctx.arc(0,-5,4,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+  }
+  $('p7Arm').oninput=()=>{updatePir();drawPir()};
+  updatePir();
+  let pirPrev=performance.now();
+  function pirLoop(now){
+    const dt=Math.min(0.05,(now-pirPrev)/1000); pirPrev=now;
+    if(!RM){
+      const I=I_BODY+M_ARMS*pirR*pirR;
+      pirAng+=(I0/I)*2*Math.PI*dt;
+    }
+    drawPir();
+    requestAnimationFrame(pirLoop);
+  }
+  requestAnimationFrame(pirLoop);
+}
+
+/* ==========================================================================
+   PART 8: BROKEN SYMMETRY: DOUBLE-WELL POTENTIAL
+   ========================================================================== */
+{
+  let a=1.2, leftCnt=0, rightCnt=0, balls=[];
+  const V=(x,A)=>0.25*x*x*x*x - 0.5*A*x*x;
+  const dV=(x,A)=>x*x*x - A*x;
+  function dropBall(){
+    const eps=(Math.random()<0.5?-1:1)*(0.5e-6+Math.random()*1e-6);
+    balls.push({x:eps,v:0,done:false,side:0});
+  }
+  function updateCounts(){
+    const tot=leftCnt+rightCnt;
+    ms('p8Ms',[
+      [leftCnt,tot?`rolled left (${Math.round(leftCnt/tot*100)}%)`:'rolled left'],
+      [rightCnt,tot?`rolled right (${Math.round(rightCnt/tot*100)}%)`:'rolled right'],
+      [a>0?`\u00b1${Math.sqrt(a).toFixed(2)}`:'0 (single bowl)','valley minimum x']
+    ]);
+  }
+  function drawWell(){
+    const cv=$('p8Canvas');
+    const {ctx,w,h}=fitCanvas(cv);
+    ctx.fillStyle=C.paper; ctx.fillRect(0,0,w,h);
+    const xMin=-2.2, xMax=2.2, yMin=-1.05, yMax=1.6;
+    const tx=x=>20+(x-xMin)/(xMax-xMin)*(w-40);
+    const ty=y=>h-24-(y-yMin)/(yMax-yMin)*(h-40);
+    // Center symmetry axis
+    ctx.strokeStyle=C.line; ctx.setLineDash([4,4]); ctx.lineWidth=1.2;
+    ctx.beginPath(); ctx.moveTo(tx(0),12); ctx.lineTo(tx(0),h-16); ctx.stroke();
+    ctx.setLineDash([]);
+    // Potential curve
+    ctx.beginPath();
+    for(let i=0;i<=120;i++){
+      const x=xMin+(xMax-xMin)*i/120, y=V(x,a);
+      const px=tx(x), py=ty(Math.max(yMin,Math.min(yMax,y)));
+      i?ctx.lineTo(px,py):ctx.moveTo(px,py);
+    }
+    ctx.strokeStyle=C.ink; ctx.lineWidth=2.4; ctx.stroke();
+    // Labels
+    ctx.fillStyle=C.muted; ctx.font='12px "JetBrains Mono",monospace';
+    ctx.fillText('left',26,24); ctx.fillText('right',w-62,24);
+    // Balls
+    for(const b of balls){
+      const px=tx(b.x), py=ty(V(b.x,a))-7;
+      ctx.fillStyle=b.done?(b.side<0?C.c1:C.c2):C.c3;
+      ctx.beginPath(); ctx.arc(px,py,6.5,0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle='#fff'; ctx.lineWidth=1.4; ctx.stroke();
+    }
+  }
+  function stepBalls(){
+    const dt=0.025, damp=1.15;
+    for(const b of balls){
+      if(b.done) continue;
+      for(let k=0;k<4;k++){
+        const acc=-dV(b.x,a)-damp*b.v+(Math.random()-0.5)*1e-5;
+        b.v+=acc*dt;
+        b.x+=b.v*dt;
+      }
+      if(Math.abs(b.v)<0.004&&Math.abs(dV(b.x,a))<0.02){
+        b.done=true;
+        if(a>0.02){
+          if(b.x<0){b.side=-1;leftCnt++}else{b.side=1;rightCnt++}
+          updateCounts();
+        }
+      }
+    }
+    if(balls.length>30) balls=balls.slice(-30);
+    drawWell();
+    requestAnimationFrame(stepBalls);
+  }
+  $('p8A').oninput=e=>{
+    a=+e.target.value;
+    const tag=a>0.1?'cold':a<-0.1?'hot':'critical';
+    $('p8AO').textContent=`${tag} (${a>=0?'+':''}${a.toFixed(2)})`;
+    balls=[];
+    updateCounts(); drawWell();
+  };
+  $('p8Drop1').onclick=()=>{dropBall()};
+  $('p8Drop20').onclick=()=>{
+    for(let i=0;i<20;i++) setTimeout(dropBall,RM?0:i*45);
+  };
+  $('p8Reset').onclick=()=>{leftCnt=0;rightCnt=0;balls=[];updateCounts();drawWell()};
+  updateCounts(); drawWell();
+  requestAnimationFrame(stepBalls);
+}
+
+/* ==========================================================================
+   PART 9: THE MONSTER: LOG LADDER, EXACT 54 DIGITS, MOONSHINE
+   ========================================================================== */
+{
+  const MONSTER_ORDER=
+    (2n**46n)*(3n**20n)*(5n**9n)*(7n**6n)*(11n**2n)*(13n**3n)*
+    17n*19n*23n*29n*31n*41n*47n*59n*71n;
+  const MONSTER_F=Number(MONSTER_ORDER); // ~8.080174247945129e53
+  const LADDER=[
+    {name:'Square (D4)',val:8,lbl:'8'},
+    {name:'Cube rotations',val:24,lbl:'24'},
+    {name:'Icosahedron rot.',val:60,lbl:'60'},
+    {name:'Seconds in universe',val:4.35e17,lbl:'4.35 \u00d7 10\u00b9\u2077'},
+    {name:'Rubik\u2019s Cube',val:4.3252e19,lbl:'4.33 \u00d7 10\u00b9\u2079'},
+    {name:'Earth atoms',val:1.36e50,lbl:'~1.36 \u00d7 10\u2075\u2070'},
+    {name:'The Monster',val:MONSTER_F,lbl:'8.08 \u00d7 10\u2075\u00b3',me:true},
+    {name:'Sun atoms',val:1.19e57,lbl:'~1.19 \u00d7 10\u2075\u2077'}
+  ];
+  const maxLog=Math.log10(1.2e57);
+  $('p9Ladder').innerHTML=LADDER.map(item=>{
+    const pct=Math.max(2,Math.log10(item.val)/maxLog*100);
+    return `<div class="row${item.me?' me':''}"><span>${item.name}</span><div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div><em>${item.lbl}</em></div>`;
+  }).join('');
+  const DIVS={
+    earth:{val:1.36e50,tag:'Earths\u2019 worth of atoms'},
+    cube:{val:4.3252003274489856e19,tag:'full Rubik\u2019s Cube universes'},
+    univ:{val:4.35e17,tag:'universe lifetimes at 1 move/sec'},
+    sun:{val:1.19e57,tag:'of the atoms in the Sun'}
+  };
+  function updateDiv(){
+    const d=DIVS[$('p9Div').value];
+    const r=MONSTER_F/d.val;
+    let txt;
+    if(r>=1e6){const e=Math.floor(Math.log10(r));txt=`${(r/Math.pow(10,e)).toFixed(2)} \u00d7 10${toSup(e)}`}
+    else if(r>=10) txt=fmt(Math.round(r/100)*100);
+    else txt=r.toExponential(2);
+    $('p9Ratio').textContent=txt;
+    $('p9RatioTag').textContent=d.tag;
+  }
+  $('p9Div').onchange=updateDiv;
+  updateDiv();
+  $('p9Exact').textContent=fmtBig(MONSTER_ORDER);
+  $('p9Primes').textContent='= 2\u2074\u2076 \u00b7 3\u00b2\u2070 \u00b7 5\u2079 \u00b7 7\u2076 \u00b7 11\u00b2 \u00b7 13\u00b3 \u00b7 17 \u00b7 19 \u00b7 23 \u00b7 29 \u00b7 31 \u00b7 41 \u00b7 47 \u00b7 59 \u00b7 71 (54 digits)';
+}
+
+/* ==========================================================================
+   PRACTICE CARDS
+   ========================================================================== */
+{
+  const QS=[
+    {q:'How many symmetries does a regular hexagon have?',
+     opts:['6','12','24'],ok:1,
+     why:'Six rotations (0\u00b0, 60\u00b0, 120\u00b0, 180\u00b0, 240\u00b0, 300\u00b0) plus six mirror flips (three through opposite corners, three through opposite midpoints): 6 + 6 = 12 (the dihedral group D<sub>6</sub>).'},
+    {q:'How many different augmented triads are there?',
+     opts:['3','4','12'],ok:1,
+     why:'An augmented triad {0, 4, 8} maps onto itself every 4 semitones (3 rotations leave it unchanged). By orbit-stabilizer, 12 \u00f7 3 = 4 distinct augmented triads.'},
+    {q:'Three hits in an 8-step loop: how many different rhythms, counting rotations as the same?',
+     opts:['7','8','56'],ok:0,
+     why:'There are C(8,3) = 56 raw patterns. Because 3 and 8 share no common factor, no non-zero rotation fixes any pattern. By Cauchy-Frobenius: (56 + 0 + \u2026 + 0) \u00f7 8 = 7.'},
+    {q:'Which wallpaper group is this?',
+     wp:'p6m',
+     opts:['p4m','p3','p6m','pgg'],ok:2,
+     why:'Look at the 6-fold rosettes where twelve mirror-paired flags meet at a point: 6-fold rotations plus mirrors in six directions make this p6m, the fullest hexagonal wallpaper group.'}
+  ];
+  const el=$('pq');
+  QS.forEach((item,idx)=>{
+    const card=document.createElement('div'); card.className='card pq';
+    const thumb=item.wp?`<div class="pq-thumb"><canvas id="pqWp${idx}" aria-label="Wallpaper pattern to identify"></canvas></div>`:'';
+    card.innerHTML=`<p><b>${item.q}</b></p>${thumb}<div class="opts">${item.opts.map((o,i)=>`<button type="button" data-i="${i}">${o}</button>`).join('')}</div><div class="ans" hidden></div>`;
+    const ans=card.querySelector('.ans');
+    card.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      const i=+b.dataset.i;
+      card.querySelectorAll('button').forEach((x,j)=>{x.classList.toggle('ok',j===item.ok);x.classList.toggle('no',j===i&&j!==item.ok)});
+      ans.innerHTML=`<b>${i===item.ok?'Right.':'Not quite.'}</b> ${item.why}`;
+      ans.hidden=false;
+      if(item.wp) renderWallpaper($(`pqWp${idx}`),item.wp,[{pts:[[.14,.08],[.14,.28],[.32,.21],[.14,.17]],color:C.ink,fill:'rgba(72,86,189,0.22)',width:1.8}],{showSym:true,scale:44});
+    });
+    el.appendChild(card);
+    if(item.wp) renderWallpaper($(`pqWp${idx}`),item.wp,[{pts:[[.14,.08],[.14,.28],[.32,.21],[.14,.17]],color:C.ink,fill:'rgba(72,86,189,0.22)',width:1.8}],{showSym:false,scale:44});
+  });
+}
+
+/* ==========================================================================
+   TOC SCROLL HIGHLIGHT
+   ========================================================================== */
+{
+  const links=[...document.querySelectorAll('#toc a')];
+  const map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
+  const io=new IntersectionObserver(es=>{
+    es.forEach(e=>{
+      if(e.isIntersecting){
+        links.forEach(a=>a.classList.remove('on'));
+        const a=map.get(e.target.id);
+        if(a) a.classList.add('on');
+      }
+    });
+  },{rootMargin:'-45% 0px -50% 0px'});
+  map.forEach((_,id)=>{const el=$(id); if(el) io.observe(el)});
+}
+}
+</script>
+</body>
+</html>

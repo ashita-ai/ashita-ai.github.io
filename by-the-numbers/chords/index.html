@@ -569,6 +569,7 @@ aside.sidebar p:last-child{margin-bottom:0}
       <tr><td>Delay and echo</td><td>Plays copies of the sound later in time. Very short delays blur into a hollow, metallic comb tone.</td><td>Adds no new pitches, just repeats the existing ones. Short delays carve an evenly spaced row of notches into the spectrum.</td><td>Ableton Echo, tape echo emulations.</td></tr>
       <tr><td>Reverb</td><td>Wraps the sound in dense reflections so it seems to sit in a real room, smearing the tail of each note into the next.</td><td>Adds no new pitches, filling the silence with a wash of mostly mids and highs. Too much bass in a reverb tail quickly turns muddy.</td><td>Ableton Reverb, plate and hall reverbs.</td></tr>
       <tr><td>Pan and tremolo</td><td>Sweeps a sound between left and right speakers (pan), or pulses its volume up and down (tremolo).</td><td>Pulsing volume creates sidebands above and below each note, spaced by the pulse speed. Below about 20 pulses a second you hear motion; faster pulses turn rough or split into distinct extra tones.</td><td>An auto-pan, a tremolo pedal or plugin.</td></tr>
+      <tr><td>Chorus</td><td>Blends the sound with one or more copies delayed roughly 15–30 ms while the delay drifts slowly, detuning each copy slightly flat and sharp so one voice sounds like an ensemble.</td><td>Adds no new pitches, carving gentle moving notches into the spectrum.</td><td>Ableton Chorus-Ensemble, Roland Juno chorus.</td></tr>
       <tr><td>Flanger and phaser</td><td>Blends the sound with a copy whose delay (flanger) or phase (phaser) sweeps back and forth. A flanger delays by a few milliseconds; a phaser uses all-pass filters that delay each frequency by a different amount.</td><td>Adds no new pitches, carving moving notches into the spectrum. A flanger makes many evenly spaced notches whose feedback rings like a jet plane; a phaser makes fewer, unevenly spaced notches.</td><td>Ableton Phaser-Flanger, an MXR Phase 90 pedal.</td></tr>
       <tr><td>Auto-filter and wah</td><td>Sweeps a filter's cutoff up and down, driven by a slow wave or by how hard you play.</td><td>Adds no new pitches. A resonant peak (a sharp volume boost right at the cutoff frequency) spotlights one harmonic after another as it glides across the chord.</td><td>Ableton Auto Filter, a wah pedal.</td></tr>
       <tr><td>Ring modulation</td><td>Multiplies the audio wave by a sine-wave carrier, taking tremolo to its logical extreme.</td><td><strong>Replaces each tone with two</strong>: tone plus carrier, and tone minus carrier, erasing the original pitches. Each harmonic splits the same way. Unless the carrier matches the chord, the resulting tones fall outside any scale, producing the clang of a bell or a sci-fi robot.</td><td>Ableton Shifter in Ring mode, the Moog MF-102 Ring Modulator.</td></tr>
@@ -673,7 +674,7 @@ aside.sidebar p:last-child{margin-bottom:0}
   <p class="note">Last verified: December 1, 2026</p>
 </section>
 
-<p class="more"><span class="grp">Music</span><a href="/by-the-numbers/rhythm/">Rhythm</a><a href="/by-the-numbers/blues/">Blues</a><a href="/by-the-numbers/jazz-harmony/">Jazz Harmony</a><a href="/by-the-numbers/synthesis/">Synthesis</a><a href="/by-the-numbers/midi/">MIDI</a><a href="/by-the-numbers/voice/">Voice</a><a href="/by-the-numbers/guitar-and-bass/">Guitar and Bass</a><span class="grp">Software</span><a href="/by-the-numbers/queues/">Queues</a><a href="/by-the-numbers/postgres/">Postgres</a><span class="grp">Infrastructure</span><a href="/by-the-numbers/the-grid/">The Grid</a><a href="/by-the-numbers/data-centers/">Data Centers</a><span class="grp">Earth</span><a href="/by-the-numbers/hurricanes/">Hurricanes</a><a href="/by-the-numbers/earthquakes/">Earthquakes</a><a href="/by-the-numbers/turbulence/">Turbulence</a><a href="/by-the-numbers/tides-and-tsunamis/">Tides and Tsunamis</a><span class="grp">Mathematics</span><a href="/by-the-numbers/randomness/">Randomness</a><a href="/by-the-numbers/riemann/">Riemann</a><span class="grp">Startups</span><a href="/by-the-numbers/founder-equity/">Founder Equity</a><a href="/by-the-numbers/venture-math/">Venture Math</a></p>
+<p class="more"><span class="grp">Music</span><a href="/by-the-numbers/rhythm/">Rhythm</a><a href="/by-the-numbers/blues/">Blues</a><a href="/by-the-numbers/jazz-harmony/">Jazz Harmony</a><a href="/by-the-numbers/synthesis/">Synthesis</a><a href="/by-the-numbers/midi/">MIDI</a><a href="/by-the-numbers/voice/">Voice</a><a href="/by-the-numbers/guitar-and-bass/">Guitar and Bass</a><span class="grp">Software</span><a href="/by-the-numbers/queues/">Queues</a><a href="/by-the-numbers/postgres/">Postgres</a><span class="grp">Infrastructure</span><a href="/by-the-numbers/the-grid/">The Grid</a><a href="/by-the-numbers/data-centers/">Data Centers</a><span class="grp">Earth</span><a href="/by-the-numbers/hurricanes/">Hurricanes</a><a href="/by-the-numbers/earthquakes/">Earthquakes</a><a href="/by-the-numbers/turbulence/">Turbulence</a><a href="/by-the-numbers/tides-and-tsunamis/">Tides and Tsunamis</a><span class="grp">Mathematics</span><a href="/by-the-numbers/randomness/">Randomness</a><a href="/by-the-numbers/riemann/">Riemann</a><a href="/by-the-numbers/symmetry/">Symmetry</a><a href="/by-the-numbers/game-theory/">Game Theory</a><span class="grp">Startups</span><a href="/by-the-numbers/founder-equity/">Founder Equity</a><a href="/by-the-numbers/venture-math/">Venture Math</a></p>
 </div>
 </main>
 <footer class="site-foot gutter"><div class="col">
@@ -1069,6 +1070,8 @@ aside.sidebar p:last-child{margin-bottom:0}
     const names=chordSpelling(kb.root,kb.letter,t);
     const notes=t.iv.map((v,i)=>({a:kb.root+v,n:names[i]}));
     for(let i=0;i<kb.inv;i++){const f=notes.shift(); f.a+=12; notes.push(f);}
+    const low=notes[0].a;
+    for(let i=1;i<notes.length;i++) while(notes[i].a<=low) notes[i].a+=12;
     notes.sort((x,y)=>x.a-y.a);
     const sh=Math.floor(notes[0].a/12)*12;
     if(sh) notes.forEach(x=>{x.a-=sh;});
@@ -1412,8 +1415,8 @@ aside.sidebar p:last-child{margin-bottom:0}
     return b;
   }
   function satCurve(k,bias){
-    const n=2048,c=new Float32Array(n),off=Math.tanh(k*bias),norm=Math.max(Math.tanh(k*(1+bias))-off,Math.tanh(k*(-1+bias))-off,1e-3);
-    for(let i=0;i<n;i++){const x=i/(n-1)*2-1; c[i]=(Math.tanh(k*(x+bias))-off)/Math.abs(norm);}
+    const n=2048,c=new Float32Array(n),off=Math.tanh(bias),norm=Math.max(Math.abs(Math.tanh(k+bias)-off),Math.abs(Math.tanh(-k+bias)-off),1e-3);
+    for(let i=0;i<n;i++){const x=i/(n-1)*2-1; c[i]=(Math.tanh(k*x+bias)-off)/norm;}
     return c;
   }
   function crushBuf(a,pk,len){

@@ -597,7 +597,7 @@ Cmaj7: E   B</div>
 
 <section class="band"><div class="wrap">
 <p class="note">The tools here are deliberately small models with their assumptions stated beside them. Audio starts only when you tap.</p>
-<p class="more"><span class="grp">Music</span><a href="/by-the-numbers/chords/">Chords</a><a href="/by-the-numbers/rhythm/">Rhythm</a><a href="/by-the-numbers/blues/">Blues</a><a href="/by-the-numbers/synthesis/">Synthesis</a><a href="/by-the-numbers/midi/">MIDI</a><a href="/by-the-numbers/voice/">Voice</a><a href="/by-the-numbers/guitar-and-bass/">Guitar and Bass</a><span class="grp">Software</span><a href="/by-the-numbers/queues/">Queues</a><a href="/by-the-numbers/postgres/">Postgres</a><span class="grp">Infrastructure</span><a href="/by-the-numbers/the-grid/">The Grid</a><a href="/by-the-numbers/data-centers/">Data Centers</a><span class="grp">Earth</span><a href="/by-the-numbers/hurricanes/">Hurricanes</a><a href="/by-the-numbers/earthquakes/">Earthquakes</a><a href="/by-the-numbers/turbulence/">Turbulence</a><a href="/by-the-numbers/tides-and-tsunamis/">Tides and Tsunamis</a><span class="grp">Mathematics</span><a href="/by-the-numbers/randomness/">Randomness</a><a href="/by-the-numbers/riemann/">Riemann</a><span class="grp">Startups</span><a href="/by-the-numbers/founder-equity/">Founder Equity</a><a href="/by-the-numbers/venture-math/">Venture Math</a></p>
+<p class="more"><span class="grp">Music</span><a href="/by-the-numbers/chords/">Chords</a><a href="/by-the-numbers/rhythm/">Rhythm</a><a href="/by-the-numbers/blues/">Blues</a><a href="/by-the-numbers/synthesis/">Synthesis</a><a href="/by-the-numbers/midi/">MIDI</a><a href="/by-the-numbers/voice/">Voice</a><a href="/by-the-numbers/guitar-and-bass/">Guitar and Bass</a><span class="grp">Software</span><a href="/by-the-numbers/queues/">Queues</a><a href="/by-the-numbers/postgres/">Postgres</a><span class="grp">Infrastructure</span><a href="/by-the-numbers/the-grid/">The Grid</a><a href="/by-the-numbers/data-centers/">Data Centers</a><span class="grp">Earth</span><a href="/by-the-numbers/hurricanes/">Hurricanes</a><a href="/by-the-numbers/earthquakes/">Earthquakes</a><a href="/by-the-numbers/turbulence/">Turbulence</a><a href="/by-the-numbers/tides-and-tsunamis/">Tides and Tsunamis</a><span class="grp">Mathematics</span><a href="/by-the-numbers/randomness/">Randomness</a><a href="/by-the-numbers/riemann/">Riemann</a><a href="/by-the-numbers/symmetry/">Symmetry</a><a href="/by-the-numbers/game-theory/">Game Theory</a><span class="grp">Startups</span><a href="/by-the-numbers/founder-equity/">Founder Equity</a><a href="/by-the-numbers/venture-math/">Venture Math</a></p>
 </div></section>
 <footer class="site-foot gutter"><div class="wrap">
   <p>&copy; 2026 Ashita AI</p>
@@ -778,9 +778,9 @@ function renderEx(){
   $('exName').textContent=nm;
   $('exNotes').textContent=tones.map(t=>t.name).join(' ');
   $('exSemi').textContent=tones.map(t=>t.s).join(', ');
-  $('exMod').textContent=tones.map(t=>t.s%12).join(', ');
+  $('exMod').textContent=tones.map(t=>mod(ex.root+t.s)).join(', ');
   const v=$('exVerdict');
-  if(dup){v.className='verdict';v.textContent=`The ${dup.lab} (${dup.s}) lands on ${dup.s%12}, a note the chord already has, so on the clock it adds nothing new.`;}
+  if(dup){v.className='verdict';v.textContent=`The ${dup.lab} (${dup.s}) lands on ${mod(ex.root+dup.s)}, a note the chord already has, so on the clock it adds nothing new.`;}
   else if(bad.length){const x=bad[0];v.className='verdict bad';
     v.textContent=x.c?`The ${x.e.lab} (${x.e.s}) sits one key above the ${['root','3rd','5th'][x.ci]} (${x.c.s}). With it on top they're ${x.e.s-x.c.s} keys apart, a minor 9th, and it rubs.`+(x.e.lab==='11'?' Try ♯11, or switch to a minor chord, where the 11 sits 14 keys above the 3rd.':''):`An altered 9th (${x.e.lab}) belongs on a dominant 7th chord, where the tension pulls toward the next chord. On a ${EXQ[ex.q][1]} chord it just sounds wrong.`;}
   else{v.className='verdict';const okClashes=clashes.filter(x=>x.ok), alt=okClashes.filter(x=>!x.s9).map(x=>x.e.lab), hasS9=okClashes.some(x=>x.s9);
@@ -835,7 +835,7 @@ const tt={key:0,sub:true};
 const ttK=chips($('ttKey'),NAMES,i=>{tt.key=i;renderTt();});
 $('ttSub').addEventListener('click',()=>{tt.sub=!tt.sub;renderTt();});
 let ttPlan=null;
-const bassOf=pc=>{let m=36+pc;if(m>45)m-=12;return m;};
+const bassOf=pc=>36+pc;
 function renderTt(){
   press(ttK,tt.key);$('ttSub').setAttribute('aria-pressed',String(tt.sub));
   const base=iiVI(tt.key,false), subd=iiVI(tt.key,true), ch=tt.sub?subd:base;
@@ -845,7 +845,7 @@ function renderTt(){
   tri.forEach(p=>dots.set(p,{color:'var(--c2)',ring:'var(--c2)'}));
   drawClock($('ttClock'),{polys:[{pcs:V.tones.map(t=>t.pc),color:'var(--c1)',fill:true,dash:tt.sub}].concat(tt.sub?[{pcs:S.tones.map(t=>t.pc),color:'var(--c3)',fill:true}]:[]),lines:[[tri[0],tri[1],'var(--c2)',4]],dots,center:tt.sub?S.name:V.name,sub:tt.sub?'replaces '+V.name:'the V chord',label:'Clock: '+V.name+(tt.sub?' and '+S.name+' share '+V.tones[1].name+' and '+V.tones[3].name:'')});
   $('ttProg').textContent=ch.map(c=>c.name).join('  ');
-  const bl=ch.map(c=>bassOf(c.pc));
+  const b0=36+ch[0].pc, bl=tt.sub?[b0,b0-1,b0-2]:ch.map(c=>bassOf(c.pc));
   $('ttBass').textContent=ch.map(c=>spell(c.letter,c.pc)).join(' → ');
   const mvs=[1,2].map(i=>{const d=Math.abs(bl[i]-bl[i-1]);return Math.min(d,12-d);});
   $('ttBassMv').textContent=mvs.join(' + ')+' = '+(mvs[0]+mvs[1]);
@@ -887,7 +887,7 @@ function renderRl(){
     else if(pc===mod(r+21)){col='var(--c4)';lab=spell(show.c.letter+5,r+21);}
     else{const tt2=t.find(x=>x.pc===pc);if(tt2)lab=tt2.name;}
     marks.set(m,{fill:col,label:lab});});
-  drawKb($('rlKb'),36,71,marks,null,`${show.c.name}${rl.bass?' over its bass':''}: ${show.v.map(m=>NAMES[mod(m)]).join(' ')}`);
+  drawKb($('rlKb'),36,83,marks,null,`${show.c.name}${rl.bass?' over its bass':''}: ${show.v.map(m=>NAMES[mod(m)]).join(' ')}`);
   $('rlMoves').innerHTML=rlPlan.slice(1).map((q,i)=>`${rlPlan[i].c.name} → ${q.c.name}: ${q.m.moves.join(' + ')} = ${q.m.cost}`).join('<br>');
   const tot=rlPlan.slice(1).reduce((s,q)=>s+q.m.cost,0);
   $('rlTotal').textContent=tot+' keys';
@@ -1022,7 +1022,7 @@ $('vlCheck').addEventListener('click',()=>{const s=[...vl.sel];const msg=$('vlMs
   $('vlScore').textContent=`${vl.rounds} ${vl.rounds===1?'round':'rounds'}, ${vl.excess} extra ${vl.excess===1?'key':'keys'} over the best in total.`;
   const a=ctx();if(a){stopAll();const t0=a.currentTime+0.05;chordAt(vl.prev,t0,1,bassOf(vl.ii.pc));chordAt(s.sort((x,y)=>x-y),t0+1.1,1.6,bassOf(vl.V.pc));}});
 $('vlClear').addEventListener('click',()=>{vl.sel=new Set();renderVl();});
-$('vlShow').addEventListener('click',()=>{vl.shown=true;if(!vl.checked){vl.checked=true;vl.rounds++;}$('vlMsg').className='verdict';$('vlMsg').textContent=`Best: ${vl.best.s.map(m=>vlName(mod(m))).join(' ')}, ${vl.best.c} ${vl.best.c===1?'key':'keys'} moved.`;renderVl();});
+$('vlShow').addEventListener('click',()=>{vl.shown=true;vl.checked=true;$('vlMsg').className='verdict';$('vlMsg').textContent=`Best: ${vl.best.s.map(m=>vlName(mod(m))).join(' ')}, ${vl.best.c} ${vl.best.c===1?'key':'keys'} moved.`;renderVl();});
 $('vlNext').addEventListener('click',vlNew);
 
 /* ---------- initial render and theme changes ---------- */

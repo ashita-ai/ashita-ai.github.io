@@ -99,6 +99,7 @@ details.aside{border-left:3px solid var(--line);padding:2px 0 2px 14px;margin:0 
 details.aside summary{cursor:pointer;font-weight:600;color:var(--teal-t);min-height:40px;display:flex;align-items:center}
 details.aside[open] summary{margin-bottom:6px}
 .note{font-size:14.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin:12px 0 0;max-width:none}
+.note+.note{border-top:0;padding-top:0;margin-top:8px}
 .flag{display:inline-block;font-size:12.5px;font-weight:600;line-height:1.5;padding:0 8px;border-radius:999px;border:1px solid currentColor;color:var(--ochre-t);white-space:nowrap;vertical-align:1px}
 .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.4em,1fr));gap:8px 16px;margin:10px 0 0;padding:0}
 .kv div{border-top:1px solid var(--line);padding-top:6px}
@@ -233,7 +234,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 </div>
 <div class="stats">
 <div class="stat"><b>480 GW</b><span>US average electrical load in 2025: 4,200 terawatt-hours (TWh) spread over 8,760 hours. That works out to 1.4 kilowatts (kW) per American, about one toaster running nonstop for every person in the country.</span></div>
-<div class="stat"><b>59.1 Hz</b><span>The first fast load-shedding trigger in the West, 1.5% below normal, where automatic switches cut off blocks of customers to save the rest of the grid. Slower blocks act at 59.3 and 59.5 Hz if frequency stalls low. WECC (the Western reliability council) uses 59.5 to 60.5 Hz as its design criterion, and Western rules keep generators online from 59.4 to 60.6 Hz. Both are regional protection rules, not hardware ratings.</span></div>
+<div class="stat"><b>59.1 Hz</b><span>The first fast load-shedding trigger in the West, 1.5% below normal, where automatic switches cut off blocks of customers to save the rest of the grid (slower blocks act at 59.3 and 59.5 Hz if frequency stalls).</span></div>
 <div class="stat"><b>4 min 23 s</b><span>How long Texas hovered below 59.4 Hz before dawn on February 15, 2021. Protective relays (automatic cutoff switches) had already started a 9-minute countdown that would have tripped about 17 GW of generation offline.</span></div>
 <div class="stat"><b>30×</b><span>Growth of the battery fleet serving California since 2019: under 0.7 GW then, 21 GW by August 2026 (including about 3 GW of home and business batteries and 2 GW in Nevada and Arizona). That matches 21 large nuclear reactors, for a few hours at a time.</span></div>
 </div>
@@ -292,7 +293,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="ctl"><label for="lD">Distance</label><input type="range" id="lD" min="1" max="1400" step="1" value="300"><output id="lDO"></output></div>
 <div class="pre" id="lPre"><button data-v="0.11">110 V, Pearl Street</button><button data-v="13.8">13.8 kV feeder</button><button data-v="138">138 kV</button><button data-v="345">345 kV</button><button data-v="500">500 kV</button><button data-v="765">765 kV</button><button data-v="dc">±500 kV DC</button></div>
 <div class="rows" id="lRows"></div>
-<p class="note">Toy assumptions: every voltage uses the same wire (one conductor per phase at 0.03 Ω per km) so you can isolate the effect of voltage alone. The model assumes unity power factor (no extra reactive current sloshing in the wire) and leaves out corona losses (energy leaking into the air around high-voltage cables). The DC option models a ±500 kV bipole (one positive wire, one negative wire) using that same conductor, plus an assumed 0.7% loss at each of the two converter stations. Real high-voltage lines use heavier, bundled cables to cut resistance further. Try 1,000 MW over 1,360 km, the length of the Pacific DC Intertie.</p>
+<p class="note">Toy assumptions: every voltage uses the same wire (one conductor per phase at 0.03 Ω per km) so you can isolate the effect of voltage alone. The model assumes unity power factor (no extra reactive current sloshing in the wire) and leaves out corona losses (energy leaking into the air around high-voltage cables). The 110 V Pearl Street preset models two-wire DC (out and back), and ±500 kV DC models a bipole (one positive wire, one negative wire) using that same conductor plus an assumed 0.7% loss at each of the two converter stations. Real high-voltage lines use heavier, bundled cables to cut resistance further. Try 1,000 MW over 1,360 km, the length of the Pacific DC Intertie.</p>
 </div>
 </div></section>
 
@@ -370,7 +371,8 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="ctl"><label for="fS">Load online</label><input type="range" id="fS" min="30" max="500" step="5" value="120"><output id="fSO"></output></div>
 <div class="ctl"><label for="fFfr">Fast battery response</label><input type="range" id="fFfr" min="0" max="10" step="0.5" value="0"><output id="fFfrO"></output></div>
 <div class="pre" id="fPre"><button data-p="w">Western toy</button><button data-p="e">Texas-sized toy</button><button data-p="l">Low inertia, slow governors</button><button data-p="b">Batteries respond fast</button></div>
-<p class="note">Toy assumptions: the whole grid behaves as one shared flywheel, governors follow 5% droop with a smooth first-order response delay, and demand eases by 1.5% for every 1% drop in frequency (the West's planning figure). The model is tuned so a 3.7 GW net loss on a 120 GW grid hits a nadir near 59.74 Hz, close to the 59.76 Hz WECC recorded in November 2025 (4.85 GW of generation lost minus 1.12 GW of load). Load shedding includes WECC's five fast blocks plus the 2.3% block after 15 s below 59.3 Hz, while leaving out the slower 59.5 Hz blocks (1.7% after 30 s and 2.0% after 60 s), overfrequency restoration, sub-area plans, relay and breaker delays, and the slower controls that return frequency to 60.00 Hz. Governors also have unlimited spare headroom here, which makes very large losses look gentler than on a real grid.</p>
+<p class="note">Toy assumptions: the whole grid behaves as one shared flywheel, governors follow 5% droop with a smooth first-order response delay, and demand eases by 1.5% for every 1% drop in frequency (the West's planning figure). The model is tuned so a 3.7 GW net loss on a 120 GW grid hits a nadir near 59.74 Hz, close to the 59.76 Hz WECC recorded in November 2025 (4.85 GW of generation lost minus 1.12 GW of load).</p>
+<p class="note">Load shedding includes WECC's five fast blocks plus the 2.3% block after 15 s below 59.3 Hz, while leaving out the slower 59.5 Hz blocks (1.7% after 30 s and 2.0% after 60 s), overfrequency restoration, sub-area plans, relay and breaker delays, and the slower controls that return frequency to 60.00 Hz. Governors also have unlimited spare headroom here, which makes very large losses look gentler than on a real grid.</p>
 </div>
 </div></section>
 
@@ -639,7 +641,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 
 <section class="band"><div class="wrap">
 <p class="note">The tools here are simple models with their assumptions stated; real grid studies use detailed dynamic models of every machine, line and relay.</p>
-<p class="more"><span class="grp">Music</span><a href="/by-the-numbers/chords/">Chords</a><a href="/by-the-numbers/rhythm/">Rhythm</a><a href="/by-the-numbers/blues/">Blues</a><a href="/by-the-numbers/jazz-harmony/">Jazz Harmony</a><a href="/by-the-numbers/synthesis/">Synthesis</a><a href="/by-the-numbers/midi/">MIDI</a><a href="/by-the-numbers/voice/">Voice</a><a href="/by-the-numbers/guitar-and-bass/">Guitar and Bass</a><span class="grp">Software</span><a href="/by-the-numbers/queues/">Queues</a><a href="/by-the-numbers/postgres/">Postgres</a><span class="grp">Infrastructure</span><a href="/by-the-numbers/data-centers/">Data Centers</a><span class="grp">Earth</span><a href="/by-the-numbers/hurricanes/">Hurricanes</a><a href="/by-the-numbers/earthquakes/">Earthquakes</a><a href="/by-the-numbers/turbulence/">Turbulence</a><a href="/by-the-numbers/tides-and-tsunamis/">Tides and Tsunamis</a><span class="grp">Mathematics</span><a href="/by-the-numbers/randomness/">Randomness</a><a href="/by-the-numbers/riemann/">Riemann</a><span class="grp">Startups</span><a href="/by-the-numbers/founder-equity/">Founder Equity</a><a href="/by-the-numbers/venture-math/">Venture Math</a></p>
+<p class="more"><span class="grp">Music</span><a href="/by-the-numbers/chords/">Chords</a><a href="/by-the-numbers/rhythm/">Rhythm</a><a href="/by-the-numbers/blues/">Blues</a><a href="/by-the-numbers/jazz-harmony/">Jazz Harmony</a><a href="/by-the-numbers/synthesis/">Synthesis</a><a href="/by-the-numbers/midi/">MIDI</a><a href="/by-the-numbers/voice/">Voice</a><a href="/by-the-numbers/guitar-and-bass/">Guitar and Bass</a><span class="grp">Software</span><a href="/by-the-numbers/queues/">Queues</a><a href="/by-the-numbers/postgres/">Postgres</a><span class="grp">Infrastructure</span><a href="/by-the-numbers/data-centers/">Data Centers</a><span class="grp">Earth</span><a href="/by-the-numbers/hurricanes/">Hurricanes</a><a href="/by-the-numbers/earthquakes/">Earthquakes</a><a href="/by-the-numbers/turbulence/">Turbulence</a><a href="/by-the-numbers/tides-and-tsunamis/">Tides and Tsunamis</a><span class="grp">Mathematics</span><a href="/by-the-numbers/randomness/">Randomness</a><a href="/by-the-numbers/riemann/">Riemann</a><a href="/by-the-numbers/symmetry/">Symmetry</a><a href="/by-the-numbers/game-theory/">Game Theory</a><span class="grp">Startups</span><a href="/by-the-numbers/founder-equity/">Founder Equity</a><a href="/by-the-numbers/venture-math/">Venture Math</a></p>
 </div></section>
 <footer class="site-foot gutter"><div class="wrap">
   <p>&copy; 2026 Ashita AI</p>
@@ -741,14 +743,14 @@ watch(dial,drawDial);watch(strip,drawStrip);
 
 /* 1 LINE LOSSES */
 let lV='345';const RKM=0.03,CONV=0.007;
-const lossFrac=(Pmw,dkm,v)=>{const R=RKM*dkm,P=Pmw*1e6;if(v==='dc'){const V=500e3;return P*R/(2*V*V)+2*CONV}const V=+v*1e3;return P*R/(V*V)};
-const VL={'0.11':'110 V','13.8':'13.8 kV','138':'138 kV','345':'345 kV','500':'500 kV AC','765':'765 kV','dc':'±500 kV DC'};
+const lossFrac=(Pmw,dkm,v)=>{const R=RKM*dkm,P=Pmw*1e6;if(v==='dc'){const V=500e3;return P*R/(2*V*V)+2*CONV}if(v==='0.11'){const V=110;return 2*P*R/(V*V)}const V=+v*1e3;return P*R/(V*V)};
+const VL={'0.11':'110 V DC','13.8':'13.8 kV','138':'138 kV','345':'345 kV','500':'500 kV AC','765':'765 kV','dc':'±500 kV DC'};
 const drawL=()=>{
   const P=10**+$('lP').value,d=+$('lD').value;$('lPO').textContent=P<1?sig(P*1000,2)+' kW':sig(P,2)+' MW';$('lDO').textContent=fmt(d)+' km';
   const fr=lossFrac(P,d,lV);
   if(fr>=1){$('lBig').textContent='>100%';$('lTag').textContent='impossible: the wire would burn more than you send'}else{$('lBig').textContent=fr<0.001?'<0.1%':pc(fr,fr<0.3?1:0);$('lTag').textContent='lost as heat, '+VL[lV]}
-  const I=lV==='dc'?P*1e6/(2*500e3):P*1e6/(Math.sqrt(3)*(+lV)*1e3);
-  const d10=lV==='dc'?(0.1-2*CONV)>0?(0.1-2*CONV)*2*25e10/(P*1e6*RKM):0:0.1*((+lV)*1e3)**2/(P*1e6*RKM);
+  const I=lV==='dc'?P*1e6/(2*500e3):lV==='0.11'?P*1e6/110:P*1e6/(Math.sqrt(3)*(+lV)*1e3);
+  const d10=lV==='dc'?(0.1-2*CONV)>0?(0.1-2*CONV)*2*25e10/(P*1e6*RKM):0:lV==='0.11'?0.1*110*110/(2*P*1e6*RKM):0.1*((+lV)*1e3)**2/(P*1e6*RKM);
   const arr=P*(1-fr);
   kv('lKv',[[fr>=1?'none':(arr<1?sig(arr*1000,3)+' kW':sig(arr,3)+' MW'),'arrives'],[I>=1e4?sig(I/1e3,3)+' kA':sig(I,3)+' A','current per conductor'],[d10>=1?sig(d10,2)+' km':sig(d10*1000,2)+' m','distance at which 10% is lost']]);
   $('lRows').innerHTML=['13.8','138','345','500','765','dc'].map(k=>{const f=lossFrac(P,d,k);return `<div class="row ${k===lV?'you s-wind':'s-ink'}"><span>${VL[k]}</span><div class="bar"><i style="width:${Math.min(100,f*100).toFixed(1)}%"></i></div><em>${f>=1?'>100%':pc(f,1)}</em></div>`}).join('');
@@ -781,7 +783,7 @@ const drawF=()=>{
   const v=fRes.shed>0?`load shedding cut ${sig(fRes.shed,2)} GW of customers`:fRes.nadir<59.4?'below the Western continuous no-trip boundary, no shedding':'no customers lose power';
   kv('fKv',[[fRes.rocof.toFixed(3),'Hz/s initial fall'],[fRes.tn.toFixed(1)+' s','time to nadir'],[fRes.settle.toFixed(3)+' Hz','after 60 s'],[fRes.shed>0?sig(fRes.shed,2)+' GW':'none','load shed']]);
   $('fTag').textContent='nadir; '+v;
-  const lo=Math.min(58.2,Math.floor((fRes.nadir-0.1)*10)/10);const y0=fRes.nadir>59.45?59.4:lo;
+  const lo=Math.min(59.0,Math.floor((fRes.nadir-0.15)*10)/10);const y0=fRes.nadir>59.45?59.4:lo;
   const yt=[];for(let v=60;v>=y0-1e-9;v-=(60-y0)>1?0.5:0.1)yt.push(+v.toFixed(1));
   chart(fsv,{x0:0,x1:60,y0,y1:Math.max(60.1,Math.ceil((Math.max(...fRes.y)+0.03)*10)/10),yt,fy:v=>v.toFixed(1),xt:[0,10,20,30,40,50,60],fx:v=>v===60?'60 s':v,
     hl:[{y:59.4,c:'var(--muted)',t:'59.4: continuous no-trip boundary'},{y:59.3,c:'var(--c2)',t:'59.3: anti-stall',ts:'59.3'},{y:59.1,c:'var(--c2)',t:'59.1: first fast shedding block',ts:'59.1'}].filter(h=>h.y>=y0),
@@ -830,7 +832,7 @@ const ld=tq.map(t=>{const h=Math.floor(t),f=t-h;return LOAD[h]+(LOAD[Math.min(24
 const solShape=t=>t>6.67&&t<19.17?Math.pow(Math.sin(Math.PI*(t-6.67)/12.5),1.25):0;
 function fill(vals,mask,cap,E,dir){ // water-fill: dir=+1 charge (raise lows), -1 discharge (shave highs)
   const amt=L=>vals.reduce((s,v,i)=>s+(mask[i]?Math.min(cap,Math.max(0,dir>0?L-v:v-L)):0)*DT,0);
-  let lo=-60,hi=80;if(amt(dir>0?hi:lo)<=E){const L=dir>0?hi:lo;return vals.map((v,i)=>mask[i]?Math.min(cap,Math.max(0,dir>0?L-v:v-L)):0)}
+  let lo=dir>0?-60:0,hi=80;if(amt(dir>0?hi:lo)<=E){const L=dir>0?hi:lo;return vals.map((v,i)=>mask[i]?Math.min(cap,Math.max(0,dir>0?L-v:v-L)):0)}
   for(let k=0;k<60;k++){const m=(lo+hi)/2;const a=amt(m);if(dir>0?(a>E):(a<E))hi=m;else lo=m}
   const L=(lo+hi)/2;return vals.map((v,i)=>mask[i]?Math.min(cap,Math.max(0,dir>0?L-v:v-L)):0);
 }
@@ -902,7 +904,7 @@ const drawK=()=>{
 $('kF').addEventListener('input',()=>{kF=+$('kF').value;drawK()});
 $('kTrip').addEventListener('click',()=>{kAlive[0]=false;kSteps=1;drawK()});
 $('kStep').addEventListener('click',()=>{const fl=kFlows();fl.forEach((f,i)=>{if(kAlive[i]&&f>KC[i])kAlive[i]=false});kSteps++;drawK()});
-$('kShed').addEventListener('click',()=>{kF=Math.round(kF*0.9);$('kF').value=kF;drawK()});
+$('kShed').addEventListener('click',()=>{kF=Math.max(2000,Math.round(kF*0.9/50)*50);$('kF').value=kF;drawK()});
 $('kReset').addEventListener('click',()=>{kAlive=KN.map(()=>true);kSteps=0;kF=4400;$('kF').value=kF;drawK()});
 
 /* 9 QUEUE */
