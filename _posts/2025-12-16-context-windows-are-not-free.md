@@ -3,6 +3,7 @@ layout: post
 title: "Context Windows Are Not Free"
 date: 2025-12-16
 category: "ai-failures"
+tags: [architecture, economics, production]
 ---
 
 Gemini offers a 2 million token context window. Claude goes to 200K, with a 1M beta. GPT-4.1 handles 1M tokens.

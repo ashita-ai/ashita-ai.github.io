@@ -4,6 +4,7 @@ title: "Building for Tomorrow"
 date: 2026-03-10
 category: "properties-series"
 series: "the-properties-that-survive"
+tags: [architecture, data, production]
 ---
 
 By 2019, Airbnb's ML infrastructure was among the most sophisticated in production use. They had built Bighead, an end-to-end machine learning platform presented at Strata in 2018 and Data Council in 2019. They had also built an internal feature platform called Zipline, designed to solve a specific problem: ensuring that the features used to train a model are identical to the features served in production. Since then, the ML paradigm has shifted multiple times: gradient-boosted trees gave way to neural networks, then to foundation models. The feature platform they built, renamed and [open-sourced in 2024 as Chronon](https://www.infoq.com/news/2024/04/airbnb-chronon-open-sourced/), is still in active use. Stripe co-maintains it.

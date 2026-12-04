@@ -9,6 +9,7 @@ image:
   width: 1200
   height: 630
   alt: "A yellow wet-floor sign reading ATTENTION SOL GLISSANT on a polished stone floor"
+tags: [attention, agents, reversibility, review]
 ---
 
 In June 2017, a team at Google posted a paper about machine translation. A couple of nights before the deadline, it still had no title. Llion Jones suggested a riff on a Beatles song. "It literally took five seconds of thought," he [told Wired](https://www.wired.com/story/eight-google-employees-invented-modern-ai-transformers-paper/). "I didn't think they would use it."

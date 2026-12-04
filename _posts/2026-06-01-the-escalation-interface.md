@@ -4,6 +4,7 @@ title: "The Escalation Interface"
 date: 2026-06-01
 category: "architecture"
 description: "FirstEnergy's alarm processor stopped at 14:14 EDT on August 14, 2003, and the silence was indistinguishable from calm. Two hours later, fifty million people lost power. The anatomy of an honest signal, the failure mode most modern systems share, and what it looks like for an agent."
+tags: [attention, agents, production]
 ---
 
 At 14:14 EDT on August 14, 2003, the alarm and event processor in FirstEnergy's Akron control center stopped processing alarms. The XA21 Energy Management System, built by General Electric, had hit a race condition that caused the alarm subsystem to hang in a way that did not propagate to the operator console. (GE's own post-incident code audit, not the Task Force report, identified the race condition.) No alarms were declared. The display was calm. The [U.S.–Canada Power System Outage Task Force](https://www.energy.gov/sites/default/files/oeprod/DocumentsandMedia/BlackoutFinal-Web.pdf), reporting eight months later, would spend most of a chapter on what happened in the next two hours.

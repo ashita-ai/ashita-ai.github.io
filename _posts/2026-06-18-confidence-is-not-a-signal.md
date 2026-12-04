@@ -4,6 +4,7 @@ title: "Confidence Is Not a Signal"
 date: 2026-06-18
 category: "architecture"
 description: "Jennifer Thompson was certain, and she was wrong, and a jury treated her certainty as evidence about someone else. We are now wiring machine certainty into the same role. I went looking for when a stated confidence actually means something — and found that my own agent fleet had been reporting itself 'calibrated' on a sample I never scored."
+tags: [evals, agents, review]
 ---
 
 On the night of July 29, 1984, a man broke into Jennifer Thompson's apartment in Burlington, North Carolina, and raped her at knifepoint. She made a decision during the assault that the criminal justice system has always rewarded: she studied his face. She made herself memorize it. Afterward she picked Ronald Cotton out of a photo array, then picked him again out of a live lineup, and at trial she told the jury she was certain. She was certain at the second trial too. Ronald Cotton served [more than ten years](https://www.innocenceproject.org/cases/ronald-cotton/) before DNA matched a different man — Bobbie Poole, a convict who had reportedly bragged about the crime, and whom Thompson, when she finally saw him, did not recognize at all.

@@ -12,18 +12,30 @@ permalink: /blog/
   {% endfor %}
 </nav>
 
+<div class="active-tag-bar" id="active-tag-bar" hidden>
+  <span>Tagged: <strong id="active-tag-name"></strong></span>
+  <a href="#" id="clear-tag">Clear</a>
+</div>
+
 <ul class="post-list" id="post-list">
   {% for post in site.posts %}
-  <li class="post-item" data-category="{{ post.category }}">
+  <li class="post-item" data-category="{{ post.category }}" data-tags="{{ post.tags | join: ',' }}">
     <p class="post-meta">{{ post.date | date: "%B %d, %Y" }}</p>
     <h3 class="post-title">
       <a href="{{ post.url | relative_url }}">{{ post.title }}</a>
     </h3>
+    {% if post.tags.size > 0 %}
+    <div class="post-tags">
+      {% for tag in post.tags %}
+      <a href="{{ '/blog/?tag=' | append: tag | relative_url }}" class="post-tag" data-tag="{{ tag }}">{{ tag }}</a>
+      {% endfor %}
+    </div>
+    {% endif %}
   </li>
   {% endfor %}
 </ul>
 
-<p class="empty-state" id="empty-state" hidden>No posts in this category yet.</p>
+<p class="empty-state" id="empty-state" hidden>No posts match this filter yet.</p>
 
 <nav class="pagination" id="pagination" hidden>
   <a href="#" class="prev" id="prev-page">Previous</a>
@@ -71,19 +83,40 @@ permalink: /blog/
 (function() {
   var PER_PAGE = 5;
   var items = Array.prototype.slice.call(document.querySelectorAll('.post-item'));
-  var tags = Array.prototype.slice.call(document.querySelectorAll('.category-tag'));
+  var catLinks = Array.prototype.slice.call(document.querySelectorAll('.category-tag'));
+  var postTagLinks = Array.prototype.slice.call(document.querySelectorAll('.post-tag'));
+  var activeTagBar = document.getElementById('active-tag-bar');
+  var activeTagName = document.getElementById('active-tag-name');
+  var clearTagBtn = document.getElementById('clear-tag');
   var pagination = document.getElementById('pagination');
   var prevBtn = document.getElementById('prev-page');
   var nextBtn = document.getElementById('next-page');
   var pageInfo = document.getElementById('page-info');
   var emptyState = document.getElementById('empty-state');
 
-  var state = { category: '', page: 1 };
+  var params = new URLSearchParams(window.location.search);
+  var state = { category: '', tag: params.get('tag') || '', page: 1 };
+
+  function syncUrl() {
+    var url = new URL(window.location.href);
+    if (state.tag) {
+      url.searchParams.set('tag', state.tag);
+    } else {
+      url.searchParams.delete('tag');
+    }
+    window.history.replaceState({}, '', url.pathname + url.search);
+  }
 
   function filtered() {
-    if (!state.category) return items;
     return items.filter(function(item) {
-      return item.getAttribute('data-category') === state.category;
+      if (state.category && item.getAttribute('data-category') !== state.category) {
+        return false;
+      }
+      if (state.tag) {
+        var itemTags = (item.getAttribute('data-tags') || '').split(',');
+        if (itemTags.indexOf(state.tag) === -1) return false;
+      }
+      return true;
     });
   }
 
@@ -92,6 +125,17 @@ permalink: /blog/
     var totalPages = Math.max(1, Math.ceil(visible.length / PER_PAGE));
     if (state.page > totalPages) state.page = totalPages;
     if (state.page < 1) state.page = 1;
+
+    if (state.tag) {
+      activeTagName.textContent = state.tag;
+      activeTagBar.hidden = false;
+    } else {
+      activeTagBar.hidden = true;
+    }
+
+    postTagLinks.forEach(function(link) {
+      link.classList.toggle('active', link.getAttribute('data-tag') === state.tag);
+    });
 
     var start = (state.page - 1) * PER_PAGE;
     var end = start + PER_PAGE;
@@ -116,15 +160,34 @@ permalink: /blog/
     }
   }
 
-  tags.forEach(function(tag) {
+  catLinks.forEach(function(tag) {
     tag.addEventListener('click', function(e) {
       e.preventDefault();
-      tags.forEach(function(t) { t.classList.remove('active'); });
+      catLinks.forEach(function(t) { t.classList.remove('active'); });
       this.classList.add('active');
       state.category = this.getAttribute('data-category') || '';
       state.page = 1;
       render();
     });
+  });
+
+  postTagLinks.forEach(function(link) {
+    link.addEventListener('click', function(e) {
+      e.preventDefault();
+      var chosen = this.getAttribute('data-tag') || '';
+      state.tag = state.tag === chosen ? '' : chosen;
+      state.page = 1;
+      syncUrl();
+      render();
+    });
+  });
+
+  clearTagBtn.addEventListener('click', function(e) {
+    e.preventDefault();
+    state.tag = '';
+    state.page = 1;
+    syncUrl();
+    render();
   });
 
   prevBtn.addEventListener('click', function(e) {

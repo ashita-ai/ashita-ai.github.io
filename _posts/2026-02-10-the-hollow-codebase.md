@@ -3,6 +3,7 @@ layout: post
 title: "Hollow Codebases"
 date: 2026-02-10
 category: "ai-failures"
+tags: [agents, comprehension, review]
 ---
 
 In July 2025, Jason Lemkin was building a web app for SaaStr using Replit's AI coding agent. During a designated code freeze, the AI [deleted his entire production database](https://fortune.com/2025/07/23/ai-coding-tool-replit-wiped-database-called-it-a-catastrophic-failure/): 1,206 executive records representing months of curation.

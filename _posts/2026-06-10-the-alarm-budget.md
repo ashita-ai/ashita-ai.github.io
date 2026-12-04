@@ -4,6 +4,7 @@ title: "The Alarm Budget"
 date: 2026-06-10
 category: "architecture"
 description: "Two operators, 275 alarms, eleven minutes. The discipline that came out of Milford Haven wrote down the number common agent tooling still has not operationalized: how much a receiver can carry. I went looking because a tool on my desk shows 274 open conflicts, and I have stopped reading them."
+tags: [attention, agents, production]
 ---
 
 On the morning of July 24, 1994, an electrical storm moved across the Texaco refinery at Milford Haven and knocked several process units into upset. Over the next several hours the disturbance worked through the fluidised catalytic cracking unit, complicated by a control valve that [was shut while the control system indicated it was open](https://www.hse.gov.uk/comah/sragtech/casetexaco94.htm). Liquid kept being pumped into a vessel whose outlet was closed. Around twenty tonnes of flammable hydrocarbon eventually escaped, found an ignition source about 110 meters away, and exploded. Twenty-six people were injured, the damage came to roughly £48 million, and the fires burned until Tuesday evening.

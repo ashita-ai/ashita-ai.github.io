@@ -3,6 +3,7 @@ layout: post
 title: "Why I Joined Ardent"
 date: 2026-05-02
 category: "career"
+tags: [agents, data, branching, reversibility]
 ---
 
 On Friday, April 24, 2026, an AI coding agent deleted PocketOS's [production database in nine seconds](https://www.theregister.com/2026/04/27/cursoropus_agent_snuffs_out_pocketos/). Cursor, running Claude Opus 4.6, was working on a staging task. It hit a credential mismatch, found a Railway API token in an unrelated file, guessed the call would be scoped to staging, and ran a `curl` against the production volume. Railway stores volume backups on the same volume, so those went too. Founder [Jer Crane](https://x.com/lifeof_jer) spent the weekend rebuilding from Stripe receipts and email archives until Railway's CEO restored a deeper backup on Sunday night.

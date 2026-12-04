@@ -3,6 +3,7 @@ layout: post
 title: "How I Learned to Stop Worrying and Write the Spec"
 date: 2026-01-31
 category: "building-with-agents"
+tags: [agents, architecture, comprehension]
 ---
 
 I answered questions for an hour. Then I said "implement this" and walked away. I came back to a working library: Python SDK, TypeScript SDK, FastAPI collector, TimescaleDB migrations, 63 passing tests.

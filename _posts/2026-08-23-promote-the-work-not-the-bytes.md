@@ -9,6 +9,7 @@ image:
   width: 1200
   height: 630
   alt: "Bare tree branches forking against a pale sky"
+tags: [branching, data, reversibility]
 ---
 
 In May I [wrote about Alice](/blog/the-week-long-transaction/), who forked production, worked on the branch for four weeks, and wanted her work folded back in. I could not answer which of her answers were still true.

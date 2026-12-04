@@ -3,6 +3,7 @@ layout: post
 title: "Data Contracts for the Age of Agentic Engineering"
 date: 2025-12-05
 category: "data-infrastructure"
+tags: [agents, data, architecture, open-source]
 ---
 
 I have been thinking about what happens when AI agents write data engineering code.

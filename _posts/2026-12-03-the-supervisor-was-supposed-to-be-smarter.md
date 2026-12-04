@@ -4,6 +4,8 @@ title: "The Supervisor Was Supposed to Be Smarter"
 date: 2026-12-03
 category: "architecture"
 description: "All year I wrote about supervising fast, careless agents by moving human attention upstream. Then math started falling to AI, encryption moved onto a software clock, and the quiet assumption underneath that playbook broke."
+series: "second-place"
+tags: [agents, comprehension, review, cryptography]
 ---
 
 In October I wrote that [my attention had moved upstream](/blog/all-the-attention-in-the-world/). First I read diffs. Then I read summaries. Then I wrote rules. Then I approved designs.

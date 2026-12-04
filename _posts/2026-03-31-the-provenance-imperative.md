@@ -4,6 +4,7 @@ title: "The Provenance Imperative"
 date: 2026-03-31
 series: "the-properties-that-survive"
 category: "properties-series"
+tags: [data, governance, security]
 ---
 
 In 2008, forensic analysts found titanium white in a painting attributed to Heinrich Campendonk and dated 1914. Titanium white was not available as an artist's pigment until the early 1920s. A single anachronistic pigment trace collapsed an entire provenance fiction.

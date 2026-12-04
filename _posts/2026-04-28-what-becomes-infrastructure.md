@@ -3,6 +3,7 @@ layout: post
 title: "What Becomes Infrastructure"
 date: 2026-04-28
 category: "properties-series"
+tags: [architecture, data, production]
 ---
 
 The [fifty-year stack](/blog/the-fifty-year-stack/) absorbs its challengers. PostgreSQL ate NoSQL. Linux ate containers. TCP/IP ate ATM. In each case, the survivor incorporated what was useful and discarded what was noise. The challenger's best ideas became features. The challenger itself became unnecessary.

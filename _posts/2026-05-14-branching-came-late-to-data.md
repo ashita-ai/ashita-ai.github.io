@@ -4,6 +4,7 @@ title: "Branching Came Late to Data"
 date: 2026-05-14
 category: "properties-series"
 series: "the-properties-that-survive"
+tags: [branching, data, reversibility]
 ---
 
 On April 3, 2005, Linus Torvalds began writing a new version-control system. The free-use license for BitKeeper, the proprietary tool the Linux kernel had used since 2002, was being withdrawn, and no replacement worked at kernel scale. Four days later, Torvalds had a first working version of [Git](https://en.wikipedia.org/wiki/Git), with its own source tree committed into itself. The design goal he set was that applying a patch should take no more than three seconds, fast enough to absorb the hundreds of operations a kernel maintainer needed each day. Branching, for the same reason, had to be free. A branch in git is a label on a commit. The commit is content-addressed. The tree exists once. Creating a branch costs the bytes of a forty-character hash.

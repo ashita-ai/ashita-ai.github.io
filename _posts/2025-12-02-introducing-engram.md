@@ -3,6 +3,7 @@ layout: post
 title: "Building a Memory System That Does Not Lie to You"
 date: 2025-12-02
 category: "data-infrastructure"
+tags: [agents, data, open-source]
 ---
 
 I have been thinking about memory systems for AI applications. Not the kind that store everything forever, but the kind that actually work.

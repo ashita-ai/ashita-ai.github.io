@@ -3,6 +3,7 @@ layout: post
 title: "The Cost of Doubt"
 date: 2026-05-12
 category: "architecture"
+tags: [review, comprehension, economics]
 ---
 
 On March 6, 1665, Henry Oldenburg published the first issue of *Philosophical Transactions of the Royal Society*. He was the Society's first Secretary; the journal was the second of its kind in the world and is the longest-running scientific journal still publishing today. Oldenburg did not write the papers that appeared in it. His job was to read them, decide which were worth publishing, and steward the process by which the Society's Council vetted the work before it went to print.

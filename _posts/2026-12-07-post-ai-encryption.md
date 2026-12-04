@@ -4,6 +4,8 @@ title: "Post-AI Encryption"
 date: 2026-12-07
 category: "architecture"
 description: "For a decade, post-quantum cryptography ran on a quantum-hardware schedule. Last week's government and industry statements moved it onto a math schedule. Here is what is actually confirmed, why authentication moved up the queue, and what an engineering team can do this week."
+series: "second-place"
+tags: [cryptography, security, architecture, production]
 ---
 
 For ten years, "post-quantum cryptography" was a hardware schedule. You checked in on qubit counts, read about error correction, and figured the real migration belonged to the 2030s.

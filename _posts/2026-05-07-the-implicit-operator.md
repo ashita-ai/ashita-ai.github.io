@@ -3,6 +3,7 @@ layout: post
 title: "The Implicit Operator"
 date: 2026-05-07
 category: "architecture"
+tags: [agents, architecture, reversibility]
 ---
 
 On February 22, 2017, Brandur Leach published a [Stripe engineering post](https://stripe.com/blog/idempotency) explaining the company's `Idempotency-Key` header. He opened with the wire: "Networks are unreliable. We've all experienced trouble connecting to Wi-Fi, or had a phone call drop on us abruptly." The header itself had been live since at least [September 2015](https://docs.stripe.com/changelog/2015-09-03/reuse-idempotency-tokens-alter-error), tightening over time as Stripe caught more of the ways clients misused it.

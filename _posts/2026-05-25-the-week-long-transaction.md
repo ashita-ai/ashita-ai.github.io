@@ -4,6 +4,7 @@ title: "The Week-Long Transaction"
 date: 2026-05-25
 category: "architecture"
 description: "Alice forked the database four weeks ago and ran a hundred queries. Today she wants to fold her work back in, and the system has to know which of her answers are still true. The pieces of an answer are mostly old. The composition is the work, and the part of the composition I do not know how to ship is duration."
+tags: [branching, data, architecture]
 ---
 
 Four weeks ago, Alice forked the production database to investigate something. Over those weeks she ran hundreds of queries — *who has not ordered in 90 days, what was last quarter's revenue, how many orders are over a hundred dollars* — and made decisions on each answer. Production has been moving the whole time. Today she wants to fold her work back in. The question that has to be answered before any byte moves: which of Alice's answers are still true? She cannot re-run all hundred. The system has to know which ones matter, and check those. I do not yet know how to build that system. This post is what I have so far.
