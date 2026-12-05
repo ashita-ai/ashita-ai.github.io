@@ -1,0 +1,1772 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cryptography by the Numbers | Ashita AI</title>
+<link rel="icon" href="/assets/images/favicon.ico">
+<link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
+<meta name="description" content="Cryptography turns tiny secret keys into thermodynamic walls, yet one reused nonce or a 16 KB handshake can break the abstraction. Explore TLS 1.3 packet budgets, Landauer energy bounds, birthday collisions, elliptic curves, Shamir secret sharing, lattice bases, and the 2027 post-quantum shift.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;
+--paper:#f5f6f0;--card:#fbfbf8;
+--ink:#141824;--muted:#555a6c;
+--line:#dad7cf;
+--indigo:#4350b6;--navy:#2c4a6e;--night:#0a0e21;--accent:#2C4A6E;
+--c1:#4856bd;--c2:#c25237;--c3:#008e95;
+--c4:#d09033;--c5:#a5458a;--c6:#4e9a52;
+--terra-t:#a7391e;--teal-t:#00747a;--ochre-t:#915c08;
+--plum-t:#913378;--sage-t:#2f7434;--band:#ecede6;
+--font-display:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+--font-mono:var(--font-display)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;padding-top:env(safe-area-inset-top,0px);background:var(--paper);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--font-display);font-weight:600;letter-spacing:-.02em;line-height:1.25;text-wrap:balance;margin:0 0 .45em}
+h1{font-size:clamp(26px,5vw,36px)}
+h2{font-size:clamp(20px,3.4vw,24px)}
+h3{font-size:17px;letter-spacing:-.01em;margin-top:1.3em}
+p{margin:0 0 1em;max-width:66ch}
+a{color:var(--accent)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--band);padding:1px 5px;border-radius:4px}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--indigo);outline-offset:2px}
+.mono,.big,.ms b,output,.stats b,.tl b,.eq{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.gutter{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.site-nav{max-width:1240px;margin:0 auto;padding:1rem 0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.site-nav img{height:64px;width:auto;display:block}
+.site-nav ul{list-style:none;margin:0 0 0 auto;padding:0;display:flex;gap:1.5rem;flex-wrap:wrap;max-width:none}
+.site-nav li{margin:0}
+.site-nav a{color:#000;font-family:var(--font-mono);font-size:14px;font-weight:500;text-decoration:underline}
+.site-nav a:hover{color:var(--accent)}
+.band{padding-block:clamp(32px,4.5vw,68px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));border-top:1px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{border-top:0;padding-top:clamp(20px,3vw,36px);padding-bottom:20px}
+.hero .top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:10px 44px;align-items:start}
+.hero .top>.head{grid-column:1/-1}
+.series{font:500 12px/1.4 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
+.series a{color:var(--accent);text-decoration:underline}
+.deck{font-size:18px;line-height:1.55;color:var(--ink);max-width:62ch}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px;margin-top:6px}
+.stats div{border-top:2px solid var(--ink);padding-top:8px}
+.stats b{display:block;font-weight:700;font-size:24px;line-height:1.15;color:var(--ink);white-space:normal;overflow-wrap:break-word}
+.stats span{font-size:14px;color:var(--muted);display:block;line-height:1.4;margin-top:3px}
+.herofig{margin-top:24px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:clamp(16px,2.2vw,22px)}
+.herofig h3:first-child{margin-top:0}
+.herosvgwrap{position:relative;margin-top:10px}
+.herosvgwrap>svg{display:block;width:100%;height:auto}
+.hro{font-family:var(--font-mono);font-size:13.5px;color:var(--muted);margin:10px 0 0;line-height:1.55}
+.hro b{color:var(--ink)}
+.hnote{font-size:13.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin:10px 0 0;max-width:none}
+/* nav */
+.toc{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;gap:2px;overflow-x:auto;padding:7px max(16px,env(safe-area-inset-left,0px));background:var(--paper);border-bottom:1px solid var(--line);scrollbar-width:thin}
+.toc a{flex:none;color:var(--muted);text-decoration:none;font-size:14.5px;padding:0 11px;min-height:44px;display:inline-flex;align-items:center;border-radius:8px;white-space:nowrap}
+.toc a:hover,.toc a:focus-visible{background:var(--card);color:var(--ink)}
+.toc a.on{background:var(--card);color:var(--ink);box-shadow:inset 0 -2px 0 var(--indigo)}
+/* layout */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:clamp(24px,4vw,56px);align-items:start}
+.tool{border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.4vw,24px);background:var(--card)}
+.tool h3:first-child{margin-top:0}
+.part{font-family:var(--font-mono);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--indigo);margin:0 0 6px}
+.res{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-bottom:6px}
+.big{font-weight:700;font-size:clamp(28px,4vw,42px);line-height:1.05;letter-spacing:-.03em;white-space:normal;overflow-wrap:break-word}
+.tag{font-weight:600;color:var(--indigo);font-size:15px}
+.sub{font-size:14.5px;color:var(--muted);margin:0 0 8px}
+.ms{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.4em,1fr));gap:8px 14px;margin:10px 0 4px}
+.ms div{border-top:1px solid var(--line);padding-top:6px}
+.ms b{display:block;font-size:17px;line-height:1.25;white-space:normal;overflow-wrap:break-word}
+.ms span{font-size:13.5px;color:var(--muted);line-height:1.35;display:block}
+.ctl{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) minmax(6.6em,auto);align-items:center;gap:4px 12px;margin:2px 0}
+.ctl label{font-size:14.5px}
+.ctl output{text-align:right;white-space:nowrap;font-weight:600;font-size:14.5px}
+.ctl-wide input{grid-column:2/4}
+input[type=range]{width:100%;height:42px;accent-color:var(--indigo);cursor:pointer;margin:0}
+input[type=text]{width:100%;min-height:40px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:14.5px var(--font-mono)}
+.pre{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 6px}
+button,select{font:500 14px Inter,sans-serif;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+button:hover,select:hover{border-color:var(--indigo)}
+button[aria-pressed=true]{border-color:var(--indigo);background:color-mix(in srgb,var(--indigo) 10%,var(--paper));box-shadow:inset 0 0 0 1px var(--indigo);color:var(--ink);font-weight:600}
+.fig{position:relative;margin-top:10px}
+.fig>svg{display:block;width:100%;height:auto}
+svg text{font:12.5px Inter,sans-serif}
+svg text:not([fill]){fill:var(--muted)}
+svg text.n{font-family:var(--font-mono);font-size:11.5px}
+svg text.k{font-weight:600}
+svg text.k:not([fill]){fill:var(--ink)}
+.eq{font-size:14.5px;line-height:1.5;background:var(--card);border-left:3px solid var(--indigo);padding:10px 14px;border-radius:0 8px 8px 0;margin:0 0 1em;overflow-x:auto}
+details.aside{border:1px solid var(--line);border-radius:10px;background:var(--card);margin:0 0 1em;max-width:66ch}
+details.aside summary{cursor:pointer;padding:12px 14px;font-weight:600;min-height:44px;color:var(--indigo)}
+details.aside>div{padding:0 14px 6px}
+details.aside p{font-size:15.5px}
+.note{font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin:12px 0 0;max-width:none}
+.note b{color:var(--ink);font-weight:600}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px;color:var(--muted);margin:8px 0 0}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.key i{display:inline-block;width:14px;height:4px;border-radius:2px}
+.key i.dot{width:10px;height:10px;border-radius:50%}
+.key i.ring{width:10px;height:10px;border-radius:50%;background:transparent;border:2px solid var(--ink)}
+.flag{display:inline-block;font:500 11.5px/1.3 var(--font-mono);letter-spacing:.03em;padding:2px 8px;border-radius:999px;border:1px solid color-mix(in srgb,var(--ochre-t) 38%,var(--line));background:color-mix(in srgb,var(--c4) 14%,var(--card));color:var(--ochre-t);vertical-align:1px;white-space:nowrap}
+.hexbox{font-family:var(--font-mono);font-size:12.5px;line-height:1.55;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0;overflow-x:auto;white-space:pre-wrap;word-break:normal;overflow-wrap:anywhere}
+.hexbox .hi{color:var(--terra-t);font-weight:700}
+.hexbox .ok{color:var(--teal-t);font-weight:700}
+.selgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin:8px 0}
+.selgrid label{display:block;font-size:13.5px;color:var(--muted);margin-bottom:4px;font-weight:500}
+.selgrid select{width:100%;font-size:13.5px;text-overflow:ellipsis}
+.triage-list{display:grid;gap:10px;margin-top:12px}
+.triage-item{border:1px solid var(--line);border-left:4px solid var(--c1);border-radius:0 10px 10px 0;background:var(--paper);padding:10px 12px}
+.triage-item.now{border-left-color:var(--c2)}
+.triage-item.plan{border-left-color:var(--c4)}
+.triage-item.safe{border-left-color:var(--c6)}
+.triage-item b{display:block;font-size:14.5px;color:var(--ink);margin-bottom:2px}
+.triage-item p{font-size:14px;color:var(--muted);margin:0;max-width:none}
+.subpanel{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.subpanel h4{font-family:var(--font-display);font-size:14.5px;margin:0 0 8px;color:var(--ink)}
+table.t{border-collapse:collapse;width:100%;font-size:13.5px;margin:10px 0 4px}
+table.t th,table.t td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+table.t th{font-weight:600;color:var(--muted);font-size:12.5px}
+table.t td.n{text-align:right;font-family:var(--font-mono);white-space:nowrap}
+table.t tr.on td{color:var(--ink);font-weight:600;background:color-mix(in srgb,var(--c1) 7%,transparent)}
+table.t tr{cursor:pointer}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card h3{margin:0 0 6px}
+.card p{font-size:15.5px;margin:0}
+.q{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pq .opts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.pq button.ok{border-color:var(--teal-t);background:color-mix(in srgb,var(--c3) 12%,var(--paper));box-shadow:inset 0 0 0 1px var(--teal-t)}
+.pq button.no{border-color:var(--terra-t)}
+.pq .ans{font-size:15px;border-top:1px solid var(--line);padding-top:10px;margin-top:8px}
+.pq .ans b{color:var(--teal-t)}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:18px;padding:13px 0;border-top:1px solid var(--line)}
+.tl b{font-size:17px;line-height:1.2;color:var(--indigo)}
+.tl p{margin:0;font-size:15.5px}
+.tl strong{display:block;margin-bottom:2px}
+.books p{max-width:72ch}
+.src{font-size:14px;columns:2 340px;column-gap:40px;padding-left:1.3em}
+.src li{margin-bottom:6px;break-inside:avoid}
+.verified{font-size:14.5px;color:var(--muted);margin-top:14px}
+.more{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;max-width:none;margin:18px 0 0;border-top:1px solid var(--line);padding-top:12px}
+.more .grp{font:500 12px/1 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);flex-basis:100%;margin-top:10px}
+.more .grp:first-child{margin-top:0}
+footer.site-foot{background:transparent;color:var(--ink);font-size:14px;border-top:1px solid #000;padding-block:2rem}
+.site-foot .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px}
+.site-foot p{margin:0;max-width:none}
+.site-foot a{color:var(--accent)}
+aside.sidebar{background:var(--card,var(--surface,#fff));border:1px solid var(--line,#d8dad0);border-left:3px solid var(--accent,var(--indigo,#2C4A6E));border-radius:0 10px 10px 0;padding:13px 16px;margin:1.1em 0 1.3em;max-width:66ch;font-size:14.5px;line-height:1.58}
+aside.sidebar .sb-k{font:600 11.5px/1.3 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--accent,var(--indigo,#2C4A6E));margin:0 0 8px}
+aside.sidebar dl{margin:0;display:grid;gap:7px}
+aside.sidebar .sb-row{margin:0}
+aside.sidebar dt{display:inline;font-weight:600;color:var(--ink,#141824)}
+aside.sidebar dt::after{content:": ";color:var(--muted,#555);font-weight:400}
+aside.sidebar dd{display:inline;margin:0;color:var(--muted,#555)}
+aside.sidebar p{margin:0 0 .55em;font-size:14.5px;max-width:none;color:var(--muted,#555)}
+aside.sidebar p:last-child{margin-bottom:0}
+@media(max-width:900px){.two,.hero .top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){.q{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.selgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.ctl{grid-template-columns:minmax(0,1fr) auto}.ctl output{white-space:normal;overflow-wrap:anywhere}.ctl input,.ctl-wide input{grid-column:1/-1;grid-row:2}.stats b{font-size:21px}.deck{font-size:17px}body{font-size:16px}.tl li{grid-template-columns:4.2em minmax(0,1fr);gap:12px}.tl b{font-size:15.5px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+@media print{.toc{display:none}.band{break-inside:auto;padding-block:16px}.tool,.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="gutter"><div class="site-nav">
+  <a href="/" style="border:none"><img src="/assets/images/ashita.jpg" alt="Ashita AI"></a>
+  <ul>
+    <li><a href="/">Home</a></li>
+    <li><a href="/blog/">Blog</a></li>
+    <li><a href="/by-the-numbers/">By the Numbers</a></li>
+    <li><a href="/about/">About</a></li>
+    <li><a href="/contact/">Contact</a></li>
+  </ul>
+</div></header>
+
+<header class="band hero" id="top">
+<div class="wrap">
+<div class="top">
+<div class="head">
+<p class="series"><a href="/by-the-numbers/">By the Numbers</a> / Cryptography</p>
+<h1>Cryptography by the Numbers</h1>
+</div>
+<div>
+<p class="deck">Every HTTPS connection your services open today runs a miniature physics experiment before a single byte of application JSON moves. Two strangers agree on a 256-bit shared key whose brute-force search would demand more energy than the Sun radiates in billions of years, yet one accidental nonce reuse or an oversized certificate chain can shatter the security proof or add an extra round trip across the ocean.</p>
+<p class="deck">In December 2026, that quiet machinery moved back to the front of engineering roadmaps. Coordinated US government advisories and Cloudflare's pull-forward of full post-quantum deployment from 2029 to 2027 exposed the hard engineering bottleneck: replacing key exchange adds roughly a kilobyte to a TLS handshake, while replacing certificate signatures pushes a three-cert chain right past TCP's 14.6 KB initial window.</p>
+</div>
+<div class="stats">
+<div><b>256 vs 3,072 bits</b><span>Elliptic-curve key vs RSA modulus for the same 128-bit classical security, a 12× wire-size gap</span></div>
+<div><b>2<sup>127</sup> ops</b><span>Expected AES-128 search (half the 2<sup>128</sup> keyspace): at Landauer's 300 K thermodynamic limit, flipping the counter alone costs 0.44% of world annual electricity</span></div>
+<div><b>64 B &rarr; 2,420 B</b><span>Signature jump from ECDSA P-256 (or Ed25519) to NIST FIPS 204 ML-DSA-44, a 37.8× blowup</span></div>
+<div><b>2027</b><span>Cloudflare's accelerated target for full post-quantum authentication, pulled forward two years on Dec 3, 2026</span></div>
+</div>
+</div>
+
+<div class="herofig tool" aria-live="polite">
+<h3>Inspect the TLS 1.3 handshake against TCP's 14.6 KB initial window</h3>
+<div class="pre" id="hProfs">
+<button type="button" data-hp="0" aria-pressed="false">Classical (X25519 + ECDSA)</button>
+<button type="button" data-hp="1" aria-pressed="false">Legacy (X25519 + RSA-2048)</button>
+<button type="button" data-hp="2" aria-pressed="true">Hybrid KEM (X25519MLKEM768 + ECDSA)</button>
+<button type="button" data-hp="3" aria-pressed="false">Full PQ (X25519MLKEM768 + ML-DSA-44)</button>
+<button type="button" data-hp="4" aria-pressed="false">Full PQ High (X25519MLKEM768 + ML-DSA-65)</button>
+</div>
+<div class="ctl"><label for="hCerts">Certificates in chain</label><input type="range" id="hCerts" min="2" max="4" step="1" value="3"><output id="hCertsO"></output></div>
+<div class="ctl"><label for="hIw">TCP initial window</label><input type="range" id="hIw" min="4" max="16" step="2" value="10"><output id="hIwO"></output></div>
+<div class="herosvgwrap"><svg id="hSvg" viewBox="0 0 820 230" role="img" aria-label="Stacked horizontal bar chart comparing TLS 1.3 ClientHello and Server Flight 1 byte budgets across five cryptographic profiles against TCP initial congestion window"></svg></div>
+<div class="ms" id="hMs"></div>
+<p class="hro" id="hRead"></p>
+<p class="hnote">Model assumptions: standard Ethernet maximum segment size (MSS) = 1,460 bytes (RFC 6928 10-segment initial window, IW10 = 14,600 bytes). Exact NIST FIPS 203 ML-KEM-768 (1,184 B public key, 1,088 B ciphertext) and FIPS 204 ML-DSA-44 (1,312 B pubkey, 2,420 B sig) / ML-DSA-65 (1,952 B pubkey, 3,309 B sig) sizes, plus X25519 (32 B), ECDSA P-256 (65 B pubkey, 64 B raw sig), and RSA-2048 (256 B modulus, 256 B sig). Framing adds 280 B for ClientHello, 210 B for ServerHello + EncryptedExtensions + Finished, 420 B of X.509 metadata per cert, and 8 B for CertificateVerify header. Real deployments vary by Subject Alternative Name (SAN) count, Signed Certificate Timestamp (SCT) extensions, and certificate compression.</p>
+</div>
+</div>
+</header>
+
+<nav class="toc" aria-label="Sections" id="toc">
+<a href="#landauer">One-way doors</a>
+<a href="#birthday">Birthday cliff</a>
+<a href="#rsa">DH &amp; RSA</a>
+<a href="#ecc">Elliptic curves</a>
+<a href="#nonces">AEAD &amp; nonces</a>
+<a href="#shamir">Secret sharing</a>
+<a href="#quantum">Shor vs Grover</a>
+<a href="#lattices">Lattices &amp; PQC</a>
+<a href="#migration">Dec 2026 shift</a>
+<a href="#practice">Practice</a>
+<a href="#changed">What changed</a>
+<a href="#next">Open questions</a>
+<a href="#reading">Reading</a>
+<a href="#sources">Sources</a>
+</nav>
+
+<main>
+
+<!-- PART 1: ONE-WAY DOORS & LANDAUER -->
+<section class="band" id="landauer"><div class="wrap two">
+<div>
+<p class="part">Part 1</p>
+<h2>One-way doors and Landauer's thermodynamic wall</h2>
+<p>In 1883, Auguste Kerckhoffs published six design rules for military ciphers. Only the second still governs every line of production security code: a cryptosystem must stay secure even if the enemy holds the complete blueprint, everything except the key. Obscuring your algorithm buys days; concentrating all secrecy into a short uniform random string lets you rotate the secret in milliseconds without rewriting the software.</p>
+<p>Sixty-six years later, Claude Shannon proved what absolute secrecy demands. His 1949 theorem on the one-time pad showed that a cipher leaks zero information even to an infinitely powerful attacker only when the random key is at least as long as the message and never reused (for the underlying entropy math, see <a href="/by-the-numbers/randomness/">Randomness</a>). Shipping gigabytes of pre-shared key material to every browser is impossible, so modern systems trade information-theoretic perfection for computational hardness: a 128-bit or 256-bit key fed into a symmetric cipher like the Advanced Encryption Standard (AES), where the fastest known recovery is trying keys one by one.</p>
+<p>Physics sets a hard floor under brute force long before silicon runs out of clock speed. In 1961, Rolf Landauer showed that erasing a single bit of information at temperature <i>T</i> dissipates at least <i>k<sub>B</sub>T</i> ln 2 joules of heat. At room temperature (300 K), one bit erasure costs 2.87 &times; 10<sup>&minus;21</sup> joules, roughly a hundred-millionth the energy of a visible photon. Stepping a lossless counter through half of a 128-bit keyspace (2<sup>127</sup> &asymp; 1.70 &times; 10<sup>38</sup> states) flips at least one bit per step and burns 4.88 &times; 10<sup>17</sup> joules just to count, about 0.44% of the world's annual electricity (roughly 38 hours of every power plant on Earth), before running a single AES round.</p>
+<div class="eq">E<sub>min</sub>(k) = 2<sup>k &minus; 1</sup> &times; k<sub>B</sub>T ln 2 &nbsp;&nbsp;(at T = 300 K: k<sub>B</sub>T ln 2 &asymp; 2.871 &times; 10<sup>&minus;21</sup> J/bit)</div>
+<p>Scale that number up by another 128 bits and the physics turns absurd. Annual global electricity demand in 2024 reached 30,856 TWh, or 1.11 &times; 10<sup>20</sup> joules. Boiling every drop of Earth's oceans takes roughly 3.5 &times; 10<sup>27</sup> joules, and the Sun radiates 1.21 &times; 10<sup>34</sup> joules per year.</p>
+<p>Counting through half of a 256-bit keyspace requires 1.66 &times; 10<sup>56</sup> joules: more than 10<sup>22</sup> years of the entire Sun's output, roughly a trillion times the age of the universe, even on an idealized thermodynamic computer running at the limit of the Second Law. Slide the key size down to 56 bits in the tool beside you to watch DES crack in hours, then push it to 128 and 256 bits to hit the thermodynamic wall.</p>
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">Symmetric security terms</div>
+<dl>
+<div class="sb-row"><dt>Security level (bits)</dt><dd>Log base 2 of the expected operations needed for the best known attack. A 128-bit cipher requires roughly 2<sup>128</sup> operations to break.</dd></div>
+<div class="sb-row"><dt>Keyspace</dt><dd>Total possible keys of length <i>k</i> bits, equal to 2<sup>k</sup>. Each extra bit doubles both the keyspace and the expected brute-force cost.</dd></div>
+<div class="sb-row"><dt>Computational vs. information-theoretic security</dt><dd>One-time pads resist even infinite compute; ciphers like AES rely on brute force costing more energy and time than physics permits.</dd></div>
+<div class="sb-row"><dt>Symmetric cipher</dt><dd>An algorithm such as AES or ChaCha20 where sender and receiver share the same secret key to encrypt and decrypt.</dd></div>
+</dl>
+</aside>
+<details class="aside"><summary>Aside: why real attackers rarely brute-force AES</summary><div>
+<p>Landauer's bound only guards against blind key search. Real breaks go around the wall instead of over it: weak entropy at boot, cache-timing side channels, hardcoded secrets in git history, or a broken mode of operation (Part 5). A 256-bit key derived from a 6-character password only has roughly 36 bits of entropy, collapsing billions of solar lifetimes down to a few seconds on one GPU.</p>
+</div></details>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Test brute-force time and Landauer energy by key size</h3>
+<div class="res"><span class="big" id="p1Big">128 bits</span><span class="tag" id="p1Tag">behind Landauer wall</span></div>
+<div class="ctl"><label for="p1Bits">Key size (bits)</label><input type="range" id="p1Bits" min="32" max="256" step="1" value="128"><output id="p1BitsO"></output></div>
+<div class="ctl"><label for="p1Rate">Attacker speed</label><input type="range" id="p1Rate" min="9" max="21" step="1" value="15"><output id="p1RateO"></output></div>
+<div class="pre">
+<button type="button" data-p1="56,12">DES (56-bit) vs GPU rig</button>
+<button type="button" data-p1="80,21">80-bit vs Bitcoin ASICs</button>
+<button type="button" data-p1="128,21">AES-128 vs ASIC fleet</button>
+<button type="button" data-p1="256,21">AES-256 vs ASIC fleet</button>
+</div>
+<div class="fig short"><svg id="p1Svg" viewBox="0 0 600 195" role="img" aria-label="Logarithmic energy scale comparing Landauer minimum counter energy for the selected key size against world electricity, boiling Earth's oceans, and one year of solar output"></svg></div>
+<div class="ms" id="p1Ms"></div>
+<p class="note">Model assumptions: expected search tries half the keyspace (2<sup>k &minus; 1</sup> keys). Energy counts only the bare Landauer bit-erasure floor at 300 K (2.871 &times; 10<sup>&minus;21</sup> J per counter step), ignoring AES gate logic, cooling, and memory traffic; real CMOS hardware dissipates 10<sup>6</sup> to 10<sup>8</sup> times more energy per operation. Reference benchmarks: world electricity 1.11 &times; 10<sup>20</sup> J/yr (Ember 2025), boiling Earth's oceans 3.5 &times; 10<sup>27</sup> J, Sun annual luminosity 1.21 &times; 10<sup>34</sup> J.</p>
+</div>
+</div></section>
+
+<!-- PART 2: THE BIRTHDAY CLIFF -->
+<section class="band" id="birthday"><div class="wrap two">
+<div>
+<p class="part">Part 2</p>
+<h2>The birthday cliff: why 160 bits only bought 80 bits of safety</h2>
+<p>In February 2017, researchers at CWI Amsterdam and Google published two visibly different PDF files that produced the exact same 160-bit SHA-1 digest (a cryptographic hash, or one-way fingerprint that compresses any file into a fixed-length string). Their attack, named SHAttered, did not test 2<sup>160</sup> inputs, nor even the generic 2<sup>80</sup> collision bound. Using cryptanalytic shortcuts in SHA-1's compression function, they found the collision in 2<sup>63.1</sup> operations, burning 6,500 CPU-years and 110 GPU-years of compute: over 100,000 times faster than generic search.</p>
+<p>Even for a mathematically flawless hash function with zero structural flaws, collision resistance drops by half the bit length. Finding an input that matches one specific target hash (a preimage) takes 2<sup>n</sup> tries. Finding <i>any two</i> distinct inputs that share the same <i>n</i>-bit hash compares every new candidate against every previous one. After <i>m</i> samples, you have checked <i>m</i>(<i>m</i> &minus; 1) / 2 pairs. When that pair count approaches 2<sup>n</sup>, a collision becomes likely.</p>
+<div class="eq">P(collision after m hashes) &asymp; 1 &minus; exp(&minus;m(m &minus; 1) / 2<sup>n + 1</sup>) &nbsp;&nbsp;|&nbsp;&nbsp; E[trials] &asymp; &radic;(&pi; / 2) &middot; 2<sup>n / 2</sup> &asymp; 1.2533 &middot; 2<sup>n / 2</sup></div>
+<p>That square-root cliff is why every modern system retired 128-bit MD5 (broken in 2004 by Xiaoyun Wang and colleagues in about an hour on an IBM p690 cluster, and within a minute on a laptop by 2006) and 160-bit SHA-1. A 128-bit digest only gives 64 bits of generic collision security; a 160-bit digest tops out at 80 bits before cryptanalysis chips away the rest. Doubling the digest to SHA-256 puts the generic collision bound at 2<sup>128</sup> hashes, back behind Landauer's thermodynamic wall.</p>
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">Hash security properties</div>
+<dl>
+<div class="sb-row"><dt>Preimage resistance</dt><dd>Given a hash <i>h</i>, finding any input <i>x</i> with <i>H</i>(<i>x</i>) = <i>h</i> takes about 2<sup>n</sup> work.</dd></div>
+<div class="sb-row"><dt>Collision resistance</dt><dd>Finding any two distinct inputs <i>x</i> &ne; <i>y</i> with <i>H</i>(<i>x</i>) = <i>H</i>(<i>y</i>) takes at most about 2<sup>n / 2</sup> work by the birthday bound.</dd></div>
+<div class="sb-row"><dt>Digest length (<i>n</i>)</dt><dd>Output width in bits (128 for MD5, 160 for SHA-1, 256 for SHA-256). Truncating a hash cuts its collision strength by half the dropped bits.</dd></div>
+</dl>
+</aside>
+<p>The birthday math shows up everywhere in backend engineering, not only in SHA-1 retirement. Truncating UUIDs, hashing cache keys into 64-bit integers, or picking random 96-bit encryption nonces (Part 5) all fall off the exact same 2<sup>n / 2</sup> cliff: a 64-bit hash expects its first collision near 5.4 billion items, well inside a single busy data warehouse table. Click <b>Find 1 collision</b> or <b>Run 20 trials</b> in the tool to watch a 16-bit hash collide in roughly 320 tries instead of 65,536.</p>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Race a toy hash until two inputs collide</h3>
+<div class="res"><span class="big" id="p2Big">530 tries</span><span class="tag" id="p2Tag">expected 320.8 (n/2 = 8 bits)</span></div>
+<div class="ctl"><label for="p2Bits">Hash width (bits)</label><input type="range" id="p2Bits" min="8" max="22" step="1" value="16"><output id="p2BitsO"></output></div>
+<div class="pre">
+<button type="button" id="p2Run">Find 1 collision</button>
+<button type="button" id="p2Batch">Run 20 trials</button>
+<button type="button" id="p2Reset">Reset seed</button>
+</div>
+<div class="fig"><svg id="p2Svg" viewBox="0 0 600 240" role="img" aria-label="Birthday collision probability curve versus number of hashed inputs, showing 50 percent point, expected trials, and live empirical results"></svg></div>
+<div class="hexbox" id="p2Pair"></div>
+<div class="ms" id="p2Ms"></div>
+<p class="note">Model assumptions: a fast 32-bit toy hash (deterministic avalanche mixer) truncated to <i>n</i> bits, driven by a seeded Mulberry32 pseudo-random number generator (PRNG). Each run hashes sequential labels until two distinct labels map to the same <i>n</i>-bit digest, then plots actual trials against the exact birthday curve 1 &minus; exp(&minus;<i>m</i>(<i>m</i> &minus; 1) / 2<sup>n + 1</sup>).</p>
+</div>
+</div></section>
+
+<!-- PART 3: DIFFIE-HELLMAN & RSA -->
+<section class="band" id="rsa"><div class="wrap two">
+<div>
+<p class="part">Part 3</p>
+<h2>Diffie-Hellman, RSA, and why 3,072 bits equals 128 bits</h2>
+<p>For three thousand years, secret communication had a chicken-and-egg trap: before two parties could talk privately over an open wire, a courier had to meet them in person with a shared key. Between 1970 and 1974, James Ellis, Clifford Cocks, and Malcolm Williamson at Britain's GCHQ discovered how to break that trap with modular arithmetic, though their memos stayed classified until 1997. Independently, Whitfield Diffie and Martin Hellman published public-key exchange in 1976, followed by Ron Rivest, Adi Shamir, and Leonard Adleman's RSA encryption and signature scheme (1977 MIT memo; 1978 CACM paper).</p>
+<p>Diffie-Hellman works on a modular clock of prime size <i>p</i>. Alice and Bob agree publicly on <i>p</i> and a base <i>g</i>, then each picks a secret exponent: Alice sends <i>A</i> = <i>g<sup>a</sup></i> mod <i>p</i> and Bob sends <i>B</i> = <i>g<sup>b</sup></i> mod <i>p</i>. Raising the incoming number to their own secret power puts both on the same shared secret <i>g<sup>ab</sup></i> mod <i>p</i>, while an eavesdropper sees only <i>g</i>, <i>p</i>, <i>A</i>, and <i>B</i> and faces the discrete logarithm problem.</p>
+<p>RSA flips that one-way arithmetic into a factoring trapdoor: multiplying two large primes <i>N</i> = <i>pq</i> takes microseconds, while splitting <i>N</i> back into <i>p</i> and <i>q</i> looks infeasible. Only someone who knows those factors can compute Euler's totient &phi;(<i>N</i>) = (<i>p</i> &minus; 1)(<i>q</i> &minus; 1), invert the public exponent <i>e</i>, and recover the private decryption exponent <i>d</i>.</p>
+<div class="eq">DH shared key: B<sup>a</sup> mod p = (g<sup>b</sup>)<sup>a</sup> mod p = g<sup>ab</sup> mod p = A<sup>b</sup> mod p &nbsp;&nbsp;|&nbsp;&nbsp; RSA: e &middot; d &equiv; 1 (mod &phi;(N))</div>
+<p>Here is the operational catch that bloats every legacy RSA certificate. Factoring an integer <i>N</i> is far easier than brute-forcing a symmetric key of the same length, because the General Number Field Sieve (GNFS) exploits smooth-number relations among primes (for why prime distribution matters, see <a href="/by-the-numbers/riemann/">Riemann</a>, and for how factoring sits relative to NP-complete problems, see <a href="/by-the-numbers/p-vs-np/">P vs NP</a>).</p>
+<p>GNFS runs in sub-exponential time, roughly exp(1.923 (ln <i>N</i>)<sup>1/3</sup> (ln ln <i>N</i>)<sup>2/3</sup>). According to NIST SP 800-57, RSA-2048 provides only 112 bits of classical security, matching AES-128 requires a 3,072-bit modulus, and matching AES-256 demands a 15,360-bit modulus (1,920 bytes for one key, 60&times; the size of a 32-byte X25519 key). Slide Alice and Bob's exponents on the modular clock beside you, then click <b>Factor N and recover private d</b> to watch a toy RSA key break in microseconds.</p>
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">Modular public-key terms</div>
+<dl>
+<div class="sb-row"><dt>Discrete logarithm</dt><dd>Given <i>g</i>, <i>p</i>, and <i>g<sup>a</sup></i> mod <i>p</i>, recovering the secret exponent <i>a</i>. Hard in well-chosen groups, fast to go forward via square-and-multiply.</dd></div>
+<div class="sb-row"><dt>Euler's totient &phi;(<i>N</i>)</dt><dd>Count of integers less than <i>N</i> sharing no factors with <i>N</i>. For <i>N</i> = <i>pq</i>, &phi;(<i>N</i>) = (<i>p</i> &minus; 1)(<i>q</i> &minus; 1), which stays hidden unless you know the factors.</dd></div>
+<div class="sb-row"><dt>Trapdoor function</dt><dd>Easy to compute one way, like multiplying <i>p</i> &times; <i>q</i>, and intractable to reverse unless you hold the secret trapdoor (the prime factors).</dd></div>
+</dl>
+</aside>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Run a modular Diffie-Hellman exchange and crack a tiny RSA key</h3>
+<div class="res"><span class="big" id="p3Big">Shared = 2</span><span class="tag" id="p3Tag">mod 23 (g = 5)</span></div>
+<div class="pre" id="p3Primes">
+<button type="button" data-dh="23,5" aria-pressed="true">p = 23, g = 5</button>
+<button type="button" data-dh="47,5" aria-pressed="false">p = 47, g = 5</button>
+<button type="button" data-dh="97,5" aria-pressed="false">p = 97, g = 5</button>
+<button type="button" data-dh="199,3" aria-pressed="false">p = 199, g = 3</button>
+</div>
+<div class="ctl"><label for="p3A">Alice secret a</label><input type="range" id="p3A" min="2" max="21" step="1" value="6"><output id="p3AO"></output></div>
+<div class="ctl"><label for="p3B">Bob secret b</label><input type="range" id="p3B" min="2" max="21" step="1" value="15"><output id="p3BO"></output></div>
+<div class="fig short"><svg id="p3Svg" viewBox="0 0 600 195" role="img" aria-label="Modular clock diagram showing Alice public value, Bob public value, and their identical shared Diffie-Hellman secret modulo p"></svg></div>
+<div class="ms" id="p3Ms"></div>
+<div class="subpanel">
+<h4>Tiny RSA keygen, encrypt, decrypt, and factor</h4>
+<div class="pre" id="p3RsaPre">
+<button type="button" data-rsa="17,19,5" aria-pressed="true">p=17, q=19 (N=323)</button>
+<button type="button" data-rsa="29,31,11" aria-pressed="false">p=29, q=31 (N=899)</button>
+<button type="button" data-rsa="61,53,17" aria-pressed="false">p=61, q=53 (N=3,233)</button>
+<button type="button" data-rsa="101,113,17" aria-pressed="false">p=101, q=113 (N=11,413)</button>
+</div>
+<div class="ctl"><label for="p3Msg">Plaintext m</label><input type="range" id="p3Msg" min="2" max="300" step="1" value="65"><output id="p3MsgO"></output></div>
+<div class="pre"><button type="button" id="p3Crack">Factor N and recover private d</button></div>
+<div class="hexbox" id="p3RsaOut"></div>
+</div>
+<p class="note">Model assumptions: textbook unpadded RSA and small-prime Diffie-Hellman for transparent arithmetic. Production RSA always requires randomized padding, Optimal Asymmetric Encryption Padding (OAEP) for encryption or Probabilistic Signature Scheme (PSS) for signatures, and 2,048 to 3,072-bit moduli; never encrypt raw integers without padding.</p>
+</div>
+</div></section>
+
+<!-- PART 4: ELLIPTIC CURVES -->
+<section class="band" id="ecc"><div class="wrap two">
+<div>
+<p class="part">Part 4</p>
+<h2>Elliptic curves: twelve times smaller keys from a finite-field group</h2>
+<p>Every modern TLS handshake trades a 32-byte public key where legacy RSA needed 384 bytes for the same 128-bit security. That 12-to-1 shrinkage came in 1985, when Neal Koblitz and Victor Miller moved the discrete logarithm problem off clock integers modulo <i>p</i> and onto points of an elliptic curve over a finite field. In 2006, Daniel J. Bernstein turned that geometry into Curve25519 (X25519 in RFC 7748), designed to run in constant time with zero secret-dependent memory lookups that leak keys via CPU caches.</p>
+<p>An elliptic curve over a prime field <b>F</b><sub>p</sub> consists of all integer pairs (<i>x</i>, <i>y</i>) satisfying <i>y</i><sup>2</sup> &equiv; <i>x</i><sup>3</sup> + <i>ax</i> + <i>b</i> (mod <i>p</i>), plus one extra identity point at infinity, <i>O</i>. These points form a finite abelian group (see <a href="/by-the-numbers/symmetry/">Symmetry</a> for group structure). To add two distinct points <i>P</i> and <i>Q</i>, draw the line through them mod <i>p</i>, find the third curve intersection, and flip its <i>y</i> coordinate across the horizontal axis. Doubling <i>P</i> uses the tangent line at <i>P</i>.</p>
+<div class="eq">y<sup>2</sup> &equiv; x<sup>3</sup> + ax + b (mod p) &nbsp;&nbsp;|&nbsp;&nbsp; &lambda; = (y<sub>2</sub> &minus; y<sub>1</sub>)(x<sub>2</sub> &minus; x<sub>1</sub>)<sup>&minus;1</sup> mod p, &nbsp; x<sub>3</sub> = &lambda;<sup>2</sup> &minus; x<sub>1</sub> &minus; x<sub>2</sub></div>
+<p>Why do elliptic-curve keys stay so compact? Unlike integers modulo <i>p</i>, points on a general elliptic curve have no known "smooth" factor base for an index-calculus or number-field sieve attack. The best classical algorithm against Curve25519 or P-256 is Pollard's rho, a generic birthday-style cycle finder that needs roughly &radic;<i>n</i> steps, or 2<sup>128</sup> operations for a 256-bit group order. You get 128-bit classical security in 32 bytes for X25519 and Ed25519 (65 bytes uncompressed for P-256) instead of 384 bytes for RSA-3072, and a 64-byte signature instead of 384 bytes.</p>
+<p>In the <b>F</b><sub>97</sub> plot beside you, public keys come from <b>scalar multiplication</b>: adding base point <i>G</i> to itself <i>k</i> times to compute <i>kG</i>. Real curves pick a <b>prime-order subgroup</b> so an attacker cannot isolate small pieces of <i>k</i>; click <b>Add +G</b> or <b>Double 2P</b> to watch consecutive multiples jump across the grid like white noise.</p>
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">Elliptic-curve cryptography terms</div>
+<dl>
+<div class="sb-row"><dt>Scalar multiplication (<i>kG</i>)</dt><dd>Adding base point <i>G</i> to itself <i>k</i> times via double-and-add. Computing <i>kG</i> takes at most 2 log<sub>2</sub> <i>k</i> group ops; recovering <i>k</i> from <i>kG</i> is the elliptic-curve discrete logarithm problem (ECDLP).</dd></div>
+<div class="sb-row"><dt>Prime-order subgroup</dt><dd>A cyclic subset of curve points whose size is prime, preventing small-subgroup confinement attacks that leak bits of the private scalar.</dd></div>
+<div class="sb-row"><dt>Point at infinity (<i>O</i>)</dt><dd>The group's zero element: adding a point (<i>x</i>, <i>y</i>) to its vertical mirror (<i>x</i>, &minus;<i>y</i>) yields <i>O</i>, acting just like 0 in ordinary addition.</dd></div>
+</dl>
+</aside>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Step through scalar multiplication kG over F<sub>97</sub></h3>
+<div class="res"><span class="big" id="p4Big">7G = (86, 53)</span><span class="tag" id="p4Tag">y<sup>2</sup> &equiv; x<sup>3</sup> + 3x + 2 (mod 97)</span></div>
+<div class="ctl"><label for="p4K">Secret scalar k</label><input type="range" id="p4K" min="1" max="102" step="1" value="7"><output id="p4KO"></output></div>
+<div class="pre">
+<button type="button" id="p4Step">Add +G</button>
+<button type="button" id="p4Dbl">Double 2P</button>
+<button type="button" id="p4Reset">Reset k = 1</button>
+</div>
+<div class="fig sq"><svg id="p4Svg" viewBox="0 0 600 300" role="img" aria-label="Scatter plot of all 102 affine points on the elliptic curve y squared congruent to x cubed plus 3x plus 2 modulo 97, highlighting base point G, previous point, and kG"></svg></div>
+<div class="ms" id="p4Ms"></div>
+<p class="note">Model assumptions: exact finite-field arithmetic on <i>y</i><sup>2</sup> &equiv; <i>x</i><sup>3</sup> + 3<i>x</i> + 2 (mod 97), which has prime group order 103 (102 affine points plus point at infinity <i>O</i>) and generator <i>G</i> = (1, 43). Notice how consecutive multiples <i>kG</i> scatter across the 97 &times; 97 grid like white noise: looking at <i>kG</i> gives no visual clue to <i>k</i>.</p>
+</div>
+</div></section>
+
+<!-- PART 5: AUTHENTICATED ENCRYPTION & NONCE DISASTERS -->
+<section class="band" id="nonces"><div class="wrap two">
+<div>
+<p class="part">Part 5</p>
+<h2>Authenticated encryption and the catastrophic cost of a reused nonce</h2>
+<p>Intercept an unauthenticated AES-CTR message reading <code>PAY $00100</code>, flip two ciphertext bytes at the exact position of <code>00</code>, and the bank decrypts <code>PAY $99100</code> without knowing the key. Even worse, CBC padding error messages let attackers decrypt traffic byte by byte (a padding oracle). Modern protocols stop active tampering by bundling encryption and an integrity tag into Authenticated Encryption with Associated Data (AEAD): AES-GCM (NIST SP 800-38D) or ChaCha20-Poly1305 (RFC 8439).</p>
+<p>Both schemes turn a block cipher or stream cipher into a keystream XORed with your plaintext, keyed by a secret key <i>K</i> and a per-message nonce <i>N</i> (a number used once). Reuse the same (<i>K</i>, <i>N</i>) pair on two messages and two disasters fire at once. First, the identical keystream cancels out when an attacker XORs the ciphertexts: <i>C</i><sub>1</sub> &oplus; <i>C</i><sub>2</sub> = <i>P</i><sub>1</sub> &oplus; <i>P</i><sub>2</sub>, turning modern AES back into a two-time pad where guessing one word reveals the other message directly.</p>
+<div class="eq">C<sub>1</sub> &oplus; C<sub>2</sub> = (P<sub>1</sub> &oplus; KS) &oplus; (P<sub>2</sub> &oplus; KS) = P<sub>1</sub> &oplus; P<sub>2</sub> &nbsp;&nbsp;|&nbsp;&nbsp; NIST SP 800-38D random 96-bit IV cap: 2<sup>32</sup> messages</div>
+<p>Second, and worse, AES-GCM's integrity check collapses permanently. In 2006, Antoine Joux published the "forbidden attack" during NIST's GCM comment period: because GCM computes its authentication tag as a polynomial over GF(2<sup>128</sup>) (a 128-bit finite field) evaluated at a secret subkey <i>H</i>, two messages under one reused nonce give the attacker a low-degree polynomial equation whose roots contain <i>H</i>. Once <i>H</i> is solved, the attacker can forge valid authentication tags for arbitrary ciphertexts under that key forever.</p>
+<p>This turns random nonce sizing into an operational ticking clock. NIST SP 800-38D caps random 96-bit AES-GCM nonces at 2<sup>32</sup> encryptions (~4.29 billion) per key so the birthday collision risk stays below 2<sup>&minus;32</sup>. At 50 million messages per day across a fleet of stateless workers sharing one data-encryption key, you breach NIST's limit in 86 days.</p>
+<p>Switching to deterministic counters (where state can be coordinated safely) or using 192-bit nonces via XChaCha20-Poly1305 pushes that same 2<sup>&minus;32</sup> risk out to 2<sup>80</sup> messages (over 60 trillion years at 50 million messages a day, thousands of times the age of the universe) and the 50% birthday mark to 2<sup>96</sup>, effectively eliminating random nonce collisions. Toggle <b>Fresh nonces</b> versus <b>Reused nonce</b> in the lab to watch one guessed prefix peel open the second message, then drag the daily volume slider to check your own key-rotation clock.</p>
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">AEAD engineering terms</div>
+<dl>
+<div class="sb-row"><dt>AEAD</dt><dd>Authenticated Encryption with Associated Data: encrypts plaintext and authenticates both ciphertext and unencrypted metadata (such as packet headers or tenant IDs).</dd></div>
+<div class="sb-row"><dt>Nonce (IV)</dt><dd>A public per-message value that must never repeat under the same key. Uniqueness matters; secrecy does not.</dd></div>
+<div class="sb-row"><dt>Forbidden attack</dt><dd>Joux's 2006 proof that one reused AES-GCM nonce reveals the secret GHASH authentication key <i>H</i>, breaking forgery protection for every future message under that key.</dd></div>
+<div class="sb-row"><dt>XChaCha20-Poly1305</dt><dd>Extended-nonce variant of ChaCha20-Poly1305 using a 192-bit nonce, safe for stateless random nonce generation at virtually any scale.</dd></div>
+</dl>
+</aside>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Reuse a nonce and watch plaintext differences leak</h3>
+<div class="pre">
+<button type="button" id="p5Fresh" aria-pressed="false">Fresh nonces (safe)</button>
+<button type="button" id="p5Reuse" aria-pressed="true">Reused nonce (catastrophic)</button>
+</div>
+<div class="selgrid">
+<div><label for="p5M1">Message 1 (ASCII)</label><input type="text" id="p5M1" value="PAY $00100 TO ALICE" maxlength="32"></div>
+<div><label for="p5M2">Message 2 (ASCII)</label><input type="text" id="p5M2" value="PAY $99500 TO CAROL" maxlength="32"></div>
+</div>
+<div class="ctl ctl-wide"><label for="p5Crib">Attacker guesses M1</label><input type="text" id="p5Crib" value="PAY $00100 TO " maxlength="32"></div>
+<div class="hexbox" id="p5Out"></div>
+<div class="subpanel">
+<h4>Random-nonce collision horizon by daily volume</h4>
+<div class="ctl"><label for="p5Vol">Messages / day</label><input type="range" id="p5Vol" min="4" max="10" step="0.2" value="7.7"><output id="p5VolO"></output></div>
+<div class="ms" id="p5Ms"></div>
+</div>
+<p class="note">Model assumptions: deterministic counter-mode keystream for visual XOR comparison; real AES-GCM also suffers Joux's GHASH key-recovery attack on nonce reuse. Collision horizon uses the birthday approximation <i>p</i> &asymp; <i>m</i><sup>2</sup> / 2<sup>b + 1</sup> for <i>b</i> = 96-bit (AES-GCM, NIST SP 800-38D cap at <i>m</i> = 2<sup>32</sup>) vs <i>b</i> = 192-bit (XChaCha20-Poly1305).</p>
+</div>
+</div></section>
+
+<!-- PART 6: SECRET SHARING & ZERO-KNOWLEDGE -->
+<section class="band" id="shamir"><div class="wrap two">
+<div>
+<p class="part">Part 6</p>
+<h2>Threshold secret sharing and zero-knowledge proofs</h2>
+<p>If you back up a root Hardware Security Module (HSM) key onto a single vault, one compromise steals it and one fire destroys it. Splitting the key into byte chunks lowers the threshold for an attacker who grabs half the chunks. In 1979, Adi Shamir solved both failure modes in two pages of algebra: encode the secret <i>s</i> as the constant term <i>f</i>(0) = <i>s</i> of a random degree-(<i>k</i> &minus; 1) polynomial over a prime field <b>F</b><sub>p</sub>, then hand out <i>n</i> distinct points (<i>x<sub>i</sub></i>, <i>f</i>(<i>x<sub>i</sub></i>)) as shares.</p>
+<p>Any <i>k</i> shares reconstruct the exact polynomial via Lagrange interpolation and recover <i>s</i> = <i>f</i>(0). Any <i>k</i> &minus; 1 shares reveal strictly zero bits of information about <i>s</i>, regardless of an attacker's computing power: for every candidate secret <i>s'</i> from 0 to <i>p</i> &minus; 1, exactly one degree-(<i>k</i> &minus; 1) polynomial passes through the <i>k</i> &minus; 1 stolen points and (0, <i>s'</i>). Unlike RSA or AES, Shamir's scheme is information-theoretically secure, placing it in the same class as the one-time pad and related to quorum thresholds in <a href="/by-the-numbers/consensus/">Consensus</a>. Toggle three shares versus two in the <b>F</b><sub>257</sub> tool to watch four contradictory curves pass through the exact same two stolen points.</p>
+<div class="eq">f(x) = s + a<sub>1</sub>x + &hellip; + a<sub>k&minus;1</sub>x<sup>k&minus;1</sup> (mod p) &nbsp;&nbsp;|&nbsp;&nbsp; s = &Sigma;<sub>i</sub> y<sub>i</sub> &Pi;<sub>j&ne;i</sub> (&minus;x<sub>j</sub>)(x<sub>i</sub> &minus; x<sub>j</sub>)<sup>&minus;1</sup> (mod p)</div>
+<p>Claus-Peter Schnorr's 1989 identification protocol solves a related trust puzzle: proving you hold a secret exponent <i>x</i> matching a public key <i>y</i> = <i>g<sup>x</sup></i> mod <i>p</i> without ever disclosing <i>x</i>. The prover commits to a fresh random mask <i>r</i> by sending <i>t</i> = <i>g<sup>r</sup></i> mod <i>p</i>, receives a random challenge <i>c</i>, and replies <i>z</i> = <i>r</i> + <i>cx</i> (mod <i>q</i>), where <i>q</i> is the subgroup order; the verifier checks <i>g<sup>z</sup></i> &equiv; <i>t</i> &middot; <i>y<sup>c</sup></i> (mod <i>p</i>).</p>
+<p>Pairing Schnorr's protocol with Amos Fiat and Adi Shamir's 1986 hash trick replaces the verifier's live challenge with a cryptographic hash <i>c</i> = <i>H</i>(<i>t</i>, <i>y</i>, <i>m</i>), turning an interactive zero-knowledge proof into a compact non-interactive digital signature: the blueprint behind Ed25519 and modern zkSNARKs (succinct non-interactive zero-knowledge proofs used in blockchain rollups).</p>
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">Threshold &amp; proof terms</div>
+<dl>
+<div class="sb-row"><dt>(<i>k</i>, <i>n</i>) threshold scheme</dt><dd>Splits a secret into <i>n</i> shares such that any <i>k</i> shares recover the secret and any <i>k</i> &minus; 1 shares leave every possible secret equally likely.</dd></div>
+<div class="sb-row"><dt>Lagrange interpolation</dt><dd>Explicit formula for finding the unique polynomial of degree at most <i>k</i> &minus; 1 passing through <i>k</i> distinct points, evaluated cleanly modulo a prime <i>p</i>.</dd></div>
+<div class="sb-row"><dt>Zero-knowledge proof</dt><dd>A protocol convincing a verifier that a statement is true (such as knowing a private key) while leaking nothing beyond the validity of the statement.</dd></div>
+<div class="sb-row"><dt>Fiat-Shamir transform</dt><dd>Replaces a verifier's random challenge with a hash of the prover's commitment and message, making the proof non-interactive and turning it into a signature.</dd></div>
+</dl>
+</aside>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Toggle shares to recover or hide a secret over F<sub>257</sub></h3>
+<div class="res"><span class="big" id="p6Big">Recovered: 142</span><span class="tag" id="p6Tag">exact over <b>F</b><sub>257</sub></span></div>
+<div class="ctl"><label for="p6Sec">Secret s (0..256)</label><input type="range" id="p6Sec" min="0" max="256" step="1" value="142"><output id="p6SecO"></output></div>
+<div class="ctl"><label for="p6K">Threshold k</label><input type="range" id="p6K" min="2" max="5" step="1" value="3"><output id="p6KO"></output></div>
+<div class="ctl"><label for="p6N">Total shares n</label><input type="range" id="p6N" min="3" max="7" step="1" value="5"><output id="p6NO"></output></div>
+<div class="pre" id="p6Shares"></div>
+<div class="fig"><svg id="p6Svg" viewBox="0 0 600 240" role="img" aria-label="Plot of Shamir secret sharing points over the prime field F 257 showing exact recovery at k shares or multiple valid candidate secrets at k minus 1 shares"></svg></div>
+<div class="hexbox" id="p6Out"></div>
+<div class="ms" id="p6Ms"></div>
+<p class="note">Model assumptions: exact modular arithmetic over the prime field <b>F</b><sub>257</sub> (the smallest prime larger than a byte, 0..255). With <i>k</i> &minus; 1 active shares, the tool explicitly solves and displays four distinct valid degree-(<i>k</i> &minus; 1) polynomials through those exact shares that hit different candidate secrets at <i>x</i> = 0, demonstrating perfect secrecy.</p>
+</div>
+</div></section>
+
+<!-- PART 7: QUANTUM THREATS: SHOR VS GROVER -->
+<section class="band" id="quantum"><div class="wrap two">
+<div>
+<p class="part">Part 7</p>
+<h2>Quantum threats: Shor's cliff versus Grover's square root</h2>
+<p>In 1994, Peter Shor showed that a fault-tolerant quantum computer can find the repeating period of modular exponentiation (<i>a<sup>x</sup></i> mod <i>N</i>) in polynomial time, which directly exposes the prime factors of <i>N</i>. That single Quantum Fourier Transform subroutine collapses every widely deployed public-key scheme built on factoring or discrete logarithms: RSA, finite-field Diffie-Hellman, ECDSA, Ed25519, and X25519 all drop to zero long-term security once a large enough machine exists.</p>
+<p>Symmetric ciphers face a far gentler threat. Two years later, Lov Grover proved that unstructured quantum search over 2<sup>n</sup> keys still takes O(2<sup>n / 2</sup>) sequential oracle steps: a quadratic speedup that halves effective key bits. AES-128 falls toward 2<sup>64</sup> sequential steps (~1.8 &times; 10<sup>19</sup> serial queries that cannot be split cleanly across machines without giving up the speedup), while AES-256 retains 128 bits of quantum security behind thermodynamic limits. SHA-256 similarly keeps ~128-bit quantum preimage resistance.</p>
+<div class="eq">Shor (factoring / ECDLP): O((log N)<sup>3</sup>) &nbsp;&nbsp;|&nbsp;&nbsp; Grover (symmetric search): O(2<sup>k / 2</sup>)</div>
+<p>Even for Shor's algorithm, the hardware bill has dropped 20&times; through better error-correction engineering. In 2021, Craig Gidney and Martin Eker&aring; estimated that factoring RSA-2048 would require roughly 20 million noisy physical qubits running for 8 hours; in May 2025, Gidney cut that estimate below 1 million noisy qubits running for under a week by compressing arithmetic and error-correction layouts.</p>
+<p>Today's largest processors still sit in the low thousands of noisy qubits, so live keys are safe for now. The real immediate risk is <b>harvest now, decrypt later</b> (HNDL): adversaries recording encrypted traffic today to unlock once fault-tolerant logical qubits arrive. Click <b>Highlight HNDL risk</b> in the chart to see which layers fail first, or switch to <b>Wire footprint</b> to compare byte sizes. <span class="flag">active hardware race</span></p>
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">Quantum cryptanalysis terms</div>
+<dl>
+<div class="sb-row"><dt>Period finding</dt><dd>Finding the repeat length <i>r</i> where <i>a<sup>r</sup></i> &equiv; 1 (mod <i>N</i>). Classical algorithms struggle; Shor's Quantum Fourier Transform extracts <i>r</i> in polynomial time and splits <i>N</i>.</dd></div>
+<div class="sb-row"><dt>Sequential bottleneck</dt><dd>Grover's O(2<sup>k / 2</sup>) queries must run mostly in series: spreading work across 10<sup>6</sup> quantum machines only cuts wall-clock time by 10<sup>3</sup>.</dd></div>
+<div class="sb-row"><dt>Harvest now, decrypt later</dt><dd>Recording classically encrypted traffic today with the intent to decrypt it years later when fault-tolerant quantum computers arrive.</dd></div>
+<div class="sb-row"><dt>Noisy vs logical qubits</dt><dd>Physical qubits suffer gate errors (~0.1%) and must be bundled into hundreds or thousands per error-corrected logical qubit to run deep circuits like Shor.</dd></div>
+</dl>
+</aside>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Compare classical versus quantum security across nine primitives</h3>
+<div class="pre" id="p7Mode">
+<button type="button" data-qmode="both" aria-pressed="true">Classical vs Quantum</button>
+<button type="button" data-qmode="hndl" aria-pressed="false">Highlight HNDL risk</button>
+<button type="button" data-qmode="bytes" aria-pressed="false">Wire footprint (bytes)</button>
+</div>
+<div class="fig tall"><svg id="p7Svg" viewBox="0 0 600 298" role="img" aria-label="Horizontal bar chart comparing classical and post-quantum security bits across AES, SHA-256, RSA, elliptic curves, and NIST post-quantum algorithms"></svg></div>
+<table class="t" id="p7Tbl">
+<thead><tr><th>Primitive</th><th class="n">Classical</th><th class="n">Quantum</th><th>Status</th></tr></thead>
+<tbody id="p7Body"></tbody>
+</table>
+<div class="hexbox" id="p7Detail"></div>
+<p class="note">Model assumptions: NIST SP 800-57 classical security equivalents and NIST FIPS 203/204/205 post-quantum categories (Cat 1 &ge; 128-bit classical/AES-128 search, Cat 2 &ge; SHA-256 collision, Cat 3 &ge; AES-192). Quantum column reflects asymptotic Shor collapse (0 bits for RSA/ECC), Grover query bounds (<i>k</i>/2 for AES, ~128-bit preimage / ~85 to 128-bit collision for SHA-256 depending on memory model), and NIST Cat 3 / Core-SVP quantum sieve estimates for ML-KEM-768 and ML-DSA-65. Click any row to inspect attacks and exact byte sizes.</p>
+</div>
+</div></section>
+
+<!-- PART 8: LATTICES & NIST PQC -->
+<section class="band" id="lattices"><div class="wrap two">
+<div>
+<p class="part">Part 8</p>
+<h2>Lattices, noisy linear equations, and NIST's post-quantum trio</h2>
+<p>Take a textbook system of linear equations <b>As</b> = <b>b</b> and Gaussian elimination cracks it in milliseconds. Add a tiny speck of random error <b>e</b> to every row, as Oded Regev proposed in his 2005 Learning With Errors (LWE) problem, and standard elimination blows the noise up exponentially. Because noisy grids (lattices) offer no repeating period for a quantum Fourier transform to catch, Regev proved that breaking average-case LWE is at least as hard as solving worst-case lattice geometry problems.</p>
+<p>On August 13, 2024, NIST finalized its first three post-quantum standards: FIPS 203 (<b>ML-KEM</b>, formerly Kyber, for key encapsulation), FIPS 204 (<b>ML-DSA</b>, formerly Dilithium, for digital signatures), and FIPS 205 (<b>SLH-DSA</b>, formerly SPHINCS+, a conservative hash-based signature fallback that depends on no lattice assumptions at all). ML-KEM and ML-DSA use structured <b>module lattices</b> over polynomial rings so keys stay in the low kilobytes instead of megabytes, running in microseconds on standard CPUs.</p>
+<div class="eq">LWE: b = A &middot; s + e (mod q) &nbsp;&nbsp;|&nbsp;&nbsp; Bad basis: B<sub>bad</sub> = B<sub>good</sub> &middot; U, &nbsp; |det(U)| = 1</div>
+<p>The geometry of lattice hardness is easiest to see in two dimensions. Any grid of points can be written using a "good" basis (short, nearly perpendicular vectors) or a "bad" basis (long, nearly parallel vectors produced by multiplying by a unimodular integer matrix <b>U</b> with |det(<b>U</b>)| = 1). Given a noisy target point <b>t</b> = <b>v</b> + <b>e</b>, <b>Babai rounding</b> in the good basis snaps straight back to the closest lattice point <b>v</b>.</p>
+<p>Switch between the <b>Bad skewed basis</b> and <b>Good private basis</b> in the 2D grid beside you and drag <b>t</b> around: its slanted cells shoot across the plane to the wrong grid point. In two dimensions, Lagrange-Gauss reduction untangles any bad basis instantly; in the 768 dimensions used by ML-KEM-768 (rank-3 modules of degree-256 polynomials), the best known basis-reduction algorithms (<b>BKZ reduction</b>) take exponential time even on a quantum computer.</p>
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">Lattice cryptography terms</div>
+<dl>
+<div class="sb-row"><dt>Learning With Errors (LWE)</dt><dd>Recovering secret vector <b>s</b> from noisy modular equations <b>b</b> = <b>As</b> + <b>e</b> (mod <i>q</i>); reduces to worst-case lattice geometry with no known quantum period shortcut.</dd></div>
+<div class="sb-row"><dt>Module lattice</dt><dd>A structured grid built over polynomial rings (such as ML-KEM-768's rank-3 degree-256 module), shrinking keys from megabytes to ~1&ndash;3 KB while preserving speed.</dd></div>
+<div class="sb-row"><dt>Babai rounding</dt><dd>Fast nearest-plane approximation that rounds target coordinates in a given basis; succeeds with a short private basis and fails wildly with a skewed public basis.</dd></div>
+<div class="sb-row"><dt>BKZ reduction</dt><dd>Block Korkine-Zolotarev algorithm, the strongest classical and quantum method for turning a skewed high-dimensional lattice basis into a short one; scales exponentially in dimension.</dd></div>
+</dl>
+</aside>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Compare good and bad bases on the same 2D lattice</h3>
+<div class="res"><span class="big" id="p8Big">Bad basis misses</span><span class="tag" id="p8Tag">skewed basis (|det U| = 1)</span></div>
+<div class="pre" id="p8Modes">
+<button type="button" data-lat="bad" aria-pressed="true">Bad skewed basis</button>
+<button type="button" data-lat="good" aria-pressed="false">Good private basis</button>
+<button type="button" data-lat="gauss" aria-pressed="false">Lagrange-Gauss reduced</button>
+</div>
+<div class="ctl"><label for="p8Noise">Noise radius |e|</label><input type="range" id="p8Noise" min="0.1" max="0.95" step="0.05" value="0.55"><output id="p8NoiseO"></output></div>
+<div class="ctl"><label for="p8Ang">Noise angle</label><input type="range" id="p8Ang" min="0" max="355" step="5" value="35"><output id="p8AngO"></output></div>
+<div class="fig sq"><svg id="p8Svg" viewBox="0 0 600 300" role="img" aria-label="Interactive two-dimensional lattice showing identical grid points generated by a nearly orthogonal good basis and a skewed unimodular bad basis, comparing Babai rounding on a noisy target point" style="cursor:crosshair"></svg></div>
+<div class="ms" id="p8Ms"></div>
+<p class="note">Click or drag anywhere on the grid to move the noisy target <b>t</b>. Both bases generate the exact same lattice: <b>B</b><sub>bad</sub> combines the columns of <b>B</b><sub>good</sub> using integer multipliers (1, 2) and (3, 7), giving determinant 1 &times; 7 &minus; 3 &times; 2 = 1. Naive Babai rounding computes round(<b>B</b><sup>&minus;1</sup><b>t</b>); with the skewed basis, its slanted fundamental parallelogram misclassifies points right next to the true lattice vector <b>v</b>.</p>
+</div>
+</div></section>
+
+<!-- PART 9: POST-AI MIGRATION & THE DECEMBER 2026 SHIFT -->
+<section class="band" id="migration"><div class="wrap two">
+<div>
+<p class="part">Part 9</p>
+<h2>Post-AI cryptanalysis and the December 2026 migration shift</h2>
+<p>For years, post-quantum migration carried a sleepy 2030 to 2035 compliance date. That calendar compressed overnight on December 2, 2026, when the Office of the National Cyber Director (ONCD), NSA, and CISA released a coordinated joint statement on <i>Recent Advances in Cryptographic and Cybersecurity Capabilities</i>. The same day, nine major technology and AI companies (Amazon, Anthropic, Apple, Cloudflare, Google, Meta, Microsoft, OpenAI, and Oracle) issued a parallel joint commitment urging organizations to accelerate deployment of NIST post-quantum standards immediately rather than waiting for next decade's deadlines.</p>
+<p>It helps to separate verified operational facts from social-media rumor. The US government statement explicitly noted there is no immediate emergency breaking live internet encryption today, and online speculation claiming private breaks of specific elliptic curves remains unsubstantiated. <span class="flag">unverified rumor</span> What changed is the pace of AI-assisted mathematical and cryptanalytic research, combined with shrinking quantum resource estimates like Gidney's 2025 sub-million-qubit paper, leaving less margin for slow multi-year infrastructure migrations.</p>
+<p>What operators shipped in that first week of December 2026 shows where the actual engineering bottleneck sits. On December 3, Cloudflare pulled its full post-quantum deadline forward from 2029 to 2027 (Project Quantum Leap). Because 73% of human web traffic to Cloudflare already negotiated hybrid key exchange (<code>X25519MLKEM768</code>), confidentiality in transit was largely handled.</p>
+<p>Authentication is the hard problem: swapping standard X.509 certificates for ML-DSA bloats a 3-cert server flight past TCP's 14.6 KB initial window unless chains move to compact <b>Merkle Tree Certificates</b> (see the Hero chart and <a href="/by-the-numbers/queues/">Queues</a> for why extra round trips compound tail latency).</p>
+<p>Across developer stacks, the triage splits between runtime flags and code audits. Tailscale v1.106 enabled automatic hybrid ML-KEM-768 key exchange over WireGuard tunnels with silent fallback for older peers. Vercel noted its edge already negotiates <code>X25519MLKEM768</code>, urged teams on older runtimes onto Node 24+ (or patched Node 22.20+) for native OpenSSL 3.5 support, and reminded engineers that shared-secret HMAC tokens (<code>HS256</code>, <code>HS512</code>) resist Shor's algorithm, unlike public-key <code>RS256</code> or <code>ES256</code> OpenID Connect (OIDC) tokens.</p>
+<p>Finding the vulnerable endpoints takes more than a quick grep. Sourcegraph's inventory guide warns teams to separate static <code>TLS_RSA_WITH_*</code> key transport (which lacks forward secrecy, meaning a stolen server key unlocks past traffic) from ephemeral elliptic-curve handshakes (<code>ECDHE</code>), while filtering out test fixtures and vendored libraries. Use the triage tool beside you to order those steps for your own stack.</p>
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">Migration playbook terms</div>
+<dl>
+<div class="sb-row"><dt>Hybrid key exchange</dt><dd>Combines classical X25519 and post-quantum ML-KEM-768 in one handshake; traffic stays confidential as long as either algorithm holds.</dd></div>
+<div class="sb-row"><dt>Merkle Tree Certificates</dt><dd>Compact certificate proofs replacing multi-kilobyte chains of lattice signatures with short hash inclusion paths, keeping TLS handshakes inside TCP IW10.</dd></div>
+<div class="sb-row"><dt>Crypto-agility</dt><dd>Designing token verifiers, KMS wrappers, and TLS configs to negotiate and rotate algorithms via metadata rather than hardcoded assumptions.</dd></div>
+<div class="sb-row"><dt>CBOM</dt><dd>Cryptographic Bill of Materials: a combined static-code and live-network inventory mapping every key, cipher suite, certificate, and signing primitive in production.</dd></div>
+</dl>
+</aside>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Triage your stack's post-quantum migration order</h3>
+<div class="res"><span class="big" id="p9Big">Moderate urgency</span><span class="tag" id="p9Tag">2 immediate, 2 planned, 0 already safe</span></div>
+<div class="selgrid">
+<div>
+<label for="p9Hor">Data secrecy horizon</label>
+<select id="p9Hor">
+<option value="short">Under 2 years (ephemeral)</option>
+<option value="mid" selected>2 to 7 years (SaaS / B2B)</option>
+<option value="long">10+ years (health / finance)</option>
+</select>
+</div>
+<div>
+<label for="p9Tls">Edge &amp; TLS runtime</label>
+<select id="p9Tls">
+<option value="cdn">Modern CDN + Node 24+</option>
+<option value="self" selected>OpenSSL 3.5 / Go 1.24+</option>
+<option value="legacy">Legacy OpenSSL 1.1 / Node 18</option>
+</select>
+</div>
+<div>
+<label for="p9Auth">Auth tokens &amp; signing</label>
+<select id="p9Auth">
+<option value="sym">HS256 / opaque sessions</option>
+<option value="jwt" selected>RS256 / ES256 JWTs &amp; OIDC</option>
+<option value="mtls">Long-lived mTLS / code signing</option>
+</select>
+</div>
+<div>
+<label for="p9Net">East-west &amp; VPN layer</label>
+<select id="p9Net">
+<option value="ts">Tailscale v1.106+ (ML-KEM)</option>
+<option value="wg" selected>Classic SSH / WireGuard / IPsec</option>
+<option value="vpc">Plain VPC / classical mTLS</option>
+</select>
+</div>
+</div>
+<div class="triage-list" id="p9List"></div>
+<div class="ms" id="p9Ms"></div>
+<p class="note">Operational rule of thumb: close harvest-now-decrypt-later exposure first by turning on hybrid <code>X25519MLKEM768</code> wherever your runtime or CDN makes it a config flip, then build crypto-agility into asymmetric signing before 2027 certificate transitions land. Leave AES-256 and HMAC-SHA-256 alone.</p>
+</div>
+</div></section>
+
+<!-- PRACTICE -->
+<section class="band" id="practice"><div class="wrap">
+<h2>Practice: predict before you check</h2>
+<p>Four operational questions pulled directly from the arithmetic above. Commit to an answer first, then check the mechanism.</p>
+<div class="q">
+<div class="card pq" data-ok="1">
+<h3>1. Symmetric vs asymmetric under quantum attack</h3>
+<p>Your security team wants to harden a data lake storing 15-year regulated records encrypted at rest with AES-256-GCM and wrapped with RSA-2048 KMS keys. Which layer actually breaks first against a fault-tolerant quantum computer?</p>
+<div class="opts">
+<button type="button" data-i="0">AES-256 breaks first via Grover</button>
+<button type="button" data-i="1">RSA-2048 key-wrapping breaks via Shor</button>
+<button type="button" data-i="2">Both collapse to polynomial time</button>
+</div>
+<div class="ans" hidden><b>RSA-2048 key-wrapping breaks first.</b> Grover's algorithm only halves AES-256 to 128-bit quantum security (still behind Landauer's thermodynamic wall), whereas Shor's algorithm factors RSA-2048 in polynomial time, recovering the wrapped AES-256 data key directly. Fix the key-encapsulation layer, not the AES-256 bulk cipher.</div>
+</div>
+
+<div class="card pq" data-ok="0">
+<h3>2. Random AES-GCM nonce budget</h3>
+<p>A stateless microservices fleet encrypts 50 million database records per day under one shared AES-256-GCM key using random 96-bit nonces. Roughly how long until you cross NIST SP 800-38D's 2<sup>32</sup> invocation limit?</p>
+<div class="opts">
+<button type="button" data-i="0">About 86 days (under 3 months)</button>
+<button type="button" data-i="1">About 12 years</button>
+<button type="button" data-i="2">Over 10,000 years</button>
+</div>
+<div class="ans" hidden><b>About 86 days.</b> 2<sup>32</sup> &asymp; 4.295 &times; 10<sup>9</sup> invocations; divided by 5 &times; 10<sup>7</sup> messages/day equals 85.9 days. Reusing a single GCM nonce leaks plaintext XORs and exposes the GHASH authentication key via Joux's forbidden attack. Rotate keys automatically, derive per-record subkeys, or switch to 192-bit XChaCha20-Poly1305.</div>
+</div>
+
+<div class="card pq" data-ok="2">
+<h3>3. Post-quantum TLS and TCP IW10</h3>
+<p>Switching a TLS 1.3 server from <code>X25519 + ECDSA P-256</code> to <code>X25519MLKEM768 + ECDSA</code> adds ~1.1 KB to Server Flight 1. What happens when you also replace a 3-cert ECDSA chain with <code>ML-DSA-44</code>?</p>
+<div class="opts">
+<button type="button" data-i="0">Server Flight 1 stays under 5 KB</button>
+<button type="button" data-i="1">Only ClientHello grows</button>
+<button type="button" data-i="2">Server Flight 1 exceeds 14.6 KB IW10, risking +1 RTT</button>
+</div>
+<div class="ans" hidden><b>Server Flight 1 reaches ~16.2 KB, exceeding TCP's 14.6 KB (10 MSS) initial congestion window.</b> Each ML-DSA-44 cert carries a 1,312 B public key plus a 2,420 B signature, plus 2,420 B in CertificateVerify. That extra round trip is why Cloudflare and the IETF are pushing compact Merkle Tree Certificates for 2027.</div>
+</div>
+
+<div class="card pq" data-ok="1">
+<h3>4. Stolen shares in Shamir (3, 5)</h3>
+<p>A root key byte (0..256) is split with Shamir (3, 5) over <b>F</b><sub>257</sub>. An attacker compromises two of the five vault nodes and reads their exact shares. How many bits of the secret byte did they learn?</p>
+<div class="opts">
+<button type="button" data-i="0">Two-thirds of the bits (~5.3 bits)</button>
+<button type="button" data-i="1">Exactly zero bits</button>
+<button type="button" data-i="2">Half the bits (4 bits)</button>
+</div>
+<div class="ans" hidden><b>Exactly zero bits.</b> Two points determine a unique quadratic polynomial only after you pick a third point. Every candidate secret <i>s</i> from 0 to 256 pairs with the two stolen shares to define one unique valid degree-2 curve over <b>F</b><sub>257</sub>, leaving the posterior distribution completely uniform.</div>
+</div>
+</div>
+</div></section>
+
+<!-- TIMELINE -->
+<section class="band" id="changed"><div class="wrap">
+<h2>What changed: a compact chronology</h2>
+<ul class="tl">
+<li><b>1883</b><div><strong>Kerckhoffs's principle</strong><p>Security shifts from secret machines to public algorithms with short, rotatable secret keys.</p></div></li>
+<li><b>1949</b><div><strong>Shannon's information-theoretic secrecy</strong><p>Proves the one-time pad achieves perfect secrecy only when the key is random, unused, and as long as the message.</p></div></li>
+<li><b>1961</b><div><strong>Landauer's thermodynamic limit</strong><p>Establishes <i>k<sub>B</sub>T</i> ln 2 joules as the physical heat floor for erasing one bit, grounding 128- and 256-bit brute-force walls in physics.</p></div></li>
+<li><b>1973&ndash;76</b><div><strong>Public-key exchange discovered twice</strong><p>Cocks and Williamson at GCHQ (classified until 1997) and Diffie and Hellman (1976) solve key agreement over an untrusted channel.</p></div></li>
+<li><b>1977</b><div><strong>RSA published</strong><p>Rivest, Shamir, and Adleman pair modular exponentiation with integer factoring for both encryption and digital signatures (1977 MIT memo; 1978 CACM paper).</p></div></li>
+<li><b>1979</b><div><strong>Shamir threshold secret sharing</strong><p>Polynomial interpolation over finite fields eliminates single points of failure with zero computational assumptions.</p></div></li>
+<li><b>1985</b><div><strong>Elliptic-curve cryptography</strong><p>Koblitz and Miller move discrete logarithms onto elliptic curves, shrinking 128-bit keys by 12&times; relative to RSA.</p></div></li>
+<li><b>1994&ndash;96</b><div><strong>Shor and Grover split the field</strong><p>Shor breaks factoring and discrete logs in quantum polynomial time; Grover yields only a quadratic speedup against symmetric ciphers.</p></div></li>
+<li><b>2005</b><div><strong>Regev's Learning With Errors</strong><p>Connects noisy linear algebra to worst-case lattice hardness, laying the foundation for modern post-quantum key exchange and signatures.</p></div></li>
+<li><b>2006</b><div><strong>Curve25519 and Joux's GCM warning</strong><p>Bernstein publishes constant-time Curve25519; Joux proves that a single reused AES-GCM nonce reveals the authentication subkey.</p></div></li>
+<li><b>2017</b><div><strong>SHAttered breaks full SHA-1</strong><p>CWI and Google produce two colliding PDFs in 2<sup>63.1</sup> operations (6,500 CPU-years + 110 GPU-years), ending SHA-1's operational life.</p></div></li>
+<li><b>Aug 2024</b><div><strong>NIST finalizes FIPS 203, 204, and 205</strong><p>ML-KEM, ML-DSA, and SLH-DSA become finalized US federal standards.</p></div></li>
+<li><b>May 2025</b><div><strong>RSA-2048 under one million noisy qubits</strong><p>Craig Gidney cuts the 2021 20-million-qubit estimate by over 20&times; using approximate residue arithmetic and magic state cultivation.</p></div></li>
+<li><b>Dec 2026</b><div><strong>Coordinated PQC acceleration to 2027</strong><p>ONCD, NSA, CISA, and nine major tech and AI companies urge immediate PQC migration; Cloudflare pulls full PQ deployment forward from 2029 to 2027.</p></div></li>
+</ul>
+</div></section>
+
+<!-- OPEN QUESTIONS -->
+<section class="band" id="next"><div class="wrap">
+<h2>Open questions</h2>
+<div class="q">
+<div class="card"><h3>Can Merkle Tree Certificates ship at internet scale by 2027?</h3><p>Hybrid key exchange (<code>X25519MLKEM768</code>) already protects most modern browser traffic, yet raw ML-DSA certificate chains push TLS 1.3 past TCP's 14.6 KB initial window. Standardizing and deploying Merkle Tree Certificates across CAs, browsers, and middleboxes on a 12-month clock is the hardest protocol rollout since TLS 1.3. <span class="flag">active IETF work</span></p></div>
+<div class="card"><h3>Will AI-assisted cryptanalysis erode structured lattice margins?</h3><p>ML-KEM and ML-DSA gain their kilobyte efficiency from algebraic module structure over polynomial rings. Whether automated theorem provers and AI-guided lattice-reduction search can discover new shortcuts against structured LWE remains an active research question, which is why NIST standardized hash-based SLH-DSA as an independent fallback. <span class="flag">open research</span></p></div>
+<div class="card"><h3>When does fault-tolerant quantum hardware cross 100+ logical qubits?</h3><p>Algorithmic overhead dropped 20&times; between 2021 and 2025, yet running Shor on RSA-2048 still needs roughly a million low-error physical qubits with fast real-time decoding. Bridging the gap from today's small error-corrected demonstrations to utility-scale fault tolerance has no firm public date. <span class="flag">uncertain timeline</span></p></div>
+<div class="card"><h3>How do you migrate cryptographic state embedded in legacy firmware and HSMs?</h3><p>Web CDNs rotate TLS parameters in hours, while hardware security modules, industrial controllers, and long-lived code-signing roots stay deployed for a decade or more. Building a complete Cryptographic Bill of Materials (CBOM) without breaking downstream verifiers remains an unsolved operational slog for most enterprises.</p></div>
+</div>
+</div></section>
+
+<!-- READING -->
+<section class="band" id="reading"><div class="wrap">
+<h2>Further reading</h2>
+<div class="books">
+<p><b>Jean-Philippe Aumasson, <i>Serious Cryptography</i> (2nd ed., 2024).</b> The sharpest practical handbook for working engineers: skips textbook trivia, focuses on nonce misuse, constant-time pitfalls, TLS, and post-quantum primitives.</p>
+<p><b>Dan Boneh and Victor Shoup, <i>A Graduate Course in Applied Cryptography</i> (free online).</b> Rigorous security definitions and proofs for AEAD, authenticated key exchange, and zero-knowledge protocols, written with modern constructions in mind.</p>
+<p><b>Niels Ferguson, Bruce Schneier, and Tadayoshi Kohno, <i>Cryptography Engineering</i> (2010).</b> Older than post-quantum standards, yet unmatched on systems-level failure modes: key management, random number generators, and why protocol glue breaks before ciphers do.</p>
+<p><b>Jeffrey Hoffstein, Jill Pipher, and Joseph H. Silverman, <i>An Introduction to Mathematical Cryptography</i> (2nd ed., 2014).</b> The clearest bridge from modular arithmetic and elliptic curves directly into lattice geometry, Babai's algorithm, and NTRU/LWE.</p>
+<p><b>Daniel J. Bernstein, Johannes Buchmann, and Erik Dahmen (eds.), <i>Post-Quantum Cryptography</i> (2009).</b> The foundational technical survey mapping lattice-based, hash-based, and code-based alternatives to RSA and ECC.</p>
+</div>
+</div></section>
+
+<!-- SOURCES -->
+<section class="band" id="sources"><div class="wrap">
+<h2>Sources</h2>
+<ol class="src">
+<li><a href="https://csrc.nist.gov/pubs/fips/203/final">NIST FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism Standard (ML-KEM)</a> (Aug 13, 2024)</li>
+<li><a href="https://csrc.nist.gov/pubs/fips/204/final">NIST FIPS 204: Module-Lattice-Based Digital Signature Standard (ML-DSA)</a> (Aug 13, 2024)</li>
+<li><a href="https://csrc.nist.gov/pubs/fips/205/final">NIST FIPS 205: Stateless Hash-Based Digital Signature Standard (SLH-DSA)</a> (Aug 13, 2024)</li>
+<li><a href="https://csrc.nist.gov/pubs/sp/800/38/d/final">NIST SP 800-38D: Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM)</a> (2<sup>32</sup> random 96-bit IV limit)</li>
+<li><a href="https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final">NIST SP 800-57 Part 1 Rev. 5: Recommendation for Key Management</a> (RSA-2048 = 112-bit, RSA-3072 = 128-bit, ECC-256 = 128-bit)</li>
+<li><a href="https://datatracker.ietf.org/doc/html/rfc6928">IETF RFC 6928: Increasing TCP's Initial Window</a> (10 MSS = 14,600 bytes)</li>
+<li><a href="https://datatracker.ietf.org/doc/html/rfc8446">IETF RFC 8446: The Transport Layer Security (TLS) Protocol Version 1.3</a></li>
+<li><a href="https://datatracker.ietf.org/doc/html/rfc7748">IETF RFC 7748: Elliptic Curves for Security (X25519)</a> and <a href="https://datatracker.ietf.org/doc/html/rfc8439">RFC 8439: ChaCha20 and Poly1305</a></li>
+<li><a href="https://security.googleblog.com/2017/02/announcing-first-sha1-collision.html">Stevens, Bursztein, Karpman, Albertini, and Markov (2017): The first collision for full SHA-1 (SHAttered)</a> (2<sup>63.1</sup> ops, 6,500 CPU-years, 110 GPU-years)</li>
+<li><a href="https://csrc.nist.gov/csrc/media/projects/block-cipher-techniques/documents/bcm/comments/800-38-series-drafts/gcm/joux_comments.pdf">Antoine Joux (2006): Authentication Failures in NIST version of GCM</a></li>
+<li><a href="https://dl.acm.org/doi/10.1145/359168.359176">Adi Shamir (1979): How to Share a Secret, Communications of the ACM 22(11)</a></li>
+<li><a href="https://dl.acm.org/doi/10.1145/1568318.1568324">Oded Regev (2005/2009): On Lattices, Learning with Errors, Random Linear Codes, and Cryptography</a></li>
+<li><a href="https://ieeexplore.ieee.org/document/5392446">Rolf Landauer (1961): Irreversibility and Heat Generation in the Computing Process, IBM J. Res. Dev.</a></li>
+<li><a href="https://ember-energy.org/latest-insights/global-electricity-review-2025/global-electricity-trends/">Ember Global Electricity Review 2025</a> (30,856 TWh global electricity in 2024)</li>
+<li><a href="https://quantum-journal.org/papers/q-2021-04-15-433/">Craig Gidney and Martin Eker&aring; (2021): How to factor 2048 bit RSA integers in 8 hours using 20 million noisy qubits, Quantum 5</a></li>
+<li><a href="https://arxiv.org/abs/2505.15917">Craig Gidney (May 2025): How to factor 2048 bit RSA integers with less than a million noisy qubits, arXiv:2505.15917</a></li>
+<li><a href="https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities">ONCD, NSA, and CISA (Dec 2, 2026): Joint Statement on Recent Advances in Cryptographic and Cybersecurity Capabilities</a></li>
+<li><a href="https://www.anthropic.com/news/joint-statement-post-quantum-cryptography">Anthropic &amp; 9-Company Joint Statement (Dec 2, 2026): Transition to Post-Quantum Cryptography</a></li>
+<li><a href="https://blog.cloudflare.com/project-quantum-leap/">Cloudflare Blog (Dec 3, 2026): Project Quantum Leap: Cloudflare will be fully post-quantum in 2027</a></li>
+<li><a href="https://tailscale.com/blog/pqc-key-exchange">Tailscale Blog: Post-quantum key exchange in Tailscale v1.106 (ML-KEM-768)</a></li>
+<li><a href="https://vercel.com/blog/vercels-response-to-the-nsa-guidance-on-post-quantum-cryptography">Vercel Blog: Vercel's response to the NSA guidance on post-quantum cryptography</a></li>
+<li><a href="https://sourcegraph.com/blog/find-and-migrate-rsa-across-your-codebase">Sourcegraph Blog: Where is RSA hiding in your codebase? A guide to finding it and moving off it</a></li>
+</ol>
+<p class="verified">Last verified: December 5, 2026. Every calculation on this page runs live in code: TLS 1.3 handshake budgets sum exact FIPS 203/204/RFC wire sizes; Diffie-Hellman, RSA, elliptic-curve point addition over <b>F</b><sub>97</sub>, Shamir Lagrange interpolation over <b>F</b><sub>257</sub>, and 2D unimodular lattice Gauss-Lagrange reduction execute exact modular and vector math in the browser.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<p class="note">Every tool is a deliberately compact mathematical model with its assumptions printed beneath it. Never deploy hand-rolled cryptographic primitives from an educational page; use vetted libraries (OpenSSL 3.5+, BoringSSL, libsodium, Go <code>crypto</code>, or RustCrypto) with hardware-backed entropy and constant-time implementations.</p>
+<p class="more"><span class="grp">Music</span><a href="/by-the-numbers/chords/">Chords</a><a href="/by-the-numbers/rhythm/">Rhythm</a><a href="/by-the-numbers/blues/">Blues</a><a href="/by-the-numbers/jazz-harmony/">Jazz Harmony</a><a href="/by-the-numbers/synthesis/">Synthesis</a><a href="/by-the-numbers/midi/">MIDI</a><a href="/by-the-numbers/voice/">Voice</a><a href="/by-the-numbers/guitar-and-bass/">Guitar and Bass</a><span class="grp">Software</span><a href="/by-the-numbers/postgres/">Postgres</a><a href="/by-the-numbers/consensus/">Consensus</a><span class="grp">Infrastructure</span><a href="/by-the-numbers/the-grid/">The Grid</a><a href="/by-the-numbers/data-centers/">Data Centers</a><span class="grp">Earth</span><a href="/by-the-numbers/hurricanes/">Hurricanes</a><a href="/by-the-numbers/earthquakes/">Earthquakes</a><a href="/by-the-numbers/turbulence/">Turbulence</a><a href="/by-the-numbers/tides-and-tsunamis/">Tides and Tsunamis</a><span class="grp">Mathematics</span><a href="/by-the-numbers/queues/">Queues</a><a href="/by-the-numbers/randomness/">Randomness</a><a href="/by-the-numbers/riemann/">Riemann</a><a href="/by-the-numbers/symmetry/">Symmetry</a><a href="/by-the-numbers/game-theory/">Game Theory</a><a href="/by-the-numbers/p-vs-np/">P vs NP</a><a href="/by-the-numbers/information/">Information</a><span class="grp">Startups</span><a href="/by-the-numbers/founder-equity/">Founder Equity</a><a href="/by-the-numbers/venture-math/">Venture Math</a></p>
+</div></section>
+</main>
+
+<footer class="site-foot gutter"><div class="wrap">
+  <p>&copy; 2026 Ashita AI</p>
+  <p><a href="https://github.com/ashita-ai" target="_blank" rel="noopener">GitHub</a> &middot; <a href="/contact/">Contact</a></p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=(x,d=0)=>x.toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
+const ms=(id,a)=>{$(id).innerHTML=a.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const mod=(a,m)=>((a%m)+m)%m;
+function modPow(base,exp,m){
+  let r=1, b=mod(base,m), e=exp;
+  while(e>0){ if(e&1) r=(r*b)%m; b=(b*b)%m; e>>=1; }
+  return r;
+}
+function modInv(a,m){
+  let t=0, nt=1, r=m, nr=mod(a,m);
+  while(nr!==0){ const q=Math.floor(r/nr); [t,nt]=[nt,t-q*nt]; [r,nr]=[nr,r-q*nr]; }
+  if(r>1) return null;
+  return mod(t,m);
+}
+function mulberry32(seed){
+  let a=seed>>>0;
+  return ()=>{ a|=0; a=(a+0x6D2B79F5)|0; let t=Math.imul(a^(a>>>15),1|a); t=(t+Math.imul(t^(t>>>7),61|t))^t; return ((t^(t>>>14))>>>0)/4294967296; };
+}
+function sciHtml(log10val){
+  const e=Math.floor(log10val);
+  const m=Math.pow(10,log10val-e);
+  if(e>=-2&&e<=5) return fmt(Math.pow(10,log10val), e<2?2:0);
+  return `${m.toFixed(2)} &times; 10<sup>${e}</sup>`;
+}
+
+/* ===== HERO: TLS 1.3 HANDSHAKE & TCP IW10 BUDGET ===== */
+const TLS_PROFS=[
+  {name:'Classical (X25519 + ECDSA)', short:'Classical ECDSA', cShare:32, sShare:32, pub:65, sig:64, note:'Tiny 32 B key shares and 64 B signatures leave 86% of IW10 free for application HTML.'},
+  {name:'Legacy (X25519 + RSA-2048)', short:'Legacy RSA-2048', cShare:32, sShare:32, pub:256, sig:256, note:'RSA-2048 certificates bloat chains relative to ECDSA but still fit cleanly inside IW10.'},
+  {name:'Hybrid KEM (X25519MLKEM768 + ECDSA)', short:'Hybrid ML-KEM', cShare:1216, sShare:1120, pub:65, sig:64, note:'ClientHello spills into 2 TCP packets (1,496 B), while Server Flight 1 stays around 3 KB, which is why CDNs rolled this out silently.'},
+  {name:'Full PQ (X25519MLKEM768 + ML-DSA-44)', short:'PQ ML-DSA-44', cShare:1216, sShare:1120, pub:1312, sig:2420, note:'Three ML-DSA-44 certs plus CertificateVerify push Server Flight 1 to 16.2 KB, busting 14.6 KB IW10 and triggering an extra round trip.'},
+  {name:'Full PQ High (X25519MLKEM768 + ML-DSA-65)', short:'PQ ML-DSA-65', cShare:1216, sShare:1120, pub:1952, sig:3309, note:'Category-3 ML-DSA-65 pushes a 3-cert server flight past 21.6 KB (15 TCP segments), motivating Merkle Tree Certificates.'}
+];
+let hIdx=2;
+function tlsCalc(p,nCerts){
+  const ch=280+p.cShare;
+  const sh=210+p.sShare;
+  const certs=nCerts*(420+p.pub+p.sig);
+  const cv=8+p.sig;
+  return {ch,sh,certs,cv,srv:sh+certs+cv};
+}
+function drawHero(){
+  const nCerts=+$('hCerts').value, iwSeg=+$('hIw').value, iwBytes=iwSeg*1460;
+  $('hCertsO').textContent=`${nCerts} certs`;
+  $('hIwO').textContent=`${iwSeg} MSS (${fmt(iwBytes)} B)`;
+  const maxSrv=Math.max(...TLS_PROFS.map(p=>tlsCalc(p,nCerts).srv));
+  const maxB=Math.max(26000, iwBytes+4000, Math.ceil(maxSrv/5000)*5000);
+  const x0=155, w=535, rowH=36, top=22;
+  const sx=b=>x0+(b/maxB)*w;
+  const iwX=sx(iwBytes);
+  let s=`<rect x="${x0}" y="${top-8}" width="${w}" height="${TLS_PROFS.length*rowH+10}" fill="var(--paper)" rx="6"/>`;
+  const tickStep=maxB>35000?10000:5000;
+  for(let v=0;v<=maxB;v+=tickStep){
+    const x=sx(v);
+    s+=`<line x1="${x.toFixed(1)}" y1="${top-8}" x2="${x.toFixed(1)}" y2="${top+TLS_PROFS.length*rowH+2}" stroke="var(--line)" stroke-width="1"/>`;
+    s+=`<text class="n" x="${x.toFixed(1)}" y="${top+TLS_PROFS.length*rowH+18}" text-anchor="middle">${v===0?'0':(v/1000)+' KB'}</text>`;
+  }
+  TLS_PROFS.forEach((p,i)=>{
+    const c=tlsCalc(p,nCerts), y=top+i*rowH, act=i===hIdx;
+    if(act) s+=`<rect x="4" y="${y-2}" width="812" height="${rowH-4}" rx="6" fill="color-mix(in srgb,var(--c1) 9%,transparent)" stroke="var(--c1)" stroke-width="1"/>`;
+    s+=`<text class="${act?'k':''}" x="${x0-10}" y="${y+19}" text-anchor="end">${p.short}</text>`;
+    const x1=sx(0), x2=sx(c.sh), x3=sx(c.sh+c.certs), x4=sx(c.srv);
+    const over=c.srv>iwBytes;
+    s+=`<rect x="${x1.toFixed(1)}" y="${y+6}" width="${Math.max(2,x2-x1).toFixed(1)}" height="18" fill="var(--c3)" rx="2"/>`;
+    s+=`<rect x="${x2.toFixed(1)}" y="${y+6}" width="${Math.max(2,x3-x2).toFixed(1)}" height="18" fill="${over?'var(--c2)':'var(--c1)'}"/>`;
+    s+=`<rect x="${x3.toFixed(1)}" y="${y+6}" width="${Math.max(2,x4-x3).toFixed(1)}" height="18" fill="var(--c4)" rx="2"/>`;
+    const lbl=`${(c.srv/1000).toFixed(2)} KB${over?' (+1 RTT)':''}`;
+    s+=`<text class="n ${over?'k':''}" x="${(x4+6).toFixed(1)}" y="${y+19}" fill="${over?'var(--terra-t)':'var(--ink)'}">${lbl}</text>`;
+  });
+  s+=`<line x1="${iwX.toFixed(1)}" y1="${top-12}" x2="${iwX.toFixed(1)}" y2="${top+TLS_PROFS.length*rowH+4}" stroke="var(--terra-t)" stroke-width="2" stroke-dasharray="5,4"/>`;
+  const iwFlip=iwX>670;
+  s+=`<text class="n k" x="${(iwFlip?iwX-5:iwX+5).toFixed(1)}" y="14" text-anchor="${iwFlip?'end':'start'}" fill="var(--terra-t)">TCP IW${iwSeg}: ${(iwBytes/1000).toFixed(1)} KB</text>`;
+  $('hSvg').innerHTML=s;
+
+  const p=TLS_PROFS[hIdx], c=tlsCalc(p,nCerts);
+  const segs=Math.ceil(c.srv/1460), chSegs=Math.ceil(c.ch/1460), over=c.srv>iwBytes;
+  ms('hMs',[
+    [`${fmt(c.ch)} B`,`ClientHello (${chSegs} TCP ${chSegs>1?'segments':'segment'})`],
+    [`${fmt(c.sh)} B`,`ServerHello + EE/Finished`],
+    [`${fmt(c.certs)} B`,`${nCerts}-cert chain (${fmt(p.pub)} B key + ${fmt(p.sig)} B sig each)`],
+    [`${fmt(c.srv)} B`,`Server Flight 1 (${segs} MSS, ${over?'spills IW'+iwSeg+' (+1 RTT)':'fits 1 RTT'})`]
+  ]);
+  $('hRead').innerHTML=`<b>${p.name}:</b> ${p.note} Server Flight 1 = ${fmt(c.sh)} B (ServerHello) + ${fmt(c.certs)} B (${nCerts} certs) + ${fmt(c.cv)} B (CertVerify) = <b>${fmt(c.srv)} bytes</b> (${(100*c.srv/iwBytes).toFixed(1)}% of IW${iwSeg}).`;
+}
+$('hProfs').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-hp]'); if(!b) return;
+  hIdx=+b.dataset.hp;
+  [...$('hProfs').querySelectorAll('button')].forEach(x=>x.setAttribute('aria-pressed',+x.dataset.hp===hIdx));
+  drawHero();
+});
+$('hCerts').oninput=drawHero;
+$('hIw').oninput=drawHero;
+drawHero();
+
+/* ===== PART 1: LANDAUER & BRUTE FORCE ===== */
+const KB_T_LN2=1.380649e-23*300*Math.LN2; // 2.8706e-21 J
+const LOG10_LAND=Math.log10(KB_T_LN2);
+const LOG10_WORLD=Math.log10(30856*3.6e15); // 1.1108e20 J
+const LOG10_OCEAN=Math.log10(3.5e27);
+const LOG10_SUN=Math.log10(3.828e26*31557600); // 1.208e34 J
+const LOG10_UNIV_S=Math.log10(13.8e9*31557600); // 4.355e17 s
+function fmtTimeLog10(logS){
+  if(logS<0){ const msVal=Math.pow(10,logS+3); return msVal<1?`< 1 ms`:`${msVal.toFixed(1)} ms`; }
+  if(logS<Math.log10(60)) return `${Math.pow(10,logS).toFixed(1)} sec`;
+  if(logS<Math.log10(3600)) return `${(Math.pow(10,logS)/60).toFixed(1)} min`;
+  if(logS<Math.log10(86400)) return `${(Math.pow(10,logS)/3600).toFixed(1)} hr`;
+  if(logS<Math.log10(31557600)) return `${(Math.pow(10,logS)/86400).toFixed(1)} days`;
+  const logY=logS-Math.log10(31557600);
+  if(logY<6) return `${fmt(Math.pow(10,logY),1)} yr`;
+  if(logY<Math.log10(13.8e9)) return `${(Math.pow(10,logY)/1e6).toFixed(1)} Myr`;
+  return `${sciHtml(logS-LOG10_UNIV_S)} &times; age of universe`;
+}
+function drawP1(){
+  const bits=+$('p1Bits').value, ratePow=+$('p1Rate').value;
+  $('p1BitsO').textContent=`${bits} bits`;
+  $('p1RateO').innerHTML=`10<sup>${ratePow}</sup>/s`;
+  const logTrials=(bits-1)*Math.LOG10E*Math.LN2;
+  const logSec=logTrials-ratePow;
+  const logJ=logTrials+LOG10_LAND;
+  $('p1Big').textContent=`${bits} bits`;
+  $('p1Tag').textContent=bits<64?'broken on commodity hardware':bits<96?'vulnerable to nation-scale ASICs':bits<128?'marginal safety margin':'behind Landauer wall';
+
+  const minL=-12, maxL=60, x0=24, w=552;
+  const sx=v=>x0+Math.max(0,Math.min(1,(v-minL)/(maxL-minL)))*w;
+  const benches=[
+    [LOG10_WORLD,'World electricity (1 yr)','var(--c3)',68],
+    [LOG10_OCEAN,'Boil Earth oceans','var(--c4)',108],
+    [LOG10_SUN,'Sun total output (1 yr)','var(--c2)',148]
+  ];
+  let s=`<rect x="${x0}" y="24" width="${w}" height="142" fill="var(--paper)" rx="6"/>`;
+  [-10,0,10,20,30,40,50,60].forEach(e=>{
+    const x=sx(e);
+    s+=`<line x1="${x.toFixed(1)}" y1="24" x2="${x.toFixed(1)}" y2="166" stroke="var(--line)" stroke-width="1"/>`;
+    s+=`<text class="n" x="${x.toFixed(1)}" y="184" text-anchor="middle">10<tspan dy="-4" font-size="9">${e}</tspan><tspan dy="4"> J</tspan></text>`;
+  });
+  const kx=sx(logJ);
+  s+=`<rect x="${x0}" y="38" width="${Math.max(3,kx-x0).toFixed(1)}" height="22" rx="4" fill="var(--c1)"/>`;
+  const inside=kx>390;
+  s+=`<text class="n k" x="${(inside?kx-8:kx+6).toFixed(1)}" y="53" text-anchor="${inside?'end':'start'}" fill="${inside?'#fff':'var(--ink)'}">${bits}-bit Landauer floor</text>`;
+  benches.forEach(([lv,lbl,col,y])=>{
+    const bx=sx(lv);
+    s+=`<line x1="${bx.toFixed(1)}" y1="24" x2="${bx.toFixed(1)}" y2="166" stroke="${col}" stroke-width="1.5" stroke-dasharray="4,3"/>`;
+    s+=`<circle cx="${bx.toFixed(1)}" cy="${y}" r="4.5" fill="${col}"/>`;
+    s+=`<text x="${(bx+8).toFixed(1)}" y="${y+4}" fill="var(--ink)">${lbl}</text>`;
+  });
+  $('p1Svg').innerHTML=s;
+
+  const worldPct=Math.pow(10,logJ-LOG10_WORLD)*100;
+  const ratioStr=logJ<LOG10_WORLD-2?`${sciHtml(logJ-LOG10_WORLD+2)}% of world electricity`:logJ<LOG10_SUN?`${sciHtml(logJ-LOG10_WORLD)} &times; world electricity/yr`:`${sciHtml(logJ-LOG10_SUN)} &times; Sun's annual output`;
+  ms('p1Ms',[
+    [sciHtml(logTrials),'Expected trials (2<sup>k&minus;1</sup>)'],
+    [fmtTimeLog10(logSec),`Search time at 10<sup>${ratePow}</sup>/s`],
+    [`${sciHtml(logJ)} J`,'Landauer 300 K minimum'],
+    [ratioStr,'Energy comparison']
+  ]);
+}
+$('p1Bits').oninput=drawP1;
+$('p1Rate').oninput=drawP1;
+document.querySelectorAll('button[data-p1]').forEach(b=>b.addEventListener('click',()=>{
+  const [bits,r]=b.dataset.p1.split(',').map(Number);
+  $('p1Bits').value=bits; $('p1Rate').value=r; drawP1();
+}));
+drawP1();
+
+/* ===== PART 2: BIRTHDAY COLLISION RACER ===== */
+let p2Seed=20261205, p2History=[], p2Last=null;
+function toyHash(str,bits){
+  let h=2166136261>>>0;
+  for(let i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,16777619)>>>0; }
+  h^=h>>>16; h=Math.imul(h,0x85ebca6b)>>>0;
+  h^=h>>>13; h=Math.imul(h,0xc2b2ae35)>>>0;
+  h^=h>>>16;
+  return (h>>>0)&((1<<bits)-1);
+}
+function runOneCollision(bits,seed){
+  const rng=mulberry32(seed);
+  const salt=Math.floor(rng()*1e9).toString(36);
+  const seen=new Map();
+  let tries=0;
+  while(true){
+    tries++;
+    const msg=`doc-${salt}-${tries}`;
+    const d=toyHash(msg,bits);
+    if(seen.has(d)) return {tries,a:seen.get(d),b:msg,digest:d};
+    seen.set(d,msg);
+    if(tries>300000) return {tries,a:'limit',b:'limit',digest:0};
+  }
+}
+function drawP2(){
+  const bits=+$('p2Bits').value;
+  $('p2BitsO').textContent=`${bits}b (${fmt(1<<bits)})`;
+  const N=Math.pow(2,bits);
+  const expT=Math.sqrt(Math.PI*N/2);
+  const halfT=Math.sqrt(2*N*Math.LN2);
+  if(!p2Last || p2Last.bits!==bits){
+    const r=runOneCollision(bits,p2Seed++);
+    p2Last={bits,...r};
+    p2History=[r.tries];
+  }
+  const meanEmp=p2History.reduce((a,b)=>a+b,0)/p2History.length;
+  $('p2Big').textContent=`${fmt(p2Last.tries)} tries`;
+  $('p2Tag').textContent=`expected ${fmt(expT,1)} (n/2 = ${bits/2} bits)`;
+
+  const xMax=Math.max(expT*2.8, ...p2History, 10);
+  const x0=46, y0=18, w=534, h=180;
+  const sx=m=>x0+(m/xMax)*w;
+  const sy=p=>y0+(1-p)*h;
+  let s=`<rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="var(--paper)" rx="6"/>`;
+  [0,0.25,0.5,0.75,1].forEach(p=>{
+    const y=sy(p);
+    s+=`<line x1="${x0}" y1="${y.toFixed(1)}" x2="${x0+w}" y2="${y.toFixed(1)}" stroke="var(--line)" stroke-width="1"/>`;
+    s+=`<text class="n" x="${x0-8}" y="${(y+4).toFixed(1)}" text-anchor="end">${Math.round(p*100)}%</text>`;
+  });
+  let pts='';
+  for(let i=0;i<=80;i++){
+    const m=(i/80)*xMax;
+    const p=1-Math.exp(-m*(m-1)/(2*N));
+    pts+=`${sx(m).toFixed(1)},${sy(p).toFixed(1)} `;
+  }
+  s+=`<polyline fill="none" stroke="var(--c1)" stroke-width="2.5" points="${pts.trim()}"/>`;
+  const ex=sx(expT), hx=sx(halfT);
+  s+=`<line x1="${ex.toFixed(1)}" y1="${y0}" x2="${ex.toFixed(1)}" y2="${y0+h}" stroke="var(--c3)" stroke-width="1.5" stroke-dasharray="4,3"/>`;
+  s+=`<text class="n" x="${Math.min(ex+5,480).toFixed(1)}" y="${y0+15}" fill="var(--teal-t)">E[T] = ${fmt(expT,0)}</text>`;
+  p2History.forEach((tr,idx)=>{
+    const tx=sx(tr), p=1-Math.exp(-tr*(tr-1)/(2*N)), ty=sy(p);
+    const last=idx===p2History.length-1;
+    s+=`<circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="${last?5.5:3.5}" fill="${last?'var(--c2)':'var(--c4)'}" opacity="${last?1:0.75}"/>`;
+  });
+  s+=`<text class="n" x="${x0}" y="${y0+h+20}">0</text>`;
+  s+=`<text class="n" x="${(x0+w/2).toFixed(1)}" y="${y0+h+20}" text-anchor="middle">${fmt(xMax/2,0)} inputs</text>`;
+  s+=`<text class="n" x="${(x0+w).toFixed(1)}" y="${y0+h+20}" text-anchor="end">${fmt(xMax,0)}</text>`;
+  $('p2Svg').innerHTML=s;
+
+  const hexLen=Math.ceil(bits/4);
+  const hxStr='0x'+p2Last.digest.toString(16).toUpperCase().padStart(hexLen,'0');
+  $('p2Pair').innerHTML=`Live collision (${bits}-bit digest): <span class="ok">${esc(p2Last.a)}</span> and <span class="ok">${esc(p2Last.b)}</span> both hash to <span class="hi">${hxStr}</span> after ${fmt(p2Last.tries)} hashes.`;
+  ms('p2Ms',[
+    [fmt(halfT,1),'50% collision point'],
+    [fmt(expT,1),'Exact expected trials'],
+    [fmt(meanEmp,1),`Empirical mean (${p2History.length} ${p2History.length===1?'run':'runs'})`],
+    [`${fmt(N)}`,`Preimage space (2<sup>${bits}</sup>)`]
+  ]);
+}
+$('p2Bits').oninput=()=>{ p2Last=null; drawP2(); };
+$('p2Run').onclick=()=>{
+  const bits=+$('p2Bits').value;
+  const r=runOneCollision(bits,p2Seed++);
+  p2Last={bits,...r};
+  p2History.push(r.tries);
+  if(p2History.length>40) p2History.shift();
+  drawP2();
+};
+$('p2Batch').onclick=()=>{
+  const bits=+$('p2Bits').value;
+  p2History=[];
+  for(let i=0;i<20;i++){
+    const r=runOneCollision(bits,p2Seed++);
+    p2History.push(r.tries);
+    p2Last={bits,...r};
+  }
+  drawP2();
+};
+$('p2Reset').onclick=()=>{ p2Seed=20261205; p2Last=null; p2History=[]; drawP2(); };
+drawP2();
+
+/* ===== PART 3: DIFFIE-HELLMAN + TINY RSA ===== */
+let dhP=23, dhG=5;
+function drawP3(){
+  const a=+$('p3A').value, b=+$('p3B').value;
+  $('p3AO').textContent=`a = ${a}`;
+  $('p3BO').textContent=`b = ${b}`;
+  const A=modPow(dhG,a,dhP), B=modPow(dhG,b,dhP);
+  const sA=modPow(B,a,dhP), sB=modPow(A,b,dhP);
+  $('p3Big').textContent=`Shared = ${sA}`;
+  $('p3Tag').textContent=`mod ${dhP} (g = ${dhG})`;
+
+  const cx=125, cy=98, r=74;
+  const ang=v=>(v/dhP)*Math.PI*2-Math.PI/2;
+  const pt=(v,rad=r)=>[cx+Math.cos(ang(v))*rad, cy+Math.sin(ang(v))*rad];
+  let s=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="var(--paper)" stroke="var(--line)" stroke-width="1.5"/>`;
+  const step=dhP<=25?1:dhP<=50?2:dhP<=100?5:10;
+  for(let v=0;v<dhP;v+=step){
+    const [x1,y1]=pt(v,r-4), [x2,y2]=pt(v,r+2);
+    s+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="var(--line)" stroke-width="1"/>`;
+  }
+  const [gx,gy]=pt(dhG), [ax,ay]=pt(A), [bx,by]=pt(B), [sx,sy]=pt(sA);
+  s+=`<line x1="${cx}" y1="${cy}" x2="${ax.toFixed(1)}" y2="${ay.toFixed(1)}" stroke="var(--c1)" stroke-width="2"/>`;
+  s+=`<line x1="${cx}" y1="${cy}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" stroke="var(--c3)" stroke-width="2"/>`;
+  s+=`<line x1="${cx}" y1="${cy}" x2="${sx.toFixed(1)}" y2="${sy.toFixed(1)}" stroke="var(--c2)" stroke-width="2.5"/>`;
+  s+=`<circle cx="${gx.toFixed(1)}" cy="${gy.toFixed(1)}" r="4" fill="var(--muted)"/>`;
+  s+=`<circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="5.5" fill="var(--c1)"/>`;
+  s+=`<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="5.5" fill="var(--c3)"/>`;
+  s+=`<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="6.5" fill="var(--c2)"/>`;
+  s+=`<text class="n k" x="${cx}" y="${cy+4}" text-anchor="middle">mod ${dhP}</text>`;
+
+  // Wire exchange diagram on right
+  s+=`<rect x="236" y="18" width="110" height="50" rx="8" fill="var(--paper)" stroke="var(--c1)" stroke-width="1.5"/>`;
+  s+=`<text class="k" x="291" y="39" text-anchor="middle">Alice (a=${a})</text>`;
+  s+=`<text class="n" x="291" y="57" text-anchor="middle">A = ${A}</text>`;
+  s+=`<rect x="476" y="18" width="110" height="50" rx="8" fill="var(--paper)" stroke="var(--c3)" stroke-width="1.5"/>`;
+  s+=`<text class="k" x="531" y="39" text-anchor="middle">Bob (b=${b})</text>`;
+  s+=`<text class="n" x="531" y="57" text-anchor="middle">B = ${B}</text>`;
+  s+=`<line x1="348" y1="36" x2="472" y2="36" stroke="var(--c1)" stroke-width="1.8"/>`;
+  s+=`<text class="n" x="410" y="30" text-anchor="middle" fill="var(--c1)">sends A = ${A} &rarr;</text>`;
+  s+=`<line x1="472" y1="54" x2="348" y2="54" stroke="var(--c3)" stroke-width="1.8"/>`;
+  s+=`<text class="n" x="410" y="70" text-anchor="middle" fill="var(--teal-t)">&larr; sends B = ${B}</text>`;
+  s+=`<rect x="236" y="102" width="350" height="72" rx="8" fill="var(--paper)" stroke="var(--c2)" stroke-width="1.5"/>`;
+  s+=`<text class="k" x="411" y="124" text-anchor="middle" fill="var(--terra-t)">Identical shared secret = ${sA}</text>`;
+  s+=`<text class="n" x="411" y="144" text-anchor="middle">Alice: B<tspan dy="-4" font-size="9">a</tspan><tspan dy="4"> = ${B}</tspan><tspan dy="-4" font-size="9">${a}</tspan><tspan dy="4"> mod ${dhP} = ${sA}</tspan></text>`;
+  s+=`<text class="n" x="411" y="164" text-anchor="middle">Bob: A<tspan dy="-4" font-size="9">b</tspan><tspan dy="4"> = ${A}</tspan><tspan dy="-4" font-size="9">${b}</tspan><tspan dy="4"> mod ${dhP} = ${sB}</tspan></text>`;
+  $('p3Svg').innerHTML=s;
+
+  ms('p3Ms',[
+    [`${A}`,`Alice public g<sup>a</sup> mod ${dhP}`],
+    [`${B}`,`Bob public g<sup>b</sup> mod ${dhP}`],
+    [`${sA}`,`Shared g<sup>ab</sup> mod ${dhP}`],
+    [sA===sB?'Exact match':'Error','Both sides agree']
+  ]);
+}
+$('p3Primes').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-dh]'); if(!b) return;
+  [dhP,dhG]=b.dataset.dh.split(',').map(Number);
+  [...$('p3Primes').querySelectorAll('button')].forEach(x=>x.setAttribute('aria-pressed',x===b));
+  $('p3A').max=dhP-2; $('p3B').max=dhP-2;
+  if(+$('p3A').value>dhP-2) $('p3A').value=Math.min(6,dhP-2);
+  if(+$('p3B').value>dhP-2) $('p3B').value=Math.min(15,dhP-2);
+  drawP3();
+});
+$('p3A').oninput=drawP3; $('p3B').oninput=drawP3;
+drawP3();
+
+let rsaP=17, rsaQ=19, rsaE=5, rsaCracked=false;
+function drawRsa(){
+  const N=rsaP*rsaQ, phi=(rsaP-1)*(rsaQ-1), d=modInv(rsaE,phi);
+  $('p3Msg').max=N-2;
+  const m=Math.min(+$('p3Msg').value,N-2);
+  $('p3Msg').value=m; $('p3MsgO').textContent=`m = ${m}`;
+  if(d===null){
+    $('p3RsaOut').innerHTML=`<span class="hi">Invalid exponent e = ${rsaE}: shares a factor with &phi;(N) = ${fmt(phi)}.</span>`;
+    return;
+  }
+  const c=modPow(m,rsaE,N), dec=modPow(c,d,N);
+  let html=`Public key: (N = ${fmt(N)}, e = ${rsaE})  |  Private: d = ${fmt(d)} (&phi;(N) = ${fmt(phi)})\n`;
+  html+=`Encrypt: c = ${m}<sup>${rsaE}</sup> mod ${fmt(N)} = <span class="ok">${fmt(c)}</span>\n`;
+  html+=`Decrypt: m' = ${fmt(c)}<sup>${fmt(d)}</sup> mod ${fmt(N)} = <span class="ok">${fmt(dec)}</span> (matches m = ${m})`;
+  if(rsaCracked){
+    let f1=2, steps=0;
+    while(f1*f1<=N){ steps++; if(N%f1===0) break; f1++; }
+    const f2=N/f1, phiC=(f1-1)*(f2-1), dC=modInv(rsaE,phiC);
+    html+=`\n<span class="hi">Cracked in ${steps} trial divisions: N = ${f1} &times; ${f2} &rarr; recovered d = ${fmt(dC)} &rarr; m = ${modPow(c,dC,N)}</span>`;
+  }
+  $('p3RsaOut').innerHTML=html;
+}
+$('p3RsaPre').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-rsa]'); if(!b) return;
+  [rsaP,rsaQ,rsaE]=b.dataset.rsa.split(',').map(Number);
+  rsaCracked=false;
+  [...$('p3RsaPre').querySelectorAll('button')].forEach(x=>x.setAttribute('aria-pressed',x===b));
+  drawRsa();
+});
+$('p3Msg').oninput=drawRsa;
+$('p3Crack').onclick=()=>{ rsaCracked=true; drawRsa(); };
+drawRsa();
+
+/* ===== PART 4: ELLIPTIC CURVE OVER F_97 ===== */
+const EC_P=97, EC_A=3, EC_B=2, EC_G=[1,43];
+function ecOnCurve(P){ return P && mod(P[1]*P[1],EC_P)===mod(P[0]*P[0]*P[0]+EC_A*P[0]+EC_B,EC_P); }
+function ecAdd(P,Q){
+  if(!P) return Q; if(!Q) return P;
+  if(P[0]===Q[0] && mod(P[1]+Q[1],EC_P)===0) return null;
+  let lam;
+  if(P[0]===Q[0] && P[1]===Q[1]){
+    lam=mod((3*P[0]*P[0]+EC_A)*modInv(2*P[1],EC_P),EC_P);
+  }else{
+    lam=mod((Q[1]-P[1])*modInv(Q[0]-P[0],EC_P),EC_P);
+  }
+  const x=mod(lam*lam-P[0]-Q[0],EC_P);
+  const y=mod(lam*(P[0]-x)-P[1],EC_P);
+  return [x,y];
+}
+function ecMul(k,P){
+  let R=null, A=P, n=k;
+  while(n>0){ if(n&1) R=ecAdd(R,A); A=ecAdd(A,A); n>>=1; }
+  return R;
+}
+const EC_ALL=[];
+for(let x=0;x<EC_P;x++){
+  const rhs=mod(x*x*x+EC_A*x+EC_B,EC_P);
+  for(let y=0;y<EC_P;y++) if(mod(y*y,EC_P)===rhs) EC_ALL.push([x,y]);
+}
+const EC_CHAIN=[null];
+for(let k=1;k<=102;k++) EC_CHAIN.push(ecAdd(EC_CHAIN[k-1],EC_G));
+
+function drawP4(){
+  const k=+$('p4K').value;
+  $('p4KO').textContent=`k = ${k}`;
+  const P=EC_CHAIN[k], prev=k>1?EC_CHAIN[k-1]:EC_G;
+  $('p4Big').textContent=`${k}G = (${P[0]}, ${P[1]})`;
+  const x0=44, y0=14, w=536, h=254;
+  const sx=x=>x0+(x/(EC_P-1))*w;
+  const sy=y=>y0+(1-y/(EC_P-1))*h;
+  let s=`<rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="var(--paper)" rx="6"/>`;
+  [0,24,48,72,96].forEach(v=>{
+    const gx=sx(v), gy=sy(v);
+    s+=`<line x1="${gx.toFixed(1)}" y1="${y0}" x2="${gx.toFixed(1)}" y2="${y0+h}" stroke="var(--line)" stroke-width="1"/>`;
+    s+=`<line x1="${x0}" y1="${gy.toFixed(1)}" x2="${x0+w}" y2="${gy.toFixed(1)}" stroke="var(--line)" stroke-width="1"/>`;
+    s+=`<text class="n" x="${gx.toFixed(1)}" y="${y0+h+18}" text-anchor="middle">${v}</text>`;
+    s+=`<text class="n" x="${x0-8}" y="${(gy+4).toFixed(1)}" text-anchor="end">${v}</text>`;
+  });
+  // Horizontal symmetry axis y = 48.5
+  s+=`<line x1="${x0}" y1="${sy(48.5).toFixed(1)}" x2="${x0+w}" y2="${sy(48.5).toFixed(1)}" stroke="var(--line)" stroke-dasharray="3,3"/>`;
+  EC_ALL.forEach(([x,y])=>{
+    s+=`<circle cx="${sx(x).toFixed(1)}" cy="${sy(y).toFixed(1)}" r="2.6" fill="var(--muted)" opacity="0.34"/>`;
+  });
+  // Recent trail
+  const start=Math.max(1,k-4);
+  for(let i=start;i<k;i++){
+    const a=EC_CHAIN[i], b=EC_CHAIN[i+1];
+    s+=`<line x1="${sx(a[0]).toFixed(1)}" y1="${sy(a[1]).toFixed(1)}" x2="${sx(b[0]).toFixed(1)}" y2="${sy(b[1]).toFixed(1)}" stroke="var(--c4)" stroke-width="${i===k-1?1.8:1}" stroke-dasharray="4,3" opacity="${i===k-1?0.9:0.45}"/>`;
+  }
+  // Reflection partner (x, p-y) of kG
+  const refY=mod(-P[1],EC_P);
+  s+=`<line x1="${sx(P[0]).toFixed(1)}" y1="${sy(refY).toFixed(1)}" x2="${sx(P[0]).toFixed(1)}" y2="${sy(P[1]).toFixed(1)}" stroke="var(--c2)" stroke-width="1.2" stroke-dasharray="2,2"/>`;
+  s+=`<circle cx="${sx(P[0]).toFixed(1)}" cy="${sy(refY).toFixed(1)}" r="4" fill="none" stroke="var(--c2)" stroke-width="1.5"/>`;
+  // Base point G, previous point, and kG with collision-free label placement
+  const ecLabels=[];
+  function placeEcLabel(px,py,txt,cls,fill,preferAbove){
+    const estW=txt.length*7.2+4;
+    const cands=preferAbove
+      ? [[9,-7,'start'],[-9,-7,'end'],[9,14,'start'],[-9,14,'end'],[0,-12,'middle'],[0,18,'middle']]
+      : [[9,14,'start'],[-9,14,'end'],[9,-7,'start'],[-9,-7,'end'],[0,18,'middle'],[0,-12,'middle']];
+    const flipFirst=px>515;
+    if(flipFirst){ [cands[0],cands[1]]=[cands[1],cands[0]]; [cands[2],cands[3]]=[cands[3],cands[2]]; }
+    let chosen=null;
+    for(const [dx,dy,anc] of cands){
+      const lx=px+dx, ly=py+dy;
+      const xL=anc==='end'?lx-estW:anc==='middle'?lx-estW/2:lx;
+      const xR=xL+estW, yT=ly-12, yB=ly+3;
+      if(xL<x0+2||xR>x0+w-2||yT<y0+2||yB>y0+h-2) continue;
+      if(ecLabels.some(o=>!(xR<o[0]-3||xL>o[2]+3||yB<o[1]-2||yT>o[3]+2))) continue;
+      chosen=[lx,ly,anc,[xL,yT,xR,yB]];
+      break;
+    }
+    if(!chosen){
+      const anc=flipFirst?'end':'start';
+      const lx=px+(flipFirst?-9:9), ly=Math.max(y0+14,Math.min(y0+h-6,py+(preferAbove?-7:14)));
+      const xL=anc==='end'?lx-estW:lx;
+      chosen=[lx,ly,anc,[xL,ly-12,xL+estW,ly+3]];
+    }
+    ecLabels.push(chosen[3]);
+    s+=`<text class="${cls}" x="${chosen[0].toFixed(1)}" y="${chosen[1].toFixed(1)}" text-anchor="${chosen[2]}" fill="${fill}">${txt}</text>`;
+  }
+  s+=`<circle cx="${sx(EC_G[0]).toFixed(1)}" cy="${sy(EC_G[1]).toFixed(1)}" r="5.5" fill="var(--c3)"/>`;
+  if(k>1){
+    s+=`<circle cx="${sx(prev[0]).toFixed(1)}" cy="${sy(prev[1]).toFixed(1)}" r="5" fill="var(--c1)"/>`;
+  }
+  s+=`<circle cx="${sx(P[0]).toFixed(1)}" cy="${sy(P[1]).toFixed(1)}" r="6.5" fill="var(--c2)"/>`;
+  placeEcLabel(sx(P[0]),sy(P[1]),k===1?'1G = G':`${k}G`,'n k','var(--terra-t)',true);
+  if(k>2){
+    placeEcLabel(sx(EC_G[0]),sy(EC_G[1]),'G','n k','var(--teal-t)',false);
+  }
+  if(k>1){
+    placeEcLabel(sx(prev[0]),sy(prev[1]),k===2?'1G = G':`${k-1}G`,'n','var(--c1)',true);
+  }
+  $('p4Svg').innerHTML=s;
+
+  const lhs=mod(P[1]*P[1],EC_P), rhs=mod(P[0]*P[0]*P[0]+EC_A*P[0]+EC_B,EC_P);
+  ms('p4Ms',[
+    [`(${P[0]}, ${P[1]})`,`Current point ${k}G`],
+    [`${lhs} &equiv; ${rhs}`,`Curve check mod 97`],
+    [`103`,`Prime group order`],
+    [`(${P[0]}, ${refY})`,`Inverse &minus;${k}G`]
+  ]);
+}
+$('p4K').oninput=drawP4;
+$('p4Step').onclick=()=>{ const v=+$('p4K').value; $('p4K').value=v<102?v+1:1; drawP4(); };
+$('p4Dbl').onclick=()=>{ const v=+$('p4K').value; const nv=mod(v*2,103); $('p4K').value=nv===0?1:nv; drawP4(); };
+$('p4Reset').onclick=()=>{ $('p4K').value=1; drawP4(); };
+drawP4();
+
+/* ===== PART 5: NONCE-REUSE LAB ===== */
+let p5ReuseMode=true;
+function keystream(nonce,len){
+  const rng=mulberry32(nonce);
+  const out=[];
+  for(let i=0;i<len;i++) out.push(Math.floor(rng()*256));
+  return out;
+}
+function toHex(arr){ return arr.map(b=>b.toString(16).toUpperCase().padStart(2,'0')).join(' '); }
+function drawP5(){
+  const s1=($('p5M1').value||' ').slice(0,32), s2=($('p5M2').value||' ').slice(0,32);
+  const n=Math.max(s1.length,s2.length);
+  const p1=[], p2=[];
+  for(let i=0;i<n;i++){ p1.push(i<s1.length?s1.charCodeAt(i):32); p2.push(i<s2.length?s2.charCodeAt(i):32); }
+  const ks1=keystream(0x9E3779B9,n);
+  const ks2=p5ReuseMode?ks1:keystream(0x7F4A7C15,n);
+  const c1=p1.map((b,i)=>b^ks1[i]);
+  const c2=p2.map((b,i)=>b^ks2[i]);
+  const cx=c1.map((b,i)=>b^c2[i]);
+  const px=p1.map((b,i)=>b^p2[i]);
+  const crib=($('p5Crib').value||'').slice(0,n);
+  let rec='';
+  for(let i=0;i<crib.length;i++){
+    const ch=cx[i]^crib.charCodeAt(i);
+    rec+=(ch>=32&&ch<=126)?String.fromCharCode(ch):'.';
+  }
+  const match=cx.every((v,i)=>v===px[i]);
+  let html=`C1 (hex): ${toHex(c1)}\nC2 (hex): ${toHex(c2)}\n`;
+  html+=`C1 &oplus; C2: <span class="${match?'hi':'ok'}">${toHex(cx)}</span>\n`;
+  html+=`P1 &oplus; P2: ${toHex(px)}  (${match?'<span class="hi">EXACT MATCH: keystream cancelled</span>':'<span class="ok">unrelated random noise</span>'})\n`;
+  html+=`Crib drag ("${esc(crib)}" &oplus; C1 &oplus; C2) &rarr; <span class="${match?'hi':'ok'}">"${esc(rec)}"</span>`;
+  $('p5Out').innerHTML=html;
+
+  const logVol=+$('p5Vol').value;
+  const vol=Math.pow(10,logVol);
+  $('p5VolO').innerHTML=`${sciHtml(logVol)}/day`;
+  const daysNist=Math.pow(2,32)/vol;
+  const days1pct=Math.sqrt(2*Math.pow(2,96)*0.01)/vol;
+  const logDaysXch=80*Math.LOG10E*Math.LN2-logVol; // 2^80 messages for 2^-32 risk on 192-bit nonce
+  const fmtDays=d=>d<1?`${(d*24).toFixed(1)} hours`:d<365?`${fmt(d,1)} days`:d<365000?`${fmt(d/365.25,1)} years`:`${sciHtml(Math.log10(d/365.25))} yr`;
+  ms('p5Ms',[
+    [fmtDays(daysNist),'GCM 96-bit: NIST 2<sup>32</sup> cap'],
+    [fmtDays(days1pct),'GCM 96-bit: 1% collision risk'],
+    [`${sciHtml(logDaysXch-Math.log10(365.25))} yr`,'XChaCha 192-bit: 2<sup>&minus;32</sup> cap'],
+    [daysNist<365?'Rotate or switch':'Safe under 1 yr','Key hygiene verdict']
+  ]);
+}
+$('p5Fresh').onclick=()=>{ p5ReuseMode=false; $('p5Fresh').setAttribute('aria-pressed','true'); $('p5Reuse').setAttribute('aria-pressed','false'); drawP5(); };
+$('p5Reuse').onclick=()=>{ p5ReuseMode=true; $('p5Reuse').setAttribute('aria-pressed','true'); $('p5Fresh').setAttribute('aria-pressed','false'); drawP5(); };
+$('p5M1').oninput=drawP5; $('p5M2').oninput=drawP5; $('p5Crib').oninput=drawP5; $('p5Vol').oninput=drawP5;
+drawP5();
+
+/* ===== PART 6: SHAMIR (k, n) SECRET SHARING OVER F_257 ===== */
+const SH_P=257;
+let shActive=[true,true,true,false,false,false,false];
+function shCoeffs(secret,k){
+  const rng=mulberry32(9001+k*37+secret*13);
+  const c=[secret];
+  for(let i=1;i<k;i++) c.push(1+Math.floor(rng()*(SH_P-1)));
+  return c;
+}
+function shEval(coeffs,x){
+  let y=0, xp=1;
+  for(let i=0;i<coeffs.length;i++){ y=mod(y+coeffs[i]*xp,SH_P); xp=mod(xp*x,SH_P); }
+  return y;
+}
+function lagrangeAt0(pts){
+  let sum=0;
+  for(let i=0;i<pts.length;i++){
+    let num=1, den=1;
+    for(let j=0;j<pts.length;j++){
+      if(i===j) continue;
+      num=mod(num*(-pts[j][0]),SH_P);
+      den=mod(den*(pts[i][0]-pts[j][0]),SH_P);
+    }
+    sum=mod(sum+pts[i][1]*num*modInv(den,SH_P),SH_P);
+  }
+  return sum;
+}
+function lagrangeEval(pts,x){
+  let sum=0;
+  for(let i=0;i<pts.length;i++){
+    let num=1, den=1;
+    for(let j=0;j<pts.length;j++){
+      if(i===j) continue;
+      num=mod(num*(x-pts[j][0]),SH_P);
+      den=mod(den*(pts[i][0]-pts[j][0]),SH_P);
+    }
+    sum=mod(sum+pts[i][1]*num*modInv(den,SH_P),SH_P);
+  }
+  return sum;
+}
+function drawP6(){
+  const sec=+$('p6Sec').value;
+  let k=+$('p6K').value, n=+$('p6N').value;
+  if(k>n){ n=k; $('p6N').value=n; }
+  $('p6SecO').textContent=`s = ${sec}`;
+  $('p6KO').textContent=`k = ${k}`;
+  $('p6NO').textContent=`n = ${n}`;
+
+  const coeffs=shCoeffs(sec,k);
+  const allPts=[];
+  for(let x=1;x<=n;x++) allPts.push([x,shEval(coeffs,x)]);
+  $('p6Shares').innerHTML=allPts.map(([x,y],i)=>`<button type="button" data-sh="${i}" aria-pressed="${shActive[i]?'true':'false'}">S${x}: (${x}, ${y})</button>`).join('');
+
+  const sel=allPts.filter((_,i)=>shActive[i]);
+  const ok=sel.length>=k;
+  const rec=ok?lagrangeAt0(sel.slice(0,k)):null;
+  $('p6Big').textContent=ok?`Recovered: ${rec}`:`Locked (${sel.length}/${k})`;
+  $('p6Tag').innerHTML=ok?'exact over <b>F</b><sub>257</sub>':'zero bits leaked (all 257 secrets valid)';
+
+  const x0=44, y0=16, w=536, h=188;
+  const sx=x=>x0+(x/(n+0.5))*w;
+  const sy=y=>y0+(1-y/256)*h;
+  let s=`<rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="var(--paper)" rx="6"/>`;
+  [0,64,128,192,256].forEach(v=>{
+    const gy=sy(v);
+    s+=`<line x1="${x0}" y1="${gy.toFixed(1)}" x2="${x0+w}" y2="${gy.toFixed(1)}" stroke="var(--line)" stroke-width="1"/>`;
+    s+=`<text class="n" x="${x0-8}" y="${(gy+4).toFixed(1)}" text-anchor="end">${v}</text>`;
+  });
+  for(let x=0;x<=n;x++){
+    const gx=sx(x);
+    s+=`<line x1="${gx.toFixed(1)}" y1="${y0}" x2="${gx.toFixed(1)}" y2="${y0+h}" stroke="var(--line)" stroke-width="1"/>`;
+    s+=`<text class="n" x="${(x===0?gx-2:gx).toFixed(1)}" y="${y0+h+19}" text-anchor="${x===0?'start':'middle'}">${x===0?'x=0 (s)':'x='+x}</text>`;
+  }
+  // If k-1 shares selected, show 4 candidate secrets passing through those exact points
+  const candSecrets=[12,88,174,244];
+  const candCols=['var(--c4)','var(--c3)','var(--c5)','var(--c6)'];
+  if(!ok && sel.length===k-1){
+    candSecrets.forEach((cs,ci)=>{
+      const cpts=[[0,cs],...sel];
+      let poly='';
+      for(let x=0;x<=n;x++){
+        const y=lagrangeEval(cpts,x);
+        poly+=`${sx(x).toFixed(1)},${sy(y).toFixed(1)} `;
+      }
+      s+=`<polyline fill="none" stroke="${candCols[ci]}" stroke-width="1.6" stroke-dasharray="4,3" points="${poly.trim()}" opacity="0.85"/>`;
+      s+=`<circle cx="${sx(0).toFixed(1)}" cy="${sy(cs).toFixed(1)}" r="4.5" fill="${candCols[ci]}"/>`;
+    });
+  }else if(ok){
+    let poly='';
+    for(let x=0;x<=n;x++){
+      const y=lagrangeEval(sel.slice(0,k),x);
+      poly+=`${sx(x).toFixed(1)},${sy(y).toFixed(1)} `;
+    }
+    s+=`<polyline fill="none" stroke="var(--c1)" stroke-width="2" points="${poly.trim()}"/>`;
+    s+=`<circle cx="${sx(0).toFixed(1)}" cy="${sy(rec).toFixed(1)}" r="6.5" fill="var(--c2)"/>`;
+    s+=`<text class="n k" x="${(sx(0)+9).toFixed(1)}" y="${Math.max(sy(rec)-6,28).toFixed(1)}" fill="var(--terra-t)">f(0)=${rec}</text>`;
+  }
+  allPts.forEach(([x,y],i)=>{
+    const on=shActive[i];
+    s+=`<circle cx="${sx(x).toFixed(1)}" cy="${sy(y).toFixed(1)}" r="${on?6:4.5}" fill="${on?'var(--c1)':'var(--card)'}" stroke="${on?'var(--ink)':'var(--muted)'}" stroke-width="1.8"/>`;
+  });
+  $('p6Svg').innerHTML=s;
+
+  const polyStr=coeffs.map((c,i)=>i===0?`${c}`:i===1?`${c}x`:`${c}x<sup>${i}</sup>`).join(' + ');
+  if(ok){
+    $('p6Out').innerHTML=`True polynomial: f(x) = ${polyStr} (mod 257)\nActive shares (${sel.length}): ${sel.map(p=>`(${p[0]},${p[1]})`).join(', ')} &rarr; <span class="ok">Lagrange f(0) = ${rec}</span>`;
+  }else if(sel.length===k-1){
+    const checks=candSecrets.map(cs=>{
+      const cpts=[[0,cs],...sel];
+      const nextY=lagrangeEval(cpts,n+1);
+      return `s=${cs} (valid, f(${n+1})=${nextY})`;
+    }).join(' | ');
+    $('p6Out').innerHTML=`Only ${sel.length} of ${k} shares active. Every single secret 0..256 fits these ${sel.length} points uniquely!\nSample consistent curves: <span class="hi">${checks}</span>`;
+  }else{
+    $('p6Out').innerHTML=`Only ${sel.length} of ${k} shares active (${k-sel.length} more needed). There are 257<sup>${k-sel.length}</sup> valid degree-${k-1} polynomials matching these shares; zero information leaked.`;
+  }
+  ms('p6Ms',[
+    [`${sel.length} / ${k}`,'Active / required shares'],
+    [ok?`${rec}`:'257 possibilities','Candidate secrets'],
+    [ok?'100%':'0 bits','Information leaked'],
+    [`deg ${k-1}`,'Polynomial degree mod 257']
+  ]);
+}
+$('p6Shares').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-sh]'); if(!b) return;
+  const i=+b.dataset.sh; shActive[i]=!shActive[i]; drawP6();
+});
+$('p6Sec').oninput=drawP6; $('p6K').oninput=drawP6; $('p6N').oninput=drawP6;
+drawP6();
+
+/* ===== PART 7: CLASSICAL VS QUANTUM SECURITY ===== */
+const Q_PRIMS=[
+  {name:'AES-128', cls:128, qtm:64, hndl:'Low', bytes:16, kind:'Symmetric', attack:'Grover halves key search to ~2<sup>64</sup> queries (upgrade to AES-256 for long-term data).'},
+  {name:'AES-256', cls:256, qtm:128, hndl:'Safe', bytes:32, kind:'Symmetric', attack:'Grover reduces to ~2<sup>128</sup> quantum ops, still behind thermodynamic and circuit-depth limits.'},
+  {name:'SHA-256', cls:128, qtm:128, hndl:'Safe', bytes:32, kind:'Hash', attack:'128-bit classical collision; ~128-bit quantum preimage and high-memory quantum collision cost.'},
+  {name:'RSA-2048', cls:112, qtm:0, hndl:'CRITICAL', bytes:512, kind:'Factoring', attack:'Shor factors N in polynomial time; Gidney (2025) estimates under 1M noisy qubits in under a week.'},
+  {name:'RSA-3072', cls:128, qtm:0, hndl:'CRITICAL', bytes:768, kind:'Factoring', attack:'Larger modulus raises classical GNFS to 128 bits, yet Shor still collapses it in polynomial time.'},
+  {name:'P-256 / X25519', cls:128, qtm:0, hndl:'CRITICAL', bytes:96, kind:'Elliptic curve', attack:'Pollard rho keeps classical security at 128 bits in 96 B (X25519 + Ed25519; 129 B uncompressed P-256), but Shor solves ECDLP efficiently.'},
+  {name:'ML-KEM-768', cls:192, qtm:161, hndl:'Safe', bytes:2272, kind:'Module lattice', attack:'NIST FIPS 203 (Cat 3): 1,184 B pubkey + 1,088 B ciphertext; no polynomial quantum attack known.'},
+  {name:'ML-DSA-65', cls:192, qtm:170, hndl:'Safe', bytes:5261, kind:'Module lattice', attack:'NIST FIPS 204 (Cat 3): 1,952 B pubkey + 3,309 B signature; resists Shor while enlarging cert chains.'},
+  {name:'SLH-DSA-128s', cls:128, qtm:128, hndl:'Safe', bytes:7888, kind:'Stateless hash', attack:'NIST FIPS 205 (Cat 1): 32 B pubkey + 7,856 B signature; relies solely on hash security.'}
+];
+let p7Mode='both', p7Sel=3;
+function drawP7(){
+  const x0=116, w=408, top=14, rh=28;
+  let s=`<rect x="${x0}" y="${top-6}" width="${w}" height="${Q_PRIMS.length*rh+8}" fill="var(--paper)" rx="6"/>`;
+  if(p7Mode==='bytes'){
+    const maxLog=Math.log10(10000);
+    [10,100,1000,10000].forEach(v=>{
+      const x=x0+(Math.log10(v)/maxLog)*w;
+      s+=`<line x1="${x.toFixed(1)}" y1="${top-6}" x2="${x.toFixed(1)}" y2="${top+Q_PRIMS.length*rh+2}" stroke="var(--line)"/>`;
+      s+=`<text class="n" x="${x.toFixed(1)}" y="${top+Q_PRIMS.length*rh+18}" text-anchor="middle">${fmt(v)} B</text>`;
+    });
+    Q_PRIMS.forEach((p,i)=>{
+      const y=top+i*rh, bw=(Math.log10(p.bytes)/maxLog)*w;
+      const act=i===p7Sel;
+      s+=`<text class="${act?'k':''}" x="${x0-8}" y="${y+16}" text-anchor="end">${p.name}</text>`;
+      s+=`<rect x="${x0}" y="${y+4}" width="${Math.max(4,bw).toFixed(1)}" height="16" rx="3" fill="${p.qtm===0?'var(--c2)':p.bytes>1000?'var(--c4)':'var(--c3)'}"/>`;
+      s+=`<text class="n" x="${(x0+bw+6).toFixed(1)}" y="${y+16}">${fmt(p.bytes)} B</text>`;
+    });
+  }else{
+    const sx=b=>x0+(b/260)*w;
+    [0,64,128,192,256].forEach(b=>{
+      const x=sx(b);
+      s+=`<line x1="${x.toFixed(1)}" y1="${top-6}" x2="${x.toFixed(1)}" y2="${top+Q_PRIMS.length*rh+2}" stroke="var(--line)"/>`;
+      s+=`<text class="n" x="${x.toFixed(1)}" y="${top+Q_PRIMS.length*rh+18}" text-anchor="middle">${b}b</text>`;
+    });
+    const x128=sx(128);
+    s+=`<line x1="${x128.toFixed(1)}" y1="${top-8}" x2="${x128.toFixed(1)}" y2="${top+Q_PRIMS.length*rh+2}" stroke="var(--teal-t)" stroke-width="1.5" stroke-dasharray="4,3"/>`;
+    Q_PRIMS.forEach((p,i)=>{
+      const y=top+i*rh, act=i===p7Sel, broken=p.qtm===0;
+      if(p7Mode==='hndl'&&broken) s+=`<rect x="4" y="${y}" width="592" height="${rh-2}" rx="4" fill="color-mix(in srgb,var(--c2) 11%,transparent)"/>`;
+      s+=`<text class="${act?'k':''}" x="${x0-8}" y="${y+17}" text-anchor="end">${p.name}</text>`;
+      s+=`<rect x="${x0}" y="${y+3}" width="${Math.max(2,sx(p.cls)-x0).toFixed(1)}" height="9" rx="2" fill="var(--c1)" opacity="0.82"/>`;
+      if(broken){
+        s+=`<text class="n k" x="${x0+4}" y="${y+23}" fill="var(--terra-t)">0 bits (Shor breaks)</text>`;
+      }else{
+        s+=`<rect x="${x0}" y="${y+14}" width="${Math.max(2,sx(p.qtm)-x0).toFixed(1)}" height="9" rx="2" fill="${p.qtm<100?'var(--c4)':'var(--c3)'}"/>`;
+        s+=`<text class="n" x="${(sx(p.qtm)+5).toFixed(1)}" y="${y+22}">${p.qtm}b</text>`;
+      }
+    });
+  }
+  $('p7Svg').innerHTML=s;
+
+  $('p7Body').innerHTML=Q_PRIMS.map((p,i)=>`<tr data-qi="${i}" class="${i===p7Sel?'on':''}"><td>${p.name}</td><td class="n">${p.cls} b</td><td class="n" style="color:${p.qtm===0?'var(--terra-t)':'var(--teal-t)'}">${p.qtm===0?'BROKEN':p.qtm+' b'}</td><td>${p.hndl}</td></tr>`).join('');
+  const sel=Q_PRIMS[p7Sel];
+  $('p7Detail').innerHTML=`<b>${sel.name}</b> (${sel.kind}, combined wire footprint ~${fmt(sel.bytes)} B): ${sel.attack}`;
+}
+$('p7Mode').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-qmode]'); if(!b) return;
+  p7Mode=b.dataset.qmode;
+  [...$('p7Mode').querySelectorAll('button')].forEach(x=>x.setAttribute('aria-pressed',x===b));
+  drawP7();
+});
+$('p7Body').addEventListener('click',e=>{
+  const tr=e.target.closest('tr[data-qi]'); if(!tr) return;
+  p7Sel=+tr.dataset.qi; drawP7();
+});
+drawP7();
+
+/* ===== PART 8: 2D LATTICE & CLOSEST-VECTOR PLAYGROUND ===== */
+// Good basis B_good (columns b1, b2)
+const B_GOOD=[[2.0, 0.2],[0.1, 1.9]];
+// Unimodular U = [[1, 3], [2, 7]], det(U) = 1*7 - 3*2 = 1
+const U_MAT=[[1,3],[2,7]];
+function matMul2(A,B){
+  return [
+    [A[0][0]*B[0][0]+A[0][1]*B[1][0], A[0][0]*B[0][1]+A[0][1]*B[1][1]],
+    [A[1][0]*B[0][0]+A[1][1]*B[1][0], A[1][0]*B[0][1]+A[1][1]*B[1][1]]
+  ];
+}
+const B_BAD=matMul2(B_GOOD,U_MAT); // exact same lattice!
+function gaussReduce2D(B){
+  let v1=[B[0][0],B[1][0]], v2=[B[0][1],B[1][1]];
+  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1];
+  for(let iter=0;iter<40;iter++){
+    if(dot(v2,v2)<dot(v1,v1)) [v1,v2]=[v2,v1];
+    const mu=Math.round(dot(v1,v2)/dot(v1,v1));
+    if(mu===0) break;
+    v2=[v2[0]-mu*v1[0], v2[1]-mu*v1[1]];
+  }
+  return [[v1[0],v2[0]],[v1[1],v2[1]]];
+}
+const B_GAUSS=gaussReduce2D(B_BAD);
+function babaiRound(B,t){
+  const det=B[0][0]*B[1][1]-B[0][1]*B[1][0];
+  const c1=(B[1][1]*t[0]-B[0][1]*t[1])/det;
+  const c2=(-B[1][0]*t[0]+B[0][0]*t[1])/det;
+  const n1=Math.round(c1), n2=Math.round(c2);
+  return {
+    pt:[B[0][0]*n1+B[0][1]*n2, B[1][0]*n1+B[1][1]*n2],
+    c:[n1,n2]
+  };
+}
+let latMode='bad', latCenter=[2.2, 2.0]; // near (1,1) in good basis
+let latCustomT=null;
+
+function drawP8(){
+  const r=+$('p8Noise').value, ang=+$('p8Ang').value*Math.PI/180;
+  $('p8NoiseO').textContent=`${r.toFixed(2)}`;
+  $('p8AngO').innerHTML=`${$('p8Ang').value}&deg;`;
+
+  // True lattice anchor v = 1*g1 + 1*g2
+  const anchor=[B_GOOD[0][0]+B_GOOD[0][1], B_GOOD[1][0]+B_GOOD[1][1]];
+  const t=latCustomT || [anchor[0]+r*Math.cos(ang), anchor[1]+r*Math.sin(ang)];
+
+  // Brute-force true closest lattice point in window
+  let trueV=[0,0], bestD=1e9;
+  const pts=[];
+  for(let i=-5;i<=6;i++){
+    for(let j=-4;j<=5;j++){
+      const x=B_GOOD[0][0]*i+B_GOOD[0][1]*j;
+      const y=B_GOOD[1][0]*i+B_GOOD[1][1]*j;
+      pts.push([x,y]);
+      const d=Math.hypot(x-t[0],y-t[1]);
+      if(d<bestD){ bestD=d; trueV=[x,y]; }
+    }
+  }
+  const B=latMode==='bad'?B_BAD:latMode==='good'?B_GOOD:B_GAUSS;
+  const est=babaiRound(B,t);
+  const estD=Math.hypot(est.pt[0]-t[0],est.pt[1]-t[1]);
+  const hit=Math.hypot(est.pt[0]-trueV[0],est.pt[1]-trueV[1])<1e-6;
+
+  $('p8Big').textContent=hit?'Exact vector recovered':'Bad basis misses';
+  $('p8Tag').textContent=latMode==='bad'?'skewed basis (|det U| = 1)':latMode==='good'?'nearly orthogonal basis':'Lagrange-Gauss reduced';
+
+  const xmin=-5.5, xmax=11.5, ymin=-2.8, ymax=6.2;
+  const sx=x=>((x-xmin)/(xmax-xmin))*600;
+  const sy=y=>300-((y-ymin)/(ymax-ymin))*300;
+  let s=`<defs><clipPath id="p8Clip"><rect x="0" y="0" width="600" height="300" rx="6"/></clipPath></defs>`;
+  s+=`<rect x="0" y="0" width="600" height="300" fill="var(--paper)" rx="6"/>`;
+  s+=`<g clip-path="url(#p8Clip)">`;
+  s+=`<line x1="0" y1="${sy(0).toFixed(1)}" x2="600" y2="${sy(0).toFixed(1)}" stroke="var(--line)"/>`;
+  s+=`<line x1="${sx(0).toFixed(1)}" y1="0" x2="${sx(0).toFixed(1)}" y2="300" stroke="var(--line)"/>`;
+
+  // Fundamental parallelogram of active basis centered on est.pt
+  const b1=[B[0][0],B[1][0]], b2=[B[0][1],B[1][1]];
+  const corners=[
+    [est.pt[0]-0.5*b1[0]-0.5*b2[0], est.pt[1]-0.5*b1[1]-0.5*b2[1]],
+    [est.pt[0]+0.5*b1[0]-0.5*b2[0], est.pt[1]+0.5*b1[1]-0.5*b2[1]],
+    [est.pt[0]+0.5*b1[0]+0.5*b2[0], est.pt[1]+0.5*b1[1]+0.5*b2[1]],
+    [est.pt[0]-0.5*b1[0]+0.5*b2[0], est.pt[1]-0.5*b1[1]+0.5*b2[1]]
+  ];
+  s+=`<polygon points="${corners.map(c=>`${sx(c[0]).toFixed(1)},${sy(c[1]).toFixed(1)}`).join(' ')}" fill="color-mix(in srgb,var(--c1) 12%,transparent)" stroke="var(--c1)" stroke-width="1.2" stroke-dasharray="4,3"/>`;
+
+  // Lattice points
+  pts.forEach(([x,y])=>{
+    const px=sx(x), py=sy(y);
+    if(px>=-5&&px<=605&&py>=-5&&py<=305){
+      s+=`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="3.2" fill="var(--ink)" opacity="0.45"/>`;
+    }
+  });
+  // Basis vectors from origin
+  const ox=sx(0), oy=sy(0), b1x=sx(b1[0]), b1y=sy(b1[1]), b2x=sx(b2[0]), b2y=sy(b2[1]);
+  s+=`<line x1="${ox.toFixed(1)}" y1="${oy.toFixed(1)}" x2="${b1x.toFixed(1)}" y2="${b1y.toFixed(1)}" stroke="var(--c3)" stroke-width="2.5"/>`;
+  s+=`<line x1="${ox.toFixed(1)}" y1="${oy.toFixed(1)}" x2="${b2x.toFixed(1)}" y2="${b2y.toFixed(1)}" stroke="var(--c5)" stroke-width="2.5"/>`;
+
+  // True closest v and Babai estimate geometry
+  const tx=sx(t[0]), ty=sy(t[1]), vx=sx(trueV[0]), vy=sy(trueV[1]), ex=sx(est.pt[0]), ey=sy(est.pt[1]);
+  s+=`<line x1="${tx.toFixed(1)}" y1="${ty.toFixed(1)}" x2="${vx.toFixed(1)}" y2="${vy.toFixed(1)}" stroke="var(--c6)" stroke-width="2"/>`;
+  if(!hit){
+    s+=`<line x1="${tx.toFixed(1)}" y1="${ty.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="var(--c2)" stroke-width="2" stroke-dasharray="4,3"/>`;
+    s+=`<circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="6.5" fill="none" stroke="var(--c2)" stroke-width="2.2"/>`;
+  }
+  s+=`<circle cx="${vx.toFixed(1)}" cy="${vy.toFixed(1)}" r="6" fill="var(--c6)"/>`;
+  s+=`<circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="5.5" fill="var(--c4)" stroke="var(--ink)" stroke-width="1.5"/>`;
+  s+=`</g>`;
+
+  // Helper to clamp ray endpoints to visible box and avoid label collisions
+  const p8Boxes=[];
+  function clampRay(xA,yA,xB,yB){
+    const off=xB<0||xB>600||yB<0||yB>300;
+    let tMin=1;
+    const dx=xB-xA, dy=yB-yA;
+    if(dx>1e-6 && xB>572) tMin=Math.min(tMin,(572-xA)/dx);
+    if(dx<-1e-6 && xB<24) tMin=Math.min(tMin,(24-xA)/dx);
+    if(dy>1e-6 && yB>284) tMin=Math.min(tMin,(284-yA)/dy);
+    if(dy<-1e-6 && yB<20) tMin=Math.min(tMin,(20-yA)/dy);
+    tMin=Math.max(0.05,Math.min(1,tMin));
+    return [xA+dx*tMin, yA+dy*tMin, off];
+  }
+  function placeP8Label(px,py,txt,fill,cands){
+    const estW=txt.length*7.8+8;
+    let chosen=null;
+    for(const [dx,dy,anc] of cands){
+      const lx=px+dx, ly=py+dy;
+      const xL=anc==='end'?lx-estW:anc==='middle'?lx-estW/2:lx;
+      const xR=xL+estW, yT=ly-13, yB=ly+5;
+      if(xL<6||xR>594||yT<6||yB>294) continue;
+      if(p8Boxes.some(o=>!(xR<o[0]-5||xL>o[2]+5||yB<o[1]-4||yT>o[3]+4))) continue;
+      chosen=[lx,ly,anc,[xL,yT,xR,yB]];
+      break;
+    }
+    if(!chosen){
+      const [dx,dy,anc]=cands[0];
+      const lx=Math.max(10+(anc==='end'?estW:0),Math.min(590-(anc==='start'?estW:0),px+dx));
+      const ly=Math.max(18,Math.min(290,py+dy));
+      const xL=anc==='end'?lx-estW:anc==='middle'?lx-estW/2:lx;
+      chosen=[lx,ly,anc,[xL,ly-13,xL+estW,ly+5]];
+    }
+    p8Boxes.push(chosen[3]);
+    s+=`<text class="n k" x="${chosen[0].toFixed(1)}" y="${chosen[1].toFixed(1)}" text-anchor="${chosen[2]}" fill="${fill}">${txt}</text>`;
+  }
+
+  const vOnLeft=t[0]>=trueV[0];
+  placeP8Label(tx,ty,'t = v + e','var(--ink)',vOnLeft
+    ? [[10,-8,'start'],[10,16,'start'],[-10,-8,'end'],[-10,16,'end'],[0,-16,'middle'],[0,22,'middle'],[10,-22,'start'],[-10,-22,'end']]
+    : [[-10,-8,'end'],[-10,16,'end'],[10,-8,'start'],[10,16,'start'],[0,-16,'middle'],[0,22,'middle'],[-10,-22,'end'],[10,-22,'start']]);
+  placeP8Label(vx,vy,'Closest v','var(--sage-t)',vOnLeft
+    ? [[-10,16,'end'],[-10,-8,'end'],[10,16,'start'],[10,-8,'start'],[0,22,'middle'],[0,-16,'middle'],[-10,28,'end'],[10,28,'start']]
+    : [[10,16,'start'],[10,-8,'start'],[-10,16,'end'],[-10,-8,'end'],[0,22,'middle'],[0,-16,'middle'],[10,28,'start'],[-10,28,'end']]);
+  if(!hit){
+    const [gx,gy,gClip]=clampRay(tx,ty,ex,ey);
+    placeP8Label(gx,gy,gClip?'Babai guess \u2197':'Babai guess','var(--terra-t)',
+      [[10,4,'start'],[-10,4,'end'],[10,-10,'start'],[-10,-10,'end'],[10,18,'start'],[-10,18,'end'],[0,-16,'middle'],[0,22,'middle']]);
+  }
+  const [lb1x,lb1y,b1Clip]=clampRay(ox,oy,b1x,b1y);
+  placeP8Label(lb1x,lb1y,b1Clip?'b\u2081 \u2197':'b\u2081','var(--teal-t)',
+    [[7,14,'start'],[7,-6,'start'],[-8,14,'end'],[-8,-6,'end'],[0,20,'middle'],[0,-16,'middle'],[-14,24,'end']]);
+  const [lb2x,lb2y,b2Clip]=clampRay(ox,oy,b2x,b2y);
+  placeP8Label(lb2x,lb2y,b2Clip?'b\u2082 \u2197':'b\u2082','var(--plum-t)',
+    [[-8,4,'end'],[-8,-8,'end'],[-8,18,'end'],[8,4,'start'],[8,18,'start'],[8,-8,'start'],[0,-18,'middle'],[0,24,'middle'],[-12,-22,'end'],[-12,28,'end'],[12,-22,'start'],[12,28,'start']]);
+  $('p8Svg').innerHTML=s;
+
+  const orthDeg=Math.acos(Math.abs((b1[0]*b2[0]+b1[1]*b2[1])/(Math.hypot(...b1)*Math.hypot(...b2))))*180/Math.PI;
+  ms('p8Ms',[
+    [`${orthDeg.toFixed(1)}&deg;`,'Angle between b<sub>1</sub> &amp; b<sub>2</sub>'],
+    [`${bestD.toFixed(2)}`,'True distance |t &minus; v|'],
+    [`${estD.toFixed(2)}`,'Babai rounding distance'],
+    [hit?'Match (0 err)':'Wrong point','Recovery outcome']
+  ]);
+}
+$('p8Modes').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-lat]'); if(!b) return;
+  latMode=b.dataset.lat;
+  [...$('p8Modes').querySelectorAll('button')].forEach(x=>x.setAttribute('aria-pressed',x===b));
+  drawP8();
+});
+$('p8Noise').oninput=()=>{ latCustomT=null; drawP8(); };
+$('p8Ang').oninput=()=>{ latCustomT=null; drawP8(); };
+let latDrag=false;
+function setLatFromEvt(e){
+  const rect=$('p8Svg').getBoundingClientRect();
+  const px=(e.clientX-rect.left)/rect.width, py=(e.clientY-rect.top)/rect.height;
+  latCustomT=[-5.5+px*17, 6.2-py*9];
+  drawP8();
+}
+$('p8Svg').addEventListener('pointerdown',e=>{ latDrag=true; $('p8Svg').setPointerCapture(e.pointerId); setLatFromEvt(e); });
+$('p8Svg').addEventListener('pointermove',e=>{ if(latDrag) setLatFromEvt(e); });
+$('p8Svg').addEventListener('pointerup',()=>{ latDrag=false; });
+drawP8();
+
+/* ===== PART 9: STACK MIGRATION TRIAGE ===== */
+function drawP9(){
+  const hor=$('p9Hor').value, tls=$('p9Tls').value, auth=$('p9Auth').value, net=$('p9Net').value;
+  const items=[];
+  let urg=0;
+
+  if(tls==='legacy'){
+    urg+=3;
+    items.push({cls:'now',t:'1. Upgrade TLS runtime immediately (OpenSSL 3.5+ / Node 24+ or patched 22.20+)',d:'Legacy OpenSSL 1.1 and EOL Node 18 cannot negotiate X25519MLKEM768. Put a modern CDN or reverse proxy in front of public ingress this week, then retire old TLS libraries.'});
+  }else if(tls==='self'){
+    urg+=2;
+    items.push({cls:'now',t:'1. Enable hybrid X25519MLKEM768 on ingress proxies (free win)',d:'Modern OpenSSL 3.5+, Go 1.24+, and BoringSSL support hybrid key exchange as a config toggle. Adds ~1.1 KB to ServerHello while staying well under TCP IW10.'});
+  }else{
+    items.push({cls:'safe',t:'Edge TLS key exchange already covered',d:'Modern CDNs (Cloudflare, Vercel) and Node 24+ (or patched Node 22.20+) negotiate X25519MLKEM768 by default. Verify outbound HTTP clients negotiate hybrid groups too.'});
+  }
+
+  if(net==='wg'){
+    urg+=(hor==='long'?2:1);
+    items.push({cls:'now',t:'2. Upgrade VPN / SSH key exchange (Tailscale v1.106+ or OpenSSH ML-KEM)',d:'Tailscale v1.106 layers ML-KEM-768 onto WireGuard automatically with silent fallback; OpenSSH 9.0+ enables sntrup761 by default and OpenSSH 10.0+ defaults to mlkem768x25519.'});
+  }else if(net==='vpc'){
+    urg+=(hor==='long'?2:1);
+    items.push({cls:'plan',t:'2. Audit east-west traffic encryption and key-wrapping',d:'If sensitive payloads cross multi-tenant networks or backups leave your boundary, move service meshes to hybrid TLS and check KMS envelope wrapping.'});
+  }else{
+    items.push({cls:'safe',t:'Mesh VPN already uses hybrid ML-KEM-768',d:'Tailscale v1.106+ protects WireGuard tunnels against harvest-now-decrypt-later automatically across upgraded peers.'});
+  }
+
+  if(auth==='sym'){
+    items.push({cls:'safe',t:'Do not touch: symmetric HS256 / HS512 JWTs and AES-256',d:'Shared-secret HMAC tokens and AES-256 are unaffected by Shor. Keep key rotation healthy and spend zero engineering sprints migrating them.'});
+  }else if(auth==='jwt'){
+    urg+=1;
+    items.push({cls:'plan',t:'3. Build crypto-agility for RS256 / ES256 OIDC & JWTs (2027 track)',d:'Run an exhaustive code inventory (not a truncated grep) to locate hardcoded RSA/ECDSA verifiers, ensure JWKS endpoints support algorithm negotiation, and watch token header budgets as ML-DSA signatures jump to 2.4 KB.'});
+  }else{
+    urg+=3;
+    items.push({cls:'now',t:'3. Prioritize long-lived code-signing & mTLS roots (2027 track)',d:'Artifacts and embedded trust anchors that live for 5 to 10 years cannot wait for emergency rotation. Plan dual-signing or FIPS 204/205 migration paths now.'});
+  }
+
+  if(hor==='long'){
+    urg+=2;
+    items.push({cls:'now',t:'4. Close Harvest-Now-Decrypt-Later (HNDL) gaps first',d:'With 10+ year secrecy obligations, any classical TLS, VPN, or static TLS_RSA_WITH_* endpoint leaking recorded ciphertext today is already past its safety horizon.'});
+  }else if(hor==='mid'){
+    items.push({cls:'plan',t:'4. Build a Cryptographic Bill of Materials (CBOM)',d:'Combine static repo search (filtering test fixtures and vendored code) with live TLS scans so you are ready when CAs begin 2027 post-quantum certificate transitions.'});
+  }
+
+  const label=urg>=6?'High urgency':urg>=3?'Moderate urgency':'Low urgency';
+  const nowCnt=items.filter(x=>x.cls==='now').length;
+  const planCnt=items.filter(x=>x.cls==='plan').length;
+  const safeCnt=items.filter(x=>x.cls==='safe').length;
+  $('p9Big').textContent=label;
+  $('p9Tag').textContent=`${nowCnt} immediate, ${planCnt} planned, ${safeCnt} already safe`;
+  $('p9List').innerHTML=items.map(it=>`<div class="triage-item ${it.cls}"><b>${it.t}</b><p>${it.d}</p></div>`).join('');
+  ms('p9Ms',[
+    [hor==='long'?'High (10+ yr)':hor==='mid'?'Medium (2-7 yr)':'Low (<2 yr)','HNDL exposure'],
+    [auth==='sym'?'None needed':'Crypto-agility','Auth migration work'],
+    [tls==='cdn'?'Done at edge':'Config / upgrade','Hybrid KEM status'],
+    ['2027','Industry cert milestone']
+  ]);
+}
+['p9Hor','p9Tls','p9Auth','p9Net'].forEach(id=>$(id).onchange=drawP9);
+drawP9();
+
+/* ===== PRACTICE CARDS ===== */
+document.querySelectorAll('.pq').forEach(card=>{
+  const ok=+card.dataset.ok;
+  card.querySelectorAll('button[data-i]').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const pick=+btn.dataset.i;
+      card.querySelectorAll('button[data-i]').forEach(b=>{
+        const idx=+b.dataset.i;
+        b.classList.remove('ok','no');
+        if(idx===ok) b.classList.add('ok');
+        else if(idx===pick) b.classList.add('no');
+      });
+      card.querySelector('.ans').hidden=false;
+    });
+  });
+});
+
+/* ===== STICKY TOC ACTIVE HIGHLIGHT ===== */
+const tocLinks=[...$('toc').querySelectorAll('a')];
+const secs=tocLinks.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
+if('IntersectionObserver' in window){
+  const io=new IntersectionObserver(ents=>{
+    ents.forEach(en=>{
+      if(en.isIntersecting){
+        tocLinks.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+en.target.id));
+      }
+    });
+  },{rootMargin:'-20% 0px -70% 0px'});
+  secs.forEach(s=>io.observe(s));
+}
+}
+</script>
+</body>
+</html>
