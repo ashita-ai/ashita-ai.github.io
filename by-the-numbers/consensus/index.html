@@ -1,0 +1,2428 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Consensus by the Numbers | Ashita AI</title>
+<link rel="icon" href="/assets/images/favicon.ico">
+<link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
+<meta name="description" content="Why agreeing across unreliable networks is hard and what it costs: majority quorums, clock skew, FLP, CAP, Paxos, Raft, fiber latency, Byzantine faults and fencing tokens.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;
+--paper:#f5f6f0;--card:#fbfbf8;
+--ink:#141824;--muted:#555a6c;
+--line:#dad7cf;
+--indigo:#4350b6;--navy:#2c4a6e;--night:#0a0e21;--accent:#2C4A6E;
+--c1:#4856bd;--c2:#c25237;--c3:#008e95;
+--c4:#d09033;--c5:#a5458a;--c6:#4e9a52;
+--terra-t:#a7391e;--teal-t:#00747a;--ochre-t:#915c08;
+--plum-t:#913378;--sage-t:#2f7434;--band:#ecede6;
+--font-display:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+--font-mono:var(--font-display)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;padding-top:env(safe-area-inset-top,0px);background:var(--paper);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--font-display);font-weight:600;letter-spacing:-.02em;line-height:1.25;text-wrap:balance;margin:0 0 .45em}
+h1{font-size:clamp(26px,5vw,36px)}
+h2{font-size:clamp(20px,3.4vw,24px)}
+h3{font-size:17px;letter-spacing:-.01em;margin-top:1.3em}
+p{margin:0 0 1em;max-width:66ch}
+a{color:var(--accent)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--band);padding:1px 5px;border-radius:4px}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--indigo);outline-offset:2px}
+.mono,.big,.ms b,output,.stats b,.tl b,.eq{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.gutter{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.site-nav{max-width:1240px;margin:0 auto;padding:1rem 0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.site-nav img{height:64px;width:auto;display:block}
+.site-nav ul{list-style:none;margin:0 0 0 auto;padding:0;display:flex;gap:1.5rem;flex-wrap:wrap;max-width:none}
+.site-nav li{margin:0}
+.site-nav a{color:#000;font-family:var(--font-mono);font-size:14px;font-weight:500;text-decoration:underline}
+.site-nav a:hover{color:var(--accent)}
+.band{padding-block:clamp(32px,4.5vw,68px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));border-top:1px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{border-top:0;padding-top:clamp(20px,3vw,36px);padding-bottom:20px}
+.hero .top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:10px 44px;align-items:start}
+.hero .top>.head{grid-column:1/-1}
+.series{font:500 12px/1.4 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
+.series a{color:var(--accent);text-decoration:underline}
+.deck{font-size:18px;line-height:1.55;color:var(--ink);max-width:62ch}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px;margin-top:6px}
+.stats div{border-top:2px solid var(--ink);padding-top:8px}
+.stats b{display:block;font-weight:700;font-size:26px;line-height:1.15;color:var(--ink);white-space:nowrap}
+.stats span{font-size:14px;color:var(--muted);display:block;line-height:1.4}
+.herofig{margin-top:24px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:14px 16px}
+.herogrid{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:14px 20px;align-items:stretch}
+.herocluster{position:relative;min-height:240px;background:var(--paper);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.herolog{display:flex;flex-direction:column;justify-content:space-between;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-height:240px}
+.herocluster svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.heroctl{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:12px}
+.hro{font-family:var(--font-mono);font-size:13.5px;color:var(--muted);margin:10px 0 0;line-height:1.5}
+.hro b{color:var(--ink)}
+.hnote{font-size:13.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin:10px 0 0;max-width:none}
+/* nav */
+.toc{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;gap:2px;overflow-x:auto;padding:7px max(16px,env(safe-area-inset-left,0px));background:var(--paper);border-bottom:1px solid var(--line);scrollbar-width:thin}
+.toc a{flex:none;color:var(--muted);text-decoration:none;font-size:14.5px;padding:0 11px;min-height:44px;display:inline-flex;align-items:center;border-radius:8px;white-space:nowrap}
+.toc a:hover,.toc a:focus-visible{background:var(--card);color:var(--ink)}
+.toc a.on{background:var(--card);color:var(--ink);box-shadow:inset 0 -2px 0 var(--indigo)}
+/* layout */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:clamp(24px,4vw,56px);align-items:start}
+.tool{border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.4vw,24px);background:var(--card)}
+.tool h3:first-child{margin-top:0}
+.tool+.tool{margin-top:16px}
+.stack{display:flex;flex-direction:column;gap:16px}
+.part{font-family:var(--font-mono);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--indigo);margin:0 0 6px}
+.res{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-bottom:6px}
+.big{font-weight:700;font-size:clamp(26px,4vw,40px);line-height:1.05;letter-spacing:-.03em;white-space:nowrap}
+.tag{font-weight:600;color:var(--indigo)}
+.tag.ok{color:var(--teal-t)}
+.tag.bad{color:var(--terra-t)}
+.sub{font-size:15px;color:var(--muted);margin:0 0 8px}
+.ms{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.4em,1fr));gap:8px 14px;margin:10px 0 4px}
+.ms div{border-top:1px solid var(--line);padding-top:6px}
+.ms b{display:block;font-size:17px;line-height:1.25;white-space:normal;overflow-wrap:break-word}
+.ms span{font-size:13.5px;color:var(--muted);line-height:1.35;display:block}
+.ctl{display:grid;grid-template-columns:minmax(0,10.5em) minmax(0,1fr) 6.6em;align-items:center;gap:4px 12px;margin:2px 0}
+.ctl label{font-size:14.5px}
+.ctl output{text-align:right;white-space:nowrap;font-weight:600;font-size:14.5px}
+input[type=range]{width:100%;height:44px;accent-color:var(--indigo);cursor:pointer;margin:0}
+.pre{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 6px}
+button,select{font:500 14px Inter,sans-serif;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--indigo)}
+button[aria-pressed=true]{border-color:var(--indigo);background:color-mix(in srgb,var(--indigo) 10%,var(--paper));box-shadow:inset 0 0 0 1px var(--indigo);color:var(--ink);font-weight:600}
+.chk{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);margin:6px 0;cursor:pointer}
+.chk input{width:17px;height:17px;accent-color:var(--terra-t);cursor:pointer}
+.fig{position:relative;min-height:230px;margin-top:10px}
+.fig.tall{min-height:280px}
+.fig.short{min-height:175px}
+.fig.map{min-height:270px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+svg text{font:12px Inter,sans-serif;fill:var(--muted)}
+svg text.n{font-family:var(--font-mono);font-size:11.5px}
+svg text.k{fill:var(--ink);font-weight:600}
+.eq{font-size:14.5px;line-height:1.5;background:var(--card);border-left:3px solid var(--indigo);padding:10px 14px;border-radius:0 8px 8px 0;margin:0 0 1em;overflow-x:auto}
+details.aside{border:1px solid var(--line);border-radius:10px;background:var(--card);margin:0 0 1em;max-width:66ch}
+details.aside summary{cursor:pointer;padding:12px 14px;font-weight:600;min-height:44px;color:var(--indigo)}
+details.aside>div{padding:0 14px 6px}
+details.aside p{font-size:15.5px}
+.note{font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin:12px 0 0;max-width:none}
+.note b{color:var(--ink);font-weight:600}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);margin:6px 0 0}
+.key span{display:inline-flex;align-items:center;gap:5px}
+.key i{display:inline-block;width:14px;height:4px;border-radius:2px}
+.key i.dot{width:10px;height:10px;border-radius:50%}
+.key i.ring{width:10px;height:10px;border-radius:50%;background:transparent;border:2px solid var(--ink)}
+.rows{display:grid;gap:7px;margin-top:10px}
+.row{display:grid;grid-template-columns:11.5em minmax(0,1fr) 6.2em;gap:10px;align-items:center;font-size:13.5px}
+.bar{height:16px;background:var(--line);border-radius:4px;position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--c1);border-radius:4px}
+.bar i.rng{background:color-mix(in srgb,var(--c3) 75%,var(--paper))}
+.row.me .bar i{background:var(--c2)}
+.row.me{font-weight:600}
+.row em{font-style:normal;text-align:right;white-space:nowrap;font-family:var(--font-mono);font-size:12.5px}
+table.t{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0 4px}
+table.t th,table.t td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+table.t th{font-weight:600;color:var(--muted);font-size:13px}
+table.t td.n{text-align:right;font-family:var(--font-mono);white-space:nowrap}
+table.t tr.on td{color:var(--ink);font-weight:600}
+.flag{display:inline-block;font:500 11.5px/1.3 var(--font-mono);letter-spacing:.03em;padding:2px 8px;border-radius:999px;border:1px solid color-mix(in srgb,var(--ochre-t) 38%,var(--line));background:color-mix(in srgb,var(--c4) 14%,var(--card));color:var(--ochre-t);vertical-align:1px;white-space:nowrap}
+/* Interactive domain widgets */
+.smr-grid{display:grid;gap:10px;margin:10px 0}
+.smr-row{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.smr-hd{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--font-mono);font-size:13px;margin-bottom:6px}
+.smr-hd b{font-size:15px}
+.smr-ops{display:flex;flex-wrap:wrap;gap:5px}
+.smr-op{font-family:var(--font-mono);font-size:12px;padding:3px 6px;border-radius:6px;background:var(--card);border:1px solid var(--line);display:inline-flex;flex-direction:column;align-items:center;line-height:1.25}
+.smr-op small{font-size:10.5px;color:var(--muted)}
+.smr-op.sw{border-color:var(--terra-t);background:color-mix(in srgb,var(--c2) 12%,var(--card));color:var(--terra-t);font-weight:600}
+.logrows{display:grid;gap:6px;margin-top:8px}
+.logrow{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:8px;align-items:center;font-family:var(--font-mono);font-size:12px}
+.logrow .nid{font-weight:600;display:flex;align-items:center;gap:5px}
+.logrow .nid i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.logcells{display:flex;flex-wrap:wrap;gap:4px;min-height:24px;align-items:center}
+.lcell{padding:2px 6px;border-radius:5px;border:1.5px dashed var(--line);background:var(--card);font-size:11px;line-height:1.3}
+.lcell.cm{border-style:solid;border-color:var(--teal-t);background:color-mix(in srgb,var(--c3) 12%,var(--card));color:var(--ink)}
+.lcell.noop{opacity:.72}
+.invbar{display:flex;flex-wrap:wrap;gap:6px 12px;font-family:var(--font-mono);font-size:12px;padding:7px 10px;border-radius:8px;background:var(--paper);border:1px solid var(--line);margin-top:8px}
+.invbar .pass{color:var(--teal-t);font-weight:600}
+.invbar .fail{color:var(--terra-t);font-weight:700}
+.pqueue{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;min-height:38px;padding:8px;border-radius:8px;background:var(--paper);border:1px solid var(--line);align-items:center}
+.pmsg{min-height:32px;padding:3px 9px;font-family:var(--font-mono);font-size:12px;border-radius:8px;background:var(--card);border:1px solid var(--indigo);color:var(--ink)}
+.pmsg.acc{border-color:var(--teal-t)}
+.pmsg.rep{border-color:var(--ochre-t)}
+.pmsg.drop{border-color:var(--terra-t);color:var(--terra-t)}
+.sby-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
+.sby{padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--paper);text-align:left;min-height:auto;display:flex;flex-direction:column;gap:2px}
+.sby b{font-family:var(--font-mono);font-size:13.5px}
+.sby span{font-family:var(--font-mono);font-size:12px;color:var(--muted)}
+.sby small{font-size:11.5px;font-weight:600}
+.sby.wait{border-color:var(--indigo);background:color-mix(in srgb,var(--indigo) 10%,var(--card))}
+.sby.wait small{color:var(--indigo)}
+.sby.down{opacity:.5;border-style:dashed}
+.sby.down small{color:var(--terra-t)}
+.sby.idle small{color:var(--muted)}
+.sqlbox{font-family:var(--font-mono);font-size:13px;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:8px 0;overflow-x:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card h3{margin:0 0 6px}
+.card p{font-size:15.5px;margin:0}
+.q{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
+.pq .opts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.pq button.ok{border-color:var(--teal-t);background:color-mix(in srgb,var(--c3) 12%,var(--paper));box-shadow:inset 0 0 0 1px var(--teal-t)}
+.pq button.no{border-color:var(--terra-t)}
+.pq .ans{font-size:15px;border-top:1px solid var(--line);padding-top:10px;margin-top:8px}
+.pq .ans b{color:var(--teal-t)}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:18px;padding:13px 0;border-top:1px solid var(--line)}
+.tl b{font-size:19px;line-height:1.15;color:var(--indigo)}
+.tl p{margin:0;font-size:15.5px}
+.tl strong{display:block;margin-bottom:2px}
+.books p{max-width:72ch}
+.src{font-size:14px;columns:2 340px;column-gap:40px;padding-left:1.3em}
+.src li{margin-bottom:6px;break-inside:avoid}
+.verified{font-size:14.5px;color:var(--muted);margin-top:14px}
+.more{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;max-width:none;margin:18px 0 0;border-top:1px solid var(--line);padding-top:12px}
+.more .grp{font:500 12px/1 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);flex-basis:100%;margin-top:10px}
+.more .grp:first-child{margin-top:0}
+footer.site-foot{background:transparent;color:var(--ink);font-size:14px;border-top:1px solid #000;padding-block:2rem}
+.site-foot .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px}
+.site-foot p{margin:0;max-width:none}
+.site-foot a{color:var(--accent)}
+aside.sidebar{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:0 10px 10px 0;padding:13px 16px;margin:1.1em 0 1.3em;max-width:66ch;font-size:14.5px;line-height:1.58}
+aside.sidebar .sb-k{font:600 11.5px/1.3 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+aside.sidebar dl{margin:0;display:grid;gap:7px}
+aside.sidebar .sb-row{margin:0}
+aside.sidebar dt{display:inline;font-weight:600;color:var(--ink)}
+aside.sidebar dt::after{content:": ";color:var(--muted);font-weight:400}
+aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
+@media(max-width:900px){.two,.hero .top,.herogrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.sby-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.ctl{grid-template-columns:minmax(0,1fr) 6.4em}.ctl input{grid-column:1/-1;grid-row:2}.row{grid-template-columns:8.5em minmax(0,1fr) 5em}.stats b{font-size:22px}.deck{font-size:17px}body{font-size:16px}.tl li{grid-template-columns:3.8em minmax(0,1fr);gap:12px}.tl b{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+@media print{.toc{display:none}.band{break-inside:auto;padding-block:16px}.tool,.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="gutter"><div class="site-nav">
+  <a href="/" style="border:none"><img src="/assets/images/ashita.jpg" alt="Ashita AI"></a>
+  <ul>
+    <li><a href="/">Home</a></li>
+    <li><a href="/blog/">Blog</a></li>
+    <li><a href="/by-the-numbers/">By the Numbers</a></li>
+    <li><a href="/about/">About</a></li>
+    <li><a href="/contact/">Contact</a></li>
+  </ul>
+</div></header>
+
+<header class="band hero" id="top">
+<div class="wrap">
+<div class="top">
+<div class="head">
+<p class="series"><a href="/by-the-numbers/">By the Numbers</a> / Consensus</p>
+<h1>Consensus by the Numbers</h1>
+</div>
+<div>
+<p class="deck">In 1990 Leslie Lamport sent a journal the story of Paxos, an imaginary Greek island whose part-time legislators wandered in and out of the chamber yet never passed contradictory laws. Inside the parable was a way for unreliable machines to agree on a sequence of decisions, and its descendants now sit under the lock services and replicated databases that modern infrastructure leans on.</p>
+<p class="deck">This page is about why agreement is hard and what it costs. Machines agree only by sending messages, messages can be late, lost or forged, and every clock in the building is wrong by a different amount. A handful of numbers sets the price: a majority of &lfloor;n/2&rfloor; + 1, 2f + 1 machines to survive f crashes, 3f + 1 to survive f liars, and at least one round trip to a majority for every decision.</p>
+</div>
+<div class="stats">
+<div><b>&lfloor;n/2&rfloor; + 1</b><span>Votes needed out of n. Any two majorities share at least one member, the way two committees holding more than half the seats must share a person.</span></div>
+<div><b>3f + 1</b><span>Machines needed to tolerate f that lie, against 2f + 1 for f that merely crash. Surviving one traitor takes four machines; one crash takes three.</span></div>
+<div><b>~40 ms</b><span>Round trip from San Francisco to New York through glass, about 4,100 km each way at 204 km/ms. Scaled so one CPU cycle is a second, that wait is four years.</span></div>
+<div><b>1&ndash;7 ms</b><span>TrueTime clock uncertainty in Google Spanner, bounded by GPS and atomic clocks so a short commit wait orders global transactions.</span></div>
+</div>
+</div>
+
+<div class="herofig">
+<div class="herogrid">
+<div class="herocluster"><svg id="hSvg" viewBox="0 0 360 240" role="img" aria-label="Interactive five-node Raft cluster simulation. Click any server to crash or restart it."></svg></div>
+<div class="herolog">
+  <div>
+    <div class="res" style="margin-bottom:4px"><span class="big" style="font-size:24px" id="hTerm">Term 0</span><span class="tag" id="hState">electing</span></div>
+    <div class="key">
+      <span><i class="dot" style="background:var(--c1)"></i>leader</span>
+      <span><i class="dot" style="background:var(--c4)"></i>candidate</span>
+      <span><i class="dot" style="background:var(--c3)"></i>follower</span>
+      <span><i class="dot" style="background:var(--c2)"></i>crashed</span>
+      <span><i style="background:var(--teal-t);height:10px;width:10px;border-radius:3px"></i>committed</span>
+    </div>
+  </div>
+  <div class="logrows" id="hLogs"></div>
+  <div class="heroctl">
+    <button type="button" id="hPlay" aria-pressed="true">Pause</button>
+    <button type="button" id="hWrite">Client write</button>
+    <button type="button" id="hReset">Reset</button>
+  </div>
+</div>
+</div>
+<p class="hro" id="hRead" aria-live="polite"></p>
+<p class="hnote">Tap a server to crash it; tap again to restart it. A client write arrives every half second of simulated time. One-way message delay 5 to 15 ms, election timeouts drawn from 150 to 300 ms, heartbeats every 50 ms, and each new leader first commits an empty entry (&empty;), as the Raft paper describes. Time runs at one third of real speed so the messages are visible. Seeded, so a run repeats exactly.</p>
+</div>
+</div>
+</header>
+
+<nav class="toc" aria-label="Sections" id="toc"><a href="#smr">Why agree</a><a href="#clocks">Clocks lie</a><a href="#limits">What can't be done</a><a href="#quorums">Quorums</a><a href="#paxos">Paxos</a><a href="#raft">Raft</a><a href="#price">The price</a><a href="#byzantine">Liars</a><a href="#wrong">When it goes wrong</a><a href="#practice">Practice</a><a href="#changed">What changed</a><a href="#open">Open questions</a><a href="#reading">Reading</a><a href="#sources">Sources</a></nav>
+
+<main>
+<!-- PART 1: SMR -->
+<section class="band" id="smr"><div class="wrap two">
+<div>
+<p class="part">Part 1</p>
+<h2>Why agree at all: one log, many copies</h2>
+<p>In the late 1970s Lamport read a note by Paul Johnson and Bob Thomas about stamping messages with times so that copies of a database could stay in step. He had studied special relativity, and it told him at once what they were up against: there is no single correct order for events that happen far apart, only a partial order in which one event comes before another if it could have caused it. Their algorithm allowed anomalies, so he wrote a short correction. That correction became "Time, Clocks, and the Ordering of Events in a Distributed System," published in July 1978, and it carried an idea larger than its title.</p>
+<p>The idea is that if every machine starts in the same state and applies the same commands in the same order, every machine ends in the same state. A bank balance, a lock table, a Postgres heap: if it is a deterministic machine, then copies of it agree as long as they agree on the sequence of inputs. Lamport later wrote that many readers who claim to know the paper think it is about causality or mutual exclusion and miss this part entirely. Fred Schneider gave the approach its standard form in a 1990 tutorial in <i>ACM Computing Surveys</i>, and the industry now calls it state machine replication.</p>
+<p>So the hard problem shrinks to a single question asked over and over: what is the next entry in the log? Everything else on this page, from quorums to Paxos to Raft, is a way of answering that question so that no two machines ever give different answers, even when some of them crash or the network splits.</p>
+<p>Order matters because most operations do not commute. Add 40 and then double, and a balance of 100 becomes 280; double first and you get 240. Three accountants posting the same journal entries in different orders will close the books with different numbers, and none of them made an arithmetic mistake.</p>
+
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">Replication terms</div>
+<dl>
+<div class="sb-row"><dt>State machine replication (SMR)</dt><dd>Keeping copies of a service identical by agreeing on a single ordered log of inputs and applying them deterministically on every replica.</dd></div>
+<div class="sb-row"><dt>Deterministic execution</dt><dd>Given the same starting state and the same command, a machine always produces the same next state and output, with no dependence on local clocks or randomness.</dd></div>
+<div class="sb-row"><dt>Write-ahead log (WAL)</dt><dd>An append-only record of state changes flushed to disk before data pages are updated, used for crash recovery and physical replication.</dd></div>
+</dl>
+</aside>
+
+<details class="aside"><summary>Aside: determinism is the hidden assumption</summary><div>
+<p>State machine replication works only if applying a command is deterministic. A command like "set the timestamp to now" or "pick a random ID" gives each replica a different answer. Real systems resolve the nondeterminism once, on the leader, and log the result rather than the intent. Postgres physical replication is the extreme case: it ships the write-ahead log, which records what changed on disk, so standbys never re-run a query at all. <a href="/by-the-numbers/postgres/#wal">Postgres by the Numbers</a> covers what that log costs.</p>
+</div></details>
+</div>
+
+<div class="tool" aria-live="polite">
+<h3>Three replicas, one stream of commands</h3>
+<div class="res"><span class="big" id="smrBig">100</span><span class="tag ok" id="smrTag">agree</span></div>
+<div class="sub" id="smrSub"></div>
+<div class="smr-grid" id="smrGrid"></div>
+<div class="pre">
+  <button type="button" id="smrSwap">Swap two commands on C</button>
+  <button type="button" id="smrRestore">Restore order</button>
+  <button type="button" id="smrNew">New stream</button>
+</div>
+<p class="note">Each replica starts at a balance of 100 and applies eight commands: add, subtract or double. The swap exchanges two neighboring commands that do not commute, so replica C ends somewhere else even though it applied exactly the same commands. Seeded.</p>
+</div>
+</div></section>
+
+<!-- PART 2: CLOCKS -->
+<section class="band" id="clocks"><div class="wrap two">
+<div>
+<p class="part">Part 2</p>
+<h2>Clocks lie, by about seven seconds a day</h2>
+<p>David Mills, who designed the Network Time Protocol, describes in his book on the subject a survey of about 20,000 computers synchronized by NTP, which measured how far their quartz oscillators ran from true frequency. The median error was 78 parts per million, and some machines were off by more than 500. Seventy-eight parts per million sounds negligible until you multiply it by the 86,400 seconds in a day: a free-running clock with that error gains or loses about 6.7 seconds daily. Mills's own rule of thumb is that 12 parts per million is roughly one second a day.</p>
+<p>NTP fixes most of that. Mills reported accuracy better than a millisecond on a local network and within a few tens of milliseconds across most of the internet. That is good enough for log files. It is not good enough to decide which of two writes happened first when they land on different machines a few milliseconds apart, because the clocks' disagreement can be larger than the gap between the events.</p>
+<p>Lamport's 1978 answer was to stop asking what time it is and ask what could have caused what. He defined "happened before": an event comes before another if they occur in order on the same machine, or if the first sends a message that the second receives, or through any chain of those. Then he gave every machine a counter. Tick it on each event, stamp it on each message, and when a message arrives set your counter past the stamp. The numbers mean nothing as times, but they never contradict cause and effect. Think of an email thread: you can order the replies by counting the "Re:" prefixes without trusting anyone's clock.</p>
+<p>Lamport counters cannot tell you that two events were unrelated. Vector clocks can. Colin Fidge and Friedemann Mattern described them independently in 1988; each machine keeps one counter per machine, and comparing two vectors shows whether one event preceded the other or whether they were concurrent. The price is a vector as long as the cluster.</p>
+<p>Google's Spanner, described in 2012, went the other way and made the clocks honest about their error. Its TrueTime interface returns an interval rather than a time. GPS receivers and atomic clocks in each datacenter keep the interval narrow: the paper reports uncertainty swinging between about 1 and 7 ms, so roughly 4 ms most of the time. A transaction takes the top of the interval as its timestamp, then waits until the bottom of the interval has passed it before revealing the commit. That commit wait is at least twice the uncertainty, and it buys a guarantee no NTP-synchronized system can offer: if one transaction finishes before another starts, its timestamp is smaller.</p>
+
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">Distributed time terms</div>
+<dl>
+<div class="sb-row"><dt>Clock drift (ppm)</dt><dd>How fast a quartz crystal diverges from true time, in parts per million. At 78 ppm a free-running clock drifts 6.7 seconds per day.</dd></div>
+<div class="sb-row"><dt>Logical &amp; vector clocks</dt><dd>Message-stamped counters that capture causality ("happened before") without relying on physical clocks; vector clocks also distinguish concurrent events.</dd></div>
+<div class="sb-row"><dt>TrueTime &amp; commit wait</dt><dd>A clock API that exposes an error interval [earliest, latest] with half-width &epsilon;. Waiting 2&epsilon; before releasing a commit guarantees causal order in real time.</dd></div>
+</dl>
+</aside>
+
+<details class="aside"><summary>Aside: "happened before" in plain words</summary><div>
+<p>Lamport's relation, written a &rarr; b, is the smallest relation where (1) if a and b happen on one machine and a comes first, a &rarr; b; (2) if a sends a message and b receives it, a &rarr; b; and (3) if a &rarr; b and b &rarr; c, then a &rarr; c. Two events with neither a &rarr; b nor b &rarr; a are concurrent: no message could have carried news of one to the other. The analogy is light cones in relativity, which is where Lamport got it. Logical clocks guarantee that a &rarr; b implies C(a) &lt; C(b). The converse fails, which is the gap vector clocks close.</p>
+</div></details>
+
+<p>Leap seconds were the clocks' other betrayal. When one was inserted at the end of 2016, a Cloudflare DNS service subtracted two timestamps, got a negative duration, and passed it to a Go random-number function that panics on negative input; the root cause, the company wrote, was believing time cannot go backward. Google and AWS sidestep the problem by smearing the extra second over 24 hours, noon to noon, so clocks run about 11.6 parts per million slow for a day instead of repeating a second.</p>
+<p>The problem is also ending: in October 2026 the General Conference on Weights and Measures voted to stop inserting leap seconds from 20 May 2027, letting UTC drift up to an hour from the Earth's rotation.</p>
+</div>
+
+<div class="tool" aria-live="polite">
+<h3>Who wrote last? Ask the clocks</h3>
+<div class="res"><span class="big" id="ckBig">x = 1</span><span class="tag bad" id="ckTag">B's write lost</span></div>
+<div class="sub" id="ckSub"></div>
+<div class="pre">
+  <button type="button" id="ckNtp" aria-pressed="true">NTP + Last-Writer-Wins</button>
+  <button type="button" id="ckTt" aria-pressed="false">TrueTime (Spanner)</button>
+</div>
+<div class="fig short"><svg id="ckSvg" viewBox="0 0 540 190" role="img" aria-label="Physical timeline versus skewed clock timestamps or TrueTime commit-wait windows"></svg></div>
+<div class="ctl"><label for="ckA">Machine A drift</label><input type="range" id="ckA" min="-500" max="500" step="2" value="78"><output id="ckAO"></output></div>
+<div class="ctl"><label for="ckB">Machine B drift</label><input type="range" id="ckB" min="-500" max="500" step="2" value="-78"><output id="ckBO"></output></div>
+<div class="ctl"><label for="ckH">Time since last sync</label><input type="range" id="ckH" min="0" max="24" step="0.5" value="1"><output id="ckHO"></output></div>
+<div class="ctl"><label for="ckD">Message delay</label><input type="range" id="ckD" min="1" max="100" step="1" value="10"><output id="ckDO"></output></div>
+<div class="ctl"><label for="ckE">TrueTime uncertainty &epsilon;</label><input type="range" id="ckE" min="1" max="10" step="0.5" value="4"><output id="ckEO"></output></div>
+<div class="ms" id="ckMs"></div>
+<p class="note">Toy model: both clocks were perfect at the last sync and drift at a constant rate since. A writes x = 1 at true time 0 and sends B a message; B writes x = 2 the moment the message lands, so B's write is causally later. A last-writer-wins store keeps whichever write has the larger timestamp. In TrueTime mode each clock is trusted only to be within &epsilon; of true time.</p>
+</div>
+</div></section>
+
+<!-- PART 3: LIMITS -->
+<section class="band" id="limits"><div class="wrap two">
+<div>
+<p class="part">Part 3</p>
+<h2>What can't be done, proved three ways</h2>
+<p>The oldest impossibility result in networking appeared in 1975, in a paper by E. A. Akkoyunlu, K. Ekanadham and R. V. Huber about designing interprocess communication. Jim Gray is usually credited with retelling it, in 1978 lecture notes, as a story about two generals on hills either side of a valley, who win only if they attack together and can talk only by sending messengers through the enemy below.</p>
+<p>The first general sends "dawn." If the messenger gets through, the second general knows the plan, but the first does not know that, so the second sends a confirmation. Now the second does not know whether the confirmation arrived. Every successful messenger adds one more layer of "I know that you know," and whoever sent the last messenger is always left guessing.</p>
+<p>The conclusion is that no finite number of messages over a lossy link produces certainty. Logicians call the missing ingredient common knowledge: everyone knows, everyone knows that everyone knows, and so on forever. Robert Aumann built much of game theory on that idea; <a href="/by-the-numbers/game-theory/#aumann">Game Theory by the Numbers</a> follows it there. Engineers live with the result every day: a client that times out waiting for a commit acknowledgment cannot know whether the commit happened.</p>
+<p>The deepest result came in 1985, when Michael Fischer, Nancy Lynch and Michael Paterson proved that no deterministic algorithm can guarantee consensus in a fully asynchronous system if even one process may crash. Asynchronous here means no bound on how long a message or a step may take, and the trouble is that a crashed machine and a slow one look identical. A protocol that waits for the slow one may wait forever; a protocol that moves on without it may move on in two different directions. The paper, known as FLP after its authors, won the PODC Influential Paper Award in 2001, later renamed the Dijkstra Prize.</p>
+<p>FLP does not say consensus is impossible in practice. It says you must give something up, and real systems give up guaranteed progress under worst-case timing. Paxos and Raft are always safe, meaning they never decide two different things, and they make progress whenever the network behaves for long enough to elect a leader. Google's 2006 Chubby lock-service paper put it in one line: Paxos keeps safety without timing assumptions, and clocks are introduced only for liveness. Randomized algorithms, starting with Michael Ben-Or's in 1983, escape differently, by terminating with probability 1.</p>
+
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">Impossibility terms</div>
+<dl>
+<div class="sb-row"><dt>Asynchronous network</dt><dd>A model with no upper bound on message delay or processor speed, making a crashed node indistinguishable from a merely slow one.</dd></div>
+<div class="sb-row"><dt>Linearizability</dt><dd>A single-object consistency guarantee where every operation appears to take effect atomically at some instant between its call and its return.</dd></div>
+<div class="sb-row"><dt>FLP, CAP &amp; PACELC</dt><dd>Three formal ceilings: FLP bars guaranteed termination in asynchronous consensus; CAP bars linearizability plus full availability during a partition; PACELC adds the everyday latency-versus-consistency trade when the network is healthy.</dd></div>
+</dl>
+</aside>
+
+<details class="aside"><summary>Aside: the shape of the FLP proof</summary><div>
+<p>Call a state of the system bivalent if both outcomes, 0 and 1, are still reachable from it. FLP shows two things. Some starting state is bivalent, because flipping one machine's input at a time must at some point flip the outcome, and a crash of that machine could hide which input it had. And from any bivalent state, the scheduler can always deliver the next message in an order that leads to another bivalent state. An adversary who controls delivery order can therefore keep the system undecided forever without ever crashing anyone. The analogy is a tied vote where the chair can always delay the deciding ballot by one more procedural motion.</p>
+</div></details>
+
+<p>CAP is the most quoted of the three and the most misread. Eric Brewer offered it as a conjecture in a keynote at the PODC conference in 2000, and Seth Gilbert and Nancy Lynch proved a formal version in 2002: in an asynchronous network that can lose messages, a read/write register cannot be both linearizable and available, where available means every request to a live node gets a response.</p>
+<p>The popular gloss, "pick two of consistency, availability and partition tolerance," misleads because partitions are not a feature you decline. When the network splits, a system either refuses some requests or risks returning stale data. A Raft cluster keeps serving on the majority side, so it is "unavailable" only in the strict sense that the minority side stops answering.</p>
+<p>Daniel Abadi pointed out in 2012 that CAP describes only the rare partition, and the tradeoff you pay every day is different. His PACELC formulation reads: if there is a Partition, choose Availability or Consistency; Else, choose Latency or Consistency. Synchronous agreement costs round trips on every write, partition or not, and that is the bill Part 7 adds up.</p>
+
+<details class="aside"><summary>Aside: the CAP proof in four lines</summary><div>
+<p>Take two nodes and cut the link between them. A client writes x = 1 to the first node. Availability forces that node to accept and acknowledge it. Another client then reads x from the second node, and availability forces an answer, but the second node has heard nothing, so it returns the old value. That read violates linearizability, which would require it to see the completed write. Every escape requires dropping one of the assumptions: refuse the read, refuse the write, or never lose messages.</p>
+</div></details>
+</div>
+
+<div class="tool" aria-live="polite">
+<h3>Two generals, one valley</h3>
+<div class="res"><span class="big" id="tgBig">depth 0</span><span class="tag" id="tgTag">nobody has sent anything</span></div>
+<div class="fig short"><svg id="tgSvg" viewBox="0 0 540 185" role="img" aria-label="Two generals sending messengers across an enemy valley"></svg></div>
+<div class="pre">
+  <button type="button" id="tgSend">Send messenger</button>
+  <button type="button" id="tgAuto">Auto-chain</button>
+  <button type="button" id="tgReset">Reset</button>
+</div>
+<div class="ctl"><label for="tgP">Chance a messenger is caught</label><input type="range" id="tgP" min="0.05" max="0.90" step="0.05" value="0.30"><output id="tgPO"></output></div>
+<h3 style="margin-top:14px">Send more copies, never reach 100%</h3>
+<div class="fig short"><svg id="tgBars" viewBox="0 0 540 165" role="img" aria-label="Bar chart of 1 minus p to the n approaching 100 percent"></svg></div>
+<p class="note">Each messenger is caught independently. The upper picture follows the chain of confirmations until a messenger is lost; the general who sent it can only estimate the odds it arrived. The bars show the other strategy, sending n copies at once: the chance at least one gets through is 1 &minus; p<sup>n</sup>, which grows toward 1 but never reaches it, and the sender still never learns which case it is in. Seeded.</p>
+</div>
+</div></section>
+
+<!-- PART 4: QUORUMS -->
+<section class="band" id="quorums"><div class="wrap two">
+<div>
+<p class="part">Part 4</p>
+<h2>Quorums: why five machines survive two failures and six don't do better</h2>
+<p>When Google described its Chubby lock service in 2006 and the Paxos engine underneath it in 2007, the typical cell had five replicas. The number is not arbitrary. A decision counts once a majority of replicas, &lfloor;n/2&rfloor; + 1, has recorded it, and the reason to insist on a majority is that any two majorities share at least one machine: two groups of three drawn from five cannot avoid each other, because six is more than five. That shared machine is the memory of the system. Whoever runs the next round must hear from a majority, so at least one of the machines it hears from knows what the last round decided.</p>
+<p>The rest is arithmetic. A cluster of n machines needs a majority alive to make progress, so it tolerates n &minus; &lfloor;n/2&rfloor; &minus; 1 crashes, which is 1 for three machines and 2 for five. Turned around, surviving f crashes takes 2f + 1 machines. A sixth machine raises the majority to four, so six survive two failures, exactly as five do, while adding one more machine that can fail. Even cluster sizes buy cost and nothing else, which is why operating guides for consensus systems, Consul's among them, recommend three or five servers.</p>
+<p>Majorities turn out to be stronger than necessary. In 2016 Heidi Howard, Dahlia Malkhi and Alexander Spiegelman showed in "Flexible Paxos" that the quorum used to elect a leader and the quorum used to replicate each entry only need to overlap each other, not themselves. With ten machines you could replicate each write to any 3 and require 8 to elect a leader, because 3 + 8 is more than 10. Writes get cheaper and leader changes get harder, a trade that suits clusters where leaders rarely change.</p>
+<p>Availability is a binomial problem, the same coin-flip arithmetic that opens <a href="/by-the-numbers/randomness/#coins">Randomness by the Numbers</a>. If each machine is up a fraction p of the time and failures are independent, a cluster is up when at least a majority of its coins land heads. Three machines at 99.9% give a cluster at 99.9997%, about 1.6 minutes of downtime a year instead of 8.8 hours.</p>
+<p>That calculation is the one that gets people hurt, because failures are not independent. Machines in one rack share a switch and a power feed; machines in one zone share a building; every machine in a fleet shares the bad config push that went out at 2 a.m. Correlation turns the binomial's tiny tail into the plain probability of the shared failure. Put three nodes in one zone and the cluster can be no more available than the zone. The calculator separates each node's downtime into a part it suffers alone and a part it shares with its zone, keeping each node's overall availability fixed.</p>
+
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">Quorum terms</div>
+<dl>
+<div class="sb-row"><dt>Quorum</dt><dd>A subset of nodes large enough that any two quorums intersect, ensuring later rounds always see earlier committed decisions.</dd></div>
+<div class="sb-row"><dt>Crash tolerance (2f + 1)</dt><dd>The minimum cluster size that remains live with f silent machines while keeping majority overlap of at least one node.</dd></div>
+<div class="sb-row"><dt>Flexible Paxos</dt><dd>The observation that leader-election quorums Q<sub>1</sub> and entry-replication quorums Q<sub>2</sub> only need Q<sub>1</sub> + Q<sub>2</sub> &gt; n, not majorities of their own.</dd></div>
+</dl>
+</aside>
+
+<details class="aside"><summary>Aside: why overlap is the whole game</summary><div>
+<p>For crashes, two quorums of size q in a cluster of n overlap in at least 2q &minus; n machines. A majority makes that at least 1, and one honest witness is enough because crashed machines do not lie. For Byzantine faults the overlap must contain at least one honest machine even if f of the overlapping machines are lying, so it must be at least f + 1. Quorums must also be reachable with f machines silent, so q &le; n &minus; f. Put those together, 2(n &minus; f) &minus; n &ge; f + 1, and you get n &ge; 3f + 1. The figure below draws it.</p>
+</div></details>
+</div>
+
+<div class="stack">
+<div class="tool" aria-live="polite">
+<h3>Availability: the textbook answer and the honest one</h3>
+<div class="res"><span class="big" id="avBig">99.9997%</span><span class="tag" id="avTag">3 nodes across 3 zones</span></div>
+<div class="ctl"><label for="avP">Each node is up</label><input type="range" id="avP" min="98.00" max="99.99" step="0.01" value="99.90"><output id="avPO"></output></div>
+<div class="ctl"><label for="avZ">Share of downtime that is zone-wide</label><input type="range" id="avZ" min="0" max="100" step="5" value="50"><output id="avZO"></output></div>
+<div class="pre">
+  <button type="button" data-av="99.90,0">Textbook (independent)</button>
+  <button type="button" data-av="99.90,50">Mixed (50% zone)</button>
+  <button type="button" data-av="99.90,95">Mostly zone outages</button>
+</div>
+<table class="t">
+  <thead><tr><th>Placement</th><th style="text-align:right">Availability</th><th style="text-align:right">Downtime / yr</th></tr></thead>
+  <tbody id="avTbl"></tbody>
+</table>
+<p class="note">Nodes are placed round-robin across zones. A node is down if its zone is down or if it fails on its own; the slider moves downtime between those two causes while each node's availability stays as set. Exact calculation over every pattern of zone failures. Fleet-wide failures such as a bad deploy hit every zone at once, and no placement helps with those.</p>
+</div>
+
+<div class="tool" aria-live="polite">
+<h3>How big must a quorum be?</h3>
+<div class="res"><span class="big" id="qmBig">3 of 5</span><span class="tag" id="qmTag">tolerates 2 crashes</span></div>
+<div class="pre">
+  <button type="button" id="qmCrash" aria-pressed="true">Crash faults (2f + 1)</button>
+  <button type="button" id="qmByz" aria-pressed="false">Byzantine faults (3f + 1)</button>
+</div>
+<div class="ctl"><label for="qmN">Cluster size n</label><input type="range" id="qmN" min="3" max="10" step="1" value="5"><output id="qmNO"></output></div>
+<div class="fig short"><svg id="qmSvg" viewBox="0 0 540 175" role="img" aria-label="Quorum overlap diagram for n nodes under crash or Byzantine fault models"></svg></div>
+<div class="ms" id="qmMs"></div>
+</div>
+</div>
+</div></section>
+
+<!-- PART 5: PAXOS -->
+<section class="band" id="paxos"><div class="wrap two">
+<div>
+<p class="part">Part 5</p>
+<h2>Paxos: the parliament that met part time</h2>
+<p>The algorithm began as an attempt to prove something impossible. In the late 1980s colleagues at Digital's Systems Research Center built a fault-tolerant file system called Echo, and Lamport set out to show that the guarantees they wanted could not be had. Instead he found a way to have them, framed as the archaeology of Paxos, an imaginary Greek island whose part-time legislators came and went yet never passed contradictory laws. Referees disliked the parable and the paper sat for eight years.</p>
+<p>Butler Lampson saw what it was worth and kept talking about it; Roberto De Prisco, Nancy Lynch and Lampson published their own proof; and in 1998 the editor of <i>ACM Transactions on Computer Systems</i> printed the original with notes by Keith Marzullo. Three years later, tired of hearing that Paxos was hard to understand, Lamport wrote "Paxos Made Simple," thirteen pages whose most complicated formula, he noted, compares two numbers.</p>
+<p>Single-decree Paxos decides one value. Proposers number their attempts with ballots that never repeat. In the first phase a proposer sends <code>prepare(n)</code> to the acceptors, and each acceptor that has not already promised a higher number promises to ignore anything lower than n and reports any value it has already accepted. With promises from a majority in hand, the proposer moves to the second phase and asks the acceptors to accept a value at ballot n. Here is the rule that makes it safe: if any promise reported an accepted value, the proposer must propose the one with the highest ballot instead of its own. The value is chosen the moment a majority of acceptors accept it at the same ballot.</p>
+<p>Think of a deli counter with numbered tickets. Before you can place an order, a majority of the staff must agree to stop serving anyone holding a lower number, and if any of them has already written down an order, you are obliged to repeat that order rather than your own. Two customers can keep pulling fresh tickets and cutting each other off forever, and that is the weakness. Two proposers whose prepares keep arriving between each other's accepts can livelock without ever deciding, which is FLP showing up in practice. Real deployments elect a single distinguished proposer, the leader, and add randomized backoff so the dueling stops.</p>
+
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">Paxos terms</div>
+<dl>
+<div class="sb-row"><dt>Ballot (proposal number)</dt><dd>A strictly increasing, globally unique integer identifying one proposer's attempt; higher ballots supersede lower ones.</dd></div>
+<div class="sb-row"><dt>Prepare &amp; accept phases</dt><dd>Phase 1 gathers promises and discovers any previously accepted value; Phase 2 locks a value onto a majority of acceptors.</dd></div>
+<div class="sb-row"><dt>Livelock</dt><dd>A timing loop where competing proposers keep outbidding each other's prepares before either finishes Phase 2, preserving safety while halting progress.</dd></div>
+</dl>
+</aside>
+
+<details class="aside"><summary>Aside: why Paxos never decides two values</summary><div>
+<p>The invariant is: once a value v is chosen at ballot b, every proposal at any higher ballot is also v. Suppose a proposer at ballot b&prime; &gt; b collects promises from a majority. That majority overlaps the majority that accepted v at b, so at least one promise reports v, accepted at some ballot of b or more. Any ballot between b and b&prime; carried v too, by the same argument applied earlier, so the highest accepted value the proposer sees is v, and the rule forces it to propose v. Induction over ballots finishes the proof. Lamport's own warning applies: a 2015 reading of one sentence in "Paxos Made Simple" turned out to be ambiguous enough that several open-source implementations got it wrong, and he now points careful readers back to the original paper.</p>
+</div></details>
+
+<p>Google's 2007 "Paxos Made Live" is the best account of the distance between the paper and a running system. The Chubby team built its replicated database on Paxos and found that the literature was silent on disk corruption, on changing group membership, on snapshots, on master leases and on how to test any of it. They reported that the work took far more effort than translating pseudocode into C++ would suggest, a sentence every team that has shipped consensus code will recognize.</p>
+</div>
+
+<div class="tool" aria-live="polite">
+<h3>Single-decree Paxos, one message at a time</h3>
+<div class="res"><span class="big" id="pxBig">undecided</span><span class="tag" id="pxTag">tap a message below to deliver it</span></div>
+<div class="fig"><svg id="pxSvg" viewBox="0 0 540 230" role="img" aria-label="Two Paxos proposers and three acceptors showing promised ballots and accepted values"></svg></div>
+<div class="pre">
+  <button type="button" id="pxP1">P1 prepare ("blue")</button>
+  <button type="button" id="pxP2">P2 prepare ("red")</button>
+  <button type="button" id="pxNorm">Normal</button>
+  <button type="button" id="pxDuel">Dueling proposers</button>
+  <button type="button" id="pxCrash">Crash A3</button>
+  <button type="button" id="pxReset">Reset</button>
+</div>
+<label class="chk"><input type="checkbox" id="pxDrop"> Clicking a message drops it instead</label>
+<div class="pqueue" id="pxQ" aria-label="In-flight Paxos messages"></div>
+<p class="sub" id="pxLog" style="font-family:var(--font-mono);font-size:13px;margin:4px 0 0"></p>
+<p class="note">Three acceptors, so a majority is two. Ballots are numbered so that P1 always holds odd numbers and P2 even ones, and a proposer that is outbid retries above the highest number it has seen. You choose the delivery order: tap a message to deliver it, or tick the box to lose it. The duel scenario delivers every prepare before any accept and retries immediately, the schedule FLP warns about. In 30,000 seeded random runs with drops and restarts the core never chose two values.</p>
+</div>
+</div></section>
+
+<!-- PART 6: RAFT -->
+<section class="band" id="raft"><div class="wrap two">
+<div>
+<p class="part">Part 6</p>
+<h2>Raft: consensus designed to be explained</h2>
+<p>By 2013 Paxos had a reputation, and Diego Ongaro, working with John Ousterhout, decided the reputation was the problem. Their paper, published at USENIX ATC in 2014 under the title "In Search of an Understandable Consensus Algorithm," made understandability the primary design goal and then tried to measure it. They taught 43 students at Stanford and Berkeley both algorithms and quizzed them. On a 60-point quiz the average Raft score was 25.7 against 20.8 for Paxos, and 33 of the 43 did better on Raft. The authors listed the study's biases themselves: 15 students had seen Paxos before, and the Paxos lecture ran 14% longer.</p>
+<p>Raft gets its clarity by being opinionated. Time is divided into numbered terms, and each term has at most one leader. A follower that hears nothing from a leader for its election timeout becomes a candidate, increments the term, votes for itself and asks the others for votes; a majority makes it leader.</p>
+<p>All writes go through the leader, which appends them to its log and sends them to followers in <code>AppendEntries</code> messages that also serve as heartbeats. Each message carries the index and term of the entry just before the new ones, and a follower rejects it if its own log disagrees there, so the leader walks backward until the logs match and then overwrites the follower's tail. An entry is committed once the leader has stored it on a majority, and the commit index tells followers how far they may apply.</p>
+<p>The timeouts are randomized, and that small detail carries the liveness argument. The paper suggests drawing them from a range such as 150 to 300 ms. Without randomness its authors saw elections drag past 10 seconds because candidates kept splitting the vote. Adding just 5 ms of randomness brought the median downtime after a leader crash to 287 ms, and with 50 ms of randomness the worst of 1,000 trials was 513 ms. The paper states the timing requirement as broadcast time much less than election timeout much less than the time between failures, with broadcast times of 0.5 to 20 ms depending on storage.</p>
+<p>The calculator under the simulator computes how often an election is contested. After a leader dies, the first follower to time out starts asking for votes, and a rival appears only if another follower's timer fires before the request reaches it. With m followers whose timers are spread over a window w and a one-way delay d, that chance is 1 &minus; (1 &minus; d/w)<sup>m</sup>. For four survivors, a 150 ms window and 15 ms delay, it is 34%. A contested election usually still ends with a winner, though; in the election simulator below about 11% of first elections after a leader crash end with no leader, and the cluster tries again one timeout later.</p>
+
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">Raft terms</div>
+<dl>
+<div class="sb-row"><dt>Term</dt><dd>A logical election epoch numbered monotonically; Raft guarantees at most one leader can be elected in any given term.</dd></div>
+<div class="sb-row"><dt>Commit index</dt><dd>The highest log index known to be replicated on a majority of servers and safe to apply to every replica's state machine.</dd></div>
+<div class="sb-row"><dt>Split vote</dt><dd>An election where multiple followers time out together and divide the votes so no candidate wins a majority, forcing a new term after a randomized timeout.</dd></div>
+</dl>
+</aside>
+
+<details class="aside"><summary>Aside: the two rules that keep a stale leader from rewriting history</summary><div>
+<p>First, the election restriction. A voter refuses any candidate whose log is less up to date than its own, comparing the term of the last entry and then the length. Because a committed entry sits on a majority and a winner needs a majority of votes, every winner has every committed entry; the paper calls this Leader Completeness.</p>
+<p>Second, a leader counts replicas only for entries from its own term. The paper's Figure 8 shows why: an entry from an older term can sit on a majority and still be overwritten by a later leader. The fix is to commit old entries only indirectly, by committing a new one after them, which is why leaders append an empty entry when they take office. Together with the <code>AppendEntries</code> consistency check these give Log Matching: if two logs hold an entry with the same index and term, they are identical up to that point.</p>
+</div></details>
+
+<p>Raft spread fast. etcd, the store behind Kubernetes, uses it, and so does HashiCorp's Consul. CockroachDB and TiKV split their data into ranges and run a separate Raft group for each; Cockroach Labs has written that a single node may take part in hundreds of thousands of groups. CockroachDB built on etcd's Raft library, and TiKV ported it to Rust. The simulator lets you break a five-node cluster in every way the paper worries about.</p>
+
+<details class="aside"><summary>Aside: where 1 &minus; (1 &minus; d/w)<sup>m</sup> comes from</summary><div>
+<p>Drop m timers at random into a window of width w. The gaps between neighbors are interchangeable, and the chance a particular gap is wider than d is (1 &minus; d/w)<sup>m</sup>. The gap that matters is the one between the first timer and the second: if it exceeds the delay, the first candidate's request arrives everywhere before anyone else stands. The formula assumes all timers restarted at the same heartbeat, which is close to true because heartbeats reach every follower within one delay of each other. Widening the window or shortening the delay both drive the chance down, and the curve shows the paper's 150 to 300 ms advice sits where the curve has mostly flattened for typical datacenter delays.</p>
+</div></details>
+</div>
+
+<div class="stack">
+<div class="tool" aria-live="polite">
+<h3>A five-node Raft cluster you can break</h3>
+<div class="res"><span class="big" style="font-size:28px" id="rfTerm">Term 0</span><span class="tag" id="rfTag">electing</span></div>
+<div class="fig"><svg id="rfSvg" viewBox="0 0 540 230" role="img" aria-label="Interactive five-node Raft simulator supporting crashes, restarts and 3-versus-2 network partitions"></svg></div>
+<div class="pre">
+  <button type="button" id="rfPlay" aria-pressed="true">Pause</button>
+  <button type="button" id="rfWrite">Write command</button>
+  <button type="button" id="rfPart" aria-pressed="false">Partition 3 vs 2</button>
+  <button type="button" id="rfReset">Reset</button>
+</div>
+<div class="ctl"><label for="rfD">One-way delay</label><input type="range" id="rfD" min="5" max="60" step="1" value="15"><output id="rfDO"></output></div>
+<div class="ctl"><label for="rfMin">Timeout minimum</label><input type="range" id="rfMin" min="80" max="300" step="10" value="150"><output id="rfMinO"></output></div>
+<div class="ctl"><label for="rfRng">Timeout range</label><input type="range" id="rfRng" min="20" max="300" step="10" value="150"><output id="rfRngO"></output></div>
+<div class="logrows" id="rfLogs"></div>
+<div class="invbar" id="rfInv"></div>
+<p class="note">Tap any server to crash or restart it. Faithful to the paper's rules: terms, randomized timeouts, the vote restriction, the <code>AppendEntries</code> consistency check, commit only by counting current-term entries, and an empty entry (&empty;) from each new leader. Heartbeats every 50 ms; message delays jitter by &plusmn;25%. During a partition, clients on each side write to whichever server they believe leads, so you can watch a stale leader accept writes that never commit. Safety checks run on every frame.</p>
+</div>
+
+<div class="tool" aria-live="polite">
+<h3>How often does an election go contested?</h3>
+<div class="res"><span class="big" id="ceBig">34%</span><span class="tag">two or more candidates in one term</span></div>
+<div class="key">
+  <span><i style="background:var(--c1)"></i>formula, contested</span>
+  <span><i class="dot" style="background:var(--c1)"></i>simulated, contested</span>
+  <span><i class="dot" style="background:var(--c2)"></i>simulated, no leader</span>
+</div>
+<div class="fig"><svg id="ceSvg" viewBox="0 0 540 230" role="img" aria-label="Contested election probability curve comparing formula against 4,000 simulated elections"></svg></div>
+<div class="ctl"><label for="ceW">Timeout range w</label><input type="range" id="ceW" min="20" max="300" step="10" value="150"><output id="ceWO"></output></div>
+<div class="ctl"><label for="ceD">One-way delay d</label><input type="range" id="ceD" min="2" max="50" step="1" value="15"><output id="ceDO"></output></div>
+<div class="ctl"><label for="ceM">Surviving followers m</label><input type="range" id="ceM" min="2" max="6" step="1" value="4"><output id="ceMO"></output></div>
+<div class="ms" id="ceMs"></div>
+<p class="note">Line: the formula 1 &minus; (1 &minus; d/w)<sup>m</sup>. Dots: 4,000 simulated elections at each width, with each message delay drawn uniformly between half and one and a half times the setting. "No leader" counts elections in which no candidate collected a majority of the full cluster (with four survivors of five, a candidate needs three votes). Seeded.</p>
+</div>
+</div>
+</div></section>
+
+<!-- PART 7: THE PRICE -->
+<section class="band" id="price"><div class="wrap two">
+<div>
+<p class="part">Part 7</p>
+<h2>The price of agreement: 204 kilometers per millisecond</h2>
+<p>From the late 1960s Grace Hopper carried bundles of wire about 30 cm long and handed them out at lectures. Each was a nanosecond: the farthest light can travel in a billionth of a second. She meant it as an argument for small computers, but it is also the first fact of geo-replication. In glass fiber light is slower, because the fiber's refractive index of about 1.47 divides its speed, and a nanosecond shrinks to about 20 cm. That makes 204 km per millisecond.</p>
+<p>Every committed decision needs at least one round trip from the leader to a majority, and no software can shorten a round trip below what the glass allows. San Francisco and New York are about 4,100 km apart along the Earth's surface, so a round trip through perfectly straight fiber takes 40 ms. Real cables follow rights-of-way and coastlines and pass through routers, so measured times run well above that floor.</p>
+<p>Brendan Gregg's <i>Systems Performance</i> rescales computer latencies so that one CPU cycle lasts a second. On that clock a memory access takes six minutes, an SSD read takes days, and the San Francisco to New York round trip takes four years. A consensus write across a continent costs more than a hundred million CPU cycles of waiting, which is why every serious design tries to keep the majority close to the leader.</p>
+<p>The commit time is the round trip to the closest majority, which means the leader waits for the fastest followers and ignores the slowest. That is the useful side of the tail-latency arithmetic in <a href="/by-the-numbers/queues/#tail">Queues by the Numbers</a>: waiting for two of four followers hides one slow machine, where waiting for all four would expose every hiccup. Put the leader in the wrong place, though, and every write pays for the long way around.</p>
+<p>Throughput is a separate question from latency. A leader that waited for each commit before starting the next would be capped at one decision per round trip, 25 per second across a 40 ms link. Real implementations pipeline, sending entry 2 before entry 1 is acknowledged, and batch, packing many client writes into one entry, so a cluster can commit many thousands of writes per second even while each takes tens of milliseconds. Consensus still adds service time at the leader, and the hockey stick from <a href="/by-the-numbers/queues/#stick">Queues by the Numbers</a> applies unchanged: run the leader near saturation and latency climbs without bound, and retries during the climb can tip it into the <a href="/by-the-numbers/queues/#overload">overload spiral</a>.</p>
+
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">Latency &amp; throughput terms</div>
+<dl>
+<div class="sb-row"><dt>Tail latency</dt><dd>The slowest fraction of requests (such as p99); majority quorums mask the slowest minority of replicas because commits wait only for the fastest majority.</dd></div>
+<div class="sb-row"><dt>Pipelining &amp; batching</dt><dd>Keeping multiple log entries in flight concurrently and packing many client writes into one consensus round so throughput escapes the 1/RTT ceiling.</dd></div>
+<div class="sb-row"><dt>Overload spiral</dt><dd>A failure loop where high leader utilization drives timeouts, which trigger client retries that raise load even further.</dd></div>
+</dl>
+</aside>
+</div>
+
+<div class="stack">
+<div class="tool" aria-live="polite">
+<h3>Place the replicas, pick the leader</h3>
+<div class="res"><span class="big" id="glBig">67 ms</span><span class="tag" id="glTag">majority commit floor</span></div>
+<div class="fig map"><svg id="glSvg" viewBox="0 0 540 270" role="img" aria-label="World map with clickable datacenter cities showing leader-to-quorum fiber links"></svg></div>
+<p class="sub" style="margin:6px 0 4px;font-size:13.5px">Tap a city dot to add or remove a replica. Choose the leader:</p>
+<div class="pre" id="glLdr"></div>
+<div class="ctl"><label for="glRt">Route vs straight line</label><input type="range" id="glRt" min="1.00" max="1.80" step="0.05" value="1.25"><output id="glRtO"></output></div>
+<div class="ctl"><label for="glCli">Client location</label><select id="glCli"></select><output id="glCliO"></output></div>
+<div class="ctl"><label for="glBat">Writes per batch</label><input type="range" id="glBat" min="1" max="500" step="1" value="1"><output id="glBatO"></output></div>
+<div class="ms" id="glMs"></div>
+<p class="note">Round trips are great-circle distance through fiber at c / 1.4675, about 204.3 km per ms, times the route factor; no switching, queueing or disk time is added, so these are floors. Commit time is the leader's round trip to the closest followers that complete a majority. The throughput line assumes one batch in flight at a time; pipelining raises it further. City positions are approximate.</p>
+</div>
+
+<div class="tool" aria-live="polite">
+<h3>The latency ladder, scaled to a human day</h3>
+<p class="sub" style="margin-bottom:8px">Gregg's scale: one CPU cycle of 0.3 ns stretched to 1 second (times multiplied by 3.33 billion, logarithmic bar scale).</p>
+<div class="rows" id="ldRows"></div>
+<p class="note">Two rungs are not from Gregg's table: the same-datacenter round trip is Jeff Dean's widely quoted 0.5 ms, and the cross-zone round trip is AWS's description of "single-digit millisecond" latency between availability zones in one region, drawn as a range.</p>
+</div>
+</div>
+</div></section>
+
+<!-- PART 8: BYZANTINE -->
+<section class="band" id="byzantine"><div class="wrap two">
+<div>
+<p class="part">Part 8</p>
+<h2>When nodes lie: one traitor costs a fourth machine</h2>
+<p>While designing fault-tolerant flight computers for SRI's SIFT aircraft project, Lamport, Robert Shostak and Marshall Pease formulated agreement in the presence of arbitrary, even adversarial faults in their 1982 paper "The Byzantine Generals Problem." Unlike crash-stop machines that merely go silent, a Byzantine node can send conflicting values to different peers at the same time.</p>
+<p>Its central result is that with only spoken messages, agreement is possible if and only if more than two-thirds of the generals are loyal. With three generals and one traitor there is no solution. A loyal lieutenant who hears "attack" from the commander and "the commander told me retreat" from the other lieutenant cannot tell which of the two is lying, and the traitor can arrange things so the two loyal generals act differently. Each extra traitor needs three more generals to outvote, which gives 3f + 1. The paper also showed that unforgeable signatures change the picture completely, allowing a solution with any number of traitors, which is why so much modern Byzantine work leans on cryptography.</p>
+<p>For seventeen years Byzantine tolerance looked too slow to use. Then Miguel Castro and Barbara Liskov presented Practical Byzantine Fault Tolerance at OSDI in 1999. PBFT runs with 3f + 1 replicas, works in an asynchronous network for safety, and orders each request in three phases where replicas broadcast to each other, roughly 2n<sup>2</sup> messages per decision against about 2n for Raft. Their replicated NFS server ran only 3% slower than an unreplicated one. The quadratic messaging is the reason PBFT-style systems stay small. The adversary in these protocols is a player choosing the worst possible move, which is the game-theoretic way of seeing the problem in <a href="/by-the-numbers/game-theory/">Game Theory by the Numbers</a>.</p>
+<p>In October 2008 a paper signed Satoshi Nakamoto replaced voting by identity with voting by computation. Anyone can join; the chain with the most accumulated proof-of-work wins; and agreement becomes a matter of probability rather than certainty. The paper's section 11 computes the chance that an attacker holding a share q of the hashing power, starting z blocks behind, ever catches up. The answer falls off exponentially in z, like a gambler with a losing edge trying to win back a deficit.</p>
+<p>The same arithmetic is behind the habit of waiting for six confirmations. At q = 0.1, Nakamoto's table gives 0.024% after six blocks. In 2017 Cyril Grunspan and Ricardo P&eacute;rez-Marco showed that his model was slightly optimistic, because it treats the honest miners' progress as exactly its average, and derived an exact formula that gives 0.059%, about 2.4 times higher. Under his own model five blocks push the risk below 0.1% at q = 0.1; the exact version needs six. Who first settled on six as the convention is folklore. <span class="flag">origin unclear</span></p>
+
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">Adversarial consensus terms</div>
+<dl>
+<div class="sb-row"><dt>Byzantine fault</dt><dd>An arbitrary failure in which a node can drop, forge or equivocate messages, sending contradictory claims to different peers.</dd></div>
+<div class="sb-row"><dt>PBFT</dt><dd>Practical Byzantine Fault Tolerance (1999), a three-phase replicated state machine protocol requiring 3f + 1 replicas and O(n<sup>2</sup>) messages per decision.</dd></div>
+<div class="sb-row"><dt>Proof-of-work finality</dt><dd>Probabilistic agreement where rewriting a transaction requires out-mining the honest chain, with catch-up odds decaying exponentially with confirmation depth z.</dd></div>
+</dl>
+</aside>
+
+<details class="aside"><summary>Aside: Nakamoto's formula in pieces</summary><div>
+<p>While the honest network finds z blocks, the attacker finds a random number k of its own, which Nakamoto models as Poisson with mean &lambda; = zq/p. If the attacker is then z &minus; k blocks behind, its chance of ever catching up is the gambler's-ruin probability (q/p)<sup>z&minus;k</sup>, and 1 if it is already level or ahead. Summing over k gives P = 1 &minus; &Sigma;<sub>k=0..z</sub> e<sup>&minus;&lambda;</sup>&lambda;<sup>k</sup>/k! &middot; (1 &minus; (q/p)<sup>z&minus;k</sup>). Grunspan and P&eacute;rez-Marco replace the Poisson step with the exact negative-binomial count and arrive at P = I<sub>4pq</sub>(z, &frac12;), a regularized incomplete beta function. <a href="/by-the-numbers/randomness/">Randomness by the Numbers</a> covers the Poisson and the binomial.</p>
+</div></details>
+</div>
+
+<div class="tool" aria-live="polite">
+<h3>Can an attacker catch up from z blocks behind?</h3>
+<div class="res"><span class="big" id="nkBig">0.059%</span><span class="tag">exact formula</span></div>
+<div class="key">
+  <span><i style="background:var(--c1)"></i>exact (Grunspan &amp; P&eacute;rez-Marco)</span>
+  <span><i style="background:var(--c2)"></i>Nakamoto's model</span>
+</div>
+<div class="fig tall"><svg id="nkSvg" viewBox="0 0 540 270" role="img" aria-label="Log-scale chart of attacker catch-up probability against confirmations z"></svg></div>
+<div class="ctl"><label for="nkQ">Attacker share q</label><input type="range" id="nkQ" min="0.05" max="0.45" step="0.01" value="0.10"><output id="nkQO"></output></div>
+<div class="ctl"><label for="nkZ">Blocks behind z</label><input type="range" id="nkZ" min="1" max="20" step="1" value="6"><output id="nkZO"></output></div>
+<div class="ms" id="nkMs"></div>
+<p class="note">Both formulas assume a fixed attacker share and an attacker who keeps mining forever. Checked against every value in Nakamoto's published tables and against the exact paper's q = 0.1, z = 6 figure (0.059%). This is the probability model only; it says nothing about the economics of mounting an attack.</p>
+</div>
+</div></section>
+
+<!-- PART 9: WHEN IT GOES WRONG -->
+<section class="band" id="wrong"><div class="wrap two">
+<div>
+<p class="part">Part 9</p>
+<h2>When it goes wrong: split brain, stale locks and honest test reports</h2>
+<p>In February 2016 Martin Kleppmann published a critique of Redlock, an algorithm for distributed locks built on several independent Redis servers. His objection was not to Redis but to the assumption underneath: that a process holding a lease will notice when the lease runs out. A process can pause for longer than its lease during a stop-the-world garbage collection, a page fault or a stalled VM, and Kleppmann cited a GitHub incident in which network packets were delayed about 90 seconds. When the process wakes, it believes it still holds the lock and writes. Meanwhile someone else has acquired the lock and written too. That is split brain at the scale of a single lock.</p>
+<p>His fix is the fencing token. The lock service hands out a number that rises with every grant, and the storage system rejects any write carrying a number lower than one it has already seen. Client 1 gets token 33 and freezes; client 2 gets 34 and writes; client 1 wakes and tries to write with 33, and the storage refuses. The idea was already in Google's 2006 Chubby paper, which suggested passing the lock acquisition count along with each write. Producing a counter that never repeats, even across failover, is itself a consensus problem, which is why Kleppmann recommends a consensus-backed lock service over Redlock for anything correctness depends on.</p>
+<p>The consistency words get used loosely, so it is worth pinning them down. Linearizability, defined by Maurice Herlihy and Jeannette Wing in 1990, is about single objects: every operation appears to take effect at one instant between its start and its finish, so anything that finishes before another starts is seen by it. Serializability, from Christos Papadimitriou's work in 1979, is about transactions: the result equals some serial order, with no promise that the order matches real time. Asking for both gets you strict serializability, which is what Spanner's commit wait buys. Eventual consistency promises only that replicas converge if writes stop.</p>
+
+<table class="t" style="max-width:66ch;margin-bottom:1.1em">
+<thead><tr><th>Guarantee</th><th>Applies to</th><th>Real time?</th><th>Typical cost</th></tr></thead>
+<tbody>
+<tr><td><b>Linearizable</b></td><td>One object</td><td>Yes</td><td>A majority round trip per operation</td></tr>
+<tr><td><b>Serializable</b></td><td>Transactions</td><td>No</td><td>Locks or conflict checks</td></tr>
+<tr><td><b>Strict serializable</b></td><td>Transactions</td><td>Yes</td><td>Both, plus clock bounds or a single sequencer</td></tr>
+<tr><td><b>Eventually consistent</b></td><td>Replicas</td><td>No</td><td>Conflict resolution later</td></tr>
+</tbody>
+</table>
+
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">Safety &amp; consistency terms</div>
+<dl>
+<div class="sb-row"><dt>Fencing token</dt><dd>A monotonically increasing grant number attached to every storage write so the storage layer can reject delayed requests from a paused former lock holder.</dd></div>
+<div class="sb-row"><dt>Serializability vs strict serializability</dt><dd>Serializability puts transactions in some serial order; strict serializability also requires that order to respect real-time start and finish.</dd></div>
+<div class="sb-row"><dt>CRDT</dt><dd>Conflict-free replicated data type: a structure whose concurrent updates mathematically commute so replicas converge without consensus.</dd></div>
+</dl>
+</aside>
+
+<p>The most useful public record of how these promises hold up is Kyle Kingsbury's Jepsen project, which tests databases under partitions, clock skew and crashes and publishes what breaks. In January 2020 it found etcd's key-value operations strict serializable, as claimed, but its lock API unsafe: several processes could hold the same lock at once, and in one test about 18% of acknowledged updates were lost.</p>
+<p>In June 2020 it found that PostgreSQL's serializable isolation had allowed a write-skew anomaly called G2-item since version 9.1 in 2011; the fix shipped that August. The same month a test of a development build of Redis-Raft found 21 issues, including split brain and lost committed updates, all but one fixed by the time of the report.</p>
+<p>The other escape is to need less agreement. Marc Shapiro, Nuno Pregui&ccedil;a, Carlos Baquero and Marek Zawirski formalized conflict-free replicated data types in 2011: data structures whose concurrent updates commute, so replicas can accept writes independently and still converge. A counter that only increments, or a set where adds and removes carry unique tags, needs no consensus. What CRDTs cannot do is enforce a global invariant such as "the balance never goes below zero," because that needs two replicas to know about each other's withdrawals before either says yes.</p>
+<p>Postgres sits in an interesting middle. Its streaming replication is a primary and standbys, not a consensus protocol, but synchronous replication borrows the consensus idea of waiting for acknowledgments. With <code>synchronous_commit = on</code>, a commit returns only after the WAL record is flushed on the primary and on the required standbys. Since PostgreSQL 10 in 2017, <code>synchronous_standby_names</code> accepts <code>FIRST k (s1, s2, &hellip;)</code>, which waits for the k highest-priority connected standbys, and <code>ANY k (&hellip;)</code>, a quorum that waits for any k. If not enough standbys respond, commits wait indefinitely. <a href="/by-the-numbers/postgres/#wal">Postgres by the Numbers</a> covers the WAL itself.</p>
+<p>What none of this does is choose a new primary. Postgres promotes a standby only when told to, so safe failover is the job of whatever tells it, and the quorum arithmetic reappears there. If commits wait for any k of N listed standbys, every acknowledged commit is on at least k of them, so a failover manager must reach at least N &minus; k + 1 standbys and promote the most advanced one to be sure it holds every acknowledged write. That is the same overlap rule as Flexible Paxos, applied by hand. And the Two Generals never left: a commit that was waiting when the primary crashed is treated as committed after recovery, even though no client was ever told.</p>
+</div>
+
+<div class="stack">
+<div class="tool" aria-live="polite">
+<h3>A paused lock holder, with and without fencing</h3>
+<div class="res"><span class="big" style="font-size:28px" id="fnBig">Data corrupted</span><span class="tag bad" id="fnTag">stale write overwrote client 2</span></div>
+<div class="pre">
+  <button type="button" id="fnOff" aria-pressed="true">Without fencing</button>
+  <button type="button" id="fnOn" aria-pressed="false">With fencing tokens (33 / 34)</button>
+</div>
+<div class="fig"><svg id="fnSvg" viewBox="0 0 540 225" role="img" aria-label="Kleppmann timeline showing a paused lock holder writing after lease expiry, with and without fencing tokens"></svg></div>
+<div class="ctl"><label for="fnP">Client 1 pause</label><input type="range" id="fnP" min="1" max="25" step="1" value="14"><output id="fnPO"></output></div>
+<div class="ctl"><label for="fnL">Lease length</label><input type="range" id="fnL" min="4" max="20" step="1" value="10"><output id="fnLO"></output></div>
+<div class="ms" id="fnMs"></div>
+<p class="note">Kleppmann's example: client 1 acquires the lock at time 0 with token 33 and freezes at 1 s. If the pause outlasts the lease, the lock service grants client 2 token 34 just after expiry, and client 2 writes one second later. Client 1 never learns its lease expired.</p>
+</div>
+
+<div class="tool" aria-live="polite">
+<h3>synchronous_standby_names, worked out</h3>
+<div class="res"><span class="big" id="pgBig">2.4 ms</span><span class="tag" id="pgTag">ANY 2 waits for fastest 2</span></div>
+<div class="pre">
+  <button type="button" id="pgAny" aria-pressed="true">ANY k (quorum)</button>
+  <button type="button" id="pgFirst" aria-pressed="false">FIRST k (priority)</button>
+</div>
+<div class="ctl"><label for="pgK">k, standbys to wait for</label><input type="range" id="pgK" min="1" max="4" step="1" value="2"><output id="pgKO"></output></div>
+<div class="sqlbox" id="pgSql"></div>
+<div class="sby-grid" id="pgGrid"></div>
+<div class="ms" id="pgMs"></div>
+<p class="note">Tap any standby to disconnect or reconnect it. Standbys are listed in priority order s1 to s4. Round trips are what the primary waits for the flush acknowledgment; with <code>remote_apply</code> each grows by replay time, with <code>remote_write</code> it shrinks to an OS write. The failover rule (N &minus; k + 1) follows from quorum overlap and is this page's derivation, not a statement in the Postgres documentation.</p>
+</div>
+</div>
+</div></section>
+
+<!-- PRACTICE -->
+<section class="band" id="practice"><div class="wrap">
+<h2>Practice: predict, then reveal</h2>
+<p>Commit to a number before you look. Every reveal is computed by the same code that runs the tools above.</p>
+<div class="q" id="pq"></div>
+</div></section>
+
+<!-- WHAT CHANGED -->
+<section class="band" id="changed"><div class="wrap two">
+<div>
+<h2>What changed</h2>
+<p>Fifty years of consensus moved from impossibility theorems and unpublished parables into production storage engines running across continents, and then into formal verification and adversarial fault-injection testing.</p>
+</div>
+<ol class="tl">
+<li><b>1975</b><p><strong>Two Generals</strong>Akkoyunlu, Ekanadham and Huber describe the unsolvable two-party agreement problem; Gray's 1978 notes give it generals.</p></li>
+<li><b>1978</b><p><strong>Time, Clocks, and the Ordering of Events</strong>Lamport introduces happens-before, logical clocks and state machine replication.</p></li>
+<li><b>1982</b><p><strong>Byzantine Generals</strong>Lamport, Shostak and Pease prove the 3f + 1 bound for spoken messages.</p></li>
+<li><b>1985</b><p><strong>FLP impossibility</strong>Fischer, Lynch and Paterson prove no deterministic consensus is guaranteed in an asynchronous system with one crash.</p></li>
+<li><b>1988</b><p><strong>Vector clocks</strong>Fidge and Mattern independently describe counters that detect concurrency.</p></li>
+<li><b>1990</b><p><strong>Paxos &amp; SMR tutorial</strong>Lamport submits "The Part-Time Parliament"; Schneider publishes the state machine replication tutorial.</p></li>
+<li><b>1998</b><p><strong>Paxos published</strong>"The Part-Time Parliament" appears in <i>ACM TOCS</i>, followed by "Paxos Made Simple" in 2001.</p></li>
+<li><b>1999</b><p><strong>PBFT</strong>Castro and Liskov make Byzantine tolerance practical at 3f + 1 replicas.</p></li>
+<li><b>2000&ndash;02</b><p><strong>CAP theorem</strong>Brewer states the CAP conjecture at PODC; Gilbert and Lynch prove it in 2002.</p></li>
+<li><b>2006&ndash;07</b><p><strong>Chubby &amp; Paxos Made Live</strong>Google describes five-node Paxos cells and the engineering gap between paper and production.</p></li>
+<li><b>2008</b><p><strong>Nakamoto &amp; leap smear</strong>Bitcoin trades deterministic agreement for probabilistic finality; Google starts smearing leap seconds.</p></li>
+<li><b>2011</b><p><strong>CRDTs formalized</strong>Shapiro and colleagues codify conflict-free replicated data types.</p></li>
+<li><b>2012</b><p><strong>Spanner &amp; PACELC</strong>TrueTime bounds global clock uncertainty; Abadi highlights the everyday latency-consistency trade.</p></li>
+<li><b>2014</b><p><strong>Raft</strong>Ongaro and Ousterhout publish an understandable consensus algorithm.</p></li>
+<li><b>2016</b><p><strong>Flexible Paxos &amp; fencing</strong>Howard, Malkhi and Spiegelman generalize quorum overlap; Kleppmann's Redlock critique popularizes fencing tokens.</p></li>
+<li><b>2017&ndash;18</b><p><strong>Postgres quorum &amp; exact PoW</strong>PostgreSQL 10 adds <code>ANY k</code>; Grunspan and P&eacute;rez-Marco publish the exact double-spend probability.</p></li>
+<li><b>2020</b><p><strong>Jepsen reports</strong>Fault-injection tests expose bugs in etcd locks, PostgreSQL serializable isolation and Redis-Raft.</p></li>
+<li><b>2026</b><p><strong>End of leap seconds</strong>The CGPM votes to stop inserting leap seconds from 20 May 2027.</p></li>
+</ol>
+</div></section>
+
+<!-- OPEN QUESTIONS -->
+<section class="band" id="open"><div class="wrap">
+<h2>Open questions</h2>
+<div class="q">
+<div class="card"><h3>How close can geo-distributed consensus get to the speed of light?</h3><p>Leader-based protocols send every write to one place, so a client far from the leader pays two long round trips. Leaderless designs such as EPaxos (Moraru, Andersen and Kaminsky, 2013) let any replica commit non-conflicting commands in one round trip to a nearby quorum, and flexible quorums let designers shrink the replication quorum. None of them beats the glass, and every gain on writes is paid back in leader changes, conflicts or recovery complexity. Which trade wins depends on workload, and the field has not settled on one.</p></div>
+<div class="card"><h3>Can consensus groups get big?</h3><p>Production groups stay at three to seven members because messages and quorum waits grow with size. Systems scale out instead by running many small groups, one per shard, as CockroachDB and TiKV do. That moves the hard problems into transactions that cross groups and into changing membership safely, which is where many of the bugs Jepsen finds live.</p></div>
+<div class="card"><h3>Does verified mean correct?</h3><p>Amazon engineers described using TLA+ to find subtle bugs in designs for DynamoDB and S3 in 2015. The same year Verdi proved a Raft implementation correct in Coq, and IronFleet proved a Paxos-based system correct down to its code. Yet a proof covers the model it was given: the network assumptions, the disk's behavior, the boundary where verified code calls unverified code. Jepsen keeps finding real violations in systems whose algorithms are proven safe, which suggests the remaining risk sits in those boundaries.</p></div>
+<div class="card"><h3>What do clocks owe us now?</h3><p>Spanner showed that tight, honest clock bounds can replace some coordination. Cheaper precision timing in cloud datacenters may let more systems try, but a protocol whose safety rests on a clock bound fails silently when the bound is wrong, and few teams measure their actual clock error under stress.</p></div>
+</div>
+</div></section>
+
+<!-- READING -->
+<section class="band" id="reading"><div class="wrap">
+<h2>Further reading</h2>
+<div class="books">
+<p><b>Martin Kleppmann and Chris Riccomini, <i>Designing Data-Intensive Applications</i> (2nd ed., 2026).</b> The best single treatment of replication, consistency models and consensus for working engineers, with the theory explained through the failures it prevents.</p>
+<p><b>Leslie Lamport's annotated publications.</b> His annotated list of papers on his website tells the technical history behind each work, including the ambiguity discovered in "Paxos Made Simple." Candid and short.</p>
+<p><b>Diego Ongaro and John Ousterhout, the Raft paper and visualization.</b> The extended paper is unusually readable, and raft.github.io hosts an interactive visualization plus links to implementations. Ongaro's dissertation covers membership changes and log compaction in depth.</p>
+<p><b>Tushar Chandra, Robert Griesemer and Joshua Redstone, <i>Paxos Made Live</i> (2007).</b> Building Chubby's database: what the papers leave out, and how much engineering it takes to close the gap. Required reading before writing consensus code.</p>
+<p><b>Martin Kleppmann, <i>How to do distributed locking</i> (2016).</b> The Redlock critique is a compact lesson in timing assumptions and why fencing exists. Read it alongside the response from Redis's author for both sides.</p>
+<p><b>Kyle Kingsbury, the Jepsen analyses.</b> Reproducible test reports showing exactly how real databases fail under partitions and clock faults. Pick a system you run and read its report first.</p>
+</div>
+</div></section>
+
+<!-- SOURCES -->
+<section class="band" id="sources"><div class="wrap">
+<h2>Sources</h2>
+<ol class="src">
+<li><a href="https://lamport.azurewebsites.net/pubs/pubs.html">Leslie Lamport, The Writings of Leslie Lamport</a></li>
+<li>Lamport (1978), Time, Clocks, and the Ordering of Events in a Distributed System, <i>CACM</i> 21(7)</li>
+<li><a href="https://doi.org/10.1145/98163.98167">Schneider (1990), Implementing Fault-Tolerant Services Using the State Machine Approach: A Tutorial, <i>ACM Computing Surveys</i> 22(4):299-319</a></li>
+<li><a href="https://www.eecis.udel.edu/~mills/database/papers/ptti.pdf">Mills, precision synchronization papers</a> and <a href="https://ntp.org/ntpfaq/NTP-s-sw-clocks-quality">NTP FAQ on clock quality</a>; 78 ppm median from Mills, <i>Computer Network Time Synchronization</i> (CRC Press)</li>
+<li><a href="https://classpages.cselabs.umn.edu/Spring-2018/csci8980/Papers/Foundations/fidge.pdf">Fidge (1988), Timestamps in Message-Passing Systems That Preserve the Partial Ordering</a>; <a href="https://pages.cs.wisc.edu/~remzi/Classes/739/Fall2018/Papers/mattern89.pdf">Mattern (1988/1989), Virtual Time and Global States of Distributed Systems</a></li>
+<li><a href="https://web.eecs.umich.edu/~manosk/assets/papers/spanner.pdf">Corbett et al. (2012), Spanner: Google's Globally-Distributed Database, OSDI</a></li>
+<li><a href="https://blog.cloudflare.com/how-and-why-the-leap-second-affected-cloudflare-dns/">Cloudflare (2017), How and why the leap second affected Cloudflare DNS</a>; <a href="https://developers.google.com/time/smear">Google, Leap Smear</a></li>
+<li><a href="https://www.bipm.org/en/cgpm-2026">BIPM, 28th CGPM (2026), Resolution 5 on the continuity of UTC</a>; <a href="https://www.bipm.org/en/cgpm-2026/resolution-5">BIPM Resolution 5 (2026)</a></li>
+<li><a href="https://dsg.tuwien.ac.at/linksites/teaching/courses/AdvancedDistributedSystems/download/1975_Akkoyunlu,%20Ekanadham,%20Huber_Some%20constraints%20and%20tradeoffs%20in%20the%20design%20of%20network%20communications.pdf">Akkoyunlu, Ekanadham and Huber (1975), Some Constraints and Tradeoffs in the Design of Network Communications, SOSP</a>; Gray (1978), Notes on Data Base Operating Systems, LNCS 60</li>
+<li><a href="https://groups.csail.mit.edu/tds/papers/Lynch/jacm85.pdf">Fischer, Lynch and Paterson (1985), Impossibility of Distributed Consensus with One Faulty Process, <i>JACM</i> 32(2):374-382</a></li>
+<li><a href="https://www.comp.nus.edu.sg/~gilbert/pubs/BrewersConjecture-SigAct.pdf">Gilbert and Lynch (2002), Brewer's Conjecture and the Feasibility of Consistent, Available, Partition-Tolerant Web Services, <i>SIGACT News</i> 33(2)</a></li>
+<li><a href="https://cs.umd.edu/~abadi/papers/abadi-pacelc.pdf">Abadi (2012), Consistency Tradeoffs in Modern Distributed Database System Design, <i>IEEE Computer</i> 45(2)</a></li>
+<li><a href="https://www.usenix.org/legacy/event/osdi06/tech/full_papers/burrows/burrows_html/">Burrows (2006), The Chubby Lock Service for Loosely-Coupled Distributed Systems, OSDI</a></li>
+<li><a href="https://research.google.com/archive/paxos_made_live.html">Chandra, Griesemer and Redstone (2007), Paxos Made Live, PODC</a></li>
+<li>Lamport (1998), The Part-Time Parliament, <i>ACM TOCS</i> 16(2):133-169; Lamport (2001), Paxos Made Simple, <i>ACM SIGACT News</i> 32(4):51-58</li>
+<li><a href="https://arxiv.org/abs/1608.06696">Howard, Malkhi and Spiegelman (2016), Flexible Paxos: Quorum Intersection Revisited, OPODIS</a></li>
+<li><a href="https://raft.github.io/raft.pdf">Ongaro and Ousterhout (2014), In Search of an Understandable Consensus Algorithm (extended version)</a>; <a href="https://raft.github.io/">raft.github.io</a></li>
+<li><a href="https://developer.hashicorp.com/consul/docs/v1.20.x/concept/consensus">Consul consensus documentation</a>; <a href="https://www.cockroachlabs.com/blog/scaling-raft/">Cockroach Labs, Scaling Raft</a>; <a href="https://www.pingcap.com/?p=751">PingCAP on TiKV's Raft</a></li>
+<li><a href="https://www.si.edu/object/nanoseconds-associated-grace-hopper:nmah_692464">Smithsonian, Nanoseconds associated with Grace Hopper</a>; <a href="https://arxiv.org/pdf/2106.07737">fiber refractive index 1.4675 (Chaudhry and Yanikomeroglu)</a></li>
+<li><a href="https://blog.codinghorror.com/the-infinite-space-between-words">Brendan Gregg's scaled latency table</a> (from <i>Systems Performance</i>); <a href="https://gist.github.com/stevedomin/2f93ff3409cf476562de">Jeff Dean's latency numbers</a>; <a href="https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/availability-zones.html">AWS Fault Isolation Boundaries: Availability Zones</a></li>
+<li><a href="https://www.andrew.cmu.edu/course/15-440-sp15/assets/READINGS/lamport1982.pdf">Lamport, Shostak and Pease (1982), The Byzantine Generals Problem, <i>ACM TOPLAS</i> 4(3):382-401</a></li>
+<li><a href="https://www.usenix.org/conference/osdi-99/practical-byzantine-fault-tolerance">Castro and Liskov (1999), Practical Byzantine Fault Tolerance, OSDI</a></li>
+<li><a href="https://bitcoin.org/bitcoin.pdf">Nakamoto (2008), Bitcoin: A Peer-to-Peer Electronic Cash System</a>, section 11</li>
+<li><a href="https://arxiv.org/abs/1702.02867">Grunspan and P&eacute;rez-Marco (2018), Double Spend Races, <i>IJTAF</i> 21(8)</a></li>
+<li><a href="https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html">Kleppmann (2016), How to do distributed locking</a></li>
+<li><a href="https://www.cs.columbia.edu/~wing/publications/HerlihyWing90.pdf">Herlihy and Wing (1990), Linearizability, <i>ACM TOPLAS</i> 12(3)</a>; Papadimitriou (1979), The Serializability of Concurrent Database Updates, <i>JACM</i> 26(4)</li>
+<li>Jepsen: <a href="https://jepsen.io/analyses/etcd-3.4.3">etcd 3.4.3 (2020)</a>, <a href="https://jepsen.io/analyses/postgresql-12.3">PostgreSQL 12.3 (2020)</a>, <a href="https://jepsen.io/analyses/redis-raft-1b3fbf6">Redis-Raft (2020)</a></li>
+<li><a href="https://www.cs.tufts.edu/~nr/cs257/archive/marc-shapiro/CRDTs_SSS-2011.pdf">Shapiro, Pregui&ccedil;a, Baquero and Zawirski (2011), Conflict-free Replicated Data Types, SSS</a></li>
+<li>PostgreSQL documentation: <a href="https://www.postgresql.org/docs/current/runtime-config-replication.html">replication settings</a> and <a href="https://www.postgresql.org/docs/current/warm-standby.html">synchronous replication</a>; <a href="https://www.postgresql.org/about/news/1786/">PostgreSQL 10 release announcement</a></li>
+<li>Ben-Or (1983), Another Advantage of Free Choice, PODC; Moraru, Andersen and Kaminsky (2013), There Is More Consensus in Egalitarian Parliaments, SOSP; Newcombe et al. (2015), How Amazon Web Services Uses Formal Methods, <i>CACM</i> 58(4); Wilcox et al. (2015), Verdi, PLDI; Hawblitzel et al. (2015), IronFleet, SOSP</li>
+<li><a href="https://www.oreilly.com/library/view/designing-data-intensive/9781098119058/">Kleppmann and Riccomini (2026), Designing Data-Intensive Applications, 2nd edition</a></li>
+</ol>
+<p class="verified">Last verified: December 5, 2026. Every tool runs in your browser from a fixed random seed, so the same settings give the same results. The math was checked in code before publishing: Nakamoto's formula against his published tables, the exact Grunspan&ndash;P&eacute;rez-Marco formula against the paper, availability against exact zone-failure sums, the split-vote formula against simulation, the single-decree Paxos core against thousands of random schedules with drops and restarts (never two values chosen), and the Raft core against randomized runs with crashes, restarts, partitions and message loss (zero safety violations). Contested or uncertain claims carry a flag.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<p class="note">Every tool is a deliberately small model with its assumptions printed beneath it. Production consensus systems add log compaction, disk fsyncs, membership changes and network retries that dominate real failure modes.</p>
+<p class="more"><span class="grp">Music</span><a href="/by-the-numbers/chords/">Chords</a><a href="/by-the-numbers/rhythm/">Rhythm</a><a href="/by-the-numbers/blues/">Blues</a><a href="/by-the-numbers/jazz-harmony/">Jazz Harmony</a><a href="/by-the-numbers/synthesis/">Synthesis</a><a href="/by-the-numbers/midi/">MIDI</a><a href="/by-the-numbers/voice/">Voice</a><a href="/by-the-numbers/guitar-and-bass/">Guitar and Bass</a><span class="grp">Software</span><a href="/by-the-numbers/postgres/">Postgres</a><span class="grp">Infrastructure</span><a href="/by-the-numbers/the-grid/">The Grid</a><a href="/by-the-numbers/data-centers/">Data Centers</a><span class="grp">Earth</span><a href="/by-the-numbers/hurricanes/">Hurricanes</a><a href="/by-the-numbers/earthquakes/">Earthquakes</a><a href="/by-the-numbers/turbulence/">Turbulence</a><a href="/by-the-numbers/tides-and-tsunamis/">Tides and Tsunamis</a><span class="grp">Mathematics</span><a href="/by-the-numbers/queues/">Queues</a><a href="/by-the-numbers/randomness/">Randomness</a><a href="/by-the-numbers/riemann/">Riemann</a><a href="/by-the-numbers/symmetry/">Symmetry</a><a href="/by-the-numbers/game-theory/">Game Theory</a><a href="/by-the-numbers/p-vs-np/">P vs NP</a><span class="grp">Startups</span><a href="/by-the-numbers/founder-equity/">Founder Equity</a><a href="/by-the-numbers/venture-math/">Venture Math</a></p>
+</div></section>
+</main>
+
+<footer class="site-foot gutter"><div class="wrap">
+  <p>&copy; 2026 Ashita AI</p>
+  <p><a href="https://github.com/ashita-ai" target="_blank" rel="noopener">GitHub</a> &middot; <a href="/contact/">Contact</a></p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=(x,d=0)=>x.toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
+const ms=(id,a)=>{$(id).innerHTML=a.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')};
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const C={c1:'#4856bd',c2:'#c25237',c3:'#008e95',c4:'#d09033',c5:'#a5458a',c6:'#4e9a52',ink:'#141824',muted:'#555a6c',line:'#dad7cf',card:'#fbfbf8',paper:'#f5f6f0',teal:'#00747a',terra:'#a7391e',ochre:'#915c08'};
+
+function mkRng(seed){
+  let s=(seed>>>0)||1;
+  return ()=>{
+    s=(Math.imul(s,1664525)+1013904223)>>>0;
+    return s/4294967296;
+  };
+}
+
+/* ===== SHARED MATH HELPERS ===== */
+function nakamotoP(q,z){
+  if(q>=0.5) return 1;
+  const p=1-q, lam=z*q/p, qp=q/p;
+  let sum=0, pois=Math.exp(-lam);
+  for(let k=0;k<=z;k++){
+    if(k>0) pois*=lam/k;
+    sum+=pois*(1-Math.pow(qp,z-k));
+  }
+  return Math.max(0,Math.min(1,1-sum));
+}
+
+function exactPoWP(q,z){
+  if(q>=0.5) return 1;
+  const p=1-q, x=4*p*q;
+  let tk=0.5*x*Math.sqrt(1-x);
+  for(let k=1;k<z;k++) tk*=x*(2*k+1)/(2*k+2);
+  let sum=tk, k=z;
+  while(tk>1e-16 && k<10000){
+    tk*=x*(2*k+1)/(2*k+2);
+    sum+=tk;
+    k++;
+  }
+  return Math.max(0,Math.min(1,sum));
+}
+
+function contestedFormula(m,d,w){
+  if(d>=w) return 1;
+  return 1-Math.pow(1-d/w,m);
+}
+
+function binom(n,k){
+  if(k<0||k>n) return 0;
+  let r=1;
+  for(let i=1;i<=Math.min(k,n-k);i++) r=r*(n-i+1)/i;
+  return r;
+}
+
+function clusterAvail(n,zones,pNode,zoneShare){
+  const dTotal=1-pNode;
+  const dz=zoneShare*dTotal;
+  const pz=1-dz;
+  const pi=pz>0?Math.min(1,pNode/pz):0;
+  const counts=[];
+  for(let z=0;z<zones;z++) counts.push(Math.floor(n/zones)+(z<n%zones?1:0));
+  const maj=Math.floor(n/2)+1;
+  let total=0;
+  const masks=1<<zones;
+  for(let mask=0;mask<masks;mask++){
+    let pm=1, upNodes=0;
+    for(let z=0;z<zones;z++){
+      const up=(mask>>z)&1;
+      pm*=up?pz:dz;
+      if(up) upNodes+=counts[z];
+    }
+    if(upNodes<maj) continue;
+    let pGood=0;
+    for(let k=maj;k<=upNodes;k++){
+      pGood+=binom(upNodes,k)*Math.pow(pi,k)*Math.pow(1-pi,upNodes-k);
+    }
+    total+=pm*pGood;
+  }
+  return total;
+}
+
+/* ===== SHARED RAFT ENGINE ===== */
+function createRaft(opts){
+  const N=5, MAJ=3;
+  let rng=mkRng(opts.seed||42);
+  const cfg={
+    delay:opts.delay||10,
+    jitter:opts.jitter||0.25,
+    tMin:opts.tMin||150,
+    tRange:opts.tRange||150,
+    hb:opts.hb||50,
+    autoWriteMs:opts.autoWriteMs||0
+  };
+  let now=0, msgId=0, cmdSeq=0, nextWrite=cfg.autoWriteMs||1e12;
+  let partitioned=false;
+  const leadersByTerm={};
+  const committedHistory={};
+  const safety={election:true,committed:true,matching:true};
+  let nodes=[], msgs=[];
+
+  function randTimeout(){return cfg.tMin+rng()*cfg.tRange;}
+  function randDelay(){return Math.max(1,cfg.delay*(1-cfg.jitter+2*cfg.jitter*rng()));}
+  function sameSide(a,b){return !partitioned || ((a<3)===(b<3));}
+
+  function reset(seed){
+    rng=mkRng(seed||opts.seed||42);
+    now=0; msgId=0; cmdSeq=0;
+    nextWrite=cfg.autoWriteMs?cfg.autoWriteMs:1e12;
+    partitioned=false;
+    for(const k in leadersByTerm) delete leadersByTerm[k];
+    for(const k in committedHistory) delete committedHistory[k];
+    safety.election=true; safety.committed=true; safety.matching=true;
+    msgs=[];
+    nodes=Array.from({length:N},(_,i)=>({
+      id:i,name:'S'+(i+1),state:'follower',
+      term:0,votedFor:null,
+      log:[{term:0,cmd:''}],
+      commitIndex:0,
+      votes:new Set(),
+      nextIndex:Array(N).fill(1),
+      matchIndex:Array(N).fill(0),
+      timer:randTimeout()
+    }));
+  }
+
+  function send(from,to,type,term,payload){
+    if(from===to || !sameSide(from,to)) return;
+    if(nodes[from].state==='crashed') return;
+    const d=randDelay();
+    msgs.push({id:++msgId,from,to,type,term,payload,sentAt:now,arriveAt:now+d});
+  }
+
+  function becomeFollower(nd,term){
+    nd.term=term;
+    nd.state='follower';
+    nd.votedFor=null;
+    nd.votes.clear();
+    nd.timer=randTimeout();
+  }
+
+  function startElection(nd){
+    nd.state='candidate';
+    nd.term+=1;
+    nd.votedFor=nd.id;
+    nd.votes=new Set([nd.id]);
+    nd.timer=randTimeout();
+    const lastIdx=nd.log.length-1;
+    const lastTerm=nd.log[lastIdx].term;
+    for(let j=0;j<N;j++){
+      if(j!==nd.id) send(nd.id,j,'RV',nd.term,{lastIdx,lastTerm});
+    }
+  }
+
+  function sendAE(ldr,to){
+    const ni=Math.max(1,Math.min(ldr.nextIndex[to],ldr.log.length));
+    const prevIdx=ni-1;
+    const prevTerm=ldr.log[prevIdx].term;
+    const entries=ldr.log.slice(ni).map(e=>({term:e.term,cmd:e.cmd}));
+    send(ldr.id,to,'AE',ldr.term,{prevIdx,prevTerm,entries,leaderCommit:ldr.commitIndex});
+  }
+
+  function broadcastAE(ldr){
+    for(let j=0;j<N;j++) if(j!==ldr.id) sendAE(ldr,j);
+    ldr.timer=cfg.hb;
+  }
+
+  function becomeLeader(nd){
+    nd.state='leader';
+    if(leadersByTerm[nd.term]!==undefined && leadersByTerm[nd.term]!==nd.id){
+      safety.election=false;
+    }
+    leadersByTerm[nd.term]=nd.id;
+    nd.log.push({term:nd.term,cmd:'\u2205',noop:true});
+    for(let j=0;j<N;j++){
+      nd.nextIndex[j]=nd.log.length;
+      nd.matchIndex[j]=0;
+    }
+    nd.matchIndex[nd.id]=nd.log.length-1;
+    broadcastAE(nd);
+  }
+
+  function advanceCommit(ldr){
+    for(let idx=ldr.log.length-1;idx>ldr.commitIndex;idx--){
+      if(ldr.log[idx].term!==ldr.term) continue;
+      let cnt=0;
+      for(let j=0;j<N;j++) if(ldr.matchIndex[j]>=idx) cnt++;
+      if(cnt>=MAJ){
+        ldr.commitIndex=idx;
+        break;
+      }
+    }
+  }
+
+  function handleMsg(m){
+    const nd=nodes[m.to];
+    if(nd.state==='crashed') return;
+    if(!sameSide(m.from,m.to)) return;
+    if(m.term>nd.term) becomeFollower(nd,m.term);
+
+    if(m.type==='RV'){
+      if(m.term<nd.term){send(nd.id,m.from,'RVR',nd.term,{granted:false});return;}
+      const myLastIdx=nd.log.length-1, myLastTerm=nd.log[myLastIdx].term;
+      const upToDate=(m.payload.lastTerm>myLastTerm)||(m.payload.lastTerm===myLastTerm && m.payload.lastIdx>=myLastIdx);
+      const canVote=(nd.votedFor===null || nd.votedFor===m.from) && upToDate;
+      if(canVote){
+        nd.votedFor=m.from;
+        nd.timer=randTimeout();
+      }
+      send(nd.id,m.from,'RVR',nd.term,{granted:canVote});
+    } else if(m.type==='RVR'){
+      if(nd.state==='candidate' && m.term===nd.term && m.payload.granted){
+        nd.votes.add(m.from);
+        if(nd.votes.size>=MAJ) becomeLeader(nd);
+      }
+    } else if(m.type==='AE'){
+      if(m.term<nd.term){send(nd.id,m.from,'AER',nd.term,{ok:false,matchIdx:0});return;}
+      nd.state='follower';
+      nd.timer=randTimeout();
+      const {prevIdx,prevTerm,entries,leaderCommit}=m.payload;
+      if(prevIdx>=nd.log.length || nd.log[prevIdx].term!==prevTerm){
+        send(nd.id,m.from,'AER',nd.term,{ok:false,matchIdx:0});
+        return;
+      }
+      let idx=prevIdx+1;
+      for(const e of entries){
+        if(idx<nd.log.length){
+          if(nd.log[idx].term!==e.term){
+            nd.log=nd.log.slice(0,idx);
+            nd.log.push({term:e.term,cmd:e.cmd,noop:e.cmd==='\u2205'});
+          }
+        } else {
+          nd.log.push({term:e.term,cmd:e.cmd,noop:e.cmd==='\u2205'});
+        }
+        idx++;
+      }
+      if(leaderCommit>nd.commitIndex){
+        nd.commitIndex=Math.min(leaderCommit,nd.log.length-1);
+      }
+      send(nd.id,m.from,'AER',nd.term,{ok:true,matchIdx:prevIdx+entries.length});
+    } else if(m.type==='AER'){
+      if(nd.state!=='leader' || m.term!==nd.term) return;
+      if(m.payload.ok){
+        if(m.payload.matchIdx>nd.matchIndex[m.from]) nd.matchIndex[m.from]=m.payload.matchIdx;
+        nd.nextIndex[m.from]=nd.matchIndex[m.from]+1;
+        advanceCommit(nd);
+      } else {
+        nd.nextIndex[m.from]=Math.max(1,nd.nextIndex[m.from]-1);
+      }
+    }
+  }
+
+  function checkSafety(){
+    for(const nd of nodes){
+      for(let i=1;i<=nd.commitIndex;i++){
+        const e=nd.log[i];
+        if(!e){safety.committed=false;continue;}
+        if(!committedHistory[i]) committedHistory[i]={term:e.term,cmd:e.cmd};
+        else if(committedHistory[i].term!==e.term || committedHistory[i].cmd!==e.cmd) safety.committed=false;
+      }
+    }
+    for(let a=0;a<N;a++){
+      for(let b=a+1;b<N;b++){
+        const la=nodes[a].log, lb=nodes[b].log;
+        const lim=Math.min(la.length,lb.length);
+        for(let i=lim-1;i>=1;i--){
+          if(la[i].term===lb[i].term){
+            for(let j=1;j<=i;j++){
+              if(la[j].term!==lb[j].term || la[j].cmd!==lb[j].cmd){
+                safety.matching=false;
+                break;
+              }
+            }
+            break;
+          }
+        }
+      }
+    }
+  }
+
+  function clientWrite(side){
+    let targets=nodes.filter(n=>n.state==='leader');
+    if(side!==undefined) targets=targets.filter(n=>side===0?n.id<3:n.id>=3);
+    if(!targets.length) return false;
+    for(const ldr of targets){
+      cmdSeq++;
+      const cmd='w'+cmdSeq;
+      ldr.log.push({term:ldr.term,cmd});
+      ldr.matchIndex[ldr.id]=ldr.log.length-1;
+      broadcastAE(ldr);
+    }
+    return true;
+  }
+
+  function toggleCrash(i){
+    const nd=nodes[i];
+    if(nd.state==='crashed'){
+      nd.state='follower';
+      nd.timer=randTimeout();
+      nd.votes.clear();
+    } else {
+      nd.state='crashed';
+      nd.votes.clear();
+    }
+  }
+
+  function setPartition(p){partitioned=!!p;}
+
+  function step(dt){
+    now+=dt;
+    if(cfg.autoWriteMs && now>=nextWrite){
+      nextWrite+=cfg.autoWriteMs;
+      clientWrite();
+    }
+    const ready=[], keep=[];
+    for(const m of msgs){
+      if(m.arriveAt<=now) ready.push(m);
+      else keep.push(m);
+    }
+    msgs=keep;
+    ready.sort((a,b)=>a.arriveAt-b.arriveAt);
+    for(const m of ready) handleMsg(m);
+
+    for(const nd of nodes){
+      if(nd.state==='crashed') continue;
+      nd.timer-=dt;
+      if(nd.timer<=0){
+        if(nd.state==='leader') broadcastAE(nd);
+        else startElection(nd);
+      }
+    }
+    checkSafety();
+  }
+
+  reset(opts.seed);
+  return {
+    get now(){return now;},
+    get nodes(){return nodes;},
+    get msgs(){return msgs;},
+    get partitioned(){return partitioned;},
+    get safety(){return safety;},
+    cfg, reset, step, clientWrite, toggleCrash, setPartition
+  };
+}
+
+function renderRaftCluster(svgEl,logsEl,sim,W,H){
+  const cx=W/2, cy=H/2+4, R=Math.min(W,H)*0.36;
+  const pos=sim.nodes.map((_,i)=>{
+    const ang=-Math.PI/2 + i*2*Math.PI/5;
+    return [cx+R*Math.cos(ang), cy+R*Math.sin(ang)];
+  });
+  let s='';
+  if(sim.partitioned){
+    // Separate {0,1,2} from {3,4} with a clear dashed wall that misses every node & halo
+    const xTop=(cx-R*0.55).toFixed(1), xBot=(cx-R*0.05).toFixed(1);
+    s+=`<line x1="${xTop}" y1="14" x2="${xBot}" y2="${H-14}" stroke="${C.terra}" stroke-width="2" stroke-dasharray="6 4"/>`;
+    s+=`<text x="14" y="22" text-anchor="start" class="n" fill="${C.terra}">minority (2)</text>`;
+    s+=`<text x="${W-14}" y="22" text-anchor="end" class="n" fill="${C.teal}">majority (3)</text>`;
+  }
+  for(let i=0;i<5;i++){
+    for(let j=i+1;j<5;j++){
+      const blocked=sim.partitioned && ((i<3)!==(j<3));
+      s+=`<line x1="${pos[i][0].toFixed(1)}" y1="${pos[i][1].toFixed(1)}" x2="${pos[j][0].toFixed(1)}" y2="${pos[j][1].toFixed(1)}" stroke="${blocked?'rgba(167,57,30,0.18)':C.line}" stroke-width="1.2" ${blocked?'stroke-dasharray="3 4"':''}/>`;
+    }
+  }
+  for(const m of sim.msgs){
+    const t=Math.max(0,Math.min(1,(sim.now-m.sentAt)/Math.max(1,m.arriveAt-m.sentAt)));
+    const x=pos[m.from][0]+(pos[m.to][0]-pos[m.from][0])*t;
+    const y=pos[m.from][1]+(pos[m.to][1]-pos[m.from][1])*t;
+    const col=m.type==='AE'?C.c1:m.type==='RV'?C.c4:m.type==='AER'?C.c3:C.c5;
+    s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.2" fill="${col}"/>`;
+  }
+  sim.nodes.forEach((nd,i)=>{
+    const [x,y]=pos[i];
+    const col=nd.state==='leader'?C.c1:nd.state==='candidate'?C.c4:nd.state==='crashed'?C.c2:C.c3;
+    s+=`<g data-nid="${i}" style="cursor:pointer">`;
+    if(nd.state==='leader'){
+      s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="26" fill="none" stroke="${C.c1}" stroke-width="2" opacity="0.45"/>`;
+    }
+    if(nd.state==='candidate'){
+      s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="25" fill="none" stroke="${C.c4}" stroke-width="2" stroke-dasharray="4 3"/>`;
+    }
+    s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="20" fill="${nd.state==='crashed'?C.paper:C.card}" stroke="${col}" stroke-width="${nd.state==='leader'?3:2}" ${nd.state==='crashed'?'stroke-dasharray="4 3"':''}/>`;
+    s+=`<text x="${x.toFixed(1)}" y="${(y-2).toFixed(1)}" text-anchor="middle" class="k" style="font-family:var(--font-mono);font-size:12.5px;fill:${nd.state==='crashed'?C.terra:C.ink}">${nd.name}</text>`;
+    s+=`<text x="${x.toFixed(1)}" y="${(y+12).toFixed(1)}" text-anchor="middle" class="n" style="font-size:10px;fill:${col}">${nd.state==='crashed'?'DOWN':'T'+nd.term}</text>`;
+    s+=`</g>`;
+  });
+  svgEl.innerHTML=s;
+
+  logsEl.innerHTML=sim.nodes.map(nd=>{
+    const col=nd.state==='leader'?C.c1:nd.state==='candidate'?C.c4:nd.state==='crashed'?C.c2:C.c3;
+    const tail=nd.log.slice(Math.max(1,nd.log.length-8));
+    const startIdx=Math.max(1,nd.log.length-8);
+    const cells=tail.map((e,k)=>{
+      const idx=startIdx+k;
+      const cm=idx<=nd.commitIndex;
+      return `<span class="lcell${cm?' cm':''}${e.noop?' noop':''}">${e.term}:${e.cmd}</span>`;
+    }).join('');
+    return `<div class="logrow"><span class="nid"><i style="background:${col}"></i>${nd.name}</span><div class="logcells">${cells||'<span style="color:var(--muted)">empty</span>'}</div></div>`;
+  }).join('');
+}
+
+/* ===== HERO RAFT ===== */
+{
+  const sim=createRaft({seed:2026,delay:10,jitter:0.5,tMin:150,tRange:150,hb:50,autoWriteMs:500});
+  // Warm up slightly so an initial election is underway
+  for(let i=0;i<18;i++) sim.step(10);
+  let playing=!RM, lastT=0;
+  const svg=$('hSvg'), logs=$('hLogs'), playBtn=$('hPlay');
+
+  function drawHero(){
+    renderRaftCluster(svg,logs,sim,360,240);
+    const maxTerm=Math.max(...sim.nodes.map(n=>n.term));
+    const ldrs=sim.nodes.filter(n=>n.state==='leader');
+    const maxCm=Math.max(...sim.nodes.map(n=>n.commitIndex));
+    $('hTerm').textContent='Term '+maxTerm;
+    $('hState').textContent=ldrs.length?('leader: '+ldrs.map(l=>l.name).join(', ')):'electing';
+    const alive=sim.nodes.filter(n=>n.state!=='crashed').length;
+    $('hRead').innerHTML=`<b>${alive}/5</b> servers online &middot; <b>${maxCm}</b> log entries committed &middot; sim time <b>${fmt(Math.round(sim.now))} ms</b>`;
+  }
+
+  svg.addEventListener('click',e=>{
+    const g=e.target.closest('[data-nid]');
+    if(!g) return;
+    sim.toggleCrash(+g.dataset.nid);
+    drawHero();
+  });
+  playBtn.onclick=()=>{
+    playing=!playing;
+    playBtn.textContent=playing?'Pause':'Play';
+    playBtn.setAttribute('aria-pressed',playing);
+  };
+  $('hWrite').onclick=()=>{sim.clientWrite();drawHero();};
+  $('hReset').onclick=()=>{sim.reset(2026);for(let i=0;i<18;i++) sim.step(10);drawHero();};
+  if(RM){playBtn.textContent='Play';playBtn.setAttribute('aria-pressed','false');}
+
+  function loop(ts){
+    if(!lastT) lastT=ts;
+    const dt=Math.min(50,ts-lastT);
+    lastT=ts;
+    if(playing){
+      sim.step(dt/3);
+      drawHero();
+    }
+    requestAnimationFrame(loop);
+  }
+  drawHero();
+  requestAnimationFrame(loop);
+}
+
+/* ===== PART 1: SMR ===== */
+{
+  let seed=7, swapped=false, stream=[];
+  function genStream(){
+    const r=mkRng(seed);
+    const adds=['+40','-25','+15','-10','+30','-20','+25','-15'];
+    stream=[];
+    for(let i=0;i<8;i++){
+      if(i===1) stream.push({op:'add',v:40,lab:'+40'});
+      else if(i===2) stream.push({op:'mul',v:2,lab:'\u00d72'});
+      else if(i===5) stream.push({op:'mul',v:2,lab:'\u00d72'});
+      else {
+        const pick=adds[Math.floor(r()*adds.length)];
+        const v=parseInt(pick,10);
+        stream.push({op:'add',v,lab:pick});
+      }
+    }
+  }
+  function runOps(ops){
+    let bal=100;
+    return ops.map(o=>{
+      bal=o.op==='mul'?bal*o.v:bal+o.v;
+      return {...o,bal};
+    });
+  }
+  function draw(){
+    const opsA=stream.slice();
+    const opsB=stream.slice();
+    const opsC=stream.slice();
+    if(swapped){const t=opsC[1];opsC[1]=opsC[2];opsC[2]=t;}
+    const rA=runOps(opsA), rB=runOps(opsB), rC=runOps(opsC);
+    const bA=rA[rA.length-1].bal, bC=rC[rC.length-1].bal;
+    const ok=bA===bC;
+    $('smrBig').textContent=ok?fmt(bA):(fmt(bA)+' vs '+fmt(bC));
+    $('smrTag').textContent=ok?'agree':'diverged';
+    $('smrTag').className='tag '+(ok?'ok':'bad');
+    $('smrSub').textContent=ok
+      ?'All three replicas applied the same eight commands in the same order and closed at '+fmt(bA)+'.'
+      :'Replica C applied the exact same eight commands, with steps 2 and 3 swapped, and ended off by '+fmt(Math.abs(bA-bC))+'.';
+    const reps=[['Replica A',rA,false],['Replica B',rB,false],['Replica C',rC,swapped]];
+    $('smrGrid').innerHTML=reps.map(([name,res,isSw])=>{
+      const end=res[res.length-1].bal;
+      const pills=res.map((step,i)=>`<span class="smr-op${isSw&&(i===1||i===2)?' sw':''}"><span>${step.lab}</span><small>${step.bal}</small></span>`).join('');
+      return `<div class="smr-row"><div class="smr-hd"><span>${name} (start 100)</span><b style="color:${isSw&&!ok?C.terra:C.ink}">final: ${fmt(end)}</b></div><div class="smr-ops">${pills}</div></div>`;
+    }).join('');
+  }
+  $('smrSwap').onclick=()=>{swapped=true;draw();};
+  $('smrRestore').onclick=()=>{swapped=false;draw();};
+  $('smrNew').onclick=()=>{seed+=13;swapped=false;genStream();draw();};
+  genStream(); draw();
+}
+
+/* ===== PART 2: CLOCKS LIE ===== */
+{
+  let mode='ntp';
+  function draw(){
+    const dA=+$('ckA').value, dB=+$('ckB').value, hrs=+$('ckH').value, del=+$('ckD').value, eps=+$('ckE').value;
+    $('ckAO').textContent=(dA>=0?'+':'')+dA+' ppm';
+    $('ckBO').textContent=(dB>=0?'+':'')+dB+' ppm';
+    $('ckHO').textContent=hrs+' h';
+    $('ckDO').textContent=del+' ms';
+    $('ckEO').textContent='\u00b1'+eps.toFixed(1)+' ms';
+
+    const offA=dA*hrs*3.6; // ms
+    const offB=dB*hrs*3.6;
+    const tsA=offA;
+    const tsB=del+offB;
+    const lwwLost=tsA>=tsB;
+
+    const waitMs=2*eps;
+    const ttTsA=eps;
+    const ttCommitTrue=waitMs;
+    const ttStartB=ttCommitTrue+del;
+    const ttTsB=ttStartB+eps;
+
+    if(mode==='ntp'){
+      $('ckBig').textContent=lwwLost?'x = 1 kept':'x = 2 kept';
+      $('ckTag').textContent=lwwLost?'B\'s causally later write lost':'causal order preserved';
+      $('ckTag').className='tag '+(lwwLost?'bad':'ok');
+      $('ckSub').textContent=lwwLost
+        ?`A's clock reads ${tsA.toFixed(1)} ms while B's reads ${tsB.toFixed(1)} ms, so LWW picks A even though B wrote ${del} ms later.`
+        :`B's timestamp (${tsB.toFixed(1)} ms) beats A's (${tsA.toFixed(1)} ms), so LWW keeps the later write.`;
+    } else {
+      $('ckBig').textContent='x = 2 kept';
+      $('ckTag').textContent='commit wait guarantees order';
+      $('ckTag').className='tag ok';
+      $('ckSub').textContent=`With zero clock error, A picks ${ttTsA.toFixed(1)} ms, waits ${waitMs.toFixed(1)} ms (2\u03b5), and B picks ${ttTsB.toFixed(1)} ms; under any \u00b1${eps.toFixed(1)} ms error, s(A) \u2264 ${waitMs.toFixed(1)} ms < ${ttStartB.toFixed(1)} ms \u2264 s(B).`;
+    }
+
+    const svg=$('ckSvg');
+    let s='';
+    if(mode==='ntp'){
+      const tMax=Math.max(del*1.6,40);
+      const xOf=t=>65+(t/tMax)*420;
+      s+=`<text x="16" y="34" class="k">True time</text>`;
+      s+=`<line x1="65" y1="54" x2="495" y2="54" stroke="${C.line}" stroke-width="2"/>`;
+      const xA=xOf(0), xB=xOf(del);
+      s+=`<circle cx="${xA}" cy="54" r="6" fill="${C.c1}"/>`;
+      s+=`<text x="${xA}" y="42" text-anchor="middle" class="n" fill="${C.c1}">A: x=1 (0 ms)</text>`;
+      s+=`<circle cx="${xB.toFixed(1)}" cy="54" r="6" fill="${C.c3}"/>`;
+      s+=`<text x="${xB.toFixed(1)}" y="42" text-anchor="middle" class="n" fill="${C.c3}">B: x=2 (${del} ms)</text>`;
+      s+=`<line x1="${xA+7}" y1="54" x2="${(xB-8).toFixed(1)}" y2="54" stroke="${C.ink}" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+      s+=`<text x="${((xA+xB)/2).toFixed(1)}" y="71" text-anchor="middle" class="n">message (${del} ms)</text>`;
+
+      // Clock timestamp scale
+      const lo=Math.min(tsA,tsB,-20), hi=Math.max(tsA,tsB,20), pad=(hi-lo)*0.15||10;
+      const cxOf=v=>65+((v-(lo-pad))/((hi+pad)-(lo-pad)))*420;
+      s+=`<text x="16" y="116" class="k">Wall clock</text>`;
+      s+=`<line x1="65" y1="136" x2="495" y2="136" stroke="${C.line}" stroke-width="2"/>`;
+      const cA=cxOf(tsA), cB=cxOf(tsB);
+      s+=`<circle cx="${cA.toFixed(1)}" cy="136" r="6" fill="${lwwLost?C.c2:C.c1}"/>`;
+      s+=`<text x="${cA.toFixed(1)}" y="123" text-anchor="middle" class="n" fill="${lwwLost?C.terra:C.c1}">ts(A)=${tsA.toFixed(1)} ms</text>`;
+      s+=`<circle cx="${cB.toFixed(1)}" cy="136" r="6" fill="${C.c3}"/>`;
+      s+=`<text x="${cB.toFixed(1)}" y="157" text-anchor="middle" class="n" fill="${C.teal}">ts(B)=${tsB.toFixed(1)} ms</text>`;
+      if(lwwLost){
+        s+=`<text x="280" y="180" text-anchor="middle" class="n" fill="${C.terra}">ts(A) &ge; ts(B): clock skew flips causal order</text>`;
+      } else {
+        s+=`<text x="280" y="180" text-anchor="middle" class="n" fill="${C.teal}">ts(B) &gt; ts(A): clock skew smaller than message delay</text>`;
+      }
+    } else {
+      const span=Math.max(ttTsB+eps+10,40);
+      const xOf=t=>65+(t/span)*425;
+      s+=`<text x="16" y="34" class="k">TrueTime</text>`;
+      s+=`<line x1="65" y1="95" x2="500" y2="95" stroke="${C.line}" stroke-width="2"/>`;
+      // Commit wait shading for A
+      const x0=xOf(0), xWait=xOf(waitMs), xB=xOf(ttStartB);
+      s+=`<rect x="${x0.toFixed(1)}" y="66" width="${(xWait-x0).toFixed(1)}" height="58" fill="${C.c4}" opacity="0.22" rx="4"/>`;
+      s+=`<text x="${((x0+xWait)/2).toFixed(1)}" y="58" text-anchor="middle" class="n" fill="${C.ochre}">commit wait ${waitMs.toFixed(1)} ms</text>`;
+      // A timestamp mark
+      const xTsA=xOf(ttTsA);
+      s+=`<line x1="${xTsA.toFixed(1)}" y1="72" x2="${xTsA.toFixed(1)}" y2="118" stroke="${C.c1}" stroke-width="2.5"/>`;
+      s+=`<text x="${xTsA.toFixed(1)}" y="136" text-anchor="middle" class="n" fill="${C.c1}">s(A)=${ttTsA.toFixed(1)}</text>`;
+      // B arrives after A finishes commit wait + delay
+      s+=`<circle cx="${xB.toFixed(1)}" cy="95" r="5" fill="${C.c3}"/>`;
+      const xTsB=xOf(ttTsB);
+      s+=`<line x1="${xTsB.toFixed(1)}" y1="72" x2="${xTsB.toFixed(1)}" y2="118" stroke="${C.c3}" stroke-width="2.5"/>`;
+      s+=`<text x="${xTsB.toFixed(1)}" y="136" text-anchor="middle" class="n" fill="${C.teal}">s(B)=${ttTsB.toFixed(1)}</text>`;
+      s+=`<text x="280" y="172" text-anchor="middle" class="n" fill="${C.teal}">A waits until earliest &gt; s(A), so any later tx gets s(B) &gt; s(A)</text>`;
+    }
+    svg.innerHTML=s;
+
+    const skew=Math.abs(offA-offB);
+    const dayDriftA=(Math.abs(dA)*86400/1e6).toFixed(2);
+    ms('ckMs',[
+      [skew.toFixed(1)+' ms','skew between A and B'],
+      [dayDriftA+' s/day','A free-running drift'],
+      [(2*eps).toFixed(1)+' ms','TrueTime commit wait (2\u03b5)']
+    ]);
+  }
+  $('ckNtp').onclick=()=>{mode='ntp';$('ckNtp').setAttribute('aria-pressed','true');$('ckTt').setAttribute('aria-pressed','false');draw();};
+  $('ckTt').onclick=()=>{mode='tt';$('ckNtp').setAttribute('aria-pressed','false');$('ckTt').setAttribute('aria-pressed','true');draw();};
+  ['ckA','ckB','ckH','ckD','ckE'].forEach(id=>$(id).oninput=draw);
+  draw();
+}
+
+/* ===== PART 3: TWO GENERALS ===== */
+{
+  let rng=mkRng(101), chain=[], lost=false;
+  function sendOne(){
+    if(lost) return;
+    const p=+$('tgP').value;
+    const from=chain.length%2; // 0 = A->B, 1 = B->A
+    const ok=rng()>=p;
+    chain.push({from,ok});
+    if(!ok) lost=true;
+    draw();
+  }
+  function autoChain(){
+    chain=[]; lost=false; rng=mkRng(101+Math.round(+$('tgP').value*100));
+    let guard=0;
+    while(!lost && guard<12){sendOne();guard++;}
+    draw();
+  }
+  function draw(){
+    const p=+$('tgP').value;
+    $('tgPO').textContent=Math.round(p*100)+'%';
+    const depth=chain.filter(c=>c.ok).length;
+    $('tgBig').textContent='depth '+depth;
+    if(chain.length===0){
+      $('tgTag').textContent='nobody has sent anything';
+      $('tgTag').className='tag';
+    } else if(lost){
+      const who=chain[chain.length-1].from===0?'A':'B';
+      $('tgTag').textContent=`messenger #${chain.length} from ${who} captured`;
+      $('tgTag').className='tag bad';
+    } else {
+      const last=chain[chain.length-1].from===0?'A':'B';
+      const other=last==='A'?'B':'A';
+      $('tgTag').textContent=`${other} knows (depth ${depth}), ${last} is unsure`;
+      $('tgTag').className='tag ok';
+    }
+
+    // Upper valley SVG
+    let s='';
+    s+=`<path d="M0 165 L0 85 Q70 72 130 135 Q270 175 410 135 Q470 72 540 85 L540 165 Z" fill="${C.band}" stroke="${C.line}"/>`;
+    s+=`<circle cx="66" cy="76" r="22" fill="${C.card}" stroke="${C.c1}" stroke-width="2.5"/>`;
+    s+=`<text x="66" y="80" text-anchor="middle" class="k" fill="${C.c1}">Gen A</text>`;
+    s+=`<circle cx="474" cy="76" r="22" fill="${C.card}" stroke="${C.c3}" stroke-width="2.5"/>`;
+    s+=`<text x="474" y="80" text-anchor="middle" class="k" fill="${C.teal}">Gen B</text>`;
+    s+=`<text x="270" y="156" text-anchor="middle" class="n">enemy valley (capture chance ${Math.round(p*100)}%)</text>`;
+
+    const shown=chain.slice(-6);
+    shown.forEach((m,idx)=>{
+      const y=26+idx*20;
+      const x1=m.from===0?96:444, x2=m.from===0?444:96;
+      if(m.ok){
+        s+=`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${m.from===0?C.c1:C.c3}" stroke-width="2"/>`;
+        const ax=m.from===0?x2-7:x2+7;
+        s+=`<polygon points="${x2},${y} ${ax},${y-4} ${ax},${y+4}" fill="${m.from===0?C.c1:C.c3}"/>`;
+        s+=`<text x="270" y="${y-3}" text-anchor="middle" class="n" fill="${C.ink}">#${chain.length-shown.length+idx+1} arrived</text>`;
+      } else {
+        const xm=270;
+        s+=`<line x1="${x1}" y1="${y}" x2="${xm}" y2="${y}" stroke="${C.terra}" stroke-width="2" stroke-dasharray="4 3"/>`;
+        s+=`<text x="${xm}" y="${y+4}" text-anchor="middle" class="k" fill="${C.terra}">\u00d7</text>`;
+        s+=`<text x="${xm+(m.from===0?42:-42)}" y="${y+4}" text-anchor="middle" class="n" fill="${C.terra}">captured</text>`;
+      }
+    });
+    $('tgSvg').innerHTML=s;
+
+    // Lower bars: 1 - pow(p, n)
+    const ns=[1,2,3,5,10,20];
+    let b='';
+    const left=44, right=520, top=18, bot=135, bw=(right-left)/ns.length;
+    b+=`<line x1="${left}" y1="${top}" x2="${right}" y2="${top}" stroke="${C.terra}" stroke-dasharray="4 3"/>`;
+    b+=`<text x="${left-6}" y="${top+4}" text-anchor="end" class="n" fill="${C.terra}">100%</text>`;
+    b+=`<line x1="${left}" y1="${bot}" x2="${right}" y2="${bot}" stroke="${C.line}"/>`;
+    b+=`<text x="${left-6}" y="${bot+4}" text-anchor="end" class="n">0%</text>`;
+    ns.forEach((n,i)=>{
+      const prob=1-Math.pow(p,n);
+      const h=prob*(bot-top);
+      const x=left+i*bw+12, w=bw-24;
+      b+=`<rect x="${x.toFixed(1)}" y="${(bot-h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="${C.c1}" rx="4" opacity="0.85"/>`;
+      const pct=prob>0.9999?prob*100>99.9999?'99.9999%':(prob*100).toFixed(4)+'%':prob>0.99?(prob*100).toFixed(2)+'%':(prob*100).toFixed(1)+'%';
+      b+=`<text x="${(x+w/2).toFixed(1)}" y="${Math.max(top+14,bot-h-5).toFixed(1)}" text-anchor="middle" class="n" fill="${C.ink}">${pct}</text>`;
+      b+=`<text x="${(x+w/2).toFixed(1)}" y="${bot+16}" text-anchor="middle" class="n">n=${n}</text>`;
+    });
+    $('tgBars').innerHTML=b;
+  }
+  $('tgSend').onclick=sendOne;
+  $('tgAuto').onclick=autoChain;
+  $('tgReset').onclick=()=>{chain=[];lost=false;rng=mkRng(101);draw();};
+  $('tgP').oninput=()=>{draw();};
+  draw();
+}
+
+/* ===== PART 4a: AVAILABILITY ===== */
+{
+  function fmtPct(p){
+    if(p>=0.9999995) return (p*100).toFixed(6)+'%';
+    if(p>=0.99995) return (p*100).toFixed(4)+'%';
+    if(p>=0.995) return (p*100).toFixed(3)+'%';
+    return (p*100).toFixed(2)+'%';
+  }
+  function fmtDown(p){
+    const mins=(1-p)*525960;
+    if(mins<1) return (mins*60).toFixed(1)+' s';
+    if(mins<120) return mins.toFixed(1)+' min';
+    return (mins/60).toFixed(1)+' hr';
+  }
+  function draw(){
+    const p=+$('avP').value/100;
+    const z=+$('avZ').value/100;
+    $('avPO').textContent=(p*100).toFixed(2)+'%';
+    $('avZO').textContent=Math.round(z*100)+'%';
+    const configs=[
+      ['1 node, 1 zone',1,1],
+      ['3 nodes, 1 zone',3,1],
+      ['3 nodes, 3 zones',3,3],
+      ['5 nodes, 1 zone',5,1],
+      ['5 nodes, 3 zones',5,3],
+      ['5 nodes, 5 zones',5,5]
+    ];
+    const rows=configs.map(([lab,n,zs])=>({lab,a:clusterAvail(n,zs,p,z),hl:n===3&&zs===3}));
+    $('avBig').textContent=fmtPct(rows[2].a);
+    $('avTag').textContent='3 nodes across 3 zones ('+fmtDown(rows[2].a)+'/yr)';
+    $('avTbl').innerHTML=rows.map(r=>`<tr class="${r.hl?'on':''}"><td>${r.lab}</td><td class="n">${fmtPct(r.a)}</td><td class="n">${fmtDown(r.a)}</td></tr>`).join('');
+  }
+  ['avP','avZ'].forEach(id=>$(id).oninput=draw);
+  document.querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>{
+    const [p,z]=b.dataset.av.split(',');
+    $('avP').value=p; $('avZ').value=z; draw();
+  });
+  draw();
+}
+
+/* ===== PART 4b: QUORUM OVERLAP ===== */
+{
+  let mode='crash';
+  function draw(){
+    const n=+$('qmN').value;
+    $('qmNO').textContent=n+' nodes';
+    let q,f,ov,tag;
+    if(mode==='crash'){
+      q=Math.floor(n/2)+1;
+      f=n-q;
+      ov=2*q-n;
+      tag=`tolerates ${f} crash${f===1?'':'es'}`;
+    } else {
+      f=Math.floor((n-1)/3);
+      q=f===0?n:n-f;
+      ov=2*q-n;
+      tag=f===0?'cannot survive 1 liar':`tolerates ${f} liar${f===1?'':'s'}`;
+    }
+    $('qmBig').textContent=`${q} of ${n}`;
+    $('qmTag').textContent=tag;
+    $('qmTag').className='tag '+(f===0?'bad':'');
+
+    const left=36, right=504, step=(right-left)/(n-1||1), cy=88;
+    let s='';
+    // Quorum A: 0..q-1
+    const ax1=left-18, ax2=left+(q-1)*step+18;
+    s+=`<rect x="${ax1.toFixed(1)}" y="30" width="${(ax2-ax1).toFixed(1)}" height="54" rx="10" fill="${C.c1}" opacity="0.12" stroke="${C.c1}" stroke-width="1.5"/>`;
+    s+=`<text x="${((ax1+ax2)/2).toFixed(1)}" y="22" text-anchor="middle" class="n" fill="${C.c1}">Quorum A (${q} nodes)</text>`;
+    // Quorum B: n-q..n-1
+    const bx1=left+(n-q)*step-18, bx2=right+18;
+    s+=`<rect x="${bx1.toFixed(1)}" y="92" width="${(bx2-bx1).toFixed(1)}" height="54" rx="10" fill="${C.c3}" opacity="0.12" stroke="${C.c3}" stroke-width="1.5"/>`;
+    s+=`<text x="${((bx1+bx2)/2).toFixed(1)}" y="164" text-anchor="middle" class="n" fill="${C.teal}">Quorum B (${q} nodes)</text>`;
+    // Overlap highlight
+    const ox1=left+(n-q)*step-16, ox2=left+(q-1)*step+16;
+    s+=`<rect x="${ox1.toFixed(1)}" y="64" width="${(ox2-ox1).toFixed(1)}" height="48" rx="8" fill="${C.c4}" opacity="0.22" stroke="${C.ochre}" stroke-dasharray="4 3"/>`;
+
+    for(let i=0;i<n;i++){
+      const x=left+i*step;
+      const inOv=(i>=n-q && i<q);
+      s+=`<circle cx="${x.toFixed(1)}" cy="${cy}" r="14" fill="${inOv?C.card:C.paper}" stroke="${inOv?C.ochre:C.ink}" stroke-width="${inOv?2.5:1.5}"/>`;
+      s+=`<text x="${x.toFixed(1)}" y="${cy+4}" text-anchor="middle" class="n" fill="${C.ink}">${i+1}</text>`;
+    }
+    $('qmSvg').innerHTML=s;
+
+    const honestOv=mode==='crash'?ov:Math.max(0,ov-f);
+    ms('qmMs',[
+      [q,'quorum size q'],
+      [f,mode==='crash'?'max crashes (f)':'max traitors (f)'],
+      [ov+' nodes','minimum overlap (2q \u2212 n)'],
+      [honestOv+' honest','guaranteed honest in overlap']
+    ]);
+  }
+  $('qmCrash').onclick=()=>{mode='crash';$('qmCrash').setAttribute('aria-pressed','true');$('qmByz').setAttribute('aria-pressed','false');draw();};
+  $('qmByz').onclick=()=>{mode='byz';$('qmCrash').setAttribute('aria-pressed','false');$('qmByz').setAttribute('aria-pressed','true');draw();};
+  $('qmN').oninput=draw;
+  draw();
+}
+
+/* ===== PART 5: SINGLE-DECREE PAXOS ===== */
+{
+  let props, accs, queue, chosen, chosenBallot, lastNote, mid=0;
+
+  function initPaxos(){
+    mid=0; chosen=null; chosenBallot=null;
+    lastNote='Ready. Click P1 or P2 prepare, or run a preset.';
+    props=[
+      {id:0,name:'P1',initVal:'blue',curVal:'blue',ballot:0,maxSeen:0,phase:'idle',promises:[],accepts:0},
+      {id:1,name:'P2',initVal:'red',curVal:'red',ballot:0,maxSeen:0,phase:'idle',promises:[],accepts:0}
+    ];
+    accs=[
+      {id:0,name:'A1',promised:0,accBal:0,accVal:null,crashed:false},
+      {id:1,name:'A2',promised:0,accBal:0,accVal:null,crashed:false},
+      {id:2,name:'A3',promised:0,accBal:0,accVal:null,crashed:false}
+    ];
+    queue=[];
+  }
+
+  function nextBallot(pid){
+    const p=props[pid];
+    let b=Math.max(p.ballot,p.maxSeen)+1;
+    // P1 odd, P2 even
+    if(pid===0 && b%2===0) b++;
+    if(pid===1 && b%2===1) b++;
+    return b;
+  }
+
+  function startPrepare(pid){
+    const p=props[pid];
+    p.ballot=nextBallot(pid);
+    p.maxSeen=p.ballot;
+    p.phase='prepare';
+    p.curVal=p.initVal;
+    p.promises=[];
+    p.accepts=0;
+    for(const a of accs){
+      queue.push({id:++mid,kind:'PREP',from:pid,to:a.id,b:p.ballot});
+    }
+    lastNote=`${p.name} sent prepare(${p.ballot}) to A1, A2, A3.`;
+  }
+
+  function deliverMsg(msgId,drop){
+    const idx=queue.findIndex(m=>m.id===msgId);
+    if(idx<0) return;
+    const m=queue.splice(idx,1)[0];
+    if(drop){
+      lastNote=`Dropped ${msgLabel(m)}.`;
+      draw();
+      return;
+    }
+    if(m.kind==='PREP'){
+      const a=accs[m.to];
+      if(a.crashed){lastNote=`${a.name} is crashed; prepare(${m.b}) ignored.`;draw();return;}
+      if(m.b>a.promised){
+        a.promised=m.b;
+        queue.push({id:++mid,kind:'PROM',from:a.id,to:m.from,b:m.b,accBal:a.accBal,accVal:a.accVal});
+        lastNote=`${a.name} promised ballot ${m.b}`+(a.accVal?` (reported accepted ${a.accVal}@${a.accBal})`:'')+'.';
+      } else {
+        queue.push({id:++mid,kind:'NACK',from:a.id,to:m.from,b:m.b,hi:a.promised});
+        lastNote=`${a.name} rejected prepare(${m.b}); already promised ${a.promised}.`;
+      }
+    } else if(m.kind==='PROM'){
+      const p=props[m.to];
+      if(p.phase!=='prepare' || m.b!==p.ballot){lastNote=`Stale promise(${m.b}) ignored by ${p.name}.`;draw();return;}
+      if(!p.promises.some(x=>x.from===m.from)) p.promises.push(m);
+      if(p.promises.length>=2){
+        p.phase='accept';
+        let bestBal=0, bestVal=p.initVal;
+        for(const pr of p.promises){
+          if(pr.accVal && pr.accBal>bestBal){bestBal=pr.accBal;bestVal=pr.accVal;}
+        }
+        const adopted=bestBal>0 && bestVal!==p.initVal;
+        p.curVal=bestVal;
+        for(const a of accs){
+          queue.push({id:++mid,kind:'ACC',from:p.id,to:a.id,b:p.ballot,v:p.curVal});
+        }
+        lastNote=`${p.name} got majority promises at b=${p.ballot}`+(adopted?`, adopted "${p.curVal}" from ballot ${bestBal}!`:`, proposing "${p.curVal}".`);
+      } else {
+        lastNote=`${p.name} received 1 promise at b=${m.b} (needs 2).`;
+      }
+    } else if(m.kind==='ACC'){
+      const a=accs[m.to];
+      if(a.crashed){lastNote=`${a.name} is crashed; accept(${m.b}) ignored.`;draw();return;}
+      if(m.b>=a.promised){
+        a.promised=m.b;
+        a.accBal=m.b;
+        a.accVal=m.v;
+        queue.push({id:++mid,kind:'ACCD',from:a.id,to:m.from,b:m.b,v:m.v});
+        // Check if majority accepted at m.b
+        const cnt=accs.filter(x=>x.accBal===m.b && x.accVal===m.v).length;
+        if(cnt>=2 && !chosen){chosen=m.v; chosenBallot=m.b;}
+        lastNote=`${a.name} accepted "${m.v}" at ballot ${m.b}.`;
+      } else {
+        queue.push({id:++mid,kind:'NACK',from:a.id,to:m.from,b:m.b,hi:a.promised});
+        lastNote=`${a.name} rejected accept(${m.b}, "${m.v}"); already promised ${a.promised}.`;
+      }
+    } else if(m.kind==='ACCD'){
+      const p=props[m.to];
+      if(m.b===p.ballot) p.accepts++;
+      lastNote=`${p.name} learned A${m.from+1} accepted "${m.v}" at ballot ${m.b}.`;
+    } else if(m.kind==='NACK'){
+      const p=props[m.to];
+      p.maxSeen=Math.max(p.maxSeen,m.hi);
+      if(m.b===p.ballot){
+        p.phase='idle';
+        lastNote=`${p.name} outbid at b=${m.b} (acceptor promised ${m.hi}); click ${p.name} prepare to retry higher.`;
+      }
+    }
+    draw();
+  }
+
+  function msgLabel(m){
+    const pn=i=>props[i].name, an=i=>accs[i].name;
+    if(m.kind==='PREP') return `${pn(m.from)}\u2192${an(m.to)} prep(${m.b})`;
+    if(m.kind==='PROM') return `${an(m.from)}\u2192${pn(m.to)} prom(${m.b}${m.accVal?','+m.accVal:''})`;
+    if(m.kind==='ACC') return `${pn(m.from)}\u2192${an(m.to)} acc(${m.b},${m.v})`;
+    if(m.kind==='ACCD') return `${an(m.from)}\u2192${pn(m.to)} ok(${m.b})`;
+    return `${an(m.from)}\u2192${pn(m.to)} nack(${m.hi})`;
+  }
+
+  function draw(){
+    $('pxBig').textContent=chosen?('chosen: '+chosen):'undecided';
+    $('pxTag').textContent=chosen?('at ballot '+chosenBallot):(queue.length?queue.length+' messages in flight':'no messages in flight');
+    $('pxTag').className='tag '+(chosen?'ok':'');
+    $('pxLog').textContent=lastNote;
+
+    let s='';
+    const py=[68,162], ay=[44,115,186];
+    // Edges
+    for(const y1 of py) for(const y2 of ay){
+      s+=`<line x1="128" y1="${y1}" x2="360" y2="${y2}" stroke="${C.line}" stroke-width="1.2"/>`;
+    }
+    // Proposers
+    props.forEach((p,i)=>{
+      const y=py[i], col=i===0?C.c1:C.c2;
+      s+=`<rect x="16" y="${y-32}" width="114" height="64" rx="10" fill="${C.card}" stroke="${col}" stroke-width="2"/>`;
+      s+=`<text x="73" y="${y-11}" text-anchor="middle" class="k" fill="${col}">${p.name} (${p.initVal})</text>`;
+      s+=`<text x="73" y="${y+6}" text-anchor="middle" class="n">ballot: ${p.ballot||'-'}</text>`;
+      s+=`<text x="73" y="${y+21}" text-anchor="middle" class="n">${p.phase}${p.phase==='accept'?' "'+p.curVal+'"':''}</text>`;
+    });
+    // Acceptors
+    accs.forEach((a,i)=>{
+      const y=ay[i], col=a.crashed?C.terra:a.accVal?C.teal:C.ink;
+      s+=`<g data-aid="${i}" style="cursor:pointer">`;
+      s+=`<rect x="360" y="${y-28}" width="164" height="56" rx="10" fill="${a.crashed?C.paper:C.card}" stroke="${col}" stroke-width="${a.accVal?2:1.5}" ${a.crashed?'stroke-dasharray="4 3"':''}/>`;
+      s+=`<text x="374" y="${y-8}" class="k" fill="${col}">${a.name}${a.crashed?' (crashed)':''}</text>`;
+      s+=`<text x="374" y="${y+9}" class="n">promised: ${a.promised||'-'}</text>`;
+      s+=`<text x="374" y="${y+22}" class="n">accepted: ${a.accVal?a.accVal+' @ b='+a.accBal:'-'}</text>`;
+      s+=`</g>`;
+    });
+    // Count bubbles on lines
+    s+=`<text x="244" y="20" text-anchor="middle" class="n">${queue.length} in-flight (click below to deliver)</text>`;
+    $('pxSvg').innerHTML=s;
+
+    const dropMode=$('pxDrop').checked;
+    const qEl=$('pxQ');
+    if(!queue.length){
+      qEl.innerHTML='<span style="font-size:13px;color:var(--muted)">No messages in flight. Click P1 or P2 prepare above.</span>';
+    } else {
+      qEl.innerHTML=queue.map(m=>{
+        const cls=dropMode?'pmsg drop':m.kind==='ACC'||m.kind==='ACCD'?'pmsg acc':m.kind==='PROM'||m.kind==='NACK'?'pmsg rep':'pmsg';
+        return `<button type="button" class="${cls}" data-mid="${m.id}">${msgLabel(m)}</button>`;
+      }).join('');
+    }
+  }
+
+  $('pxQ').addEventListener('click',e=>{
+    const b=e.target.closest('[data-mid]');
+    if(!b) return;
+    deliverMsg(+b.dataset.mid,$('pxDrop').checked);
+  });
+  $('pxSvg').addEventListener('click',e=>{
+    const g=e.target.closest('[data-aid]');
+    if(!g) return;
+    const a=accs[+g.dataset.aid];
+    a.crashed=!a.crashed;
+    lastNote=`${a.name} ${a.crashed?'crashed':'restarted'}.`;
+    draw();
+  });
+  $('pxDrop').onchange=draw;
+  $('pxP1').onclick=()=>{startPrepare(0);draw();};
+  $('pxP2').onclick=()=>{startPrepare(1);draw();};
+  $('pxReset').onclick=()=>{initPaxos();draw();};
+  $('pxCrash').onclick=()=>{accs[2].crashed=!accs[2].crashed;lastNote=`A3 ${accs[2].crashed?'crashed (2 of 3 alive, majority still holds)':'restarted'}.`;draw();};
+  $('pxNorm').onclick=()=>{
+    initPaxos(); startPrepare(0);
+    // Deliver P1 prep -> A1, A2 -> prom -> P1 -> acc -> A1, A2
+    const stepIds=()=>queue.map(m=>m.id);
+    for(const id of stepIds().slice(0,2)) deliverMsg(id,false);
+    for(const m of queue.filter(x=>x.kind==='PROM')) deliverMsg(m.id,false);
+    for(const m of queue.filter(x=>x.kind==='ACC').slice(0,2)) deliverMsg(m.id,false);
+    lastNote='Normal run: P1 gathered two promises and two accepts, choosing "blue" at ballot 1.';
+    draw();
+  };
+  $('pxDuel').onclick=()=>{
+    initPaxos();
+    startPrepare(0);
+    for(const m of queue.filter(x=>x.kind==='PREP').slice(0,2)) deliverMsg(m.id,false);
+    for(const m of queue.filter(x=>x.kind==='PROM')) deliverMsg(m.id,false);
+    // Before P1's accepts land, P2 prepares ballot 2 and preempts A1 & A2
+    startPrepare(1);
+    for(const m of queue.filter(x=>x.kind==='PREP' && x.b===2).slice(0,2)) deliverMsg(m.id,false);
+    for(const m of queue.filter(x=>x.kind==='PROM' && x.b===2)) deliverMsg(m.id,false);
+    // Deliver P1's stale accepts (rejected!)
+    for(const m of queue.filter(x=>x.kind==='ACC' && x.b===1).slice(0,2)) deliverMsg(m.id,false);
+    for(const m of queue.filter(x=>x.kind==='NACK')) deliverMsg(m.id,false);
+    // P1 immediately retries ballot 3 before P2's accepts land
+    startPrepare(0);
+    lastNote='Duel: P2 preempted P1 at b=2, P1 retried at b=3. Delivering prepares before accepts keeps livelock going.';
+    draw();
+  };
+
+  initPaxos(); draw();
+}
+
+/* ===== PART 6a: BREAKABLE RAFT ===== */
+{
+  const sim=createRaft({seed:9001,delay:15,jitter:0.25,tMin:150,tRange:150,hb:50,autoWriteMs:0});
+  for(let i=0;i<22;i++) sim.step(10);
+  let playing=!RM, lastT=0;
+  const svg=$('rfSvg'), logs=$('rfLogs'), playBtn=$('rfPlay'), partBtn=$('rfPart');
+
+  function syncSliders(){
+    sim.cfg.delay=+$('rfD').value;
+    sim.cfg.tMin=+$('rfMin').value;
+    sim.cfg.tRange=+$('rfRng').value;
+    $('rfDO').textContent=sim.cfg.delay+' ms';
+    $('rfMinO').textContent=sim.cfg.tMin+' ms';
+    $('rfRngO').textContent=sim.cfg.tRange+' ms';
+  }
+
+  function draw(){
+    renderRaftCluster(svg,logs,sim,540,230);
+    const maxTerm=Math.max(...sim.nodes.map(n=>n.term));
+    const ldrs=sim.nodes.filter(n=>n.state==='leader');
+    $('rfTerm').textContent='Term '+maxTerm;
+    $('rfTag').textContent=ldrs.length?('leader: '+ldrs.map(l=>l.name).join(', ')):'electing';
+    const sv=sim.safety;
+    $('rfInv').innerHTML=`<span>&le;1 leader/term: <b class="${sv.election?'pass':'fail'}">${sv.election?'PASS':'FAIL'}</b></span>`
+      +`<span>committed never lost: <b class="${sv.committed?'pass':'fail'}">${sv.committed?'PASS':'FAIL'}</b></span>`
+      +`<span>log matching: <b class="${sv.matching?'pass':'fail'}">${sv.matching?'PASS':'FAIL'}</b></span>`;
+  }
+
+  svg.addEventListener('click',e=>{
+    const g=e.target.closest('[data-nid]');
+    if(!g) return;
+    sim.toggleCrash(+g.dataset.nid);
+    draw();
+  });
+  playBtn.onclick=()=>{
+    playing=!playing;
+    playBtn.textContent=playing?'Pause':'Play';
+    playBtn.setAttribute('aria-pressed',playing);
+  };
+  partBtn.onclick=()=>{
+    const next=!sim.partitioned;
+    sim.setPartition(next);
+    partBtn.textContent=next?'Heal partition':'Partition 3 vs 2';
+    partBtn.setAttribute('aria-pressed',next);
+    draw();
+  };
+  $('rfWrite').onclick=()=>{
+    if(sim.partitioned){
+      sim.clientWrite(0);
+      sim.clientWrite(1);
+    } else {
+      sim.clientWrite();
+    }
+    draw();
+  };
+  $('rfReset').onclick=()=>{
+    sim.reset(9001);
+    syncSliders();
+    partBtn.textContent='Partition 3 vs 2';
+    partBtn.setAttribute('aria-pressed','false');
+    for(let i=0;i<22;i++) sim.step(10);
+    draw();
+  };
+  ['rfD','rfMin','rfRng'].forEach(id=>$(id).oninput=()=>{syncSliders();});
+  if(RM){playBtn.textContent='Play';playBtn.setAttribute('aria-pressed','false');}
+
+  function loop(ts){
+    if(!lastT) lastT=ts;
+    const dt=Math.min(50,ts-lastT);
+    lastT=ts;
+    if(playing){sim.step(dt/3);draw();}
+    requestAnimationFrame(loop);
+  }
+  syncSliders(); draw();
+  requestAnimationFrame(loop);
+}
+
+/* ===== PART 6b: CONTESTED ELECTIONS ===== */
+{
+  function simElections(m,d,w,trials){
+    const r=mkRng(777+m*31+d*17+w);
+    const n=m+1, maj=Math.floor(n/2)+1;
+    let contested=0, noLeader=0;
+    const t=new Float64Array(m);
+    for(let tr=0;tr<trials;tr++){
+      let minT=1e9, first=0;
+      for(let i=0;i<m;i++){
+        t[i]=r()*w;
+        if(t[i]<minT){minT=t[i];first=i;}
+      }
+      const cands=[first];
+      for(let i=0;i<m;i++){
+        if(i===first) continue;
+        const del=d*(0.5+r());
+        if(t[i]<minT+del) cands.push(i);
+      }
+      if(cands.length>1){
+        contested++;
+        // Count votes among non-candidates
+        const votes=new Int32Array(cands.length);
+        for(let c=0;c<cands.length;c++) votes[c]=1;
+        for(let i=0;i<m;i++){
+          if(cands.includes(i)) continue;
+          let bestC=0, bestArr=1e9;
+          for(let c=0;c<cands.length;c++){
+            const arr=t[cands[c]]+d*(0.5+r());
+            if(arr<bestArr){bestArr=arr;bestC=c;}
+          }
+          votes[bestC]++;
+        }
+        let maxV=0;
+        for(let c=0;c<cands.length;c++) if(votes[c]>maxV) maxV=votes[c];
+        if(maxV<maj) noLeader++;
+      } else {
+        // Single candidate gets all m surviving votes
+        if(m<maj) noLeader++;
+      }
+    }
+    return {contested:contested/trials,noLeader:noLeader/trials};
+  }
+
+  function draw(){
+    const w=+$('ceW').value, d=+$('ceD').value, m=+$('ceM').value;
+    $('ceWO').textContent=w+' ms';
+    $('ceDO').textContent=d+' ms';
+    $('ceMO').textContent=m+' followers';
+
+    const fNow=contestedFormula(m,d,w);
+    const sNow=simElections(m,d,w,4000);
+    $('ceBig').textContent=Math.round(fNow*100)+'%';
+
+    const L=46, R=518, T=16, B=196;
+    const xOf=x=>L+((x-20)/280)*(R-L);
+    const yOf=p=>B-p*(B-T);
+    let s='';
+    [0,0.25,0.5,0.75,1].forEach(p=>{
+      const y=yOf(p);
+      s+=`<line x1="${L}" y1="${y.toFixed(1)}" x2="${R}" y2="${y.toFixed(1)}" stroke="${C.line}"/>`;
+      s+=`<text x="${L-6}" y="${(y+4).toFixed(1)}" text-anchor="end" class="n">${Math.round(p*100)}%</text>`;
+    });
+    [20,80,150,220,300].forEach(x=>{
+      const px=xOf(x);
+      s+=`<text x="${px.toFixed(1)}" y="${B+16}" text-anchor="middle" class="n">${x} ms</text>`;
+    });
+    // Formula curve
+    let path='';
+    for(let x=20;x<=300;x+=4){
+      const px=xOf(x), py=yOf(contestedFormula(m,d,x));
+      path+=(x===20?'M':'L')+px.toFixed(1)+' '+py.toFixed(1)+' ';
+    }
+    s+=`<path d="${path}" fill="none" stroke="${C.c1}" stroke-width="2.2"/>`;
+    // Simulated dots at sample widths
+    const sampleW=[30,60,100,150,200,250,300];
+    for(const sw of sampleW){
+      const res=sw===w?sNow:simElections(m,d,sw,4000);
+      const px=xOf(sw);
+      s+=`<circle cx="${px.toFixed(1)}" cy="${yOf(res.contested).toFixed(1)}" r="4" fill="${C.c1}"/>`;
+      s+=`<circle cx="${px.toFixed(1)}" cy="${yOf(res.noLeader).toFixed(1)}" r="4" fill="${C.c2}"/>`;
+    }
+    // Current w marker
+    const cx=xOf(w);
+    s+=`<line x1="${cx.toFixed(1)}" y1="${T}" x2="${cx.toFixed(1)}" y2="${B}" stroke="${C.ink}" stroke-dasharray="3 3" opacity="0.5"/>`;
+    s+=`<circle cx="${cx.toFixed(1)}" cy="${yOf(fNow).toFixed(1)}" r="5.5" fill="${C.card}" stroke="${C.c1}" stroke-width="2.5"/>`;
+    $('ceSvg').innerHTML=s;
+
+    ms('ceMs',[
+      [(fNow*100).toFixed(1)+'%','formula contested'],
+      [(sNow.contested*100).toFixed(1)+'%','simulated contested (4k)'],
+      [(sNow.noLeader*100).toFixed(1)+'%','simulated no leader (4k)']
+    ]);
+  }
+  ['ceW','ceD','ceM'].forEach(id=>$(id).oninput=draw);
+  draw();
+}
+
+/* ===== PART 7a: GLOBAL FIBER MAP ===== */
+{
+  const FIBER_KM_MS=299.792458/1.4675; // 204.28788 km/ms
+  const CITIES=[
+    {id:'sf',name:'San Francisco',short:'SF',lat:37.77,lon:-122.42},
+    {id:'va',name:'Virginia',short:'VA',lat:39.04,lon:-77.49},
+    {id:'sp',name:'S\u00e3o Paulo',short:'SP',lat:-23.55,lon:-46.63},
+    {id:'du',name:'Dublin',short:'DUB',lat:53.35,lon:-6.26},
+    {id:'fr',name:'Frankfurt',short:'FRA',lat:50.11,lon:8.68},
+    {id:'tk',name:'Tokyo',short:'TYO',lat:35.68,lon:139.69},
+    {id:'sy',name:'Sydney',short:'SYD',lat:-33.87,lon:151.21}
+  ];
+  let active=new Set(['sf','va','du','fr','tk']);
+  let leader='va';
+  const cliEl=$('glCli');
+  cliEl.innerHTML=CITIES.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
+  cliEl.value='sf';
+
+  function distKm(a,b){
+    const R=6371, rad=Math.PI/180;
+    const dLat=(b.lat-a.lat)*rad, dLon=(b.lon-a.lon)*rad;
+    const s1=Math.sin(dLat/2), s2=Math.sin(dLon/2);
+    const h=s1*s1+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*s2*s2;
+    return 2*R*Math.asin(Math.min(1,Math.sqrt(h)));
+  }
+  function proj(lat,lon){return [(lon+180)/360*540, (90-lat)/180*270];}
+
+  // Minimal continent outlines in lon,lat polygons
+  const LAND=[
+    [[-168,66],[-140,70],[-95,70],[-60,55],[-75,35],[-82,25],[-105,20],[-124,42],[-148,60]],
+    [[-78,10],[-50,0],[-35,-8],[-42,-23],[-58,-38],[-68,-54],[-76,-42],[-80,-4]],
+    [[-10,36],[-8,44],[2,51],[10,55],[28,70],[40,65],[30,45],[22,37],[8,44],[0,38]],
+    [[-17,15],[10,36],[32,31],[42,12],[40,-10],[28,-33],[16,-34],[10,-5],[-5,5]],
+    [[38,65],[75,72],[135,70],[165,60],[142,42],[122,30],[105,10],[96,18],[78,8],[65,24],[45,28]],
+    [[114,-22],[130,-12],[145,-15],[153,-28],[146,-38],[132,-34],[115,-34]]
+  ];
+
+  function draw(){
+    if(!active.has(leader)) leader=[...active][0];
+    const rt=+$('glRt').value, bat=+$('glBat').value, cliId=cliEl.value;
+    $('glRtO').textContent=rt.toFixed(2)+'\u00d7';
+    $('glBatO').textContent=bat+(bat===1?' write':' writes');
+    $('glCliO').textContent=CITIES.find(c=>c.id===cliId).short;
+
+    const reps=CITIES.filter(c=>active.has(c.id));
+    const ldrObj=CITIES.find(c=>c.id===leader);
+    const cliObj=CITIES.find(c=>c.id===cliId);
+    const maj=Math.floor(reps.length/2)+1;
+
+    const legs=reps.map(c=>({
+      c,
+      km:distKm(ldrObj,c),
+      rtt:2*distKm(ldrObj,c)*rt/FIBER_KM_MS
+    })).sort((a,b)=>a.rtt-b.rtt);
+
+    const commitRtt=legs[maj-1].rtt;
+    const cliRtt=2*distKm(cliObj,ldrObj)*rt/FIBER_KM_MS;
+    const totalRtt=cliRtt+commitRtt;
+    const tps=Math.round((1000/Math.max(0.5,commitRtt))*bat);
+
+    $('glBig').textContent=commitRtt<1?'<1 ms':Math.round(commitRtt)+' ms';
+    $('glTag').textContent=`majority (${maj} of ${reps.length}) from ${ldrObj.short}`;
+
+    let s=`<rect x="0" y="0" width="540" height="270" fill="${C.paper}" rx="8"/>`;
+    for(const lon of [-120,-60,0,60,120]){
+      const x=proj(0,lon)[0];
+      s+=`<line x1="${x}" y1="0" x2="${x}" y2="270" stroke="${C.line}" stroke-width="0.6"/>`;
+    }
+    for(const lat of [-30,0,30,60]){
+      const y=proj(lat,0)[1];
+      s+=`<line x1="0" y1="${y}" x2="540" y2="${y}" stroke="${C.line}" stroke-width="0.6"/>`;
+    }
+    for(const poly of LAND){
+      const pts=poly.map(([lo,la])=>proj(la,lo).map(v=>v.toFixed(1)).join(',')).join(' ');
+      s+=`<polygon points="${pts}" fill="${C.band}" stroke="${C.line}" stroke-width="1"/>`;
+    }
+
+    const [lx,ly]=proj(ldrObj.lat,ldrObj.lon);
+    // Client link
+    if(cliObj.id!==ldrObj.id){
+      const [cx,cy]=proj(cliObj.lat,cliObj.lon);
+      s+=`<line x1="${cx.toFixed(1)}" y1="${cy.toFixed(1)}" x2="${lx.toFixed(1)}" y2="${ly.toFixed(1)}" stroke="${C.c3}" stroke-width="2" stroke-dasharray="5 3"/>`;
+    }
+    // Leader to replicas
+    legs.forEach((leg,i)=>{
+      if(leg.c.id===ldrObj.id) return;
+      const [x,y]=proj(leg.c.lat,leg.c.lon);
+      const inMaj=i<maj;
+      s+=`<line x1="${lx.toFixed(1)}" y1="${ly.toFixed(1)}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${inMaj?C.c1:C.muted}" stroke-width="${inMaj?2.2:1.2}" ${inMaj?'':'stroke-dasharray="3 4" opacity="0.55"'}/>`;
+    });
+
+    // City dots
+    for(const c of CITIES){
+      const [x,y]=proj(c.lat,c.lon);
+      const isRep=active.has(c.id), isLdr=c.id===leader;
+      s+=`<g data-cid="${c.id}" style="cursor:pointer">`;
+      if(isLdr) s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="12" fill="none" stroke="${C.c1}" stroke-width="2"/>`;
+      s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${isRep?6.5:4.5}" fill="${isLdr?C.c1:isRep?C.c3:C.card}" stroke="${isRep?C.ink:C.muted}" stroke-width="1.5"/>`;
+      if(isRep) s+=`<text x="${x.toFixed(1)}" y="${(y-10).toFixed(1)}" text-anchor="middle" class="n" style="fill:${C.ink};font-weight:600">${c.short}</text>`;
+      else s+=`<text x="${x.toFixed(1)}" y="${(y-8).toFixed(1)}" text-anchor="middle" class="n" opacity="0.7">${c.short}</text>`;
+      s+=`</g>`;
+    }
+    $('glSvg').innerHTML=s;
+
+    $('glLdr').innerHTML=reps.map(c=>`<button type="button" data-ldr="${c.id}" aria-pressed="${c.id===leader}">${c.short}</button>`).join('');
+    ms('glMs',[
+      [Math.round(commitRtt)+' ms','leader commit floor'],
+      [Math.round(totalRtt)+' ms','client write ('+cliObj.short+'\u2192'+ldrObj.short+')'],
+      [fmt(tps)+'/s','unpipelined writes/s'],
+      [legs[maj-1].c.short,'deciding quorum node']
+    ]);
+  }
+
+  $('glSvg').addEventListener('click',e=>{
+    const g=e.target.closest('[data-cid]');
+    if(!g) return;
+    const id=g.dataset.cid;
+    if(active.has(id)){if(active.size>1) active.delete(id);}
+    else active.add(id);
+    draw();
+  });
+  $('glLdr').addEventListener('click',e=>{
+    const b=e.target.closest('[data-ldr]');
+    if(!b) return;
+    leader=b.dataset.ldr;
+    draw();
+  });
+  ['glRt','glBat'].forEach(id=>$(id).oninput=draw);
+  cliEl.onchange=draw;
+  draw();
+}
+
+/* ===== PART 7b: LATENCY LADDER ===== */
+{
+  const ITEMS=[
+    {lab:'CPU cycle (0.3 ns)',lo:0.3e-9,hi:0.3e-9,hum:'1 s'},
+    {lab:'L1 cache (1 ns)',lo:1e-9,hi:1e-9,hum:'3 s'},
+    {lab:'Main memory (100 ns)',lo:100e-9,hi:100e-9,hum:'6 min'},
+    {lab:'SSD random read (100 \u00b5s)',lo:50e-6,hi:150e-6,hum:'2\u20136 days'},
+    {lab:'Same-DC RTT (0.5 ms)',lo:0.5e-3,hi:0.5e-3,hum:'19 days'},
+    {lab:'Cross-AZ RTT (1\u20135 ms)',lo:1e-3,hi:5e-3,hum:'1\u20136 mo'},
+    {lab:'SF \u2194 NYC fiber (40 ms)',lo:40e-3,hi:40e-3,hum:'4.2 yr',me:true},
+    {lab:'SF \u2194 Tokyo fiber (81 ms)',lo:81e-3,hi:81e-3,hum:'8.6 yr',me:true}
+  ];
+  const minL=Math.log10(0.3e-9), maxL=Math.log10(0.15);
+  $('ldRows').innerHTML=ITEMS.map(it=>{
+    const pLo=Math.max(2,((Math.log10(it.lo)-minL)/(maxL-minL))*100);
+    const pHi=Math.max(2,((Math.log10(it.hi)-minL)/(maxL-minL))*100);
+    const range=it.hi>it.lo;
+    return `<div class="row${it.me?' me':''}"><span>${it.lab}</span><div class="bar"><i style="width:${pLo.toFixed(1)}%"></i>${range?`<i class="rng" style="left:${pLo.toFixed(1)}%;width:${(pHi-pLo).toFixed(1)}%"></i>`:''}</div><em>${it.hum}</em></div>`;
+  }).join('');
+}
+
+/* ===== PART 8: NAKAMOTO VS EXACT ===== */
+{
+  function fmtProb(p){
+    const pct=p*100;
+    if(pct>=10) return pct.toFixed(1)+'%';
+    if(pct>=0.1) return pct.toFixed(2)+'%';
+    if(pct>=0.001) return pct.toFixed(3)+'%';
+    return pct.toExponential(1)+'%';
+  }
+  function blocksFor(fn,q,thresh){
+    for(let z=1;z<=60;z++) if(fn(q,z)<thresh) return z;
+    return '>60';
+  }
+  function draw(){
+    const q=+$('nkQ').value, z=+$('nkZ').value;
+    $('nkQO').textContent=Math.round(q*100)+'% ('+q.toFixed(2)+')';
+    $('nkZO').textContent=z+(z===1?' block':' blocks');
+
+    const pEx=exactPoWP(q,z), pNk=nakamotoP(q,z);
+    $('nkBig').textContent=fmtProb(pEx);
+
+    const L=54, R=518, T=18, B=234;
+    const minY=-5, maxY=0; // log10(prob): 1e-5 (0.001%) to 1 (100%)
+    const xOf=k=>L+((k-1)/19)*(R-L);
+    const yOf=p=>{
+      const lg=Math.max(minY,Math.min(maxY,Math.log10(Math.max(1e-12,p))));
+      return B-((lg-minY)/(maxY-minY))*(B-T);
+    };
+    let s='';
+    [0,-1,-2,-3,-4,-5].forEach(e=>{
+      const y=yOf(Math.pow(10,e));
+      s+=`<line x1="${L}" y1="${y.toFixed(1)}" x2="${R}" y2="${y.toFixed(1)}" stroke="${e===-3?C.ochre:C.line}" ${e===-3?'stroke-dasharray="4 3"':''}/>`;
+      const lab=e===0?'100%':e===-1?'10%':e===-2?'1%':e===-3?'0.1%':e===-4?'0.01%':'0.001%';
+      s+=`<text x="${L-6}" y="${(y+4).toFixed(1)}" text-anchor="end" class="n" ${e===-3?`fill="${C.ochre}"`:''}>${lab}</text>`;
+    });
+    [1,5,10,15,20].forEach(k=>{
+      s+=`<text x="${xOf(k).toFixed(1)}" y="${B+16}" text-anchor="middle" class="n">z=${k}</text>`;
+    });
+
+    let p1='', p2='';
+    for(let k=1;k<=20;k++){
+      const x=xOf(k);
+      p1+=(k===1?'M':'L')+x.toFixed(1)+' '+yOf(exactPoWP(q,k)).toFixed(1)+' ';
+      p2+=(k===1?'M':'L')+x.toFixed(1)+' '+yOf(nakamotoP(q,k)).toFixed(1)+' ';
+    }
+    s+=`<path d="${p2}" fill="none" stroke="${C.c2}" stroke-width="2" stroke-dasharray="5 3"/>`;
+    s+=`<path d="${p1}" fill="none" stroke="${C.c1}" stroke-width="2.4"/>`;
+
+    const cx=xOf(z);
+    s+=`<line x1="${cx.toFixed(1)}" y1="${T}" x2="${cx.toFixed(1)}" y2="${B}" stroke="${C.ink}" stroke-dasharray="3 3" opacity="0.45"/>`;
+    s+=`<circle cx="${cx.toFixed(1)}" cy="${yOf(pEx).toFixed(1)}" r="5" fill="${C.c1}"/>`;
+    s+=`<circle cx="${cx.toFixed(1)}" cy="${yOf(pNk).toFixed(1)}" r="4.5" fill="${C.c2}"/>`;
+    $('nkSvg').innerHTML=s;
+
+    const ratio=pNk>0?(pEx/pNk).toFixed(2)+'\u00d7':'-';
+    ms('nkMs',[
+      [fmtProb(pEx),'exact (Grunspan\u2013P\u00e9rez-Marco)'],
+      [fmtProb(pNk),'Nakamoto Poisson model'],
+      [ratio,'exact / Nakamoto'],
+      [blocksFor(exactPoWP,q,0.001)+' vs '+blocksFor(nakamotoP,q,0.001),'blocks for &lt;0.1% (exact vs Nak.)']
+    ]);
+  }
+  ['nkQ','nkZ'].forEach(id=>$(id).oninput=draw);
+  draw();
+}
+
+/* ===== PART 9a: FENCING TOKENS ===== */
+{
+  let fenced=false;
+  function draw(){
+    const pause=+$('fnP').value, lease=+$('fnL').value;
+    $('fnPO').textContent=pause+' s';
+    $('fnLO').textContent=lease+' s';
+
+    const wake=1+pause;
+    const expired=wake>lease;
+    const c2Grant=lease+0.5;
+    const c2Write=lease+1.5;
+    const c1Write=wake+0.5;
+    const tMax=Math.max(26,c1Write+2,c2Write+2);
+
+    if(!expired){
+      $('fnBig').textContent='Safe write';
+      $('fnTag').textContent='client 1 woke before lease expired';
+      $('fnTag').className='tag ok';
+    } else if(fenced){
+      $('fnBig').textContent='Stale write rejected';
+      $('fnTag').textContent='storage saw token 34, blocked 33';
+      $('fnTag').className='tag ok';
+    } else {
+      $('fnBig').textContent='Data corrupted';
+      $('fnTag').textContent='stale client 1 overwrote client 2';
+      $('fnTag').className='tag bad';
+    }
+
+    const L=74, R=518;
+    const xOf=t=>L+(t/tMax)*(R-L);
+    const lanes=[['Lock svc',36],['Client 1',86],['Client 2',136],['Storage',186]];
+    let s='';
+    for(const [lab,y] of lanes){
+      s+=`<text x="${L-8}" y="${y+4}" text-anchor="end" class="k" style="font-size:12px">${lab}</text>`;
+      s+=`<line x1="${L}" y1="${y}" x2="${R}" y2="${y}" stroke="${C.line}" stroke-width="1.5"/>`;
+    }
+    // Client 1 lease bar on Lock svc
+    s+=`<rect x="${xOf(0).toFixed(1)}" y="27" width="${(xOf(lease)-xOf(0)).toFixed(1)}" height="18" rx="4" fill="${C.c1}" opacity="0.22"/>`;
+    s+=`<text x="${((xOf(0)+xOf(lease))/2).toFixed(1)}" y="40" text-anchor="middle" class="n" fill="${C.c1}">lease 1 (tok 33)</text>`;
+    // Client 1 GC pause bar
+    s+=`<rect x="${xOf(1).toFixed(1)}" y="77" width="${(xOf(wake)-xOf(1)).toFixed(1)}" height="18" rx="4" fill="${C.c4}" opacity="0.35" stroke="${C.ochre}" stroke-dasharray="3 2"/>`;
+    s+=`<text x="${((xOf(1)+xOf(wake))/2).toFixed(1)}" y="90" text-anchor="middle" class="n" fill="${C.ochre}">GC pause (${pause}s)</text>`;
+
+    if(expired){
+      // Lease 2 grant
+      s+=`<line x1="${xOf(c2Grant).toFixed(1)}" y1="45" x2="${xOf(c2Grant).toFixed(1)}" y2="128" stroke="${C.c3}" stroke-width="1.8"/>`;
+      s+=`<text x="${(xOf(c2Grant)+5).toFixed(1)}" y="124" class="n" fill="${C.teal}">grant tok 34</text>`;
+      // Client 2 write
+      s+=`<line x1="${xOf(c2Write).toFixed(1)}" y1="136" x2="${xOf(c2Write).toFixed(1)}" y2="182" stroke="${C.c3}" stroke-width="2.2"/>`;
+      s+=`<circle cx="${xOf(c2Write).toFixed(1)}" cy="186" r="5.5" fill="${C.c3}"/>`;
+      s+=`<text x="${(xOf(c2Write)-8).toFixed(1)}" y="175" text-anchor="end" class="n" fill="${C.teal}">C2 write${fenced?' (34)':''}</text>`;
+      // Client 1 stale write
+      const col=fenced?C.ochre:C.terra;
+      const xC1=xOf(c1Write)+(Math.abs(xOf(c1Write)-xOf(c2Write))<8?6:0);
+      s+=`<line x1="${xC1.toFixed(1)}" y1="86" x2="${xC1.toFixed(1)}" y2="180" stroke="${col}" stroke-width="2.2" ${fenced?'stroke-dasharray="4 3"':''}/>`;
+      s+=`<circle cx="${xC1.toFixed(1)}" cy="186" r="5.5" fill="${fenced?C.card:C.terra}" stroke="${col}" stroke-width="2"/>`;
+      s+=`<text x="${Math.min(R-44,xC1).toFixed(1)}" y="206" text-anchor="middle" class="n" fill="${col}">${fenced?'33 < 34 blocked':'C1 overwrote!'}</text>`;
+    } else {
+      s+=`<line x1="${xOf(c1Write).toFixed(1)}" y1="86" x2="${xOf(c1Write).toFixed(1)}" y2="180" stroke="${C.c1}" stroke-width="2.2"/>`;
+      s+=`<circle cx="${xOf(c1Write).toFixed(1)}" cy="186" r="5.5" fill="${C.c1}"/>`;
+      s+=`<text x="${xOf(c1Write).toFixed(1)}" y="206" text-anchor="middle" class="n" fill="${C.c1}">C1 write ok</text>`;
+    }
+    $('fnSvg').innerHTML=s;
+
+    ms('fnMs',[
+      [wake+' s','client 1 wakes'],
+      [lease+' s','lease expires'],
+      [expired?(fenced?'34 > 33 (safe)':'CORRUPTED'):'valid lease','storage outcome']
+    ]);
+  }
+  $('fnOff').onclick=()=>{fenced=false;$('fnOff').setAttribute('aria-pressed','true');$('fnOn').setAttribute('aria-pressed','false');draw();};
+  $('fnOn').onclick=()=>{fenced=true;$('fnOff').setAttribute('aria-pressed','false');$('fnOn').setAttribute('aria-pressed','true');draw();};
+  ['fnP','fnL'].forEach(id=>$(id).oninput=draw);
+  draw();
+}
+
+/* ===== PART 9b: POSTGRES SYNCHRONOUS_STANDBY_NAMES ===== */
+{
+  let mode='ANY';
+  const sbys=[
+    {name:'s1',loc:'same AZ',rtt:0.8,up:true},
+    {name:'s2',loc:'neighbor region',rtt:14.0,up:true},
+    {name:'s3',loc:'nearby AZ',rtt:2.4,up:true},
+    {name:'s4',loc:'cross-continent',rtt:42.0,up:true}
+  ];
+
+  function draw(){
+    const k=+$('pgK').value, N=sbys.length;
+    $('pgKO').textContent=k+' of '+N;
+    $('pgSql').textContent=`synchronous_standby_names = '${mode} ${k} (${sbys.map(s=>s.name).join(', ')})'`;
+
+    const alive=sbys.filter(s=>s.up);
+    const blocked=alive.length<k;
+    let chosen=[];
+    if(!blocked){
+      if(mode==='FIRST') chosen=alive.slice(0,k);
+      else chosen=alive.slice().sort((a,b)=>a.rtt-b.rtt).slice(0,k);
+    }
+    const chosenSet=new Set(chosen.map(s=>s.name));
+    const lat=blocked?Infinity:Math.max(...chosen.map(s=>s.rtt));
+
+    if(blocked){
+      $('pgBig').textContent='Blocked';
+      $('pgTag').textContent=`only ${alive.length} connected, needs ${k}`;
+      $('pgTag').className='tag bad';
+    } else {
+      $('pgBig').textContent=lat.toFixed(1)+' ms';
+      $('pgTag').textContent=`${mode} ${k} waits for ${chosen.map(s=>s.name).join(', ')}`;
+      $('pgTag').className='tag ok';
+    }
+
+    $('pgGrid').innerHTML=sbys.map((s,i)=>{
+      const cls=!s.up?'sby down':chosenSet.has(s.name)?'sby wait':'sby idle';
+      const st=!s.up?'disconnected':chosenSet.has(s.name)?'sync wait':'async / spare';
+      return `<button type="button" class="${cls}" data-si="${i}"><b>${s.name}</b><span>${s.rtt.toFixed(1)} ms (${s.loc})</span><small>${st}</small></button>`;
+    }).join('');
+
+    const failReach=N-k+1;
+    ms('pgMs',[
+      [blocked?'indefinite':lat.toFixed(1)+' ms','commit flush latency'],
+      [(N-k)+' standby'+(N-k===1?'':'s'),'crashes tolerated (from 4)'],
+      [failReach+' of '+N,'failover reach (N \u2212 k + 1)']
+    ]);
+  }
+  $('pgAny').onclick=()=>{mode='ANY';$('pgAny').setAttribute('aria-pressed','true');$('pgFirst').setAttribute('aria-pressed','false');draw();};
+  $('pgFirst').onclick=()=>{mode='FIRST';$('pgAny').setAttribute('aria-pressed','false');$('pgFirst').setAttribute('aria-pressed','true');draw();};
+  $('pgK').oninput=draw;
+  $('pgGrid').addEventListener('click',e=>{
+    const b=e.target.closest('[data-si]');
+    if(!b) return;
+    sbys[+b.dataset.si].up=!sbys[+b.dataset.si].up;
+    draw();
+  });
+  draw();
+}
+
+/* ===== PRACTICE CARDS ===== */
+{
+  const q5=Math.floor(5/2)+1, f5=5-q5;
+  const q6=Math.floor(6/2)+1, f6=6-q6;
+  const byz2=3*2+1;
+  const nk5=(nakamotoP(0.1,5)*100).toFixed(3)+'%';
+  const ex5=(exactPoWP(0.1,5)*100).toFixed(3)+'%';
+  const ex6=(exactPoWP(0.1,6)*100).toFixed(3)+'%';
+  const pgReach=4-2+1;
+
+  const QS=[
+    {q:'You expand a 5-node Raft cluster to 6 nodes. How many server crashes can the cluster now tolerate?',
+     opts:['3 crashes','2 crashes (same as 5)','1 crash'],ok:1,
+     why:`A 5-node cluster has majority ${q5} and tolerates ${f5} crashes. Adding a 6th node raises the majority to ${q6}, so it still tolerates only 6 \u2212 ${q6} = ${f6} crashes while adding another machine that can fail.`},
+    {q:'To tolerate f = 2 Byzantine (lying) nodes using spoken messages alone, what is the minimum cluster size?',
+     opts:['5 machines','6 machines','7 machines'],ok:2,
+     why:`Byzantine agreement requires n \u2265 3f + 1 so two quorums of size n \u2212 f overlap in at least f + 1 nodes (leaving at least one honest witness). For f = 2, that is 3(2) + 1 = ${byz2} machines.`},
+    {q:'An attacker holds 10% of proof-of-work hash power (q = 0.1). How many confirmations push catch-up odds below 0.1% under Nakamoto\'s model versus the exact Grunspan\u2013P\u00e9rez-Marco formula?',
+     opts:['5 blocks (Nakamoto) vs 6 blocks (exact)','6 blocks under both models','3 blocks (Nakamoto) vs 5 blocks (exact)'],ok:0,
+     why:`At z = 5, Nakamoto's Poisson formula gives ${nk5} (under 0.1%), whereas the exact formula gives ${ex5} (still above 0.1%). At z = 6, the exact probability drops to ${ex6}.`},
+    {q:'Postgres runs synchronous_standby_names = \'ANY 2 (s1, s2, s3, s4)\'. If the primary dies, how many of the 4 standbys must failover contact to be certain it sees every acknowledged commit?',
+     opts:['2 standbys','3 standbys','All 4 standbys'],ok:1,
+     why:`Every acknowledged commit sits on at least k = 2 of N = 4 standbys. By quorum overlap, failover must contact at least N \u2212 k + 1 = 4 \u2212 2 + 1 = ${pgReach} standbys (2 + 3 = 5 > 4) and promote the furthest ahead.`}
+  ];
+  const el=$('pq');
+  QS.forEach(item=>{
+    const card=document.createElement('div'); card.className='card pq';
+    card.innerHTML=`<p><b>${item.q}</b></p><div class="opts">${item.opts.map((o,i)=>`<button type="button" data-i="${i}">${o}</button>`).join('')}</div><div class="ans" hidden></div>`;
+    const ans=card.querySelector('.ans');
+    card.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      const i=+b.dataset.i;
+      card.querySelectorAll('button').forEach((x,j)=>{x.classList.toggle('ok',j===item.ok);x.classList.toggle('no',j===i&&j!==item.ok)});
+      ans.innerHTML=`<b>${i===item.ok?'Right.':'Not quite.'}</b> ${item.why}`;
+      ans.hidden=false;
+    });
+    el.appendChild(card);
+  });
+}
+
+/* ===== TOC SCROLL HIGHLIGHT ===== */
+{
+  const links=[...document.querySelectorAll('#toc a')];
+  const map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
+  const io=new IntersectionObserver(es=>{
+    es.forEach(e=>{
+      if(e.isIntersecting){
+        links.forEach(a=>a.classList.remove('on'));
+        const a=map.get(e.target.id);
+        if(a) a.classList.add('on');
+      }
+    });
+  },{rootMargin:'-45% 0px -50% 0px'});
+  map.forEach((_,id)=>{const el=$(id); if(el) io.observe(el)});
+}
+}
+</script>
+</body>
+</html>

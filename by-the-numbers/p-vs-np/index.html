@@ -1,0 +1,2288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>P vs NP by the Numbers | Ashita AI</title>
+<link rel="icon" href="/assets/images/favicon.ico">
+<link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
+<meta name="description" content="Packing workloads onto servers is provably NP-hard, yet greedy rules come within a few percent of optimal every day. Explore combinatorial explosion, reductions, bin packing, cluster stranding, a live SAT solver and Impagliazzo's five worlds.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;
+--paper:#f5f6f0;--card:#fbfbf8;
+--ink:#141824;--muted:#555a6c;
+--line:#dad7cf;
+--indigo:#4350b6;--navy:#2c4a6e;--night:#0a0e21;--accent:#2C4A6E;
+--c1:#4856bd;--c2:#c25237;--c3:#008e95;
+--c4:#d09033;--c5:#a5458a;--c6:#4e9a52;
+--terra-t:#a7391e;--teal-t:#00747a;--ochre-t:#915c08;
+--plum-t:#913378;--sage-t:#2f7434;--band:#ecede6;
+--font-display:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+--font-mono:var(--font-display)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;padding-top:env(safe-area-inset-top,0px);background:var(--paper);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--font-display);font-weight:600;letter-spacing:-.02em;line-height:1.25;text-wrap:balance;margin:0 0 .45em}
+h1{font-size:clamp(26px,5vw,36px)}
+h2{font-size:clamp(20px,3.4vw,24px)}
+h3{font-size:17px;letter-spacing:-.01em;margin-top:1.3em}
+p{margin:0 0 1em;max-width:66ch}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--indigo);outline-offset:2px}
+.mono,.big,.ms b,output,.stats b,.tl b,.eq{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.gutter{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.site-nav{max-width:1240px;margin:0 auto;padding:1rem 0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.site-nav img{height:64px;width:auto;display:block}
+.site-nav ul{list-style:none;margin:0 0 0 auto;padding:0;display:flex;gap:1.5rem;flex-wrap:wrap;max-width:none}
+.site-nav li{margin:0}
+.site-nav a{color:#000;font-family:var(--font-mono);font-size:14px;font-weight:500;text-decoration:underline}
+.site-nav a:hover{color:var(--accent)}
+.band{padding-block:clamp(32px,4.5vw,68px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));border-top:1px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{border-top:0;padding-top:clamp(20px,3vw,36px);padding-bottom:20px}
+.hero .top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:10px 44px;align-items:start}
+.hero .top>.head{grid-column:1/-1}
+.series{font:500 12px/1.4 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
+.series a{color:var(--accent);text-decoration:underline}
+.deck{font-size:18px;line-height:1.55;color:var(--ink);max-width:62ch}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px;margin-top:6px}
+.stats div{border-top:2px solid var(--ink);padding-top:8px}
+.stats b{display:block;font-weight:700;font-size:26px;line-height:1.15;color:var(--ink);white-space:nowrap}
+.stats span{font-size:14px;color:var(--muted);display:block;line-height:1.4}
+.herofig{margin-top:24px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:16px 18px}
+.heroviz{position:relative;height:210px;background:var(--paper);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:10px}
+.heroviz svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.heroctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hro{display:flex;flex-wrap:wrap;gap:8px 24px;font-family:var(--font-mono);font-size:13.5px;color:var(--muted);margin:10px 0 0;line-height:1.5}
+.hro b{color:var(--ink);font-size:15px}
+.hnote{font-size:13.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin:10px 0 0;max-width:none}
+/* nav */
+.toc{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;gap:2px;overflow-x:auto;padding:7px max(16px,env(safe-area-inset-left,0px));background:var(--paper);border-bottom:1px solid var(--line);scrollbar-width:thin}
+.toc a{flex:none;color:var(--muted);text-decoration:none;font-size:14.5px;padding:0 11px;min-height:44px;display:inline-flex;align-items:center;border-radius:8px;white-space:nowrap}
+.toc a:hover,.toc a:focus-visible{background:var(--card);color:var(--ink)}
+.toc a.on{background:var(--card);color:var(--ink);box-shadow:inset 0 -2px 0 var(--indigo)}
+/* layout */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:clamp(24px,4vw,56px);align-items:start}
+.tool{border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.4vw,24px);background:var(--card)}
+.tool h3:first-child{margin-top:0}
+.tool+.tool{margin-top:18px}
+.part{font-family:var(--font-mono);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--indigo);margin:0 0 6px}
+.res{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-bottom:6px}
+.big{font-weight:700;font-size:clamp(28px,4vw,42px);line-height:1.05;letter-spacing:-.03em;white-space:nowrap}
+.tag{font-weight:600;color:var(--indigo)}
+.sub{font-size:15px;color:var(--muted);margin:0 0 8px}
+.ms{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.4em,1fr));gap:8px 14px;margin:10px 0 4px}
+.ms div{border-top:1px solid var(--line);padding-top:6px}
+.ms b{display:block;font-size:17px;line-height:1.25;white-space:normal;overflow-wrap:break-word}
+.ms span{font-size:13.5px;color:var(--muted);line-height:1.35;display:block}
+.ctl{display:grid;grid-template-columns:minmax(0,10.5em) minmax(0,1fr) 6.2em;align-items:center;gap:4px 12px;margin:2px 0}
+.ctl label{font-size:15px}
+.ctl output{text-align:right;white-space:nowrap;font-weight:600;font-size:15px}
+input[type=range]{width:100%;height:44px;accent-color:var(--indigo);cursor:pointer;margin:0}
+input[type=text]{width:100%;font:500 15px var(--font-mono);min-height:42px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+.pre{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 6px}
+button,select{font:500 14.5px Inter,sans-serif;min-height:40px;padding:0 13px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+button:hover,select:hover{border-color:var(--indigo)}
+button[aria-pressed=true]{border-color:var(--indigo);background:color-mix(in srgb,var(--indigo) 10%,var(--paper));box-shadow:inset 0 0 0 1px var(--indigo);color:var(--ink);font-weight:600}
+button.pri{background:color-mix(in srgb,var(--indigo) 13%,var(--paper));border-color:var(--indigo);font-weight:600}
+.fig{position:relative;min-height:240px;margin-top:10px}
+.fig.tall{min-height:290px}
+.fig.short{min-height:190px}
+.fig.med{min-height:220px}
+.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+svg text{font:12.5px Inter,sans-serif;fill:var(--muted)}
+svg text.n{font-family:var(--font-mono);font-size:11.5px}
+svg text.k{fill:var(--ink);font-weight:600}
+.eq{font-size:14.5px;line-height:1.5;background:var(--card);border-left:3px solid var(--indigo);padding:10px 14px;border-radius:0 8px 8px 0;margin:0 0 1em;overflow-x:auto}
+details.aside{border:1px solid var(--line);border-radius:10px;background:var(--card);margin:0 0 1em;max-width:66ch}
+details.aside summary{cursor:pointer;padding:12px 14px;font-weight:600;min-height:44px;color:var(--indigo)}
+details.aside>div{padding:0 14px 6px}
+details.aside p{font-size:15.5px}
+.note{font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin:12px 0 0;max-width:none}
+.note b{color:var(--ink);font-weight:600}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px;color:var(--muted);margin:8px 0 0}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.key i{display:inline-block;width:14px;height:10px;border-radius:2px}
+.key i.ln{width:18px;height:3px;border-radius:2px}
+.key i.dash{width:18px;height:0;border-top:2px dashed var(--muted);border-radius:0}
+.key i.idle{background:transparent;border:1.5px dashed var(--muted)}
+.flag{display:inline-block;font:600 11.5px/1.35 var(--font-mono);letter-spacing:.02em;padding:1px 8px;border-radius:999px;border:1px solid color-mix(in srgb,var(--ochre-t) 42%,var(--line));background:color-mix(in srgb,var(--c4) 12%,var(--paper));color:var(--ochre-t);vertical-align:1px;white-space:nowrap}
+.flag.ok{color:var(--teal-t);border-color:color-mix(in srgb,var(--teal-t) 42%,var(--line));background:color-mix(in srgb,var(--c3) 12%,var(--paper))}
+.flag.open{color:var(--terra-t);border-color:color-mix(in srgb,var(--terra-t) 42%,var(--line));background:color-mix(in srgb,var(--c2) 10%,var(--paper))}
+/* Sudoku grid */
+.sgrid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));width:min(100%,350px);aspect-ratio:1/1;border:2px solid var(--ink);border-radius:6px;overflow:hidden;margin:10px 0;background:var(--card)}
+.scell{position:relative;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:center}
+.scell:nth-child(9n){border-right:0}
+.scell:nth-child(n+73){border-bottom:0}
+.scell.br{border-right:2px solid var(--ink)}
+.scell.bb{border-bottom:2px solid var(--ink)}
+.scell input{width:100%;height:100%;border:0;background:transparent;text-align:center;font:600 18px var(--font-mono);color:var(--indigo);padding:0;caret-color:var(--indigo)}
+.scell input:focus{background:color-mix(in srgb,var(--indigo) 10%,var(--card));outline:none}
+.scell.giv{background:var(--band)}
+.scell.giv input{color:var(--ink);font-weight:700;cursor:default}
+.scell.err{background:color-mix(in srgb,var(--c2) 20%,var(--card))}
+.scell.err input{color:var(--terra-t)}
+.sgrid.mini{width:min(100%,270px)}
+.sgrid.mini .scell{font:600 14px var(--font-mono);color:var(--indigo)}
+.sgrid.mini .scell.giv{color:var(--ink);font-weight:700}
+.sstat{font-family:var(--font-mono);font-size:13.5px;margin:4px 0 8px;color:var(--muted)}
+.sstat.ok{color:var(--teal-t);font-weight:600}
+.sstat.err{color:var(--terra-t);font-weight:600}
+/* Draggable item editor */
+.bar-ed{display:flex;align-items:flex-end;gap:3px;height:110px;padding:8px 8px 4px;background:var(--paper);border:1px solid var(--line);border-radius:10px;margin:8px 0;user-select:none;touch-action:none}
+.bar-ed .ib{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;cursor:ns-resize;position:relative;border-radius:4px}
+.bar-ed .ib:focus-visible{outline:2px solid var(--indigo);outline-offset:1px}
+.bar-ed .ib i{display:block;width:100%;background:color-mix(in srgb,var(--c1) 72%,var(--paper));border:1px solid var(--c1);border-radius:3px 3px 0 0;transition:background .1s}
+.bar-ed .ib:hover i,.bar-ed .ib:focus i{background:var(--c1)}
+.bar-ed .ib em{font:500 9.5px/1.1 var(--font-mono);color:var(--muted);font-style:normal;margin-top:3px}
+/* World card */
+.wcard{border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:14px 16px;margin-top:10px}
+.wcard h4{font-family:var(--font-display);font-size:17px;margin:0 0 4px}
+.wcard .wsub{font-size:14.5px;color:var(--muted);margin:0 0 10px}
+.wpills{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.wpill{font:600 12px/1.3 var(--font-mono);padding:3px 9px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted)}
+.wpill.yes{color:var(--teal-t);border-color:color-mix(in srgb,var(--teal-t) 45%,var(--line));background:color-mix(in srgb,var(--c3) 10%,var(--card))}
+.wpill.no{color:var(--terra-t);border-color:color-mix(in srgb,var(--terra-t) 38%,var(--line));background:color-mix(in srgb,var(--c2) 8%,var(--card))}
+.wroles{display:grid;gap:8px}
+.wrole{border-top:1px solid var(--line);padding-top:8px}
+.wrole b{display:block;font-family:var(--font-mono);font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--indigo);margin-bottom:2px}
+.wrole p{margin:0;font-size:14.5px;max-width:none}
+/* Table */
+.tblw{overflow-x:auto;margin-top:8px}
+table.t{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0 4px}
+table.t th,table.t td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.t th{font-weight:600;color:var(--muted);font-size:12.5px;font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.04em}
+table.t td.d{font-family:var(--font-mono);white-space:nowrap;font-size:13px;color:var(--muted)}
+/* Cards, Practice, Timeline, Sources, Footer */
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card h3{margin:0 0 6px}
+.card p{font-size:15.5px;margin:0}
+.q{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.pq .opts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.pq button.ok{border-color:var(--teal-t);background:color-mix(in srgb,var(--c3) 12%,var(--paper));box-shadow:inset 0 0 0 1px var(--teal-t)}
+.pq button.no{border-color:var(--terra-t)}
+.pq .ans{font-size:15px;border-top:1px solid var(--line);padding-top:10px;margin-top:8px}
+.pq .ans b{color:var(--teal-t)}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:18px;padding:13px 0;border-top:1px solid var(--line)}
+.tl b{font-size:19px;line-height:1.15;color:var(--indigo)}
+.tl p{margin:0;font-size:15.5px}
+.tl strong{display:block;margin-bottom:2px}
+.books p{max-width:72ch}
+.src{font-size:14px;columns:2 340px;column-gap:40px;padding-left:1.3em}
+.src li{margin-bottom:6px;break-inside:avoid}
+.verified{font-size:14.5px;color:var(--muted);margin-top:14px;max-width:none}
+.more{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;max-width:none;margin:18px 0 0;border-top:1px solid var(--line);padding-top:12px}
+.more .grp{font:500 12px/1 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);flex-basis:100%;margin-top:10px}
+.more .grp:first-child{margin-top:0}
+footer.site-foot{background:transparent;color:var(--ink);font-size:14px;border-top:1px solid #000;padding-block:2rem}
+.site-foot .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px}
+.site-foot p{margin:0;max-width:none}
+.site-foot a{color:var(--accent)}
+aside.sidebar{background:var(--card,var(--surface,#fff));border:1px solid var(--line,#d8dad0);border-left:3px solid var(--accent,var(--indigo,#2C4A6E));border-radius:0 10px 10px 0;padding:13px 16px;margin:1.1em 0 1.3em;max-width:66ch;font-size:14.5px;line-height:1.58}
+aside.sidebar .sb-k{font:600 11.5px/1.3 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--accent,var(--indigo,#2C4A6E));margin:0 0 8px}
+aside.sidebar dl{margin:0;display:grid;gap:7px}
+aside.sidebar .sb-row{margin:0}
+aside.sidebar dt{display:inline;font-weight:600;color:var(--ink,#141824)}
+aside.sidebar dt::after{content:": ";color:var(--muted,#555);font-weight:400}
+aside.sidebar dd{display:inline;margin:0;color:var(--muted,#555)}
+aside.sidebar p{margin:0 0 .55em;font-size:14.5px;max-width:none;color:var(--muted,#555)}
+aside.sidebar p:last-child{margin-bottom:0}
+@media(max-width:900px){.two,.hero .top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.ctl{grid-template-columns:minmax(0,1fr) 6.0em}.ctl input{grid-column:1/-1;grid-row:2}.stats b{font-size:22px}.deck{font-size:17px}body{font-size:16px}.tl li{grid-template-columns:3.8em minmax(0,1fr);gap:12px}.tl b{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+@media print{.toc{display:none}.band{break-inside:auto;padding-block:16px}.tool,.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="gutter"><div class="site-nav">
+  <a href="/" style="border:none"><img src="/assets/images/ashita.jpg" alt="Ashita AI"></a>
+  <ul>
+    <li><a href="/">Home</a></li>
+    <li><a href="/blog/">Blog</a></li>
+    <li><a href="/by-the-numbers/">By the Numbers</a></li>
+    <li><a href="/about/">About</a></li>
+    <li><a href="/contact/">Contact</a></li>
+  </ul>
+</div></header>
+
+<header class="band hero" id="top">
+<div class="wrap">
+<div class="top">
+<div class="head">
+<p class="series"><a href="/by-the-numbers/">By the Numbers</a> / P vs NP</p>
+<h1>P vs NP by the Numbers</h1>
+</div>
+<div>
+<p class="deck">In March 1956 Kurt Gödel wrote to John von Neumann with a strange question: could a machine find a mathematical proof roughly as fast as it could check one? Von Neumann never answered. Seventy years later the question has a name, a million-dollar prize and no answer, and you meet it every time a scheduler decides which server gets the next workload.</p>
+<p class="deck">Packing workloads onto machines is provably hard, so hard that no fast algorithm can even promise to come close unless P = NP. And yet simple greedy rules do it within a few percent of perfect, every day. This page is about both halves of that.</p>
+</div>
+<div class="stats">
+<div><b>8 × 10<sup>67</sup></b><span>Orderings of a shuffled deck, 52!. Shuffle once a second since the Big Bang and you have tried 1 in 10<sup>50</sup> of them.</span></div>
+<div><b>11/9</b><span>First Fit Decreasing never uses more than 11/9 of the optimal bins, plus 6/9 of a bin: 11 hosts where 9 would do.</span></div>
+<div><b>3/2</b><span>No fast algorithm can promise better than 1.5 × optimal unless P = NP. The proof fits on an index card.</span></div>
+<div><b>$1,000,000</b><span>Clay's prize for settling P vs NP, on offer since May 2000. Of the seven Millennium prizes, only one has been awarded.</span></div>
+</div>
+</div>
+<div class="herofig">
+<div class="heroctl" id="hPol">
+  <button type="button" data-hp="least" aria-pressed="false">LeastAllocated (spread)</button>
+  <button type="button" data-hp="ff" aria-pressed="true">First Fit</button>
+  <button type="button" data-hp="bf" aria-pressed="false">Best Fit</button>
+  <button type="button" data-hp="ffd" aria-pressed="false">First Fit Decreasing</button>
+  <button type="button" data-hp="drf" aria-pressed="false">Dominant-Resource Fit</button>
+  <button type="button" id="hNew" class="pri" style="margin-left:auto">New workload</button>
+</div>
+<div class="hro" id="hRead" aria-live="polite"></div>
+<div class="heroviz"><svg id="hSvg" viewBox="0 0 800 200" role="img" aria-label="Sixteen cluster hosts showing CPU and memory utilization bars, stranded capacity, and idle hosts"></svg></div>
+<div class="key">
+  <span><i style="background:var(--c1)"></i>CPU</span>
+  <span><i style="background:var(--c3)"></i>memory</span>
+  <span><i style="background:var(--c2)"></i>stranded: free, but unusable</span>
+  <span><i class="idle"></i>host idle, could sleep</span>
+</div>
+<p class="hnote">Sixteen hosts of 64 cores and 256 GiB. Each column is a host: left bar CPU requested, right bar memory. The lower bound is total demand divided by host size, rounded up; no placement can beat it. Toy workloads, seeded.</p>
+</div>
+</div>
+</header>
+
+<nav class="toc" aria-label="Sections" id="toc"><a href="#explode">Explosion</a><a href="#check">Check vs find</a><a href="#reduce">Reductions</a><a href="#offline">Offline</a><a href="#online">Online</a><a href="#servers">Servers</a><a href="#routine">In practice</a><a href="#proof">A proof</a><a href="#recent">Recent</a><a href="#practice">Practice</a><a href="#changed">What changed</a><a href="#open">Open questions</a><a href="#reading">Reading</a><a href="#sources">Sources</a></nav>
+
+<main>
+<!-- PART 1 -->
+<section class="band" id="explode"><div class="wrap two">
+<div>
+<p class="part">Part 1 · Combinatorial explosion</p>
+<h2>Some problems get harder slowly. Some explode.</h2>
+<p>In 1954 three mathematicians at the RAND Corporation, George Dantzig, Ray Fulkerson and Selmer Johnson, solved a 49-city tour of the United States, one city in each of the 48 states plus Washington, D.C., with a linear program worked largely by hand, and proved that nobody could find a shorter one. What they did not do was check every route. Nobody could, then or now, and the reason is the first number on this page.</p>
+<p>Count the ways to visit <i>n</i> cities and come home. Pick a starting city; the next stop has <i>n</i> − 1 choices, the one after <i>n</i> − 2, and so on, and each loop can be driven in either direction, so there are (<i>n</i> − 1)!/2 distinct tours. Fifteen cities give 43,589,145,600 of them. A laptop core checking a billion tours a second gets through that in 44 seconds, which feels fine.</p>
+<p>Add five cities and the count grows 1.4 million times, to 6.1 × 10<sup>16</sup>; the same core now needs 1.9 years. At thirty cities it is 4.4 × 10<sup>30</sup> tours, and the core would need about 10,000 times the age of the universe. Buying the fastest machine on the planet does not rescue you. LineShine, at the top of November's TOP500 list, runs 2.2 × 10<sup>18</sup> floating-point operations a second. Even if one operation checked a whole tour, which is generous by a factor of a hundred or so, thirty cities would take it about 64,000 years.</p>
+<p>That is the difference between a polynomial and an exponential. Doubling a list you sort costs a bit more than double the time. Adding one city to a tour multiplies the work by the number of cities. Faster hardware buys a fixed number of extra cities, and the number is small: a machine a billion times faster than a laptop core handles about six more before it too hits the age of the universe.</p>
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">Growth rates</div>
+<dl>
+<div class="sb-row"><dt>Polynomial time</dt><dd>Running time bounded by a fixed power of input size, such as <i>n</i><sup>2</sup> or <i>n</i><sup>3</sup>. Doubling the input multiplies runtime by a fixed constant.</dd></div>
+<div class="sb-row"><dt>Exponential time</dt><dd>Running time like 2<sup><i>n</i></sup> where the input size sits in the exponent. Adding one item doubles the work.</dd></div>
+<div class="sb-row"><dt>Factorial growth</dt><dd>Orderings grow as <i>n</i>!, faster than any fixed exponential <i>c</i><sup><i>n</i></sup>; adding one city multiplies the count of tours by <i>n</i> − 1.</dd></div>
+</dl>
+</aside>
+<details class="aside"><summary>Aside: what "polynomial" means, with a mortgage</summary><div>
+<p>Call an algorithm polynomial if its running time is at most some fixed power of the input size, <i>n</i><sup>2</sup> or <i>n</i><sup>3</sup> or even <i>n</i><sup>10</sup>. Exponential means a fixed number raised to the input size, like 2<sup><i>n</i></sup>. The economist's version: a polynomial is simple interest on the size of your problem, an exponential is compound interest. Compound interest at any positive rate eventually beats simple interest at any rate. The line is drawn at polynomial, rather than at "fast", because it survives changes of hardware and programming language: anything polynomial on one reasonable machine is polynomial on all of them.</p>
+</div></details>
+</div>
+<div class="tool" aria-live="polite">
+<h3>The growth race: pick n and watch each count</h3>
+<div class="ctl"><label for="p1N">n (items or cities)</label><input type="range" id="p1N" min="5" max="35" step="1" value="20"><output id="p1NO">20</output></div>
+<div class="pre" id="p1Hw">
+  <button type="button" data-rate="1e9" aria-pressed="true">Laptop core (10<sup>9</sup>/s)</button>
+  <button type="button" data-rate="1e14" aria-pressed="false">GPU cluster (10<sup>14</sup>/s)</button>
+  <button type="button" data-rate="2.2e18" aria-pressed="false">LineShine (2.2 × 10<sup>18</sup>/s)</button>
+</div>
+<div class="res"><span class="big" id="p1Big">1.93 years</span><span class="tag" id="p1Tag">to check every tour of 20 cities</span></div>
+<div class="fig tall"><svg id="p1Svg" viewBox="0 0 560 270" role="img" aria-label="Logarithmic chart comparing n squared, 2 to the n, n factorial, and tours against universe-age checks"></svg></div>
+<div class="key">
+  <span><i class="ln" style="background:var(--c3)"></i>n<sup>2</sup></span>
+  <span><i class="ln" style="background:var(--c4)"></i>2<sup>n</sup></span>
+  <span><i class="ln" style="background:var(--c2)"></i>n!</span>
+  <span><i class="ln" style="background:var(--c1)"></i>tours (n−1)!/2</span>
+  <span><i class="dash" style="border-color:var(--ink)"></i>checks possible since the Big Bang at this speed</span>
+</div>
+<div class="ms" id="p1Ms"></div>
+<p class="note"><b>Toy assumptions:</b> one check per tour or subset per tick, no cleverness. Age of the universe 13.8 billion years (4.4 × 10<sup>17</sup> s). Counts are computed with logarithms, so they stay exact to 3 figures past 10<sup>300</sup>.</p>
+</div>
+</div></section>
+
+<!-- PART 2 -->
+<section class="band" id="check"><div class="wrap two">
+<div>
+<p class="part">Part 2 · Easy to check, hard to find</p>
+<h2>Checking a Sudoku takes 243 glances. Finding one is another matter.</h2>
+<p>Gödel's letter, dated 20 March 1956, came to light only around 1989. In it he imagines a machine that, given a statement and a number <i>n</i>, decides whether the statement has a proof of length <i>n</i>. Checking a proposed proof is mechanical. The question was how fast the machine could <i>find</i> one, and he noted that if the time grew only like <i>n</i> or <i>n</i><sup>2</sup>, the mental work of a mathematician on yes-or-no questions "could be completely replaced by a machine".</p>
+<p>The question got its modern form fifteen years later, twice. Stephen Cook presented "The complexity of theorem-proving procedures" at the STOC conference in May 1971. Leonid Levin reached the same idea independently and published a two-page paper in 1973. In between, Richard Karp showed in 1972 that 21 everyday problems, from scheduling to graph coloring, were all equally hard in a precise sense. That paper is why a scheduler author should care.</p>
+<p>Here is the idea in plain words. <b>P</b> is the set of yes-or-no questions a computer can answer in polynomial time. <b>NP</b> is the set where, if the answer is yes, there is a short certificate you can check in polynomial time: a filled-in Sudoku, a proposed tour under some length, a placement of workloads that fits. Every problem in P is in NP, because you can ignore the certificate and solve it. The open question is whether the reverse holds: whether every problem whose answer is easy to check is also easy to solve.</p>
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">Complexity classes</div>
+<dl>
+<div class="sb-row"><dt>P</dt><dd>Decision problems solvable by a deterministic algorithm in polynomial time (at most <i>n</i><sup><i>k</i></sup> steps for some fixed <i>k</i>).</dd></div>
+<div class="sb-row"><dt>NP</dt><dd>Decision problems whose "yes" answers can be verified in polynomial time once a short proof or solution is handed to you.</dd></div>
+<div class="sb-row"><dt>Certificate</dt><dd>The short witness handed to the verifier, such as a completed grid, a route under budget, or a valid bin assignment.</dd></div>
+</dl>
+</aside>
+<details class="aside"><summary>Aside: P and NP formally, with an auditor</summary><div>
+<p>A language <i>L</i> is in <b>P</b> if some deterministic Turing machine decides membership in <i>L</i> in at most <i>n</i><sup><i>k</i></sup> steps for inputs of length <i>n</i>, for some fixed <i>k</i>. <i>L</i> is in <b>NP</b> if there is a polynomial-time verifier <i>V</i> and a polynomial <i>p</i> such that <i>x</i> ∈ <i>L</i> exactly when some certificate <i>y</i> of length at most <i>p</i>(|<i>x</i>|) makes <i>V</i>(<i>x</i>, <i>y</i>) accept. Think of NP as the work an auditor can sign off on quickly when the books come with receipts. P is the work the auditor could have done without the receipts. Nobody has proved that receipts ever help, and nobody has proved they don't.</p>
+</div></details>
+<p>The tool shows the asymmetry. Fill in the grid and the page checks you instantly, because a full grid needs only 27 rows, columns and boxes each glanced at nine times. Leave cells empty and count what a naive search faces: nine choices per empty cell, multiplied.</p>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Fill it in; the page checks as you type</h3>
+<div class="pre" id="p2Pre">
+  <button type="button" data-puz="std" aria-pressed="true">Standard (51 empty)</button>
+  <button type="button" data-puz="ink" aria-pressed="false">Hard (Inkala 2012)</button>
+  <button type="button" data-puz="near" aria-pressed="false">Nearly solved</button>
+  <button type="button" id="p2Reset">Reset</button>
+</div>
+<div class="sstat" id="p2Stat"></div>
+<div class="sgrid" id="p2Grid" role="grid" aria-label="Interactive 9 by 9 Sudoku board"></div>
+<div class="ms" id="p2Ms"></div>
+<p class="note"><b>Toy assumptions:</b> "blind search" tries every digit in every empty cell; "pencil marks" removes digits already used in the same row, column or box, once, without chaining. For scale, Bertram Felgenhauer and Frazer Jarvis counted all valid completed grids in 2005: 6,670,903,752,021,072,936,960, about 6.7 × 10<sup>21</sup>. Part 7 solves both puzzles with a SAT solver.</p>
+</div>
+</div></section>
+
+<!-- PART 3 -->
+<section class="band" id="reduce"><div class="wrap two">
+<div>
+<p class="part">Part 3 · Reductions and NP-completeness</p>
+<h2>Solve one, solve them all: the translation trick</h2>
+<p>Cook's insight was that one problem, Boolean satisfiability or SAT, sits underneath everything in NP. Give SAT a formula made of variables joined by AND, OR and NOT, and ask whether some true-false setting makes it true. Cook showed, and Levin independently, that any NP problem can be rewritten as a SAT formula in polynomial time, so a fast SAT solver would be a fast solver for all of NP. A problem with that property is called NP-complete. Karp's 21 were the first crowd through the door; Michael Garey and David Johnson's 1979 book <i>Computers and Intractability</i> catalogued over 300 more, and it is still on the shelf of anyone who writes schedulers.</p>
+<p>The tool of the trade is the <b>reduction</b>: a fast translation from problem A into problem B that preserves the answer. If B could be solved fast, so could A. Bin packing makes a clean example. Partition asks whether a list of numbers can be split into two halves with equal sums. Treat the numbers as item sizes and half the total as the bin capacity. The items fit into two bins exactly when the split exists.</p>
+<p>That two-line translation does a lot of work. Suppose some fast algorithm promised to use fewer than 3/2 of the optimal number of bins. On a translated Partition instance the optimum is 2 when the split exists, and the promise forces the algorithm to answer 2, since 3 would already be 3/2 of 2. When the split doesn't exist, it must answer 3 or more. So the algorithm would decide Partition, an NP-complete problem, and P would equal NP. Hence the 3/2 barrier in the hero: not a limit anyone has failed to beat, but one nobody can beat without collapsing the whole question.</p>
+<p>There is a loophole, and the tool exposes it. Partition can be solved by a table with one row per number and one column per possible sum, which is fast when the numbers are small. Algorithms like that are called pseudo-polynomial: polynomial in the size of the numbers, exponential in the number of digits used to write them.</p>
+<p>Garey and Johnson closed the loophole for bin packing with 3-Partition, splitting 3<i>m</i> numbers into <i>m</i> triples of equal sum, which stays NP-complete even when every number is written in unary (tally marks). Problems like that are <b>strongly NP-complete</b>, and for them no pseudo-polynomial algorithm exists unless P = NP. Bin packing with an arbitrary number of bins is one of them, so cluster sizes with small integer resources do not save you either.</p>
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">Reductions and hardness</div>
+<dl>
+<div class="sb-row"><dt>Reduction (A ≤<sub>p</sub> B)</dt><dd>A polynomial-time translation turning any instance of A into an instance of B with the same yes/no answer.</dd></div>
+<div class="sb-row"><dt>NP-complete</dt><dd>In NP, and every problem in NP reduces to it. Solving one in polynomial time solves all of NP.</dd></div>
+<div class="sb-row"><dt>Strongly NP-complete</dt><dd>Remains NP-complete even when all numbers in the input are small (polynomially bounded), ruling out dynamic-programming tables unless P = NP.</dd></div>
+</dl>
+</aside>
+<details class="aside"><summary>Aside: a reduction is a currency converter</summary><div>
+<p>Write A ≤<sub>p</sub> B when there is a polynomial-time function <i>f</i> with <i>x</i> ∈ A exactly when <i>f</i>(<i>x</i>) ∈ B. Like a currency converter, <i>f</i> lets you spend B's solver on A's problems, at a fixed and modest fee. NP-hard means every NP problem converts into yours; NP-complete means NP-hard and in NP yourself. Approximation ratio: an algorithm has absolute ratio <i>r</i> if it never uses more than <i>r</i> × OPT bins, and asymptotic ratio <i>r</i> if the guarantee holds up to lower-order terms once OPT is large. The 3/2 barrier is about the absolute ratio; asymptotically, Part 4 shows you can get as close to 1 as you like.</p>
+</div></details>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Partition becomes a 2-bin packing</h3>
+<label for="p3In" style="display:block;font-size:14.5px;margin-bottom:4px">Numbers, separated by commas</label>
+<input type="text" id="p3In" value="11, 7, 5, 4, 3" autocomplete="off">
+<div class="pre" id="p3Pre">
+  <button type="button" data-p3="11, 7, 5, 4, 3" aria-pressed="true">Balanced split</button>
+  <button type="button" data-p3="9, 8, 6, 5, 4" aria-pressed="false">No split</button>
+  <button type="button" data-p3="1482917, 1392041, 1104823, 984127, 892013, 741829, 612480" aria-pressed="false">Big numbers (table blowup)</button>
+</div>
+<div class="ms" id="p3Ms"></div>
+<div class="fig short"><svg id="p3Svg" viewBox="0 0 560 185" role="img" aria-label="Two-bin packing diagram illustrating Partition reduction"></svg></div>
+<p class="note"><b>How to read it:</b> each number is an item, scaled to the bin. The page finds a split, or proves none exists, with the subset-sum table, then draws the packing. A green bin is filled exactly; with no split, whatever goes into two bins overflows one of them. <b>Toy assumptions:</b> positive integers; the table is capped at 2 million columns, which the big-number example blows past on purpose.</p>
+</div>
+</div></section>
+
+<!-- PART 4 -->
+<section class="band" id="offline"><div class="wrap two">
+<div>
+<p class="part">Part 4 · Bin packing, offline</p>
+<h2>Greedy rules, and the 34 years it took to prove how greedy</h2>
+<p>In 1973 David S. Johnson finished his MIT thesis, <i>Near-optimal bin packing algorithms</i>. Six years later he would co-write the NP-completeness catalogue with Garey. The thesis did something more modest and more useful: it took the rules that warehouse clerks and operating systems already used and proved how badly each could do.</p>
+<p>Start with the floor. However clever the packing, it needs at least the total size of the items divided by the bin capacity, rounded up. Call that the <b>lower bound</b>. With CPU alone, a fleet carrying 900 cores of requests on 64-core hosts needs at least 15 hosts. Every rule below is measured against the true optimum, which can sit above the lower bound but never below it.</p>
+<p>Next Fit keeps one bin open and starts a new one whenever the next item doesn't fit. It never uses more than 2 × OPT − 1 bins, and you can make it get close to that by alternating halves with slivers. First Fit tries every open bin in order and takes the first with room; Best Fit takes the fullest bin with room. Jeffrey Ullman proved in 1971 that First Fit uses at most 1.7 × OPT plus 3 bins. Removing that "plus 3" took 42 years: György Dósa and Jiří Sgall showed in 2013 that First Fit never exceeds ⌊1.7 × OPT⌋, and a year later the same for Best Fit, with instances that hit it exactly.</p>
+<p>Sorting first helps a lot. First Fit Decreasing packs the largest items first, so the awkward pieces go in while there is still room to work around them. Johnson proved FFD ≤ 11/9 × OPT + 4. The 11/9 was right; the 4 was loose. It came down to 3, then 1, then 7/9, and in 2007 Dósa proved it is exactly 6/9, with an example where the optimum is 6 bins and FFD needs 8. That is 34 years to settle the last two-thirds of a bin.</p>
+<p>If you are willing to spend more computation, you can get as close to optimal as you like once the instance is large. Wenceslas Fernandez de la Vega and George Lueker gave an asymptotic approximation scheme in 1981; Narendra Karmarkar and Richard Karp got within OPT + O(log<sup>2</sup> OPT) bins in 1982, and Rebecca Hoberg and Thomas Rothvoss within OPT + O(log OPT) in 2017. None of this contradicts the 3/2 barrier, which bites only when OPT is tiny.</p>
+<p>Whether some fast algorithm could always land within a fixed number of bins of the optimum, say OPT + 1, was a listed open problem for years. In October 2026 OpenAI released an AI-written, Lean-formalized proof, in a manuscript dated 24 September, that no such algorithm exists unless P = NP. <span class="flag">claimed, not yet peer reviewed</span></p>
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">Measuring packings</div>
+<dl>
+<div class="sb-row"><dt>Lower bound</dt><dd>Total item size divided by bin capacity, rounded up. No feasible packing can use fewer bins, though the true optimum OPT may sit higher.</dd></div>
+<div class="sb-row"><dt>Approximation ratio</dt><dd>Worst-case ratio of an algorithm's bin count to OPT across all inputs.</dd></div>
+<div class="sb-row"><dt>Asymptotic vs absolute</dt><dd>Absolute bounds apply for every OPT (capped at 3/2 unless P = NP); asymptotic bounds allow small additive slack so large instances can approach 1 × OPT.</dd></div>
+</dl>
+</aside>
+<details class="aside"><summary>Aside: why sorting helps, with a moving van</summary><div>
+<p>Anyone who has loaded a van knows the rule: sofa and wardrobe first, boxes after, cushions in the gaps. Big items can't share a bin with each other, so their bins are fixed early; small items are flexible and fill what is left. FFD's worst case, 11/9, needs a carefully balanced mix of items just over 1/2, just over 1/4 and just under 1/4 of a bin, so that the greedy order fills bins to three-quarters and leaves gaps one sliver too small. The preset below is that mix with 30 items.</p>
+</div></details>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Packing playground: drag items, compare rules with the exact optimum</h3>
+<div class="pre" id="p4Pre">
+  <button type="button" data-p4="rand" aria-pressed="true">Random 18</button>
+  <button type="button" data-p4="ffd119" aria-pressed="false">FFD 11/9 worst case (30 items)</button>
+  <button type="button" data-p4="nftrap" aria-pressed="false">Next Fit trap</button>
+  <button type="button" id="p4Roll">New random set</button>
+</div>
+<div class="ctl"><label for="p4Cnt">Items (random sets)</label><input type="range" id="p4Cnt" min="8" max="28" step="1" value="18"><output id="p4CntO">18</output></div>
+<p class="sub">Items in arrival order, bin capacity 100. Drag a bar vertically to resize it; focus and press arrow keys to nudge.</p>
+<div class="bar-ed" id="p4Ed" aria-label="Interactive item size bars"></div>
+<div class="res"><span class="big" id="p4Big">+0</span><span class="tag" id="p4Tag">bins wasted by the worst rule, against the optimum</span></div>
+<div class="ms" id="p4Ms"></div>
+<div class="fig tall"><svg id="p4Svg" viewBox="0 0 560 275" role="img" aria-label="Stacked bin packing comparison for Next Fit, First Fit, Best Fit, First Fit Decreasing, and exact optimum"></svg></div>
+<div class="key">
+  <span><i style="background:var(--c2)"></i>Next Fit</span>
+  <span><i style="background:var(--c4)"></i>First Fit</span>
+  <span><i style="background:var(--c5)"></i>Best Fit</span>
+  <span><i style="background:var(--c1)"></i>FFD</span>
+  <span><i style="background:var(--c3)"></i>Exact OPT</span>
+</div>
+<p class="note"><b>Toy assumptions:</b> integer sizes, one dimension. The exact optimum comes from a branch-and-bound search with dead-space pruning, capped at 30 items and 400,000 search nodes so the page stays snappy; past the cap it reports the bracket it proved. Each rule keeps one color everywhere on the page. Random runs are seeded.</p>
+</div>
+</div></section>
+
+<!-- PART 5 -->
+<section class="band" id="online"><div class="wrap two">
+<div>
+<p class="part">Part 5 · Bin packing, online</p>
+<h2>When items arrive one at a time, an adversary is always waiting</h2>
+<p>A scheduler doesn't get the whole list. Workloads arrive one at a time, each must be placed before the next shows up, and moving one later costs a live migration, a drained connection pool and someone's pager. That is <b>online</b> bin packing, and in 1980 Andrew Yao proved that it is fundamentally worse than the offline kind: no online rule, however clever, can promise better than 1.5 × OPT on long inputs.</p>
+<p>The argument is a game against an adversary who watches your choices. Send a batch of small items. If you pack them tightly, send items just over half a bin, none of which can join them, and you've wasted the room you didn't save. If you leave room, stop the sequence there, and you've opened too many bins. Later authors refined the trap with three batches, of items just over 1/7, 1/3 and 1/2 of a bin. The best lower bound today, from János Balogh, József Békési, György Dósa, Leah Epstein and Asaf Levin (published in 2021), is just above 1.54278.</p>
+<p>The best online algorithm known, their Advanced Harmonic of 2018, guarantees at most 1.57829. So after more than 45 years the true answer is trapped in a gap of 0.035, and nobody knows where in it. First Fit, which any of us would write in an afternoon, achieves 1.7, and Dósa and Sgall showed in 2013 that this is tight even for small instances: the preset below makes it use 17 bins where 10 suffice. Harmonic, from C. C. Lee and D. T. Lee in 1985, sorts items into size classes and packs each class separately with only a fixed number of bins open; it approaches 1.691, and no algorithm with a bounded number of open bins can do better.</p>
+<p>Two caveats from production. The worst cases are carefully built and rarely seen: on random sequences First Fit typically lands within a few percent of the lower bound. And real schedulers cheat the model, a little, by migrating, by batching arrivals, or by keeping headroom. Each cheat costs something the model doesn't count.</p>
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">Online decisions</div>
+<dl>
+<div class="sb-row"><dt>Online algorithm</dt><dd>Must commit each arriving item to a bin without seeing future items and without moving items already placed.</dd></div>
+<div class="sb-row"><dt>Competitive ratio</dt><dd>Worst-case ratio of an online rule's cost to the offline optimum that saw the entire sequence in advance.</dd></div>
+<div class="sb-row"><dt>Adversary</dt><dd>A hypothetical opponent who picks the next item specifically to punish the placement choices already made.</dd></div>
+</dl>
+</aside>
+<details class="aside"><summary>Aside: competitive ratio, as a regret guarantee</summary><div>
+<p>An online algorithm <i>A</i> is <i>c</i>-competitive if <i>A</i>(<i>I</i>) ≤ <i>c</i> × OPT(<i>I</i>) + <i>k</i> for every input sequence <i>I</i>, where OPT is the offline optimum that sees the whole sequence in advance and <i>k</i> is a constant. It is a worst-case regret bound: whatever the future brings, you will never regret your choices by more than a factor <i>c</i>. Economists will recognize it as a minimax criterion, not an expected-value one, which is why it is pessimistic about sequences that never happen.</p>
+</div></details>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Adversary mode: the page feeds the sequence that hurts your rule most</h3>
+<div class="pre" id="p5Rule">
+  <button type="button" data-r="ff" aria-pressed="true">First Fit</button>
+  <button type="button" data-r="bf" aria-pressed="false">Best Fit</button>
+  <button type="button" data-r="nf" aria-pressed="false">Next Fit</button>
+  <button type="button" data-r="harm" aria-pressed="false">Harmonic</button>
+</div>
+<div class="pre">
+  <button type="button" id="p5Mode" aria-pressed="false">Sequence: Adversary</button>
+  <button type="button" id="p5Next" class="pri">Next item</button>
+  <button type="button" id="p5Play" aria-pressed="false">Play</button>
+  <button type="button" id="p5Fin">Finish</button>
+  <button type="button" id="p5Rst">Reset</button>
+</div>
+<div class="res"><span class="big" id="p5Big">1.00×</span><span class="tag" id="p5Tag">bins used against the optimum</span></div>
+<div class="ms" id="p5Ms"></div>
+<div class="fig tall"><svg id="p5Svg" viewBox="0 0 560 250" role="img" aria-label="Online bin packing bins filling item by item under adversarial or random arrivals"></svg></div>
+<p class="note"><b>Toy assumptions:</b> worst sequences are the published ones for each rule: alternating halves and slivers for Next Fit (16 vs 9); the capacity-101 instance with 7 items of 6, 7 of 10, 3 of 16, 10 of 34 and 10 of 51 for First Fit and Best Fit (17 vs 10); growing thirds of 1/7, 1/3 and 1/2 for Harmonic, which reach 5/3 here (1.691 needs much smaller pieces). Optimum for each prefix by the exact solver. Random arrivals are seeded, sizes 5 to 60 of 100.</p>
+</div>
+</div></section>
+
+<!-- PART 6 -->
+<section class="band" id="servers"><div class="wrap two">
+<div>
+<p class="part">Part 6 · Servers are many-dimensional bins</p>
+<h2>A host with idle CPU and no memory left is a full host</h2>
+<p>In April 2015 Abhishek Verma, John Wilkes and four Google colleagues published the first detailed account of Borg, the company's cluster manager for more than a decade. Buried in its evaluation are numbers anyone who runs a fleet should know. Packing every machine as tightly as possible, which the paper calls best fit, hurt bursty jobs that had underestimated their needs; spreading load, worst fit, left every machine a little empty and fragmented. Borg settled on a hybrid whose main job is to reduce <b>stranded</b> resources, capacity that sits free because another resource on the same machine is used up. It packed 3 to 5% better than best fit.</p>
+<p>Stranding is what makes servers harder than the bins in Parts 4 and 5. A workload needs CPU and memory at once, plus disk and network, so each host is a bin with several walls, and an item fits only if it clears every one. This is <b>vector bin packing</b>, and it is harder still: Gerhard Woeginger showed in 1997 that already with two resources there is no asymptotic approximation scheme unless P = NP, so the "as close as you like" of Part 4 is gone.</p>
+<p>The useful habit is to think in dominant resources. A job asking for 16 of 64 cores and 32 of 256 GiB is CPU-heavy: a quarter of the CPU against an eighth of the memory. Placing it on a host whose free space has the same shape strands little; placing it on a host that is short of CPU strands memory. Ali Ghodsi and colleagues used the dominant share to divide clusters fairly in 2011, and the Tetris scheduler of 2014 used the same shape-matching idea to pack. The Kubernetes scheduler exposes the choice as a setting: its NodeResourcesFit plugin scores nodes with LeastAllocated by default, which spreads, or with MostAllocated or RequestedToCapacityRatio, which pack.</p>
+<p>Packing tighter has a cost the bin count doesn't show. Each host is a queue, and the hockey-stick section of <a href="/by-the-numbers/queues/">Queues by the Numbers</a> showed that waiting grows as ρ/(1 − ρ) with utilization ρ: 1.5 service times at 60% busy, 9 at 90%. Pack more work per host and every host's ρ rises, so the most efficient packing can produce the worst tail latency. Overcommit, scheduling against what jobs use rather than what they reserve, makes the trade sharper. Borg runs about 20% of its workload in reclaimed headroom, and when a prediction is wrong it kills or throttles the non-production work, never the production jobs.</p>
+<p>The prize for packing tight is that empty hosts can sleep. Luiz Barroso and Urs Hölzle pointed out in 2007 that a typical server, doing almost nothing, still drew about half its peak power, and spent most of its life between 10 and 50% busy. Consolidating onto fewer, busier hosts recovers that idle half, which is the power side of <a href="/by-the-numbers/data-centers/">Data Centers by the Numbers</a>. The art is choosing how close to the hockey stick you are willing to stand.</p>
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">Multi-resource servers</div>
+<dl>
+<div class="sb-row"><dt>Vector bin packing</dt><dd>Packing items with multiple simultaneous dimensions (CPU, RAM, disk) into multi-capacity hosts. Loses asymptotic approximation schemes at 2+ dimensions.</dd></div>
+<div class="sb-row"><dt>Stranded capacity</dt><dd>Free resource left on a host that cannot be allocated because another resource on the same host is exhausted.</dd></div>
+<div class="sb-row"><dt>Overcommit</dt><dd>Admitting more sum-of-requests than physical cores, betting jobs use less than they reserve and trading utilization against tail latency.</dd></div>
+</dl>
+</aside>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Cluster simulator: same arrivals, five placement policies</h3>
+<div class="pre" id="p6Pol">
+  <button type="button" data-p6="least" aria-pressed="false">LeastAllocated</button>
+  <button type="button" data-p6="ff" aria-pressed="false">First Fit</button>
+  <button type="button" data-p6="bf" aria-pressed="false">Best Fit</button>
+  <button type="button" data-p6="drf" aria-pressed="true">Dominant-Resource Fit</button>
+  <button type="button" data-p6="ffd" aria-pressed="false">FFD Rebalance</button>
+</div>
+<div class="ctl"><label for="p6Arr">Arrivals per second</label><input type="range" id="p6Arr" min="1" max="7" step="0.5" value="4"><output id="p6ArrO">4.0/s</output></div>
+<div class="ctl"><label for="p6Oc">CPU overcommit</label><input type="range" id="p6Oc" min="1.0" max="1.6" step="0.1" value="1.0"><output id="p6OcO">1.0×</output></div>
+<div class="ctl"><label for="p6Mix">Workload mix</label>
+  <select id="p6Mix">
+    <option value="mixed" selected>Mixed (balanced + CPU + memory)</option>
+    <option value="balanced">Balanced (4 GiB/core)</option>
+    <option value="cpu">CPU-heavy (1 GiB/core)</option>
+    <option value="mem">Memory-heavy (14 to 22 GiB/core)</option>
+  </select>
+  <output id="p6MixO"></output>
+</div>
+<div class="ms" id="p6Ms"></div>
+<div class="fig short"><svg id="p6Hosts" viewBox="0 0 560 165" role="img" aria-label="Snapshot of 40 cluster hosts showing CPU, memory, and stranded capacity"></svg></div>
+<div class="key">
+  <span><i style="background:var(--c1)"></i>CPU requested</span>
+  <span><i style="background:var(--c3)"></i>memory requested</span>
+  <span><i style="background:var(--c2)"></i>stranded</span>
+</div>
+<div class="fig med"><svg id="p6Ts" viewBox="0 0 560 200" role="img" aria-label="Time series of hosts in use, lower bound, and p99 queueing delay over 300 seconds"></svg></div>
+<div class="key">
+  <span><i class="ln" style="background:var(--c1)"></i>hosts in use, this policy</span>
+  <span><i class="dash" style="border-color:var(--ink)"></i>lower bound</span>
+  <span><i class="ln" style="background:var(--c2)"></i>p99 delay (right scale)</span>
+</div>
+<p class="note"><b>Toy assumptions:</b> 40 hosts of 64 cores and 256 GiB, simulated over 300 s (steady-state metrics averaged over the final 180 s). Workloads arrive at random and live an average of 60 s; requests span balanced (4 GiB per core), CPU-heavy (1 GiB per core) or memory-heavy (14 to 22 GiB per core). A workload uses 35 to 85% of the CPU it requests. Stranded: free cores on a host with under 8 GiB left, and free memory on a host with under 1 core left. The delay treats each host's CPU as one queue at its actual use, as in Queues' formula; real multi-core hosts sit lower on the curve but have the same hockey stick. FFD rebalance repacks everything every 120 s, largest dominant share first. Dominant-resource fit places each workload where the shape of the free space best matches its own, preferring hosts already in use. Vendor-neutral, seeded.</p>
+</div>
+</div></section>
+
+<!-- PART 7 -->
+<section class="band" id="routine"><div class="wrap two">
+<div>
+<p class="part">Part 7 · Hard in theory, routine in practice</p>
+<h2>The worst case is rare, and solvers have learned to dodge it</h2>
+<p>In 1962 Martin Davis, George Logemann and Donald Loveland published a SAT procedure for an IBM 704 that could hold about 1,300 clauses. It guessed a variable, followed every forced consequence, and backed up when it hit a contradiction. That procedure, DPLL, is what the tool on this page runs. For thirty years it improved slowly. Then two changes made SAT solving an industry.</p>
+<p>The first came from João Marques-Silva and Karem Sakallah, whose GRASP solver (1996) treated every contradiction as a lesson: it worked out which earlier guesses caused the conflict, wrote that down as a new clause so the mistake could never recur, and jumped straight back to the guess responsible. The second was Chaff, built at Princeton by Matthew Moskewicz, Conor Madigan, Ying Zhao, Lintao Zhang and Sharad Malik and presented in June 2001, which made the bookkeeping cheap and ran one to two orders of magnitude faster than GRASP on hard benchmarks. Conflict-driven clause learning now verifies chips, resolves software dependencies and checks cloud configurations, on industrial formulas with millions of variables.</p>
+<p>Integer programming, the other workhorse of scheduling, had the same quiet revolution. Robert Bixby measured CPLEX's mixed-integer solver from its first release, in 1991, to version 11 in 2007, on the same machine, and found the algorithms alone had become more than 29,000 times faster. That is the difference between eight hours and one second, before counting any hardware. Gurobi's first five versions added another factor of 16.</p>
+<p>None of this contradicts P vs NP, because P vs NP is about the worst case and these instances aren't it. Where are the hard instances? In 1992 David Mitchell, Bart Selman and Hector Levesque generated random 3-SAT formulas and varied one number, the ratio of clauses to variables. With few clauses, almost every formula is satisfiable and a solver finds a setting fast. With many, almost every formula is contradictory and a solver proves it fast. The hard ones bunch near 4.3 clauses per variable, where formulas are satisfiable about half the time.</p>
+<p>Physicists' cavity method puts the limiting threshold at 4.267, and whether a sharp limit exists for 3-SAT at all was unproved until October 2026, when Gaia Carenini posted a proof, followed the next day by one from an OpenAI model that credits her with priority. <span class="flag">preprints, not yet refereed</span></p>
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">Practical SAT solving</div>
+<dl>
+<div class="sb-row"><dt>SAT / 3-SAT</dt><dd>Deciding whether a Boolean formula in conjunctive normal form has a true/false assignment; 3-SAT restricts every clause to 3 literals.</dd></div>
+<div class="sb-row"><dt>DPLL</dt><dd>Backtracking search paired with unit propagation: make one guess, follow every forced consequence, backtrack on conflict.</dd></div>
+<div class="sb-row"><dt>CDCL</dt><dd>Conflict-Driven Clause Learning: turns each dead end into a learned clause that prunes huge regions of future search.</dd></div>
+<div class="sb-row"><dt>Phase transition</dt><dd>The sharp clause-to-variable ratio (around 4.267 for random 3-SAT) where satisfiability drops from 100% to 0% and search effort spikes.</dd></div>
+</dl>
+</aside>
+<details class="aside"><summary>Aside: unit propagation, as a jigsaw</summary><div>
+<p>A clause is satisfied when any one of its literals is true. Once all but one of its literals are false, the last one is forced: that is a unit clause, and setting it may force others. It is the jigsaw move of placing a piece because only one piece fits the hole. DPLL alternates one guess with as much forcing as it can, and backs up when two forced moves collide. The Sudoku tool counts each: decisions are guesses, propagations are forced moves, conflicts are collisions.</p>
+</div></details>
+</div>
+<div>
+<div class="tool" aria-live="polite">
+<h3>A SAT solver in your browser, solving a Sudoku as 729 true-or-false variables</h3>
+<div class="pre" id="p7Puz">
+  <button type="button" data-sp="std" aria-pressed="true">Standard (51 empty)</button>
+  <button type="button" data-sp="ink" aria-pressed="false">Hard (Inkala 2012)</button>
+</div>
+<div class="pre" id="p7Enc">
+  <button type="button" data-enc="full" aria-pressed="true">Full encoding</button>
+  <button type="button" data-enc="min" aria-pressed="false">Minimal encoding</button>
+  <button type="button" id="p7Solve" class="pri">Solve with DPLL</button>
+</div>
+<div class="ms" id="p7Ms"></div>
+<div style="display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;margin-top:8px">
+  <div class="sgrid mini" id="p7Grid" role="grid" aria-label="SAT solver Sudoku output"></div>
+  <p class="sstat" id="p7Stat" style="flex:1;min-width:180px;margin-top:10px">Press Solve with DPLL. The answer is checked against all 243 row, column and box constraints.</p>
+</div>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Where the hard instances live: random 3-SAT, computed live</h3>
+<div class="ctl"><label for="p7N">Variables n</label><input type="range" id="p7N" min="30" max="60" step="5" value="45"><output id="p7NO">45</output></div>
+<div class="pre"><button type="button" id="p7Run" class="pri">Re-run 520 formulas</button></div>
+<div class="fig tall"><svg id="p7Svg" viewBox="0 0 560 260" role="img" aria-label="Random 3-SAT phase transition plotting satisfiable share and median search decisions against clause-to-variable ratio"></svg></div>
+<div class="key">
+  <span><i class="ln" style="background:var(--c1)"></i>share satisfiable (left)</span>
+  <span><i class="ln" style="background:var(--c2)"></i>median search steps (right)</span>
+  <span><i class="dash" style="border-color:var(--c4)"></i>4.267, the large-n threshold estimate</span>
+</div>
+<div class="ms" id="p7PtMs"></div>
+<p class="note"><b>Toy assumptions:</b> plain DPLL with unit propagation, shortest-clause branching, no clause learning. "Full encoding" adds the redundant rule that every row, column and box contains each digit, which forces far more; "minimal" states only that each cell holds one digit and no group repeats one. Phase plot: 13 ratios from 3.0 to 6.0, 40 random formulas each, 3 distinct variables per clause; search steps are decisions. At <i>n</i> this small the peak wanders between about 4.2 and 4.6, and the 50% point sits a little above 4.27; both converge as <i>n</i> grows.</p>
+</div>
+</div>
+</div></section>
+
+<!-- PART 8 -->
+<section class="band" id="proof"><div class="wrap two">
+<div>
+<p class="part">Part 8 · What a proof would mean</p>
+<h2>Five possible worlds, and why the proof is so hard to find</h2>
+<p>In 1995 Russell Impagliazzo gave a talk at a complexity conference that is still the best map of the stakes. He described five worlds we might live in. In <b>Algorithmica</b>, P = NP in a practical way: scheduling is exact, proofs are found as easily as checked, and almost all of today's cryptography is gone. In <b>Heuristica</b>, NP problems are hard in the worst case but easy on any distribution you can actually produce. <b>Pessiland</b> has hard problems but no way to turn hardness into secrets: the worst of both. In <b>Minicrypt</b> one-way functions exist, so private-key encryption and signatures work but public-key encryption may not. <b>Cryptomania</b> has it all. Most researchers think we live in Cryptomania or Minicrypt.</p>
+<p>Two common beliefs about the stakes are wrong. Factoring, which RSA's security rests on, is in NP but is not known to be NP-complete, and most researchers doubt it is, since that would collapse NP into its mirror image coNP. So a proof that P ≠ NP would not by itself guarantee that RSA is safe. Peter Shor's 1994 quantum algorithm breaks RSA by exploiting factoring's special arithmetic structure, not by solving NP-complete problems, and nobody expects quantum computers to do the latter efficiently.</p>
+<p>Why has nobody proved P ≠ NP? Three results explain why the obvious tools can't. In 1975 Theodore Baker, John Gill and Robert Solovay built two imaginary subroutine libraries, oracles: with one, P = NP; with the other, P ≠ NP. Any proof that works the same whatever library is attached, as diagonalization does, therefore can't settle the question.</p>
+<p>In 1994 Alexander Razborov and Steven Rudich showed that the usual way of proving circuits weak, finding a simple property that hard functions have, would also break pseudorandom functions that cryptographers believe are secure. In 2008 Scott Aaronson and Avi Wigderson showed that the algebraic techniques behind the great interactive-proof results of 1990 run into the same wall, which they called algebrization.</p>
+<p>Researchers still bet on the answer. William Gasarch has polled them three times: 61% thought P ≠ NP in 2002, 83% in 2012 and 88% of 124 respondents in 2019, rising to 99% among those he counted as experts. The Clay Mathematics Institute named it one of seven Millennium Prize Problems in Paris on 24 May 2000, with $1 million for a solution, published in a refereed outlet and generally accepted two years later. With the Riemann hypothesis reported proved by machine in November 2026 (see <a href="/by-the-numbers/riemann/">Riemann by the Numbers</a>), Lance Fortnow wrote on 3 December that P vs NP is now the biggest open problem in mathematics.</p>
+<p>Failed proofs are part of the story, and they deserve respect. On 6 August 2010 Vinay Deolalikar, a researcher at HP Labs, emailed a roughly 100-page proof that P ≠ NP to leading theorists. It was a serious attempt by a serious person, drawing on statistical physics and finite model theory. Within days, researchers working in the open on blogs and a shared wiki had located gaps that his framework could not close; one test they applied was whether the argument would also "prove" that a problem known to be easy was hard. The episode is remembered less for the error than for how quickly and how civilly a field checked a big claim in public.</p>
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">Cryptography and proof walls</div>
+<dl>
+<div class="sb-row"><dt>One-way function</dt><dd>A function easy to compute forward but infeasible to invert on average; the foundation of symmetric cryptography and signatures.</dd></div>
+<div class="sb-row"><dt>Oracle</dt><dd>A hypothetical black-box subroutine answering membership in some set in one step, used to test whether a proof technique can separate classes.</dd></div>
+<div class="sb-row"><dt>Barriers</dt><dd>Meta-theorems (relativization, natural proofs, algebrization) proving entire families of techniques cannot settle P vs NP.</dd></div>
+</dl>
+</aside>
+<details class="aside"><summary>Aside: the three barriers in one line each</summary><div>
+<p><b>Relativization</b> (1975): a proof that still works when every machine gets the same magic subroutine can't separate P from NP, because some subroutines make them equal. <b>Natural proofs</b> (1994): a lower-bound proof that recognizes hard functions by an easily computed, widely shared property would also expose pseudorandom functions, contradicting standard cryptography. <b>Algebrization</b> (2008): even proofs that extend Boolean functions to polynomials, the trick behind IP = PSPACE, are blocked in the same way. Any proof of P ≠ NP must be unnatural, non-relativizing and non-algebrizing, which rules out nearly everything in the standard toolkit.</p>
+</div></details>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Pick a world; see what changes for a scheduler, a cryptographer and a mathematician</h3>
+<div class="pre" id="p8W">
+  <button type="button" data-w="alg" aria-pressed="false">Algorithmica</button>
+  <button type="button" data-w="heu" aria-pressed="false">Heuristica</button>
+  <button type="button" data-w="pes" aria-pressed="false">Pessiland</button>
+  <button type="button" data-w="min" aria-pressed="false">Minicrypt</button>
+  <button type="button" data-w="cry" aria-pressed="true">Cryptomania</button>
+</div>
+<div class="wcard" id="p8Card"></div>
+<p class="note"><b>How to read it:</b> each world is a statement about which hardness assumptions hold, from Impagliazzo (1995). The rows paraphrase his descriptions and their standard consequences; none of the five has been ruled in or out. The ETH refutation claimed in October 2026 (Part 9) moves nothing here, because a 2<sup>o(n)</sup> algorithm is still far from polynomial.</p>
+</div>
+</div></section>
+
+<!-- PART 9 -->
+<section class="band" id="recent"><div class="wrap two">
+<div>
+<p class="part">Part 9 · Recent progress around the edges</p>
+<h2>Nobody has touched the center. The edges moved a lot.</h2>
+<p>On 10 November 2015 László Babai announced that graph isomorphism, deciding whether two networks are the same network with the nodes relabeled, could be solved in quasi-polynomial time, 2 to the power of a polynomial in log <i>n</i>. It was hailed as the theory result of the decade.</p>
+<p>On 4 January 2017 Harald Helfgott, checking the proof line by line, found a subtle error that left only a weaker, subexponential bound, and Babai said so publicly. Five days later Babai posted a fix, and Helfgott confirmed it. Graph isomorphism is one of the few natural problems not known to be in P and not believed to be NP-complete, and it now sits very near P.</p>
+<p>Meanwhile a new field asked sharper questions than "polynomial or not". <b>Fine-grained complexity</b> asks for exact exponents: whether edit distance needs about <i>n</i><sup>2</sup> time, or all-pairs shortest paths <i>n</i><sup>3</sup>. Its main tools were hypotheses, the Exponential Time Hypothesis (ETH) of Impagliazzo and Ramamohan Paturi, which says 3-SAT needs 2<sup>δn</sup> time for some fixed δ &gt; 0, and its strong version SETH. In 2015 Arturs Backurs and Piotr Indyk showed that edit distance can't be solved in <i>n</i><sup>2 − ε</sup> time unless SETH is false. Hundreds of such conditional results followed.</p>
+<p>A note on authorship before the next paragraph: this page was written by Claude, an Anthropic model, and some of the results below came from Anthropic's models. What follows sticks to dated claims in the primary repositories and to what outside experts have said, and labels each by status.</p>
+<p>In autumn 2026 AI systems went after the edges directly. On 26 October OpenAI (in a preprint dated 25 October) and Anthropic each posted a paper claiming that ETH is false: a deterministic algorithm that counts the satisfying assignments of a 3-SAT formula in 2<sup>O(n log log n / √log n)</sup> time, both with Lean formalizations. Impagliazzo, Paturi and Ryan Williams agreed to organize an open examination and wrote that their involvement should not be taken as certification. Two days later Fortnow wrote that it was safe to assume ETH was finished.</p>
+<p>The practical effect is nil: Anthropic's paper says the bound beats brute force only for more than 10<sup>10,000</sup> variables at 5 clauses per variable. And P vs NP is untouched, since 2<sup>o(n)</sup> is still nowhere near polynomial.</p>
+<p>In November came Lean-checked claims of VP ≠ VNP, the algebraic cousin of P ≠ NP, from Anthropic and OpenAI, both posted on the 23rd; Anthropic's repository says no human mathematician has yet checked its proof. Fortnow called it the most important complexity result of the year, and pointed out that it does not separate P from NP.</p>
+<aside class="sidebar" aria-label="Key terms">
+<div class="sb-k">Fine-grained and algebraic</div>
+<dl>
+<div class="sb-row"><dt>Fine-grained complexity</dt><dd>Studies exact exponents inside P (such as <i>n</i><sup>2</sup> vs <i>n</i><sup>1.99</sup>) using conditional reductions from hypotheses like ETH and SETH.</dd></div>
+<div class="sb-row"><dt>ETH</dt><dd>The Exponential Time Hypothesis: 3-SAT requires 2<sup>δn</sup> time for some constant δ &gt; 0. Stronger than P ≠ NP; refuting it with 2<sup>o(n)</sup> leaves P vs NP open.</dd></div>
+<div class="sb-row"><dt>VP vs VNP</dt><dd>Valiant's algebraic analogue of P vs NP, comparing the permanent and determinant polynomials; separating them does not settle Boolean P vs NP.</dd></div>
+</dl>
+</aside>
+</div>
+<div class="tool" aria-live="polite">
+<h3>Claim tracker: results near P vs NP, by status</h3>
+<div class="pre" id="p9Filt">
+  <button type="button" data-f="all" aria-pressed="true">All</button>
+  <button type="button" data-f="peer" aria-pressed="false">Peer-reviewed</button>
+  <button type="button" data-f="review" aria-pressed="false">Machine-checked / under review</button>
+  <button type="button" data-f="open" aria-pressed="false">Open</button>
+</div>
+<div class="tblw">
+<table class="t" id="p9Tbl">
+<thead><tr><th>Result</th><th>Date</th><th>Status</th><th>Relation to P vs NP</th></tr></thead>
+<tbody id="p9Body"></tbody>
+</table>
+</div>
+<p class="note"><b>How to read it:</b> "machine-checked" means a Lean proof compiles; Lean cannot confirm that the formal statement says what the paper says, which is why human review still matters. Statuses are as of the last-verified date below. Dates are when each result was posted or announced.</p>
+</div>
+</div></section>
+
+<!-- PRACTICE -->
+<section class="band" id="practice"><div class="wrap">
+<h2>Practice: predict, then reveal</h2>
+<p>Write your guess down before you tap. The reveals show the arithmetic, and two of them run live.</p>
+<div class="q" id="pq"></div>
+</div></section>
+
+<!-- WHAT CHANGED -->
+<section class="band" id="changed"><div class="wrap two">
+<div>
+<h2>What changed</h2>
+<p>Seventy years turned Gödel's margin note into a map of what computation can and cannot promise. Along the way, exact worst-case bounds tightened by fractions of a bin while practical SAT and integer-programming solvers got tens of thousands of times faster.</p>
+</div>
+<ol class="tl">
+<li><b>1956</b><p><strong>Gödel's letter to von Neumann</strong>Asks how fast a machine could find mathematical proofs compared to checking them.</p></li>
+<li><b>1971</b><p><strong>Cook defines NP-completeness</strong>Shows SAT is NP-complete; the same year, Ullman bounds First Fit bin packing at 1.7.</p></li>
+<li><b>1972</b><p><strong>Karp's 21 problems</strong>Shows scheduling, coloring, packing and routing share the same NP-complete core.</p></li>
+<li><b>1973</b><p><strong>Levin and Johnson</strong>Levin's independent paper appears; Johnson's thesis proves FFD ≤ 11/9 OPT + 4.</p></li>
+<li><b>1975</b><p><strong>Baker, Gill and Solovay</strong>Build oracles where P = NP and where P ≠ NP, establishing the relativization barrier.</p></li>
+<li><b>1979</b><p><strong>Garey and Johnson</strong>Publish <i>Computers and Intractability</i>, cataloguing over 300 NP-complete problems.</p></li>
+<li><b>1980</b><p><strong>Yao's online lower bound</strong>Proves no online bin packing algorithm can beat 1.5 × OPT on long sequences.</p></li>
+<li><b>1992</b><p><strong>Hard random 3-SAT</strong>Mitchell, Selman and Levesque locate the difficulty peak near 4.3 clauses per variable.</p></li>
+<li><b>1994</b><p><strong>Natural proofs and Shor</strong>Razborov and Rudich prove the natural proofs barrier; Shor gives a quantum factoring algorithm.</p></li>
+<li><b>1995</b><p><strong>Impagliazzo's five worlds</strong>Maps the five possible realities from Algorithmica to Cryptomania.</p></li>
+<li><b>2000</b><p><strong>Millennium Prize</strong>Clay Mathematics Institute names P vs NP one of seven $1,000,000 open problems.</p></li>
+<li><b>2001</b><p><strong>Chaff</strong>Makes conflict-driven clause-learning SAT solvers fast enough for industrial verification.</p></li>
+<li><b>2007</b><p><strong>FFD pinned exactly</strong>Dósa proves FFD ≤ 11/9 OPT + 6/9, tight after 34 years.</p></li>
+<li><b>2008</b><p><strong>Algebrization</strong>Aaronson and Wigderson add the third barrier blocking algebraic proof methods.</p></li>
+<li><b>2013</b><p><strong>First Fit tight</strong>Dósa and Sgall prove First Fit uses at most ⌊1.7 OPT⌋ bins, with tight instances.</p></li>
+<li><b>2015</b><p><strong>Borg and Graph Isomorphism</strong>Google publishes Borg's hybrid packing; Babai announces quasi-polynomial GI (fixed Jan 2017).</p></li>
+<li><b>2021</b><p><strong>Online bound nudged up</strong>Balogh, Békési, Dósa, Epstein and Levin raise the online lower bound past 1.54278.</p></li>
+<li><b>2026</b><p><strong>AI claims around the edges</strong>Claimed refutations of ETH (October) and claimed VP ≠ VNP (November), machine-checked, under review.</p></li>
+</ol>
+</div></section>
+
+<!-- OPEN QUESTIONS -->
+<section class="band" id="open"><div class="wrap">
+<h2>Open questions</h2>
+<div class="q">
+<div class="card"><h3>P vs NP itself</h3><p>Still open, with no accepted strategy that clears all three barriers. Even the strongest 2026 results, if they hold, sit beside it rather than on it.</p></div>
+<div class="card"><h3>The exact online ratio</h3><p>The best online bin packing algorithm is somewhere between 1.54278 and 1.57829 times optimal. Closing a gap of 0.035 has taken decades of computer-assisted case analysis on both sides.</p></div>
+<div class="card"><h3>Scheduling with uncertain demand</h3><p>Real requests are guesses, and real usage moves. Stochastic and robust versions of bin packing, which ask how much headroom to keep for a given risk of overload, are far less settled than the clean version, and they are the ones schedulers actually face.</p></div>
+<div class="card"><h3>Learned heuristics</h3><p>Machine-learned branching rules for integer programming and learned placement policies beat hand-tuned ones on the distributions they were trained on. Nobody knows how to give them worst-case guarantees like 11/9, or how they fail when the workload shifts.</p></div>
+<div class="card"><h3>Does the ETH refutation hold?</h3><p>If it survives review, the field needs new working hypotheses for fine-grained hardness, and some years of conditional results need new footing. If it doesn't, Lean-checked claims will need a new kind of scrutiny.</p></div>
+</div>
+</div></section>
+
+<!-- READING -->
+<section class="band" id="reading"><div class="wrap">
+<h2>Further reading</h2>
+<div class="books">
+<p><b>Lance Fortnow, <i>The Golden Ticket: P, NP, and the Search for the Impossible</i> (Princeton University Press, 2013).</b> A tour for general readers that opens by imagining a world where P = NP and works back to why we probably don't live in it.</p>
+<p><b>Michael R. Garey and David S. Johnson, <i>Computers and Intractability: A Guide to the Theory of NP-Completeness</i> (W. H. Freeman, 1979).</b> The working catalogue: how to prove your problem hard, and a list of more than 300 already done. Old, and still the first book to reach for.</p>
+<p><b>Scott Aaronson, "P =? NP"</b>, a long survey in <i>Open Problems in Mathematics</i> (Springer, 2016), and his blog Shtetl-Optimized. The clearest treatment of the barriers for a technical reader, and a running commentary on the 2026 claims.</p>
+<p>In this series: <a href="/by-the-numbers/queues/">Queues</a> for the ρ/(1 − ρ) cost of packing tight, <a href="/by-the-numbers/data-centers/">Data Centers</a> for what idle hosts burn, <a href="/by-the-numbers/postgres/">Postgres</a> for a planner that solves an NP-hard join-ordering problem with heuristics every day, <a href="/by-the-numbers/riemann/">Riemann</a> for the other Millennium problem, <a href="/by-the-numbers/symmetry/">Symmetry</a> for counting up to symmetry, the trick behind the Sudoku count, and <a href="/by-the-numbers/randomness/">Randomness</a> for why random instances behave so differently from worst ones.</p>
+</div>
+</div></section>
+
+<!-- SOURCES -->
+<section class="band" id="sources"><div class="wrap">
+<h2>Sources</h2>
+<ol class="src">
+<li>Gödel's letter: <a href="https://www.cs.princeton.edu/~chazelle/courses/BIB/goedel-letter.pdf">letter of 20 March 1956, German and English</a>; <a href="https://hdl.handle.net/1813/6910">J. Hartmanis, "Gödel, von Neumann and the P=?NP problem" (1989)</a>; <a href="https://doi.org/10.2178/bsl/1294171130">A. Urquhart, <i>Bull. Symbolic Logic</i> 16 (2010) 516–530</a>; <a href="https://www.cs.princeton.edu/courses/archive/spring09/cos522/SipserNP.pdf">M. Sipser, "The history and status of the P versus NP question" (1992)</a>.</li>
+<li>NP-completeness: S. Cook, "The complexity of theorem-proving procedures", STOC 1971; R. Karp, "Reducibility among combinatorial problems" (1972); L. Levin, "Universal sequential search problems", <i>Problems of Information Transmission</i> 9 (1973); M. Garey and D. Johnson, "Strong NP-completeness results", <i>J. ACM</i> 25 (1978), and <i>Computers and Intractability</i> (1979).</li>
+<li>Tours: G. Dantzig, R. Fulkerson and S. Johnson, "Solution of a large-scale traveling-salesman problem", <i>Operations Research</i> 2 (1954); <a href="https://www.top500.org/lists/top500/2026/11/">November 2026 TOP500 list</a> (LineShine, 2.2 exaflops; <a href="https://www.hpcwire.com/2026/11/16/no-change-at-the-top-of-top500-lineshine-still-no-1/">HPCwire coverage</a>). Sudoku count: B. Felgenhauer and F. Jarvis (2005); puzzle by A. Inkala (2012).</li>
+<li>Offline bin packing: D. S. Johnson, <i>Near-optimal bin packing algorithms</i>, MIT PhD thesis (1973); <a href="https://doi.org/10.1007/978-3-540-74450-4_1">G. Dósa, ESCAPE 2007</a> and <a href="https://doi.org/10.1016/j.tcs.2013.09.007">Dósa, Li, Han and Tuza, <i>TCS</i> 510 (2013)</a> (11/9 OPT + 6/9); <a href="https://doi.org/10.4230/LIPIcs.STACS.2013.538">Dósa and Sgall, STACS 2013</a> (First Fit) and <a href="https://iuuk.mff.cuni.cz/~sgall/ps/BF.pdf">ICALP 2014</a> (Best Fit); <a href="https://en.wikipedia.org/wiki/First-fit_bin_packing">the capacity-101 First Fit instance</a>; W. F. de la Vega and G. Lueker, <i>Combinatorica</i> 1 (1981); N. Karmarkar and R. Karp, FOCS 1982; R. Hoberg and T. Rothvoss, SODA 2017.</li>
+<li>Online bin packing: A. Yao, "New algorithms for bin packing", <i>J. ACM</i> 27 (1980); <a href="https://doi.org/10.1145/3828.3833">C. C. Lee and D. T. Lee, <i>J. ACM</i> 32 (1985)</a>; <a href="https://arxiv.org/abs/1807.05554">Balogh, Békési, Dósa, Epstein and Levin, lower bound 1.54278</a> (<i>Algorithmica</i> 83, 2021); <a href="https://doi.org/10.4230/LIPIcs.ESA.2018.5">the same authors, Advanced Harmonic, ESA 2018</a>.</li>
+<li>Clusters: <a href="https://research.google/pubs/pub43438/">A. Verma et al., "Large-scale cluster management at Google with Borg", EuroSys 2015</a>; <a href="https://kubernetes.io/docs/concepts/scheduling-eviction/resource-bin-packing/">Kubernetes, Resource Bin Packing</a>; <a href="https://learn.microsoft.com/azure/aks/configure-node-binpack-scheduler">Azure AKS on the LeastAllocated default</a>; <a href="https://doi.org/10.1016/S0020-0190%2897%2900179-8">G. Woeginger, <i>IPL</i> (1997)</a> and <a href="https://arxiv.org/abs/2104.13362">A. Ray's correction</a>; A. Ghodsi et al., "Dominant Resource Fairness", NSDI 2011; R. Grandl et al., "Multi-resource packing for cluster schedulers" (Tetris), SIGCOMM 2014; <a href="https://research.google/pubs/the-case-for-energy-proportional-computing/">L. Barroso and U. Hölzle, <i>IEEE Computer</i> (2007)</a>.</li>
+<li>Solvers: M. Davis, G. Logemann and D. Loveland, <i>CACM</i> 5 (1962); J. Marques-Silva and K. Sakallah, GRASP, <i>IEEE Trans. Computers</i> 48 (1999); <a href="https://collaborate.princeton.edu/en/publications/chaff-engineering-an-efficient-sat-solver/">Moskewicz et al., Chaff, DAC 2001</a>; <a href="https://ems.press/books/dms/251/4927">R. Bixby, "A brief history of linear and mixed-integer programming computation" (2012)</a>.</li>
+<li>Phase transition: <a href="https://mlanthology.org/aaai/1992/mitchell1992aaai-hard">Mitchell, Selman and Levesque, AAAI 1992</a>; S. Mertens, M. Mézard and R. Zecchina, <i>Random Structures &amp; Algorithms</i> 28 (2006); G. Carenini, ECCC TR26-229 (October 2026), with <a href="https://arxiv.org/abs/2611.10139">D. Gamarnik's exposition</a>; <a href="https://annals.math.princeton.edu/2022/196-1/p01">Ding, Sly and Sun for large k, <i>Annals</i> 2022</a>.</li>
+<li>Worlds and barriers: <a href="https://www.cs.columbia.edu/~tal/3261/Impagliazzo5worlds.pdf">R. Impagliazzo, "A personal view of average-case complexity" (1995)</a>; T. Baker, J. Gill and R. Solovay, <i>SIAM J. Comput.</i> 4 (1975); A. Razborov and S. Rudich, STOC 1994 / <i>JCSS</i> 55 (1997); S. Aaronson and A. Wigderson, STOC 2008 / <i>TOCT</i> 1 (2009); P. Shor, FOCS 1994.</li>
+<li>Opinion and prize: <a href="https://www.cs.umd.edu/users/gasarch/papers/poll3.pdf">W. Gasarch, third P vs NP poll (2019)</a>; <a href="https://www.claymath.org/millennium-problems/rules/">Clay Millennium Prize rules</a>; <a href="https://blog.computationalcomplexity.org/2026/12/">L. Fortnow, "Uneasy lies the head that wears the crown", 3 December 2026</a>; <a href="https://news.mit.edu/2010/3q-pnp">MIT News on the Deolalikar claim (2010)</a>.</li>
+<li>Recent: <a href="https://www.quantamagazine.org/graph-isomorphism-vanquished-again-20170114/">Quanta on Babai's fix (2017)</a>; A. Backurs and P. Indyk, STOC 2015; <a href="https://github.com/openai/math">OpenAI math repository</a> (ETH preprint of 25 October 2026, bin packing preprint of 24 September 2026 and its Lean statement, history of 23 and 24 November 2026); <a href="https://github.com/anthropics/formal-math">Anthropic formal-math repository</a> (eth/, vp-vnp/ and 3sum-apsp/ READMEs and papers); <a href="https://docs.google.com/document/d/1adB0IhJgLzsmbfCgoLrtoJTjnlPf74UnyjMo35P5JHo/edit">Impagliazzo, Paturi and Williams, message to the TCS community</a>; <a href="https://blog.computationalcomplexity.org/2026/10/">Computational Complexity blog, October</a> and <a href="https://blog.computationalcomplexity.org/2026/11/">November 2026</a>.</li>
+</ol>
+<p class="verified">Last verified: December 5, 2026. Every count, bound and ratio produced by the page's tools is computed in its own code: the heuristics were verified against the exact solver on random instances (no FFD result broke 11/9 × OPT + 6/9, no First Fit or Best Fit result broke ⌊1.7 × OPT⌋), the offline FFD worst-case preset gives 11 vs 9, the online adversarial presets give 16 vs 9, 17 vs 10 and 10 vs 6, every SAT answer is checked against all 243 Sudoku constraints or all clauses, and the phase-transition peak sits between 4.2 and 4.6 at these sizes. Claims not yet refereed are marked.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<p class="note">Every tool is a deliberately small model with its assumptions printed beneath it. Complexity bounds describe worst-case behavior on clean abstractions; real schedulers trade packing density against latency, churn and operational risk.</p>
+<p class="more"><span class="grp">Music</span><a href="/by-the-numbers/chords/">Chords</a><a href="/by-the-numbers/rhythm/">Rhythm</a><a href="/by-the-numbers/blues/">Blues</a><a href="/by-the-numbers/jazz-harmony/">Jazz Harmony</a><a href="/by-the-numbers/synthesis/">Synthesis</a><a href="/by-the-numbers/midi/">MIDI</a><a href="/by-the-numbers/voice/">Voice</a><a href="/by-the-numbers/guitar-and-bass/">Guitar and Bass</a><span class="grp">Software</span><a href="/by-the-numbers/postgres/">Postgres</a><a href="/by-the-numbers/consensus/">Consensus</a><span class="grp">Infrastructure</span><a href="/by-the-numbers/the-grid/">The Grid</a><a href="/by-the-numbers/data-centers/">Data Centers</a><span class="grp">Earth</span><a href="/by-the-numbers/hurricanes/">Hurricanes</a><a href="/by-the-numbers/earthquakes/">Earthquakes</a><a href="/by-the-numbers/turbulence/">Turbulence</a><a href="/by-the-numbers/tides-and-tsunamis/">Tides and Tsunamis</a><span class="grp">Mathematics</span><a href="/by-the-numbers/queues/">Queues</a><a href="/by-the-numbers/randomness/">Randomness</a><a href="/by-the-numbers/riemann/">Riemann</a><a href="/by-the-numbers/symmetry/">Symmetry</a><a href="/by-the-numbers/game-theory/">Game Theory</a><span class="grp">Startups</span><a href="/by-the-numbers/founder-equity/">Founder Equity</a><a href="/by-the-numbers/venture-math/">Venture Math</a></p>
+</div></section>
+</main>
+
+<footer class="site-foot gutter"><div class="wrap">
+  <p>&copy; 2026 Ashita AI</p>
+  <p><a href="https://github.com/ashita-ai" target="_blank" rel="noopener">GitHub</a> &middot; <a href="/contact/">Contact</a></p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=(x,d=0)=>x.toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
+const ms=(id,a)=>{$(id).innerHTML=a.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')};
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+function fmtLog10Html(lg){
+  if(!isFinite(lg))return '0';
+  if(lg<6){
+    const v=Math.round(Math.pow(10,lg));
+    return fmt(v,0);
+  }
+  const e=Math.floor(lg);
+  const m=Math.pow(10,lg-e);
+  if(m>=9.95)return `1.0 × 10<sup>${fmt(e+1,0)}</sup>`;
+  return `${m.toFixed(2)} × 10<sup>${fmt(e,0)}</sup>`;
+}
+
+function fmtDurFromLogSec(lgSec){
+  const UNIV_S=13.8e9*365.25*86400; // 4.355e17 s
+  const YR_S=365.25*86400;
+  const lgUniv=Math.log10(UNIV_S);
+  const lgYr=Math.log10(YR_S);
+  if(lgSec<-3){
+    const us=Math.pow(10,lgSec+6);
+    return us<1?'&lt; 1 µs':`${us<10?us.toFixed(1):fmt(Math.round(us))} µs`;
+  }
+  if(lgSec<0){
+    const msv=Math.pow(10,lgSec+3);
+    return `${msv<10?msv.toFixed(1):fmt(Math.round(msv))} ms`;
+  }
+  const sec=lgSec<12?Math.pow(10,lgSec):Infinity;
+  if(sec<60)return `${sec<10?sec.toFixed(2):sec.toFixed(1)} s`;
+  if(sec<3600)return `${(sec/60).toFixed(1)} min`;
+  if(sec<86400)return `${(sec/3600).toFixed(1)} hr`;
+  if(sec<YR_S)return `${(sec/86400).toFixed(1)} days`;
+  if(lgSec<lgUniv-0.1){
+    const yrs=Math.pow(10,lgSec-lgYr);
+    if(yrs<10)return `${yrs.toFixed(2)} years`;
+    if(yrs<100)return `${yrs.toFixed(1)} years`;
+    if(yrs<1e6)return `${fmt(Math.round(yrs))} years`;
+    return `${fmtLog10Html(lgSec-lgYr)} years`;
+  }
+  const multLg=lgSec-lgUniv;
+  if(multLg<6){
+    const mv=Math.pow(10,multLg);
+    return `${mv<10?mv.toFixed(1):fmt(Math.round(mv))} × universe age`;
+  }
+  return `${fmtLog10Html(multLg)} × universe age`;
+}
+
+/* ===== SHARED BIN PACKING ALGORITHMS & EXACT SOLVER ===== */
+function packNextFit(items,cap){
+  const bins=[];
+  for(const x of items){
+    if(!bins.length||bins[bins.length-1].rem<x)bins.push({rem:cap-x,items:[x]});
+    else{bins[bins.length-1].rem-=x;bins[bins.length-1].items.push(x);}
+  }
+  return bins;
+}
+function packFirstFit(items,cap){
+  const bins=[];
+  for(const x of items){
+    let ok=false;
+    for(const b of bins){if(b.rem>=x){b.rem-=x;b.items.push(x);ok=true;break;}}
+    if(!ok)bins.push({rem:cap-x,items:[x]});
+  }
+  return bins;
+}
+function packBestFit(items,cap){
+  const bins=[];
+  for(const x of items){
+    let bi=-1,br=1e9;
+    for(let i=0;i<bins.length;i++){
+      if(bins[i].rem>=x&&bins[i].rem-x<br){br=bins[i].rem-x;bi=i;}
+    }
+    if(bi===-1)bins.push({rem:cap-x,items:[x]});
+    else{bins[bi].rem-=x;bins[bi].items.push(x);}
+  }
+  return bins;
+}
+function packFFD(items,cap){
+  return packFirstFit([...items].sort((a,b)=>b-a),cap);
+}
+function packHarmonic(items,cap){
+  // Lee & Lee Harmonic-6: classes (1/2,1], (1/3,1/2], (1/4,1/3], (1/5,1/4], (1/6,1/5], (0,1/6]
+  const bins=[];
+  const openByClass=new Map();
+  for(const x of items){
+    const r=x/cap;
+    let cls=6;
+    if(r>0.5)cls=1;
+    else if(r>1/3)cls=2;
+    else if(r>0.25)cls=3;
+    else if(r>0.2)cls=4;
+    else if(r>1/6)cls=5;
+    let b=openByClass.get(cls);
+    if(!b||b.rem<x){
+      b={rem:cap-x,items:[x],cls};
+      bins.push(b);
+      openByClass.set(cls,b);
+    }else{
+      b.rem-=x;
+      b.items.push(x);
+    }
+  }
+  return bins;
+}
+
+function exactBinPack(rawItems,cap,maxNodes=400000){
+  const items=[...rawItems].filter(x=>x>0).sort((a,b)=>b-a);
+  const n=items.length;
+  if(n===0)return{opt:0,lb:0,exact:true,bins:[],nodes:0};
+  const sum=items.reduce((a,b)=>a+b,0);
+  const lb=Math.ceil(sum/cap);
+  const ffdBins=packFirstFit(items,cap);
+  let bestCount=ffdBins.length;
+  let bestAssign=ffdBins.map(b=>[...b.items]);
+  if(bestCount===lb)return{opt:lb,lb,exact:true,bins:bestAssign,nodes:0};
+  if(n>37)return{opt:bestCount,lb,exact:false,bins:bestAssign,nodes:0};
+
+  const minItem=items[n-1];
+  const rem=new Int32Array(bestCount);
+  const curBins=Array.from({length:bestCount},()=>[]);
+  let nodes=0,aborted=false;
+  let startIdx=0,initUsed=0,initDead=0;
+  while(startIdx<n&&items[startIdx]*2>cap){
+    const r=cap-items[startIdx];
+    rem[initUsed]=r;
+    if(r<minItem)initDead+=r;
+    curBins[initUsed].push(items[startIdx]);
+    initUsed++;startIdx++;
+  }
+  function dfs(idx,used,dead){
+    if(aborted)return;
+    if(idx===n){
+      if(used<bestCount){
+        bestCount=used;
+        bestAssign=[];
+        for(let i=0;i<used;i++)bestAssign.push([...curBins[i]]);
+      }
+      return;
+    }
+    if(++nodes>maxNodes){aborted=true;return;}
+    if(Math.ceil((sum+dead)/cap)>=bestCount)return;
+    const x=items[idx];
+    for(let i=0;i<used;i++){
+      const r=rem[i];
+      if(r<x)continue;
+      let dup=false;
+      for(let j=0;j<i;j++)if(rem[j]===r){dup=true;break;}
+      if(dup)continue;
+      const nr=r-x;
+      const nDead=dead+(nr<minItem?nr:0)-(r<minItem?r:0);
+      if(Math.ceil((sum+nDead)/cap)<bestCount){
+        rem[i]=nr;curBins[i].push(x);
+        dfs(idx+1,used,nDead);
+        curBins[i].pop();rem[i]=r;
+        if(bestCount===lb||aborted)return;
+      }
+      if(nr===0)return;
+    }
+    if(used+1<bestCount){
+      const nr=cap-x;
+      const nDead=dead+(nr<minItem?nr:0);
+      if(Math.ceil((sum+nDead)/cap)<bestCount){
+        rem[used]=nr;curBins[used].push(x);
+        dfs(idx+1,used+1,nDead);
+        curBins[used].pop();rem[used]=0;
+      }
+    }
+  }
+  dfs(startIdx,initUsed,initDead);
+  return{opt:bestCount,lb,exact:!aborted,bins:bestAssign,nodes};
+}
+
+/* ===== SHARED DPLL SAT SOLVER ===== */
+function solveDPLL(nVars,clauses,maxDec=250000){
+  const t0=performance.now();
+  const nC=clauses.length;
+  const val=new Int8Array(nVars+1);
+  const posOcc=Array.from({length:nVars+1},()=>[]);
+  const negOcc=Array.from({length:nVars+1},()=>[]);
+  const satCount=new Int16Array(nC);
+  const remCount=new Int16Array(nC);
+  for(let i=0;i<nC;i++){
+    const cl=clauses[i];
+    remCount[i]=cl.length;
+    for(let j=0;j<cl.length;j++){
+      const lit=cl[j];
+      if(lit>0)posOcc[lit].push(i);else negOcc[-lit].push(i);
+    }
+  }
+  const trail=[];
+  let decisions=0,propagations=0,conflicts=0,aborted=false;
+  function assign(lit){
+    const vr=lit>0?lit:-lit,sgn=lit>0?1:-1;
+    val[vr]=sgn;trail.push(vr);
+    const sL=sgn>0?posOcc[vr]:negOcc[vr],fL=sgn>0?negOcc[vr]:posOcc[vr];
+    for(let i=0;i<sL.length;i++)satCount[sL[i]]++;
+    for(let i=0;i<fL.length;i++)remCount[fL[i]]--;
+  }
+  function unassignTo(mark){
+    while(trail.length>mark){
+      const vr=trail.pop(),sgn=val[vr];
+      val[vr]=0;
+      const sL=sgn>0?posOcc[vr]:negOcc[vr],fL=sgn>0?negOcc[vr]:posOcc[vr];
+      for(let i=0;i<sL.length;i++)satCount[sL[i]]--;
+      for(let i=0;i<fL.length;i++)remCount[fL[i]]++;
+    }
+  }
+  function propagate(startIdx){
+    const q=[];
+    if(startIdx===-1){
+      for(let i=0;i<nC;i++){
+        if(satCount[i]===0){
+          if(remCount[i]===0)return false;
+          if(remCount[i]===1)q.push(i);
+        }
+      }
+    }else{
+      for(let t=startIdx;t<trail.length;t++){
+        const vr=trail[t],fL=val[vr]>0?negOcc[vr]:posOcc[vr];
+        for(let i=0;i<fL.length;i++){
+          const ci=fL[i];
+          if(satCount[ci]===0){
+            if(remCount[ci]===0)return false;
+            if(remCount[ci]===1)q.push(ci);
+          }
+        }
+      }
+    }
+    let qh=0;
+    while(qh<q.length){
+      const ci=q[qh++];
+      if(satCount[ci]>0)continue;
+      if(remCount[ci]===0)return false;
+      const cl=clauses[ci];
+      let uLit=0;
+      for(let j=0;j<cl.length;j++){
+        const lit=cl[j],vr=lit>0?lit:-lit;
+        if(val[vr]===0){uLit=lit;break;}
+      }
+      if(uLit===0)return false;
+      propagations++;
+      const vr=uLit>0?uLit:-uLit,sgn=uLit>0?1:-1;
+      val[vr]=sgn;trail.push(vr);
+      const sL=sgn>0?posOcc[vr]:negOcc[vr],fL=sgn>0?negOcc[vr]:posOcc[vr];
+      for(let i=0;i<sL.length;i++)satCount[sL[i]]++;
+      let bad=false;
+      for(let i=0;i<fL.length;i++){
+        const c2=fL[i];
+        remCount[c2]--;
+        if(satCount[c2]===0){
+          if(remCount[c2]===0)bad=true;
+          else if(remCount[c2]===1)q.push(c2);
+        }
+      }
+      if(bad)return false;
+    }
+    return true;
+  }
+  function pickVar(){
+    let bestLen=999,bestC=-1;
+    for(let i=0;i<nC;i++){
+      if(satCount[i]===0&&remCount[i]<bestLen){
+        bestLen=remCount[i];bestC=i;
+        if(bestLen===2)break;
+      }
+    }
+    if(bestC===-1)return 0;
+    const cl=clauses[bestC];
+    for(let j=0;j<cl.length;j++){
+      const vr=Math.abs(cl[j]);
+      if(val[vr]===0)return vr;
+    }
+    return 0;
+  }
+  function dfs(){
+    const vr=pickVar();
+    if(vr===0)return true;
+    if(decisions>=maxDec){aborted=true;return false;}
+    decisions++;
+    const mark=trail.length;
+    assign(-vr);
+    if(propagate(mark)&&dfs())return true;
+    conflicts++;
+    unassignTo(mark);
+    if(aborted)return false;
+    assign(vr);
+    if(propagate(mark)&&dfs())return true;
+    conflicts++;
+    unassignTo(mark);
+    return false;
+  }
+  const sat=propagate(-1)&&dfs();
+  return{sat,aborted,decisions,propagations,conflicts,ms:+(performance.now()-t0).toFixed(1),val};
+}
+
+function gen3SAT(n,m,rng){
+  const cl=[];
+  for(let i=0;i<m;i++){
+    let a=1+Math.floor(rng()*n),b=1+Math.floor(rng()*n);
+    while(b===a)b=1+Math.floor(rng()*n);
+    let c=1+Math.floor(rng()*n);
+    while(c===a||c===b)c=1+Math.floor(rng()*n);
+    cl.push([rng()<0.5?a:-a,rng()<0.5?b:-b,rng()<0.5?c:-c]);
+  }
+  return cl;
+}
+
+/* ===== HERO: 16-HOST CLUSTER PLAYGROUND ===== */
+let heroSeed=1,heroPol='ff',heroJobs=[];
+function genHeroJobs(seed){
+  const rng=mulberry32(9001+seed*73);
+  const jobs=[];
+  // Create a crisp mix of CPU-heavy, memory-heavy, and balanced workloads (~600 cores, ~2350 GiB -> LB ~10)
+  for(let i=0;i<38;i++){
+    const u=rng();
+    let cpu,mem;
+    if(u<0.38){
+      cpu=12+Math.floor(rng()*16); // CPU-heavy
+      mem=Math.max(8,Math.round(cpu*(1+rng()*0.6)));
+    }else if(u<0.74){
+      cpu=2+Math.floor(rng()*7); // Memory-heavy
+      mem=Math.min(136,Math.round(cpu*(14+rng()*9)));
+    }else{
+      cpu=6+Math.floor(rng()*12); // Balanced
+      mem=cpu*4;
+    }
+    jobs.push({cpu,mem});
+  }
+  return jobs;
+}
+function runHero(){
+  const N=16,CAP_C=64,CAP_M=256;
+  const hosts=Array.from({length:N},()=>({cpu:0,mem:0,n:0}));
+  const list=heroPol==='ffd'?[...heroJobs].sort((a,b)=>Math.max(b.cpu/CAP_C,b.mem/CAP_M)-Math.max(a.cpu/CAP_C,a.mem/CAP_M)):heroJobs;
+  let rejected=0;
+  for(const j of list){
+    let best=-1,bestSc=-1e18;
+    for(let i=0;i<N;i++){
+      const h=hosts[i];
+      if(h.cpu+j.cpu>CAP_C||h.mem+j.mem>CAP_M)continue;
+      if(heroPol==='ff'||heroPol==='ffd'){best=i;break;}
+      const rC=(CAP_C-h.cpu-j.cpu)/CAP_C,rM=(CAP_M-h.mem-j.mem)/CAP_M;
+      if(heroPol==='least'){
+        const sc=rC+rM;
+        if(sc>bestSc){bestSc=sc;best=i;}
+      }else if(heroPol==='bf'){
+        const sc=-(rC+rM);
+        if(sc>bestSc){bestSc=sc;best=i;}
+      }else if(heroPol==='drf'){
+        const inUse=h.n>0?1:0;
+        const sc=inUse*10-Math.abs(rC-rM)*5+(1-0.5*(rC+rM));
+        if(sc>bestSc){bestSc=sc;best=i;}
+      }
+    }
+    if(best===-1){rejected++;continue;}
+    hosts[best].cpu+=j.cpu;hosts[best].mem+=j.mem;hosts[best].n++;
+  }
+  let used=0,totC=0,totM=0,strM=0,strC=0;
+  for(const j of heroJobs){totC+=j.cpu;totM+=j.mem;}
+  const lb=Math.max(Math.ceil(totC/CAP_C),Math.ceil(totM/CAP_M));
+  for(const h of hosts){
+    if(h.n>0){
+      used++;
+      const fC=CAP_C-h.cpu,fM=CAP_M-h.mem;
+      if(fC<4)strM+=fM;
+      if(fM<16)strC+=fC;
+    }
+  }
+  const idle=N-used;
+  $('hRead').innerHTML=`<span>hosts in use <b>${used}</b> / ${N}</span><span>lower bound <b>${lb}</b></span><span>stranded memory <b>${fmt(strM)}</b> GiB</span><span>idle hosts <b>${idle}</b></span>${rejected?`<span style="color:var(--terra-t)">unplaced <b>${rejected}</b></span>`:''}`;
+  const svg=$('hSvg');
+  const W=800,H=200,padL=34,padR=14,padT=18,padB=24,plotH=H-padT-padB,plotW=W-padL-padR;
+  const colW=plotW/N;
+  let out=`<rect width="${W}" height="${H}" fill="transparent"/>`;
+  // Y gridlines 0, 50, 100%
+  for(const pct of [0,50,100]){
+    const y=padT+plotH*(1-pct/100);
+    out+=`<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="var(--line)" stroke-dasharray="${pct===100?'':'3 3'}"/>`;
+    out+=`<text x="${padL-6}" y="${y+4}" text-anchor="end" class="n">${pct}%</text>`;
+  }
+  for(let i=0;i<N;i++){
+    const h=hosts[i];
+    const x0=padL+i*colW+4,cw=colW-8;
+    const isIdle=h.n===0;
+    out+=`<rect x="${x0}" y="${padT}" width="${cw}" height="${plotH}" rx="4" fill="${isIdle?'transparent':'var(--card)'}" stroke="${isIdle?'var(--muted)':'var(--line)'}" stroke-dasharray="${isIdle?'4 3':''}"/>`;
+    if(isIdle){
+      out+=`<text x="${x0+cw/2}" y="${padT+plotH/2+4}" text-anchor="middle" class="n" style="font-size:10px">idle</text>`;
+    }else{
+      const bw=(cw-6)/2;
+      const cH=plotH*(h.cpu/CAP_C),mH=plotH*(h.mem/CAP_M);
+      const fC=CAP_C-h.cpu,fM=CAP_M-h.mem;
+      // Stranded CPU if mem nearly full
+      if(fM<16&&fC>0){
+        out+=`<rect x="${x0+2}" y="${padT}" width="${bw}" height="${plotH-cH}" rx="2" fill="var(--c2)" fill-opacity="0.28"/>`;
+      }
+      // Stranded Mem if CPU nearly full
+      if(fC<4&&fM>0){
+        out+=`<rect x="${x0+4+bw}" y="${padT}" width="${bw}" height="${plotH-mH}" rx="2" fill="var(--c2)" fill-opacity="0.38"/>`;
+      }
+      out+=`<rect x="${x0+2}" y="${padT+plotH-cH}" width="${bw}" height="${cH}" rx="2" fill="var(--c1)"/>`;
+      out+=`<rect x="${x0+4+bw}" y="${padT+plotH-mH}" width="${bw}" height="${mH}" rx="2" fill="var(--c3)"/>`;
+    }
+    out+=`<text x="${x0+cw/2}" y="${H-8}" text-anchor="middle" class="n">H${i+1}</text>`;
+  }
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.innerHTML=out;
+}
+$('hPol').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-hp]');
+  if(!b)return;
+  heroPol=b.dataset.hp;
+  $('hPol').querySelectorAll('button[data-hp]').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
+  runHero();
+});
+$('hNew').addEventListener('click',()=>{heroSeed++;heroJobs=genHeroJobs(heroSeed);runHero();});
+heroJobs=genHeroJobs(heroSeed);
+runHero();
+
+/* ===== PART 1: COMBINATORIAL EXPLOSION ===== */
+const logFact=[0];
+for(let i=1;i<=40;i++)logFact[i]=logFact[i-1]+Math.log10(i);
+let p1Rate=1e9;
+function renderP1(){
+  const n=+$('p1N').value;
+  $('p1NO').textContent=n;
+  const lgN2=2*Math.log10(n);
+  const lg2N=n*Math.log10(2);
+  const lgFac=logFact[n];
+  const lgTours=logFact[n-1]-Math.log10(2);
+  const lgSec=lgTours-Math.log10(p1Rate);
+  $('p1Big').innerHTML=fmtDurFromLogSec(lgSec);
+  $('p1Tag').textContent=`to check every tour of ${n} cities`;
+  ms('p1Ms',[
+    [fmtLog10Html(lgN2),'n<sup>2</sup> (polynomial)'],
+    [fmtLog10Html(lg2N),'2<sup>n</sup> (subsets)'],
+    [fmtLog10Html(lgFac),'n! (orderings)'],
+    [fmtLog10Html(lgTours),'(n − 1)!/2 (distinct tours)']
+  ]);
+  const svg=$('p1Svg');
+  const W=560,H=270,padL=54,padR=20,padT=18,padB=36,pW=W-padL-padR,pH=H-padT-padB;
+  const nMin=5,nMax=35,yMin=0,yMax=42;
+  const sx=v=>padL+((v-nMin)/(nMax-nMin))*pW;
+  const sy=lg=>padT+pH*(1-Math.min(yMax,Math.max(yMin,lg))/yMax);
+  let out=`<rect width="${W}" height="${H}" fill="transparent"/>`;
+  for(let y=0;y<=40;y+=10){
+    const py=sy(y);
+    out+=`<line x1="${padL}" y1="${py}" x2="${W-padR}" y2="${py}" stroke="var(--line)" stroke-dasharray="3 3"/>`;
+    out+=`<text x="${padL-6}" y="${py+4}" text-anchor="end" class="n">10<tspan baseline-shift="super" font-size="75%">${y}</tspan></text>`;
+  }
+  for(let x=5;x<=35;x+=5){
+    const px=sx(x);
+    out+=`<line x1="${px}" y1="${padT}" x2="${px}" y2="${padT+pH}" stroke="var(--line)" stroke-opacity="0.5"/>`;
+    out+=`<text x="${px}" y="${H-16}" text-anchor="middle" class="n">${x}</text>`;
+  }
+  out+=`<text x="${padL+pW/2}" y="${H-4}" text-anchor="middle" style="font-size:11px">n (items or cities)</text>`;
+  // Universe check line
+  const UNIV_S=13.8e9*365.25*86400;
+  const lgCap=Math.log10(p1Rate)+Math.log10(UNIV_S);
+  const capY=sy(lgCap);
+  out+=`<line x1="${padL}" y1="${capY}" x2="${W-padR}" y2="${capY}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="6 4"/>`;
+  out+=`<text x="${padL+6}" y="${capY-6}" class="k" style="font-size:11px">Big Bang ceiling (~10<tspan baseline-shift="super" font-size="75%">${Math.round(lgCap)}</tspan> checks)</text>`;
+  // Curves
+  const curves=[
+    {fn:k=>2*Math.log10(k),c:'var(--c3)',w:2},
+    {fn:k=>k*Math.log10(2),c:'var(--c4)',w:2},
+    {fn:k=>logFact[k],c:'var(--c2)',w:2},
+    {fn:k=>logFact[k-1]-Math.log10(2),c:'var(--c1)',w:2.8}
+  ];
+  for(const cv of curves){
+    let d='';
+    for(let k=nMin;k<=nMax;k++){
+      const v=cv.fn(k);
+      if(v>yMax+2)break;
+      d+=(k===nMin?'M':'L')+sx(k).toFixed(1)+','+sy(v).toFixed(1);
+    }
+    out+=`<path d="${d}" fill="none" stroke="${cv.c}" stroke-width="${cv.w}"/>`;
+  }
+  // Marker at n
+  const mx=sx(n);
+  out+=`<line x1="${mx}" y1="${padT}" x2="${mx}" y2="${padT+pH}" stroke="var(--indigo)" stroke-width="1.2" stroke-dasharray="3 3"/>`;
+  for(const cv of curves){
+    const v=cv.fn(n);
+    if(v<=yMax)out+=`<circle cx="${mx}" cy="${sy(v)}" r="4.5" fill="${cv.c}" stroke="var(--card)" stroke-width="1.5"/>`;
+  }
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.innerHTML=out;
+}
+$('p1N').addEventListener('input',renderP1);
+$('p1Hw').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-rate]');
+  if(!b)return;
+  p1Rate=+b.dataset.rate;
+  $('p1Hw').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
+  renderP1();
+});
+renderP1();
+
+/* ===== PART 2: SUDOKU CHECK VS FIND ===== */
+const SUDOKU_PUZ={
+  std:'530070000600195000098000060800060003400803001700020006060000280000419005000080079',
+  ink:'800000000003600000070090200050007000000045700000100030001000068008500010090000400',
+  near:'534678912672195348198342567859761423426853791713924856961537284287419635345286170'
+};
+// Make 'near' have 4 empty cells for hands-on completion
+SUDOKU_PUZ.near='534678912672195348198342560859761423426853791713924856961537284287419605345086170';
+let p2Key='std',p2Board=[],p2Givens=[];
+
+function checkSudokuBoard(b){
+  const bad=new Uint8Array(81);
+  let conflicts=0,filled=0;
+  for(let i=0;i<81;i++)if(b[i]>0)filled++;
+  // 27 groups = 243 cell reads
+  const checkGroup=idxs=>{
+    const seen=new Map();
+    for(const idx of idxs){
+      const d=b[idx];
+      if(!d)continue;
+      if(seen.has(d)){bad[idx]=1;bad[seen.get(d)]=1;conflicts++;}
+      else seen.set(d,idx);
+    }
+  };
+  for(let r=0;r<9;r++)checkGroup(Array.from({length:9},(_,c)=>r*9+c));
+  for(let c=0;c<9;c++)checkGroup(Array.from({length:9},(_,r)=>r*9+c));
+  for(let br=0;br<3;br++)for(let bc=0;bc<3;bc++){
+    const idxs=[];
+    for(let r=0;r<3;r++)for(let c=0;c<3;c++)idxs.push((br*3+r)*9+(bc*3+c));
+    checkGroup(idxs);
+  }
+  return{bad,conflicts,filled,empty:81-filled};
+}
+
+function loadP2(key){
+  p2Key=key;
+  const s=SUDOKU_PUZ[key];
+  p2Board=Array.from(s,ch=>+ch);
+  p2Givens=p2Board.map(v=>v>0);
+  buildP2Grid();
+  updateP2Stats();
+}
+
+function buildP2Grid(){
+  const g=$('p2Grid');
+  g.innerHTML='';
+  for(let i=0;i<81;i++){
+    const r=Math.floor(i/9),c=i%9;
+    const cell=document.createElement('div');
+    cell.className='scell'+(p2Givens[i]?' giv':'')+((c===2||c===5)?' br':'')+((r===2||r===5)?' bb':'');
+    const inp=document.createElement('input');
+    inp.type='text';
+    inp.inputMode='numeric';
+    inp.maxLength=1;
+    inp.value=p2Board[i]||'';
+    inp.setAttribute('aria-label',`Row ${r+1} column ${c+1}`);
+    if(p2Givens[i]){inp.readOnly=true;inp.tabIndex=-1;}
+    else{
+      inp.addEventListener('input',()=>{
+        const v=inp.value.replace(/[^1-9]/g,'');
+        inp.value=v;
+        p2Board[i]=v?+v:0;
+        updateP2Stats();
+      });
+    }
+    cell.appendChild(inp);
+    g.appendChild(cell);
+  }
+}
+
+function updateP2Stats(){
+  const {bad,conflicts,filled,empty}=checkSudokuBoard(p2Board);
+  const cells=$('p2Grid').children;
+  for(let i=0;i<81;i++)cells[i].classList.toggle('err',bad[i]===1);
+  // Pencil marks product
+  let lgPencil=0,deadEnd=false;
+  for(let i=0;i<81;i++){
+    if(p2Board[i]>0)continue;
+    const r=Math.floor(i/9),c=i%9,br=Math.floor(r/3)*3,bc=Math.floor(c/3)*3;
+    const used=new Uint8Array(10);
+    for(let k=0;k<9;k++){
+      used[p2Board[r*9+k]]=1;
+      used[p2Board[k*9+c]]=1;
+      used[p2Board[(br+Math.floor(k/3))*9+(bc+k%3)]]=1;
+    }
+    let cnt=0;
+    for(let d=1;d<=9;d++)if(!used[d])cnt++;
+    if(cnt===0)deadEnd=true;
+    else lgPencil+=Math.log10(cnt);
+  }
+  const lgBlind=empty*Math.log10(9);
+  const st=$('p2Stat');
+  if(conflicts>0){
+    st.className='sstat err';
+    st.textContent=`${conflicts} duplicate conflict${conflicts>1?'s':''} detected across 27 groups (243 cell reads).`;
+  }else if(empty===0){
+    st.className='sstat ok';
+    st.textContent='Valid solution: all 27 rows, columns and boxes verified in 243 cell reads.';
+  }else{
+    st.className='sstat';
+    st.textContent=`No conflicts so far (${filled} of 81 filled). Type 1 to 9 in any empty cell.`;
+  }
+  ms('p2Ms',[
+    [String(empty),'empty cells'],
+    [empty===0?'1':fmtLog10Html(lgBlind),'grids a blind search tries (9<sup>empty</sup>)'],
+    [deadEnd?'0 (dead end)':(empty===0?'1':fmtLog10Html(lgPencil)),'after pencil marks (product of candidates)'],
+    ['243','cell reads to check a full grid']
+  ]);
+}
+$('p2Pre').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-puz]');
+  if(!b)return;
+  $('p2Pre').querySelectorAll('button[data-puz]').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
+  loadP2(b.dataset.puz);
+});
+$('p2Reset').addEventListener('click',()=>loadP2(p2Key));
+loadP2('std');
+
+/* ===== PART 3: PARTITION -> 2-BIN PACKING ===== */
+function runP3(){
+  const raw=$('p3In').value.split(/[\s,]+/).map(s=>parseInt(s,10)).filter(x=>Number.isInteger(x)&&x>0);
+  const svg=$('p3Svg');
+  if(!raw.length){
+    ms('p3Ms',[['0','total'],['0','bin capacity'],['0','table cells'],['Enter positive integers','status']]);
+    svg.innerHTML='';return;
+  }
+  const total=raw.reduce((a,b)=>a+b,0);
+  const isOdd=total%2!==0;
+  const target=Math.floor(total/2);
+  const cap=total/2;
+  const cells=raw.length*target;
+  const CAP_COLS=2000000;
+  let status='',bin1=[],bin2=[],exact=false,blewUp=false;
+
+  if(isOdd){
+    status='No split (odd total)';
+  }else if(target>CAP_COLS){
+    blewUp=true;
+    status='Table cap exceeded (> 2M columns)';
+  }else{
+    // Exact subset-sum DP with parent pointer
+    const parent=new Int32Array(target+1).fill(-1);
+    parent[0]=-2;
+    let maxReach=0;
+    for(let i=0;i<raw.length;i++){
+      const v=raw[i];
+      const hi=Math.min(target,maxReach+v);
+      for(let s=hi;s>=v;s--){
+        if(parent[s]===-1&&parent[s-v]!==-1)parent[s]=i;
+      }
+      maxReach=hi;
+      if(parent[target]!==-1)break;
+    }
+    if(parent[target]!==-1){
+      exact=true;
+      status='Exact 2-bin split found';
+      const in1=new Uint8Array(raw.length);
+      let s=target;
+      while(s>0){
+        const idx=parent[s];
+        in1[idx]=1;
+        s-=raw[idx];
+      }
+      for(let i=0;i<raw.length;i++)(in1[i]?bin1:bin2).push(raw[i]);
+    }else{
+      status='No 2-bin split (needs 3 bins)';
+    }
+  }
+  if(!exact){
+    // Greedy 2-bin LPT attempt to visualize overflow
+    const sorted=[...raw].sort((a,b)=>b-a);
+    let s1=0,s2=0;
+    for(const v of sorted){
+      if(s1<=s2){bin1.push(v);s1+=v;}else{bin2.push(v);s2+=v;}
+    }
+  }
+  ms('p3Ms',[
+    [fmt(total),'total sum'],
+    [isOdd?cap.toFixed(1):fmt(target),'bin capacity (half total)'],
+    [cells>1e9?fmtLog10Html(Math.log10(cells)):fmt(cells),'cells in subset-sum table'],
+    [status,'verdict']
+  ]);
+  const W=560,H=185,padL=58,padR=148,padT=24;
+  const s1=bin1.reduce((a,b)=>a+b,0),s2=bin2.reduce((a,b)=>a+b,0);
+  const maxVal=Math.max(cap,s1,s2)*1.08;
+  const barW=W-padL-padR;
+  const sx=v=>(v/maxVal)*barW;
+  const capX=padL+sx(cap);
+  const cols=['var(--c1)','var(--c3)','var(--c4)','var(--c5)','var(--c6)','var(--navy)'];
+  let out=`<rect width="${W}" height="${H}" fill="transparent"/>`;
+  out+=`<line x1="${capX}" y1="${padT-8}" x2="${capX}" y2="${H-22}" stroke="${exact?'var(--sage-t)':'var(--terra-t)'}" stroke-width="2" stroke-dasharray="5 4"/>`;
+  out+=`<text x="${capX}" y="${padT-12}" text-anchor="middle" class="k" style="font-size:11px;fill:${exact?'var(--sage-t)':'var(--terra-t)'}">capacity = ${isOdd?cap.toFixed(1):fmt(target)}</text>`;
+  const rows=[{name:'Bin 1',items:bin1,sum:s1,y:padT+12},{name:'Bin 2',items:bin2,sum:s2,y:padT+78}];
+  for(const row of rows){
+    const over=row.sum>cap+1e-9;
+    out+=`<text x="${padL-8}" y="${row.y+27}" text-anchor="end" class="k">${row.name}</text>`;
+    out+=`<rect x="${padL}" y="${row.y}" width="${sx(cap)}" height="44" rx="5" fill="${exact?'color-mix(in srgb,var(--c6) 14%,var(--paper))':'var(--paper)'}" stroke="${exact?'var(--sage-t)':'var(--line)'}" stroke-width="${exact?2:1}"/>`;
+    let cx=padL;
+    row.items.forEach((v,idx)=>{
+      const w=Math.max(2,sx(v));
+      const fill=exact?'var(--c6)':(over&&cx+w>capX?'var(--c2)':cols[idx%cols.length]);
+      out+=`<rect x="${cx+1}" y="${row.y+4}" width="${Math.max(1,w-2)}" height="36" rx="4" fill="${fill}" fill-opacity="0.82"/>`;
+      if(w>26)out+=`<text x="${cx+w/2}" y="${row.y+26}" text-anchor="middle" class="n" style="fill:#fff;font-weight:600">${v>=1e5?(v/1e6).toFixed(2)+'M':v}</text>`;
+      cx+=w;
+    });
+    out+=`<text x="${cx+6}" y="${row.y+26}" class="n" style="fill:${over?'var(--terra-t)':'var(--ink)'};font-weight:600">${fmt(row.sum)}${over?' (overflow)':''}</text>`;
+  }
+  if(blewUp){
+    out+=`<text x="${padL}" y="${H-6}" class="n" style="fill:var(--ochre-t)">DP table skipped: ${fmt(target)} cols > 2M cap (greedy attempt shown).</text>`;
+  }
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.innerHTML=out;
+}
+$('p3In').addEventListener('input',()=>{
+  $('p3Pre').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));
+  runP3();
+});
+$('p3Pre').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-p3]');
+  if(!b)return;
+  $('p3In').value=b.dataset.p3;
+  $('p3Pre').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
+  runP3();
+});
+runP3();
+
+/* ===== PART 4: OFFLINE BIN PACKING PLAYGROUND ===== */
+let p4Items=[],p4Mode='rand',p4Seed=7;
+function genP4Random(n,seed){
+  const rng=mulberry32(4400+seed*31+n);
+  return Array.from({length:n},()=>10+Math.floor(rng()*58));
+}
+function loadP4Preset(mode){
+  p4Mode=mode;
+  if(mode==='rand'){
+    p4Items=genP4Random(+$('p4Cnt').value,p4Seed);
+  }else if(mode==='ffd119'){
+    // Exact 30-item 11/9 worst case: OPT=9, FFD=11 (cap 100)
+    p4Items=[
+      51,26,23, 51,26,23, 51,26,23, 51,26,23, 51,26,23, 51,26,23,
+      27,27,23,23, 27,27,23,23, 27,27,23,23
+    ];
+  }else if(mode==='nftrap'){
+    // 18 items alternating 50 and 2 -> NF=9, OPT=5
+    p4Items=[];
+    for(let i=0;i<9;i++)p4Items.push(50,2);
+  }
+  buildP4Editor();
+  renderP4();
+}
+function buildP4Editor(){
+  const ed=$('p4Ed');
+  ed.innerHTML='';
+  p4Items.forEach((v,idx)=>{
+    const d=document.createElement('div');
+    d.className='ib';
+    d.tabIndex=0;
+    d.setAttribute('role','slider');
+    d.setAttribute('aria-label',`Item ${idx+1} size`);
+    d.setAttribute('aria-valuemin','2');
+    d.setAttribute('aria-valuemax','98');
+    d.setAttribute('aria-valuenow',String(v));
+    d.innerHTML=`<i style="height:${v}%"></i><em>${v}</em>`;
+    const setVal=nv=>{
+      const cl=Math.max(2,Math.min(98,Math.round(nv)));
+      if(cl===p4Items[idx])return;
+      p4Items[idx]=cl;
+      d.setAttribute('aria-valuenow',String(cl));
+      d.querySelector('i').style.height=cl+'%';
+      d.querySelector('em').textContent=cl;
+      renderP4();
+    };
+    let dragging=false;
+    const updateFromY=clientY=>{
+      const rc=ed.getBoundingClientRect();
+      const rel=1-(clientY-rc.top-8)/(rc.height-22);
+      setVal(rel*100);
+    };
+    d.addEventListener('pointerdown',ev=>{
+      dragging=true;d.setPointerCapture(ev.pointerId);updateFromY(ev.clientY);
+    });
+    d.addEventListener('pointermove',ev=>{if(dragging)updateFromY(ev.clientY);});
+    d.addEventListener('pointerup',()=>{dragging=false;});
+    d.addEventListener('keydown',ev=>{
+      if(ev.key==='ArrowUp'||ev.key==='ArrowRight'){ev.preventDefault();setVal(p4Items[idx]+2);}
+      else if(ev.key==='ArrowDown'||ev.key==='ArrowLeft'){ev.preventDefault();setVal(p4Items[idx]-2);}
+    });
+    ed.appendChild(d);
+  });
+}
+function renderP4(){
+  const cap=100;
+  const nf=packNextFit(p4Items,cap);
+  const ff=packFirstFit(p4Items,cap);
+  const bf=packBestFit(p4Items,cap);
+  const ffd=packFFD(p4Items,cap);
+  const ex=exactBinPack(p4Items,cap,400000);
+  const worst=Math.max(nf.length,ff.length,bf.length,ffd.length);
+  const waste=worst-ex.opt;
+  $('p4Big').textContent=`+${waste}`;
+  $('p4Tag').textContent=`bin${waste===1?'':'s'} wasted by the worst rule, against the optimum`;
+  ms('p4Ms',[
+    [`${ex.opt}${ex.exact?'':' (≤)'}`,`exact OPT (LB ${ex.lb})`],
+    [String(ffd.length),'First Fit Decreasing'],
+    [String(bf.length),'Best Fit'],
+    [String(ff.length),'First Fit'],
+    [String(nf.length),'Next Fit']
+  ]);
+  const rows=[
+    {name:'Next Fit',bins:nf.map(b=>b.items),col:'var(--c2)'},
+    {name:'First Fit',bins:ff.map(b=>b.items),col:'var(--c4)'},
+    {name:'Best Fit',bins:bf.map(b=>b.items),col:'var(--c5)'},
+    {name:'FFD',bins:ffd.map(b=>b.items),col:'var(--c1)'},
+    {name:'Exact OPT',bins:ex.bins,col:'var(--c3)'}
+  ];
+  const maxBins=Math.max(8,...rows.map(r=>r.bins.length));
+  const W=560,H=275,padL=76,padR=42,padT=14,padB=16;
+  const rowH=(H-padT-padB)/rows.length;
+  const plotW=W-padL-padR;
+  const binW=Math.min(26,(plotW-4)/maxBins);
+  const gap=Math.min(4,Math.max(1.5,(plotW-binW*maxBins)/Math.max(1,maxBins)));
+  let out=`<rect width="${W}" height="${H}" fill="transparent"/>`;
+  // OPT reference vertical line
+  const optX=padL+ex.opt*(binW+gap)-gap/2;
+  out+=`<line x1="${optX}" y1="${padT-4}" x2="${optX}" y2="${H-padB+4}" stroke="var(--c3)" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+  rows.forEach((r,ri)=>{
+    const y0=padT+ri*rowH+4,bh=rowH-12;
+    out+=`<text x="${padL-8}" y="${y0+bh/2+4}" text-anchor="end" class="k" style="font-size:12px">${r.name}</text>`;
+    r.bins.forEach((items,bi)=>{
+      const x=padL+bi*(binW+gap);
+      out+=`<rect x="${x}" y="${y0}" width="${binW}" height="${bh}" rx="3" fill="var(--paper)" stroke="var(--line)"/>`;
+      let cy=y0+bh;
+      items.forEach((v,ii)=>{
+        const ih=(v/cap)*bh;
+        cy-=ih;
+        out+=`<rect x="${x+1}" y="${cy+0.5}" width="${binW-2}" height="${Math.max(1,ih-1)}" rx="1.5" fill="${r.col}" fill-opacity="${ii%2===0?'0.82':'0.62'}"/>`;
+      });
+    });
+    const endX=padL+r.bins.length*(binW+gap)+4;
+    out+=`<text x="${Math.min(W-4,endX)}" y="${y0+bh/2+4}" text-anchor="${endX>W-30?'end':'start'}" class="n" style="fill:var(--ink);font-weight:600">${r.bins.length}</text>`;
+  });
+  const svg=$('p4Svg');
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.innerHTML=out;
+}
+$('p4Pre').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-p4]');
+  if(!b)return;
+  $('p4Pre').querySelectorAll('button[data-p4]').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
+  loadP4Preset(b.dataset.p4);
+});
+$('p4Roll').addEventListener('click',()=>{
+  p4Seed++;
+  $('p4Pre').querySelectorAll('button[data-p4]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.p4==='rand'?'true':'false'));
+  loadP4Preset('rand');
+});
+$('p4Cnt').addEventListener('input',()=>{
+  $('p4CntO').textContent=$('p4Cnt').value;
+  $('p4Pre').querySelectorAll('button[data-p4]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.p4==='rand'?'true':'false'));
+  loadP4Preset('rand');
+});
+loadP4Preset('rand');
+
+/* ===== PART 5: ONLINE ADVERSARY SIMULATOR ===== */
+const P5_CFG={
+  ff:{name:'First Fit',bound:'1.7',cap:101,col:'var(--c4)',seq:[...Array(7).fill(6),...Array(7).fill(10),...Array(3).fill(16),...Array(10).fill(34),...Array(10).fill(51)]},
+  bf:{name:'Best Fit',bound:'1.7',cap:101,col:'var(--c5)',seq:[...Array(7).fill(6),...Array(7).fill(10),...Array(3).fill(16),...Array(10).fill(34),...Array(10).fill(51)]},
+  nf:{name:'Next Fit',bound:'2.0',cap:100,col:'var(--c2)',seq:Array.from({length:32},(_,i)=>i%2===0?50:2)},
+  harm:{name:'Harmonic',bound:'1.691',cap:100,col:'var(--c1)',seq:[...Array(6).fill(15),...Array(6).fill(34),...Array(6).fill(51)]}
+};
+let p5Rule='ff',p5Rand=false,p5Step=0,p5Timer=null,p5Seq=[],p5Cap=101,p5OptCache=[];
+
+function initP5(){
+  stopP5();
+  const cfg=P5_CFG[p5Rule];
+  if(p5Rand){
+    const rng=mulberry32(7700+(p5Rule.charCodeAt(0)*17));
+    p5Cap=100;
+    p5Seq=Array.from({length:24},()=>5+Math.floor(rng()*56));
+  }else{
+    p5Cap=cfg.cap;
+    p5Seq=[...cfg.seq];
+  }
+  p5OptCache=new Array(p5Seq.length+1).fill(null);
+  p5OptCache[0]=0;
+  p5Step=0;
+  renderP5();
+}
+function stopP5(){
+  if(p5Timer){clearInterval(p5Timer);p5Timer=null;}
+  $('p5Play').setAttribute('aria-pressed','false');
+  $('p5Play').textContent='Play';
+}
+function getP5PrefixOpt(k){
+  if(p5OptCache[k]!==null)return p5OptCache[k];
+  const sub=p5Seq.slice(0,k);
+  const res=exactBinPack(sub,p5Cap,120000);
+  p5OptCache[k]=res.opt;
+  return res.opt;
+}
+function renderP5(){
+  const cfg=P5_CFG[p5Rule];
+  const prefix=p5Seq.slice(0,p5Step);
+  let bins=[];
+  if(p5Rule==='ff')bins=packFirstFit(prefix,p5Cap);
+  else if(p5Rule==='bf')bins=packBestFit(prefix,p5Cap);
+  else if(p5Rule==='nf')bins=packNextFit(prefix,p5Cap);
+  else bins=packHarmonic(prefix,p5Cap);
+  const opt=getP5PrefixOpt(p5Step);
+  const ratio=opt>0?bins.length/opt:1;
+  $('p5Big').textContent=`${ratio.toFixed(2)}×`;
+  $('p5Tag').textContent=`bins used against the optimum (${p5Rand?'random':'adversary'} sequence)`;
+  ms('p5Ms',[
+    [String(bins.length),'bins used so far'],
+    [String(opt),'optimum for items so far'],
+    [cfg.bound,'proven worst case'],
+    [`${p5Step} / ${p5Seq.length}`,'items arrived']
+  ]);
+  // Find which bin got the last item
+  let lastBin=-1;
+  if(p5Step>0){
+    const prev=p5Seq.slice(0,p5Step-1);
+    const pb=p5Rule==='ff'?packFirstFit(prev,p5Cap):p5Rule==='bf'?packBestFit(prev,p5Cap):p5Rule==='nf'?packNextFit(prev,p5Cap):packHarmonic(prev,p5Cap);
+    for(let i=0;i<bins.length;i++){
+      if(!pb[i]||pb[i].items.length<bins[i].items.length){lastBin=i;break;}
+    }
+  }
+  const svg=$('p5Svg');
+  const W=560,H=250,padL=34,padR=16,padT=22,padB=30,pW=W-padL-padR,pH=H-padT-padB;
+  const slots=Math.max(12,bins.length);
+  const colW=pW/slots;
+  let out=`<rect width="${W}" height="${H}" fill="transparent"/>`;
+  out+=`<line x1="${padL}" y1="${padT}" x2="${W-padR}" y2="${padT}" stroke="var(--line)" stroke-dasharray="4 3"/>`;
+  out+=`<text x="${padL-5}" y="${padT+4}" text-anchor="end" class="n">${p5Cap}</text>`;
+  out+=`<text x="${padL-5}" y="${padT+pH+4}" text-anchor="end" class="n">0</text>`;
+  // Next arriving item badge
+  if(p5Step<p5Seq.length){
+    out+=`<text x="${W-padR}" y="${14}" text-anchor="end" class="n" style="fill:var(--indigo);font-weight:600">next item: ${p5Seq[p5Step]} / ${p5Cap}</text>`;
+  }else{
+    out+=`<text x="${W-padR}" y="${14}" text-anchor="end" class="n" style="fill:var(--teal-t);font-weight:600">sequence complete (${bins.length} vs OPT ${opt})</text>`;
+  }
+  for(let i=0;i<bins.length;i++){
+    const b=bins[i];
+    const x=padL+i*colW+2,w=Math.max(8,colW-4);
+    out+=`<rect x="${x}" y="${padT}" width="${w}" height="${pH}" rx="3" fill="var(--paper)" stroke="${i===lastBin?'var(--ink)':'var(--line)'}" stroke-width="${i===lastBin?1.8:1}"/>`;
+    let cy=padT+pH;
+    b.items.forEach((v,ii)=>{
+      const ih=(v/p5Cap)*pH;
+      cy-=ih;
+      const isLatest=i===lastBin&&ii===b.items.length-1;
+      out+=`<rect x="${x+1}" y="${cy+0.5}" width="${w-2}" height="${Math.max(1.5,ih-1)}" rx="2" fill="${isLatest?'var(--ink)':cfg.col}" fill-opacity="${isLatest?0.9:(ii%2===0?0.82:0.6)}"/>`;
+      if(ih>14&&w>16)out+=`<text x="${x+w/2}" y="${cy+ih/2+3.5}" text-anchor="middle" class="n" style="font-size:9.5px;fill:#fff;font-weight:600">${v}</text>`;
+    });
+    if(slots<=20||i%2===0)out+=`<text x="${x+w/2}" y="${H-10}" text-anchor="middle" class="n" style="font-size:10px">${i+1}</text>`;
+  }
+  if(!bins.length){
+    out+=`<text x="${W/2}" y="${H/2}" text-anchor="middle" class="n">Press Next item, Play, or Finish to step through arrivals.</text>`;
+  }
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.innerHTML=out;
+}
+$('p5Rule').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-r]');
+  if(!b)return;
+  p5Rule=b.dataset.r;
+  $('p5Rule').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
+  initP5();
+});
+$('p5Mode').addEventListener('click',()=>{
+  p5Rand=!p5Rand;
+  $('p5Mode').setAttribute('aria-pressed',p5Rand?'true':'false');
+  $('p5Mode').textContent=`Sequence: ${p5Rand?'Random':'Adversary'}`;
+  initP5();
+});
+$('p5Next').addEventListener('click',()=>{stopP5();if(p5Step<p5Seq.length){p5Step++;renderP5();}});
+$('p5Fin').addEventListener('click',()=>{stopP5();p5Step=p5Seq.length;renderP5();});
+$('p5Rst').addEventListener('click',()=>{stopP5();p5Step=0;renderP5();});
+$('p5Play').addEventListener('click',()=>{
+  if(p5Timer){stopP5();return;}
+  if(p5Step>=p5Seq.length)p5Step=0;
+  $('p5Play').setAttribute('aria-pressed','true');
+  $('p5Play').textContent='Pause';
+  p5Timer=setInterval(()=>{
+    if(p5Step>=p5Seq.length){stopP5();return;}
+    p5Step++;renderP5();
+  },180);
+});
+initP5();
+
+/* ===== PART 6: 40-HOST CLUSTER SIMULATOR ===== */
+function simulateCluster(arrRate,overcommit,mix,policy){
+  const N_HOSTS=40,CAP_C=64,CAP_M=256,T_END=300;
+  const mixId=mix==='mixed'?1:mix==='balanced'?2:mix==='cpu'?3:4;
+  const rng=mulberry32(20261205+Math.round(arrRate*10)*100+mixId);
+  const arrivals=[];
+  let t=0,id=0;
+  while(t<T_END){
+    t+=-Math.log(Math.max(1e-9,rng()))/arrRate;
+    if(t>=T_END)break;
+    const dur=Math.min(180,Math.max(12,-Math.log(Math.max(1e-9,rng()))*60));
+    let kind=mix;
+    if(mix==='mixed'){const u=rng();kind=u<0.30?'balanced':u<0.65?'cpu':'mem';}
+    let cpu,mem;
+    if(kind==='balanced'){cpu=2+Math.floor(rng()*10);mem=cpu*4;}
+    else if(kind==='cpu'){cpu=6+Math.floor(rng()*18);mem=cpu;}
+    else{cpu=1+Math.floor(rng()*4);mem=Math.min(128,Math.round(cpu*(14+rng()*8)));}
+    const util=0.35+rng()*0.50;
+    arrivals.push({id:id++,t,end:t+dur,cpu,mem,actualCpu:cpu*util,host:-1});
+  }
+  const hosts=Array.from({length:N_HOSTS},()=>({jobs:[],reqC:0,reqM:0,actC:0}));
+  const effCapC=CAP_C*overcommit;
+  let rejected=0,migrations=0;
+  function place(job,p){
+    let best=-1,bestSc=-1e18;
+    for(let i=0;i<N_HOSTS;i++){
+      const h=hosts[i];
+      if(h.reqC+job.cpu>effCapC+1e-9||h.reqM+job.mem>CAP_M+1e-9)continue;
+      if(p==='ff'||p==='ffd'){best=i;break;}
+      const remC=(effCapC-h.reqC-job.cpu)/effCapC;
+      const remM=(CAP_M-h.reqM-job.mem)/CAP_M;
+      if(p==='least'){const sc=remC+remM;if(sc>bestSc){bestSc=sc;best=i;}}
+      else if(p==='bf'){const sc=-(remC+remM);if(sc>bestSc){bestSc=sc;best=i;}}
+      else if(p==='drf'){
+        const inUse=h.jobs.length>0?1:0;
+        const sc=inUse*10-Math.abs(remC-remM)*5+(1-0.5*(remC+remM));
+        if(sc>bestSc){bestSc=sc;best=i;}
+      }
+    }
+    if(best===-1)return false;
+    const h=hosts[best];
+    h.jobs.push(job);h.reqC+=job.cpu;h.reqM+=job.mem;h.actC+=job.actualCpu;
+    job.host=best;
+    return true;
+  }
+  function rebalance(){
+    const all=[];
+    for(let i=0;i<N_HOSTS;i++){
+      for(const j of hosts[i].jobs)all.push(j);
+      hosts[i].jobs=[];hosts[i].reqC=0;hosts[i].reqM=0;hosts[i].actC=0;
+    }
+    all.sort((a,b)=>Math.max(b.cpu/effCapC,b.mem/CAP_M)-Math.max(a.cpu/effCapC,a.mem/CAP_M));
+    for(const j of all){
+      const prev=j.host;
+      place(j,'drf');
+      if(j.host!==prev)migrations++;
+    }
+  }
+  let ai=0;
+  const ts=[];
+  let sumUsed=0,sumLb=0,sumStrC=0,sumStrM=0,sumP99=0,snaps=0;
+  for(let sec=1;sec<=T_END;sec++){
+    for(let i=0;i<N_HOSTS;i++){
+      const h=hosts[i];
+      if(!h.jobs.length)continue;
+      let w=0;
+      for(let k=0;k<h.jobs.length;k++){
+        const j=h.jobs[k];
+        if(j.end<=sec){h.reqC-=j.cpu;h.reqM-=j.mem;h.actC-=j.actualCpu;}
+        else h.jobs[w++]=j;
+      }
+      h.jobs.length=w;
+    }
+    while(ai<arrivals.length&&arrivals[ai].t<=sec){
+      if(!place(arrivals[ai],policy))rejected++;
+      ai++;
+    }
+    if(policy==='ffd'&&(sec===120||sec===240))rebalance();
+    let used=0,totC=0,totM=0,strC=0,strM=0;
+    const delays=[];
+    for(let i=0;i<N_HOSTS;i++){
+      const h=hosts[i];
+      if(h.jobs.length>0){
+        used++;totC+=h.reqC;totM+=h.reqM;
+        const fC=Math.max(0,effCapC-h.reqC),fM=Math.max(0,CAP_M-h.reqM);
+        if(fM<8)strC+=fC;
+        if(fC<1)strM+=fM;
+        const rho=Math.min(0.98,h.actC/CAP_C);
+        delays.push(rho/(1-rho));
+      }
+    }
+    delays.sort((a,b)=>a-b);
+    const p99=delays.length?delays[Math.min(delays.length-1,Math.floor(delays.length*0.99))]:0;
+    const lb=Math.max(Math.ceil(totC/effCapC),Math.ceil(totM/CAP_M));
+    if(sec%3===0)ts.push({sec,used,lb,p99});
+    if(sec>=120){sumUsed+=used;sumLb+=lb;sumStrC+=strC;sumStrM+=strM;sumP99+=p99;snaps++;}
+  }
+  return{
+    hosts,effCapC,CAP_M,ts,
+    avgUsed:sumUsed/snaps,avgLb:sumLb/snaps,
+    avgStrC:Math.round(sumStrC/snaps),avgStrM:Math.round(sumStrM/snaps),
+    avgP99:sumP99/snaps,migrations,rejected
+  };
+}
+let p6Pol='drf';
+function renderP6(){
+  const arr=+$('p6Arr').value,oc=+$('p6Oc').value,mix=$('p6Mix').value;
+  $('p6ArrO').textContent=`${arr.toFixed(1)}/s`;
+  $('p6OcO').textContent=`${oc.toFixed(1)}×`;
+  const r=simulateCluster(arr,oc,mix,p6Pol);
+  ms('p6Ms',[
+    [`${r.avgUsed.toFixed(1)} / ${r.avgLb.toFixed(1)}`,'hosts in use / lower bound'],
+    [fmt(r.avgStrC),'stranded cores'],
+    [`${fmt(r.avgStrM)} GiB`,'stranded memory'],
+    [`${r.avgP99.toFixed(2)}×`,'p99 delay, ρ/(1−ρ)'],
+    [fmt(r.migrations),'migrations'],
+    [fmt(r.rejected),'workloads rejected']
+  ]);
+  // 40-host snapshot SVG
+  const hSvg=$('p6Hosts');
+  const W=560,H=165,padL=32,padR=10,padT=14,padB=20,pW=W-padL-padR,pH=H-padT-padB;
+  const cw=pW/40;
+  let out=`<rect width="${W}" height="${H}" fill="transparent"/>`;
+  for(const pct of [0,50,100]){
+    const y=padT+pH*(1-pct/100);
+    out+=`<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="var(--line)" stroke-dasharray="${pct===100?'':'3 3'}"/>`;
+    out+=`<text x="${padL-4}" y="${y+3.5}" text-anchor="end" class="n" style="font-size:10px">${pct}%</text>`;
+  }
+  r.hosts.forEach((h,i)=>{
+    const x=padL+i*cw+1,w=Math.max(4,cw-2),bw=(w-1)/2;
+    if(h.jobs.length===0){
+      out+=`<rect x="${x}" y="${padT}" width="${w}" height="${pH}" fill="transparent" stroke="var(--line)" stroke-dasharray="2 2"/>`;
+    }else{
+      const cH=Math.min(pH,pH*(h.reqC/r.effCapC));
+      const mH=Math.min(pH,pH*(h.reqM/r.CAP_M));
+      const fC=Math.max(0,r.effCapC-h.reqC),fM=Math.max(0,r.CAP_M-h.reqM);
+      if(fM<8&&fC>0)out+=`<rect x="${x}" y="${padT}" width="${bw}" height="${pH-cH}" fill="var(--c2)" fill-opacity="0.35"/>`;
+      if(fC<1&&fM>0)out+=`<rect x="${x+bw+1}" y="${padT}" width="${bw}" height="${pH-mH}" fill="var(--c2)" fill-opacity="0.45"/>`;
+      out+=`<rect x="${x}" y="${padT+pH-cH}" width="${bw}" height="${cH}" fill="var(--c1)"/>`;
+      out+=`<rect x="${x+bw+1}" y="${padT+pH-mH}" width="${bw}" height="${mH}" fill="var(--c3)"/>`;
+    }
+    if(i===0||(i+1)%10===0)out+=`<text x="${x+w/2}" y="${H-5}" text-anchor="middle" class="n" style="font-size:10px">${i+1}</text>`;
+  });
+  hSvg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  hSvg.innerHTML=out;
+
+  // Time series SVG
+  const tSvg=$('p6Ts');
+  const TW=560,TH=200,tL=36,tR=42,tT=14,tB=26,tpW=TW-tL-tR,tpH=TH-tT-tB;
+  const maxD=Math.max(4,Math.ceil(Math.max(...r.ts.map(d=>d.p99))*1.15));
+  const tx=s=>tL+(s/300)*tpW;
+  const tyH=v=>tT+tpH*(1-v/40);
+  const tyD=v=>tT+tpH*(1-Math.min(maxD,v)/maxD);
+  let to=`<rect width="${TW}" height="${TH}" fill="transparent"/>`;
+  for(const yv of [0,10,20,30,40]){
+    const y=tyH(yv);
+    to+=`<line x1="${tL}" y1="${y}" x2="${TW-tR}" y2="${y}" stroke="var(--line)" stroke-dasharray="3 3"/>`;
+    to+=`<text x="${tL-5}" y="${y+3.5}" text-anchor="end" class="n" style="font-size:10px">${yv}</text>`;
+  }
+  for(let k=0;k<=4;k++){
+    const dv=(maxD*k)/4,y=tyD(dv);
+    to+=`<text x="${TW-tR+5}" y="${y+3.5}" class="n" style="font-size:10px;fill:var(--terra-t)">${dv.toFixed(1)}×</text>`;
+  }
+  for(const s of [0,60,120,180,240,300]){
+    to+=`<text x="${tx(s)}" y="${TH-8}" text-anchor="middle" class="n" style="font-size:10px">${s}s</text>`;
+  }
+  const pathOf=(arr,fn)=>arr.map((d,i)=>(i===0?'M':'L')+tx(d.sec).toFixed(1)+','+fn(d).toFixed(1)).join('');
+  to+=`<path d="${pathOf(r.ts,d=>tyH(d.lb))}" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+  to+=`<path d="${pathOf(r.ts,d=>tyH(d.used))}" fill="none" stroke="var(--c1)" stroke-width="2.2"/>`;
+  to+=`<path d="${pathOf(r.ts,d=>tyD(d.p99))}" fill="none" stroke="var(--c2)" stroke-width="1.8"/>`;
+  tSvg.setAttribute('viewBox',`0 0 ${TW} ${TH}`);
+  tSvg.innerHTML=to;
+}
+$('p6Pol').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-p6]');
+  if(!b)return;
+  p6Pol=b.dataset.p6;
+  $('p6Pol').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
+  renderP6();
+});
+$('p6Arr').addEventListener('input',renderP6);
+$('p6Oc').addEventListener('input',renderP6);
+$('p6Mix').addEventListener('change',renderP6);
+renderP6();
+
+/* ===== PART 7A: SUDOKU SAT SOLVER ===== */
+let p7PuzKey='std',p7EncMode='full';
+function encodeSudoku(str,full){
+  const clauses=[];
+  const v=(r,c,d)=>r*81+c*9+d+1;
+  for(let r=0;r<9;r++)for(let c=0;c<9;c++){
+    const al=[];
+    for(let d=0;d<9;d++)al.push(v(r,c,d));
+    clauses.push(al);
+    for(let d1=0;d1<9;d1++)for(let d2=d1+1;d2<9;d2++)clauses.push([-v(r,c,d1),-v(r,c,d2)]);
+  }
+  for(let i=0;i<9;i++)for(let d=0;d<9;d++){
+    const rAl=[],cAl=[],bAl=[];
+    const br=Math.floor(i/3)*3,bc=(i%3)*3;
+    for(let j=0;j<9;j++){
+      rAl.push(v(i,j,d));cAl.push(v(j,i,d));
+      bAl.push(v(br+Math.floor(j/3),bc+(j%3),d));
+    }
+    if(full){clauses.push(rAl);clauses.push(cAl);clauses.push(bAl);}
+    for(let a=0;a<9;a++)for(let b=a+1;b<9;b++){
+      clauses.push([-rAl[a],-rAl[b]]);
+      clauses.push([-cAl[a],-cAl[b]]);
+      clauses.push([-bAl[a],-bAl[b]]);
+    }
+  }
+  for(let idx=0;idx<81;idx++){
+    const ch=+str[idx];
+    if(ch>=1&&ch<=9)clauses.push([v(Math.floor(idx/9),idx%9,ch-1)]);
+  }
+  return clauses;
+}
+function drawP7Grid(str,sol){
+  const g=$('p7Grid');
+  g.innerHTML='';
+  for(let i=0;i<81;i++){
+    const r=Math.floor(i/9),c=i%9;
+    const giv=+str[i];
+    const div=document.createElement('div');
+    div.className='scell'+(giv?' giv':'')+((c===2||c===5)?' br':'')+((r===2||r===5)?' bb':'');
+    div.textContent=sol?sol[i]:(giv||'');
+    g.appendChild(div);
+  }
+}
+function previewP7(){
+  const str=SUDOKU_PUZ[p7PuzKey];
+  const cl=encodeSudoku(str,p7EncMode==='full');
+  drawP7Grid(str,null);
+  ms('p7Ms',[
+    ['729','variables (cell × digit)'],
+    [fmt(cl.length),'clauses'],
+    ['–','decisions (guesses)'],
+    ['–','propagations (forced)'],
+    ['–','conflicts'],
+    ['–','milliseconds']
+  ]);
+  $('p7Stat').className='sstat';
+  $('p7Stat').textContent='Press Solve with DPLL. The answer is checked against all 243 row, column and box constraints.';
+}
+function runP7Solve(){
+  const str=SUDOKU_PUZ[p7PuzKey];
+  const cl=encodeSudoku(str,p7EncMode==='full');
+  const res=solveDPLL(729,cl,300000);
+  const sol=new Array(81).fill(0);
+  if(res.sat){
+    for(let r=0;r<9;r++)for(let c=0;c<9;c++){
+      for(let d=0;d<9;d++)if(res.val[r*81+c*9+d+1]===1)sol[r*9+c]=d+1;
+    }
+  }
+  const chk=checkSudokuBoard(sol);
+  drawP7Grid(str,res.sat?sol:null);
+  ms('p7Ms',[
+    ['729','variables (cell × digit)'],
+    [fmt(cl.length),'clauses'],
+    [fmt(res.decisions),'decisions (guesses)'],
+    [fmt(res.propagations),'propagations (forced)'],
+    [fmt(res.conflicts),'conflicts'],
+    [`${res.ms} ms`,'elapsed time']
+  ]);
+  if(res.sat&&chk.conflicts===0&&chk.empty===0){
+    $('p7Stat').className='sstat ok';
+    $('p7Stat').textContent=`Solved and verified: all 243 row, column and box checks pass (${res.decisions===0?'zero guesses needed, pure unit propagation':fmt(res.decisions)+' guesses'}).`;
+  }else{
+    $('p7Stat').className='sstat err';
+    $('p7Stat').textContent='Solver did not finish within budget.';
+  }
+}
+$('p7Puz').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-sp]');
+  if(!b)return;
+  p7PuzKey=b.dataset.sp;
+  $('p7Puz').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
+  previewP7();
+});
+$('p7Enc').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-enc]');
+  if(!b)return;
+  p7EncMode=b.dataset.enc;
+  $('p7Enc').querySelectorAll('button[data-enc]').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
+  previewP7();
+});
+$('p7Solve').addEventListener('click',runP7Solve);
+previewP7();
+
+/* ===== PART 7B: RANDOM 3-SAT PHASE TRANSITION ===== */
+let p7PtSeed=0;
+function runP7Phase(){
+  const n=+$('p7N').value;
+  $('p7NO').textContent=n;
+  const rng=mulberry32(1000+n+p7PtSeed*97);
+  const trials=40;
+  const pts=[];
+  const t0=performance.now();
+  let peakR=0,peakMed=-1;
+  for(let ri=0;ri<13;ri++){
+    const r=3.0+ri*0.25;
+    const m=Math.round(r*n);
+    let satC=0;
+    const decs=[];
+    for(let k=0;k<trials;k++){
+      const res=solveDPLL(n,gen3SAT(n,m,rng),100000);
+      if(res.sat)satC++;
+      decs.push(res.decisions);
+    }
+    decs.sort((a,b)=>a-b);
+    const med=(decs[Math.floor((trials-1)/2)]+decs[Math.ceil((trials-1)/2)])/2;
+    if(med>peakMed){peakMed=med;peakR=r;}
+    pts.push({r,sat:satC/trials,med});
+  }
+  const dt=(performance.now()-t0).toFixed(0);
+  // Estimate 50% crossing
+  let cross='~4.3';
+  for(let i=0;i<pts.length-1;i++){
+    if(pts[i].sat>=0.5&&pts[i+1].sat<=0.5){
+      const frac=(pts[i].sat-0.5)/Math.max(1e-6,pts[i].sat-pts[i+1].sat);
+      cross=(pts[i].r+frac*0.25).toFixed(2);
+      break;
+    }
+  }
+  ms('p7PtMs',[
+    [peakR.toFixed(2),'hardest ratio (peak median)'],
+    [fmt(Math.round(peakMed)),'peak median decisions'],
+    [cross,'50% satisfiable crossing'],
+    [`${dt} ms`,'520 formulas solved live']
+  ]);
+  const svg=$('p7Svg');
+  const W=560,H=260,padL=44,padR=48,padT=18,padB=36,pW=W-padL-padR,pH=H-padT-padB;
+  const sx=r=>padL+((r-3.0)/3.0)*pW;
+  const syS=s=>padT+pH*(1-s);
+  const maxM=Math.max(10,Math.ceil(peakMed*1.15));
+  const syM=m=>padT+pH*(1-m/maxM);
+  let out=`<rect width="${W}" height="${H}" fill="transparent"/>`;
+  for(const pct of [0,25,50,75,100]){
+    const y=syS(pct/100);
+    out+=`<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="var(--line)" stroke-dasharray="3 3"/>`;
+    out+=`<text x="${padL-6}" y="${y+4}" text-anchor="end" class="n">${pct}%</text>`;
+    const mv=Math.round((pct/100)*maxM);
+    out+=`<text x="${W-padR+6}" y="${y+4}" class="n" style="fill:var(--terra-t)">${mv}</text>`;
+  }
+  for(let r=3.0;r<=6.01;r+=0.5){
+    const x=sx(r);
+    out+=`<text x="${x}" y="${H-16}" text-anchor="middle" class="n">${r.toFixed(1)}</text>`;
+  }
+  out+=`<text x="${padL+pW/2}" y="${H-4}" text-anchor="middle" style="font-size:11px">clause / variable ratio (m / n)</text>`;
+  const tx=sx(4.267);
+  out+=`<line x1="${tx}" y1="${padT}" x2="${tx}" y2="${padT+pH}" stroke="var(--c4)" stroke-width="1.8" stroke-dasharray="5 4"/>`;
+  out+=`<text x="${tx+5}" y="${padT+12}" class="n" style="fill:var(--ochre-t);font-weight:600">4.267</text>`;
+  const pSat=pts.map((p,i)=>(i===0?'M':'L')+sx(p.r).toFixed(1)+','+syS(p.sat).toFixed(1)).join('');
+  const pMed=pts.map((p,i)=>(i===0?'M':'L')+sx(p.r).toFixed(1)+','+syM(p.med).toFixed(1)).join('');
+  out+=`<path d="${pSat}" fill="none" stroke="var(--c1)" stroke-width="2.4"/>`;
+  out+=`<path d="${pMed}" fill="none" stroke="var(--c2)" stroke-width="2.4"/>`;
+  for(const p of pts){
+    out+=`<circle cx="${sx(p.r)}" cy="${syS(p.sat)}" r="3.5" fill="var(--c1)"/>`;
+    out+=`<circle cx="${sx(p.r)}" cy="${syM(p.med)}" r="3.5" fill="var(--c2)"/>`;
+  }
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.innerHTML=out;
+}
+$('p7N').addEventListener('input',runP7Phase);
+$('p7Run').addEventListener('click',()=>{p7PtSeed++;runP7Phase();});
+runP7Phase();
+
+/* ===== PART 8: IMPAGLIAZZO'S FIVE WORLDS ===== */
+const WORLDS={
+  alg:{
+    title:'Algorithmica',
+    sub:'P = NP (or fast algorithms solve NP in practice). Finding a proof is no harder than checking it.',
+    pills:[['Worst-case NP hard',false],['Average-case hard',false],['One-way functions',false],['Public-key crypto',false]],
+    sched:'Every offline bin packing, routing and chip-layout problem solves to exact optimality in polynomial time. Heuristics become obsolete for static batches; only online uncertainty remains.',
+    crypto:'Dead as we know it. Any encryption, hash function or signature whose break can be checked in polynomial time collapses.',
+    math:'Automated proof search finds short proofs of any theorem that has one. Verification and discovery merge into one activity.'
+  },
+  heu:{
+    title:'Heuristica',
+    sub:'P ≠ NP in the worst case, yet every NP problem is easy on any distribution you can efficiently sample.',
+    pills:[['Worst-case NP hard',true],['Average-case hard',false],['One-way functions',false],['Public-key crypto',false]],
+    sched:'Real-world scheduling instances are solved fast and accurately; only contrived adversarial inputs take exponential time, and nobody can generate them cheaply.',
+    crypto:'Still broken. Cryptography needs puzzles that are easy to generate with a solution yet hard to invert on average; Heuristica has none.',
+    math:'Worst-case theorems separate P from NP, but almost every natural instance behaves as if P = NP.'
+  },
+  pes:{
+    title:'Pessiland',
+    sub:'Hard-on-average NP problems exist, yet one-way functions do not. The worst of both worlds.',
+    pills:[['Worst-case NP hard',true],['Average-case hard',true],['One-way functions',false],['Public-key crypto',false]],
+    sched:'Genuine average-case bottlenecks exist: even typical workloads can resist fast exact solvers, forcing reliance on approximation guarantees like 11/9.',
+    crypto:'Still impossible. You can generate hard puzzles, but you cannot generate them together with a secret solution, so no secure keys or signatures exist.',
+    math:'Hardness is real and abundant, yet completely useless for building cryptographic primitives.'
+  },
+  min:{
+    title:'Minicrypt',
+    sub:'One-way functions exist, enabling private-key cryptography, hashes and signatures, but public-key encryption does not.',
+    pills:[['Worst-case NP hard',true],['Average-case hard',true],['One-way functions',true],['Public-key crypto',false]],
+    sched:'Same landscape as Pessiland: hard scheduling instances are real, and greedy rules plus specialized solvers carry production fleets.',
+    crypto:'Symmetric encryption (AES), cryptographic hashes (SHA-256), MACs and digital signatures work securely. Key exchange over open channels (TLS handshakes) is broken.',
+    math:'Separating P from NP is true, and structured trapdoor assumptions (like factoring and lattices) turn out to have fast algorithms.'
+  },
+  cry:{
+    title:'Cryptomania',
+    sub:'One-way functions and public-key cryptography both exist. The world most theorists believe we inhabit.',
+    pills:[['Worst-case NP hard',true],['Average-case hard',true],['One-way functions',true],['Public-key crypto',true]],
+    sched:'Exact worst-case bin packing remains intractable; schedulers combine greedy heuristics, dominant-resource matching, overcommit and periodic repacking.',
+    crypto:'Everything works: private-key ciphers, hashes, signatures, public-key key exchange, zero-knowledge proofs and secure multiparty computation.',
+    math:'P ≠ NP holds alongside rich algebraic trapdoors (lattices, elliptic curves). Proving it still must clear relativization, natural proofs and algebrization.'
+  }
+};
+function renderP8(k){
+  const w=WORLDS[k];
+  $('p8Card').innerHTML=`
+    <h4>${w.title}</h4>
+    <p class="wsub">${w.sub}</p>
+    <div class="wpills">${w.pills.map(([lbl,ok])=>`<span class="wpill ${ok?'yes':'no'}">${ok?'Yes':'No'}: ${lbl}</span>`).join('')}</div>
+    <div class="wroles">
+      <div class="wrole"><b>For a scheduler</b><p>${w.sched}</p></div>
+      <div class="wrole"><b>For a cryptographer</b><p>${w.crypto}</p></div>
+      <div class="wrole"><b>For a mathematician</b><p>${w.math}</p></div>
+    </div>`;
+}
+$('p8W').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-w]');
+  if(!b)return;
+  $('p8W').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
+  renderP8(b.dataset.w);
+});
+renderP8('cry');
+
+/* ===== PART 9: CLAIM TRACKER ===== */
+const CLAIMS=[
+  {name:'Graph Isomorphism in quasi-polynomial time (Babai)',date:'Nov 2015 / Jan 2017',cat:'peer',badge:'Peer-reviewed',cls:'ok',why:'Moves GI very close to P (2<sup>poly(log n)</sup>); GI is not believed NP-complete, so P vs NP is unchanged.'},
+  {name:'No OPT + c bin packing unless P = NP (OpenAI)',date:'Sep / Oct 2026',cat:'review',badge:'Machine-checked / under review',cls:'',why:'Lean-formalized proof closing additive-constant bin packing; conditional on P ≠ NP rather than settling it.'},
+  {name:'Sharp threshold for random 3-SAT (Carenini; OpenAI)',date:'Oct 2026',cat:'review',badge:'Preprints / under review',cls:'',why:'Proves existence of the sharp 3-SAT phase transition; governs random formulas, not worst-case complexity.'},
+  {name:'ETH refuted: 2<sup>O(n log log n / √log n)</sup> 3-SAT counting (OpenAI; Anthropic)',date:'Oct 2026',cat:'review',badge:'Machine-checked / under review',cls:'',why:'Subexponential 2<sup>o(n)</sup> still beats brute force only above 10<sup>10,000</sup> variables and stays far from polynomial.'},
+  {name:'VP ≠ VNP, algebraic analogue (Anthropic; OpenAI)',date:'Nov 2026',cat:'review',badge:'Machine-checked / under review',cls:'',why:'Separates Valiant\'s algebraic circuit classes; does not imply Boolean P ≠ NP.'},
+  {name:'P vs NP itself (Clay Millennium Prize)',date:'1956 / 1971 / 2000',cat:'open',badge:'Open',cls:'open',why:'Blocked by relativization, natural proofs and algebrization; no accepted proof strategy clears all three.'}
+];
+function renderP9(filt){
+  const list=filt==='all'?CLAIMS:CLAIMS.filter(c=>c.cat===filt);
+  $('p9Body').innerHTML=list.map(c=>`<tr><td><b>${c.name}</b></td><td class="d">${c.date}</td><td><span class="flag ${c.cls}">${c.badge}</span></td><td>${c.why}</td></tr>`).join('');
+}
+$('p9Filt').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-f]');
+  if(!b)return;
+  $('p9Filt').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
+  renderP9(b.dataset.f);
+});
+renderP9('all');
+
+/* ===== PRACTICE: PREDICT, THEN REVEAL ===== */
+function buildPractice(){
+  // Live compute Q1 (FFD) and Q3 (cluster stranding)
+  const q1Items=[6,3,3,2,2,2,2];
+  const q1Ffd=packFFD(q1Items,10);
+  const q1Opt=exactBinPack(q1Items,10);
+
+  const policies=[
+    ['least','LeastAllocated'],
+    ['ff','First Fit'],
+    ['bf','Best Fit'],
+    ['drf','Dominant-Resource Fit'],
+    ['ffd','FFD Rebalance']
+  ];
+  const q3Runs=policies.map(([k,name])=>({k,name,...simulateCluster(4,1.0,'mixed',k)}));
+  q3Runs.sort((a,b)=>b.avgStrM-a.avgStrM);
+  const q3Top=q3Runs[0];
+  let q4Seed=501;
+
+  const qs=[
+    {
+      title:'Bins of size 10, items 6, 3, 3, 2, 2, 2, 2. How many bins does First Fit Decreasing use?',
+      opts:[{l:'2 bins',ok:false},{l:'3 bins',ok:true},{l:'4 bins',ok:false}],
+      reveal:()=>`<b>${q1Ffd.length} bins</b> (computed live). The sum is 20, so the exact optimum is ${q1Opt.opt} bins ([6, 2, 2] and [3, 3, 2, 2]). Yet FFD places 6 then 3 into Bin 1 (load 9, gap 1), then 3 + 2 + 2 + 2 into Bin 2 (load 9, gap 1), forcing the last 2 into Bin 3: ${q1Ffd.map((b,i)=>'Bin '+(i+1)+' ['+b.items.join('+')+']').join(', ')}. It is the smallest counterexample where FFD misses OPT.`
+    },
+    {
+      title:'Brute force on a 20-city tour at a billion tours a second. How many years?',
+      opts:[{l:'44 seconds',ok:false},{l:'1.9 years',ok:true},{l:'1,900 years',ok:false}],
+      reveal:()=>{
+        const lgTours=logFact[19]-Math.log10(2);
+        const yrs=Math.pow(10,lgTours-9)/(365.25*86400);
+        return `<b>${yrs.toFixed(2)} years</b>. There are 19!/2 = ${fmtLog10Html(lgTours)} distinct tours. At 10<sup>9</sup> tours/s that takes 6.08 × 10<sup>7</sup> seconds, or 1.93 years (44 seconds was 15 cities).`;
+      }
+    },
+    {
+      title:'Forty hosts, mixed workloads, 4 arrivals a second. Which policy strands the most memory?',
+      opts:[
+        {l:'LeastAllocated',ok:q3Top.k==='least'},
+        {l:'First Fit',ok:q3Top.k==='ff'},
+        {l:'Dominant-Resource Fit',ok:q3Top.k==='drf'},
+        {l:'FFD Rebalance',ok:q3Top.k==='ffd'}
+      ],
+      reveal:()=>`<b>${q3Top.name}</b> strands the most memory here (${fmt(q3Top.avgStrM)} GiB, live from the Part 6 simulator). Ranking across all five policies: ${q3Runs.map(r=>`${r.name} ${fmt(r.avgStrM)} GiB`).join(', ')}. Packing CPU-heavy jobs tightly without matching free-space shape fills cores first and leaves memory stranded; Dominant-Resource Fit cuts stranded memory sharply.`
+    },
+    {
+      title:'A random 3-SAT formula with 50 variables and 215 clauses, a ratio of 4.3. Satisfiable?',
+      opts:[{l:'Satisfiable',ok:true},{l:'Unsatisfiable',ok:true}],
+      live3sat:true
+    }
+  ];
+
+  const box=$('pq');
+  box.innerHTML='';
+  qs.forEach((q,qi)=>{
+    const card=document.createElement('div');
+    card.className='card pq';
+    card.innerHTML=`<h3>${q.title}</h3><div class="opts"></div><div class="ans" hidden></div>`;
+    const optsEl=card.querySelector('.opts');
+    const ansEl=card.querySelector('.ans');
+    q.opts.forEach(o=>{
+      const btn=document.createElement('button');
+      btn.type='button';
+      btn.textContent=o.l;
+      btn.addEventListener('click',()=>{
+        if(q.live3sat){
+          const runOne=()=>{
+            const rng=mulberry32(q4Seed++);
+            const cl=gen3SAT(50,215,rng);
+            const res=solveDPLL(50,cl,150000);
+            const verdict=res.sat?'Satisfiable':'Unsatisfiable';
+            const hit=(o.l===verdict);
+            optsEl.querySelectorAll('button').forEach(x=>x.className='');
+            btn.className=hit?'ok':'no';
+            ansEl.hidden=false;
+            ansEl.innerHTML=`<b>${verdict}</b> (solved live in ${res.ms} ms: ${fmt(res.decisions)} decisions, ${fmt(res.propagations)} propagations, ${fmt(res.conflicts)} conflicts). Near 4.3 clauses per variable you are sitting right on the phase transition, where about half of random formulas are satisfiable and half are not. <button type="button" id="p4Again" style="margin-top:8px">Try another 50-var / 215-clause formula</button>`;
+            $('p4Again').addEventListener('click',runOne);
+          };
+          runOne();
+          return;
+        }
+        optsEl.querySelectorAll('button').forEach((x,xi)=>{
+          x.className=q.opts[xi].ok?'ok':(x===btn?'no':'');
+        });
+        ansEl.hidden=false;
+        ansEl.innerHTML=q.reveal();
+      });
+      optsEl.appendChild(btn);
+    });
+    box.appendChild(card);
+  });
+}
+buildPractice();
+
+/* ===== STICKY TOC SCROLLSPY ===== */
+const tocLinks=[...$('toc').querySelectorAll('a')];
+const secs=tocLinks.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
+const io=new IntersectionObserver(entries=>{
+  for(const e of entries){
+    if(e.isIntersecting){
+      const id='#'+e.target.id;
+      tocLinks.forEach(a=>a.classList.toggle('on',a.getAttribute('href')===id));
+    }
+  }
+},{rootMargin:'-20% 0px -70% 0px'});
+secs.forEach(s=>io.observe(s));
+}
+</script>
+</body>
+</html>
