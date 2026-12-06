@@ -1,16 +1,16 @@
 ---
 layout: post
 title: "Post-AI Encryption"
-date: 2026-12-07
+date: 2026-12-05
 category: "architecture"
-description: "For a decade, post-quantum cryptography ran on a quantum-hardware schedule. Last week's government and industry statements moved it onto a math schedule. Here is what is actually confirmed, why authentication moved up the queue, and what an engineering team can do this week."
+description: "For a decade, post-quantum cryptography ran on a quantum-hardware schedule. This week's government and industry statements moved it onto a math schedule. Here is what is actually confirmed, why authentication moved up the queue, and what an engineering team can do this week."
 series: "second-place"
 tags: [cryptography, security, architecture, production]
 ---
 
 For ten years, "post-quantum cryptography" was a hardware schedule. You checked in on qubit counts, read about error correction, and figured the real migration belonged to the 2030s.
 
-Last week, Cloudflare CEO Matthew Prince offered a better name for what is happening now ([quoted by Simon Willison](https://simonwillison.net/2026/Dec/3/matthew-prince/)): "post-AI." His summary of the week was blunt. "Yes, we were briefed on something. Yes, it's a big deal. No, we can't give you all the details yet."
+This week, Cloudflare CEO Matthew Prince offered a better name for what is happening now ([quoted by Simon Willison](https://simonwillison.net/2026/Dec/3/matthew-prince/)): "post-AI." His summary of the week was blunt. "Yes, we were briefed on something. Yes, it's a big deal. No, we can't give you all the details yet."
 
 When the details are behind a briefing door, rumors fill the space fast. It helps to separate what is on the record from what is not, and then focus on the moves that pay off either way.
 
@@ -24,7 +24,7 @@ That is the confirmed record. Newsletter claims naming specific broken elliptic 
 
 ## Why authentication just moved up the queue
 
-The sharpest operational shift last week came from [Cloudflare](https://blog.cloudflare.com/project-quantum-leap/), which pulled its full post-quantum deadline forward from 2029 to 2027.
+The sharpest operational shift this week came from [Cloudflare](https://blog.cloudflare.com/project-quantum-leap/), which pulled its full post-quantum deadline forward from 2029 to 2027.
 
 Until now, post-quantum migration had a clean two-step order. Key exchange (encrypting traffic in transit) came first, because an attacker can record ciphertext today and decrypt it years later. Authentication (TLS certificates, signed tokens, SSH keys) could wait, because breaking an authentication algorithm in the future does not forge a login that already happened yesterday.
 
@@ -44,7 +44,7 @@ If you run a startup stack, this is not a reason to rip out working authenticati
 
 ## What I am still figuring out
 
-**How to size the work without seeing the threat.** As I wrote [last week](/blog/the-supervisor-was-supposed-to-be-smarter/), this alert comes with no public proof or benchmark an operator can inspect. Taking cheap, safe-either-way upgrades is easy. Deciding how much product roadmap to trade for harder authentication work is not.
+**How to size the work without seeing the threat.** As I wrote [earlier this week](/blog/the-supervisor-was-supposed-to-be-smarter/), this alert comes with no public proof or benchmark an operator can inspect. Taking cheap, safe-either-way upgrades is easy. Deciding how much product roadmap to trade for harder authentication work is not.
 
 **How much of a startup's real exposure sits inside vendors.** Hyperscalers and edge networks can build internal post-quantum certificate authorities and roll out custom token formats. Most startups inherit their cryptography from managed databases, cloud load balancers, identity providers, and language standard libraries. Auditing our own repos only covers the piece we wrote.
 
