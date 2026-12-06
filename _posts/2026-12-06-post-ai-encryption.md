@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "Post-AI Encryption"
-date: 2026-12-05
+date: 2026-12-06
 category: "architecture"
 description: "For a decade, post-quantum cryptography ran on a quantum-hardware schedule. This week's government and industry statements moved it onto a math schedule. Here is what is actually confirmed, why authentication moved up the queue, and what an engineering team can do this week."
 series: "second-place"
