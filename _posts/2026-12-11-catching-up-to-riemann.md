@@ -8,7 +8,7 @@ series: "second-place"
 tags: [comprehension, agents, attention, architecture]
 ---
 
-There is a contradiction running down the middle of this site. [By the Numbers](/by-the-numbers/) tries to make complex systems legible to a curious human; the *Second Place* essays accept that machines are already outrunning human comprehension on checkable problems.
+There is a contradiction running down the middle of this site. [By the Numbers](/by-the-numbers/) tries to make complex systems legible to a curious human; the *Second Place* essays (starting with [The Supervisor Was Supposed to Be Smarter](/blog/the-supervisor-was-supposed-to-be-smarter/) and [What We Called Pattern Matching](/blog/what-we-called-pattern-matching/)) accept that machines are already outrunning human comprehension on checkable problems.
 
 I do not want to smooth that tension out. It is the actual subject: what does it mean to stay technically competent, curious, and awake when technical output becomes abundant?
 
@@ -42,7 +42,7 @@ I can already feel a version of this happening to my own concentration. Working 
 
 The mistake is treating human understanding as all-or-nothing, either auditing every line yourself or giving up completely. In practice, there are three distinct relationships you can have with a complex system:
 
-1. **Operating the black box.** You treat the internals as a bonded box wrapped in safety checks and reversibility, the way an MRI technician operates a superconducting scanner within a strict safety envelope or a driver uses a modern car. For commodities, this is sane and necessary. If it becomes your only mode, it slides into cognitive surrender.
+1. **Operating the black box.** You treat the internals as a [bonded](/blog/bonded-experts/) box wrapped in safety checks and reversibility, the way an MRI technician operates a superconducting scanner within a strict safety envelope or a driver uses a modern car. For commodities, this is sane and necessary. If it becomes your only mode, it slides into cognitive surrender.
 2. **Appreciating the beauty.** This is the middle ground, and it allows some blindness. You do not need to verify every lemma of a proof or read a million lines of Postgres C code to feel the shape of a system, push an interactive model until it bends, and appreciate why the underlying math is elegant. That is where [By the Numbers](/by-the-numbers/) lives.
 3. **Pushing the boundary.** Here, almost zero blindness is allowed. If you want to break through a frontier, whether that is a new theorem, a database merge engine that survives real Postgres kernel traps, or a piece of music that genuinely surprises an ear, you have to see the whole seam and stay inside the friction.
 
@@ -54,7 +54,7 @@ In November 1859, Bernhard Riemann presented [six handwritten manuscript pages](
 
 Almost nobody alive in 1859 could keep up with Riemann in real time. The same was true of Newton, Galois, and Ramanujan. Did humanity look at Riemann and say, "You are too intelligent, we cannot follow you, so we are going to close our eyes and stop studying this"?
 
-Of course not. Mathematicians spent the next 167 years unpacking those six pages, checking the zeros, building visualizations, writing textbooks, and turning flashes of isolated genius into ideas an undergraduate can now grasp in a semester, right up to last month's machine-checked Lean proof sitting in a repository waiting for humans to digest it too.
+Of course not. Mathematicians spent the next 167 years unpacking those six pages, checking the zeros, building visualizations, writing textbooks, and turning flashes of isolated genius into ideas an undergraduate can now grasp in a semester, right up to [last month's machine-checked Lean proof](/blog/the-supervisor-was-supposed-to-be-smarter/) sitting in a repository waiting for humans to digest it too.
 
 The difference today is velocity: Riemann's paper held still while we caught up, and AI does not stop publishing while we read. We will not clear that backlog, and we do not have to. Humanity has always lived with minds that outran our immediate comprehension; spending our lives catching up to parts of what machines discover is simply curiosity doing its job.
 
@@ -68,4 +68,4 @@ The difference today is velocity: Riemann's paper held still while we caught up,
 
 ---
 
-The apparent contradiction running down the middle of this site dissolves once you stop treating understanding as all-or-nothing. *Second Place* is about accepting reality without pride: machines now out-think any one of us across a growing map of checkable problems, and we need bonded experts, reversibility, and honest filters to operate safely alongside them. *By the Numbers* is the refusal of cognitive surrender. You do not stop studying Riemann because Riemann got there first, and you do not stop lifting weights because forklifts exist. You keep learning the shape of the world, because seeing how it actually works is still worth the friction.
+The apparent contradiction running down the middle of this site dissolves once you stop treating understanding as all-or-nothing. The *Second Place* essays are about accepting reality without pride: machines now out-think any one of us across a growing map of checkable problems, and we need [bonded experts](/blog/bonded-experts/), reversibility, and [honest filters](/blog/automated-pascal/) to operate safely alongside them. [By the Numbers](/by-the-numbers/) is the refusal of cognitive surrender. You do not stop studying Riemann because Riemann got there first, and you do not stop lifting weights because forklifts exist. You keep learning the shape of the world, because seeing how it actually works is still worth the friction.
