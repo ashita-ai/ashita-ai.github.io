@@ -224,13 +224,16 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="herofig">
 <div class="flowbox" id="flowBox"><canvas id="flowCv" role="img" aria-label="A live toy simulation of dye in water flowing left to right past a round obstacle. At low speed the dye lines bend smoothly around it; at high speed the wake breaks into alternating swirls."></canvas></div>
 <div class="heroctl">
-<div class="ctl"><label for="hRe">Flow speed</label><input type="range" id="hRe" min="0" max="100" step="1" value="58"><output id="hReO"></output></div>
+<div class="ctl"><label for="hRe">Reynolds number</label><input type="range" id="hRe" min="0" max="100" step="1" value="58"><output id="hReO"></output></div>
 <button id="hView" aria-pressed="false">Show spin</button>
 <button id="hPlay" aria-pressed="true">Pause</button>
 </div>
 <div class="hro" aria-live="polite" id="hRead"></div>
-<p class="hnote">A toy simulation, solved live on a coarse grid using the lattice Boltzmann method. Instead of tracking smooth pressure and velocity directly, it tracks clouds of virtual particles hopping between neighboring grid points. For slow, nearly incompressible flow (fluid whose density barely changes), those hops reproduce the equations of fluid motion from Part 9. What it gets right: a steady wake at low Reynolds number, alternating swirls peeling off behind the cylinder (vortex shedding) from about Re 50, and a ragged wake higher up.</p>
-<p class="hnote">What it fakes: the grid is flat, so it misses the 3D stretching and twisting of swirls that drives real turbulence. To stay numerically stable, the slider raises the Reynolds number by thinning the fluid rather than speeding it up. Above a Reynolds number of a few hundred, a built-in approximation stands in for eddies too small for the grid. The dye is painted on top for your eyes, not a measured physical concentration.</p>
+<p class="hnote">A live 2D fluid toy past a round cylinder: drag the slider right to raise the Reynolds number (introduced in Part 1) from a smooth wake into alternating swirls and a ragged turbulent tail.</p>
+<details class="aside" style="margin-top:8px"><summary>Simulation notes and caveats</summary><div>
+<p>Solved live on a coarse 2D grid using the lattice Boltzmann method, which tracks clouds of virtual particles hopping between neighboring grid points to reproduce nearly incompressible fluid motion (Part 9). What it gets right: a steady wake at low Reynolds number, alternating swirls peeling off behind the cylinder (vortex shedding) from about Re 50, and a ragged wake higher up.</p>
+<p>What it fakes: the grid is flat, so it misses the 3D stretching and twisting of swirls that drives real turbulence. To stay numerically stable, the slider raises the Reynolds number by thinning the fluid rather than speeding it up. Above a Reynolds number of a few hundred, a built-in approximation stands in for eddies too small for the grid. The dye is painted on top for your eyes, not a measured physical concentration.</p>
+</div></details>
 </div>
 </div>
 </header>
@@ -262,6 +265,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <p>You can read Re as a tug-of-war between momentum and friction. The numerator measures how stubbornly a parcel of fluid wants to keep moving; the denominator measures how strongly its neighbors drag it back into line. When friction wins, stray wobbles fade away and the flow stays smooth, or <i>laminar</i>. When momentum wins, tiny disturbances feed on themselves faster than viscosity can erase them.</p>
 <p>Textbooks long put the dividing line for pipes around 2,300. In 2011 Kerstin Avila, Björn Hof, and colleagues pinpointed it in very long pipes: below Re = 2,040, isolated puffs of turbulence eventually died out; above 2,040, they split and kept themselves alive. Even that number assumes ordinary, slightly disturbed pipe inlets. In a vibration-free lab pipe with a mirror-smooth entry, laminar flow can hang on far higher.</p>
 <p>The same yardstick spans every fluid on Earth. A 16 mm garden hose running at 2 m/s hits Re = 2 × 0.016 ÷ 1.0 × 10⁻⁶ = 32,000, roughly 15 times past the pipe tipping point. A swimming bacterium lives down near 10⁻⁴, where water feels so thick at its tiny scale that the instant it stops kicking, it stops coasting. A human swimmer sits near 3 million, a highway car near 10 million, and a jet airliner near 400 million along its 60 m fuselage. Tap the presets to jump between them.</p>
+<p>In engineering, crossing that threshold is a deliberate design lever. Pipeline operators fight turbulence because churning eddies slam fast fluid into the pipe wall and multiply the pumping power needed to move oil or water. Heat-exchanger and chemical-reactor designers want the opposite: laminar layers insulate the core from the walls, so engineers intentionally trip the flow past Re = 2,040 to stir heat and reactants together.</p>
 </div>
 <div class="tool" aria-live="polite">
 <h3>Dye in a pipe</h3>
@@ -283,18 +287,18 @@ aside.sidebar p:last-child{margin-bottom:0}
 <p>Lewis Fry Richardson worked out the first numerical weather forecast by hand (we will visit that heroic miscalculation in Part 7). His 1922 book about it, <i>Weather Prediction by Numerical Process</i>, hides a playful sentence in the middle of a chapter on eddies that fluid dynamicists still recite from memory:</p>
 <p class="eq eqs" style="font-family:Inter,sans-serif;font-size:16px">"Big whirls have little whirls that feed on their velocity, and little whirls have lesser whirls and so on to viscosity, in the molecular sense."</p>
 <p>That single line captures the energy cascade. Energy always enters a turbulent flow at the largest scales: the spoon circling your coffee, a wind gust hitting a skyscraper, or shear along the edge of the jet stream.</p>
-<p>Big eddies cannot stay intact for long. They tear apart into smaller eddies, which tear into smaller ones still. Through most of this handoff, viscosity is far too feeble to slow anything down, so energy moves downward with almost no loss. Only when eddies shrink to the bottom of the ladder can molecular friction finally grab hold and turn their motion into heat.</p>
+<p>Big eddies cannot stay intact for long. Because opposite sides of a swirl move at different speeds, each eddy stretches and folds neighboring fluid into thinner ribbons that roll up into smaller eddies, which tear into smaller ones still. Through most of this handoff, viscosity is too weak to slow anything down: internal friction only bites hard where speed changes sharply over a tiny distance. Only when eddies shrink to the bottom of the ladder do those velocity gradients grow steep enough for molecular friction to grab hold and turn motion into heat.</p>
 <p>The top of the cascade sets the throughput. Whatever power your spoon puts into the cup every second must travel through every eddy size below and exit as warmth at the bottom. Imagine tap water pouring down a staircase of buckets: viscosity only decides how many steps down the staircase runs, never how much water flows over each step.</p>
 <p>The tool runs a cascade of ten eddy sizes, each half as wide as the one before it. Give the big eddies a kick and watch the energy pulse race rightward. It accelerates as it goes because smaller eddies spin faster, so the entire journey from biggest to smallest takes only about three times as long as the very first step.</p>
 </div>
 <div class="tool" aria-live="polite">
 <h3>The cascade</h3>
-<div class="res"><span class="big" id="s2Big"></span><span class="tag" id="s2Tag">of input reaching heat</span></div>
+<div class="res"><span class="big" id="s2Big"></span><span class="tag" id="s2Tag">current heat out vs. stirring input</span></div>
 <div class="fig dark" id="s2Fig"><canvas id="s2Cv" role="img" aria-label="Ten columns of eddies from large on the left to small on the right. Their brightness shows how much energy each size holds; arrows show energy passing to smaller sizes and turning into heat at the end."></canvas></div>
 <div class="pre"><button id="s2Kick">Kick the big eddies</button><button id="s2Stir" aria-pressed="false">Keep stirring</button><button id="s2Reset">Reset</button></div>
 <div class="ctl"><label for="s2Nu">Viscosity</label><input type="range" id="s2Nu" min="0" max="100" step="1" value="55"><output id="s2NuO"></output></div>
 <div class="ms" id="s2Ms"></div>
-<p class="note">Toy assumptions: this is a "shell model," a simplified cascade that groups eddies into ten discrete size bands instead of a smooth continuum. Each band passes energy to the next at a rate equal to its wavenumber (2π divided by eddy size, explained in Part 3) times its energy to the 3/2 power, matching Kolmogorov's scaling. Viscous heating drains each band in proportion to its wavenumber squared. Real turbulence also swaps some energy sideways and occasionally backward, and the drawn circle sizes are compressed so the tiniest bands stay visible.</p>
+<p class="note">Toy assumptions: this is a "shell model," a simplified cascade that groups eddies into ten discrete size bands instead of a smooth continuum. Each band passes energy to the next at a rate equal to its wavenumber (2π divided by eddy size, explained in Part 3) times its energy to the 3/2 power, matching Kolmogorov's scaling. Viscous heating drains each band in proportion to its wavenumber squared. Time is shown in dimensionless units t (where 1 t is roughly one turnover of a unit-energy big eddy). Real turbulence also swaps some energy sideways and occasionally backward, and the drawn circle sizes are compressed so the tiniest bands stay visible.</p>
 </div>
 </div></section>
 
@@ -354,13 +358,15 @@ aside.sidebar p:last-child{margin-bottom:0}
 <h2>How small does it get?</h2>
 <p>The same 1941 dimensional argument told Kolmogorov where the cascade hits bottom. Down there, eddies have grown so small and slow that viscosity matches momentum. Combining only ε and kinematic viscosity ν yields a single length, now called the Kolmogorov scale (η):</p>
 <div class="eq">η = (ν³ ÷ ε)<sup>1/4</sup></div>
-<p>Test it on a cup of hot coffee stirred briskly at 10 cm/s with a 5 cm spoon. Kinetic energy per kilogram scales as U², and a large eddy turns over in roughly L ÷ U, so energy drains out of the big swirls at about U² ÷ (L/U) = U³/L = 0.1³ ÷ 0.05 = 0.02 watts per kilogram, just a few thousandths of a watt for the whole mug.</p>
-<p>At 60 °C, water's kinematic viscosity is about 0.47 × 10⁻⁶ m²/s. Plugging those numbers in gives η = (0.47 × 10⁻⁶)<sup>3/4</sup> ÷ 0.02<sup>1/4</sup> ≈ 0.05 mm. Below that width, viscosity snuffs out the swirls and molecular diffusion (random thermal jiggling of molecules) finishes blending the cream.</p>
+<p>Plug in a briskly stirred mug of hot coffee (10 cm/s with a 5 cm spoon, about 0.02 watts per kilogram of stirring power) and the cascade bottoms out at roughly 0.05 mm. Below that width, viscosity snuffs out the swirls and molecular diffusion (random thermal jiggling of molecules) finishes blending the cream.</p>
 <p>Air is 15 times more viscous than water for its weight. Near the ground, atmospheric energy flux sits around 0.001 to 0.01 W/kg, putting the smallest eddies near 1 mm. Up in the thin air at cruising altitude, they bottom out at a few millimeters. Even a jet stream hundreds of kilometers wide still ends its cascade in swirls just a few millimeters across.</p>
-<p>That huge span of sizes is why simulating turbulence from scratch is brutally expensive. Substitute ε ≈ U³/L into η = (ν³/ε)<sup>1/4</sup> and the ratio of biggest eddy to smallest simplifies to L ÷ η = (U·L/ν)<sup>3/4</sup> = Re<sup>3/4</sup>. To track every eddy in three dimensions, a <i>direct numerical simulation</i> (DNS) needs that ratio cubed in grid points, or Re<sup>9/4</sup>.</p>
-<p>Worse, tinier eddies turn over faster, demanding more time steps too. Put space and time together and the total computing bill scales roughly as Re³. Multiply the Reynolds number by ten and your computer bill jumps a thousandfold.</p>
+<p>That huge span of sizes is why simulating turbulence from scratch is brutally expensive. The ratio of biggest eddy to smallest grows as Re<sup>3/4</sup>. To track every eddy in three dimensions, a <i>direct numerical simulation</i> (DNS) needs that ratio cubed in grid points, or Re<sup>9/4</sup>. Worse, tinier grid cells force shorter time steps so fluid does not jump across multiple cells in a single tick, adding another factor of Re<sup>3/4</sup>. Put space and time together and the total computing bill scales roughly as Re³: multiply the Reynolds number by ten and your computer bill jumps a thousandfold.</p>
+<details class="aside"><summary>Aside: the coffee calculation and the Re<sup>3/4</sup> scale ratio</summary><div>
+<p>Kinetic energy per kilogram scales as U², and a large eddy turns over in roughly L ÷ U, so energy drains out of the big swirls at about U² ÷ (L/U) = U³/L. For coffee stirred at 0.1 m/s across 0.05 m, that gives ε ≈ 0.1³ ÷ 0.05 = 0.02 W/kg (a few thousandths of a watt for the whole mug). At 60 °C, water's kinematic viscosity is 0.47 × 10⁻⁶ m²/s, yielding η = (0.47 × 10⁻⁶)<sup>3/4</sup> ÷ 0.02<sup>1/4</sup> ≈ 0.05 mm.</p>
+<p>Substitute ε ≈ U³/L directly into η = (ν³/ε)<sup>1/4</sup> and the ratio of biggest eddy to smallest simplifies cleanly: L ÷ η = (U·L/ν)<sup>3/4</sup> = Re<sup>3/4</sup>. Cubing that for a 3D grid gives Re<sup>9/4</sup> points, and multiplying by Re<sup>3/4</sup> time steps yields the Re³ total cost.</p>
+</div></details>
 <p>P. K. Yeung's group at Georgia Tech holds the published record. On Oak Ridge's Frontier supercomputer, they ran a cube with 32,768 grid points along each side, 35.18 trillion points in total. The box wraps around on itself, so fluid exiting one face re-enters the opposite one. Its Reynolds number was 2,500, measured on a mid-sized turbulence length called the Taylor scale rather than a vehicle length, so it cannot be compared head-to-head with an airliner's figure.</p>
-<p>For engineers, the takeaway is clear: nobody resolves every millimeter eddy around a full car or jet. Instead, methods like large-eddy simulation (LES) compute the big swirls directly and plug in approximate formulas for the small ones, while faster engineering codes model even more of the turbulence.</p>
+<p>Because DNS is impossible for a full vehicle, aerospace and automotive engineers work down a three-tier fidelity ladder. Daily design sweeps run <b>RANS</b> (Reynolds-Averaged Navier-Stokes), which replaces every swirling eddy with a statistical average and finishes in minutes on a workstation. Trickier flows like separated wakes or engine combustors step up to <b>LES</b> (large-eddy simulation), which resolves the big swirls directly and models only the tiny ones. Full <b>DNS</b> stays reserved for tiny laboratory cubes used to calibrate the approximations inside RANS and LES.</p>
 </div>
 <div class="tool" aria-live="polite">
 <h3>The bill for a direct simulation</h3>
@@ -392,9 +398,9 @@ aside.sidebar p:last-child{margin-bottom:0}
 </dl>
 </aside>
 <p>In 1912 Gustave Eiffel noticed something bizarre in his wind tunnel: push a smooth sphere past a certain speed and its drag suddenly drops. The boundary layer explains why. Below a critical Reynolds number near 3 × 10⁵, the boundary layer stays laminar and peels off early, right around the sphere's equator.</p>
-<p>Above that threshold, the boundary layer turns turbulent. Swirling eddies constantly stir fast outer air down toward the surface, recharging the sluggish skin with fresh momentum so it hugs farther around the back of the sphere before detaching. The low-pressure wake narrows sharply, and the drag coefficient plunges from about 0.5 to about 0.2. Engineers call this sudden reprieve the drag crisis.</p>
+<p>Above that threshold, the boundary layer turns turbulent. Swirling eddies constantly stir fast outer air down toward the surface, recharging the sluggish skin with fresh momentum so it hugs farther around the back of the sphere before detaching. The low-pressure wake narrows sharply: on a smooth sphere, the drag coefficient plunges from 0.47 down to roughly 0.10 at the bottom of the dip (about 0.25 on a dimpled ball). Engineers call this sudden reprieve the drag crisis.</p>
 <p>A golf ball is too small and too slow to trigger the crisis on its own: a 160 mph pro drive only reaches Re ≈ 2 × 10⁵. Dimples trip the boundary layer into turbulence early. In wind-tunnel tests such as Bearman and Harvey's, dimples push the drag crisis down to a much lower Reynolds number, with the exact drop depending on dimple shape and spin.</p>
-<p><i>Scientific American</i> puts a pro's smooth-ball drive at roughly half the distance of a dimpled one, and the flight simulator beside this text lands right in that neighborhood.</p>
+<p><i>Scientific American</i> puts a pro's smooth-ball drive at roughly half the distance of a dimpled one, and the flight simulator beside this text lands right in that neighborhood. Look out the window of a commercial airliner and you will spot the exact same trick bolted in a neat row across the wing: tiny metal fins called <b>vortex generators</b>. They spin up small swirls to energize the boundary layer, keeping airflow glued to the wing at low speeds and steep angles so the plane stays farther from an aerodynamic stall.</p>
 </div>
 <div class="tool" aria-live="polite">
 <h3>Smooth against dimpled</h3>
@@ -493,7 +499,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <p>Clear-air turbulence is also becoming more frequent. Mark Prosser, Paul Williams, and colleagues at the University of Reading examined 42 years of reanalysis data and found that at a typical spot over the North Atlantic, severe clear-air turbulence climbed from 17.7 hours a year in 1979 to 27.4 hours in 2020.</p>
 <p>The authors note that the trend matches what climate models expect. An earlier 2019 study by Simon Lee, Paul Williams, and Thomas Frame measured 15% more vertical wind shear at cruising altitude over the North Atlantic since 1979, even though the jet stream's speed itself had not changed.</p>
 <p>The injury record shows who bears the brunt. From 2009 through 2024, the Federal Aviation Administration (FAA) counted 207 serious turbulence injuries on US airlines, and 166 of them were crew members, who are often on their feet serving the cabin when the air drops out from under them. The FAA's takeaway for passengers is blunt: prevent injuries from surprise bumps by "keeping their seat belt buckled at all times."</p>
-<p>A National Transportation Safety Board (NTSB) review of US airline accidents from 2009 to 2018 found the same pattern. Turbulence was the single most common accident category, accounting for 109 of 295 accidents (36.9%). Flight attendants suffered 97 of the 123 serious injuries in turbulence-related accidents, and in 33 of those 111 cases (the 109 primary accidents plus 2 where turbulence played a secondary role), the flight crew had no prior warning that rough air lay ahead.</p>
+<p>A National Transportation Safety Board (NTSB) review of US airline accidents from 2009 to 2018 found the same pattern. Turbulence was the single most common accident category, accounting for 109 of 295 accidents (36.9%). Flight attendants suffered 97 of the 123 serious injuries in turbulence-related accidents, and in 33 of those 111 cases (the 109 primary accidents plus 2 where turbulence played a secondary role), the flight crew had no prior warning that rough air lay ahead. That blind spot is physical: cockpit weather radar bounces off raindrops and ice crystals, so dry wind-shear layers along the jet stream are invisible to it, which is why airlines rely on shared automated EDR broadcasts from aircraft flying ahead.</p>
 </div>
 <div class="tool" aria-live="polite">
 <h3>When shear wins</h3>
@@ -502,6 +508,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="ctl"><label for="s8S">Wind change per 1,000 ft</label><input type="range" id="s8S" min="0" max="30" step="0.5" value="16"><output id="s8SO"></output></div>
 <div class="ctl"><label for="s8N">Stability</label><input type="range" id="s8N" min="0.004" max="0.03" step="0.0005" value="0.012"><output id="s8NO"></output></div>
 <div class="ms" id="s8Ms"></div>
+<p class="note" style="margin:6px 0 4px">When Ri drops below 0.25 and those billows break into 3D eddies, aviation scores the resulting roughness with EDR = ε<sup>1/3</sup>:</p>
 <table class="t" aria-label="Turbulence categories by eddy dissipation rate">
 <thead><tr><th>Category</th><th style="text-align:right">EDR, m<sup>2/3</sup>/s</th></tr></thead>
 <tbody><tr><td>None</td><td class="n">below 0.10</td></tr><tr><td>Light</td><td class="n">0.10 to 0.20</td></tr><tr><td>Moderate</td><td class="n">0.20 to 0.45</td></tr><tr><td>Severe</td><td class="n">above 0.45</td></tr></tbody></table>
@@ -808,7 +815,8 @@ const s1Text=()=>{const Re=p1.Re;$('s1Big').textContent=sci(Re,2);const r=regime
 const s1Ladder=()=>{const svg=$('s1Svg');const[W,H]=sz(svg);if(!W)return;const x0=-5,x1=12,X=v=>14+(v-x0)/(x1-x0)*(W-28);let s=`<line x1="${X(x0)}" x2="${X(x1)}" y1="30" y2="30" stroke="var(--line)" stroke-width="6" stroke-linecap="round"/>`;
   s+=`<rect x="${X(Math.log10(2040))}" y="26" width="${X(12)-X(Math.log10(2040))}" height="8" rx="4" fill="var(--c3)" opacity=".35"/>`;
   const step=W<460?3:W<760?2:1;for(let e=(W<460?-3:W<760?-4:-5);e<=12;e+=step)s+=`<text class="n" x="${X(e)}" y="56" text-anchor="middle">10${sup(e)}</text>`;
-  RE_PRE.forEach(([n,r],i)=>{const lx=X(Math.log10(r));s+=`<circle cx="${lx}" cy="30" r="3.5" fill="var(--c1)"/>`});
+  const anchors={0:'E. coli',2:'Hose',5:'Car',6:'Jet'};
+  RE_PRE.forEach(([n,r],i)=>{const lx=X(Math.log10(r));s+=`<circle cx="${lx}" cy="30" r="3.5" fill="var(--c1)"/>`;if(anchors[i])s+=`<text x="${lx}" y="43" text-anchor="middle" style="font-size:10.5px;fill:var(--muted)">${anchors[i]}</text>`});
   const cx=X(Math.log10(p1.Re));s+=`<line x1="${cx}" x2="${cx}" y1="14" y2="44" stroke="var(--teal-t)" stroke-width="3"/><text class="k" x="${Math.max(30,Math.min(W-30,cx))}" y="11" text-anchor="middle" style="font-size:12px">you are here</text>`;
   s+=`<text x="${X(Math.log10(2040))+4}" y="72" style="font-size:11.5px">turbulent in a pipe →</text>`;svg.innerHTML=s};
 const randn=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(6.283*v)};
@@ -818,7 +826,7 @@ const s1Step=dt=>{const Re=p1.Re,r=regime(Re);p1.t+=dt;const spd=0.32;
   // puffs
   if(r>=1&&r<3){const rate=r===1?0.35:0.5+(Re-2040)/760*1.2;if(Math.random()<rate*dt)p1.puffs.push({x:0.02,w:0.06,life:r===1?0.6+Math.random()*0.8:99})}
   p1.puffs.forEach(p=>{p.x+=spd*0.9*dt;p.life-=dt;if(r===1&&p.life<0)p.w-=0.12*dt;if(r===2)p.w=Math.min(0.12,p.w+0.01*dt)});
-  if(r===2&&Re>2300)p1.puffs.forEach(p=>{if(!p.split&&p.x>0.35&&Math.random()<(Re-2300)/2000*dt*3){p.split=1;p1.puffs.push({x:p.x+0.1,w:0.05,life:99,split:1})}});
+  if(r===2&&Re>2040)p1.puffs.forEach(p=>{if(!p.split&&p.x>0.35&&Math.random()<(Re-2040)/1500*dt*3){p.split=1;p1.puffs.push({x:p.x+0.1,w:0.05,life:99,split:1})}});
   p1.puffs=p1.puffs.filter(p=>p.x<1.2&&p.w>0.005);
   const onset=r===3?Math.max(0.03,0.55-(Math.log10(Re)-Math.log10(2800))*0.9):2;
   const kD=r===3?Math.min(0.9,0.25+0.12*Math.log10(Re/2800+1)):0.35;
@@ -831,25 +839,28 @@ const s1Draw=()=>{const[c,w,h]=fitCanvas($('s1Cv'));const pad=14,top=h*0.22,bot=
   c.fillStyle='#b3bad0';c.font='12px Inter,sans-serif';c.textAlign='left';c.fillText('dye in',pad,top-8);c.textAlign='right';c.fillText('flow →',w-pad,top-8)};
 const s1Loop=loop($('s1Fig'),dt=>{s1Step(dt);s1Draw()});
 const s1Static=()=>{p1.parts=[];p1.puffs=[];for(let i=0;i<500;i++)s1Step(0.016);s1Draw()};
-$('s1Re').addEventListener('input',()=>{p1.Re=10**+$('s1Re').value;s1Text();if(RM)s1Static()});
-document.querySelectorAll('#s1Pre button').forEach(b=>b.addEventListener('click',()=>{$('s1Re').value=b.dataset.r;p1.Re=10**+b.dataset.r;s1Text();if(RM)s1Static()}));
+const s1PreBtns=document.querySelectorAll('#s1Pre button');
+$('s1Re').addEventListener('input',()=>{p1.Re=10**+$('s1Re').value;s1PreBtns.forEach(x=>x.setAttribute('aria-pressed','false'));s1Text();if(RM)s1Static()});
+s1PreBtns.forEach(b=>b.addEventListener('click',()=>{$('s1Re').value=b.dataset.r;p1.Re=10**+b.dataset.r;s1PreBtns.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));s1Text();if(RM)s1Static()}));
 watch($('s1Svg'),s1Ladder);watch($('s1Cv'),s1Draw);
 p1.Re=10**+$('s1Re').value;s1Text();if(RM){s1Loop.on=false;s1Static()}
 
 /* =========================================================
    PART 2: shell-model cascade
    ========================================================= */
-const SH={n:10,E:new Float64Array(10),k:Array.from({length:10},(_,i)=>2**i),heat:0,inp:0,stir:false,nu:1e-3,flux:new Float64Array(10),rot:new Float64Array(10),pulseT:-1,arr:-1,t:0};
+const SH={n:10,E:new Float64Array(10),k:Array.from({length:10},(_,i)=>2**i),heat:0,inp:0,dis:0,kickHeat:0,baseDis:0,stir:false,nu:1e-3,flux:new Float64Array(10),rot:new Float64Array(10),pulseT:-1,arr:-1,t:0};
 const s2Nu=()=>{const s=+$('s2Nu').value/100;return 10**(-3.2+s*1.6)};
 const s2Step=dt=>{const n=SH.n,E=SH.E,k=SH.k;const sub=Math.ceil(dt/0.002);const h=dt/sub;
   for(let s=0;s<sub;s++){const Pi=SH.flux;for(let i=0;i<n;i++)Pi[i]=i<n-1?k[i]*Math.pow(Math.max(E[i],0),1.5):0;
     if(SH.stir){E[0]+=h;SH.inp+=h}
-    for(let i=0;i<n;i++){const out=Pi[i],inn=i?Pi[i-1]:0;const pre=Math.max(0,E[i]+h*(inn-out));const post=pre*Math.exp(-2*SH.nu*k[i]*k[i]*h);SH.heat+=pre-post;E[i]=post}
-    SH.t+=h}
-  for(let i=0;i<n;i++)SH.rot[i]+=dt*k[i]*Math.sqrt(E[i])*0.6;
-  if(SH.pulseT>=0&&SH.arr<0&&(SH.heat-SH.heat0)>0.5*SH.kick)SH.arr=SH.t-SH.pulseT};
-const s2Read=()=>{const tot=SH.E.reduce((a,b)=>a+b,0);const frac=SH.inp>0?SH.heat/SH.inp:0;$('s2Big').textContent=fmt(Math.min(1,frac)*100)+'%';
-  const kEta=Math.pow(1/(SH.nu**3),0.25);let si=0;for(let i=0;i<SH.n;i++)if(SH.E[i]>0.02*Math.pow(2,-2*i/3))si=i;const tt=i=>SH.E[i]>1e-6?fmt(1/(SH.k[i]*Math.sqrt(SH.E[i])),2)+' t':'idle';const tb=tt(0),ts=tt(si);const shell=Math.max(0,Math.min(9,Math.log2(kEta)));
+    let stepHeat=0;
+    for(let i=0;i<n;i++){const out=Pi[i],inn=i?Pi[i-1]:0;const pre=Math.max(0,E[i]+h*(inn-out));const post=pre*Math.exp(-2*SH.nu*k[i]*k[i]*h);const dh=pre-post;SH.heat+=dh;stepHeat+=dh;E[i]=post}
+    SH.dis=stepHeat/h;SH.t+=h;
+    if(SH.pulseT>=0&&SH.arr<0){SH.kickHeat+=Math.max(0,SH.dis-SH.baseDis)*h;if(SH.kickHeat>0.5*SH.kick)SH.arr=SH.t-SH.pulseT}}
+  for(let i=0;i<n;i++)SH.rot[i]+=dt*k[i]*Math.sqrt(E[i])*0.6};
+const s2Read=()=>{const tot=SH.E.reduce((a,b)=>a+b,0);$('s2Big').textContent=SH.stir?fmt(Math.min(1.5,SH.dis)*100)+'%':fmt(SH.dis,2)+' W/kg';
+  $('s2Tag').textContent=SH.stir?'current heat out vs. stirring input':'current heat dissipation rate';
+  const kEta=Math.pow(Math.max(SH.dis,1e-6)/(SH.nu**3),0.25);let si=0;for(let i=0;i<SH.n;i++)if(SH.E[i]>0.02*Math.pow(2,-2*i/3))si=i;const tt=i=>SH.E[i]>1e-6?fmt(1/(SH.k[i]*Math.sqrt(SH.E[i])),2)+' t':'idle';const tb=tt(0),ts=tt(si);const shell=Math.max(0,Math.min(9,Math.log2(kEta)));
   const arrTxt=SH.arr>0?fmt(SH.arr,2)+' t':SH.pulseT>=0?'traveling…':'click Kick';
   ms('s2Ms',[[fmt(tot,2),'energy held in eddies now'],[fmt(SH.heat,1)+' of '+fmt(SH.inp,1),'energy turned to heat, of energy put in'],[tb,'one turn of the biggest eddy'],[ts,'one turn of size '+(si+1)+', the smallest busy one'],['size '+fmt(shell+1,0)+' of 10','where viscosity takes over'],[arrTxt,'half of last kick to reach heat']])};
 const s2Draw=()=>{const[c,w,h]=fitCanvas($('s2Cv'));c.clearRect(0,0,w,h);const n=SH.n;const left=12,right=w-56,colW=(right-left)/n;const cy=h*0.46;
@@ -866,13 +877,13 @@ const s2Draw=()=>{const[c,w,h]=fitCanvas($('s2Cv'));c.clearRect(0,0,w,h);const n
   c.fillStyle=`rgba(210,106,73,${0.18+0.8*hl})`;c.fillRect(w-44,h*0.2,32,h*0.56);c.fillStyle='#e8ebf3';c.font='12px Inter,sans-serif';c.textAlign='center';c.fillText('heat',w-28,h*0.16);
   c.fillStyle='#b3bad0';c.textAlign='left';c.fillText('big eddies',left,h-6);c.textAlign='right';c.fillText('small',right,h-6)};
 const s2Loop=loop($('s2Fig'),dt=>{s2Step(dt*1.2);s2Draw();s2Read()});s2Loop.on=!RM;
-const s2Kick=()=>{SH.E[0]+=3;SH.inp+=3;SH.kick=3;SH.heat0=SH.heat;SH.pulseT=SH.t;SH.arr=-1;if(RM){for(let i=0;i<200;i++)s2Step(0.02);s2Draw();s2Read()}};
+const s2Kick=()=>{SH.E[0]+=3;SH.inp+=3;SH.kick=3;SH.kickHeat=0;SH.baseDis=SH.stir?1:0;SH.pulseT=SH.t;SH.arr=-1;if(RM){for(let i=0;i<200;i++)s2Step(0.02);s2Draw();s2Read()}};
 $('s2Kick').addEventListener('click',s2Kick);
 $('s2Stir').addEventListener('click',()=>{SH.stir=!SH.stir;$('s2Stir').setAttribute('aria-pressed',String(SH.stir));if(RM){for(let i=0;i<300;i++)s2Step(0.02);s2Draw();s2Read()}});
-$('s2Reset').addEventListener('click',()=>{SH.E.fill(0);SH.heat=0;SH.inp=0;SH.arr=-1;SH.pulseT=-1;s2Draw();s2Read()});
+$('s2Reset').addEventListener('click',()=>{SH.E.fill(0);SH.heat=0;SH.inp=0;SH.dis=0;SH.kickHeat=0;SH.baseDis=0;SH.arr=-1;SH.pulseT=-1;s2Draw();s2Read()});
 $('s2Nu').addEventListener('input',()=>{SH.nu=s2Nu();$('s2NuO').textContent=+$('s2Nu').value<34?'thin':+$('s2Nu').value<67?'medium':'thick'});
 watch($('s2Cv'),s2Draw);
-SH.nu=s2Nu();$('s2NuO').textContent='medium';SH.stir=true;$('s2Stir').setAttribute('aria-pressed','true');for(let i=0;i<150;i++)s2Step(0.02);s2Draw();s2Read();
+SH.nu=s2Nu();$('s2NuO').textContent='medium';SH.stir=true;$('s2Stir').setAttribute('aria-pressed','true');for(let i=0;i<300;i++)s2Step(0.02);s2Draw();s2Read();
 
 /* =========================================================
    PART 3: Kolmogorov spectrum, Pope model
@@ -1033,7 +1044,7 @@ const k8={t:0,amp:0};
 const s8Ri=()=>{const kt=+$('s8S').value,N=+$('s8N').value;const shear=kt*0.5144/304.8;return{kt,N,shear,Ri:shear>0?N*N/(shear*shear):Infinity}};
 const s8Text=()=>{const{kt,N,shear,Ri}=s8Ri();$('s8SO').textContent=fmt(kt,1)+' kt';$('s8NO').textContent=fmt(N,4)+' /s';
   $('s8Big').textContent=isFinite(Ri)?'Ri '+(Ri<10?fmt(Ri,2):'> 10'):'Ri ∞';$('s8Tag').textContent=Ri<0.25?'instability possible locally':'stable here; the rule needs this everywhere';
-  ms('s8Ms',[[sci(shear,2)+' /s','shear, change in wind per meter of height'],['0.25','Miles-Howard threshold'],[Ri<0.25?fmt((0.25-Ri)/0.25*100)+'%':'0%','how far below the threshold']])};
+  ms('s8Ms',[[sci(shear,2)+' /s','shear, change in wind per meter of height'],[fmt(2*Math.PI/N/60,1)+' min','air parcel bounce period (2π ÷ N)'],['0.25','Miles-Howard threshold'],[Ri<0.25?fmt((0.25-Ri)/0.25*100)+'%':'0%','how far below the threshold']])};
 const s8Draw=()=>{const[c,w,h]=fitCanvas($('s8Cv'));c.clearRect(0,0,w,h);const{Ri}=s8Ri();const grow=Ri<0.25?(0.25-Ri)/0.25:0;const target=grow;k8.amp+=(target-k8.amp)*0.03;if(RM)k8.amp=target;
   const mid=h*0.52,A=h*0.3*k8.amp,lam=Math.max(90,w/4.2),ph=k8.t*0.9;
   c.fillStyle='#101736';c.fillRect(0,0,w,mid);c.fillStyle='#0a0e21';c.fillRect(0,mid,w,h-mid);
