@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Homelessness by the Numbers | Ashita AI</title>
+<link rel="icon" href="/assets/images/favicon.ico">
+<link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
+<meta name="description" content="Homelessness obeys stock-and-flow arithmetic, vacancy thresholds, and heavy-tail utilization. Test the bathtub equation, length-biased snapshots, musical-chairs housing math, and shelter turnover.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;
+--paper:#F5F6F0;--card:#FFFFFF;
+--ink:#141824;--muted:#555a6c;
+--line:#D8DAD0;
+--indigo:#4350b6;--accent:#2C4A6E;--navy:#2c4a6e;--night:#0a0e21;
+--c1:#4856bd;--c2:#c25237;--c3:#008e95;--c4:#d09033;--c5:#a5458a;--c6:#4e9a52;
+--terra-t:#a7391e;--teal-t:#00747a;--ochre-t:#915c08;--plum-t:#913378;--sage-t:#2f7434;
+--soft:#e8f3f3;
+--display:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+--body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+--font-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;padding-top:env(safe-area-inset-top,0px);background:var(--paper);color:var(--ink);font:16.5px/1.62 var(--body);overflow-x:clip}
+h1,h2,h3{font-family:var(--font-mono);font-weight:600;letter-spacing:-.02em;line-height:1.25;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(26px,5vw,36px)}
+h2{font-size:clamp(20px,3.4vw,24px)}
+h3{font-size:17px;margin-top:1.4em;letter-spacing:-.01em}
+.tool h3.ttl{margin:0}
+p,ul,ol{max-width:68ch;margin:0 0 1em}
+ul,ol{padding-left:1.2em}li{margin-bottom:.45em}
+a{color:var(--accent);text-underline-offset:3px}
+code,.mono,.big,output,td.n,.kv dd,.eq{font-family:var(--mono);font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.gutter{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.site-nav{max-width:1240px;margin:0 auto;padding:1rem 0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.site-nav img{height:64px;width:auto;display:block}
+.site-nav ul{list-style:none;margin:0 0 0 auto;padding:0;display:flex;gap:1.5rem;flex-wrap:wrap;max-width:none}
+.site-nav li{margin:0}
+.site-nav a{color:#000;font-family:var(--font-mono);font-size:14px;font-weight:500;text-decoration:underline}
+.site-nav a:hover{color:var(--accent)}
+.band{padding-block:clamp(34px,4.8vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));border-top:1px solid var(--line)}
+header.band#top{border-top:0;padding-top:clamp(20px,3vw,36px)}
+section.alt{background:var(--card)}
+.wrap{max-width:1240px;margin:0 auto}
+.series{font:500 12px/1.4 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 12px;max-width:none}
+.series a{color:var(--accent);text-decoration:underline}
+.htop{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px 52px;align-items:end}
+.deck{font-size:18px;line-height:1.55;margin:0 0 14px}
+.disc{font-size:14.5px;line-height:1.5;color:var(--muted);border-left:3px solid var(--c3);padding:2px 0 2px 12px;margin:0;max-width:62ch}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 22px}
+.stat{border-top:2px solid var(--ink);padding-top:8px}
+.stat b{display:block;font:500 clamp(22px,2.5vw,28px)/1.15 var(--mono);white-space:nowrap}
+.stat span{display:block;font-size:14px;line-height:1.45;color:var(--muted);margin-top:3px}
+/* night hero simulator */
+.night{background:var(--night);color:#e8ebf3;padding:24px max(5vw,16px) 22px;border-block:1px solid #292d3d}
+.night .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px 40px;align-items:center}
+.night h2{color:#ffffff;font-size:clamp(18px,2.2vw,22px);margin:0 0 6px}
+.night p{color:#a9aec4;font-size:14.5px;margin:0 0 10px;max-width:none}
+.night .big{font-size:clamp(34px,4.5vw,52px);color:#4cc7cd;line-height:1.05}
+.night .lab{font-size:14px;color:#c9cde0;margin:4px 0 12px}
+.night .fig{height:210px}
+.night svg text{fill:#a9aec4;stroke:#0a0e21}
+.night svg .g{stroke:#222a48}
+.night .ctl label{color:#c9cde0}
+.night .ctl output{color:#ffffff}
+.night input[type=range]{accent-color:#4cc7cd}
+.night button{background:transparent;color:#e8ebf3;border-color:#3a4170}
+.night button:hover{border-color:#4cc7cd}
+.night button[aria-pressed=true]{background:#4cc7cd;color:#0a0e21;border-color:#4cc7cd}
+.night .key{color:#a9aec4}
+/* nav */
+nav.toc{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding-inline:max(5vw,16px)}
+nav.toc .wrap{display:flex;gap:2px;overflow-x:auto;padding:7px 0;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;font-size:14.5px;padding:10px 10px;border-radius:8px;color:var(--muted);min-height:44px;display:flex;align-items:center}
+nav.toc a:hover,nav.toc a.on{color:var(--ink);background:var(--card)}
+nav.toc a.on{box-shadow:inset 0 -2px 0 var(--c3)}
+/* sections */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:start}
+@media(min-width:1001px){.two>.tool{position:sticky;top:64px}}
+.part{font:500 13px var(--mono);color:var(--teal-t);margin:0 0 4px;letter-spacing:.02em}
+.eq{font-size:15px;background:var(--soft);border-left:3px solid var(--c3);padding:10px 14px;border-radius:0 8px 8px 0;margin:0 0 1em;overflow-x:auto;max-width:68ch;line-height:1.55}
+details.aside{border-left:3px solid var(--line);padding:2px 0 2px 14px;margin:0 0 1em;max-width:68ch;font-size:15.5px}
+details.aside summary{cursor:pointer;font-weight:600;color:var(--accent);min-height:44px;display:flex;align-items:center}
+details.aside[open] summary{margin-bottom:4px}
+.flag{display:inline-block;font:600 12px/1.6 var(--body);padding:0 7px;margin-left:4px;border-radius:999px;border:1px solid currentColor;color:var(--ochre-t);white-space:nowrap;vertical-align:1px}
+aside.sidebar{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:0 10px 10px 0;padding:13px 16px;margin:1.1em 0 1.3em;max-width:66ch;font-size:14.5px;line-height:1.58}
+.alt aside.sidebar{background:var(--paper)}
+aside.sidebar .sb-k{font:600 11.5px/1.3 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+aside.sidebar dl{margin:0;display:grid;gap:7px}
+aside.sidebar .sb-row{margin:0}
+aside.sidebar dt{display:inline;font-weight:600;color:var(--ink)}
+aside.sidebar dt::after{content:": ";color:var(--muted);font-weight:400}
+aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
+/* tools */
+.tool{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,2.2vw,22px);display:grid;gap:12px}
+.alt .tool{background:var(--paper)}
+.ttl{font:600 17px var(--display);margin:0}
+.res{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}
+.big{font-size:clamp(30px,4.2vw,44px);font-weight:500;letter-spacing:-.03em;line-height:1.05;white-space:nowrap;color:var(--teal-t)}
+.tag{font-weight:600;font-size:15px}
+.sub{color:var(--muted);font-size:14.5px;margin:0}
+.fig{position:relative;height:240px}
+.fig.s{height:160px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+svg text{font:12px var(--body);fill:var(--muted);paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+.alt svg text{stroke:var(--paper)}
+svg text.k{fill:var(--ink);font-weight:600}
+svg .g{stroke:var(--line)}
+.ctl{display:grid;grid-template-columns:minmax(0,11.5em) minmax(0,1fr) 5.8em;align-items:center;gap:0 12px}
+.ctl label{font-size:14.5px;line-height:1.3}
+.ctl output{text-align:right;font-size:14px;white-space:nowrap}
+input[type=range]{width:100%;height:40px;accent-color:var(--c3);cursor:pointer;margin:0}
+.pre{display:flex;flex-wrap:wrap;gap:8px}
+button{font:500 14px var(--body);min-height:40px;padding:0 13px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--c3)}
+button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:8px 16px;margin:0}
+.kv div{border-top:1px solid var(--line);padding-top:6px}
+.kv dt{font-size:13px;color:var(--muted);line-height:1.35}
+.kv dd{margin:0;font-size:16px;white-space:nowrap}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--muted)}
+.key i{display:inline-block;width:16px;height:0;border-top:3px solid var(--ink);vertical-align:middle;margin-right:6px}
+.key i.sq{width:12px;height:12px;border:0;border-radius:3px;vertical-align:-1px}
+.key i.d{border-top-style:dashed}
+.note{font-size:13.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin:0;max-width:none;line-height:1.5}
+.rows{display:grid;gap:6px}
+.row{display:grid;grid-template-columns:minmax(0,10.5em) minmax(0,1fr) 5.2em;gap:10px;align-items:center;font-size:14px}
+.bar{height:16px;background:color-mix(in srgb,var(--line) 60%,transparent);border-radius:3px;position:relative;overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.row em{font-style:normal;text-align:right;font-family:var(--mono);white-space:nowrap}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+th{font-weight:600;color:var(--muted);font-size:13px}
+/* practice, timeline, cards */
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:15px 17px}
+.alt .card{background:var(--card)}
+.card h3{margin:0 0 6px;font-size:16.5px}
+.card p{font-size:15px;margin:0}
+details.pq{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px}
+.alt details.pq{background:var(--paper)}
+details.pq summary{cursor:pointer;font-weight:600;list-style:none}
+details.pq summary::-webkit-details-marker{display:none}
+details.pq summary::after{content:"Reveal";display:inline-block;margin-left:10px;font-size:12.5px;font-weight:600;color:var(--accent);border:1px solid var(--line);border-radius:999px;padding:1px 10px}
+details.pq[open] summary::after{content:"Hide"}
+details.pq p{margin:.7em 0 0;font-size:15px}
+.tl{list-style:none;margin:0;padding:0;max-width:80ch}
+.tl li{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:16px;padding:12px 0;border-top:1px solid var(--line);margin:0}
+.tl b{font:500 18px/1.25 var(--mono);color:var(--teal-t)}
+.tl p{margin:0;font-size:15.5px}
+.tl strong{display:block}
+.books p{max-width:74ch}
+.src{font-size:14.5px;columns:2 360px;column-gap:40px;padding-left:1.2em}
+.src li{break-inside:avoid;margin-bottom:6px;overflow-wrap:anywhere}
+.verified{font-size:14.5px;color:var(--muted)}
+.more{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;max-width:none;margin:12px 0 0}
+.more .grp{font:500 12px/1 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);flex-basis:100%;margin-top:10px}
+.more .grp:first-child{margin-top:0}
+footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px solid #000;padding-block:2rem;margin-top:0}
+.site-foot .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px}
+.site-foot p{margin:0;max-width:none}
+.site-foot a{color:var(--accent)}
+@media(max-width:1000px){.two,.htop,.night .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.ctl{grid-template-columns:minmax(0,1fr) 5.8em}.ctl input{grid-column:1/-1;grid-row:2}.stats{gap:14px 16px}.stat b{font-size:21px}.row{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 4.4em;font-size:13px}.tl li{grid-template-columns:1fr;gap:2px}}
+</style>
+</head>
+<body>
+<header class="gutter"><div class="site-nav">
+  <a href="/" style="border:none"><img src="/assets/images/ashita.jpg" alt="Ashita AI"></a>
+  <ul>
+    <li><a href="/">Home</a></li>
+    <li><a href="/blog/">Blog</a></li>
+    <li><a href="/by-the-numbers/">By the Numbers</a></li>
+    <li><a href="/about/">About</a></li>
+    <li><a href="/contact/">Contact</a></li>
+  </ul>
+</div></header>
+
+<header class="band" id="top">
+<div class="wrap">
+<p class="series"><a href="/by-the-numbers/">By the Numbers</a> / Homelessness</p>
+<div class="htop">
+<div>
+<h1>Homelessness by the Numbers</h1>
+<p class="deck">In January 2024, volunteers across the United States counted 771,480 people experiencing homelessness on a single night, an 18% jump in one year. Twelve months later, the January 2025 count fell 3.4% to 745,652. Both numbers describe the same underlying system, and neither makes sense until you treat homelessness as a flow problem rather than a fixed headcount.</p>
+<p class="deck">Behind the headlines sit four pieces of elementary arithmetic: stock-and-flow conservation, length-biased sampling, housing-market vacancy thresholds, and heavy-tail service concentration. Every tool below models those accounting mechanics directly.</p>
+<p class="disc">Scope note: This guide examines measurement rules, conservation equations, and public federal datasets (HUD, Census, and the Department of Education). It does not prescribe policy or replace local administrative evaluations.</p>
+</div>
+<div class="stats">
+<div class="stat"><b>745,652</b><span>People counted on one January night in 2025 (HUD AHAR Part 1), down 3.4% from 2024's record 771,480; 266,320 were unsheltered.</span></div>
+<div class="stat"><b>10% → 50%</b><span>Share of single adult shelter users who stay long-term (roughly 10%) versus the share of all shelter bed-nights they occupy (~50%, Kuhn &amp; Culhane).</span></div>
+<div class="stat"><b>≈ 75%</b><span>Share of roughly 1.4 million homeless public-school students (McKinney-Vento, SY 2022–23) sleeping doubled up in someone else's home, outside HUD street counts.</span></div>
+<div class="stat"><b>4 vs. 48</b><span>Homeless residents per 10,000 people in Mississippi (~4) versus California (~48) in 2024, even though Mississippi's poverty rate is far higher.</span></div>
+</div>
+</div>
+</div>
+</header>
+
+<div class="night" id="bathtub">
+<div class="wrap">
+<div>
+<h2>The bathtub equation: why housing thousands can still leave the count higher</h2>
+<p>Every month, new households lose housing (inflow) while others move into permanent housing or self-resolve (outflow). The visible headcount only falls when outflow exceeds inflow. Push the sliders to watch a city place thousands of people into housing while its street and shelter census either climbs or drops.</p>
+<div class="fig"><svg id="hSvg" role="img" aria-label="36-month stock of people experiencing homelessness given monthly inflow and outflow"></svg></div>
+<div class="key"><span><i style="border-color:#4cc7cd"></i>Active count (stock)</span><span><i class="d" style="border-color:#d26a49"></i>Starting count</span></div>
+</div>
+<div>
+<div class="big mono" id="hBig">13,600</div>
+<div class="lab" id="hLab">active count after 36 months</div>
+<div class="ctl"><label for="hS0">Starting count</label><input type="range" id="hS0" min="1000" max="20000" step="500" value="10000"><output id="hS0O"></output></div>
+<div class="ctl"><label for="hIn">Monthly inflow</label><input type="range" id="hIn" min="200" max="2000" step="50" value="1000"><output id="hInO"></output></div>
+<div class="ctl"><label for="hOut">Monthly exits</label><input type="range" id="hOut" min="200" max="2000" step="50" value="900"><output id="hOutO"></output></div>
+<div class="pre"><button type="button" data-h="10000,1000,900">Outrun by inflow</button><button type="button" data-h="10000,1000,1000">Steady state</button><button type="button" data-h="10000,850,1050">Net decline</button></div>
+<p id="hSub" style="margin-top:10px;color:#e8ebf3"></p>
+</div>
+</div>
+</div>
+
+<nav class="toc" aria-label="Sections"><div class="wrap"><a href="#measure">Three counts</a><a href="#flow">Little's Law</a><a href="#market">Rent &amp; vacancy</a><a href="#pareto">80/10/10 split</a><a href="#queue">Shelter turnover</a><a href="#practice">Practice</a><a href="#changed">What changed</a><a href="#open">Open questions</a><a href="#reading">Reading</a><a href="#sources">Sources</a></div></nav>
+
+<main>
+<!-- 1 -->
+<section class="band" id="measure"><div class="wrap two">
+<div>
+<p class="part">Part 1 · Measurement</p>
+<h2>Why three official federal counts give three different numbers</h2>
+<p>Before debating causes, check which ruler a headline is holding. The federal government publishes three completely different homelessness counts, each measuring a different slice of time and living situation:</p>
+<ul>
+<li><b>HUD Point-in-Time (PIT, AHAR Part 1):</b> A single-night census conducted each January across shelters and streets. It recorded <b>771,480</b> people in January 2024 and <b>745,652</b> in January 2025 (about 64% sheltered and 36% unsheltered).</li>
+<li><b>HUD Annual Sheltered Count (AHAR Part 2 / HMIS):</b> An unduplicated 12-month log of everyone who uses an emergency shelter, safe haven, or transitional housing bed during a full fiscal year. Historically, this runs roughly <b>1.2 million to 1.3 million</b> people a year, nearly double the single-night sheltered count because most stays last weeks, not a full year.</li>
+<li><b>Department of Education (McKinney-Vento):</b> Tracks public-school students lacking a fixed, regular, and adequate nighttime residence across a full school year. Public schools identified roughly <b>1.4 million</b> students in 2022–23 (and over 1.5 million in subsequent cycles), about <b>75%</b> of whom were sleeping "doubled up" on a relative's or friend's couch or floor. HUD's PIT count excludes doubled-up households entirely.</li>
+</ul>
+<aside class="sidebar" aria-label="Measurement vocabulary">
+<div class="sb-k">How homelessness is counted</div>
+<dl>
+<div class="sb-row"><dt>Point-in-Time (PIT)</dt><dd>A one-night winter headcount of people in shelters or unsheltered places (streets, cars, parks). Good for year-to-year snapshots; misses short spells and doubled-up families.</dd></div>
+<div class="sb-row"><dt>HMIS &amp; LSA</dt><dd>Homeless Management Information System and Longitudinal Systems Analysis: local databases tracking entries, exits, and lengths of stay across the full year.</dd></div>
+<div class="sb-row"><dt>Chronic homelessness</dt><dd>HUD's statutory definition: an individual with a disabling condition who has been continuously homeless for 12+ months, or had 4+ episodes totaling 12+ months over 3 years.</dd></div>
+<div class="sb-row"><dt>Doubled up</dt><dd>Sharing another household's housing due to economic hardship or loss of housing. Counted by public schools under McKinney-Vento, excluded from HUD's literal homelessness definition.</dd></div>
+</dl>
+</aside>
+<h3>The length-bias trap</h3>
+<p>Even inside one shelter system, a single-night census looks completely different from a 12-month intake log. That gap is pure probability, the exact same <b>inspection paradox</b> that shows up in <a href="/by-the-numbers/queues/#littles">Queues by the Numbers</a>.</p>
+<p>Suppose 900 people enter shelter for a brief 30-day stay over the course of a year, while 100 people remain homeless all 365 days. On any single January night, each short-term guest has only a 30 ÷ 365 (8.2%) chance of being in a bed, so the census counts about 74 of them. Every long-term resident has a 100% chance of being counted, contributing all 100. On the one-night snapshot, chronic residents look like <b>57%</b> of the population even though they represent only <b>10%</b> of the people who pass through shelter that year.</p>
+<div class="eq">P(counted on one night) = min(1, stay in days ÷ 365)</div>
+<p>Both views are accurate for different questions. The one-night snapshot tells you who is occupying beds tonight; the annual intake log tells you who is entering the crisis system over a year. Confusing the two makes the system look far more static than it is.</p>
+</div>
+<div class="tool" aria-live="polite">
+<h3 class="ttl">One-night snapshot vs. full-year intake</h3>
+<div class="res"><span class="big" id="mBig">57%</span><span class="tag">chronic share on a one-night count</span></div>
+<p class="sub" id="mSub"></p>
+<div class="fig s"><svg id="mSvg" role="img" aria-label="Comparison of annual unique users versus single-night snapshot share"></svg></div>
+<div class="key"><span><i class="sq" style="background:var(--c1)"></i>Short-stay group</span><span><i class="sq" style="background:var(--c2)"></i>Long-stay (chronic) group</span></div>
+<div class="ctl"><label for="mAnn">Annual unique people</label><input type="range" id="mAnn" min="500" max="5000" step="100" value="1000"><output id="mAnnO"></output></div>
+<div class="ctl"><label for="mCh">True chronic share of annual users</label><input type="range" id="mCh" min="5" max="40" step="1" value="10"><output id="mChO"></output></div>
+<div class="ctl"><label for="mTs">Short-stay duration (days)</label><input type="range" id="mTs" min="7" max="120" step="1" value="30"><output id="mTsO"></output></div>
+<div class="ctl"><label for="mCs">Long-stay duration (days/yr)</label><input type="range" id="mCs" min="180" max="365" step="5" value="365"><output id="mCsO"></output></div>
+<dl class="kv" id="mKv"></dl>
+<p class="note">Toy assumptions: Stationary arrival rate over a 365-day year with two stay groups. Expected single-night occupancy equals sum of (group size × average stay ÷ 365), a direct application of Little's Law.</p>
+</div>
+</div></section>
+
+<!-- 2 -->
+<section class="band alt" id="flow"><div class="wrap two">
+<div>
+<p class="part">Part 2 · Conservation</p>
+<h2>Little's Law: why longer stays double the headcount</h2>
+<p>In steady state, every waiting system obeys Little's Law (proved in 1961 and explored across servers in <a href="/by-the-numbers/queues/#littles">Queues</a>): the average number of people currently experiencing homelessness (<i>L</i>) equals the rate at which people enter (<i>&lambda;</i>) multiplied by the average time they remain unhoused (<i>W</i>).</p>
+<div class="eq">Active headcount (L) = monthly inflow (&lambda;) × average duration in months (W)</div>
+<p>That single multiplication explains two counterintuitive swings that show up repeatedly in municipal HMIS data:</p>
+<ul>
+<li><b>Duration carries equal weight with inflow.</b> If 500 households lose housing each month and take 4 months on average to move back into a lease, the steady-state count sits at 2,000. If rental bottlenecks stretch that search from 4 months to 8 months, the active count doubles to 4,000 even though inflow never rose by a single person.</li>
+<li><b>One-time sweeps without flow changes snap back.</b> Removing 1,000 people from the active count in a single burst without changing either inflow or average duration leaves <i>&lambda; &times; W</i> unchanged, so the stock gradually refills toward the old equilibrium at a rate controlled by 1/<i>W</i>.</li>
+</ul>
+<p>When communities track System Performance Measure 1 in HMIS, they watch length of stay closely for this exact reason. Historical HMIS data show a median emergency-shelter stay of roughly 20 to 30 days, while the mean sits much higher because households waiting on scarce affordable units or vouchers stay for months. <span class="flag">varies widely by metro</span></p>
+<details class="aside"><summary>The differential equation behind the curve</summary>
+<p>If households enter at constant rate &lambda; per month and exit at average per-capita hazard rate 1/W per month, the active count S(t) evolves as dS/dt = &lambda; − S/W. Starting from S₀, the exact path is S(t) = &lambda;W + (S₀ − &lambda;W)·e<sup>−t/W</sup>. Regardless of where a city starts, S(t) decays exponentially toward &lambda;W with time constant W.</p>
+</details>
+</div>
+<div class="tool" aria-live="polite">
+<h3 class="ttl">Inflow, duration, and the equilibrium headcount</h3>
+<div class="res"><span class="big" id="fBig">3,000</span><span class="tag">steady-state active count (&lambda; &times; W)</span></div>
+<p class="sub" id="fSub"></p>
+<div class="fig"><svg id="fSvg" role="img" aria-label="48-month trajectory of active homelessness count after changing inflow or average stay"></svg></div>
+<div class="key"><span><i style="border-color:var(--c3)"></i>New trajectory</span><span><i class="d" style="border-color:var(--muted)"></i>Baseline equilibrium (3,000)</span></div>
+<div class="ctl"><label for="fIn">Monthly inflow (&lambda;)</label><input type="range" id="fIn" min="200" max="1500" step="25" value="500"><output id="fInO"></output></div>
+<div class="ctl"><label for="fW">Average stay (W, months)</label><input type="range" id="fW" min="1" max="18" step="0.5" value="6"><output id="fWO"></output></div>
+<div class="ctl"><label for="fDrop">One-time housing push at month 6</label><input type="range" id="fDrop" min="0" max="2000" step="100" value="0"><output id="fDropO"></output></div>
+<div class="pre"><button type="button" data-f="500,6,0">Baseline (500/mo, 6 mo)</button><button type="button" data-f="500,10,0">Stay stretches to 10 mo</button><button type="button" data-f="500,6,1200">One-time push only</button><button type="button" data-f="400,4,0">Cut both 20% and 33%</button></div>
+<dl class="kv" id="fKv"></dl>
+<p class="note">Toy assumptions: Starts from a 3,000-person baseline (500 entries/month &times; 6-month average stay). Exit rate equals current stock divided by W. Real systems mix fast self-resolvers with long-term residents, which slows convergence further.</p>
+</div>
+</div></section>
+
+<!-- 3 -->
+<section class="band" id="market"><div class="wrap two">
+<div>
+<p class="part">Part 3 · Housing market</p>
+<h2>Musical chairs: why poverty rates do not predict state homelessness</h2>
+<p>One of the sharpest empirical puzzles in American public data is geographic. States with some of the highest poverty rates and opioid mortality in the country record relatively low rates of homelessness per capita, while wealthy coastal states with lower poverty record rates five to ten times higher.</p>
+<p>In the January 2024 HUD PIT count (national average: <b>23 per 10,000</b> residents), Mississippi stood near <b>4 per 10,000</b>, Texas near <b>9</b>, Arkansas near <b>10</b>, and West Virginia near <b>11</b>. Washington sat near <b>40</b>, California near <b>48</b>, and New York near <b>81</b> (boosted by New York City's legal right-to-shelter mandate and 2023–24 migrant shelter surge).</p>
+<p>In <i>Homelessness is a Housing Problem</i> (2022), researchers Gregg Colburn and Clayton Page Aldern tested metro-level predictors across the United States using HUD and Census American Community Survey data. Individual-level risk factors (poverty, substance use, mental illness, and climate) explained almost none of the city-to-city variation. Two housing-market variables explained most of it: <b>median rent</b> and the <b>rental vacancy rate</b>.</p>
+<p>Their analogy is musical chairs. In their model, individual vulnerabilities (disability, addiction, eviction history, job loss, lack of family cash) strongly predict <em>who</em> loses a chair when the music stops, while the gap between households needing low-cost units and the number of chairs in the room sets <em>how many</em> people are left standing. <span class="flag">active debate</span></p>
+<p>Critics point to additional cross-city mechanisms that a pure housing-supply model leaves out: severe behavioral-health or fentanyl shocks can fracture doubled-up households and increase the number of people needing separate units, legal right-to-shelter policies expand sheltered headcounts in cities like New York, and milder winter climates correlate more strongly with <em>unsheltered</em> street counts than with total homelessness. Even with those caveats, separating city-level totals from individual risk clarifies two questions that public debates routinely mash together.</p>
+</div>
+<div class="tool" aria-live="polite">
+<h3 class="ttl">2024 state rates and the vacancy squeeze</h3>
+<div class="res"><span class="big" id="vBig">23 / 10k</span><span class="tag" id="vTag">2024 US average (HUD PIT)</span></div>
+<p class="sub" id="vSub"></p>
+<div class="rows" id="vRows"></div>
+<h3 style="margin-top:8px;font-size:15.5px">Musical-chairs toy: vacancy vs. leftover households</h3>
+<div class="fig s"><svg id="vSvg" role="img" aria-label="Unmatched low-income households rising sharply as rental vacancy falls below 4 percent"></svg></div>
+<div class="ctl"><label for="vVac">Rental vacancy rate</label><input type="range" id="vVac" min="1" max="12" step="0.5" value="3.5"><output id="vVacO"></output></div>
+<div class="ctl"><label for="vSh">Annual income-shock share</label><input type="range" id="vSh" min="1" max="8" step="0.5" value="3"><output id="vShO"></output></div>
+<dl class="kv" id="vKv"></dl>
+<p class="note">Top bars: 2024 HUD AHAR Part 1 PIT counts per 10,000 residents (rounded state rates). Bottom curve: illustrative queueing/matching toy showing why friction and landlord screening create steep spillover once affordable vacancies drop below ~4% to 5%, not a fitted econometric forecast.</p>
+</div>
+</div></section>
+
+<!-- 4 -->
+<section class="band alt" id="pareto"><div class="wrap two">
+<div>
+<p class="part">Part 4 · Distribution</p>
+<h2>The 80 / 10 / 10 split and heavy-tail public costs</h2>
+<p>Most people who touch the homelessness system do not stay there. In a landmark 1998 analysis of New York and Philadelphia emergency shelter databases, Randall Kuhn and Dennis Culhane grouped single adult shelter users by how they actually used beds over multi-year windows:</p>
+<ul>
+<li><b>Transitional (~80%):</b> One brief episode, typically a few weeks, followed by a permanent exit without returning.</li>
+<li><b>Episodic (~10%):</b> Shorter repeated stays, often cycling between shelters, hospitals, detox centers, and local jails.</li>
+<li><b>Chronic (~10%):</b> Long, continuous stays. Even though this group was roughly one-tenth of unique users, it consumed about <b>50% of all shelter bed-nights</b>.</li>
+</ul>
+<p>Public crisis spending follows the exact same heavy-tail shape seen in <a href="/by-the-numbers/randomness/#tails">Randomness</a> and <a href="/by-the-numbers/venture-math/#power">Venture Math</a>. Follow-up studies linking shelter, Medicaid, hospital, psychiatric, and jail records (including Culhane et al., 2002 on homeless adults with severe mental illness in New York, and Poulin et al., 2010 in Philadelphia) found that the highest-utilizing 10% to 20% of chronically homeless adults accounted for roughly 50% to 60% of combined public crisis spending, frequently exceeding $40,000 per person per year in 1999 dollars across emergency rooms, inpatient wards, and corrections.</p>
+<p>That skew created the accounting case for <b>Permanent Supportive Housing (PSH)</b>: spending $20,000 to $35,000 a year on subsidized housing plus on-site case management can partially offset emergency-system bills <em>if and only if</em> programs target the heavy-cost tail. Apply the same unit to a transitional household that would have self-resolved in three weeks, and the cost offset disappears. A 2018 National Academies review also noted an important statistical caveat: randomized trials typically find smaller net fiscal offsets than before-and-after studies because people often enter housing at peak crisis and would have regressed partly toward the mean over time. <span class="flag">targeting matters</span></p>
+<details class="aside"><summary>Why offsets rarely show up as cash in one city's budget</summary>
+<p>Even when supportive housing cuts emergency-room visits and inpatient hospital days sharply, the savings land in federal/state Medicaid budgets and hospital charity-care ledgers, while the city housing authority pays the rent subsidy. Economists call this the "wrong-pocket problem": total public spending can fall while the agency writing the housing check sees its own budget rise.</p>
+</details>
+</div>
+<div class="tool" aria-live="polite">
+<h3 class="ttl">Bed-nights and crisis-cost concentration</h3>
+<div class="res"><span class="big" id="pBig">50%</span><span class="tag">of bed-nights used by the chronic tail</span></div>
+<p class="sub" id="pSub"></p>
+<div class="fig s"><svg id="pSvg" role="img" aria-label="Lorenz-style concentration curve of shelter bed-nights across user groups"></svg></div>
+<div class="key"><span><i style="border-color:var(--c2)"></i>Bed-night concentration</span><span><i class="d" style="border-color:var(--muted)"></i>Equal usage (45° line)</span></div>
+<div class="ctl"><label for="pCh">Chronic share of users</label><input type="range" id="pCh" min="3" max="25" step="1" value="10"><output id="pChO"></output></div>
+<div class="ctl"><label for="pCd">Chronic days / year</label><input type="range" id="pCd" min="150" max="365" step="5" value="280"><output id="pCdO"></output></div>
+<div class="ctl"><label for="pCost">Top-tail crisis cost ($k/yr)</label><input type="range" id="pCost" min="15" max="100" step="5" value="55"><output id="pCostO"></output></div>
+<div class="ctl"><label for="pPsh">Supportive housing cost ($k/yr)</label><input type="range" id="pPsh" min="12" max="60" step="2" value="28"><output id="pPshO"></output></div>
+<dl class="kv" id="pKv"></dl>
+<p class="note">Toy assumptions: Remaining users split 80:10 transitional (25 days/yr) and episodic (80 days/yr), rescaled to 100%. The cost comparison uses a 50% reduction in acute ER/jail/shelter utilization after placement (midway between lower randomized-trial offsets and higher pre-post estimates) to illustrate why targeting the heavy tail drives net fiscal math.</p>
+</div>
+</div></section>
+
+<!-- 5 -->
+<section class="band" id="queue"><div class="wrap two">
+<div>
+<p class="part">Part 5 · Bottlenecks</p>
+<h2>Shelter beds vs. exit speed: the turnover arithmetic</h2>
+<p>Emergency shelters do not create permanent exits by themselves; they act as a finite-capacity buffer between inflow and housing placements. The number of new people a shelter system can serve each month is governed by a simple throughput equation:</p>
+<div class="eq">monthly shelter capacity = total beds ÷ average shelter stay (in months)</div>
+<p>Plug in a 2,000-bed city shelter system. If residents move out to housing in an average of <b>2 months</b> (60 days), those 2,000 beds absorb <b>1,000 newcomers per month</b>. If rising rents and voucher paperwork slow exits down to <b>5 months</b> (150 days), those exact same 2,000 beds can only absorb <b>400 newcomers per month</b>. The other 600 overflow onto the street or double up.</p>
+<p>Now compare two interventions on that bottlenecked system. Building 500 brand-new shelter beds at a 5-month stay adds only <b>100 openings per month</b> (500 ÷ 5). Cutting average shelter stay from 5 months down to 3.5 months across the existing 2,000 beds adds <b>171 openings per month</b> without pouring a single yard of concrete. Both levers matter, yet exit speed multiplies the throughput of every existing bed at once.</p>
+<p>This is also why the 2024 and 2025 HUD PIT counts diverged across cities. Metros with large shelter inventories (like New York) absorbed surges indoors, raising sheltered counts while keeping unsheltered shares low; Western metros with fewer shelter beds relative to inflow saw spillover immediately on streets and in vehicles.</p>
+</div>
+<div class="tool" aria-live="polite">
+<h3 class="ttl">Shelter throughput vs. unsheltered spillover</h3>
+<div class="res"><span class="big" id="qBig">400 / mo</span><span class="tag">openings from existing beds</span></div>
+<p class="sub" id="qSub"></p>
+<div class="rows" id="qRows"></div>
+<div class="ctl"><label for="qBeds">Total shelter beds</label><input type="range" id="qBeds" min="500" max="6000" step="100" value="2000"><output id="qBedsO"></output></div>
+<div class="ctl"><label for="qStay">Average shelter stay (days)</label><input type="range" id="qStay" min="20" max="240" step="5" value="150"><output id="qStayO"></output></div>
+<div class="ctl"><label for="qIn">Monthly people needing shelter</label><input type="range" id="qIn" min="200" max="1500" step="25" value="650"><output id="qInO"></output></div>
+<dl class="kv" id="qKv"></dl>
+<p class="note">Toy assumptions: Full bed utilization with steady monthly arrivals (30-day months). Compares adding +500 new shelter beds at the current length of stay against reducing average stay by 30% on existing beds.</p>
+</div>
+</div></section>
+
+<!-- 6 -->
+<section class="band alt" id="practice"><div class="wrap">
+<p class="part">Part 6 · Check your intuition</p>
+<h2>Three quick guesses</h2>
+<p>Work out the arithmetic before clicking Reveal.</p>
+<div class="grid3">
+<details class="pq"><summary>A city houses 6,000 unhoused residents in a year, yet its annual January PIT count climbs from 8,000 to 8,600. Did housing placements fail?</summary><p>No: by conservation of flow, net change = inflow − outflow. If 6,000 exited while the stock rose by 600, roughly 6,600 people entered homelessness during that year. Without those 6,000 placements, the stock would have climbed toward 14,600.</p></details>
+<details class="pq"><summary>Why does the Department of Education report ~1.4 million homeless students while HUD's entire all-ages PIT count is ~746,000?</summary><p>Two differences stack together: time window (full school year vs. one winter night) and definition. Roughly 75% of McKinney-Vento students live doubled up in someone else's home due to economic hardship, which HUD's literal homelessness census excludes.</p></details>
+<details class="pq"><summary>A 3,000-bed shelter system has an average stay of 180 days (6 months). How many extra beds would you need to match the throughput of cutting stay to 120 days (4 months)?</summary><p>At 6 months, 3,000 beds yield 500 openings/month. Cutting stay to 4 months lifts throughput to 750 openings/month (+250/month). To get +250 openings/month at a 6-month stay requires 250 &times; 6 = <b>1,500 new beds</b> (a 50% capacity expansion).</p></details>
+</div>
+</div></section>
+
+<!-- 7 -->
+<section class="band" id="changed"><div class="wrap two">
+<div>
+<p class="part">Part 7 · Timeline</p>
+<h2>What changed</h2>
+<p>Modern homelessness data only became comparable nationwide in the mid-2000s, when Congress tied HUD grant funding to standardized Point-in-Time counts and HMIS databases.</p>
+</div>
+<ol class="tl">
+<li><b>1987</b><p><strong>McKinney-Vento Homeless Assistance Act</strong>Creates the first major federal homelessness funding programs and establishes the Department of Education's broader student definition including doubled-up families.</p></li>
+<li><b>1998</b><p><strong>Kuhn &amp; Culhane shelter typology</strong>Cluster analysis of New York and Philadelphia HMIS-style logs reveals the ~80% transitional / ~10% episodic / ~10% chronic split, with 10% using ~50% of bed-nights.</p></li>
+<li><b>2005</b><p><strong>Nationwide PIT &amp; HMIS rollout</strong>HUD begins standardizing biennial and annual Point-in-Time counts across local Continuums of Care, creating the modern national baseline.</p></li>
+<li><b>2009</b><p><strong>HEARTH Act</strong>Consolidates HUD homelessness grants and mandates system-level performance tracking (length of stay, returns to homelessness, exits to permanent housing).</p></li>
+<li><b>2020–21</b><p><strong>Pandemic eviction moratoria &amp; emergency rental aid</strong>Temporarily suppresses inflow and pauses many unsheltered street counts; sheltered and family counts stay artificially flat until emergency aid expires.</p></li>
+<li><b>2022</b><p><strong><i>Homelessness is a Housing Problem</i></strong>Colburn &amp; Aldern publish cross-metro regressions showing rent and rental vacancy explain most geographic variation in U.S. homelessness rates.</p></li>
+<li><b>2024</b><p><strong>Record 771,480 PIT count</strong>HUD's January 2024 count rises 18.1% in one year, driven by steep rent inflation, ended pandemic aid, natural disasters, and a 39% surge in family homelessness.</p></li>
+<li><b>2025</b><p><strong>First drop since 2016: 745,652</strong>HUD's January 2025 AHAR Part 1 (released May 2026) records a 3.4% overall drop led by an 11.2% decline in family homelessness, while unaccompanied individuals edge up to a record 515,286.</p></li>
+</ol>
+</div></section>
+
+<!-- 8 -->
+<section class="band alt" id="open"><div class="wrap">
+<p class="part">Part 8 · Open questions</p>
+<h2>What the numbers still do not settle</h2>
+<div class="cards">
+<div class="card"><h3>Housing supply timelines vs. immediate crisis</h3><p>Building enough market-rate and subsidized units to lift a tight metro's vacancy rate from 2% to 6% takes years of permitting and construction. How much of today's unsheltered spike responds to near-term rental subsidies versus multi-year zoning and construction reform remains actively studied.</p></div>
+<div class="card"><h3>Housing First vs. bundled clinical services</h3><p>Randomized trials (such as Canada's At Home/Chez Soi) consistently show high housing retention from low-barrier Permanent Supportive Housing, while showing more modest average gains in substance-use or employment outcomes. Researchers still debate optimal service intensity for people with severe untreated psychosis or fentanyl addiction.</p></div>
+<div class="card"><h3>Measuring the invisible doubled-up buffer</h3><p>Because HUD excludes doubled-up households, cities rarely see the size of the precarious pool right behind the formal shelter count until evictions or family breakdowns push people out of someone else's living room into emergency shelter.</p></div>
+<div class="card"><h3>The wrong-pocket fiscal problem</h3><p>Cities pay for shelters and street outreach; counties pay for jails and behavioral health; states and Medicaid pay for ERs and inpatient wards. Even when an intervention lowers total public spend, fragmented budgets rarely transfer savings back to the agency paying upfront.</p></div>
+</div>
+</div></section>
+
+<!-- 9 -->
+<section class="band" id="reading"><div class="wrap books">
+<p class="part">Part 9 · Further reading</p>
+<h2>Books and reports</h2>
+<p><b>Gregg Colburn and Clayton Page Aldern, <i>Homelessness is a Housing Problem</i> (University of California Press, 2022).</b> The clearest quantitative walk through why homelessness varies so dramatically across American cities, built directly on HUD PIT and Census ACS data.</p>
+<p><b>U.S. Department of Housing and Urban Development, <i>The Annual Homelessness Assessment Report (AHAR) to Congress, Parts 1 and 2</i>.</b> Part 1 gives the single-night January snapshot; Part 2 / LSA gives the full-year inflow, outflow, and length-of-stay view.</p>
+<p><b>Randall Kuhn and Dennis P. Culhane, "Applying Cluster Analysis to Test a Typology of Homelessness by Pattern of Shelter Utilization," <i>American Journal of Community Psychology</i> 26(2), 1998.</b> The original paper establishing the transitional, episodic, and chronic shelter split.</p>
+<p><b>Dennis P. Culhane, Stephen Metraux, and Trevor Hadley, "Public Service Reductions Associated with Placement of Homeless Persons with Severe Mental Illness in Supportive Housing," <i>Housing Policy Debate</i> 13(1), 2002.</b> The New York-New York administrative cost study quantifying cross-system ER, psychiatric, and jail offsets.</p>
+</div></section>
+
+<!-- 10 -->
+<section class="band alt" id="sources"><div class="wrap">
+<p class="part">Part 10 · Sources</p>
+<h2>Primary data and references</h2>
+<ul class="src">
+<li><a href="https://www.huduser.gov/portal/datasets/ahar/2024-ahar-part-1-pit-estimates-of-homelessness-in-the-us.html">HUD User: 2024 AHAR Part 1 (PIT Estimates of Homelessness)</a>, 771,480 total, 23 per 10,000 national rate, state rates, chronic count (152,585)</li>
+<li><a href="https://www.huduser.gov/portal/datasets/ahar.html">HUD User: Annual Homelessness Assessment Report (AHAR) Portal</a>, 2025 AHAR Part 1 (745,652 total, 266,320 unsheltered, 515,286 individuals) and AHAR Part 2 / LSA annual sheltered reports</li>
+<li><a href="https://www.hudexchange.info/programs/coc/system-performance-measures/">HUD Exchange: Continuum of Care System Performance Measures</a>, Measure 1 (length of stay), entries, and exits to permanent housing</li>
+<li><a href="https://nche.ed.gov/data-and-stats/">National Center for Homeless Education (U.S. Dept. of Education)</a>, McKinney-Vento student homelessness (~1.4M SY 2022–23, ~75% doubled up)</li>
+<li><a href="https://www.ucpress.edu/books/homelessness-is-a-housing-problem/paper">Colburn &amp; Aldern (2022), Homelessness is a Housing Problem</a>, University of California Press, cross-metro rent and vacancy analysis</li>
+<li><a href="https://pubmed.ncbi.nlm.nih.gov/9693690/">Kuhn &amp; Culhane (1998)</a>, Am J Community Psychol 26(2):207–232, 80/10/10 shelter typology and ~50% chronic bed-night share</li>
+<li><a href="https://www.huduser.gov/portal/publications/homeless/ny_ny.html">Culhane, Metraux &amp; Hadley (2002)</a>, Housing Policy Debate 13(1), New York-New York supportive housing service-cost study</li>
+<li><a href="https://pubmed.ncbi.nlm.nih.gov/20624034/">Poulin et al. (2010)</a>, Psychiatric Services, Philadelphia public service cost concentration across chronic homelessness</li>
+<li><a href="https://www.census.gov/housing/hvs/index.html">U.S. Census Bureau: Housing Vacancies and Homeownership (CPS/HVS)</a>, national and metro rental vacancy series</li>
+</ul>
+<p class="verified">Last verified: December 8, 2026</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<p class="note">Every tool on this page is an explicit accounting model with printed assumptions. Contested causal questions are flagged inline and collected in Open questions.</p>
+<p class="more"><span class="grp">Public Systems</span><a href="/by-the-numbers/prisons/">Prisons</a><span class="grp">Music</span><a href="/by-the-numbers/chords/">Chords</a><a href="/by-the-numbers/rhythm/">Rhythm</a><a href="/by-the-numbers/blues/">Blues</a><a href="/by-the-numbers/jazz-harmony/">Jazz Harmony</a><a href="/by-the-numbers/synthesis/">Synthesis</a><a href="/by-the-numbers/midi/">MIDI</a><a href="/by-the-numbers/voice/">Voice</a><a href="/by-the-numbers/guitar-and-bass/">Guitar and Bass</a><span class="grp">Software</span><a href="/by-the-numbers/postgres/">Postgres</a><a href="/by-the-numbers/consensus/">Consensus</a><a href="/by-the-numbers/cryptography/">Cryptography</a><span class="grp">Infrastructure</span><a href="/by-the-numbers/the-grid/">The Grid</a><a href="/by-the-numbers/data-centers/">Data Centers</a><span class="grp">Earth</span><a href="/by-the-numbers/hurricanes/">Hurricanes</a><a href="/by-the-numbers/earthquakes/">Earthquakes</a><a href="/by-the-numbers/turbulence/">Turbulence</a><a href="/by-the-numbers/tides-and-tsunamis/">Tides and Tsunamis</a><span class="grp">Mathematics</span><a href="/by-the-numbers/queues/">Queues</a><a href="/by-the-numbers/randomness/">Randomness</a><a href="/by-the-numbers/riemann/">Riemann</a><a href="/by-the-numbers/symmetry/">Symmetry</a><a href="/by-the-numbers/game-theory/">Game Theory</a><a href="/by-the-numbers/p-vs-np/">P vs NP</a><a href="/by-the-numbers/information/">Information</a><span class="grp">Startups</span><a href="/by-the-numbers/founder-equity/">Founder Equity</a><a href="/by-the-numbers/venture-math/">Venture Math</a></p>
+</div></section>
+</main>
+
+<footer class="site-foot gutter"><div class="wrap">
+  <p>&copy; 2026 Ashita AI</p>
+  <p><a href="https://github.com/ashita-ai" target="_blank" rel="noopener">GitHub</a> &middot; <a href="/contact/">Contact</a></p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=(x,d=0)=>Number(x).toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
+const pct=(x,d=0)=>(x*100).toFixed(d)+'%';
+const kv=(el,rows)=>{el.innerHTML=rows.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')};
+const observe=(el,fn)=>{new ResizeObserver(()=>fn()).observe(el)};
+function chart(svg,o){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return null;
+  const m={l:o.ml??48,r:o.mr??14,t:o.mt??12,b:o.mb??28};
+  const X=x=>m.l+(x-o.x0)/(o.x1-o.x0)*(W-m.l-m.r);
+  const Y=y=>H-m.b-(y-o.y0)/(o.y1-o.y0)*(H-m.t-m.b);
+  let s='';
+  for(const v of (o.yt||[])){const y=Y(v).toFixed(1);s+=`<line class="g" x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}"/><text x="${m.l-6}" y="${+y+4}" text-anchor="end">${o.yl?o.yl(v):v}</text>`}
+  for(const v of (o.xt||[])){const x=X(v);const a=x>W-m.r-18?'end':x<m.l+14?'start':'middle';s+=`<text x="${x.toFixed(1)}" y="${H-m.b+18}" text-anchor="${a}">${o.xl?o.xl(v):v}</text>`}
+  return {W,H,X,Y,m,s};
+}
+const pth=(pts,X,Y)=>pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('');
+
+/* ---------- HERO: BATHTUB ---------- */
+const hSvg=$('hSvg');
+function drawHero(){
+  const s0=+$('hS0').value,inn=+$('hIn').value,out=+$('hOut').value;
+  $('hS0O').textContent=fmt(s0);$('hInO').textContent=fmt(inn)+'/mo';$('hOutO').textContent=fmt(out)+'/mo';
+  const pts=[];let cur=s0;for(let t=0;t<=36;t++){pts.push([t,cur]);cur=Math.max(0,cur+inn-out)}
+  const end=pts[36][1],net=end-s0,housed3y=out*36,entered3y=inn*36;
+  $('hBig').textContent=fmt(end);
+  $('hLab').textContent=`active count after 36 months (${net>=0?'+':'−'}${fmt(Math.abs(net))} vs. start)`;
+  $('hSub').textContent=`Over 3 years, this city placed ${fmt(housed3y)} people into exits while ${fmt(entered3y)} entered. `+(net>0?`Because inflow outran exits by ${fmt(inn-out)}/month, the visible count still grew.`:net<0?`Because exits beat inflow by ${fmt(out-inn)}/month, the active count shrank.`:'Inflow and exits matched exactly, holding the count flat.');
+  const ymax=Math.max(s0*1.4,end*1.15,2000);
+  const yt=[0,Math.round(ymax/3/1000)*1000,Math.round(ymax*2/3/1000)*1000,Math.round(ymax/1000)*1000];
+  const c=chart(hSvg,{x0:0,x1:36,y0:0,y1:ymax,xt:[0,12,24,36],xl:v=>'mo '+v,yt,yl:v=>v>=1000?(v/1000).toFixed(0)+'k':'0',ml:42});
+  if(!c)return;
+  let s=c.s+`<line x1="${c.m.l}" x2="${c.W-c.m.r}" y1="${c.Y(s0)}" y2="${c.Y(s0)}" stroke="#d26a49" stroke-dasharray="5 4" stroke-width="1.5"/>`;
+  s+=`<path d="${pth(pts,c.X,c.Y)}L${c.X(36)},${c.Y(0)}L${c.X(0)},${c.Y(0)}Z" fill="#4cc7cd" opacity=".16"/>`;
+  s+=`<path d="${pth(pts,c.X,c.Y)}" fill="none" stroke="#4cc7cd" stroke-width="2.6"/>`;
+  hSvg.innerHTML=s;
+}
+['hS0','hIn','hOut'].forEach(id=>$(id).addEventListener('input',drawHero));
+document.querySelectorAll('[data-h]').forEach(b=>b.addEventListener('click',()=>{
+  const[a,i,o]=b.dataset.h.split(',');$('hS0').value=a;$('hIn').value=i;$('hOut').value=o;drawHero();
+}));
+observe(hSvg,drawHero);drawHero();
+
+/* ---------- 1. SNAPSHOT VS ANNUAL ---------- */
+const mSvg=$('mSvg');
+function drawM(){
+  const ann=+$('mAnn').value,chPct=+$('mCh').value/100,ts=+$('mTs').value,cs=+$('mCs').value;
+  $('mAnnO').textContent=fmt(ann);$('mChO').textContent=pct(chPct);$('mTsO').textContent=ts+' d';$('mCsO').textContent=cs+' d';
+  const nCh=ann*chPct,nSh=ann-nCh;
+  const pitCh=nCh*(cs/365),pitSh=nSh*(ts/365),pitTot=pitCh+pitSh;
+  const pitShare=pitTot?pitCh/pitTot:0;
+  $('mBig').textContent=pct(pitShare,0);
+  $('mSub').textContent=`${pct(chPct,0)} of annual users become ${pct(pitShare,0)} of the one-night count (${(pitShare/chPct).toFixed(1)}× over-representation).`;
+  kv($('mKv'),[['One-night PIT count',fmt(pitTot)],['Annual / PIT ratio',(ann/Math.max(1,pitTot)).toFixed(1)+'×'],['Short-stay in PIT',fmt(pitSh)],['Chronic in PIT',fmt(pitCh)]]);
+  const W=mSvg.clientWidth,H=mSvg.clientHeight;if(!W||!H)return;
+  const l=10,r=10,bw=W-l-r;
+  const bar=(y,label,f1,f2,tot)=>`<text class="k" x="${l}" y="${y}">${label} (${tot})</text><rect x="${l}" y="${y+8}" width="${(bw*f1).toFixed(1)}" height="28" rx="4" fill="var(--c1)"/><rect x="${(l+bw*f1).toFixed(1)}" y="${y+8}" width="${(bw*f2).toFixed(1)}" height="28" rx="4" fill="var(--c2)"/><text x="${l+6}" y="${y+26}" style="fill:#fff;stroke:none;font-weight:600">${f1>0.14?pct(f1):''}</text><text x="${W-r-6}" y="${y+26}" text-anchor="end" style="fill:#fff;stroke:none;font-weight:600">${f2>0.14?pct(f2):''}</text>`;
+  mSvg.innerHTML=bar(22,'Full-year unique intake',1-chPct,chPct,fmt(ann)+' people')+bar(96,'Single-night PIT snapshot',1-pitShare,pitShare,fmt(pitTot)+' beds');
+}
+['mAnn','mCh','mTs','mCs'].forEach(id=>$(id).addEventListener('input',drawM));
+observe(mSvg,drawM);drawM();
+
+/* ---------- 2. LITTLE'S LAW FLOW ---------- */
+const fSvg=$('fSvg');
+function drawF(){
+  const lam=+$('fIn').value,W=+$('fW').value,drop=+$('fDrop').value;
+  $('fInO').textContent=fmt(lam)+'/mo';$('fWO').textContent=W.toFixed(1)+' mo';$('fDropO').textContent=fmt(drop);
+  const eq=lam*W,base=3000;
+  const pts=[];let s=base;
+  for(let t=0;t<=48;t++){
+    if(t===6&&drop>0)s=Math.max(0,s-drop);
+    pts.push([t,s]);
+    // exact 1-month step of dS/dt = lam - S/W
+    s=eq+(s-eq)*Math.exp(-1/W);
+  }
+  const end=pts[48][1],m12=pts[12][1];
+  $('fBig').textContent=fmt(eq);
+  $('fSub').textContent=`Inflow ${fmt(lam)}/mo × ${W.toFixed(1)} mo average stay = ${fmt(eq)} equilibrium. `+(drop>0?'Notice how a one-time push drops the curve at month 6, then the bathtub refills toward '+fmt(eq)+'.':'At month 48 the count sits at '+fmt(end)+'.');
+  kv($('fKv'),[['Baseline equilibrium',fmt(base)],['Count at month 12',fmt(m12)],['Count at month 48',fmt(end)],['Time to close 63% of gap',W.toFixed(1)+' mo']]);
+  const ymax=Math.max(base*1.3,eq*1.15,Math.max(...pts.map(p=>p[1]))*1.1);
+  const step=ymax>8000?3000:ymax>4000?2000:1000;
+  const yt=[];for(let v=0;v<=ymax;v+=step)yt.push(v);
+  const c=chart(fSvg,{x0:0,x1:48,y0:0,y1:ymax,xt:[0,12,24,36,48],xl:v=>'mo '+v,yt,yl:v=>v>=1000?(v/1000).toFixed(0)+'k':'0',ml:42});
+  if(!c)return;
+  let out=c.s+`<line x1="${c.m.l}" x2="${c.W-c.m.r}" y1="${c.Y(base)}" y2="${c.Y(base)}" stroke="var(--muted)" stroke-dasharray="5 4"/>`;
+  out+=`<line x1="${c.m.l}" x2="${c.W-c.m.r}" y1="${c.Y(eq)}" y2="${c.Y(eq)}" stroke="var(--c3)" stroke-dasharray="2 3" opacity=".7"/>`;
+  out+=`<path d="${pth(pts,c.X,c.Y)}" fill="none" stroke="var(--c3)" stroke-width="2.6"/>`;
+  fSvg.innerHTML=out;
+}
+['fIn','fW','fDrop'].forEach(id=>$(id).addEventListener('input',drawF));
+document.querySelectorAll('[data-f]').forEach(b=>b.addEventListener('click',()=>{
+  const[i,w,d]=b.dataset.f.split(',');$('fIn').value=i;$('fW').value=w;$('fDrop').value=d;drawF();
+}));
+observe(fSvg,drawF);drawF();
+
+/* ---------- 3. HOUSING MARKET & VACANCY ---------- */
+const STATES=[['New York',81,'var(--c2)'],['California',48,'var(--c2)'],['Washington',40,'var(--c2)'],['US average',23,'var(--ink)'],['West Virginia',11,'var(--c3)'],['Arkansas',10,'var(--c3)'],['Texas',9,'var(--c3)'],['Mississippi',4,'var(--c3)']];
+$('vRows').innerHTML=STATES.map(([n,v,col])=>`<div class="row"><span>${n}</span><div class="bar"><i style="width:${(v/85*100).toFixed(1)}%;background:${col}"></i></div><em>${v} / 10k</em></div>`).join('');
+const vSvg=$('vSvg');
+function spillPer10k(vac,sh){
+  // Smooth matching-friction curve: when affordable vacancy drops below shock rate, unmatched households spike sharply
+  const ratio=sh/Math.max(0.5,vac);
+  return 3.5+14*Math.pow(ratio,1.65);
+}
+function drawV(){
+  const vac=+$('vVac').value,sh=+$('vSh').value;
+  $('vVacO').textContent=vac.toFixed(1)+'%';$('vShO').textContent=sh.toFixed(1)+'%';
+  const cur=spillPer10k(vac,sh),lo=spillPer10k(8,sh);
+  $('vSub').textContent=`At ${vac.toFixed(1)}% rental vacancy and ${sh.toFixed(1)}% annual shock turnover, toy unmatched spillover hits ${cur.toFixed(0)} per 10,000 (${(cur/lo).toFixed(1)}× a loose 8% vacancy market).`;
+  kv($('vKv'),[['Toy unmatched rate',cur.toFixed(0)+' / 10k'],['At 8% vacancy',lo.toFixed(0)+' / 10k'],['Tight vs. loose ratio',(cur/lo).toFixed(1)+'×']]);
+  const pts=[];let ymax=40;
+  for(let v=1;v<=12;v+=0.25){const y=Math.min(120,spillPer10k(v,sh));pts.push([v,y]);ymax=Math.max(ymax,y)}
+  ymax=Math.ceil(ymax/20)*20;
+  const c=chart(vSvg,{x0:1,x1:12,y0:0,y1:ymax,xt:[1,3,5,8,12],xl:v=>v+'%',yt:[0,ymax/2,ymax],yl:v=>Math.round(v),ml:38});
+  if(!c)return;
+  let s=c.s+`<rect x="${c.X(1)}" y="${c.m.t}" width="${c.X(4)-c.X(1)}" height="${c.Y(0)-c.m.t}" fill="var(--c2)" opacity=".1"/>`;
+  s+=`<path d="${pth(pts,c.X,c.Y)}" fill="none" stroke="var(--c2)" stroke-width="2.5"/>`;
+  s+=`<circle cx="${c.X(vac)}" cy="${c.Y(Math.min(ymax,cur))}" r="5.5" fill="var(--c3)" stroke="var(--card)" stroke-width="2"/>`;
+  s+=`<text x="${c.X(2.5)}" y="${c.m.t+14}" text-anchor="middle" style="fill:var(--terra-t)">tight market</text>`;
+  vSvg.innerHTML=s;
+}
+['vVac','vSh'].forEach(id=>$(id).addEventListener('input',drawV));
+observe(vSvg,drawV);drawV();
+
+/* ---------- 4. PARETO & COST ---------- */
+const pSvg=$('pSvg');
+function drawP(){
+  const ch=+$('pCh').value/100,cd=+$('pCd').value,cost=+$('pCost').value,psh=+$('pPsh').value;
+  $('pChO').textContent=pct(ch);$('pCdO').textContent=cd+' d';$('pCostO').textContent='$'+cost+'k';$('pPshO').textContent='$'+psh+'k';
+  const ep=(1-ch)/9,tr=1-ch-ep;
+  const dTr=tr*25,dEp=ep*80,dCh=ch*cd,tot=dTr+dEp+dCh;
+  const chShare=dCh/tot,epShare=dEp/tot,trShare=dTr/tot;
+  const offset=cost*0.50,netCost=psh-offset;
+  $('pBig').textContent=pct(chShare,0);
+  $('pSub').textContent=`${pct(ch,0)} chronic users consume ${pct(chShare,0)} of bed-nights. Targeting them with $${psh}k supportive housing offsets ~$${offset.toFixed(0)}k in crisis spend at a 50% offset (net ${netCost<=0?'savings $'+Math.abs(netCost).toFixed(0)+'k/yr':'cost $'+netCost.toFixed(0)+'k/yr'}).`;
+  kv($('pKv'),[['Transitional ('+pct(tr)+')',pct(trShare)+' of nights'],['Episodic ('+pct(ep)+')',pct(epShare)+' of nights'],['Chronic ('+pct(ch)+')',pct(chShare)+' of nights'],['Break-even crisis spend','$'+Math.round(psh/0.50)+'k/yr']]);
+  const pts=[[0,0],[tr,trShare],[tr+ep,trShare+epShare],[1,1]];
+  const c=chart(pSvg,{x0:0,x1:1,y0:0,y1:1,xt:[0,0.5,0.9,1],xl:v=>pct(v),yt:[0,0.5,1],yl:v=>pct(v),ml:42});
+  if(!c)return;
+  let s=c.s+`<line x1="${c.X(0)}" x2="${c.X(1)}" y1="${c.Y(0)}" y2="${c.Y(1)}" stroke="var(--muted)" stroke-dasharray="4 4"/>`;
+  s+=`<path d="${pth(pts,c.X,c.Y)}L${c.X(1)},${c.Y(0)}Z" fill="var(--c2)" opacity=".14"/>`;
+  s+=`<path d="${pth(pts,c.X,c.Y)}" fill="none" stroke="var(--c2)" stroke-width="2.5"/>`;
+  s+=`<circle cx="${c.X(1-ch)}" cy="${c.Y(1-chShare)}" r="5" fill="var(--c2)"/>`;
+  s+=`<text x="${c.X(1-ch)-6}" y="${c.Y(1-chShare)-6}" text-anchor="end" class="k">top ${pct(ch)} = ${pct(chShare)} nights</text>`;
+  pSvg.innerHTML=s;
+}
+['pCh','pCd','pCost','pPsh'].forEach(id=>$(id).addEventListener('input',drawP));
+observe(pSvg,drawP);drawP();
+
+/* ---------- 5. SHELTER TURNOVER ---------- */
+function drawQ(){
+  const beds=+$('qBeds').value,stay=+$('qStay').value,inn=+$('qIn').value;
+  $('qBedsO').textContent=fmt(beds);$('qStayO').textContent=stay+' d';$('qInO').textContent=fmt(inn)+'/mo';
+  const stayMo=stay/30,cap=beds/stayMo,spill=Math.max(0,inn-cap);
+  const addBedsCap=(beds+500)/stayMo,fasterCap=beds/(stayMo*0.7);
+  $('qBig').textContent=fmt(cap)+' / mo';
+  $('qSub').textContent=spill>0?`${fmt(spill)} people/month cannot find an open bed at ${stay}-day stays. Cutting stay 30% frees +${fmt(fasterCap-cap)}/mo vs. +${fmt(addBedsCap-cap)}/mo from 500 new beds.`:`Existing beds absorb all ${fmt(inn)} monthly arrivals with ${fmt(cap-inn)} openings/month to spare.`;
+  const mx=Math.max(inn,fasterCap,addBedsCap,100);
+  $('qRows').innerHTML=[
+    ['Monthly arrivals',inn,'var(--ink)'],
+    ['Current openings',cap,'var(--c3)'],
+    ['+500 new beds',addBedsCap,'var(--c1)'],
+    ['Stay cut 30%',fasterCap,'var(--c6)']
+  ].map(([l,v,col])=>`<div class="row"><span>${l}</span><div class="bar"><i style="width:${(v/mx*100).toFixed(1)}%;background:${col}"></i></div><em>${fmt(v)}/mo</em></div>`).join('');
+  kv($('qKv'),[['Monthly overflow',fmt(spill)+'/mo'],['+500 beds adds','+'+fmt(addBedsCap-cap)+'/mo'],['30% faster exit adds','+'+fmt(fasterCap-cap)+'/mo'],['Beds needed at current stay',fmt(inn*stayMo)]]);
+}
+['qBeds','qStay','qIn'].forEach(id=>$(id).addEventListener('input',drawQ));
+drawQ();
+
+/* ---------- NAV HIGHLIGHT ---------- */
+const links=[...document.querySelectorAll('nav.toc a')];
+const navIO=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))})},{rootMargin:'-35% 0px -55% 0px'});
+document.querySelectorAll('main section[id]').forEach(s=>navIO.observe(s));
+}
+</script>
+</body>
+</html>

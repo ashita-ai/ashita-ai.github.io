@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prisons by the Numbers | Ashita AI</title>
+<link rel="icon" href="/assets/images/favicon.ico">
+<link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
+<meta name="description" content="U.S. prisons and jails run on Little's Law, length-biased bed counts, pretrial queues, the age-crime curve, and fixed-cost step functions. Test each mechanism with BJS data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;
+--paper:#F5F6F0;--card:#FFFFFF;
+--ink:#141824;--muted:#555a6c;
+--line:#D8DAD0;
+--indigo:#4350b6;--accent:#2C4A6E;--navy:#2c4a6e;--night:#0a0e21;
+--c1:#4856bd;--c2:#c25237;--c3:#008e95;--c4:#d09033;--c5:#a5458a;--c6:#4e9a52;
+--terra-t:#a7391e;--teal-t:#00747a;--ochre-t:#915c08;--plum-t:#913378;--sage-t:#2f7434;
+--soft:#eceef9;
+--display:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+--body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+--font-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;padding-top:env(safe-area-inset-top,0px);background:var(--paper);color:var(--ink);font:16.5px/1.62 var(--body);overflow-x:clip}
+h1,h2,h3{font-family:var(--font-mono);font-weight:600;letter-spacing:-.02em;line-height:1.25;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(26px,5vw,36px)}
+h2{font-size:clamp(20px,3.4vw,24px)}
+h3{font-size:17px;margin-top:1.4em;letter-spacing:-.01em}
+.tool h3.ttl{margin:0}
+p,ul,ol{max-width:68ch;margin:0 0 1em}
+ul,ol{padding-left:1.2em}li{margin-bottom:.45em}
+a{color:var(--accent);text-underline-offset:3px}
+code,.mono,.big,output,td.n,.kv dd,.eq{font-family:var(--mono);font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.gutter{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.site-nav{max-width:1240px;margin:0 auto;padding:1rem 0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.site-nav img{height:64px;width:auto;display:block}
+.site-nav ul{list-style:none;margin:0 0 0 auto;padding:0;display:flex;gap:1.5rem;flex-wrap:wrap;max-width:none}
+.site-nav li{margin:0}
+.site-nav a{color:#000;font-family:var(--font-mono);font-size:14px;font-weight:500;text-decoration:underline}
+.site-nav a:hover{color:var(--accent)}
+.band{padding-block:clamp(34px,4.8vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));border-top:1px solid var(--line)}
+header.band#top{border-top:0;padding-top:clamp(20px,3vw,36px)}
+section.alt{background:var(--card)}
+.wrap{max-width:1240px;margin:0 auto}
+.series{font:500 12px/1.4 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 12px;max-width:none}
+.series a{color:var(--accent);text-decoration:underline}
+.htop{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px 52px;align-items:end}
+.deck{font-size:18px;line-height:1.55;margin:0 0 14px}
+.disc{font-size:14.5px;line-height:1.5;color:var(--muted);border-left:3px solid var(--c1);padding:2px 0 2px 12px;margin:0;max-width:62ch}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 22px}
+.stat{border-top:2px solid var(--ink);padding-top:8px}
+.stat b{display:block;font:500 clamp(22px,2.5vw,28px)/1.15 var(--mono);white-space:nowrap}
+.stat span{display:block;font-size:14px;line-height:1.45;color:var(--muted);margin-top:3px}
+/* night hero simulator */
+.night{background:var(--night);color:#e8ebf3;padding:24px max(5vw,16px) 22px;border-block:1px solid #292d3d}
+.night .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px 40px;align-items:center}
+.night h2{color:#ffffff;font-size:clamp(18px,2.2vw,22px);margin:0 0 6px}
+.night p{color:#a9aec4;font-size:14.5px;margin:0 0 10px;max-width:none}
+.night .big{font-size:clamp(34px,4.5vw,52px);color:#9cadf1;line-height:1.05}
+.night .lab{font-size:14px;color:#c9cde0;margin:4px 0 12px}
+.night .fig{height:215px}
+.night svg text{fill:#a9aec4;stroke:#0a0e21}
+.night svg .g{stroke:#222a48}
+.night .ctl label{color:#c9cde0}
+.night .ctl output{color:#ffffff}
+.night input[type=range]{accent-color:#9cadf1}
+.night button{background:transparent;color:#e8ebf3;border-color:#3a4170}
+.night button:hover{border-color:#9cadf1}
+.night button[aria-pressed=true]{background:#9cadf1;color:#0a0e21;border-color:#9cadf1}
+.night .key{color:#a9aec4}
+/* nav */
+nav.toc{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding-inline:max(5vw,16px)}
+nav.toc .wrap{display:flex;gap:2px;overflow-x:auto;padding:7px 0;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;font-size:14.5px;padding:10px 10px;border-radius:8px;color:var(--muted);min-height:44px;display:flex;align-items:center}
+nav.toc a:hover,nav.toc a.on{color:var(--ink);background:var(--card)}
+nav.toc a.on{box-shadow:inset 0 -2px 0 var(--c1)}
+/* sections */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:start}
+@media(min-width:1001px){.two>.tool{position:sticky;top:64px}}
+.part{font:500 13px var(--mono);color:var(--indigo);margin:0 0 4px;letter-spacing:.02em}
+.eq{font-size:15px;background:var(--soft);border-left:3px solid var(--c1);padding:10px 14px;border-radius:0 8px 8px 0;margin:0 0 1em;overflow-x:auto;max-width:68ch;line-height:1.55}
+details.aside{border-left:3px solid var(--line);padding:2px 0 2px 14px;margin:0 0 1em;max-width:68ch;font-size:15.5px}
+details.aside summary{cursor:pointer;font-weight:600;color:var(--accent);min-height:44px;display:flex;align-items:center}
+details.aside[open] summary{margin-bottom:4px}
+.flag{display:inline-block;font:600 12px/1.6 var(--body);padding:0 7px;margin-left:4px;border-radius:999px;border:1px solid currentColor;color:var(--ochre-t);white-space:nowrap;vertical-align:1px}
+aside.sidebar{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:0 10px 10px 0;padding:13px 16px;margin:1.1em 0 1.3em;max-width:66ch;font-size:14.5px;line-height:1.58}
+.alt aside.sidebar{background:var(--paper)}
+aside.sidebar .sb-k{font:600 11.5px/1.3 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+aside.sidebar dl{margin:0;display:grid;gap:7px}
+aside.sidebar .sb-row{margin:0}
+aside.sidebar dt{display:inline;font-weight:600;color:var(--ink)}
+aside.sidebar dt::after{content:": ";color:var(--muted);font-weight:400}
+aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
+/* tools */
+.tool{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,2.2vw,22px);display:grid;gap:12px}
+.alt .tool{background:var(--paper)}
+.ttl{font:600 17px var(--display);margin:0}
+.res{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}
+.big{font-size:clamp(30px,4.2vw,44px);font-weight:500;letter-spacing:-.03em;line-height:1.05;white-space:nowrap;color:var(--indigo)}
+.tag{font-weight:600;font-size:15px}
+.sub{color:var(--muted);font-size:14.5px;margin:0}
+.fig{position:relative;height:240px}
+.fig.s{height:165px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+svg text{font:12px var(--body);fill:var(--muted);paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+.alt svg text{stroke:var(--paper)}
+svg text.k{fill:var(--ink);font-weight:600}
+svg .g{stroke:var(--line)}
+.ctl{display:grid;grid-template-columns:minmax(0,11.5em) minmax(0,1fr) 5.8em;align-items:center;gap:0 12px}
+.ctl label{font-size:14.5px;line-height:1.3}
+.ctl output{text-align:right;font-size:14px;white-space:nowrap}
+input[type=range]{width:100%;height:40px;accent-color:var(--c1);cursor:pointer;margin:0}
+.pre{display:flex;flex-wrap:wrap;gap:8px}
+button{font:500 14px var(--body);min-height:40px;padding:0 13px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--c1)}
+button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:8px 16px;margin:0}
+.kv div{border-top:1px solid var(--line);padding-top:6px}
+.kv dt{font-size:13px;color:var(--muted);line-height:1.35}
+.kv dd{margin:0;font-size:16px;white-space:nowrap}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--muted)}
+.key i{display:inline-block;width:16px;height:0;border-top:3px solid var(--ink);vertical-align:middle;margin-right:6px}
+.key i.sq{width:12px;height:12px;border:0;border-radius:3px;vertical-align:-1px}
+.key i.d{border-top-style:dashed}
+.note{font-size:13.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin:0;max-width:none;line-height:1.5}
+.rows{display:grid;gap:6px}
+.row{display:grid;grid-template-columns:minmax(0,10.5em) minmax(0,1fr) 5.4em;gap:10px;align-items:center;font-size:14px}
+.bar{height:16px;background:color-mix(in srgb,var(--line) 60%,transparent);border-radius:3px;position:relative;overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.row em{font-style:normal;text-align:right;font-family:var(--mono);white-space:nowrap}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:15px 17px}
+.alt .card{background:var(--card)}
+.card h3{margin:0 0 6px;font-size:16.5px}
+.card p{font-size:15px;margin:0}
+details.pq{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px}
+.alt details.pq{background:var(--paper)}
+details.pq summary{cursor:pointer;font-weight:600;list-style:none}
+details.pq summary::-webkit-details-marker{display:none}
+details.pq summary::after{content:"Reveal";display:inline-block;margin-left:10px;font-size:12.5px;font-weight:600;color:var(--accent);border:1px solid var(--line);border-radius:999px;padding:1px 10px}
+details.pq[open] summary::after{content:"Hide"}
+details.pq p{margin:.7em 0 0;font-size:15px}
+.tl{list-style:none;margin:0;padding:0;max-width:80ch}
+.tl li{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:16px;padding:12px 0;border-top:1px solid var(--line);margin:0}
+.tl b{font:500 18px/1.25 var(--mono);color:var(--indigo)}
+.tl p{margin:0;font-size:15.5px}
+.tl strong{display:block}
+.books p{max-width:74ch}
+.src{font-size:14.5px;columns:2 360px;column-gap:40px;padding-left:1.2em}
+.src li{break-inside:avoid;margin-bottom:6px;overflow-wrap:anywhere}
+.verified{font-size:14.5px;color:var(--muted)}
+.more{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;max-width:none;margin:12px 0 0}
+.more .grp{font:500 12px/1 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);flex-basis:100%;margin-top:10px}
+.more .grp:first-child{margin-top:0}
+footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px solid #000;padding-block:2rem;margin-top:0}
+.site-foot .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px}
+.site-foot p{margin:0;max-width:none}
+.site-foot a{color:var(--accent)}
+@media(max-width:1000px){.two,.htop,.night .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.ctl{grid-template-columns:minmax(0,1fr) 5.8em}.ctl input{grid-column:1/-1;grid-row:2}.stats{gap:14px 16px}.stat b{font-size:21px}.row{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 4.4em;font-size:13px}.tl li{grid-template-columns:1fr;gap:2px}}
+</style>
+</head>
+<body>
+<header class="gutter"><div class="site-nav">
+  <a href="/" style="border:none"><img src="/assets/images/ashita.jpg" alt="Ashita AI"></a>
+  <ul>
+    <li><a href="/">Home</a></li>
+    <li><a href="/blog/">Blog</a></li>
+    <li><a href="/by-the-numbers/">By the Numbers</a></li>
+    <li><a href="/about/">About</a></li>
+    <li><a href="/contact/">Contact</a></li>
+  </ul>
+</div></header>
+
+<header class="band" id="top">
+<div class="wrap">
+<p class="series"><a href="/by-the-numbers/">By the Numbers</a> / Prisons</p>
+<div class="htop">
+<div>
+<h1>Prisons by the Numbers</h1>
+<p class="deck">At yearend 2023, American state and federal prisons held 1,254,200 people, roughly 22% below their 2009 peak of 1.61 million and roughly six times their 1970 total. Meanwhile, local county jails held another ~664,000 people on an average day while processing 7.6 million annual admissions (BJS 2023).</p>
+<p class="deck">Behind those totals sit five concrete quantitative mechanisms: Little's Law, length-biased bed counts, pretrial court queues, the age-crime curve, and fixed-cost step functions. Every widget on this page models those accounting identities directly from Bureau of Justice Statistics (BJS) releases.</p>
+<p class="disc">Scope note: This guide examines correctional flow arithmetic, survival curves, and federal statistical tables (BJS, U.S. Sentencing Commission, Census, and Vera Institute). It does not advocate sentencing policy or replace legal analysis.</p>
+</div>
+<div class="stats">
+<div class="stat"><b>1,254,200</b><span>Total U.S. state (1.10M) and federal (157k) prisoners at yearend 2023 (BJS), up 2% from 2022 and down ~22% from the 2009 peak.</span></div>
+<div class="stat"><b>69%–70%</b><span>Share of people in U.S. local jails who are unconvicted (awaiting court action): 467,600 in midyear 2023 and 450,600 in midyear 2024 (BJS).</span></div>
+<div class="stat"><b>62% vs. 45%</b><span>State prisoners held for violent offenses (62%, vs. 13% drug) compared with federal prisoners held for drug offenses (45%, vs. 5% violent) in 2023.</span></div>
+<div class="stat"><b>44.4%</b><span>Average share of maximum sentence served before initial release in state prisons (BJS NCRP), with a 2.7-year mean and 1.3-year median.</span></div>
+</div>
+</div>
+</div>
+</header>
+
+<div class="night" id="littles">
+<div class="wrap">
+<div>
+<h2>Little's Law: why prison headcount turns like a supertanker</h2>
+<p>In steady state, prison population equals annual admissions multiplied by average years served (L = &lambda; &times; W). Because sentencing changes usually apply only to newly sentenced cohorts, cutting average time served takes years to flush through the stock, whereas cutting admissions moves the curve in year one.</p>
+<div class="fig"><svg id="hSvg" role="img" aria-label="15-year prison population trajectory comparing admissions change versus prospective time-served change"></svg></div>
+<div class="key"><span><i style="border-color:#9cadf1"></i>Projected prison population</span><span><i class="d" style="border-color:#d26a49"></i>Baseline (1.25M)</span></div>
+</div>
+<div>
+<div class="big mono" id="hBig">1.27M</div>
+<div class="lab" id="hLab">projected stock after 15 years</div>
+<div class="ctl"><label for="hAdm">Annual admissions</label><input type="range" id="hAdm" min="250" max="700" step="10" value="470"><output id="hAdmO"></output></div>
+<div class="ctl"><label for="hStay">Mean stay, new cohorts</label><input type="range" id="hStay" min="1.2" max="5.0" step="0.1" value="2.7"><output id="hStayO"></output></div>
+<div class="pre"><button type="button" data-h="470,2.7">2023 baseline</button><button type="button" data-h="350,2.7">Cut admissions 25%</button><button type="button" data-h="470,2.0">Cut new stays 25%</button><button type="button" data-h="350,2.0">Cut both 25%</button></div>
+<p id="hSub" style="margin-top:10px;color:#e8ebf3"></p>
+</div>
+</div>
+</div>
+
+<nav class="toc" aria-label="Sections"><div class="wrap"><a href="#scale">Three systems</a><a href="#flow">Mean vs. median</a><a href="#jails">Local jails</a><a href="#age">Age-crime curve</a><a href="#recidivism">Recidivism</a><a href="#cost">Fixed costs</a><a href="#practice">Practice</a><a href="#changed">What changed</a><a href="#open">Open questions</a><a href="#reading">Reading</a><a href="#sources">Sources</a></div></nav>
+
+<main>
+<!-- 1 -->
+<section class="band" id="scale"><div class="wrap two">
+<div>
+<p class="part">Part 1 · Architecture</p>
+<h2>Prisons, jails, and the 88% state majority</h2>
+<p>American incarceration is not one system; it is three separate systems with completely different populations, budgets, and offense mixes:</p>
+<ul>
+<li><b>State prisons (1,097,600 at yearend 2023, 87.5% of prisoners):</b> Run by 50 state departments of corrections for felony sentences typically over one year. According to BJS's <i>Prisoners in 2023</i>, <b>62%</b> of sentenced state prisoners were held for violent offenses, <b>13%</b> for property offenses, <b>13%</b> for drug offenses, and <b>12%</b> for public-order offenses.</li>
+<li><b>Federal Bureau of Prisons (156,600 total jurisdiction, 12.5% of prisoners):</b> Holds people convicted of federal statutes (including roughly 143,600 sentenced prisoners as of September 30, 2023). Among sentenced federal prisoners, the mix flips: <b>45%</b> drug offenses (~64,600), <b>44%</b> public-order offenses (largely weapons and immigration), <b>5%</b> violent, and <b>5%</b> property.</li>
+<li><b>Local county and city jails (~664,200 at midyear 2023; ~657,500 at midyear 2024):</b> Short-term facilities recording 7.6 million admissions in 2023 (and 7.9 million in 2024). Roughly <b>69% to 70%</b> of people inside on an average day have not been convicted of the charge holding them.</li>
+</ul>
+<aside class="sidebar" aria-label="Correctional terms">
+<div class="sb-k">Key correctional terms</div>
+<dl>
+<div class="sb-row"><dt>Prison vs. jail</dt><dd>Prisons hold people convicted of felonies serving sentences usually exceeding one year. Jails are county or city facilities holding people awaiting trial plus short misdemeanor sentences.</dd></div>
+<div class="sb-row"><dt>Imprisonment rate</dt><dd>Sentenced prisoners per 100,000 U.S. residents (360 in 2023, down ~25% from 2013). Including local jails produces the higher total incarceration rate.</dd></div>
+<div class="sb-row"><dt>Admissions vs. stock</dt><dd>Admissions count people entering during a year (472,300 in 2023); stock counts everyone held on one date (1,254,200). Net growth equals admissions minus releases (453,200).</dd></div>
+<div class="sb-row"><dt>Technical violation</dt><dd>Returning to custody for breaking a parole or probation rule (such as a missed appointment or failed drug test) rather than a new criminal conviction.</dd></div>
+</dl>
+</aside>
+<p>Confusing federal headlines with state realities leads to large arithmetic errors. Even releasing <em>every single</em> federal drug prisoner tomorrow (~64,600 people) would lower the 1.25M U.S. prison total by only <b>5.2%</b>. Because state prisons hold nearly nine in ten prisoners, and over three-fifths of state prisoners are serving sentences for violent offenses, total U.S. prison headcount is dominated by state charging and state violent-offense time served.</p>
+</div>
+<div class="tool" aria-live="polite">
+<h3 class="ttl">Explore the three systems (2023–24 BJS)</h3>
+<div class="pre" role="group" aria-label="System view"><button type="button" data-sys="state" aria-pressed="true">State prisons (1.10M)</button><button type="button" data-sys="fed" aria-pressed="false">Federal BOP (157k)</button><button type="button" data-sys="jail" aria-pressed="false">Local jails (658k)</button></div>
+<div class="res"><span class="big" id="sBig">1.10M</span><span class="tag" id="sTag">87.5% of all U.S. prisoners</span></div>
+<p class="sub" id="sSub"></p>
+<div class="rows" id="sRows"></div>
+<h3 style="margin-top:8px;font-size:15.5px">Impact test: cut one offense category's population</h3>
+<div class="ctl"><label for="sCut">Cut selected federal drug stock</label><input type="range" id="sCut" min="0" max="100" step="5" value="50"><output id="sCutO"></output></div>
+<dl class="kv" id="sKv"></dl>
+<p class="note">Source data: BJS <i>Prisoners in 2023</i> (yearend state/federal totals and offense percentages) and BJS <i>Jail Inmates in 2024</i> (midyear unconvicted 69% vs. convicted 31%). Totals reflect jurisdictional snapshots.</p>
+</div>
+</div></section>
+
+<!-- 2 -->
+<section class="band alt" id="flow"><div class="wrap two">
+<div>
+<p class="part">Part 2 · Stock vs. flow</p>
+<h2>Mean vs. median: why most releases are short while most beds hold long stays</h2>
+<p>In BJS's <i>Time Served in State Prison</i> report (National Corrections Reporting Program), the <b>median</b> person leaving state prison served <b>1.3 years</b> (about 16 months), while the <b>mean</b> sat more than twice as high at <b>2.7 years</b> (32.4 months). Across all offenses, released prisoners served an average of <b>44.4%</b> of their maximum sentence.</p>
+<p>That huge gap between median (1.3 yr) and mean (2.7 yr) comes from heavy right skew across offense categories:</p>
+<ul>
+<li><b>Drug possession:</b> 9 months median / 13 months mean.</li>
+<li><b>Property offenses:</b> 13 months median / 21 months mean (burglary 17 / 27 months).</li>
+<li><b>Violent offenses:</b> 2.4 years median / 4.8 years mean (assault 1.4 / 2.5 yr; robbery 3.2 / 4.8 yr; rape 7.2 / 9.6 yr; murder 17.5 / 17.8 yr).</li>
+</ul>
+<p>Now apply the exact same length-biased sampling math from <a href="/by-the-numbers/queues/#littles">Queues</a> and <a href="/by-the-numbers/homelessness/#measure">Homelessness</a>. A person serving a 1-year drug sentence occupies 1 bed-year; a person serving an 18-year murder sentence occupies <b>18 bed-years</b>. Even if short sentences make up the vast majority of courtroom entries and annual releases, long sentences accumulate in the prison stock year after year.</p>
+<div class="eq">bed share of group i = (admissions<sub>i</sub> &times; stay<sub>i</sub>) ÷ &Sigma;(admissions<sub>j</sub> &times; stay<sub>j</sub>)</div>
+<p>That single ratio explains why an admission log looks mostly like property, drug, and short assault sentences, while a one-day snapshot of occupied prison beds is 62% violent offenses.</p>
+</div>
+<div class="tool" aria-live="polite">
+<h3 class="ttl">Annual admissions vs. occupied beds</h3>
+<div class="res"><span class="big" id="bBig">64%</span><span class="tag">of occupied beds held by long-stay group</span></div>
+<p class="sub" id="bSub"></p>
+<div class="fig s"><svg id="bSvg" role="img" aria-label="Comparison of annual admissions share versus occupied prison bed share"></svg></div>
+<div class="key"><span><i class="sq" style="background:var(--c3)"></i>Short-stay admissions</span><span><i class="sq" style="background:var(--c2)"></i>Long-stay admissions</span></div>
+<div class="ctl"><label for="bLsh">Long-stay share of entries</label><input type="range" id="bLsh" min="5" max="60" step="1" value="30"><output id="bLshO"></output></div>
+<div class="ctl"><label for="bSs">Short-stay mean (years)</label><input type="range" id="bSs" min="0.5" max="3.0" step="0.1" value="1.3"><output id="bSsO"></output></div>
+<div class="ctl"><label for="bLs">Long-stay mean (years)</label><input type="range" id="bLs" min="2.0" max="18.0" step="0.5" value="5.5"><output id="bLsO"></output></div>
+<dl class="kv" id="bKv"></dl>
+<p class="note">Toy assumptions: Two-group steady-state Little's Law decomposition illustrating why a minority of long-sentence admissions dominates occupied prison beds and lifts the population mean well above the release median.</p>
+</div>
+</div></section>
+
+<!-- 3 -->
+<section class="band" id="jails"><div class="wrap two">
+<div>
+<p class="part">Part 3 · Pretrial queue</p>
+<h2>Local jails and the 32-day court bottleneck</h2>
+<p>Local jails operate on a completely different clock from prisons. Instead of ~472,000 annual admissions staying years, U.S. county and city jails recorded <b>7.6 million annual admissions</b> in 2023 (7.9 million in 2024) into roughly <b>660,000 daily beds</b>. Most people booked into jail leave within hours or days after posting bond or seeing a magistrate; the overall average stay across all admissions sits around <b>32 days</b> (up 7 days from 25 days eight years earlier, BJS).</p>
+<p>Because people who cannot post cash bail or who face felony charges wait in jail while courts schedule arraignments, discovery, and hearings, unconvicted pretrial detainees make up <b>69% to 70%</b> of the daily jail headcount (467,600 in midyear 2023 and 450,600 in midyear 2024).</p>
+<div class="eq">daily jail population = (annual bookings ÷ 365) &times; average stay in days</div>
+<p>Look at the leverage hidden in that multiplication. If court backlogs stretch the average stay from 25 days to 32 days, a county needs <b>28% more jail beds</b> even if police make zero additional arrests. Conversely, shaving a week off pretrial court delays clears the exact same number of beds as cutting arrests by more than a fifth.</p>
+</div>
+<div class="tool" aria-live="polite">
+<h3 class="ttl">The local jail bed multiplier</h3>
+<div class="res"><span class="big" id="jBig">658k</span><span class="tag">average daily jail population</span></div>
+<p class="sub" id="jSub"></p>
+<div class="rows" id="jRows"></div>
+<div class="ctl"><label for="jBk">Annual admissions (millions)</label><input type="range" id="jBk" min="4" max="14" step="0.5" value="7.5"><output id="jBkO"></output></div>
+<div class="ctl"><label for="jPre">Overall average jail stay (days)</label><input type="range" id="jPre" min="7" max="60" step="1" value="32"><output id="jPreO"></output></div>
+<div class="ctl"><label for="jUn">Unconvicted share of bed-days</label><input type="range" id="jUn" min="40" max="85" step="1" value="69"><output id="jUnO"></output></div>
+<dl class="kv" id="jKv"></dl>
+<p class="note">Toy assumptions: Applies Little's Law (daily admissions &times; mean stay in days). Annual local jail admissions have declined from ~11M+ in 2010 to roughly 7M–8M in recent BJS surveys (some sources cite ~10M counting all bookings/transfers). <span class="flag">sources differ</span></p>
+</div>
+</div></section>
+
+<!-- 4 -->
+<section class="band alt" id="age"><div class="wrap two">
+<div>
+<p class="part">Part 4 · Demographics</p>
+<h2>The age-crime curve and diminishing incapacitation</h2>
+<p>One of the most replicated empirical patterns in criminology is the <b>age-crime curve</b>: arrest and offending rates climb steeply in the late teens, peak around ages 18 to 24, fall steadily through the 30s, and drop sharply after age 45. Both BJS state release cohorts and U.S. Sentencing Commission (USSC) federal studies show the exact same pattern in post-release recidivism: people released under age 25 post the highest reoffending rates, while cumulative rearrest rates drop below 30% for people released in their 50s and under 18% for those 60 and older.</p>
+<p>Put that biological decay curve next to correctional healthcare budgets and a stark accounting trade-off appears. Prisons pay rising medical costs as inmates age (chronic disease, mobility, dementia care often doubling or tripling annual per-inmate costs past age 55), while the expected offenses prevented per additional year of confinement shrink along the downward slope of the age-crime curve.</p>
+<p>The tool beside you tracks a simple two-curve accounting comparison across a sentence: relative annual offending hazard (normalized to 100 at peak age 21) versus cumulative age-adjusted operating cost. Notice how the first five years of a sentence starting at age 22 cover a vastly different share of lifetime risk per dollar than years 20 through 25 when the same person is in their 40s or 50s. <span class="flag">illustrative hazard curve</span></p>
+</div>
+<div class="tool" aria-live="polite">
+<h3 class="ttl">Sentence length across the age-crime curve</h3>
+<div class="res"><span class="big" id="aBig">Age 22 → 32</span><span class="tag" id="aTag">entry to release age</span></div>
+<p class="sub" id="aSub"></p>
+<div class="fig"><svg id="aSvg" role="img" aria-label="Age-crime hazard curve from age 16 to 70 with shaded sentence window and rising elder healthcare cost"></svg></div>
+<div class="key"><span><i style="border-color:var(--c2)"></i>Relative offending hazard</span><span><i class="sq" style="background:var(--c1)"></i>Years confined</span><span><i class="d" style="border-color:var(--c4)"></i>Relative annual cost</span></div>
+<div class="ctl"><label for="aAge">Age at admission</label><input type="range" id="aAge" min="18" max="50" step="1" value="22"><output id="aAgeO"></output></div>
+<div class="ctl"><label for="aLen">Years served</label><input type="range" id="aLen" min="1" max="35" step="1" value="10"><output id="aLenO"></output></div>
+<div class="ctl"><label for="aBase">Base annual cost ($k)</label><input type="range" id="aBase" min="30" max="120" step="5" value="60"><output id="aBaseO"></output></div>
+<dl class="kv" id="aKv"></dl>
+<p class="note">Toy assumptions: Smooth parametric age-crime curve peaking at age 21 (calibrated to replicate the USSC/BJS decline from under-25 to 50+ cohorts). Annual cost rises smoothly from 1.0× under age 45 to 2.2× by age 65 to reflect documented geriatric care overhead. Measures incapacitation timing only, excluding deterrence or retribution goals.</p>
+</div>
+</div></section>
+
+<!-- 5 -->
+<section class="band" id="recidivism"><div class="wrap two">
+<div>
+<p class="part">Part 5 · Survival analysis</p>
+<h2>Rearrest, reconviction, and why the risk decays after year two</h2>
+<p>Headline recidivism numbers routinely shock readers: in BJS's landmark 10-year follow-up of state prisoners released across 24 states in 2008, roughly <b>82%</b> were rearrested at least once within a decade, and roughly <b>61%</b> returned to prison. In the 2012 5-year release cohort, roughly 71% to 77% were rearrested and 46% to 49% returned to prison.</p>
+<p>Two statistical details transform how those numbers read:</p>
+<ul>
+<li><b>Rearrest is not reconviction or a new prison term.</b> Rearrest counts any police arrest, including charges dismissed in court and technical supervision violations. Reconviction and reincarceration for a new sentence sit substantially lower than raw rearrest.</li>
+<li><b>The hazard rate is steeply front-loaded.</b> In BJS's 10-year data, the annual share arrested drops from over <b>40% in Year 1</b> down to roughly <b>22% by Year 10</b> (counting all arrests, including repeat arrestees). Among people who stay completely arrest-free through the high-risk first several years, conditional <em>first-time</em> rearrest risk falls much lower (roughly 5% in Year 10), a classic survival-analysis "clean-time" effect.</li>
+</ul>
+<p>Use the tool to switch between BJS's three definitions (rearrest, reconviction, and return to prison) and adjust how many arrest-free years have already passed to see conditional remaining risk.</p>
+</div>
+<div class="tool" aria-live="polite">
+<h3 class="ttl">10-year cumulative risk vs. clean-time survival</h3>
+<div class="pre" role="group" aria-label="Recidivism metric"><button type="button" data-rm="arr" aria-pressed="true">Rearrest</button><button type="button" data-rm="conv" aria-pressed="false">Reconviction</button><button type="button" data-rm="pris" aria-pressed="false">Return to prison</button></div>
+<div class="res"><span class="big" id="rBig">82%</span><span class="tag" id="rTag">10-year cumulative rearrest</span></div>
+<p class="sub" id="rSub"></p>
+<div class="fig"><svg id="rSvg" role="img" aria-label="10-year cumulative curve and annual hazard bars after prison release"></svg></div>
+<div class="key"><span><i style="border-color:var(--c2)"></i>Cumulative % (left)</span><span><i class="sq" style="background:var(--c1)"></i>New first-time events each year</span></div>
+<div class="ctl"><label for="rClean">Years already event-free</label><input type="range" id="rClean" min="0" max="8" step="1" value="0"><output id="rCleanO"></output></div>
+<dl class="kv" id="rKv"></dl>
+<p class="note">Calibrated to BJS <i>Recidivism of Prisoners Released in 24 States in 2008: A 10-Year Follow-Up Period</i> (10-year cumulative ~82% rearrest, ~61% return to prison; Year 1 ~43% rearrest) and BJS 5-year reconviction ratios. Shows first-event survival curves; conditional remaining risk = (F(10) − F(k)) ÷ (1 − F(k)).</p>
+</div>
+</div></section>
+
+<!-- 6 -->
+<section class="band alt" id="cost"><div class="wrap two">
+<div>
+<p class="part">Part 6 · Budgets</p>
+<h2>The $80B+ budget and the fixed-cost step function</h2>
+<p>Operating U.S. prisons costs taxpayers more than <b>$80 billion per year</b>, with local county jails adding roughly <b>$25 billion</b> more (Vera Institute). Official corrections budgets also understate true total spend by 10% to 30% when employee pensions, health benefits, and capital debt sit in other state agency accounts.</p>
+<p>Average annual spending per prisoner varies by more than tenfold across states: roughly <b>$20,000 to $30,000</b> in lower-wage states like Mississippi or Arkansas, <b>$42,000 to $45,000</b> in standard Federal Bureau of Prisons facilities, a national state median near <b>$60,000 to $65,000</b>, and over <b>$120,000 to $300,000</b> in high-wage states like California, Massachusetts, and New Jersey.</p>
+<p>Yet multiplying "1,000 fewer inmates &times; $65,000 = $65 million saved" is one of the most common budgeting mistakes in public finance. Roughly <b>75% to 80%</b> of a prison's budget goes to fixed staff posts, healthcare contracts, utilities, and facility overhead. Removing one inmate saves only their <b>marginal cost</b> (food, clothing, basic medical supplies, typically $5,000 to $12,000 per year).</p>
+<div class="eq">real savings = marginal savings + (closed housing wings &times; fixed wing staff)</div>
+<p>Until headcount drops far enough to close an entire housing unit or facility, total spending barely moves, and dividing the same fixed staff budget by fewer inmates actually makes the headline <em>per-inmate average cost</em> jump sharply higher (a major reason states with falling prison populations show soaring per-prisoner costs).</p>
+</div>
+<div class="tool" aria-live="polite">
+<h3 class="ttl">Average cost vs. step-function savings</h3>
+<div class="res"><span class="big" id="cBig">$13M</span><span class="tag">actual annual savings (vs. naive average)</span></div>
+<p class="sub" id="cSub"></p>
+<div class="fig"><svg id="cSvg" role="img" aria-label="Step function of actual prison budget savings versus straight-line average cost estimate as population drops"></svg></div>
+<div class="key"><span><i style="border-color:var(--c1)"></i>Actual step-function savings</span><span><i class="d" style="border-color:var(--muted)"></i>Naive average-cost line</span></div>
+<div class="ctl"><label for="cPop">Starting inmates</label><input type="range" id="cPop" min="5000" max="50000" step="2500" value="20000"><output id="cPopO"></output></div>
+<div class="ctl"><label for="cRed">Population reduction</label><input type="range" id="cRed" min="0" max="40" step="1" value="5"><output id="cRedO"></output></div>
+<div class="ctl"><label for="cFix">Fixed staff/facility share</label><input type="range" id="cFix" min="50" max="90" step="5" value="80"><output id="cFixO"></output></div>
+<dl class="kv" id="cKv"></dl>
+<p class="note">Toy assumptions: $65,000 starting average cost per inmate, organized into 1,000-bed wings (requiring 1,100 empty beds across custody levels before consolidating and closing a full wing). Fixed overhead drops only in discrete wing-closure steps; per-inmate average cost rises between steps.</p>
+</div>
+</div></section>
+
+<!-- 7 -->
+<section class="band" id="practice"><div class="wrap">
+<p class="part">Part 7 · Check your intuition</p>
+<h2>Three quick guesses</h2>
+<p>Estimate each answer before clicking Reveal.</p>
+<div class="grid3">
+<details class="pq"><summary>If a state prison system holds 100,000 people and admits 40,000 per year in steady state, what is the average time served?</summary><p>By Little's Law (W = L ÷ &lambda;), average time served is 100,000 ÷ 40,000 = <b>2.5 years</b>. Most individual releases may still be around 1 year (the median) while a long-sentence tail pulls the mean up to 2.5 years.</p></details>
+<details class="pq"><summary>A state cuts its prison population by 15% over three years without closing any prison wings, and its published "cost per prisoner" jumps from $65,000 to $74,000. Did waste explode?</summary><p>Not necessarily. If 80% of the budget is fixed staff and facilities, cutting headcount 15% trims total spending by only 3% (marginal food/supplies), leaving 97% of the budget divided across 85% as many inmates: 0.97 ÷ 0.85 = +14.1% higher cost per prisoner.</p></details>
+<details class="pq"><summary>Why does a local jail with 1,000 beds hold 690 unconvicted people when most arrestees bail out within 48 hours?</summary><p>Length-biased sampling again. Ten people held 2 days each occupy 20 bed-days total; one person unable to post bail waiting 120 days for trial occupies 120 bed-days alone, six times as much daily bed space.</p></details>
+</div>
+</div></section>
+
+<!-- 8 -->
+<section class="band alt" id="changed"><div class="wrap two">
+<div>
+<p class="part">Part 8 · Timeline</p>
+<h2>What changed</h2>
+<p>American imprisonment stayed near 100 to 160 per 100,000 for decades before climbing steeply from the mid-1970s to 2009 and receding over the past fifteen years.</p>
+</div>
+<ol class="tl">
+<li><b>1970</b><p><strong>Pre-boom baseline</strong>State and federal prisons hold fewer than 200,000 people (~96 per 100,000 prison rate; ~161 per 100,000 including local jails); violent offenses make up roughly 30% of state prison stock.</p></li>
+<li><b>1980</b><p><strong>The surge begins</strong>Combined state and federal prison stock passes 329,000 (~139 per 100,000 prison rate; ~220 per 100,000 including local jails) as determinate sentencing and mandatory minimums spread across states and Congress.</p></li>
+<li><b>1984–94</b><p><strong>Truth-in-sentencing era</strong>The federal Sentencing Reform Act (1984) abolishes federal parole; state truth-in-sentencing laws and the 1994 Crime Bill raise the fraction of sentence served (W) alongside rising felony filings (&lambda;).</p></li>
+<li><b>2009</b><p><strong>Historical peak</strong>State and federal prison population peaks near 1.61 million (~2.3 million including local jails; total incarceration rate ~750–767 per 100,000).</p></li>
+<li><b>2010–19</b><p><strong>State-led decarceration</strong>Budget pressures, the Fair Sentencing Act (2010), state reclassification reforms (such as California Realignment), and the federal First Step Act (2018) reduce state and federal headcount steadily.</p></li>
+<li><b>2020</b><p><strong>Pandemic drop</strong>Court closures temporarily slash admissions (&lambda;), causing the sharpest single-year drop in modern BJS history.</p></li>
+<li><b>2022–23</b><p><strong>Modest rebound to 1,254,200</strong>As court dockets reopen, admissions (472,300) exceed releases (453,200) in 2023, lifting total prison stock 2% while remaining ~22% below the 2009 peak.</p></li>
+</ol>
+</div></section>
+
+<!-- 9 -->
+<section class="band" id="open"><div class="wrap">
+<p class="part">Part 9 · Open questions</p>
+<h2>What the numbers still do not settle</h2>
+<div class="cards">
+<div class="card"><h3>Incapacitation vs. deterrence</h3><p>National Academies reviews find stronger empirical evidence for the certainty of swift apprehension than for the marginal deterrent effect of adding extra years onto already long sentences, yet separating incapacitation, deterrence, and broader demographic trends in historical crime drops remains contested.</p></div>
+<div class="card"><h3>Criminogenic effects of short jail stays</h3><p>Natural experiments using random judge assignment find that even a few days of pretrial detention can raise future failure-to-appear rates, job loss, and later rearrest for low-risk defendants, complicating simple "lock-up prevents crime" arithmetic.</p></div>
+<div class="card"><h3>Why state per-inmate costs differ by 10×</h3><p>Comparing $25,000/year states with $200,000+/year states reflects unionized staffing ratios, pension accounting, healthcare standards, overcrowding, and unclosed empty wings all tangled together, making raw per-inmate rankings hard to interpret without facility-level data.</p></div>
+<div class="card"><h3>Arrest counts vs. actual offending</h3><p>Recidivism statistics measure rearrests, which reflect both behavior and local policing intensity. Because many crimes go unreported or unsolved while technical supervision violations generate arrests without new victims, arrest curves are a noisy proxy for public safety.</p></div>
+</div>
+</div></section>
+
+<!-- 10 -->
+<section class="band alt" id="reading"><div class="wrap books">
+<p class="part">Part 10 · Further reading</p>
+<h2>Books and reports</h2>
+<p><b>National Research Council, <i>The Growth of Incarceration in the United States: Exploring Causes and Consequences</i> (National Academies Press, 2014).</b> The definitive consensus review of the empirical evidence on sentencing, admissions, crime rates, and collateral effects.</p>
+<p><b>John F. Pfaff, <i>Locked In: The True Causes of Mass Incarceration and How to Achieve Real Reform</i> (Basic Books, 2017).</b> Uses BJS flow data to dismantle the "federal drug war explains most prisoners" myth and trace the arithmetic of state felony filings and violent-offense stock.</p>
+<p><b>Bureau of Justice Statistics, <i>Prisoners in 2023 – Statistical Tables</i> and <i>Jail Inmates in 2023 / 2024</i>.</b> Primary annual tables for headcount, admissions, releases, offense shares, and pretrial detention.</p>
+<p><b>Mark A. R. Kleiman, <i>When Brute Force Fails</i> (Princeton University Press, 2009).</b> A clear quantitative argument on swiftness and certainty versus severity in criminal deterrence and supervision queues.</p>
+</div></section>
+
+<!-- 11 -->
+<section class="band" id="sources"><div class="wrap">
+<p class="part">Part 11 · Sources</p>
+<h2>Primary data and references</h2>
+<ul class="src">
+<li><a href="https://bjs.ojp.gov/library/publications/prisoners-2023-statistical-tables">BJS: Prisoners in 2023 – Statistical Tables</a>, 1,254,200 total prisoners (1,097,600 state jurisdiction, 156,600 federal BOP jurisdiction), 472,300 admissions, 453,200 releases, 360 per 100k rate, offense shares (62% state violent, 45% sentenced federal drug)</li>
+<li><a href="https://bjs.ojp.gov/library/publications/jail-inmates-2023-statistical-tables">BJS: Jail Inmates in 2023 – Statistical Tables</a> (and 2024 preliminary data), 69%–70% unconvicted pretrial share, ~32-day average stay</li>
+<li><a href="https://bjs.ojp.gov/library/publications/time-served-state-prison-2018">BJS: Time Served in State Prison, 2018</a> (NCRP), 2.7-year mean, 1.3-year median, 44.4% of maximum sentence served, offense-level medians and means</li>
+<li><a href="https://bjs.ojp.gov/library/publications/recidivism-prisoners-released-24-states-2008-10-year-follow-period-2008-2018">BJS: Recidivism of Prisoners Released in 24 States in 2008 (10-Year Follow-Up)</a>, ~82% 10-year rearrest, ~61% return to prison, Year 1 vs. Year 10 hazard drop</li>
+<li><a href="https://www.ussc.gov/research/research-reports/older-offenders-federal-system">U.S. Sentencing Commission: Older Offenders in the Federal System</a>, recidivism decline across release age cohorts (under 25 vs. 50+ and 60+)</li>
+<li><a href="https://www.vera.org/publications/price-of-prisons-2015-state-spending-trends">Vera Institute of Justice: The Price of Prisons &amp; What Jails Cost</a>, $80B+ prison spending, ~$25B local jails, hidden pension/benefit overhead</li>
+<li><a href="https://www.census.gov/programs-surveys/gov-finances.html">U.S. Census Bureau: Annual Survey of State and Local Government Finances</a>, state-by-state corrections expenditures</li>
+<li><a href="https://www.federalregister.gov/">Federal Bureau of Prisons Annual Determination of Average Cost of Incarceration Fee (COIF)</a>, ~$42,000–$45,000 standard federal annual cost</li>
+<li><a href="https://nap.nationalacademies.org/catalog/18613/the-growth-of-incarceration-in-the-united-states-exploring-causes">National Academies (2014): The Growth of Incarceration in the United States</a>, historical 1970–2009 trajectory and empirical deterrence/incapacitation synthesis</li>
+</ul>
+<p class="verified">Last verified: December 8, 2026</p>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+<p class="note">Every tool on this page is an explicit accounting model with printed assumptions. Contested causal questions are flagged inline and collected in Open questions.</p>
+<p class="more"><span class="grp">Public Systems</span><a href="/by-the-numbers/homelessness/">Homelessness</a><span class="grp">Music</span><a href="/by-the-numbers/chords/">Chords</a><a href="/by-the-numbers/rhythm/">Rhythm</a><a href="/by-the-numbers/blues/">Blues</a><a href="/by-the-numbers/jazz-harmony/">Jazz Harmony</a><a href="/by-the-numbers/synthesis/">Synthesis</a><a href="/by-the-numbers/midi/">MIDI</a><a href="/by-the-numbers/voice/">Voice</a><a href="/by-the-numbers/guitar-and-bass/">Guitar and Bass</a><span class="grp">Software</span><a href="/by-the-numbers/postgres/">Postgres</a><a href="/by-the-numbers/consensus/">Consensus</a><a href="/by-the-numbers/cryptography/">Cryptography</a><span class="grp">Infrastructure</span><a href="/by-the-numbers/the-grid/">The Grid</a><a href="/by-the-numbers/data-centers/">Data Centers</a><span class="grp">Earth</span><a href="/by-the-numbers/hurricanes/">Hurricanes</a><a href="/by-the-numbers/earthquakes/">Earthquakes</a><a href="/by-the-numbers/turbulence/">Turbulence</a><a href="/by-the-numbers/tides-and-tsunamis/">Tides and Tsunamis</a><span class="grp">Mathematics</span><a href="/by-the-numbers/queues/">Queues</a><a href="/by-the-numbers/randomness/">Randomness</a><a href="/by-the-numbers/riemann/">Riemann</a><a href="/by-the-numbers/symmetry/">Symmetry</a><a href="/by-the-numbers/game-theory/">Game Theory</a><a href="/by-the-numbers/p-vs-np/">P vs NP</a><a href="/by-the-numbers/information/">Information</a><span class="grp">Startups</span><a href="/by-the-numbers/founder-equity/">Founder Equity</a><a href="/by-the-numbers/venture-math/">Venture Math</a></p>
+</div></section>
+</main>
+
+<footer class="site-foot gutter"><div class="wrap">
+  <p>&copy; 2026 Ashita AI</p>
+  <p><a href="https://github.com/ashita-ai" target="_blank" rel="noopener">GitHub</a> &middot; <a href="/contact/">Contact</a></p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=(x,d=0)=>Number(x).toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
+const pct=(x,d=0)=>(x*100).toFixed(d)+'%';
+const kv=(el,rows)=>{el.innerHTML=rows.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')};
+const observe=(el,fn)=>{new ResizeObserver(()=>fn()).observe(el)};
+function chart(svg,o){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return null;
+  const m={l:o.ml??48,r:o.mr??14,t:o.mt??12,b:o.mb??28};
+  const X=x=>m.l+(x-o.x0)/(o.x1-o.x0)*(W-m.l-m.r);
+  const Y=y=>H-m.b-(y-o.y0)/(o.y1-o.y0)*(H-m.t-m.b);
+  let s='';
+  for(const v of (o.yt||[])){const y=Y(v).toFixed(1);s+=`<line class="g" x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}"/><text x="${m.l-6}" y="${+y+4}" text-anchor="end">${o.yl?o.yl(v):v}</text>`}
+  for(const v of (o.xt||[])){const x=X(v);const a=x>W-m.r-18?'end':x<m.l+14?'start':'middle';s+=`<text x="${x.toFixed(1)}" y="${H-m.b+18}" text-anchor="${a}">${o.xl?o.xl(v):v}</text>`}
+  return {W,H,X,Y,m,s};
+}
+const pth=(pts,X,Y)=>pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('');
+
+/* ---------- HERO: LITTLE'S LAW COHORT LAGGED STOCK ---------- */
+const hSvg=$('hSvg');
+function drawHero(){
+  const adm=+$('hAdm').value,stay=+$('hStay').value; // adm in thousands/yr, stay in years
+  $('hAdmO').textContent=fmt(adm)+'k/yr';$('hStayO').textContent=stay.toFixed(1)+' yr';
+  // Two-pool stock: 70% short-stay (0.65x mean) + 30% long-stay (1.8167x mean) -> weighted average = exactly 1.000 * stay
+  const fW=0.65,sW=(1-0.7*fW)/0.3;
+  let legFast=1254*(0.7*fW),legSlow=1254*(0.3*sW),newFast=0,newSlow=0;
+  const dt=0.25,pts=[];
+  for(let step=0;step<=60;step++){
+    const yr=step*dt,tot=legFast+legSlow+newFast+newSlow;
+    pts.push([yr,tot]);
+    legFast*=Math.exp(-dt/(2.7*fW));legSlow*=Math.exp(-dt/(2.7*sW));
+    const nfTarget=adm*0.7*(stay*fW),nsTarget=adm*0.3*(stay*sW);
+    newFast=nfTarget+(newFast-nfTarget)*Math.exp(-dt/(stay*fW));
+    newSlow=nsTarget+(newSlow-nsTarget)*Math.exp(-dt/(stay*sW));
+  }
+  const eq=adm*stay,y3=pts[12][1],y15=pts[60][1],chg=(y15-1254)/1254;
+  $('hBig').textContent=(y15/1000).toFixed(2)+'M';
+  $('hLab').textContent=`projected stock at year 15 (${chg>=0?'+':'−'}${pct(Math.abs(chg))} vs. 2023 baseline)`;
+  $('hSub').textContent=`New steady state L = ${fmt(adm)}k × ${stay.toFixed(1)} yr = ${(eq/1000).toFixed(2)}M. By year 3 the stock sits at ${(y3/1000).toFixed(2)}M because existing multi-year cohorts drain out slowly.`;
+  const ymax=Math.max(1800,eq*1.15,Math.max(...pts.map(p=>p[1]))*1.15);
+  const c=chart(hSvg,{x0:0,x1:15,y0:0,y1:ymax,xt:[0,3,6,9,12,15],xl:v=>'yr '+v,yt:[0,500,1000,1500,2000].filter(v=>v<=ymax+100),yl:v=>v?(v/1000).toFixed(1)+'M':'0',ml:46});
+  if(!c)return;
+  let s=c.s+`<line x1="${c.m.l}" x2="${c.W-c.m.r}" y1="${c.Y(1254)}" y2="${c.Y(1254)}" stroke="#d26a49" stroke-dasharray="5 4" stroke-width="1.5"/>`;
+  s+=`<path d="${pth(pts,c.X,c.Y)}L${c.X(15)},${c.Y(0)}L${c.X(0)},${c.Y(0)}Z" fill="#9cadf1" opacity=".16"/>`;
+  s+=`<path d="${pth(pts,c.X,c.Y)}" fill="none" stroke="#9cadf1" stroke-width="2.6"/>`;
+  hSvg.innerHTML=s;
+}
+['hAdm','hStay'].forEach(id=>$(id).addEventListener('input',drawHero));
+document.querySelectorAll('[data-h]').forEach(b=>b.addEventListener('click',()=>{
+  const[a,s]=b.dataset.h.split(',');$('hAdm').value=a;$('hStay').value=s;drawHero();
+}));
+observe(hSvg,drawHero);drawHero();
+
+/* ---------- 1. THREE SYSTEMS ---------- */
+const SYS={
+  state:{big:'1.10M',tag:'87.5% of all U.S. prisoners (yearend 2023)',sub:'Sentenced state prisoners are overwhelmingly held for violent offenses (62%), not drug offenses (13%).',rows:[['Violent offenses',62,'var(--c2)'],['Drug offenses',13,'var(--c4)'],['Property offenses',13,'var(--c1)'],['Public order',12,'var(--c3)']]},
+  fed:{big:'157k',tag:'12.5% of all U.S. prisoners (yearend 2023)',sub:'Federal BOP holds roughly one-eighth of U.S. prisoners. Among sentenced federal prisoners (~143.6k), drug (45%) and public-order/weapons/immigration (44%) dominate.',rows:[['Drug offenses',45,'var(--c4)'],['Public order',44,'var(--c3)'],['Violent offenses',5,'var(--c2)'],['Property / other',5,'var(--c1)']]},
+  jail:{big:'658k',tag:'daily local jail headcount (midyear 2024)',sub:'Roughly 7 in 10 people in county and city jails on an average day have not been convicted of the charge holding them.',rows:[['Unconvicted (pretrial)',69,'var(--c4)'],['Convicted',31,'var(--c1)']]}
+};
+let curSys='state';
+function drawSys(){
+  const d=SYS[curSys],cut=+$('sCut').value/100;
+  $('sCutO').textContent=pct(cut);
+  $('sBig').textContent=d.big;$('sTag').textContent=d.tag;$('sSub').textContent=d.sub;
+  $('sRows').innerHTML=d.rows.map(([l,v,col])=>`<div class="row"><span>${l}</span><div class="bar"><i style="width:${v}%;background:${col}"></i></div><em>${v}%</em></div>`).join('');
+  const fedDrug=64600,removed=fedDrug*cut,totPris=1254200,newPris=totPris-removed;
+  kv($('sKv'),[['Federal drug prisoners cut',fmt(removed)],['New U.S. prison total',(newPris/1e6).toFixed(3)+'M'],['Share of total U.S. prisons',pct(removed/totPris,1)],['State share remaining',pct(1097600/newPris,1)]]);
+}
+document.querySelectorAll('[data-sys]').forEach(b=>b.addEventListener('click',()=>{
+  curSys=b.dataset.sys;document.querySelectorAll('[data-sys]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));drawSys();
+}));
+$('sCut').addEventListener('input',drawSys);drawSys();
+
+/* ---------- 2. ADMISSIONS VS BEDS ---------- */
+const bSvg=$('bSvg');
+function drawB(){
+  const lsh=+$('bLsh').value/100,ss=+$('bSs').value,ls=+$('bLs').value;
+  $('bLshO').textContent=pct(lsh);$('bSsO').textContent=ss.toFixed(1)+' yr';$('bLsO').textContent=ls.toFixed(1)+' yr';
+  const ssh=1-lsh,bedS=ssh*ss,bedL=lsh*ls,tot=bedS+bedL,bedLShare=bedL/tot;
+  const meanStay=tot;
+  $('bBig').textContent=pct(bedLShare,0);
+  $('bSub').textContent=`${pct(lsh,0)} of annual admissions serving ${ls.toFixed(1)} yr occupy ${pct(bedLShare,0)} of all beds on any given day (${(bedLShare/lsh).toFixed(1)}× their entry share).`;
+  kv($('bKv'),[['Mean stay across entries',meanStay.toFixed(2)+' yr'],['Short-stay bed share',pct(1-bedLShare)],['Long-stay bed share',pct(bedLShare)],['Long/short bed ratio',(ls/ss).toFixed(1)+'× per entry']]);
+  const W=bSvg.clientWidth,H=bSvg.clientHeight;if(!W||!H)return;
+  const l=10,r=10,bw=W-l-r;
+  const bar=(y,label,f1,f2)=>`<text class="k" x="${l}" y="${y}">${label}</text><rect x="${l}" y="${y+8}" width="${(bw*f1).toFixed(1)}" height="28" rx="4" fill="var(--c3)"/><rect x="${(l+bw*f1).toFixed(1)}" y="${y+8}" width="${(bw*f2).toFixed(1)}" height="28" rx="4" fill="var(--c2)"/><text x="${l+6}" y="${y+26}" style="fill:#fff;stroke:none;font-weight:600">${f1>0.14?pct(f1):''}</text><text x="${W-r-6}" y="${y+26}" text-anchor="end" style="fill:#fff;stroke:none;font-weight:600">${f2>0.14?pct(f2):''}</text>`;
+  bSvg.innerHTML=bar(22,'Share of annual prison entries',ssh,lsh)+bar(96,'Share of occupied prison beds today',1-bedLShare,bedLShare);
+}
+['bLsh','bSs','bLs'].forEach(id=>$(id).addEventListener('input',drawB));
+observe(bSvg,drawB);drawB();
+
+/* ---------- 3. LOCAL JAILS ---------- */
+function drawJ(){
+  const bk=+$('jBk').value*1e6,stay=+$('jPre').value,un=+$('jUn').value/100;
+  $('jBkO').textContent=($('jBk').value)+'M/yr';$('jPreO').textContent=stay+' d';$('jUnO').textContent=pct(un);
+  const dailyAdm=bk/365,pop=dailyAdm*stay,unPop=pop*un,convPop=pop*(1-un);
+  const faster7=dailyAdm*Math.max(1,stay-7),savedBeds=pop-faster7;
+  $('jBig').textContent=fmt(pop/1000,0)+'k';
+  $('jSub').textContent=`${fmt(dailyAdm)} bookings/day × ${stay} days = ${fmt(pop)} beds (${fmt(unPop)} unconvicted). Cutting average court delay by 7 days frees ${fmt(savedBeds)} beds.`;
+  const mx=Math.max(pop,dailyAdm*45);
+  $('jRows').innerHTML=[
+    ['Total daily beds',pop,'var(--c1)'],
+    ['Unconvicted pretrial',unPop,'var(--c4)'],
+    ['Convicted',convPop,'var(--c3)'],
+    ['If stay drops 7 days',faster7,'var(--c6)']
+  ].map(([l,v,col])=>`<div class="row"><span>${l}</span><div class="bar"><i style="width:${(v/mx*100).toFixed(1)}%;background:${col}"></i></div><em>${fmt(v/1000,0)}k</em></div>`).join('');
+  kv($('jKv'),[['Daily bookings',fmt(dailyAdm)+'/day'],['Beds at 25-day stay',fmt(dailyAdm*25)],['Beds freed by −7 days',fmt(savedBeds)],['Equivalent booking cut',pct(savedBeds/pop)]]);
+}
+['jBk','jPre','jUn'].forEach(id=>$(id).addEventListener('input',drawJ));drawJ();
+
+/* ---------- 4. AGE-CRIME CURVE ---------- */
+const aSvg=$('aSvg');
+const hazard=age=>{
+  if(age<15)return 10;
+  const x=(age-14)/7;
+  return 100*Math.pow(x,1.5)*Math.exp(1.5*(1-x));
+};
+const costMult=age=>age<=45?1:1+1.2*Math.min(1,(age-45)/20);
+function drawA(){
+  const age0=+$('aAge').value,len=+$('aLen').value,base=+$('aBase').value;
+  const age1=Math.min(75,age0+len);
+  $('aAgeO').textContent='age '+age0;$('aLenO').textContent=len+' yr';$('aBaseO').textContent='$'+base+'k';
+  let totCost=0,totHaz=0,first5Haz=0,last5Haz=0,first5Cost=0,last5Cost=0;
+  for(let y=0;y<len;y++){
+    const a=age0+y+0.5,h=hazard(a),cm=base*costMult(a);
+    totHaz+=h;totCost+=cm;
+    if(y<Math.min(5,len)){first5Haz+=h;first5Cost+=cm}
+    if(y>=Math.max(0,len-5)){last5Haz+=h;last5Cost+=cm}
+  }
+  const fRate=first5Haz/first5Cost,lRate=last5Haz/last5Cost;
+  $('aBig').textContent=`Age ${age0} → ${age1}`;
+  $('aSub').textContent=`Total age-adjusted cost ~$${fmt(totCost)}k. Hazard covered per $100k in the last 5 years is ${(lRate/fRate*100).toFixed(0)}% of the first 5 years.`;
+  kv($('aKv'),[['Total sentence cost','$'+fmt(totCost)+'k'],['Hazard at entry',fmt(hazard(age0))+' / 100'],['Hazard at release',fmt(hazard(age1))+' / 100'],['Annual cost at release','$'+fmt(base*costMult(age1))+'k']]);
+  const c=chart(aSvg,{x0:16,x1:70,y0:0,y1:110,xt:[16,25,35,45,55,70],xl:v=>'age '+v,yt:[0,50,100],yl:v=>v,ml:38});
+  if(!c)return;
+  const hPts=[],cPts=[],shade=[];
+  for(let a=16;a<=70;a+=0.5){
+    const hv=hazard(a);hPts.push([a,hv]);cPts.push([a,costMult(a)*42]);
+    if(a>=age0&&a<=age1)shade.push([a,hv]);
+  }
+  let s=c.s;
+  if(shade.length>1)s+=`<path d="${pth(shade,c.X,c.Y)}L${c.X(shade[shade.length-1][0])},${c.Y(0)}L${c.X(shade[0][0])},${c.Y(0)}Z" fill="var(--c1)" opacity=".26"/>`;
+  s+=`<path d="${pth(cPts,c.X,c.Y)}" fill="none" stroke="var(--c4)" stroke-width="2" stroke-dasharray="5 4"/>`;
+  s+=`<path d="${pth(hPts,c.X,c.Y)}" fill="none" stroke="var(--c2)" stroke-width="2.6"/>`;
+  s+=`<line x1="${c.X(age0)}" x2="${c.X(age0)}" y1="${c.m.t}" y2="${c.Y(0)}" stroke="var(--c1)" stroke-width="1.5"/>`;
+  s+=`<line x1="${c.X(age1)}" x2="${c.X(age1)}" y1="${c.m.t}" y2="${c.Y(0)}" stroke="var(--c1)" stroke-width="1.5"/>`;
+  aSvg.innerHTML=s;
+}
+['aAge','aLen','aBase'].forEach(id=>$(id).addEventListener('input',drawA));
+observe(aSvg,drawA);drawA();
+
+/* ---------- 5. RECIDIVISM SURVIVAL CURVE ---------- */
+const RDATA={
+  arr:{name:'rearrest',cum:[0,43,58,66,71,74,77,79,80,81,82]},
+  conv:{name:'reconviction',cum:[0,26,39,47,53,57,60,62,64,65,66]},
+  pris:{name:'return to prison',cum:[0,21,34,42,47,51,54,56,58,60,61]}
+};
+let rMode='arr';
+const rSvg=$('rSvg');
+function drawR(){
+  const d=RDATA[rMode],k=+$('rClean').value;
+  $('rCleanO').textContent=k+' yr clean';
+  const f10=d.cum[10]/100,fk=d.cum[k]/100,cond=(f10-fk)/(1-fk);
+  const yr1=d.cum[1],yrK=k<10?d.cum[k+1]-d.cum[k]:0;
+  $('rBig').textContent=pct(cond,0);
+  $('rTag').textContent=k===0?`10-year cumulative ${d.name}`:`remaining ${d.name} risk through year 10`;
+  $('rSub').textContent=k===0?`${yr1}% occurs in Year 1 alone, more than half of the entire 10-year total (${d.cum[10]}%).`:`Among people who stay ${d.name}-free for ${k} full years, remaining cumulative risk through year 10 drops from ${d.cum[10]}% to ${pct(cond,0)}.`;
+  kv($('rKv'),[['Year 1 share',yr1+'%'],['Year 5 cumulative',d.cum[5]+'%'],['Year 10 cumulative',d.cum[10]+'%'],['Next-year conditional risk',k<10?pct((d.cum[k+1]-d.cum[k])/(100-d.cum[k]),1):'0%']]);
+  const c=chart(rSvg,{x0:0,x1:10,y0:0,y1:100,xt:[0,1,3,5,8,10],xl:v=>'yr '+v,yt:[0,25,50,75,100],yl:v=>v+'%',ml:42});
+  if(!c)return;
+  let s=c.s;
+  const bw=(c.X(1)-c.X(0))*0.52;
+  for(let y=1;y<=10;y++){
+    const inc=d.cum[y]-d.cum[y-1];
+    s+=`<rect x="${(c.X(y)-bw/2).toFixed(1)}" y="${c.Y(inc).toFixed(1)}" width="${bw.toFixed(1)}" height="${(c.Y(0)-c.Y(inc)).toFixed(1)}" fill="var(--c1)" opacity="${y<=k?.25:.75}"/>`;
+  }
+  const pts=d.cum.map((v,i)=>[i,v]);
+  s+=`<path d="${pth(pts,c.X,c.Y)}" fill="none" stroke="var(--c2)" stroke-width="2.6"/>`;
+  if(k>0)s+=`<line x1="${c.X(k)}" x2="${c.X(k)}" y1="${c.m.t}" y2="${c.Y(0)}" stroke="var(--ink)" stroke-dasharray="4 3"/>`;
+  rSvg.innerHTML=s;
+}
+document.querySelectorAll('[data-rm]').forEach(b=>b.addEventListener('click',()=>{
+  rMode=b.dataset.rm;document.querySelectorAll('[data-rm]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));drawR();
+}));
+$('rClean').addEventListener('input',drawR);
+observe(rSvg,drawR);drawR();
+
+/* ---------- 6. FIXED COST STEP FUNCTION ---------- */
+const cSvg=$('cSvg');
+function stepSavings(pop,redFrac,fixFrac){
+  const avg=65000,marg=avg*(1-fixFrac),wingFix=1000*avg*fixFrac;
+  const drop=pop*redFrac,wingsClosed=Math.floor(drop/1100);
+  const actual=drop*marg+wingsClosed*wingFix,naive=drop*avg;
+  const tot0=pop*avg,tot1=tot0-actual,newPop=Math.max(1,pop-drop);
+  return {actual,naive,wingsClosed,newAvg:tot1/newPop,tot0,tot1};
+}
+function drawC(){
+  const pop=+$('cPop').value,red=+$('cRed').value/100,fix=+$('cFix').value/100;
+  $('cPopO').textContent=fmt(pop);$('cRedO').textContent=pct(red);$('cFixO').textContent=pct(fix);
+  const r=stepSavings(pop,red,fix);
+  $('cBig').textContent='$'+fmt(r.actual/1e6,0)+'M';
+  $('cSub').textContent=`Cutting ${fmt(pop*red)} inmates closes ${r.wingsClosed} full wing${r.wingsClosed===1?'':'s'} (actual savings $${fmt(r.actual/1e6,0)}M vs. naive average $${fmt(r.naive/1e6,0)}M). Published cost per remaining inmate shifts to $${fmt(r.newAvg/1000,1)}k.`;
+  kv($('cKv'),[['Naive average savings','$'+fmt(r.naive/1e6,0)+'M'],['Actual step savings','$'+fmt(r.actual/1e6,0)+'M'],['Wings closed',r.wingsClosed],['New cost / inmate','$'+fmt(r.newAvg/1000,1)+'k']]);
+  const maxS=stepSavings(pop,0.4,fix).naive/1e6;
+  const ymax=Math.max(50,Math.ceil(maxS/50)*50);
+  const c=chart(cSvg,{x0:0,x1:40,y0:0,y1:ymax,xt:[0,10,20,30,40],xl:v=>v+'%',yt:[0,ymax/2,ymax],yl:v=>'$'+Math.round(v)+'M',ml:50});
+  if(!c)return;
+  const sPts=[],nPts=[];
+  for(let p=0;p<=40;p+=0.5){const o=stepSavings(pop,p/100,fix);sPts.push([p,o.actual/1e6]);nPts.push([p,o.naive/1e6])}
+  let s=c.s+`<path d="${pth(nPts,c.X,c.Y)}" fill="none" stroke="var(--muted)" stroke-width="1.8" stroke-dasharray="5 4"/>`;
+  s+=`<path d="${pth(sPts,c.X,c.Y)}" fill="none" stroke="var(--c1)" stroke-width="2.6"/>`;
+  s+=`<circle cx="${c.X(red*100)}" cy="${c.Y(r.actual/1e6)}" r="5.5" fill="var(--c2)" stroke="var(--card)" stroke-width="2"/>`;
+  cSvg.innerHTML=s;
+}
+['cPop','cRed','cFix'].forEach(id=>$(id).addEventListener('input',drawC));
+observe(cSvg,drawC);drawC();
+
+/* ---------- NAV HIGHLIGHT ---------- */
+const links=[...document.querySelectorAll('nav.toc a')];
+const navIO=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))})},{rootMargin:'-35% 0px -55% 0px'});
+document.querySelectorAll('main section[id]').forEach(s=>navIO.observe(s));
+}
+</script>
+</body>
+</html>
