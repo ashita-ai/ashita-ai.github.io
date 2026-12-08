@@ -3,6 +3,7 @@ layout: post
 title: "Incentives Eat Architecture"
 date: 2026-02-26
 category: "economics"
+description: "IBM sold Watson Health for parts after $4 billion, despite engineers warning it could not match the marketing. Good architecture always loses when incentives reward demos over truth."
 tags: [economics, architecture, production]
 ---
 

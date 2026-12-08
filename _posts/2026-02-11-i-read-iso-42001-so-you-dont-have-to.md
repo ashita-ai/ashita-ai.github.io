@@ -3,6 +3,7 @@ layout: post
 title: "I Read ISO 42001 So You Don't Have To"
 date: 2026-02-11
 category: "regulation"
+description: "ISO 42001 separates organizational risk from societal impact, yet lets teams certify with narrow scope. Its real value is forcing you to document lineage, failure modes, and ownership."
 tags: [governance, production]
 ---
 

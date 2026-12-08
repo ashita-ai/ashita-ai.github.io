@@ -3,6 +3,7 @@ layout: post
 title: "The Factory Without a Design Department"
 date: 2026-01-24
 category: "architecture"
+description: "Teams keep scaling agent orchestration while one agent in a bash loop with a tight spec outperforms them. The constraint in agentic engineering moved upstream to the design department."
 tags: [agents, architecture, comprehension]
 ---
 

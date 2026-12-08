@@ -3,6 +3,7 @@ layout: post
 title: "Technical Debt as Strategy"
 date: 2026-01-15
 category: "data-infrastructure"
+description: "Architecture debt is recoverable while data quality debt poisons downstream decisions. Shipping imperfect code that produces right answers beats perfecting infrastructure nobody uses."
 tags: [architecture, data, economics]
 ---
 

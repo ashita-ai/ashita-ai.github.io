@@ -3,6 +3,7 @@ layout: post
 title: "Paying the Token Tax"
 date: 2026-02-03
 category: "economics"
+description: "Inference costs dropped, yet Perplexity spent 164% of revenue on API bills. The real cost moved from models to stateless context, bloated pipelines, and pilot architecture choices."
 tags: [economics, production, architecture]
 ---
 

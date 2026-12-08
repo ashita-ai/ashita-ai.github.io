@@ -3,6 +3,7 @@ layout: post
 title: "The Intelligence Is in the Document, Not the Model"
 date: 2026-02-08
 category: "building-with-agents"
+description: "An agent failed CI three times in one afternoon because rules lived in a Makefile instead of its instructions. Agents have no muscle memory; your operating docs are their memory."
 tags: [agents, comprehension, architecture]
 ---
 

@@ -3,6 +3,7 @@ layout: post
 title: "Why RAG Fails at Seven Points"
 date: 2026-01-17
 category: "ai-failures"
+description: "Most RAG failures trace to chunking, retrieval, and stale documents rather than the LLM. Insufficient retrieval context makes models hallucinate more confidently instead of abstaining."
 tags: [data, production, architecture]
 ---
 

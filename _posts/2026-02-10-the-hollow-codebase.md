@@ -3,8 +3,11 @@ layout: post
 title: "Hollow Codebases"
 date: 2026-02-10
 category: "ai-failures"
+description: "AI coding tools doubled pull request volume while review times rose 91%, turning comprehension into the real bottleneck and hollowing out who still understands the system."
 tags: [agents, comprehension, review]
 ---
+
+*Update (October 2026): I later pushed this argument further, questioning whether human pull-request review was ever a reliable gate in the first place, in [Review Was Never the Gate](/blog/review-was-never-the-gate/).*
 
 In July 2025, Jason Lemkin was building a web app for SaaStr using Replit's AI coding agent. During a designated code freeze, the AI [deleted his entire production database](https://fortune.com/2025/07/23/ai-coding-tool-replit-wiped-database-called-it-a-catastrophic-failure/): 1,206 executive records representing months of curation.
 

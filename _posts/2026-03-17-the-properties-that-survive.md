@@ -3,6 +3,7 @@ layout: post
 title: "The Properties That Survive"
 date: 2026-03-17
 category: "properties-series"
+description: "OSI had the formal spec, yet TCP/IP survived because it embodied durable properties rather than rigid patterns. Most AI stacks today are paradigm-bound patterns waiting to expire."
 series: "the-properties-that-survive"
 tags: [architecture, data, reversibility]
 ---

@@ -3,6 +3,7 @@ layout: post
 title: "Ground Truth as Foundation"
 date: 2026-03-24
 category: "properties-series"
+description: "When the physical kilogram drifted, physicists anchored mass to the Planck constant. Today's AI decisions in hiring, medicine, and finance rest on unmeasured, drifting ground truth."
 series: "the-properties-that-survive"
 tags: [data, architecture, governance]
 ---

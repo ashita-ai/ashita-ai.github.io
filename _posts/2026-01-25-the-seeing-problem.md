@@ -3,6 +3,7 @@ layout: post
 title: "Comprehension Debt"
 date: 2026-01-25
 category: "ai-failures"
+description: "Technical debt meant someone once understood the code, while comprehension debt means nobody ever did. AI ships functional applications faster than teams can inspect or verify them."
 tags: [agents, comprehension, review]
 ---
 

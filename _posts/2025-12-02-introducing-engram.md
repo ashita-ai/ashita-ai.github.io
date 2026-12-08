@@ -3,6 +3,7 @@ layout: post
 title: "Building a Memory System That Does Not Lie to You"
 date: 2025-12-02
 category: "data-infrastructure"
+description: "Most AI memory systems discard raw conversations for extracted summaries that compound errors. Engram stores immutable episodes, tracks confidence, and preserves ground truth."
 tags: [agents, data, open-source]
 ---
 

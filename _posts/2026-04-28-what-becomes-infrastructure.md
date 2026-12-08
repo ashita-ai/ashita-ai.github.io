@@ -3,6 +3,7 @@ layout: post
 title: "What Becomes Infrastructure"
 date: 2026-04-28
 category: "properties-series"
+description: "Deployment reversibility is already platform default, while data contracts, ground truth, and provenance still require deliberate investment. Winning infrastructure eventually vanishes."
 tags: [architecture, data, production]
 ---
 

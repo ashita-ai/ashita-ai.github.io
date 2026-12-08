@@ -4,6 +4,7 @@ title: "The Provenance Imperative"
 date: 2026-03-31
 series: "the-properties-that-survive"
 category: "properties-series"
+description: "Anachronistic titanium white exposed a $45 million forgery ring because provenance was the real product. Without lineage back to source facts, AI systems sell claims nobody can verify."
 tags: [data, governance, security]
 ---
 

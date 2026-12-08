@@ -3,6 +3,7 @@ layout: post
 title: "The Trust Gap"
 date: 2026-01-27
 category: "economics"
+description: "Ninety percent of developers use AI at work, yet thirty percent distrust the code they ship. The industry cannot talk its way out of this gap; it must build verification infrastructure."
 tags: [agents, economics, comprehension]
 ---
 

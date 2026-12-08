@@ -3,6 +3,7 @@ layout: post
 title: "Branching Came Late to Data"
 date: 2026-05-14
 category: "properties-series"
+description: "Git made code branching free in 2005, while data branching waited decades for copy-on-write storage. Yet making a branch useful depends on a contract layer harder than the storage."
 series: "the-properties-that-survive"
 tags: [branching, data, reversibility]
 ---

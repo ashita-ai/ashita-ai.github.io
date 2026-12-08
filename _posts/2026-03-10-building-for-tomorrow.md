@@ -3,6 +3,7 @@ layout: post
 title: "Building for Tomorrow"
 date: 2026-03-10
 category: "properties-series"
+description: "Airbnb's ML models changed three times while its feature platform Zipline survived every shift. Tooling built for today's models expires; structural data properties outlast paradigms."
 series: "the-properties-that-survive"
 tags: [architecture, data, production]
 ---

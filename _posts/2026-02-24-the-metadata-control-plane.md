@@ -3,6 +3,7 @@ layout: post
 title: "Metadata as Control Plane"
 date: 2026-02-24
 category: "regulation"
+description: "Two Sigma paid a $90 million fine after live models changed unnoticed for years. Lineage, versioning, and approval gates are not busywork; they are your AI control plane."
 tags: [governance, data, architecture]
 ---
 

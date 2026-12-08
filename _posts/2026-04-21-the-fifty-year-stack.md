@@ -3,6 +3,7 @@ layout: post
 title: "The Fifty-Year Stack"
 date: 2026-04-21
 category: "properties-series"
+description: "SQL absorbed NoSQL, Linux absorbed containers, and TCP/IP absorbed ATM by keeping what worked and dropping hype. The fifty-year stack sits under AI tooling, ready to absorb what lasts."
 series: "the-properties-that-survive"
 tags: [architecture, data]
 ---

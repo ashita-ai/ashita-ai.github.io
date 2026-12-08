@@ -3,6 +3,7 @@ layout: post
 title: "How I Learned to Stop Worrying and Write the Spec"
 date: 2026-01-31
 category: "building-with-agents"
+description: "An hour of structured Q&A yielded a working multi-SDK library with 63 passing tests. Writing code is now cheap; resolving contradictions in the specification is the actual work."
 tags: [agents, architecture, comprehension]
 ---
 

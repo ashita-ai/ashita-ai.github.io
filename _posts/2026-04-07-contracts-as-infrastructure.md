@@ -3,6 +3,7 @@ layout: post
 title: "Contracts as Infrastructure"
 date: 2026-04-07
 category: "properties-series"
+description: "Standardized shipping containers cut loading costs by 97% and outlasted every vessel built for them. Explicit data and API contracts will similarly outlast today's AI models."
 series: "the-properties-that-survive"
 tags: [architecture, data, governance]
 ---

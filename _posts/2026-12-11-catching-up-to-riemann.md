@@ -3,7 +3,7 @@ layout: post
 title: "Catching Up to Riemann"
 date: 2026-12-11
 category: "architecture"
-description: "Ashita holds a tension down its middle: By the Numbers tries to make complex systems legible to humans, while Second Place accepts that machines are outrunning our comprehension. When Riemann's six pages return 167 years later as 17 million lines of Lean nobody has read, catching up starts a new round."
+description: "Ashita holds a tension down its middle: By the Numbers tries to make complex systems legible to humans, while Second Place accepts that machines are outrunning human comprehension. When Riemann's six pages return 167 years later as 17 million lines of Lean nobody has read, catching up starts a new round."
 series: "second-place"
 tags: [comprehension, agents, attention, architecture]
 ---
@@ -16,7 +16,7 @@ I do not want to smooth that tension out. It is the actual subject: what does it
 
 Machine code turned into assembly. Assembly turned into C. C turned into Python. Every time the abstraction climbed, the generation closer to the metal worried the next generation would never really understand computers. Expertise did not vanish; it moved up a floor. Raw source code is starting to look very little different from assembly.
 
-There is an obvious objection to that analogy, and it is right. Compilers are deterministic and preserve the meaning of your code; large language models are neither. Every prior jump up the abstraction stack came with a mechanical guarantee that the lower layer matched your intent, and this jump does not. That missing guarantee is the exact reason [Bonded Experts](/blog/bonded-experts/) and [Automated Pascal](/blog/automated-pascal/) exist: when the translator itself is probabilistic, external verification, bonded envelopes, and audited cutoffs have to replace the certainty compilers used to give us for free.
+There is an obvious objection to that analogy, and it is right. Compilers are deterministic and preserve the meaning of your code; large language models are neither. Every prior jump up the abstraction stack came with a mechanical guarantee that the lower layer matched your intent, and this jump does not. That missing guarantee is the exact reason [Bonded Experts](/blog/bonded-experts/) and [Automated Pascal](/blog/automated-pascal/) exist: when the translator itself is probabilistic, external verification, bonded envelopes, and audited cutoffs have to replace the certainty compilers used to provide for free.
 
 That still means asking how to preserve yesterday's exact ten-year coding craft is the wrong question. Creative destruction is real, job markets are shifting fast, and static memorized syntax will not protect anyone. What travels across shifts is adaptability (learning to work alongside systems whose capabilities move quarterly) paired with experimental discipline: designing clean tests, bounding blast radius, and learning from measured outcomes.
 
@@ -26,13 +26,13 @@ Nobody walks into a gym, watches a forklift lift a barbell a hundred times clean
 
 Higher abstractions do not make all practice obsolete; they change which reps are warehouse pallets and which are barbells. Nobody needs to hand-assemble boilerplate anymore, just as nobody hauls freight by hand for fitness.
 
-For almost all of human history, physical fitness was involuntary. You walked, lifted, hauled, and ran because daily survival forced you to. Then cars, elevators, and machines removed the need to practice physical strength. Humans did not stop developing strength and endurance; we built gyms, laced up running shoes, and started doing it intentionally. And just as obviously, not everyone did. Once movement became optional, society split between people who chose friction on purpose and people who surrendered to convenience.
+For almost all of human history, physical fitness was involuntary. You walked, lifted, hauled, and ran because daily survival forced you to. Then cars, elevators, and machines removed the need to practice physical strength. People did not stop developing strength and endurance; they built gyms, laced up running shoes, and started doing it intentionally. And just as obviously, not everyone did. Once movement became optional, society split between people who chose friction on purpose and people who surrendered to convenience.
 
-That is how human expertise works once machines remove the need to practice. We will develop it the same way we run and exercise now: intentionally, and probably not everyone will.
+That is how human expertise works once machines remove the need to practice. People will develop it the same way they run and exercise now: intentionally, and probably not everyone will.
 
 Cognitive exercise is even harder to sustain than physical exercise. Running gives you visible feedback in energy, health, and race times. Taking the slow, manual path on a hard technical problem for an abstract future payoff goes straight against human nature, and it is especially brutal for recent computer science graduates entering a job market where peers using agents move far faster.
 
-My real concern is **cognitive surrender**: mistaking the barbell for a warehouse pallet, and quietly letting our own judgment, skepticism, and curiosity atrophy because an agent on our desk makes thinking feel optional.
+My real concern is **cognitive surrender**: mistaking the barbell for a warehouse pallet, and quietly letting your own judgment, skepticism, and curiosity atrophy because an agent on your desk makes thinking feel optional.
 
 ## Three tiers, not two
 
@@ -54,7 +54,7 @@ Then, on November 20, 2026, Levent Alpöge released a machine-checked Lean proof
 
 That is the entire thesis in one symmetry: Riemann handed humanity six pages it took 167 years to digest, and the answer came back as 17 million lines nobody has read. That proof is not the finish line of catching up. It is the start of a new round, with the roles reversed.
 
-The real difference today is velocity: Riemann's six pages held still while humanity caught up, and AI does not stop publishing while we read. We will not clear that backlog, and we do not have to. Most mathematics papers published in 1859 were never caught up to either; time and the community singled out Riemann because hundreds of other theorems, tools, and conjectures depended on what he wrote. The same triage applies now. We choose which machine discoveries deserve decades of human unpacking by watching which ones become load-bearing for other real work. Humanity has always lived with minds that outran our immediate comprehension; spending our lives catching up to the parts that matter is simply curiosity doing its job.
+The real difference today is velocity: Riemann's six pages held still while humanity caught up, and AI does not stop publishing while anyone reads. Nobody is going to clear that backlog, and nobody has to. Most mathematics papers published in 1859 were never caught up to either; time and the community singled out Riemann because hundreds of other theorems, tools, and conjectures depended on what he wrote. The same triage applies now: choose which machine discoveries deserve decades of human unpacking by watching which ones become load-bearing for other real work. Humanity has always lived with minds that outran immediate comprehension, and spending a lifetime catching up to the parts that matter is simply curiosity doing its job.
 
 ## What I am still figuring out
 
@@ -66,4 +66,4 @@ The real difference today is velocity: Riemann's six pages held still while huma
 
 ---
 
-The apparent contradiction running down the middle of this site dissolves once you stop treating understanding as all-or-nothing. The *Second Place* essays are about accepting reality without pride: machines now out-think any one of us across a growing map of checkable problems, and we need [bonded experts](/blog/bonded-experts/), reversibility, and [honest filters](/blog/automated-pascal/) to operate safely alongside them. [By the Numbers](/by-the-numbers/) is the refusal of cognitive surrender. You do not stop studying Riemann because Riemann got there first, and you do not stop lifting weights because forklifts exist. You keep learning the shape of the world, because seeing how it actually works is still worth the friction.
+The apparent contradiction running down the middle of this site dissolves once you stop treating understanding as all-or-nothing. The *Second Place* essays are about accepting reality without pride: machines now out-think any single person across a growing map of checkable problems, which is why operating safely alongside them takes [bonded experts](/blog/bonded-experts/), reversibility, and [honest filters](/blog/automated-pascal/). [By the Numbers](/by-the-numbers/) is the refusal of cognitive surrender. You do not stop studying Riemann because Riemann got there first, and you do not stop lifting weights because forklifts exist. You keep learning the shape of the world, because seeing how it actually works is still worth the friction.

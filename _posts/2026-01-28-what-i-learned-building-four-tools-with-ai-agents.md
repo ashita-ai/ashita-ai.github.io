@@ -3,6 +3,7 @@ layout: post
 title: "What I Learned Building Four Tools With AI Agents"
 date: 2026-01-28
 category: "building-with-agents"
+description: "Building four open-source tools with coding agents surfaced eight practical lessons: design for deletion, decompose specs tightly, validate first, and keep state in GitHub."
 tags: [agents, open-source, architecture]
 ---
 

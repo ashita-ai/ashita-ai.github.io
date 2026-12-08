@@ -3,6 +3,7 @@ layout: post
 title: "The Cost of Being Wrong"
 date: 2026-01-20
 category: "ai-failures"
+description: "Traditional software crashes on failure, while AI systems hallucinate with 93% confidence and keep running for months. The real cost is the detection gap between error and discovery."
 tags: [production, economics, governance]
 ---
 

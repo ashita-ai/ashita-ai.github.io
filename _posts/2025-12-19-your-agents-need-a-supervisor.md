@@ -3,8 +3,11 @@ layout: post
 title: "Your Agents Don't Need to Be Smarter. They Need a Supervisor."
 date: 2025-12-19
 category: "architecture"
+description: "Multi-agent failures are rarely model hallucinations. They are error cascades, and fixing them takes supervisors, checkpoints, rollback logic, and validation bottlenecks."
 tags: [agents, architecture, production]
 ---
+
+*Update (December 2026): A year later, I revisited the core assumption of this post after formal verifiers and stronger models inverted the supervisor relationship in [The Supervisor Was Supposed to Be Smarter](/blog/the-supervisor-was-supposed-to-be-smarter/).*
 
 Multi-agent LLM systems fail at rates between [41% and 87%](https://www.augmentcode.com/guides/why-multi-agent-llm-systems-fail-and-how-to-fix-them) in production. ChatDev, one of the more hyped multi-agent coding frameworks, achieves [25% correctness](https://arxiv.org/html/2503.13657v1) with GPT-4o.
 

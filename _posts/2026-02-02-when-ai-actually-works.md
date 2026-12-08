@@ -3,6 +3,7 @@ layout: post
 title: "When AI Actually Works"
 date: 2026-02-02
 category: "architecture"
+description: "Wendy's spent a year in one store before scaling, while McDonald's scaled early and shut down. Production AI succeeds through shadow deployments, narrow scope, and automatic rollback."
 tags: [production, architecture, evals]
 ---
 

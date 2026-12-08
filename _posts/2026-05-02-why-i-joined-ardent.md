@@ -3,6 +3,7 @@ layout: post
 title: "Why I Joined Ardent"
 date: 2026-05-02
 category: "career"
+description: "Coding agents fail on production databases because seed files lie and staging is a bottleneck. I joined Ardent to build copy-on-write database branching with the contracts agents need."
 tags: [agents, data, branching, reversibility]
 ---
 

@@ -3,6 +3,7 @@ layout: post
 title: "Context Windows Are Not Free"
 date: 2025-12-16
 category: "ai-failures"
+description: "Dumping everything into a million-token context window degrades accuracy, scales compute quadratically, and hides middle failures. Larger windows demand stricter context curation."
 tags: [architecture, economics, production]
 ---
 

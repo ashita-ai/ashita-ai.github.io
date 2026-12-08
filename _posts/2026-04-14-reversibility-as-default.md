@@ -3,6 +3,7 @@ layout: post
 title: "Reversibility as Default"
 date: 2026-04-14
 category: "properties-series"
+description: "Delaying Challenger was reversible while launching was not, and Three Mile Island worsened when operators lacked state visibility. Durable AI systems make reversibility the default."
 series: "the-properties-that-survive"
 tags: [reversibility, architecture, production]
 ---

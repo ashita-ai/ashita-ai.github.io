@@ -3,6 +3,7 @@ layout: post
 title: "The Build Is Not the Hard Part"
 date: 2026-02-05
 category: "architecture"
+description: "Experienced developers using AI thought they saved 20% of their time while actually taking 19% longer. AI cuts routine typing costs, not the cost of building the right system."
 tags: [agents, production, architecture]
 ---
 

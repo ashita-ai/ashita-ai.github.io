@@ -3,6 +3,7 @@ layout: post
 title: "The Data Platform Decisions That Haunt You in Year 3"
 date: 2025-12-30
 category: "data-infrastructure"
+description: "Teams rarely regret their warehouse or orchestrator choice. Three years in, failures come from missing data contracts, absent lineage, untested pipelines, and unclear ownership."
 tags: [data, architecture, production]
 ---
 

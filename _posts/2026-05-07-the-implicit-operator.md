@@ -3,6 +3,7 @@ layout: post
 title: "The Implicit Operator"
 date: 2026-05-07
 category: "architecture"
+description: "Human operators used to fill API gaps by judging retries, parsing 409s, and previewing changes. When agents run at machine speed, those implicit habits must become explicit primitives."
 tags: [agents, architecture, reversibility]
 ---
 

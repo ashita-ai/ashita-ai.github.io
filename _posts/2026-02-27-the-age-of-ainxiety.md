@@ -3,6 +3,7 @@ layout: post
 title: "The Age of A(I)nxiety"
 date: 2026-02-27
 category: "economics"
+description: "Block cut 4,000 jobs citing AI and gained 24% in stock, while junior tech postings dropped 35%. Anxiety targets mid-career workers, yet entry-level roles are absorbing the actual cut."
 tags: [economics, agents]
 ---
 

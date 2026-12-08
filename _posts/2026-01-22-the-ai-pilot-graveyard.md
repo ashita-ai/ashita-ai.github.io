@@ -3,6 +3,7 @@ layout: post
 title: "The AI Pilot Graveyard"
 date: 2026-01-22
 category: "ai-failures"
+description: "Most enterprise AI pilots fail because isolated demos with friendly users hide production edge cases. The few teams that succeed skip pilots and deploy narrowly with automatic rollback."
 tags: [production, economics, data]
 ---
 

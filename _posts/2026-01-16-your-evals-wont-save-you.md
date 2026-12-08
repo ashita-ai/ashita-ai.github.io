@@ -3,6 +3,7 @@ layout: post
 title: "Your Evals Won't Save You"
 date: 2026-01-16
 category: "architecture"
+description: "Benchmark scores collapse on real codebases and custom evals miss production edge cases. Build evaluatable systems that enforce structure and learn from real feedback after launch."
 tags: [evals, production, architecture]
 ---
 

@@ -3,6 +3,7 @@ layout: post
 title: "The Cost of Doubt"
 date: 2026-05-12
 category: "architecture"
+description: "Since 1665, quality has required paying a doubt budget out of human review time. AI agents now generate code far faster than teams can inspect it, making that hidden cost unavoidable."
 tags: [review, comprehension, economics]
 ---
 
