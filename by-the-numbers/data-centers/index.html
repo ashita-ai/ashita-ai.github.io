@@ -260,6 +260,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <p>Zoom out to the entire country, and the numbers climb quickly. Lawrence Berkeley National Laboratory (Berkeley Lab) estimates that US data centers used 192 TWh in 2024, or 4.7% of all American electricity, matching the annual electric bills of roughly 18 million average homes.</p>
 <p>Growth is accelerating. Berkeley Lab's reference case reaches 649 TWh by 2030, or 11.8% of US electricity (within a range of 9.5% to 15.3%). Globally, the International Energy Agency (IEA) estimates data centers used 485 TWh in 2025, and its 2026 update projects roughly 950 TWh by 2030, approaching 3% of world electricity.</p>
 <p>Individual campuses now rival entire metro areas. Meta plans its Hyperion site in Louisiana for up to 5 GW of compute capacity at full build-out. A Meta spokesperson stated in 2025 that it would hit 2 GW by 2030 before scaling to 5 GW over several years. That figure is a developer's plan rather than measured power draw. Every forecast in this sector hinges on how many chips factories ship and how hard operators run them, and the underlying reports say so plainly.</p>
+<p>Power ratings also hide two practical bottlenecks: time to connect, and utilization once connected. Server halls can go up in under a year, while high-voltage substation transformers and utility interconnection queues often take three to five years. Once online, a 100,000-GPU cluster of 1,400 W-class chips needs roughly 140 MW for compute alone (around 160 to 180 MW at the utility meter). Traditional enterprise servers have poor power proportionality, drawing 30% to 50% of peak power even near idle, whereas AI training clusters run at 70% to 90% of rated draw for weeks, punctuated by sudden cluster-wide drops during checkpointing and synchronization.</p>
 <details class="aside"><summary>The arithmetic: power into energy into homes</summary>
 <p>Running 1 megawatt nonstop for a year uses 1 MW × 8,760 h = 8,760 MWh. According to the US Energy Information Administration (EIA), an average American home bought 865 kWh a month in 2024, or 10,380 kWh a year. That averages 1.2 kW, so 1 MW running flat out matches roughly 840 homes, and 1 GW matches about 840,000.</p>
 <p>Comparing to homes alone flatters the headline, because residential electricity makes up only a bit over a third of US demand. Divide all 4,200 TWh of 2025 US electricity by 341.8 million people and you get about 12,300 kWh per person across homes, offices, factories, and streetlights. On that fuller yardstick, a 1 GW campus equals a city of 710,000 people.</p>
@@ -285,7 +286,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <p>AI racks occupy another planet. Nvidia's GB300 NVL72 squeezes 72 GPUs into one cabinet. Lenovo rates its version at 135 kW of thermal design power (the sustained heat load the cooling system is built to handle) and up to 155 kW at peak. Supermicro lists 132 kW of total rack power, while Nvidia's reference design specifies up to 142 kW for a full rack. Exact vendor ratings shift with configuration.</p>
 <p>The next wave climbs steeper still. Lenovo rates the follow-on rack, Vera Rubin NVL72, at up to 227 kW <span class="flag">vendor rating, not an Nvidia figure</span>. Nvidia has also previewed a roadmap rack called Kyber at up to 600 kW per cabinet. Both its power target and timeline remain roadmap claims: earlier material pointed to 2027, a July 2026 report claimed 2028, and Nvidia disputed that report. Weight grows alongside power: the IEA notes that a single AI rack can outweigh a pickup truck.</p>
 <p>What breaks traditional cooling is floor area. A GB300 cabinet occupies just 0.6 by 1.07 meters. Pack 132 kW onto that tiny rectangle and you hit roughly 200 kW per square meter, about 200 times the intensity of midday sunlight on the same patch of pavement. Now imagine hauling that heat away with air.</p>
-<p>Let the air warm by 15 °C as it crosses the servers and you need roughly 7 cubic meters of air every second. That turns the front of the rack into a nonstop 20 km/h headwind, day and night.</p>
+<p>Across a 132 kW rack, letting the air warm by 15 °C (say, 22 °C in to 37 °C out) requires roughly 7.3 cubic meters of air every second. That turns the front of the rack into a nonstop 20 km/h headwind, day and night.</p>
 <p>Air cooling hits a steep mathematical wall because fan power rises with the cube of airflow. Double the heat and you need twice the air, which costs eight times the fan electricity. Uptime places the practical ceiling for close-coupled air cooling (with cooling coils mounted right at the rack) around 50 kW per cabinet. Past that line, AI hardware pipes liquid directly to the chips and lets air mop up the leftovers: Lenovo's GB300 NVL72 sends roughly 90% of its heat into liquid and 10% into air.</p>
 <details class="aside"><summary>Why the cube law bites</summary>
 <p>The heat an airstream carries away equals P = ρ·c<sub>p</sub>·V̇·ΔT, where ρ is air density (about 1.2 kg/m³), c<sub>p</sub> is specific heat capacity (about 1,005 J/kg·K), V̇ is airflow volume per second, and ΔT is the temperature rise across the rack. Keep ΔT fixed, and airflow V̇ must grow in lockstep with rack power. Shoving more air through the same metal cabinet requires faster air, and the pressure needed to push it rises with speed squared. Because fan power equals flow times pressure, it scales with flow cubed: twice the air needs four times the pressure and eight times the power.</p>
@@ -296,7 +297,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="res"><span class="big" id="dBig">0</span><span class="tag" id="dTag"></span></div>
 <dl class="kv" id="dKv"></dl>
 <div class="fig s"><svg id="dSvg" role="img" aria-label="Log scale of rack power from 1 to 1,000 kW with zones for air and liquid cooling and markers for typical and AI racks"></svg></div>
-<div class="ctl"><label for="dP">Rack power</label><input type="range" id="dP" min="0" max="2.78" step="any" value="2.12"><output id="dPO"></output></div>
+<div class="ctl"><label for="dP">Rack power</label><input type="range" id="dP" min="0" max="3" step="any" value="2.12"><output id="dPO"></output></div>
 <div class="pre" id="dPre"><button data-kw="7.8">Typical, 7.8 kW</button><button data-kw="11">Survey modal average, 11 kW</button><button data-kw="132">GB300 NVL72</button><button data-kw="600">Kyber, 600 kW roadmap</button></div>
 <p class="note">Start at 7.8 kW and drag right: in this simplified model, the fans alone consume as much power as the servers around 60 kW. Toy assumptions: air warms 15 °C crossing the servers (airflow is also shown in CFM, cubic feet per minute). The cabinet uses Supermicro's GB300 dimensions (0.6 × 1.07 m footprint, 0.6 × 2.24 m open front), and noon sunlight is taken as 1 kW/m². Server fans start at 3% of a 10 kW rack's power and scale with the cube of airflow through the same cabinet. Real AI racks split the job, letting liquid carry most of the heat and air take the rest.</p>
 </div>
@@ -307,9 +308,11 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div>
 <h2>Cooling is a heat engine run backwards</h2>
 <p>On the <a href="/by-the-numbers/hurricanes/#engine">Hurricanes page</a>, a tropical cyclone works as a heat engine: thermal energy flows naturally from a warm ocean to freezing cloud tops, turning part of that flow into wind. A data center chiller runs the exact same cycle in reverse, spending electricity to push heat uphill from cool server water to hot outdoor air. The French physicist Sadi Carnot established the theoretical limit on both machines back in 1824.</p>
-<p>The key scoreboard is the coefficient of performance (COP): kilowatts of heat moved for every kilowatt of electricity spent. The 2019 edition of ASHRAE 90.1 (from the American Society of Heating, Refrigerating and Air-Conditioning Engineers) caps one class of large water-cooled centrifugal chiller (compliance Path A) at 0.560 kW per ton of cooling (3.52 kW of heat) at full load, which works out to a COP of 6.28. Thermodynamics leaves room above that: with 7 °C chilled water and heat dumped at 35 °C, the ideal Carnot COP is 10.0. For illustration, the tool below assumes a real chiller achieves 60% of Carnot, giving a COP of 6.0.</p>
+<p>The key scoreboard is the coefficient of performance (COP): kilowatts of heat moved for every kilowatt of electricity spent. With 7 °C chilled water and heat dumped at 35 °C, thermodynamics caps an ideal chiller at Carnot COP 10.0. Real building chillers capture roughly 60% of that limit (around COP 6.0 to 6.3 at full load), meaning every kilowatt of chiller electricity removes about six kilowatts of server heat.</p>
 <div class="eq">COP<sub>Carnot</sub> = T<sub>cold</sub> / (T<sub>hot</sub> − T<sub>cold</sub>)   (kelvin)</div>
-<p>Always convert temperatures to kelvin (+273.15) before dividing. With 7 °C cold water and 35 °C heat rejection, COP = 280.15 / (35 − 7) = 10.0. Forget the conversion and plug in Celsius, and you get a nonsensical 7 / 28 = 0.25.</p>
+<details class="aside"><summary>The arithmetic: kelvin, Carnot, and ASHRAE kW per ton</summary>
+<p>Always convert temperatures to kelvin (+273.15) before dividing. With 7 °C cold water and 35 °C heat rejection, COP = 280.15 / (35 − 7) = 10.0. Forget the conversion and plug in Celsius, and you get a nonsensical 7 / 28 = 0.25. In HVAC tables, the 2019 edition of ASHRAE 90.1 (compliance Path A) caps one class of large water-cooled centrifugal chiller at 0.560 kW per ton of cooling (3.52 kW of heat removed), which equals 3.52 / 0.560 = 6.28 COP at full load.</p>
+</details>
 <aside class="sidebar" aria-label="Key terms">
 <div class="sb-k">Cooling terms to know</div>
 <dl>
@@ -321,7 +324,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 </dl>
 </aside>
 <p>Watch the denominator of that fraction. The narrower the temperature gap between the coolant feeding your servers and the air outside, the higher the COP climbs. Cut the temperature gap in half and the ideal efficiency doubles. That single equation explains why operators steadily warmed up their server halls over the past two decades, with ASHRAE now recommending 18 to 27 °C at the server air inlet.</p>
-<p>Nvidia designed its Vera Rubin racks to accept 45 °C cooling water for the exact same reason. Water that warm is hotter than outdoor air almost everywhere on earth, so simple fans and dry coolers can shed its heat without running a compressor. Engineers call that free cooling.</p>
+<p>Nvidia designed its Vera Rubin racks to accept 45 °C cooling water for the exact same reason. Water that warm is hotter than outdoor air almost everywhere on earth, so simple fans and dry coolers can shed its heat without running a compressor. Engineers call that free cooling. Free cooling still needs a temperature drop to push heat out through metal fins: in the model beside this text, dry coils need outdoor air at least 5 °C cooler than the coolant loop. Once outdoor air warms past that threshold, the chiller's compressor switches on and pushes heat into air about 10 °C hotter than outside, creating the sharp step on the chart.</p>
 <p>Then comes the fluid itself. Per degree of temperature rise, one liter of water absorbs roughly 3,500 times as much heat as one liter of air. To haul away the same thermal load, a water pipe about as wide as your wrist replaces an air duct big enough to walk through. The first tool beside this text draws both to scale.</p>
 </div>
 <div>
@@ -375,7 +378,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="ctl"><label for="pL">Lighting and other</label><input type="range" id="pL" min="0" max="8" step="0.5" value="3"><output id="pLO"></output></div>
 <div class="ctl"><label for="pT">Server inlet temp</label><input type="range" id="pT" min="18" max="35" step="1" value="22"><output id="pTO"></output></div>
 <div class="pre" id="pPre"><button data-p="30,10,94,3,3">Industry average</button><button data-p="3,3,99,1.5,0.5">Google-like</button><button data-p="55,20,88,5,5">EPA-era room</button></div>
-<p class="note">Slider percentages are shares of IT power at a 22 °C inlet, scaled to 1 MW of IT (the readout also shows DCiE, Data Center Infrastructure Efficiency, which is simply 1/PUE). Toy assumptions for the inlet slider, illustrative rather than measured: each °C above 22 trims chiller and tower energy by 3%. Server fans draw 2% of IT power up to 25 °C, then speed up 8% per °C while their power rises with the cube of speed.</p>
+<p class="note">Slider percentages are shares of IT power at a 22 °C inlet, scaled to 1 MW of IT (the readout also shows DCiE, Data Center Infrastructure Efficiency, which is simply 1/PUE). The chart compares PUE (solid blue, left axis) against total facility energy relative to 22 °C (dashed terracotta, right axis). Toy assumptions for the inlet slider, illustrative rather than measured: each °C above 22 trims chiller and tower energy by 3%. Server fans draw 2% of IT power up to 25 °C, then speed up 8% per °C while their power rises with the cube of speed.</p>
 </div>
 </div></section>
 
@@ -396,7 +399,10 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="sb-row"><dt>Cold plates</dt><dd>Sealed metal heat-exchange blocks bolted onto hot chips so liquid carries heat away in a closed loop, with zero evaporation.</dd></div>
 </dl>
 </aside>
-<p>The Green Grid introduced water usage effectiveness (WUE) in 2011: liters of site water per kWh of IT energy. Evaporating one liter of water carries away roughly 0.68 kWh of heat, about what a 1 kW space heater gives off in 40 minutes. Rejecting 1 kWh of heat purely by evaporation therefore requires about 1.5 liters, plus extra flush water to keep minerals from crusting up the tower. At 4 cycles of concentration, operators drain off one-quarter of intake water, pushing total water needed to 4/3 = 1.33× the evaporated volume.</p>
+<p>The Green Grid introduced water usage effectiveness (WUE) in 2011: liters of site water per kWh of IT energy. Evaporating one liter of water carries away roughly 0.68 kWh of heat (about what a 1 kW space heater gives off in 40 minutes), so pure evaporation needs about 1.5 liters per kWh of heat, plus extra flush water to keep dissolved minerals from crusting up the tower.</p>
+<details class="aside"><summary>The arithmetic: evaporation and cycles of concentration</summary>
+<p>Evaporating 1 liter of water absorbs roughly 0.68 kWh of heat, so pure evaporation needs about 1.48 L per kWh of rejected heat. Because dissolved minerals stay behind, operators flush out 1/N of intake water at N cycles of concentration. That leaves (N − 1)/N to evaporate, so total intake equals 1.48 × N/(N − 1) liters per kWh of heat (at N = 4, 4/3 = 1.33× the evaporated volume), scaled by 1.15 in the tool for building overhead.</p>
+</details>
 <p>Real evaporative campuses usually beat that ceiling because they shed some heat as plain warm air and shut off evaporation during cool weather. Equinix reported 1.41 L/kWh across its evaporative sites for 2025, while Microsoft reported 0.27 L/kWh across its entire fleet. Because companies draw measurement boundaries differently, fleet averages call for careful reading.</p>
 <p>Ultimately, cooling pits water directly against electricity. Microsoft's air-cooled designs turn on evaporative water only when outdoor air tops 29.4 °C (85 °F). That threshold occurs less than 5% of the year in Dublin and Amsterdam, around 10% in Virginia, and up to 40% in Phoenix.</p>
 <p>In August 2024, Microsoft unveiled a closed-loop design that circulates water through chip cold plates and evaporates none of it. Microsoft estimates each building will save over 125 million liters of water annually compared with its FY 2024 average withdrawal rate of 0.30 L/kWh, in exchange for a "nominal increase" in electricity. Because the first sites are slated to come online in late 2027, that saving remains a design estimate.</p>
@@ -423,7 +429,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div>
 <h2>Keeping the power on: multiply, then subtract from one</h2>
 <p>SAGE installed two complete computers inside every air-defense center so crews could service one while the other watched the sky. At the site one technician later documented, the building even ran its own power plant.</p>
-<p>That technician remembered the strict rule for an air-conditioning failure: if cooling did not come back within 60 seconds, operators powered the computer down. Seventy years later, cooling and electricity are still fused together, and an uncooled AI rack has only minutes before temperatures spike.</p>
+<p>That technician remembered the strict rule for an air-conditioning failure: if cooling did not come back within 60 seconds, operators powered the computer down. Seventy years later, cooling and electricity are still fused together: a direct-to-chip 1,400 W AI GPU has minimal silicon thermal mass and can overheat in seconds if coolant flow stops, leaving facilities only the few minutes of ride-through stored in chilled-water buffer tanks.</p>
 <p>Reliability math rests on two simple operations. Components lined up in series multiply: three links that each stay up 99.9% of the time deliver 99.7% together. Parallel backups fail only if every copy fails simultaneously, so you multiply their failure odds instead. Two independent paths that each fail 0.1% of the time both go dark 0.1% × 0.1% = 0.0001% of the time, giving the pair 99.9999% availability.</p>
 <p>The series rule bites hard at scale. If one software query waits on 100 independent shards (slices of a single database) and each shard hiccups 1% of the time, at least one runs slow 1 − 0.99<sup>100</sup> = 63.4% of the time (<a href="/by-the-numbers/queues/#tail">Queues by the Numbers</a> shows how hedging tames that tail).</p>
 <div class="eq">series:   A = A₁ · A₂ · A₃<br>parallel: A = 1 − (1 − A₁)(1 − A₂)</div>
@@ -456,7 +462,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="pre" id="aPath"><button data-d="1">One distribution path</button><button data-d="2" aria-pressed="true">Two paths, dual-corded</button></div>
 <div class="ctl"><label for="aB">Common-cause share β</label><input type="range" id="aB" min="0" max="20" step="1" value="0"><output id="aBO"></output></div>
 <div class="rows" id="aRows"></div>
-<p class="note">Toy assumptions: component failures stay independent except for the β share, which knocks out every redundant copy simultaneously (the beta-factor model). Each distribution path is 99.995% available, the UPS always bridges the generator's startup, and maintenance never takes gear offline. For UPS module failures alone, 2N can look slightly worse than N+1 here (because one shared N+1 spare backs up every module), since this model omits the shared output electrical bus and maintenance shutdowns that 2N exists to eliminate. Real data centers lose most of their uptime to the messy failures this toy leaves out.</p>
+<p class="note">Toy assumptions: component failures stay independent except for the β share, which knocks out every redundant copy simultaneously (the beta-factor model). Each distribution path is 99.995% available, the UPS always bridges the generator's startup, and maintenance never takes gear offline. For UPS module failures alone, 2N can look slightly worse than N+1 here (because one shared N+1 spare backs up every module), since this model omits the shared output electrical bus and maintenance shutdowns that 2N exists to eliminate. On liquid-cooled AI rows, 2N electrical feeds also protect coolant distribution units (CDUs) and pumps so a single breaker trip does not halt flow. Real data centers lose most of their uptime to the messy failures this toy leaves out.</p>
 </div>
 </div></section>
 
@@ -687,7 +693,7 @@ const drawS=()=>{
   const all=REF.concat([['Your facility',e,'you']]).sort((a,b)=>a[1]-b[1]);
   const lo=3,hi=Math.log10(US);
   $('sRows').innerHTML=all.map(([n,v,c])=>`<div class="row ${c}"><span>${n}</span><div class="bar"><i style="width:${Math.max(1,(Math.log10(v)-lo)/(hi-lo)*100).toFixed(1)}%"></i></div><em>${kWh(v)}</em></div>`).join('');
-  press($('sPre'),'kw',Math.round(k));
+  $('sPre').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(Math.abs(k-+b.dataset.kw)/+b.dataset.kw<0.005)));
 };
 ['sP','sU'].forEach(i=>$(i).addEventListener('input',drawS));
 $('sPre').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{$('sP').value=Math.log10(+b.dataset.kw);$('sU').value=100;drawS()}));
@@ -702,7 +708,7 @@ const drawD=()=>{
   const fan=0.3*(p/10)**3;
   $('dBig').textContent=sig(dens)+' kW/m²';
   $('dTag').textContent='about '+sig(dens)+'× noon sunlight';
-  kv('dKv',[[sig(p/(HOME/H)),'average homes'],[fmt(flow*2118.88,0)+' CFM','air needed at ΔT 15 °C'],[sig(v*3.6)+' km/h','air speed through the front'],[fan>=1000?sig(fan/1000)+' MW':sig(fan)+' kW','server fan power (cube law)']]);
+  kv('dKv',[[sig(p/(HOME/H)),'average homes'],[fmt(flow*2118.88,0)+' CFM','air needed at ΔT 15 °C'],[sig(v*3.6)+' km/h','air speed through the front'],[fan>=1000?sig(fan/1000)+' MW':sig(fan)+' kW','fan power if air-cooled alone']]);
   press($('dPre'),'kw',+sig(p,3));
   const W=dSvg.clientWidth,Hh=dSvg.clientHeight;if(!W||!Hh)return;
   const m=14,X=x=>m+(Math.log10(x))/3*(W-2*m),y0=Hh*0.42,bh=24,narrow=W<520;
@@ -787,11 +793,12 @@ const drawP=()=>{
   const all=pts.flatMap(p=>[p[1],p[2]/100*b.pue]);const lo=Math.min(...all)*0.98,hi=Math.max(...all)*1.02;
   const m={l:40,r:44,t:12,b:22},X=x=>m.l+(x-18)/17*(W-m.l-m.r),Y=y=>Hh-m.b-(y-lo)/(hi-lo)*(Hh-m.t-m.b);
   let g='';[18,22,26,30,35].forEach(v=>{g+=`<text x="${X(v)}" y="${Hh-5}" text-anchor="middle">${v} °C</text>`});
-  [lo,(lo+hi)/2,hi].forEach(v=>{g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${v.toFixed(2)}</text>`});
+  [lo,(lo+hi)/2,hi].forEach(v=>{const pct=(v/b.pue-1)*100;g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${v.toFixed(2)}</text><text x="${W-m.r+6}" y="${Y(v)+4}" style="fill:var(--terra-t)">${(pct>=0?'+':'')+pct.toFixed(0)}%</text>`});
   const path=f=>pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(f(p)).toFixed(1)).join('');
   g+=`<path d="${path(p=>p[1])}" fill="none" stroke="var(--c1)" stroke-width="3"/><path d="${path(p=>p[2]/100*b.pue)}" fill="none" stroke="var(--c2)" stroke-width="2.5" stroke-dasharray="6 4"/>`;
   g+=`<circle cx="${X(t)}" cy="${Y(r.pue)}" r="5" fill="var(--c1)" stroke="var(--card)" stroke-width="2"/>`;
-  const e=pts[pts.length-1];g+=`<text x="${W-m.r+4}" y="${Y(e[1])+4}" style="fill:var(--c1)">PUE</text><text x="${W-m.r+4}" y="${Y(e[2]/100*b.pue)+4}" style="fill:var(--terra-t)">total</text>`;
+  g+=`<circle cx="${X(t)}" cy="${Y(r.tot/b.tot*b.pue)}" r="5" fill="var(--c2)" stroke="var(--card)" stroke-width="2"/>`;
+  const e=pts[pts.length-1];g+=`<text x="${W-m.r-6}" y="${Y(e[1])-8}" text-anchor="end" style="fill:var(--c1)">PUE (left)</text><text x="${W-m.r-6}" y="${Y(e[2]/100*b.pue)-8}" text-anchor="end" style="fill:var(--terra-t)">total kWh (right)</text>`;
   pSvg.innerHTML=g;
 };
 const pSvg=$('pSvg');watch(pSvg,drawP);
@@ -806,7 +813,7 @@ const drawW=()=>{
   const site=f*itk*lpk,grid=(1-f)*itk*dx*g,allE=itk*lpk,allD=itk*dx*g;
   $('wBig').textContent=(site/itk).toFixed(2);
   const ML=v=>v>=1e9?sig(v/1e9)+' GL':sig(v/1e6)+' ML';
-  kv('wKv',[[ML(site),'site water a year'],[sig(site/2.5e6),'Olympic pools'],[sig(site/(300*3.785*365)),'families\' home water use'],[ML(grid),'grid water for additional dry-mode electricity']]);
+  kv('wKv',[[ML(site),'site water a year'],[sig(site/2.5e6),'Olympic pools'],[sig(site/(300*3.785*365)),'families\' home water use'],[ML(grid),'grid water for additional dry-mode electricity'],[ML(itk*g),'baseline grid water for IT load (for scale)']]);
   const mx=Math.max(allE,allD,site+grid,1);
   const rows=[['Your mix: on site',site,'wa'],['Your mix: additional power-plant water',grid,'el'],['All evaporative, on site',allE,'wa'],['All dry: grid water for extra electricity only',allD,'el']];
   $('wRows').innerHTML=rows.map(([t,v,c])=>`<div class="row ${c}"><span>${t}</span><div class="bar"><i style="width:${(v/mx*100).toFixed(1)}%"></i></div><em>${ML(v)}</em></div>`).join('');
@@ -825,7 +832,7 @@ const drawA=()=>{
   const au=$('aU').value/100,ag=$('aG').value/100,N=+$('aN').value,am=$('aM').value/100,b=$('aB').value/100,ap=0.99995;
   $('aUO').textContent=(+$('aU').value).toFixed(3)+'%';$('aGO').textContent=(+$('aG').value).toFixed(1)+'%';$('aNO').textContent=N;$('aMO').textContent=(+$('aM').value).toFixed(3)+'%';$('aBO').textContent=Math.round(b*100)+'%';
   $('aG').disabled=!gen;
-  const qs=gen?withB(Math.min(1-au,1-ag),b,(1-au)*(1-ag)*(1-b)):1-au;
+  const qs=gen?withB(Math.min(1-au,1-ag),b,(1-au)*(1-ag)*(1-b)**2):1-au;
   const qm=1-am;let qu;
   if(red==='2N'){const side=1-kofn(N,N,am);qu=withB(side,b,((1-b)*side)**2)}
   else if(red==='N'){qu=1-am**N}else{const r=red==='N+1'?1:2;qu=withB(qm,b,1-kofn(N,N+r,1-(1-b)*qm))}
@@ -866,8 +873,8 @@ const drawG=()=>{
   const test=m*12/60+lb+o,used=test+ne;
   $('gBig').textContent=fmt(used,1)+' h';
   kv('gKv',[[fmt(test,1)+' h','maintenance and testing'],[ne+' of 50 h','non-emergency'],[em+' h','emergency, no cap'],[fmt(used+em,1)+' h','total running hours']]);
-  const rows=[['Testing and maintenance',test,'fu'],['Non-emergency',ne,'ht'],['Budget left',Math.max(0,100-used),'']];
-  $('gRows').innerHTML=rows.map(([t,v,c])=>`<div class="row ${c}"><span>${t}</span><div class="bar"><i style="width:${Math.min(100,v).toFixed(1)}%"></i></div><em>${fmt(v,1)} h</em></div>`).join('');
+  const rows=[['Testing and maintenance',test,'fu',100],['Non-emergency (50 h max)',ne,'ht',50],['Budget left (of 100 h)',Math.max(0,100-used),'',100]];
+  $('gRows').innerHTML=rows.map(([t,v,c,cap])=>`<div class="row ${c}"><span>${t}</span><div class="bar"><i style="width:${Math.min(100,v/cap*100).toFixed(1)}%"></i></div><em>${fmt(v,1)} h</em></div>`).join('');
   const bad=[];if(used>100)bad.push('over the 100-hour limit for maintenance, testing and non-emergency use');if(ne>50)bad.push('over the 50-hour limit for non-emergency use');
   $('gV').textContent=bad.length?'This engine would lose its emergency status: '+bad.join(' and ')+'. It would then face the stricter rules for non-emergency engines.':'Within the federal emergency-engine limits. Outage hours do not count against the budget, however many there are.';
 };

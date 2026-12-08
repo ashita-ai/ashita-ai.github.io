@@ -288,7 +288,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div>
 <h2>A billion rows, four page reads</h2>
 <p class="src">PG 19 · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/include/access/nbtree.h">access/nbtree.h</a> · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/include/access/itup.h">access/itup.h</a> · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/backend/access/nbtree/README">nbtree/README</a> · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/include/optimizer/cost.h">optimizer/cost.h</a></p>
-<p>Fetch a single row from a billion-row table by its <code>bigint</code> primary key. Postgres reads four index pages plus one table page, and usually only the last page or two even touch disk.</p>
+<p>Fetch a single row from a billion-row table by its <code>bigint</code> primary key. Postgres reads four index pages plus one table page, and usually only the last page or two even touch disk. A B-tree index is a sorted directory of keys that maps each key to a row's <code>(page, slot)</code> address on disk, letting Postgres jump straight to a row instead of scanning the table.</p>
 <h3>Fanout does the work</h3>
 <p>A B-tree index entry for an 8-byte <code>bigint</code> key occupies 20 bytes total, so one 8 KiB page packs hundreds of entries. Every level of the tree multiplies its reach by that factor (its fanout).</p>
 <div class="math"><b>Think of a phone tree.</b> If each caller dials 284 people, one round reaches 284, two rounds reach 80,000, and three reach 23 million. Hang 366 table rows under each of those final callers and four levels cover about 8.4 billion rows.</div>
@@ -300,6 +300,8 @@ aside.sidebar p:last-child{margin-bottom:0}
 <h3>When Postgres skips the index</h3>
 <p>By default, the query planner prices a random page read at 4.0 and a sequential read at 1.0, controlled by <code>random_page_cost</code>. As the Postgres documentation notes, raw spinning-disk random reads actually cost far more than 4×, so 4.0 quietly bakes in the expectation that most random reads hit cache.</p>
 <p>Modern SSDs narrowed the gap between random and sequential reads dramatically, so many operators dial <code>random_page_cost</code> down to 1.1 to 2.0 on fast local SSDs <span class="unc">practice, not docs</span>. That single knob shifts query plans far more than you might expect. In the tool's simplified model (100 rows per page, scattered in random physical order), an index scan beats a full table scan at 4.0 only when a query wants under about 0.56% of the table. At 1.1, the index stays cheaper up to roughly 2%. Real plans also bridge the middle ground with bitmap scans.</p>
+<h3>B-tree, GIN, or BRIN</h3>
+<p>B-trees handle equality, ranges, and sorting, and adding <code>INCLUDE (col)</code> lets queries run as index-only scans that skip the table entirely whenever the visibility map marks a page all-visible. For append-only time-series columns, a BRIN index stores only each 128-page range's min and max, shrinking gigabytes of B-tree into kilobytes. For <code>jsonb</code>, arrays, or full-text search, a GIN inverted index indexes elements inside each value, trading write speed (buffered in a pending list) for fast containment queries.</p>
 <aside class="sidebar" aria-label="Key terms">
 <div class="sb-k">B-tree and scan terms</div>
 <dl>
@@ -347,7 +349,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <p>The vacuum cleaner appeared in Stonebraker's 1987 POSTGRES storage paper. Originally, its job was to sweep historical row versions off magnetic disk onto write-once optical archives so users could time-travel through old data. Optical time-travel never survived into modern Postgres, yet vacuum stayed and inherited an even higher-stakes duty: keeping the transaction counter from wrapping around.</p>
 <h3>The counter that runs out</h3>
 <p>Every writing transaction claims a 32-bit transaction ID, leaving only about 2.1 billion IDs available to represent "the past" at any moment. Burn 10,000 write transactions per second and that entire horizon passes in two and a half days. Read-only queries consume zero IDs, whereas every writing transaction (and every writing subtransaction, such as a <code>SAVEPOINT</code> or PL/pgSQL exception block) burns one.</p>
-<div class="math"><b>Think of a clock face.</b> Transaction IDs march around a circular clock with 2<sup>32</sup> ticks. Relative to the current hand, the half behind it counts as the past and the half ahead counts as the future. Any row stamped more than half a turn ago would suddenly flip into the future and disappear from every query. Freezing marks an old row as unconditionally visible to everyone, taking it off the clock permanently. The red and yellow lines in the chart are alarms set just before that half-turn arrives. <a href="/by-the-numbers/chords/#numbers">Chords by the Numbers</a> uses the same circular arithmetic with twelve musical notes.</div>
+<div class="math"><b>Think of a clock face.</b> Transaction IDs march around a circular clock with 2<sup>32</sup> ticks. Relative to the current hand, the half behind it counts as the past and the half ahead counts as the future. Any row stamped more than half a turn ago would suddenly flip into the future and disappear from every query. Freezing marks an old row as unconditionally visible to everyone, taking it off the clock permanently. The yellow and red lines near the top of the chart are emergency thresholds as that half-turn approaches: the vacuum failsafe at 1.6 billion, warnings at 100 million IDs left, and a write shutdown at 3 million IDs left. <a href="/by-the-numbers/chords/#numbers">Chords by the Numbers</a> uses the same circular arithmetic with twelve musical notes.</div>
 <p>Vacuum can freeze only rows that no active reader still needs to inspect. A transaction left open for days, an unread replication slot (a bookmark instructing the primary to retain old row versions for a disconnected replica), or a forgotten prepared transaction (an unfinished two-phase commit) pins that visibility horizon in place.</p>
 <p>When the horizon stalls, vacuum keeps running and accomplishes nothing. That is how a database with plenty of free disk and calm CPU suddenly locks out all writes. Switch the simulator to "Freezing blocked" to watch the countdown play out.</p>
 <aside class="sidebar" aria-label="Key terms">
@@ -358,10 +360,13 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="sb-row"><dt>Horizon</dt><dd>The oldest transaction ID that any running query, open transaction, replication slot, or prepared transaction might still need. Vacuum cannot clean up or freeze anything newer than the horizon.</dd></div>
 <div class="sb-row"><dt>HOT (Heap-Only Tuple)</dt><dd>An update that touches no indexed columns and fits on the same page, avoiding index writes and allowing fast local cleanup.</dd></div>
 <div class="sb-row"><dt>reltuples and scale_factor</dt><dd><code>reltuples</code> is Postgres's estimated live row count for a table; <code>autovacuum_vacuum_scale_factor</code> (default 0.2) sets the fraction of dead rows that wakes autovacuum up.</dd></div>
+<div class="sb-row"><dt>freeze_max_age and aggressive vacuum</dt><dd>At <code>autovacuum_freeze_max_age</code> (default 200M), Postgres forces an anti-wraparound vacuum across every unfrozen page, known as an aggressive vacuum.</dd></div>
+<div class="sb-row"><dt>Failsafe (1.6B)</dt><dd>Past <code>vacuum_failsafe_age</code> (1.6 billion IDs), vacuum drops speed throttling and skips index cleanup to freeze rows as fast as disk allows.</dd></div>
 </dl>
 </aside>
 <h3>When vacuum runs</h3>
 <p>Autovacuum wakes up for a table once dead rows cross 20% of the table plus 50. On a 10-billion-row table that meant waiting for 2 billion dead rows before lifting a finger, so PostgreSQL 18 added a hard cap of 100 million dead rows. Test your own table sizes in the second calculator.</p>
+<p>Waiting for 20% dead rows on a 50-million-row table still lets 10 million dead rows pile up, bloating both the table and its indexes. In production, operators lower per-table <code>autovacuum_vacuum_scale_factor</code> to <code>0.01</code> or <code>0.02</code>, raise <code>autovacuum_vacuum_cost_limit</code> so workers finish before falling behind, and inspect <code>pg_stat_user_tables.n_dead_tup</code> alongside <code>pg_stat_activity</code> and <code>pg_replication_slots</code> whenever dead rows stop shrinking.</p>
 <h3>Updates that skip the cleanup</h3>
 <p>Not every update creates index churn. If an update changes no indexed columns and the new version fits on the exact same page, Postgres performs a HOT (Heap-Only Tuple) update. It writes zero new index entries and lets later visitors prune dead versions right inside that single page. Because pages default to 100% full, dialing <code>fillfactor</code> down (say to 85 or 90) is how you buy room for HOT updates.</p>
 <p>PostgreSQL 19 raises the first wraparound warning threshold from 40 million IDs remaining to 100 million, giving operators more runway. Version 19 also introduces parallel autovacuum (off by default, with <code>autovacuum_max_parallel_workers</code> set to 0 in the source) plus a priority scoring system that picks which tables autovacuum cleans first.</p>
@@ -410,7 +415,8 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div>
 <h2>One small change, 8 KiB of log</h2>
 <p class="src">PG 19 · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/include/access/xlogrecord.h">access/xlogrecord.h</a> · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/backend/access/transam/xlog.c">access/transam/xlog.c</a> · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/include/pg_config_manual.h">pg_config_manual.h</a> · <a href="https://www.postgresql.org/docs/19/wal-configuration.html">docs: WAL configuration</a></p>
-<p>Every few minutes Postgres runs a checkpoint, flushing every modified page from RAM to disk so crash recovery (redo) only has to replay write-ahead log (WAL) records written after that moment. Right after a checkpoint, the very first change to any page writes a full 8 KiB copy of the page into WAL: editing 120 bytes emits nearly 70 times as much log. Subsequent edits to that same page log only compact 120-byte delta records, until the next checkpoint resets the cycle.</p>
+<p>Postgres edits table and index pages in RAM (<code>shared_buffers</code>) first because random disk writes on every transaction would cripple throughput. To guarantee committed edits survive a crash, it first appends sequential change receipts to the write-ahead log (WAL) on disk before confirming <code>COMMIT</code>.</p>
+<p>Every few minutes Postgres runs a checkpoint, flushing every modified page from RAM to disk so crash recovery (redo) only has to replay WAL records written after that moment. Right after a checkpoint, the very first change to any page writes a full 8 KiB copy of the page into WAL: editing 120 bytes emits nearly 70 times as much log. Subsequent edits to that same page log only compact 120-byte delta records, until the next checkpoint resets the cycle.</p>
 <h3>Why it copies the whole page</h3>
 <p>Stonebraker's original 1987 POSTGRES architecture had no write-ahead log at all. Because it never overwrote old data, he reasoned there was nothing to replay after a power failure. Later Postgres adopted a WAL for speed and durability, inheriting a classic disk hazard in the bargain: torn pages.</p>
 <p>Operating systems and filesystems often write an 8 KiB Postgres page as two separate 4 KiB blocks. Lose power halfway through and the page on disk ends up half old and half new, corrupting it in a way a tiny delta record cannot patch. Postgres solves this with full-page images: the first time a page changes after a checkpoint, WAL records a complete clean snapshot of the page so recovery can overwrite any torn copy before applying later deltas.</p>
@@ -422,9 +428,10 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="sb-row"><dt>Full-page image (FPI)</dt><dd>A complete 8 KiB copy of a page written to WAL on its first modification after a checkpoint, ensuring recovery can rebuild a clean page before applying deltas.</dd></div>
 <div class="sb-row"><dt>Torn page</dt><dd>A half-written 8 KiB Postgres page left on disk when power fails between two 4 KiB filesystem block writes.</dd></div>
 <div class="sb-row"><dt>Group commit (fsync)</dt><dd>Flushing WAL records for multiple concurrent committing transactions in a single durable disk write (<code>fsync</code>), sharing its latency across connections.</dd></div>
+<div class="sb-row"><dt>Hot set, max_wal_size, and redo speed</dt><dd>The hot set is the active subset of pages being updated; <code>max_wal_size</code> caps how much WAL can accumulate before forcing an early checkpoint; redo speed is how fast disks and CPU can replay WAL after a crash.</dd></div>
 </dl>
 </aside>
-<div class="math"><b>Think of darts on a board.</b> Throw r·T darts at H squares and you hit roughly H(1 − e<sup>−rT/H</sup>) distinct squares. Early in a checkpoint cycle, nearly every dart lands on an untouched square, triggering a full 8 KiB page image. Once darts outnumber squares, most updates hit already-logged pages, and WAL cost per update plunges.</div>
+<div class="math"><b>Think of darts on a board.</b> Throw darts randomly across a grid of hot pages. Early in a checkpoint cycle, nearly every dart lands on an untouched page, triggering a full 8 KiB page image. Once darts outnumber hot pages, most updates hit already-logged pages, and WAL cost per update plunges.</div>
 <h3>The trade-off</h3>
 <p>Stretching the gap between checkpoints cuts WAL volume dramatically, at the expense of longer crash recovery. Recovery replays from the last completed checkpoint, and each checkpoint paces its disk writes across 90% of the cycle. Crash right before a checkpoint finishes and Postgres must replay nearly two full cycles of WAL.</p>
 <p>On busy servers, the 5-minute <code>checkpoint_timeout</code> timer rarely gets to fire. With the default <code>max_wal_size</code> of 1 GB, Postgres requests a checkpoint after roughly 520 MiB of WAL. The calculator approximates that trigger as 1 GB / 1.9 (about 540 MiB), which under its default workload forces a checkpoint every 14 seconds.</p>
@@ -432,7 +439,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <p>By default, <code>COMMIT</code> blocks until the OS flushes (<code>fsync</code>s) its WAL record to durable storage. On a disk taking 1 ms per flush, a single connection tops out around 1,000 commits per second.</p>
 <p>Concurrent connections scale far higher because one disk flush commits every waiting transaction together (group commit). Turning <code>synchronous_commit</code> off skips waiting for the flush altogether: a sudden power loss can lose a fraction of a second of recent commits, yet it can never corrupt the database.</p>
 <details class="aside"><summary>From the source <span>· defaults, trigger point, record sizes</span></summary><div>
-<div class="eq">checkpoint_timeout 5 min · max_wal_size 1 GB · checkpoint_completion_target 0.9<br>CheckPointSegments = ⌊(max_wal_size / wal_segment_size) / 1.9⌋ = 33<br>when a WAL segment finishes, request a checkpoint if new_segno ≥ old_segno + (CheckPointSegments − 1)<br>with 16 MiB segments: 32 or 33 segments, about 520 MiB on average, not a fixed byte threshold<br>XLOG_BLCKSZ 8 KiB · XLogRecord header 24 B</div>
+<div class="eq">distinct pages touched in interval T ≈ H(1 − e<sup>−rT/H</sup>) for update rate r and hot set H<br>checkpoint_timeout 5 min · max_wal_size 1 GB · checkpoint_completion_target 0.9<br>CheckPointSegments = ⌊(max_wal_size / wal_segment_size) / 1.9⌋ = 33<br>when a WAL segment finishes, request a checkpoint if new_segno ≥ old_segno + (CheckPointSegments − 1)<br>with 16 MiB segments: 32 or 33 segments, about 520 MiB on average, not a fixed byte threshold<br>XLOG_BLCKSZ 8 KiB · XLogRecord header 24 B</div>
 <p>The free space between <code>pd_lower</code> and <code>pd_upper</code> is left out of a full-page image, and <code>wal_compression</code> can shrink the rest; in 19, <code>on</code> picks the best method available rather than always pglz. 19 also reports full-page-image bytes in <code>pg_stat_wal</code> and in <code>EXPLAIN (ANALYZE, WAL)</code>. <code>commit_delay</code> (microseconds, default 0) can hold a flush briefly once at least <code>commit_siblings</code> (5) other transactions are active. With synchronous commit off, the loss window is at most 3 × <code>wal_writer_delay</code>, which defaults to 200 ms.</p>
 <p><b>Quick check</b>: (8,192 + 120) / 120 ≈ 69.</p>
 </div></details>
@@ -479,6 +486,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 </aside>
 <h3>What you can do</h3>
 <p><code>CREATE STATISTICS</code> captures column correlations, though only inside a single table. When cross-table estimates go sideways, PostgreSQL 19 adds <code>pg_plan_advice</code>, a module that lets you pin or nudge plan choices directly. Version 19 also disables just-in-time (JIT) query compilation by default, since the cost estimates meant to trigger it only on genuinely expensive queries proved too unreliable.</p>
+<p>In production, run <code>EXPLAIN (ANALYZE, BUFFERS)</code> to catch these misses directly. Compare estimated <code>rows=</code> against <code>actual rows=</code> to locate the step where cardinality diverged, watch for <code>Sort Method: external merge Disk</code> showing <code>work_mem</code> spilled to disk, and inspect <code>Buffers: shared hit=... read=...</code> to see how many 8 KiB pages came from cache versus storage.</p>
 <details class="aside"><summary>From the source <span>· cost constants and default selectivities</span></summary><div>
 <p>Costs are measured in units of one sequential page read: <code>seq_page_cost</code> 1.0, <code>random_page_cost</code> 4.0, <code>cpu_tuple_cost</code> 0.01, <code>cpu_index_tuple_cost</code> 0.005, <code>cpu_operator_cost</code> 0.0025, <code>parallel_setup_cost</code> 1000, <code>parallel_tuple_cost</code> 0.1, <code>effective_cache_size</code> 4 GB.</p>
 <div class="eq">seq scan = relpages × seq_page_cost + reltuples × (cpu_tuple_cost + quals × cpu_operator_cost)<br>10,000 pages, 1M rows, 1 qual → 10,000 + 1,000,000 × 0.0125 = 22,500</div>
@@ -514,6 +522,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <p>In 1961 John Little proved that the average number of jobs inside any steady system equals their arrival rate times their average stay, regardless of arrival pattern. <a href="/by-the-numbers/queues/#little">Queues by the Numbers</a> unpacks that law in detail. For Postgres, it cuts straight to the sizing question behind every connection pool: how many connections are actively running queries right now?</p>
 <div class="math"><b>Think of a highway.</b> Cars on the road equal cars entering per hour multiplied by the hours each car drives (<a href="https://en.wikipedia.org/wiki/Little%27s_law">L = λW</a>). At 2,000 queries a second taking 5 ms each, only 10 queries are in flight on average. Picture a pool as a bank of checkout lanes: adding a few lanes past that average absorbs brief bursts cleanly, whereas opening far more active lanes than CPU cores slows every lane down as cashiers fight over the same processors.</div>
 <p>The active count is almost always far smaller than the open connection count. Most application connections sit idle waiting on user input or HTTP calls, so a connection pooler running in transaction mode (lending a Postgres process to a client only for the span of one transaction, then handing it straight to the next caller) lets a few dozen server processes comfortably serve thousands of clients.</p>
+<p>In PgBouncer transaction mode, applications cannot rely on session-level state such as <code>SET</code> variables, advisory locks, or <code>LISTEN/NOTIFY</code> across transactions. Keeping transactions short also prevents lock queues: a single idle-in-transaction session holding a shared read lock blocks an incoming <code>ALTER TABLE</code> (<code>ACCESS EXCLUSIVE</code>), which in turn stalls every new query behind it until the pool fills. Setting <code>lock_timeout</code> (for example, <code>2s</code> on migrations) and <code>idle_in_transaction_session_timeout</code> protects both lock queues and the MVCC vacuum horizon.</p>
 <p><a href="/by-the-numbers/queues/#servers">Queues by the Numbers</a> brackets a pool from both sides: a floor wide enough to keep checkouts from waiting, and a ceiling near twice the database's physical CPU cores where extra active processes start fighting one another. The second calculator here computes that floor for a single pool.</p>
 <details class="aside"><summary>From the source <span>· memory defaults and the worst-case sum</span></summary><div>
 <div class="eq">worst case ≈ shared_buffers + connections × (1 + workers) ×<br>(private + Σ steps × work_mem × (hash ? 2 : 1))</div>
@@ -554,7 +563,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div>
 <h2>A branch costs only what changes after the fork</h2>
 <p class="src">Generic model · <a href="https://www.postgresql.org/docs/19/runtime-config-resource.html">docs: file_copy_method</a> · <a href="https://openzfs.github.io/openzfs-docs/Performance%20and%20Tuning/Workload%20Tuning.html">OpenZFS performance tuning (recordsize)</a> · <a href="https://www.postgresql.org/docs/19/storage-page-layout.html">docs: page layout</a> · <a href="https://www.postgresql.org/docs/19/wal-reliability.html">docs: WAL reliability</a></p>
-<p>Cloning a multi-terabyte database can finish in under a second. Since PostgreSQL 18, setting <code>file_copy_method = clone</code> and running <code>CREATE DATABASE</code> with <code>STRATEGY = FILE_COPY</code> does exactly that, provided the underlying filesystem supports copy-on-write cloning and nobody else holds an open connection to the source database during the copy (<a href="https://thebuild.com/blog/all-your-gucs-in-a-row-file_copy_method/">Pettus</a>). Clone time barely grows with database size because zero data blocks are duplicated upfront.</p>
+<p>Teams branch databases the way they branch code, spinning up ephemeral clones of production data for pull-request previews, schema migrations, and load tests. Cloning a multi-terabyte database can finish in under a second. Since PostgreSQL 18, setting <code>file_copy_method = clone</code> and running <code>CREATE DATABASE</code> with <code>STRATEGY = FILE_COPY</code> does exactly that, provided the underlying filesystem supports copy-on-write cloning and nobody else holds an open connection to the source database during the copy (<a href="https://thebuild.com/blog/all-your-gucs-in-a-row-file_copy_method/">Pettus</a>). Clone time barely grows with database size because zero data blocks are duplicated upfront.</p>
 <p>That trick is copy-on-write (CoW). Right after a fork, the new branch shares every block with its parent and consumes almost no extra disk space.</p>
 <p>Only when a write touches a shared block does storage allocate a private copy for the writer. Extra storage therefore scales with how many distinct blocks diverge after the fork. Overwrites of shared blocks can never grow a branch past the size of its shared parent data, whereas newly appended rows allocate fresh blocks on top.</p>
 <aside class="sidebar" aria-label="Key terms">
@@ -569,7 +578,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <h3>The copy unit sets the price</h3>
 <p>Postgres always writes 8 KiB pages. If your storage layer clones in 8 KiB units, modifying one page copies 8 KiB. If it copies in 128 KiB records (a common filesystem default like OpenZFS's <code>recordsize</code>), updating a single random page forces a 128 KiB copy. That imposes a 16× storage penalty early on, fading only once every record in the working set has been copied at least once.</p>
 <p>Pure append workloads barely feel that penalty because sequential inserts pack new pages neatly into new records in order.</p>
-<div class="math"><b>Think of socks in drawers.</b> Every random write grabs one sock. The count of distinct socks touched follows the exact dart formula from the WAL section: U(1 − e<sup>−n/U</sup>) across U units and n writes. Now pack 16 socks per drawer and charge for whole drawers. Early on, every grab costs 16 socks. Once every drawer has been opened at least once, both schemes pay for the whole dresser and the gap vanishes.</div>
+<div class="math"><b>Think of socks in drawers.</b> Every random write grabs one sock, following the same saturation curve as darts on a board in the WAL section. Now pack 16 socks per drawer and charge for whole drawers. Early on, every grab costs 16 socks. Once every drawer has been opened at least once, both schemes pay for the whole dresser and the gap vanishes.</div>
 <h3>Postgres writes more than you do</h3>
 <p>Even on a quiet branch, Postgres writes to disk for background bookkeeping your application never explicitly requested:</p>
 <ul>
@@ -578,8 +587,11 @@ aside.sidebar p:last-child{margin-bottom:0}
 <li><b>Vacuum and freezing</b> rewrite pages your application hasn't queried in days.</li>
 <li><b>Checkpoints</b> flush every dirty page sitting in <code>shared_buffers</code> down to storage, turning buffered memory edits into copy-on-write splits.</li>
 </ul>
-<p>One crucial operational rule applies to live snapshots: a filesystem snapshot of a running cluster must capture the entire data directory, <code>pg_wal</code>, and every tablespace at the exact same atomic instant.</p>
-<p>If your storage cannot snapshot all of them atomically, follow Postgres's continuous-archiving base-backup workflow instead: enable WAL archiving, call <code>pg_backup_start</code> and keep that session open, copy all required files, call <code>pg_backup_stop</code> on the same session, write out its <code>backup_label</code> and <code>tablespace_map</code> files, and retain every needed WAL segment. Calling those two functions alone never makes an inconsistent snapshot safe. See <a href="https://www.postgresql.org/docs/19/backup-file.html">file-system backup</a> and the <a href="https://www.postgresql.org/docs/19/continuous-archiving.html#BACKUP-LOWLEVEL-BASE-BACKUP">low-level base-backup procedure</a>.</p>
+<p>One crucial operational rule applies to live snapshots: a filesystem snapshot of a running cluster must capture the entire data directory, <code>pg_wal</code>, and every tablespace at the exact same atomic instant. If your storage cannot snapshot all of them atomically, use Postgres's continuous-archiving base-backup procedure instead.</p>
+<details class="aside"><summary>From the source <span>· saturation formula and non-atomic backup steps</span></summary><div>
+<div class="eq">distinct units copied after n random writes ≈ U(1 − e<sup>−n/U</sup>), where U = hot_set / copy_unit</div>
+<p>When storage cannot snapshot the data directory, <code>pg_wal</code>, and every tablespace atomically, enable WAL archiving, call <code>pg_backup_start</code> and keep that session open, copy all required files, call <code>pg_backup_stop</code> on the same session, write out its <code>backup_label</code> and <code>tablespace_map</code> files, and retain every needed WAL segment. Calling those two functions alone never makes an inconsistent snapshot safe. See <a href="https://www.postgresql.org/docs/19/backup-file.html">file-system backup</a> and the <a href="https://www.postgresql.org/docs/19/continuous-archiving.html#BACKUP-LOWLEVEL-BASE-BACKUP">low-level base-backup procedure</a>.</p>
+</div></details>
 </div>
 <div class="tool" aria-live="polite">
 <h3>Copy-on-write branch growth</h3>
@@ -879,7 +891,7 @@ const drawX=()=>{
     $('xSub').textContent=`${fmt(r.peak/K.XSTOP*100,1)}% of the way to the stop limit · anti-wraparound vacuum every ~${dur(Math.max(Dh*3600,(fma-K.FMIN-rate*Dh*3600)/rate+Dh*3600))} · ${big(rate*Dh*3600)} IDs burned per vacuum`}
   const c=chart(xSvg,{x0:0,x1:horizon,y0:0,y1:2.3e9,yt:[0,0.5e9,1e9,1.5e9,2e9],yl:v=>fmt(v/1e9,1)+'B',xt:[0,horizon/4,horizon/2,3*horizon/4,horizon],xl:v=>v===0?'0':dur(v),m:{l:40}});if(!c)return;
   let s=c.s;
-  [[fma,'freeze_max_age','var(--c4)'],[K.FAILSAFE,'failsafe 1.6B','var(--c4)'],[K.XSTOP,'stop: 3M left','var(--c2)']].forEach(([v,l,col])=>{if(v>2.3e9)return;s+=`<line x1="${c.m.l}" x2="${c.W-c.m.r}" y1="${c.Y(v).toFixed(1)}" y2="${c.Y(v).toFixed(1)}" stroke="${col}" stroke-dasharray="5 4"/><text x="${c.W-c.m.r-4}" y="${(c.Y(v)-6).toFixed(1)}" text-anchor="end">${l}</text>`});
+  [[fma,'freeze_max_age','var(--muted)'],[K.FAILSAFE,'failsafe 1.6B','var(--c4)'],[K.XWARN,'warn: 100M left','var(--c4)'],[K.XSTOP,'stop: 3M left','var(--c2)']].forEach(([v,l,col])=>{if(v>2.3e9)return;s+=`<line x1="${c.m.l}" x2="${c.W-c.m.r}" y1="${c.Y(v).toFixed(1)}" y2="${c.Y(v).toFixed(1)}" stroke="${col}" stroke-dasharray="5 4"/><text x="${c.W-c.m.r-4}" y="${(c.Y(v)-6).toFixed(1)}" text-anchor="end">${l}</text>`});
   s+=`<path d="${path(r.pts.filter(p=>p[0]<=horizon),c.X,c.Y)}" fill="none" stroke="${xBlocked?'var(--c2)':'var(--c6)'}" stroke-width="3" stroke-linejoin="round"/>`;
   xSvg.innerHTML=s;
 };
@@ -935,7 +947,7 @@ watch(wSvg,drawW);
 
 /* ===== 5. planner ===== */
 const pSvg=$('pSvg');let pRand=false,pBase=1;
-chipset($('pMode'),['Same direction','Random direction'],0,i=>{pRand=i===1;drawP()});
+chipset($('pMode'),['Same direction','Random direction'],0,i=>{pRand=i===1;pBase=1;drawP()});
 const errAt=(k,q,rand)=>{
   if(!rand)return q**k;
   const xs=[];
@@ -953,7 +965,7 @@ const drawP=()=>{
   $('pkO').textContent=k;$('pqO').textContent=fmt(q,1)+'×';$('ptO').textContent=big(tr);
   const e=pBase*errAt(k,q,pRand);
   $('pV').textContent='×'+(e>=1e4?big(e):fmt(e,e<10?1:0));
-  $('pTag').textContent=pRand?'95th-percentile error':'estimate error at the top';
+  $('pTag').textContent=(pBase>1?pBase+'× initial scan miss · ':'')+(pRand?'95th-percentile error':'estimate error at the top');
   const est=tr/e;
   $('pSub').textContent=`The planner expects ${est<1?'1 row (rounded up)':big(Math.round(est))+' rows'} where ${big(tr)} arrive. ${est<=10&&tr>=1000?'Estimates this small invite nested loops, which then run '+big(tr)+' inner scans.':'Hash and merge joins tolerate this better than nested loops.'}`;
   const ymax=10**Math.max(2,Math.ceil(Math.log10(pBase*Math.max(errAt(12,q,false),errAt(12,q,true),10)))),yt=[];for(let v=1;v<=ymax;v*=10**Math.max(1,Math.ceil(Math.log10(ymax)/5)))yt.push(v);
@@ -975,7 +987,7 @@ const memModel=o=>{const sb=o.ram*0.25,priv=o.conns*o.base,wb=o.conns*o.workers*
 window.PGM.memModel=memModel;
 const drawM=()=>{
   const MB=2**20,conns=Math.round(10**+$('mc').value),wm=2**+$('mw').value*MB,sorts=+$('ms').value,hashes=+$('mh').value,workers=+$('mp').value,base=+$('mb').value*MB,ram=2**+$('mr').value*2**30;
-  $('mcO').textContent=fmt(conns);$('mwO').textContent=human(wm);$('msO').textContent=sorts;$('mhO').textContent=hashes;$('mpO').textContent=workers;$('mbO').textContent=$('mb').value+' MB';$('mrO').textContent=human(ram);
+  $('mcO').textContent=fmt(conns);$('mwO').textContent=human(wm);$('msO').textContent=sorts;$('mhO').textContent=hashes;$('mpO').textContent=workers;$('mbO').textContent=$('mb').value+' MiB';$('mrO').textContent=human(ram);
   const m=memModel({conns,wm,sorts,hashes,workers,base,ram});
   $('mV').textContent=human(m.total);$('mTag').textContent=m.total>ram?'worst case: over RAM':'worst case: fits';$('mTag').className='tag'+(m.total>ram?' bad':'');
   $('mSub').textContent=`${fmt(m.total/ram*100)}% of ${human(ram)} RAM · ${fmt(conns*(1+workers))} processes · each query may claim ${human((sorts+hashes*2)*wm*(1+workers))} of work memory`;
@@ -1014,8 +1026,8 @@ const drawBr=()=>{
   const t0=60,t1=7776000,ys=[];
   const fn=(tt,gg)=>Math.max(1,cow(hot,gg,w*tt,bApp,sides));
   const ymax=Math.max(fn(t1,g),fn(t1,8),sides*w*t1*REC,hot)*1.5,ymin=Math.max(1,Math.min(fn(t0,8),sides*w*t0*REC)/2);
-  const lo=Math.floor(Math.log10(ymin)),hi=Math.ceil(Math.log10(ymax)),step=Math.max(1,Math.ceil((hi-lo)/5));for(let e=lo;e<=hi;e+=step)ys.push(10**e);
-  const c=chart(bSvg,{x0:t0,x1:t1,xlog:1,y0:10**lo,y1:10**hi,ylog:1,xt:[60,3600,86400,604800,7776000],xl:v=>v===60?'1 min':v===3600?'1 h':v===86400?'1 day':v===604800?'1 week':'90 days',yt:ys,yl:v=>si(v)});if(!c)return;
+  const lo=Math.floor(Math.log2(ymin)/10)*10,hi=Math.ceil(Math.log2(ymax)/10)*10,step=Math.max(10,Math.ceil((hi-lo)/50)*10);for(let e=lo;e<=hi;e+=step)ys.push(2**e);
+  const c=chart(bSvg,{x0:t0,x1:t1,xlog:1,y0:2**lo,y1:2**hi,ylog:1,xt:[60,3600,86400,604800,7776000],xl:v=>v===60?'1 min':v===3600?'1 h':v===86400?'1 day':v===604800?'1 week':'90 days',yt:ys,yl:v=>human(v,0)});if(!c)return;
   const P=gg=>{const a=[];for(let i=0;i<=80;i++){const tt=t0*(t1/t0)**(i/80);a.push([tt,fn(tt,gg)])}return a};
   const D=[];for(let i=0;i<=80;i++){const tt=t0*(t1/t0)**(i/80);D.push([tt,Math.max(1,sides*w*tt*REC)])}
   let s=c.s;
@@ -1023,7 +1035,7 @@ const drawBr=()=>{
   s+=`<path d="${path(D,c.X,c.Y)}" fill="none" stroke="var(--c1)" stroke-width="2" stroke-dasharray="5 4"/>`;
   s+=`<path d="${path(P(8),c.X,c.Y)}" fill="none" stroke="var(--c6)" stroke-width="${g>8?2:3}"/>`;
   if(g>8)s+=`<path d="${path(P(g),c.X,c.Y)}" fill="none" stroke="var(--c2)" stroke-width="3"/>`;
-  s+=dot(c.X(t),c.Y(Math.max(10**lo,v)),g>8?'var(--c2)':'var(--c6)');
+  s+=dot(c.X(t),c.Y(Math.max(2**lo,v)),g>8?'var(--c2)':'var(--c6)');
   bSvg.innerHTML=s;
 };
 ['bh','bw','bt'].forEach(i=>$(i).addEventListener('input',drawBr));
