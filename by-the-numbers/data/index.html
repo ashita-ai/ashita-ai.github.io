@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Data by the Numbers | Ashita AI</title>
+<link rel="icon" href="/assets/images/favicon.ico">
+<link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
+<meta name="description" content="Data systems run on latency ladders, columnar compression, single-node NVMe speed, the memory-bandwidth roofline, and AI training corpus limits. Push hardware crossovers, Parquet scans, and the 300T-token ceiling.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;
+--paper:#F5F4F0;--card:#FFFFFF;
+--ink:#14151B;--muted:#525565;
+--line:#D8D8E0;
+--accent:#3344B5;--navy:#1F2766;--night:#0F111A;
+--c1:#3344B5;--c2:#C95D14;--c3:#1E7D54;--c4:#76389E;--c5:#0E7488;--c6:#B53348;
+--cobalt:#263496;--amber-t:#9E470A;--emerald-t:#166140;--violet-t:#5B267D;
+--soft:#E9ECFA;--sand:#FCF3EA;
+--display:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+--body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+--font-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;padding-top:env(safe-area-inset-top,0px);background:var(--paper);color:var(--ink);font:16.5px/1.62 var(--body);overflow-x:clip}
+h1,h2,h3{font-family:var(--font-mono);font-weight:600;letter-spacing:-.02em;line-height:1.25;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(26px,5vw,38px)}
+h2{font-size:clamp(20px,3.4vw,25px)}
+h3{font-size:17px;margin-top:1.4em;letter-spacing:-.01em}
+.tool h3.ttl{margin:0}
+p,ul,ol{max-width:68ch;margin:0 0 1em}
+ul,ol{padding-left:1.2em}li{margin-bottom:.45em}
+a{color:var(--accent);text-underline-offset:3px}
+code,.mono,.big,output,td.n,.kv dd,.eq{font-family:var(--mono);font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.gutter{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.site-nav{max-width:1240px;margin:0 auto;padding:1rem 0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.site-nav img{height:64px;width:auto;display:block}
+.site-nav ul{list-style:none;margin:0 0 0 auto;padding:0;display:flex;gap:1.5rem;flex-wrap:wrap;max-width:none}
+.site-nav li{margin:0}
+.site-nav a{color:#000;font-family:var(--font-mono);font-size:14px;font-weight:500;text-decoration:underline}
+.site-nav a:hover{color:var(--accent)}
+.band{padding-block:clamp(34px,4.8vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));border-top:1px solid var(--line)}
+header.band#top{border-top:0;padding-top:clamp(20px,3vw,36px)}
+section.alt{background:var(--card)}
+.wrap{max-width:1240px;margin:0 auto}
+.series{font:500 12px/1.4 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 12px;max-width:none}
+.series a{color:var(--accent);text-decoration:underline}
+.htop{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px 52px;align-items:end}
+.deck{font-size:18px;line-height:1.55;margin:0 0 14px}
+.disc{font-size:14.5px;line-height:1.5;color:var(--muted);border-left:3px solid var(--c1);padding:2px 0 2px 12px;margin:0;max-width:62ch}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}
+.stat{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--c1);border-radius:10px;padding:12px 14px}
+.stat.hot{border-top-color:var(--c2)}
+.stat.ai{border-top-color:var(--c4)}
+.stat b{display:block;font:600 clamp(21px,2.4vw,26px)/1.15 var(--mono);white-space:nowrap}
+.stat span{display:block;font-size:13.5px;line-height:1.45;color:var(--muted);margin-top:4px}
+/* Bus Telemetry Hero Band */
+.bus-hero{background:linear-gradient(180deg,#0f111a 0%,#171a2b 100%);color:#e8eaf6;padding:26px max(5vw,16px) 24px;border-block:1px solid #282d4a}
+.bus-hero .wrap{display:grid;grid-template-columns:minmax(0,1.34fr) minmax(0,1fr);gap:22px 40px;align-items:center}
+.bus-hero h2{color:#ffffff;font-size:clamp(18px,2.2vw,22px);margin:0 0 6px}
+.bus-hero p{color:#b1b7d4;font-size:14.5px;margin:0 0 10px;max-width:none}
+.bus-hero .big{font-size:clamp(32px,4.2vw,46px);color:#f39c4b;line-height:1.05}
+.bus-hero .lab{font-size:14px;color:#d0d5ec;margin:4px 0 12px}
+.bus-box{background:#090b12;border:1px solid #293052;border-radius:12px;padding:12px;background-image:radial-gradient(rgba(130,148,255,.16) 1px,transparent 1px);background-size:18px 18px}
+.bus-box svg{display:block;width:100%;height:265px;overflow:visible}
+.bus-hero .ctl label{color:#d0d5ec}
+.bus-hero .ctl output{color:#ffffff}
+.bus-hero input[type=range]{accent-color:#f39c4b}
+.bus-hero button{background:transparent;color:#e8eaf6;border-color:#353d66}
+.bus-hero button:hover{border-color:#8b9bff}
+.bus-hero button[aria-pressed=true]{background:#8b9bff;color:#090b12;border-color:#8b9bff}
+/* nav */
+nav.toc{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding-inline:max(5vw,16px)}
+nav.toc .wrap{display:flex;gap:2px;overflow-x:auto;padding:7px 0;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;font-size:14.5px;padding:10px 10px;border-radius:8px;color:var(--muted);min-height:44px;display:flex;align-items:center}
+nav.toc a:hover,nav.toc a.on{color:var(--ink);background:var(--card)}
+nav.toc a.on{box-shadow:inset 0 -2px 0 var(--c1)}
+/* sections */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:clamp(24px,4vw,56px);align-items:start}
+@media(min-width:1001px){.two>.tool{position:sticky;top:64px}}
+.part{font:500 13px var(--mono);color:var(--cobalt);margin:0 0 4px;letter-spacing:.02em}
+.eq{font-size:15px;background:var(--soft);border-left:3px solid var(--c1);padding:10px 14px;border-radius:0 8px 8px 0;margin:0 0 1em;overflow-x:auto;max-width:68ch;line-height:1.55}
+details.aside{border-left:3px solid var(--line);padding:2px 0 2px 14px;margin:0 0 1em;max-width:68ch;font-size:15.5px}
+details.aside summary{cursor:pointer;font-weight:600;color:var(--accent);min-height:44px;display:flex;align-items:center}
+details.aside[open] summary{margin-bottom:4px}
+.flag{display:inline-block;font:600 12px/1.6 var(--body);padding:0 7px;margin-left:4px;border-radius:999px;border:1px solid currentColor;color:var(--amber-t);white-space:nowrap;vertical-align:1px}
+aside.sidebar{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:0 10px 10px 0;padding:13px 16px;margin:1.1em 0 1.3em;max-width:66ch;font-size:14.5px;line-height:1.58}
+.alt aside.sidebar{background:var(--paper)}
+aside.sidebar .sb-k{font:600 11.5px/1.3 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+aside.sidebar dl{margin:0;display:grid;gap:7px}
+aside.sidebar .sb-row{margin:0}
+aside.sidebar dt{display:inline;font-weight:600;color:var(--ink)}
+aside.sidebar dt::after{content:": ";color:var(--muted);font-weight:400}
+aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
+/* tools */
+.tool{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,2.2vw,22px);display:grid;gap:12px}
+.alt .tool{background:var(--paper)}
+.ttl{font:600 17px var(--display);margin:0}
+.res{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}
+.big{font-size:clamp(30px,4.2vw,44px);font-weight:500;letter-spacing:-.03em;line-height:1.05;white-space:nowrap;color:var(--cobalt)}
+.tag{font-weight:600;font-size:15px}
+.sub{color:var(--muted);font-size:14.5px;margin:0}
+.fig{position:relative;height:230px}
+.fig.s{height:175px}
+.fig.t{height:255px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+svg text{font:12px var(--body);fill:var(--muted);paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+.alt svg text{stroke:var(--paper)}
+svg text.k{fill:var(--ink);font-weight:600}
+svg .g{stroke:var(--line)}
+.ctl{display:grid;grid-template-columns:minmax(0,11.8em) minmax(0,1fr) 6.2em;align-items:center;gap:0 12px}
+.ctl label{font-size:14.5px;line-height:1.3}
+.ctl output{text-align:right;font-size:14px;white-space:nowrap}
+input[type=range]{width:100%;height:40px;accent-color:var(--c1);cursor:pointer;margin:0}
+.pre{display:flex;flex-wrap:wrap;gap:8px}
+button{font:500 14px var(--body);padding:9px 13px;min-height:42px;border-radius:9px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.alt button{background:var(--card)}
+button:hover{border-color:var(--accent)}
+button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:10px;border-top:1px solid var(--line);padding-top:12px;margin:0}
+.kv dt{font-size:12px;color:var(--muted);margin-bottom:2px}
+.kv dd{margin:0;font-size:17px;font-weight:500;line-height:1.25}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted)}
+.leg span{display:inline-flex;align-items:center;gap:6px}
+.leg i{width:12px;height:3px;border-radius:2px;display:inline-block}
+.note{font-size:13px;color:var(--muted);margin:0;line-height:1.45}
+/* bars */
+.rows{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:minmax(0,11.5em) minmax(0,1fr) 5.8em;gap:10px;align-items:center;font-size:14px}
+.row span{color:var(--muted);line-height:1.25}
+.bar{height:12px;background:var(--line);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px}
+.row em{font:500 13.5px var(--mono);text-align:right;white-space:nowrap}
+/* practice, timeline, cards, sources */
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+details.pq{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px}
+.alt details.pq{background:var(--paper)}
+details.pq summary{cursor:pointer;font-weight:600;list-style:none;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+details.pq summary::-webkit-details-marker{display:none}
+details.pq summary::after{content:"Show";font:500 13px var(--mono);color:var(--accent);flex:none}
+details.pq[open] summary::after{content:"Hide"}
+details.pq p{margin:10px 0 0;font-size:15.5px;border-top:1px solid var(--line);padding-top:10px;max-width:none}
+.tl{list-style:none;padding:0;margin:0;display:grid;gap:14px;max-width:74ch}
+.tl li{display:grid;grid-template-columns:86px minmax(0,1fr);gap:14px;padding-top:14px;border-top:1px solid var(--line)}
+.tl li:first-child{border-top:0;padding-top:0}
+.tl b{font:500 14px var(--mono);color:var(--cobalt);padding-top:2px;white-space:nowrap}
+.tl strong{display:block;margin-bottom:2px}
+.tl p{margin:0;font-size:15px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.alt .card{background:var(--paper)}
+.card h3{margin:0 0 6px;font-size:16.5px}
+.card p{margin:0;font-size:15px}
+.books p{max-width:70ch;margin:0 0 12px}
+.src{list-style:none;padding:0;margin:0;display:grid;gap:8px;max-width:none;font-size:14.5px}
+.src li{margin:0}
+.verified{font:500 12.5px/1.4 var(--mono);color:var(--muted);margin:14px 0 0;max-width:none}
+.more{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;margin:14px 0 0;max-width:none}
+.more .grp{flex-basis:100%;font:600 11.5px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:8px}
+.more .grp:first-child{margin-top:0}
+.site-foot{border-top:1px solid #000;padding-block:2rem;margin-top:0;background:var(--paper)}
+.site-foot .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px}
+.site-foot p{margin:0;max-width:none}
+.site-foot a{color:var(--accent)}
+@media(max-width:1000px){.htop,.two,.bus-hero .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.stats{grid-template-columns:minmax(0,1fr)}.ctl{grid-template-columns:minmax(0,1fr) 5.8em;gap:0 8px}.ctl label{grid-column:1/-1}.row{grid-template-columns:minmax(0,1fr) 5.4em}.row span{grid-column:1/-1}.tl li{grid-template-columns:minmax(0,1fr);gap:2px}.big{font-size:clamp(26px,8vw,36px)}}
+</style>
+</head>
+<body>
+<header class="gutter"><div class="site-nav">
+  <a href="/" style="border:none"><img src="/assets/images/ashita.jpg" alt="Ashita AI"></a>
+  <ul>
+    <li><a href="/">Home</a></li>
+    <li><a href="/blog/">Blog</a></li>
+    <li><a href="/by-the-numbers/">By the Numbers</a></li>
+    <li><a href="/about/">About</a></li>
+    <li><a href="/contact/">Contact</a></li>
+  </ul>
+</div></header>
+
+<header class="band" id="top"><div class="wrap">
+  <p class="series"><a href="/by-the-numbers/">By the Numbers</a> &middot; Software</p>
+  <div class="htop">
+    <div>
+      <h1>Data by the Numbers</h1>
+      <p class="deck">Data engineering runs on six hard physical numbers: an eight-order-of-magnitude latency ladder, columnar I/O pruning, single-node NVMe speed outgrowing most company datasets, the memory-bandwidth roofline, petabyte transport limits, and a ~300-trillion-token ceiling on public human web text for AI.</p>
+      <p class="disc">Every model below turns hardware specs, warehouse telemetry, and AI scaling papers into live calculators. Hardware numbers reflect modern 2025&ndash;2026 server specs (DDR5, PCIe Gen5 NVMe, HBM3e, 10&ndash;400 GbE).</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>1 ns &rarr; 50 ms</b><span>50,000,000&times; gap from L1 cache to cloud object storage</span></div>
+      <div class="stat hot"><b>&lt; 100 MB</b><span>median analytical scan in BigQuery &amp; Redshift fleets</span></div>
+      <div class="stat"><b>9.3 days</b><span>to push 1 PB across a saturated 10 Gbps fiber link</span></div>
+      <div class="stat ai"><b>~300T tokens</b><span>Epoch AI median effective pool of public human web text</span></div>
+    </div>
+  </div>
+</div></header>
+
+<!-- BUS TELEMETRY HERO: LATENCY & BANDWIDTH LADDER -->
+<section class="bus-hero" id="ladder"><div class="wrap">
+  <div class="bus-box">
+    <svg id="hSvg" role="img" aria-label="Logarithmic hardware latency and transfer-time ladder from L1 cache to S3 object storage"></svg>
+  </div>
+  <div>
+    <h2>The eight-order-of-magnitude ladder</h2>
+    <p>Reading one tiny value from cloud storage takes roughly 50,000,000&times; longer than reading from L1 cache. Scale 1 nanosecond to 1 human second, and a single S3 request takes 1.6 years. Now slide the payload size up to see bandwidth overtake latency.</p>
+    <div class="big" id="hBig">1.58 yrs</div>
+    <div class="lab" id="hLab">S3 total read wait when 1 ns = 1 human second (50.0 ms real)</div>
+    <div class="ctl"><label for="hSize">Payload read size</label><input id="hSize" type="range" min="0" max="9" step="1" value="0"><output id="hSizeO">64 B</output></div>
+    <div class="pre" style="margin-top:8px">
+      <button type="button" data-h="human" aria-pressed="true">Human scale (1 ns = 1 s)</button>
+      <button type="button" data-h="real" aria-pressed="false">Real hardware time</button>
+    </div>
+    <p id="hSub" style="margin-top:10px;font-size:13.5px;color:#b8bfdb">At 64 B: L1 = 1.1 ns (1 s) | RAM = 100 ns (1.7 min) | NVMe = 50 us (13.9 hrs) | S3 = 50.0 ms (1.58 yrs).</p>
+  </div>
+</div></section>
+
+<nav class="toc" aria-label="Sections"><div class="wrap">
+  <a href="#ladder" class="on">Latency ladder</a>
+  <a href="#growth">Zettabytes &amp; FedEx</a>
+  <a href="#columnar">Row vs. Parquet</a>
+  <a href="#single">Big Data shrank</a>
+  <a href="#roofline">Memory wall</a>
+  <a href="#corpus">AI data wall</a>
+  <a href="#practice">Practice</a>
+  <a href="#changed">What changed</a>
+  <a href="#open">Open questions</a>
+  <a href="#sources">Sources</a>
+</div></nav>
+
+<main>
+<!-- 1 -->
+<section class="band" id="growth"><div class="wrap two">
+<div>
+  <p class="part">Part 1 &middot; Data growth &amp; transport physics</p>
+  <h2>180 zettabytes created, ~13 stored, and why FedEx beats fiber</h2>
+  <p>Industry reports routinely headline that humanity creates roughly <b>150 to 180 zettabytes</b> (1 ZB = 1 billion terabytes) of data every year. That number sounds apocalyptic until you check IDC&rsquo;s companion metric, installed global storage capacity (<i>StorageSphere</i>), which sits near <b>13 zettabytes</b>.</p>
+  <p>Over <b>90% of created bytes are ephemeral</b>: streaming Netflix frames, security camera loops overwritten every week, cellular packets, and temporary CDN caches. Actual durable storage still grows rapidly (roughly 20% to 25% per year), mostly on spinning hard drives and NAND flash, yet the world&rsquo;s permanent archive is more than ten times smaller than the headline creation number.</p>
+  <p>Once a dataset actually reaches petabyte scale, network physics takes over. A saturated 10 Gbps link carries <code>1.25 GB/s</code> (ignoring TCP overhead). Moving 1 petabyte (<code>1,000 TB</code>) takes <b>800,000 seconds: 9.26 full days</b>. Packing fifty 20 TB drives into a padded overnight shipping box delivers 1 PB in 24 hours, equivalent to a <b>92.6 Gbps</b> link.</p>
+  <div class="eq">Transfer time (days) = (Petabytes &times; 8,000,000 Gb) &divide; (Link Gbps &times; 86,400 s/day)</div>
+</div>
+<div class="tool">
+  <h3 class="ttl">Petabyte transport: fiber vs. shipping drives</h3>
+  <div class="res"><span class="big" id="gBig">9.3 days</span><span class="tag">over fiber (vs. 1.0 day FedEx)</span></div>
+  <p class="sub" id="gSub">Moving 1.0 PB over a 10 Gbps link takes 9.3 days at 100% utilization; overnight shipping of 50 drives (20 TB each) delivers an effective 93 Gbps.</p>
+  <div class="fig s"><svg id="gSvg" role="img" aria-label="Proportional comparison of 180 ZB annual created data vs 13 ZB installed storage capacity"></svg></div>
+  <div class="rows" id="gRows"></div>
+  <div class="ctl"><label for="gPb">Dataset size (PB)</label><input id="gPb" type="range" min="0.1" max="5.0" step="0.1" value="1.0"><output id="gPbO">1.0 PB</output></div>
+  <div class="ctl"><label for="gGbps">Network link (Gbps)</label><input id="gGbps" type="range" min="1" max="200" step="1" value="10"><output id="gGbpsO">10 Gbps</output></div>
+  <dl class="kv" id="gKv"></dl>
+  <p class="note">Uses decimal PB (10<sup>15</sup> bytes = 8,000,000 Gb) and ideal 100% link utilization. Overnight shipping assumes 24h transit using 20 TB HDDs (~0.67 kg each).</p>
+</div>
+</div></section>
+
+<!-- 2 -->
+<section class="band alt" id="columnar"><div class="wrap two">
+<div>
+  <p class="part">Part 2 &middot; Storage layout</p>
+  <h2>Why columnar Parquet beats row storage by 100&times; on analytics</h2>
+  <p>Transactional databases like <a href="/by-the-numbers/postgres/">Postgres</a> store rows together on 8 KiB pages so fetching one user record takes a single disk read. Analytical queries do the opposite: they read 3 columns across 500 million rows.</p>
+  <p>Store a 100-column table row by row (CSV, JSON, or a row heap), and disk I/O must drag all 97 unwanted columns through memory just to sum <code>revenue</code> by <code>country</code>. Transpose the table into <b>columnar files</b> (Apache Parquet or Apache Arrow), and two multipliers stack on top of each other:</p>
+  <ul>
+    <li><b>Column pruning:</b> Touch only the 3 requested columns (33&times; fewer raw bytes read).</li>
+    <li><b>Homogeneous compression:</b> Putting identical data types side by side (especially sorted timestamps, enums, or country codes) lets Run-Length Encoding (RLE), delta encoding, and dictionary coding shrink each column by <b>4&times; to 12&times;</b> (see <a href="/by-the-numbers/information/">Information Theory</a>).</li>
+  </ul>
+  <div class="eq">I/O Speedup = (Total Columns &divide; Queried Columns) &times; Columnar Compression Ratio</div>
+  <aside class="sidebar">
+    <p class="sb-k">Format cheat sheet</p>
+    <dl>
+      <div class="sb-row"><dt>Row-major (Postgres heap / CSV)</dt><dd>Fast single-row inserts and lookups; terrible for wide analytical scans.</dd></div>
+      <div class="sb-row"><dt>Columnar on disk (Parquet)</dt><dd>Groups rows into ~128 MB row groups, then stores each column contiguously with min/max zone maps for skipping entire chunks.</dd></div>
+      <div class="sb-row"><dt>Columnar in RAM (Apache Arrow)</dt><dd>Zero-copy in-memory column arrays designed for CPU SIMD vector registers.</dd></div>
+    </dl>
+  </aside>
+</div>
+<div class="tool">
+  <h3 class="ttl">Disk blocks read: Row heap vs. Parquet</h3>
+  <div class="res"><span class="big" id="cBig">200&times;</span><span class="tag">less data read from storage</span></div>
+  <p class="sub" id="cSub">Querying 3 of 100 columns on a 1,000 GB raw table reads 1,000 GB in row format vs. 5.0 GB in compressed Parquet (6&times; compression).</p>
+  <div class="fig s"><svg id="cSvg" role="img" aria-label="Visual comparison of physical storage blocks read in row-major layout versus columnar Parquet layout"></svg></div>
+  <div class="ctl"><label for="cTot">Table width (columns)</label><input id="cTot" type="range" min="10" max="200" step="10" value="100"><output id="cTotO">100 cols</output></div>
+  <div class="ctl"><label for="cNeed">Columns queried</label><input id="cNeed" type="range" min="1" max="20" step="1" value="3"><output id="cNeedO">3 cols</output></div>
+  <div class="ctl"><label for="cComp">Parquet compression</label><input id="cComp" type="range" min="2" max="15" step="1" value="6"><output id="cCompO">6&times;</output></div>
+  <dl class="kv" id="cKv"></dl>
+  <p class="note">Baseline 1,000 GB uncompressed row table scanned at 5 GB/s NVMe throughput. Parquet min/max row-group skipping can multiply speedup even further on selective filters.</p>
+</div>
+</div></section>
+
+<!-- 3 -->
+<section class="band" id="single"><div class="wrap two">
+<div>
+  <p class="part">Part 3 &middot; Hardware outran dataset growth</p>
+  <h2>Why &ldquo;Big Data&rdquo; shrank back onto one machine</h2>
+  <p>In 2006, a beefy server held 16 GB of RAM and spinning disks reading at 100 MB/s. Scanning 500 GB required a Hadoop cluster of dozens of machines. Over the next twenty years, single-node hardware exploded: one cloud box now carries <b>128+ cores, 1 TB of RAM, and 12+ GB/s NVMe</b>.</p>
+  <p>Meanwhile, real enterprise analytical datasets did not grow nearly as fast as the hype claimed. Founding Google BigQuery engineer Jordan Tigani reported that roughly <b>90% of BigQuery queries scanned under 100 MB</b>. In 2024, AWS and TU Munich published the first fleet-wide telemetry analysis of Amazon Redshift (<i>Why TPC Is Not Enough</i>, VLDB 2024, ~500 million queries), confirming the exact same heavy tail: most tables are small, median query runtime is ~100 ms, and almost all day-to-day analytics fit comfortably on a single node.</p>
+  <p>Distributed clusters pay a fixed tax on every query: job scheduling, query planning, serialization, and network shuffle across nodes. Below the crossover point, adding 16 servers actually makes your query <b>slower</b> than running DuckDB, Polars, or ClickHouse on one fast machine.</p>
+  <div class="eq">T<sub>single</sub> = 5 ms + Size / BW<sub>node</sub> &nbsp; vs. &nbsp; T<sub>cluster</sub> = 1,500 ms + Size / (N &times; BW<sub>eff</sub>) + Shuffle</div>
+</div>
+<div class="tool">
+  <h3 class="ttl">Single NVMe node vs. distributed cluster</h3>
+  <div class="res"><span class="big" id="sBig">2.8 s vs 10.0 s</span><span class="tag">cluster wins above 17 GB</span></div>
+  <p class="sub" id="sSub">At 100 GB scanned, a 16-node cluster (2.8 s) beats one 10 GB/s node (10.0 s). Below 17 GB, one box wins.</p>
+  <div class="fig"><svg id="sSvg" role="img" aria-label="Log-log runtime crossover chart comparing a single NVMe node against a distributed cluster across dataset sizes"></svg></div>
+  <div class="leg"><span><i style="background:var(--c3)"></i>Single NVMe node (10 GB/s)</span><span><i style="background:var(--c1)"></i>Distributed cluster</span></div>
+  <div class="ctl"><label for="sGb">Data scanned (log)</label><input id="sGb" type="range" min="-1" max="4" step="0.25" value="2"><output id="sGbO">100 GB</output></div>
+  <div class="ctl"><label for="sNodes">Cluster nodes</label><input id="sNodes" type="range" min="4" max="64" step="4" value="16"><output id="sNodesO">16 nodes</output></div>
+  <div class="pre">
+    <button type="button" data-s="-1,16">Median BigQuery (100 MB)</button>
+    <button type="button" data-s="1,16">Dashboard (10 GB)</button>
+    <button type="button" data-s="2,16">Mid table (100 GB)</button>
+    <button type="button" data-s="4,32">True Big Data (10 TB)</button>
+  </div>
+  <dl class="kv" id="sKv"></dl>
+  <p class="note">Single node: 5 ms startup, 10 GB/s scan. Cluster: 1.5 s coordinator + shuffle startup, 5 GB/s effective net throughput per node after serialization/shuffle overhead.</p>
+</div>
+</div></section>
+
+<!-- 4 -->
+<section class="band alt" id="roofline"><div class="wrap two">
+<div>
+  <p class="part">Part 4 &middot; The memory wall</p>
+  <h2>Almost all data processing is memory-bound, not CPU-bound</h2>
+  <p>Over the past three decades, raw floating-point compute on CPUs and GPUs grew roughly <b>1,000&times; faster</b>, while memory bandwidth grew roughly 20&times; and memory latency barely budged. Computer architects call this widening gap the <b>Memory Wall</b> (Wulf &amp; McKee, 1995).</p>
+  <p>In 2009, Samuel Williams, Andrew Waterman, and David Patterson introduced the <b>Roofline Model</b> to make the bottleneck visible on one log-log graph. Every computation has an <b>Operational Intensity (I)</b>: how many math operations (FLOPs) you perform per byte fetched from memory.</p>
+  <ul>
+    <li><b>Left of the ridge point (slanted wall):</b> Your chip sits mostly idle waiting on bytes from RAM or HBM. Database filters, CSV parsing, hash joins, and single-user LLM token generation all sit deep in this memory-bandwidth trap (<code>0.5 to 5 FLOPs/byte</code>).</li>
+    <li><b>Right of the ridge point (flat roof):</b> You reuse each fetched byte hundreds of times inside cache/registers, finally saturating peak compute (dense matrix multiplication in AI training and large-batch inference).</li>
+  </ul>
+  <div class="eq">Attainable FLOP/s = min( Peak Compute , Memory Bandwidth &times; Operational Intensity )</div>
+</div>
+<div class="tool">
+  <h3 class="ttl">Interactive Roofline Model</h3>
+  <div class="res"><span class="big" id="rBig">295 FLOP/B</span><span class="tag">ridge point (bandwidth &rarr; compute)</span></div>
+  <p class="sub" id="rSub">At 3,350 GB/s memory and 989 TFLOPS peak, any kernel below 295 FLOPs/byte is strictly memory-bound: hash joins reach 0.7% of peak compute.</p>
+  <div class="fig t"><svg id="rSvg" role="img" aria-label="Log-log Roofline chart plotting memory bandwidth wall, peak compute roof, and workload positions for CSV parsing, hash joins, LLM decode, and dense matmul"></svg></div>
+  <div class="ctl"><label for="rBw">Memory bandwidth</label><input id="rBw" type="range" min="100" max="8000" step="50" value="3350"><output id="rBwO">3,350 GB/s</output></div>
+  <div class="ctl"><label for="rPeak">Peak compute (TFLOPS)</label><input id="rPeak" type="range" min="20" max="2000" step="10" value="989"><output id="rPeakO">989 TF</output></div>
+  <div class="pre">
+    <button type="button" data-r="400,20">Server CPU (DDR5)</button>
+    <button type="button" data-r="3350,989">NVIDIA H100 (FP16)</button>
+    <button type="button" data-r="8000,2000">NVIDIA B200 (FP16)</button>
+  </div>
+  <dl class="kv" id="rKv"></dl>
+  <p class="note">Workloads plotted at illustrative operational intensities: CSV parse (0.5), Hash join (2), LLM decode batch=1 (2), Dense GEMM training (400 FLOPs/byte).</p>
+</div>
+</div></section>
+
+<!-- 5 -->
+<section class="band" id="corpus"><div class="wrap two">
+<div>
+  <p class="part">Part 5 &middot; AI training corpus limits &amp; synthetic data</p>
+  <h2>The 300-trillion-token ceiling and the synthetic data fork</h2>
+  <p>For the first decade of deep learning, GPUs were the main bottleneck. Now data itself is hitting a hard planetary wall. In 2024, researchers at <b>Epoch AI</b> (Villalobos et al.) estimated the entire stock of public, human-written web text suitable for LLM training (after quality filtering and deduplication) at roughly <b>300 trillion effective tokens</b> <span class="flag">90% CI: 100T&ndash;1,000T</span>.</p>
+  <p>Frontier pretraining runs already crossed <b>15 trillion tokens</b> (Llama 3, DeepSeek-V3) and have been growing roughly <b>2.5&times; to 3&times; per year</b>. At that pace, frontier runs collide with the entire public human internet between <b>2026 and 2032</b> (Epoch AI median: ~2028). Repeating the same corpus helps only up to a point: Muennighoff et al. (NeurIPS 2023) proved that training for up to <b>4 epochs</b> matches fresh data closely, while pushing past ~16 passes delivers sharply diminishing returns.</p>
+  <p>That leaves AI labs at a mathematical fork on <b>synthetic data</b>:</p>
+  <ul>
+    <li><b>Uncurated recursive generation (Model Collapse):</b> Shumailov et al. (<i>Nature</i>, 2024) showed that blindly training generation <code>n+1</code> on raw outputs of generation <code>n</code> clips rare tail events each cycle, driving variance toward zero until outputs degenerate.</li>
+    <li><b>Verified synthetic data (Code, Math, RL):</b> When an external verifier (a compiler, unit tests, proof checker, or simulator) discards wrong generations and keeps only verified solutions, synthetic data breaks out of the human text ceiling without collapsing.</li>
+  </ul>
+  <div class="eq">Effective Corpus = Unique Human Tokens &times; (1 + 3 &times; (1 &minus; e<sup>&minus;(E&minus;1)/3</sup>)) + Verified Synthetic Tokens</div>
+</div>
+<div class="tool">
+  <h3 class="ttl">Frontier training runs vs. human web ceiling</h3>
+  <div class="res"><span class="big" id="aBig">2027</span><span class="tag">projected human-text wall</span></div>
+  <p class="sub" id="aSub">At 2.5&times;/yr token growth and 4-epoch reuse (2.90&times; multiplier = 290T effective tokens), frontier runs hit the human web ceiling around 2027.</p>
+  <div class="fig t"><svg id="aSvg" role="img" aria-label="Log-scale projection of frontier LLM training token demand crossing Epoch AI's 300 trillion public human text ceiling"></svg></div>
+  <div class="leg"><span><i style="background:var(--c4)"></i>Frontier run tokens</span><span><i style="background:var(--c2)"></i>Effective human web ceiling</span><span><i style="background:var(--c3)"></i>With verified synthetic</span></div>
+  <div class="ctl"><label for="aGrow">Annual token growth</label><input id="aGrow" type="range" min="1.5" max="4.0" step="0.1" value="2.5"><output id="aGrowO">2.5&times;/yr</output></div>
+  <div class="ctl"><label for="aEp">Human data epochs</label><input id="aEp" type="range" min="1" max="16" step="1" value="4"><output id="aEpO">4 epochs</output></div>
+  <div class="pre">
+    <button type="button" id="aSynBtn" aria-pressed="false">Verified synthetic expansion: OFF</button>
+    <button type="button" data-a="2.5,4,0">Epoch AI baseline</button>
+    <button type="button" data-a="3.2,4,1">Overtraining + RL synth</button>
+  </div>
+  <dl class="kv" id="aKv"></dl>
+  <p class="note">Starts from 2024 frontier ~15T tokens against ~100T unique high-quality public human tokens (reaching ~290T&ndash;300T effective tokens near 4 epochs per Muennighoff et al. &amp; Epoch AI; shaded band = 100T&ndash;1,000T uncertainty).</p>
+</div>
+</div></section>
+
+<!-- 6 -->
+<section class="band alt" id="practice"><div class="wrap">
+  <p class="part">Part 6 &middot; Practice</p>
+  <h2>Three quick estimates</h2>
+  <div class="grid3">
+    <details class="pq"><summary>If you scale 1 nanosecond (an L1 cache hit) up to 1 human second, roughly how long does a 50 ms cloud object-storage read take?</summary><p>50 milliseconds is 50,000,000 nanoseconds. Divide 50,000,000 seconds by 31,557,600 seconds/year and you get <b>~1.58 years</b>. That is why chatty loops issuing thousands of tiny sequential S3 calls stall.</p></details>
+    <details class="pq"><summary>You need 3 columns from a 100-column, 1 TB raw table. Roughly how much data does a Parquet engine read if column compression averages 6&times;?</summary><p>Column pruning cuts raw data from 1,000 GB to <b>30 GB</b> (3/100). Six-fold columnar compression shrinks those 30 GB down to just <b>5.0 GB</b> on disk (a <b>200&times;</b> I/O reduction), which one NVMe SSD scans in ~1 second.</p></details>
+    <details class="pq"><summary>Why does training on your own model&rsquo;s raw web text degrade quality while training on model-generated math and code proofs improves it?</summary><p>Raw recursive generation loses rare tail information at every step (Shumailov&rsquo;s model collapse). In math, code, and simulations, an <b>external verifier</b> (compiler, tests, formal proof checker) injects real ground-truth signal by filtering out wrong samples.</p></details>
+  </div>
+</div></section>
+
+<!-- 7 -->
+<section class="band" id="changed"><div class="wrap two">
+<div>
+  <p class="part">Part 7 &middot; Timeline</p>
+  <h2>What changed</h2>
+  <p>Fifty years of data engineering alternated between scaling out across clusters and rediscovering how astonishingly fast one modern machine can be.</p>
+</div>
+<ol class="tl">
+  <li><b>1970</b><p><strong>Edgar Codd&rsquo;s relational model</strong>Separates logical SQL queries from physical disk layout, launching modern database engineering.</p></li>
+  <li><b>1995</b><p><strong>Wulf &amp; McKee name the Memory Wall</strong>Proves CPU clock speed is pulling away from DRAM access time, making cache locality king.</p></li>
+  <li><b>2004</b><p><strong>Google MapReduce paper</strong>Turns commodity disks and networks into petabyte batch engines when single servers still held ~4 GB RAM.</p></li>
+  <li><b>2009</b><p><strong>Williams, Waterman &amp; Patterson Roofline</strong>Gives engineers a one-chart test separating bandwidth-bound kernels from compute-bound kernels.</p></li>
+  <li><b>2013</b><p><strong>Apache Parquet open-sourced</strong>Standardizes columnar storage with dictionary/RLE compression and zone maps over object stores.</p></li>
+  <li><b>2022&ndash;24</b><p><strong>Epoch AI data-wall &amp; Muennighoff 4-epoch law</strong>Quantifies the ~300T public human web text ceiling and diminishing returns of multi-epoch token reuse.</p></li>
+  <li><b>2023&ndash;24</b><p><strong>&ldquo;Big Data Is Dead&rdquo; &amp; Redshift VLDB fleet study</strong>BigQuery and Redshift telemetry confirm most analytical scans sit below 100 MB, fueling single-node engines like DuckDB and Polars.</p></li>
+  <li><b>2024</b><p><strong>Shumailov et al. (Nature) model collapse</strong>Demonstrates mathematical tail decay under uncurated recursive training, pushing frontier labs toward verified RL and synthetic reasoning data.</p></li>
+</ol>
+</div></section>
+
+<!-- 8 -->
+<section class="band alt" id="open"><div class="wrap">
+  <p class="part">Part 8 &middot; Open questions</p>
+  <h2>What the numbers still do not settle</h2>
+  <div class="cards">
+    <div class="card"><h3>Verified synthetic data beyond code &amp; math</h3><p>Compilers and theorem provers give exact binary feedback for code and math. Whether reward models and rubrics can verify open-ended writing, strategy, or science without subtle collapse remains an active frontier.</p></div>
+    <div class="card"><h3>Multimodal video &amp; sensor corpora</h3><p>Public human web text is ~300T tokens, whereas video, audio, robotics telemetry, and scientific instruments contain orders of magnitude more raw bits. How efficiently non-text tokens transfer to reasoning is still unsettled.</p></div>
+    <div class="card"><h3>Beating the memory wall for inference</h3><p>Single-user LLM decoding sits deep in the memory-bound slope of the roofline. Speculative decoding, quantization (FP4/INT4), and SRAM-heavy accelerators all fight the same bytes-per-second constraint.</p></div>
+    <div class="card"><h3>Object-store lakehouses vs. local NVMe</h3><p>Open table formats (Iceberg, Delta) decouple storage onto cheap S3, yet S3&rsquo;s 50 ms first-byte latency keeps local NVMe caches essential for sub-second interactive analytics.</p></div>
+  </div>
+</div></section>
+
+<!-- 9 -->
+<section class="band" id="reading"><div class="wrap books">
+  <p class="part">Part 9 &middot; Further reading</p>
+  <h2>Books and papers</h2>
+  <p><b>Martin Kleppmann, <i>Designing Data-Intensive Applications</i> (O&rsquo;Reilly, 2017; 2nd ed. 2026).</b> The canonical field guide to row vs. columnar storage, LSM trees, replication, and stream vs. batch architectures.</p>
+  <p><b>Brendan Gregg, <i>Systems Performance</i> (Addison-Wesley, 2nd ed. 2020).</b> Practical hardware latency, CPU cache, memory bus, and NVMe measurement from the kernel up.</p>
+  <p><b>Pablo Villalobos et al. (Epoch AI), &ldquo;Will we run out of data? Limits of LLM scaling based on human-generated data&rdquo; (ICML 2024 / arXiv:2211.04325).</b> The clearest quantitative audit of humanity&rsquo;s public text stock.</p>
+</div></section>
+
+<!-- 10 -->
+<section class="band alt" id="sources"><div class="wrap">
+  <p class="part">Part 10 &middot; Sources</p>
+  <h2>Primary data and references</h2>
+  <ul class="src">
+    <li><a href="https://arxiv.org/abs/2211.04325">Villalobos et al. (Epoch AI, 2024), arXiv:2211.04325</a>, ~300 trillion effective public human text tokens (90% CI 100T&ndash;1,000T) and 2026&ndash;2032 exhaustion window</li>
+    <li><a href="https://arxiv.org/abs/2305.16264">Muennighoff et al. (2023, NeurIPS), arXiv:2305.16264</a>, Scaling Data-Constrained Language Models (~4-epoch near-unique regime and multi-epoch decay)</li>
+    <li><a href="https://doi.org/10.1038/s41586-024-07566-y">Shumailov et al. (2024), Nature</a>, AI models collapse when trained on recursively generated data</li>
+    <li><a href="https://doi.org/10.14778/3681954.3682031">van Renen et al. (2024), PVLDB 17(11)</a>, Why TPC Is Not Enough: An Analysis of the Amazon Redshift Fleet (~500M queries, Redset telemetry)</li>
+    <li><a href="https://doi.org/10.1145/1498765.1498785">Williams, Waterman &amp; Patterson (2009), CACM</a>, Roofline: An Insightful Visual Performance Model for Multicore Architectures</li>
+    <li><a href="https://parquet.apache.org/docs/">Apache Parquet Specification</a>, columnar row groups, dictionary/RLE encoding, and min/max statistics</li>
+    <li><a href="https://motherduck.com/blog/big-data-is-dead/">Jordan Tigani (2023), Big Data Is Dead</a>, empirical Google BigQuery query-size distribution (~90% of queries scanning under 100 MB)</li>
+  </ul>
+  <p class="verified">Last verified: December 8, 2026</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <p class="note">Every tool on this page is a transparent hardware or scaling model with printed assumptions.</p>
+  <p class="more"><span class="grp">Music</span><a href="/by-the-numbers/chords/">Chords</a><a href="/by-the-numbers/rhythm/">Rhythm</a><a href="/by-the-numbers/blues/">Blues</a><a href="/by-the-numbers/jazz-harmony/">Jazz Harmony</a><a href="/by-the-numbers/synthesis/">Synthesis</a><a href="/by-the-numbers/midi/">MIDI</a><a href="/by-the-numbers/voice/">Voice</a><a href="/by-the-numbers/guitar-and-bass/">Guitar and Bass</a><span class="grp">Software</span><a href="/by-the-numbers/postgres/">Postgres</a><a href="/by-the-numbers/consensus/">Consensus</a><a href="/by-the-numbers/cryptography/">Cryptography</a><span class="grp">Infrastructure</span><a href="/by-the-numbers/the-grid/">The Grid</a><a href="/by-the-numbers/data-centers/">Data Centers</a><span class="grp">Earth</span><a href="/by-the-numbers/hurricanes/">Hurricanes</a><a href="/by-the-numbers/earthquakes/">Earthquakes</a><a href="/by-the-numbers/turbulence/">Turbulence</a><a href="/by-the-numbers/tides-and-tsunamis/">Tides and Tsunamis</a><span class="grp">Mathematics</span><a href="/by-the-numbers/queues/">Queues</a><a href="/by-the-numbers/randomness/">Randomness</a><a href="/by-the-numbers/riemann/">Riemann</a><a href="/by-the-numbers/symmetry/">Symmetry</a><a href="/by-the-numbers/game-theory/">Game Theory</a><a href="/by-the-numbers/p-vs-np/">P vs NP</a><a href="/by-the-numbers/information/">Information</a><span class="grp">Startups</span><a href="/by-the-numbers/founder-equity/">Founder Equity</a><a href="/by-the-numbers/venture-math/">Venture Math</a><span class="grp">Public Systems</span><a href="/by-the-numbers/housing/">Housing</a><a href="/by-the-numbers/homelessness/">Homelessness</a><a href="/by-the-numbers/water/">Water</a><a href="/by-the-numbers/healthcare-spending/">Healthcare Spending</a></p>
+</div></section>
+</main>
+
+<footer class="site-foot gutter"><div class="wrap">
+  <p>&copy; 2026 Ashita AI</p>
+  <p><a href="https://github.com/ashita-ai" target="_blank" rel="noopener">GitHub</a> &middot; <a href="/contact/">Contact</a></p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=(x,d=0)=>Number(x).toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
+const kv=(el,rows)=>{el.innerHTML=rows.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')};
+const observe=(el,fn)=>{new ResizeObserver(()=>fn()).observe(el)};
+function chart(svg,o){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return null;
+  const m={l:o.ml??48,r:o.mr??14,t:o.mt??12,b:o.mb??28};
+  const X=x=>m.l+(x-o.x0)/(o.x1-o.x0)*(W-m.l-m.r);
+  const Y=y=>H-m.b-(y-o.y0)/(o.y1-o.y0)*(H-m.t-m.b);
+  let s='';
+  for(const v of (o.yt||[])){const y=Y(v).toFixed(1);s+=`<line class="g" x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}"/><text x="${m.l-6}" y="${+y+4}" text-anchor="end">${o.yl?o.yl(v):v}</text>`}
+  for(const v of (o.xt||[])){const x=X(v);const a=x>W-m.r-18?'end':x<m.l+14?'start':'middle';s+=`<text x="${x.toFixed(1)}" y="${H-m.b+18}" text-anchor="${a}">${o.xl?o.xl(v):v}</text>`}
+  return {W,H,X,Y,m,s};
+}
+const pth=(pts,X,Y)=>pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('');
+
+/* ---------- HERO: LATENCY & BANDWIDTH LADDER ---------- */
+const hSvg=$('hSvg');
+const PAYLOADS=[
+  [64,'64 B'],[4096,'4 KiB'],[65536,'64 KiB'],[1e6,'1 MB'],
+  [1e7,'10 MB'],[1e8,'100 MB'],[1e9,'1 GB'],[1e10,'10 GB'],[1e11,'100 GB'],[1e12,'1 TB']
+];
+// [label, base latency ns, bandwidth GB/s, color]
+const TIERS=[
+  ['L1 cache',1,1000,'#56d99a'],
+  ['DDR5 RAM',100,200,'#6bc2ff'],
+  ['NVMe Gen5 SSD',50000,12,'#8b9bff'],
+  ['10 GbE LAN',200000,1.25,'#c78cff'],
+  ['Cross-US fiber',40000000,1.25,'#f39c4b'],
+  ['S3 object store',50000000,2.5,'#f06c64']
+];
+function fmtNs(ns){
+  if(ns<1000)return ns.toFixed(ns<10?1:0)+' ns';
+  if(ns<1e6)return (ns/1e3).toFixed(ns<1e4?1:0)+' us';
+  if(ns<1e9)return (ns/1e6).toFixed(ns<1e8?1:0)+' ms';
+  return (ns/1e9).toFixed(ns<1e10?2:1)+' s';
+}
+function fmtHuman(ns){
+  // 1 ns -> 1 second
+  const s=ns;
+  if(s<60)return s.toFixed(s<10?0:0)+' s';
+  if(s<3600)return (s/60).toFixed(1)+' min';
+  if(s<86400)return (s/3600).toFixed(1)+' hrs';
+  if(s<31557600)return (s/86400).toFixed(1)+' days';
+  const y=s/31557600;
+  return y<100?y.toFixed(2)+' yrs':fmt(y)+' yrs';
+}
+let hMode='human';
+function drawHero(){
+  const idx=+$('hSize').value;
+  const [bytes,lbl]=PAYLOADS[idx];
+  $('hSizeO').textContent=lbl;
+  const times=TIERS.map(([nm,lat,bw,col])=>{
+    const xferNs=(bytes/(bw*1e9))*1e9; // bytes / bw(GB/s)
+    return {nm,tot:lat+xferNs,lat,xfer:xferNs,col};
+  });
+  const s3=times[5].tot;
+  $('hBig').textContent=hMode==='human'?fmtHuman(s3):fmtNs(s3);
+  $('hLab').textContent=hMode==='human'
+    ?`S3 total read wait when 1 ns = 1 human second (${fmtNs(s3)} real)`
+    :`S3 total read time for ${lbl} (50 ms latency + ${fmtNs(times[5].xfer)} transfer)`;
+  $('hSub').textContent=`At ${lbl}: L1 = ${fmtNs(times[0].tot)} (${fmtHuman(times[0].tot)}) | RAM = ${fmtNs(times[1].tot)} (${fmtHuman(times[1].tot)}) | NVMe = ${fmtNs(times[2].tot)} (${fmtHuman(times[2].tot)}) | S3 = ${fmtNs(s3)} (${fmtHuman(s3)}).`;
+  const W=hSvg.clientWidth||500,H=265,ml=118,mr=84,mt=16,mb=22;
+  const maxLog=Math.max(9.5,Math.log10(Math.max(...times.map(t=>t.tot)))+0.4);
+  const X=v=>ml+(Math.max(0,Math.log10(Math.max(1,v)))/maxLog)*(W-ml-mr);
+  const rowH=(H-mt-mb)/TIERS.length;
+  let s='';
+  [0,2,4,6,8,10].filter(p=>p<=maxLog).forEach(p=>{
+    const xx=X(Math.pow(10,p));
+    s+=`<line x1="${xx.toFixed(1)}" x2="${xx.toFixed(1)}" y1="${mt}" y2="${H-mb}" stroke="#232945" stroke-width="1"/>`;
+    const tLbl=p===0?'1 ns':p===2?'100 ns':p===4?'10 us':p===6?'1 ms':p===8?'100 ms':'10 s';
+    s+=`<text x="${xx.toFixed(1)}" y="${H-6}" text-anchor="middle" style="fill:#868fb8;stroke:none;font:500 10px JetBrains Mono,monospace">${tLbl}</text>`;
+  });
+  times.forEach((t,i)=>{
+    const y=mt+i*rowH+rowH*0.22,bh=rowH*0.56;
+    const xEnd=X(t.tot);
+    s+=`<text x="${ml-8}" y="${(y+bh/2+4).toFixed(1)}" text-anchor="end" style="fill:#d7dcf5;stroke:none;font:500 12px Inter,sans-serif">${t.nm}</text>`;
+    s+=`<rect x="${ml}" y="${y.toFixed(1)}" width="${Math.max(4,xEnd-ml).toFixed(1)}" height="${bh.toFixed(1)}" rx="4" fill="${t.col}" opacity=".9"/>`;
+    const valStr=hMode==='human'?fmtHuman(t.tot):fmtNs(t.tot);
+    s+=`<text x="${(xEnd+6).toFixed(1)}" y="${(y+bh/2+4).toFixed(1)}" style="fill:${t.col};stroke:none;font:600 11.5px JetBrains Mono,monospace">${valStr}</text>`;
+  });
+  hSvg.innerHTML=s;
+}
+$('hSize').addEventListener('input',drawHero);
+document.querySelectorAll('[data-h]').forEach(b=>b.addEventListener('click',()=>{
+  hMode=b.dataset.h;
+  document.querySelectorAll('[data-h]').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
+  drawHero();
+}));
+observe(hSvg,drawHero);drawHero();
+
+/* ---------- 1. ZETTABYTES & PETABYTE TRANSPORT ---------- */
+const gSvg=$('gSvg');
+function drawGrowth(){
+  const pb=+$('gPb').value,gbps=+$('gGbps').value;
+  $('gPbO').textContent=pb.toFixed(1)+' PB';$('gGbpsO').textContent=gbps+' Gbps';
+  const fiberDays=(pb*8000000)/(gbps*86400);
+  const drives=Math.ceil(pb*1000/20); // 20 TB drives
+  const fedexGbps=(pb*8000000)/86400; // 24h overnight
+  $('gBig').textContent=fiberDays<1?(fiberDays*24).toFixed(1)+' hrs':fiberDays.toFixed(1)+' days';
+  $('gSub').textContent=`Moving ${pb.toFixed(1)} PB over a ${gbps} Gbps link takes ${fiberDays<1?(fiberDays*24).toFixed(1)+' hours':fiberDays.toFixed(1)+' days'} at 100% utilization; overnight shipping of ${drives} drives (20 TB each) delivers an effective ${fmt(fedexGbps)} Gbps.`;
+  const items=[
+    ['Overnight FedEx box',1.0,'var(--c3)',fmt(fedexGbps)+' Gbps'],
+    [`Your ${gbps} Gbps fiber`,fiberDays,'var(--c1)',fiberDays<1?(fiberDays*24).toFixed(1)+'h':fiberDays.toFixed(1)+'d']
+  ];
+  const mx=Math.max(10,fiberDays,1.2);
+  $('gRows').innerHTML=items.map(([l,v,col,tag])=>`<div class="row"><span>${l}</span><div class="bar"><i style="width:${Math.min(100,v/mx*100).toFixed(1)}%;background:${col}"></i></div><em>${tag}</em></div>`).join('');
+  kv($('gKv'),[['Fiber transit',fiberDays<1?(fiberDays*24).toFixed(1)+' hrs':fiberDays.toFixed(1)+' days'],['20 TB drives needed',fmt(drives)+' drives'],['FedEx eq. bandwidth',fmt(fedexGbps)+' Gbps'],['Winner',fiberDays>1?'FedEx box':'Fiber link']]);
+  // Proportional bar: 180 ZB created vs 13 ZB installed storage
+  const W=gSvg.clientWidth||460,H=175;
+  const storW=W*(13/180),ephW=W-storW;
+  let s='';
+  s+=`<text x="0" y="18" class="k">Annual global bytes created (~180 ZB) vs. installed storage (~13 ZB)</text>`;
+  s+=`<rect x="0" y="30" width="${W.toFixed(1)}" height="54" rx="6" fill="var(--line)"/>`;
+  s+=`<rect x="0" y="30" width="${Math.max(24,storW).toFixed(1)}" height="54" rx="6" fill="var(--c1)"/>`;
+  s+=`<rect x="${Math.max(24,storW)+2}" y="30" width="${Math.max(1,W-Math.max(24,storW)-2).toFixed(1)}" height="54" rx="6" fill="var(--c2)" opacity=".28"/>`;
+  s+=`<text x="${(Math.max(24,storW)+14).toFixed(1)}" y="62" class="k" style="fill:var(--amber-t)">~93% ephemeral (streaming video, CCTV loops, caches)</text>`;
+  s+=`<line x1="${(Math.max(24,storW)/2).toFixed(1)}" x2="${(Math.max(24,storW)/2).toFixed(1)}" y1="84" y2="108" stroke="var(--c1)" stroke-width="1.8"/>`;
+  s+=`<text x="2" y="124" class="k" style="fill:var(--cobalt)">~13 ZB (~7%): actual installed global HDD + flash storage capacity (IDC StorageSphere)</text>`;
+  s+=`<text x="2" y="146" style="font-size:12px">1 ZB = 1,000,000 PB = 1,000,000,000 TB</text>`;
+  gSvg.innerHTML=s;
+}
+['gPb','gGbps'].forEach(id=>$(id).addEventListener('input',drawGrowth));
+observe(gSvg,drawGrowth);drawGrowth();
+
+/* ---------- 2. ROW VS. COLUMNAR PARQUET ---------- */
+const cSvg=$('cSvg');
+function drawCol(){
+  const tot=+$('cTot').value,need=Math.min(tot,+$('cNeed').value),comp=+$('cComp').value;
+  $('cTotO').textContent=tot+' cols';$('cNeedO').textContent=need+' cols';$('cCompO').textContent=comp+'×';
+  const rawGb=1000,parqGb=(rawGb*(need/tot))/comp;
+  const speedup=rawGb/parqGb;
+  const rowSec=rawGb/5,parqSec=parqGb/5; // 5 GB/s NVMe
+  $('cBig').textContent=fmt(speedup)+'×';
+  $('cSub').textContent=`Querying ${need} of ${tot} columns on a 1,000 GB raw table reads 1,000 GB in row format vs. ${parqGb<10?parqGb.toFixed(1):fmt(parqGb)} GB in compressed Parquet (${comp}× compression).`;
+  kv($('cKv'),[['Row scan I/O','1,000 GB'],['Parquet I/O',(parqGb<10?parqGb.toFixed(1):fmt(parqGb))+' GB'],['Row time (5 GB/s)',fmt(rowSec)+' s'],['Parquet time',parqSec<10?parqSec.toFixed(2)+' s':fmt(parqSec)+' s']]);
+  // Visual 2D grid: left = Row store (all cells lit), right = Columnar (only queried cols lit & compressed)
+  const W=cSvg.clientWidth||460,H=175;
+  const gap=24,half=(W-gap)/2;
+  const colsDraw=20,rowsDraw=8;
+  const litCols=Math.max(1,Math.round((need/tot)*colsDraw));
+  const cw=(half-8)/colsDraw,ch=(H-46)/rowsDraw;
+  let s='';
+  s+=`<text x="0" y="16" class="k">Row-major (100% scanned)</text>`;
+  s+=`<text x="${(half+gap).toFixed(1)}" y="16" class="k" style="fill:var(--emerald-t)">Parquet (${(need/tot*100).toFixed(0)}% cols &divide; ${comp}×)</text>`;
+  for(let r=0;r<rowsDraw;r++){
+    for(let c=0;c<colsDraw;c++){
+      const x1=4+c*cw,y=24+r*ch;
+      s+=`<rect x="${x1.toFixed(1)}" y="${y.toFixed(1)}" width="${(cw-1.5).toFixed(1)}" height="${(ch-1.5).toFixed(1)}" rx="1.5" fill="var(--c2)" opacity=".78"/>`;
+      const x2=half+gap+4+c*cw;
+      const lit=c<litCols;
+      const compRows=Math.max(1,Math.ceil(rowsDraw/Math.sqrt(comp)));
+      const colFill=lit?(r<compRows?'var(--c3)':'#b6e3cd'):'var(--line)';
+      s+=`<rect x="${x2.toFixed(1)}" y="${y.toFixed(1)}" width="${(cw-1.5).toFixed(1)}" height="${(ch-1.5).toFixed(1)}" rx="1.5" fill="${colFill}" opacity="${lit?'.95':'.55'}"/>`;
+    }
+  }
+  s+=`<text x="4" y="${H-4}" style="font-size:11.5px">Reads every byte of all ${tot} columns</text>`;
+  s+=`<text x="${(half+gap+4).toFixed(1)}" y="${H-4}" style="font-size:11.5px;fill:var(--emerald-t)">Dark green = compressed bytes read</text>`;
+  cSvg.innerHTML=s;
+}
+['cTot','cNeed','cComp'].forEach(id=>$(id).addEventListener('input',drawCol));
+observe(cSvg,drawCol);drawCol();
+
+/* ---------- 3. SINGLE-NODE VS. CLUSTER CROSSOVER ---------- */
+const sSvg=$('sSvg');
+function fmtSizeGb(gb){
+  if(gb<1)return fmt(gb*1000)+' MB';
+  if(gb<1000)return fmt(gb,gb<10?1:0)+' GB';
+  return (gb/1000).toFixed(gb<10000?1:0)+' TB';
+}
+function fmtSec(sec){
+  if(sec<1)return fmt(sec*1000)+' ms';
+  if(sec<60)return sec.toFixed(1)+' s';
+  return (sec/60).toFixed(1)+' min';
+}
+function drawSingle(){
+  const logGb=+$('sGb').value,nodes=+$('sNodes').value;
+  const gb=Math.pow(10,logGb);
+  $('sGbO').textContent=fmtSizeGb(gb);$('sNodesO').textContent=nodes+' nodes';
+  const bwSingle=10,bwCluster=nodes*5; // GB/s
+  const tSingle=0.005+gb/bwSingle;
+  const tCluster=1.5+gb/bwCluster;
+  // Crossover: 0.005 + X/bwS = 1.5 + X/bwC -> X = 1.495 / (1/bwS - 1/bwC)
+  const crossGb=1.495/(1/bwSingle-1/bwCluster);
+  const singleWins=tSingle<=tCluster;
+  $('sBig').textContent=singleWins?`${fmtSec(tSingle)} vs ${fmtSec(tCluster)}`:`${fmtSec(tCluster)} vs ${fmtSec(tSingle)}`;
+  $('sSub').textContent=singleWins
+    ?`At ${fmtSizeGb(gb)} scanned, one 10 GB/s NVMe node (${fmtSec(tSingle)}) beats a ${nodes}-node cluster (${fmtSec(tCluster)}). Cluster only wins above ${fmtSizeGb(crossGb)}.`
+    :`At ${fmtSizeGb(gb)} scanned, a ${nodes}-node cluster (${fmtSec(tCluster)}) beats one 10 GB/s node (${fmtSec(tSingle)}). Below ${fmtSizeGb(crossGb)}, one box wins.`;
+  kv($('sKv'),[['Single NVMe node',fmtSec(tSingle)],[nodes+'-node cluster',fmtSec(tCluster)],['Crossover size',fmtSizeGb(crossGb)],['Faster engine',singleWins?'Single node':nodes+'-node cluster']]);
+  const c=chart(sSvg,{x0:-1,x1:4,y0:-2.5,y1:3.2,xt:[-1,0,1,2,3,4],xl:v=>v===-1?'0.1G':v===0?'1G':v===1?'10G':v===2?'100G':v===3?'1T':'10T',yt:[-2,-1,0,1,2,3],yl:v=>v===-2?'10ms':v===-1?'0.1s':v===0?'1s':v===1?'10s':v===2?'100s':'1000s',ml:48});
+  if(!c)return;
+  const ptsS=[],ptsC=[];
+  for(let lx=-1;lx<=4.001;lx+=0.1){
+    const x=Math.pow(10,lx);
+    ptsS.push([lx,Math.log10(0.005+x/bwSingle)]);
+    ptsC.push([lx,Math.log10(1.5+x/bwCluster)]);
+  }
+  let s=c.s;
+  // Highlight region where single node wins
+  const cx=Math.log10(crossGb);
+  if(cx>-1&&cx<4){
+    s+=`<rect x="${c.X(-1).toFixed(1)}" y="${c.m.t}" width="${(c.X(cx)-c.X(-1)).toFixed(1)}" height="${(c.Y(-2.5)-c.m.t).toFixed(1)}" fill="var(--c3)" opacity=".08"/>`;
+    s+=`<line x1="${c.X(cx).toFixed(1)}" x2="${c.X(cx).toFixed(1)}" y1="${c.m.t}" y2="${c.Y(-2.5)}" stroke="var(--c3)" stroke-dasharray="4 3"/>`;
+  }
+  s+=`<path d="${pth(ptsC,c.X,c.Y)}" fill="none" stroke="var(--c1)" stroke-width="2.5"/>`;
+  s+=`<path d="${pth(ptsS,c.X,c.Y)}" fill="none" stroke="var(--c3)" stroke-width="2.5"/>`;
+  // Current workload vertical marker
+  s+=`<line x1="${c.X(logGb).toFixed(1)}" x2="${c.X(logGb).toFixed(1)}" y1="${c.m.t}" y2="${c.Y(-2.5)}" stroke="var(--c2)" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+  s+=`<circle cx="${c.X(logGb).toFixed(1)}" cy="${c.Y(Math.log10(tSingle)).toFixed(1)}" r="5" fill="var(--c3)" stroke="#fff" stroke-width="1.5"/>`;
+  s+=`<circle cx="${c.X(logGb).toFixed(1)}" cy="${c.Y(Math.log10(tCluster)).toFixed(1)}" r="5" fill="var(--c1)" stroke="#fff" stroke-width="1.5"/>`;
+  sSvg.innerHTML=s;
+}
+['sGb','sNodes'].forEach(id=>$(id).addEventListener('input',drawSingle));
+document.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>{
+  const[g,n]=b.dataset.s.split(',');$('sGb').value=g;$('sNodes').value=n;drawSingle();
+}));
+observe(sSvg,drawSingle);drawSingle();
+
+/* ---------- 4. MEMORY WALL & ROOFLINE MODEL ---------- */
+const rSvg=$('rSvg');
+const KERNELS=[
+  ['CSV parse',0.5,'var(--c2)'],
+  ['Hash join / LLM dec',2.0,'var(--c5)'],
+  ['Dense GEMM',400,'var(--c3)']
+];
+function drawRoof(){
+  const bw=+$('rBw').value,peak=+$('rPeak').value; // GB/s, TFLOPS
+  $('rBwO').textContent=fmt(bw)+' GB/s';$('rPeakO').textContent=fmt(peak)+' TF';
+  const ridge=(peak*1000)/bw; // FLOPs / byte
+  const joinTf=Math.min(peak,(bw*2)/1000),joinPct=(joinTf/peak)*100;
+  const gemmTf=Math.min(peak,(bw*400)/1000),gemmPct=(gemmTf/peak)*100;
+  $('rBig').textContent=fmt(ridge)+' FLOP/B';
+  $('rSub').textContent=`At ${fmt(bw)} GB/s memory and ${fmt(peak)} TFLOPS peak, any kernel below ${fmt(ridge)} FLOPs/byte is strictly memory-bound: hash joins reach ${joinPct.toFixed(1)}% of peak compute.`;
+  kv($('rKv'),[['Ridge point',fmt(ridge)+' FLOP/B'],['Hash join / LLM dec',joinTf.toFixed(1)+' TF ('+joinPct.toFixed(1)+'%)'],['Dense GEMM (400)',gemmTf.toFixed(0)+' TF ('+gemmPct.toFixed(0)+'%)'],['Bottleneck @ 2 FLOP/B',ridge>2?'Memory wall':'Compute roof']]);
+  const c=chart(rSvg,{x0:-0.5,x1:3.0,y0:-0.5,y1:3.5,xt:[0,1,2,3],xl:v=>'10^'+v+' F/B',yt:[0,1,2,3],yl:v=>v===0?'1 TF':v===1?'10 TF':v===2?'100 TF':'1k TF',ml:50,mt:18,mb:30});
+  if(!c)return;
+  const pts=[];
+  for(let lx=-0.5;lx<=3.001;lx+=0.05){
+    const oi=Math.pow(10,lx);
+    const tf=Math.min(peak,(bw*oi)/1000);
+    pts.push([lx,Math.log10(Math.max(0.32,tf))]);
+  }
+  let s=c.s;
+  // Roofline curve
+  s+=`<path d="${pth(pts,c.X,c.Y)}" fill="none" stroke="var(--ink)" stroke-width="3"/>`;
+  // Ridge vertical guide
+  const rx=Math.log10(ridge);
+  if(rx>-0.5&&rx<3){
+    s+=`<line x1="${c.X(rx).toFixed(1)}" x2="${c.X(rx).toFixed(1)}" y1="${c.Y(Math.log10(peak)).toFixed(1)}" y2="${c.Y(-0.5).toFixed(1)}" stroke="var(--muted)" stroke-dasharray="4 3"/>`;
+    s+=`<text x="${c.X(rx).toFixed(1)}" y="${(c.Y(Math.log10(peak))-7).toFixed(1)}" text-anchor="middle" class="k">Ridge: ${fmt(ridge)}</text>`;
+  }
+  // Workload dots
+  KERNELS.forEach(([nm,oi,col],idx)=>{
+    const tf=Math.min(peak,(bw*oi)/1000);
+    const x=c.X(Math.log10(oi)),y=c.Y(Math.log10(Math.max(0.32,tf)));
+    s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="${col}" stroke="#fff" stroke-width="1.5"/>`;
+    const anchor=oi>100?'end':'start',dx=oi>100?-10:10,dy=idx===1?16:-8;
+    s+=`<text x="${(x+dx).toFixed(1)}" y="${(y+dy).toFixed(1)}" text-anchor="${anchor}" class="k" style="fill:${col}">${nm} (${tf<10?tf.toFixed(1):fmt(tf)} TF)</text>`;
+  });
+  rSvg.innerHTML=s;
+}
+['rBw','rPeak'].forEach(id=>$(id).addEventListener('input',drawRoof));
+document.querySelectorAll('[data-r]').forEach(b=>b.addEventListener('click',()=>{
+  const[bw,pk]=b.dataset.r.split(',');$('rBw').value=bw;$('rPeak').value=pk;drawRoof();
+}));
+observe(rSvg,drawRoof);drawRoof();
+
+/* ---------- 5. AI TRAINING CORPUS LIMITS & SYNTHETIC DATA ---------- */
+const aSvg=$('aSvg');
+let synOn=false;
+function drawCorpus(){
+  const g=+$('aGrow').value,ep=+$('aEp').value;
+  $('aGrowO').textContent=g.toFixed(1)+'×/yr';$('aEpO').textContent=ep+(ep===1?' epoch':' epochs');
+  // Unique high-quality human text core = 100T tokens; Muennighoff diminishing multi-epoch multiplier approaches ~4x
+  const mult=1+3*(1-Math.exp(-(ep-1)/3));
+  const ceilHuman=100*mult; // ~290T at 4 epochs, ~398T at 16 epochs
+  // Frontier demand starts at 15T in 2024 and grows by g^t
+  const yrsToWall=Math.log(ceilHuman/15)/Math.log(g);
+  const wallYear=2024+yrsToWall;
+  const wallStr=wallYear>2035?'2035+':Math.round(wallYear).toString();
+  $('aBig').textContent=synOn?'No hard text wall':wallStr;
+  $('aSub').textContent=synOn
+    ?`With verified synthetic data (code, math, RL), effective supply expands past the ${fmt(ceilHuman)}T human-text ceiling (whereas raw recursive text risks model collapse).`
+    :`At ${g.toFixed(1)}×/yr token growth and ${ep}-epoch reuse (${mult.toFixed(2)}× multiplier = ${fmt(ceilHuman)}T effective tokens), frontier runs hit the human web ceiling around ${wallStr}.`;
+  kv($('aKv'),[['2024 frontier run','15T tokens'],['Effective human pool',fmt(ceilHuman)+'T'],['Epoch multiplier',mult.toFixed(2)+'×'],['Human wall year',wallStr]]);
+  const c=chart(aSvg,{x0:2022,x1:2032,y0:0,y1:3.6,xt:[2022,2024,2026,2028,2030,2032],xl:v=>String(v),yt:[0,1,2,3],yl:v=>v===0?'1T':v===1?'10T':v===2?'100T':'1,000T',ml:50,mt:16,mb:28});
+  if(!c)return;
+  let s=c.s;
+  // Shaded Epoch AI 100T - 1,000T uncertainty band
+  s+=`<rect x="${c.X(2022).toFixed(1)}" y="${c.Y(3).toFixed(1)}" width="${(c.X(2032)-c.X(2022)).toFixed(1)}" height="${(c.Y(2)-c.Y(3)).toFixed(1)}" fill="var(--c2)" opacity=".10"/>`;
+  // Effective human ceiling line
+  const cy=c.Y(Math.log10(ceilHuman));
+  s+=`<line x1="${c.X(2022).toFixed(1)}" x2="${c.X(2032).toFixed(1)}" y1="${cy.toFixed(1)}" y2="${cy.toFixed(1)}" stroke="var(--c2)" stroke-width="2.2" stroke-dasharray="5 3"/>`;
+  s+=`<text x="${(c.X(2022)+6).toFixed(1)}" y="${(cy-6).toFixed(1)}" class="k" style="fill:var(--amber-t)">Human web ceiling: ${fmt(ceilHuman)}T</text>`;
+  // Verified synthetic rising ceiling if toggled on
+  if(synOn){
+    const sPts=[];
+    for(let yr=2024;yr<=2032;yr+=0.5){
+      const tot=ceilHuman+40*Math.pow(2.4,yr-2024);
+      sPts.push([yr,Math.min(3.55,Math.log10(tot))]);
+    }
+    s+=`<path d="${pth(sPts,c.X,c.Y)}" fill="none" stroke="var(--c3)" stroke-width="2.5" stroke-dasharray="6 3"/>`;
+  }
+  // Frontier demand curve (anchored at 1.4T in 2022, 15T in 2024, then g^t)
+  const dPts=[[2022,Math.log10(1.4)],[2023,Math.log10(4.5)]];
+  for(let yr=2024;yr<=2032;yr+=0.5){
+    const tok=15*Math.pow(g,yr-2024);
+    dPts.push([yr,Math.min(3.55,Math.log10(tok))]);
+  }
+  s+=`<path d="${pth(dPts,c.X,c.Y)}" fill="none" stroke="var(--c4)" stroke-width="3"/>`;
+  // Intersection dot
+  if(wallYear>=2024&&wallYear<=2032){
+    s+=`<circle cx="${c.X(wallYear).toFixed(1)}" cy="${cy.toFixed(1)}" r="6" fill="var(--c6)" stroke="#fff" stroke-width="1.5"/>`;
+  }
+  aSvg.innerHTML=s;
+}
+['aGrow','aEp'].forEach(id=>$(id).addEventListener('input',drawCorpus));
+$('aSynBtn').addEventListener('click',()=>{
+  synOn=!synOn;
+  $('aSynBtn').setAttribute('aria-pressed',synOn?'true':'false');
+  $('aSynBtn').textContent='Verified synthetic expansion: '+(synOn?'ON':'OFF');
+  drawCorpus();
+});
+document.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>{
+  const[g,e,sy]=b.dataset.a.split(',');
+  $('aGrow').value=g;$('aEp').value=e;synOn=sy==='1';
+  $('aSynBtn').setAttribute('aria-pressed',synOn?'true':'false');
+  $('aSynBtn').textContent='Verified synthetic expansion: '+(synOn?'ON':'OFF');
+  drawCorpus();
+}));
+observe(aSvg,drawCorpus);drawCorpus();
+
+/* ---------- NAV HIGHLIGHT ---------- */
+const links=[...document.querySelectorAll('nav.toc a')];
+const navIO=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))})},{rootMargin:'-35% 0px -55% 0px'});
+document.querySelectorAll('main section[id]').forEach(s=>navIO.observe(s));
+}
+</script>
+</body>
+</html>
