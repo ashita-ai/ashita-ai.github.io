@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Housing by the Numbers | Ashita AI</title>
+<link rel="icon" href="/assets/images/favicon.ico">
+<link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
+<meta name="description" content="Housing runs on mortgage amortization, lot geometry, parking square footage, moving chains, and construction math. Draft a parcel live, trace Mast moving chains, and unpack the 2008 building cliff.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;
+--paper:#F7F5EE;--card:#FFFFFF;
+--ink:#161B26;--muted:#555B6A;
+--line:#DCD7CB;
+--accent:#234E70;--navy:#1A3A54;--night:#0E2236;
+--c1:#234E70;--c2:#B5452A;--c3:#1A7F78;--c4:#C48524;--c5:#7D4A82;--c6:#3B7E4F;
+--brick:#A1371E;--blue-t:#1D4463;--ochre-t:#8B5A0B;--sage-t:#2C693F;
+--soft:#EEF3F7;--warm:#FAF2E8;
+--display:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+--body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+--font-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;padding-top:env(safe-area-inset-top,0px);background:var(--paper);color:var(--ink);font:16.5px/1.62 var(--body);overflow-x:clip}
+h1,h2,h3{font-family:var(--font-mono);font-weight:600;letter-spacing:-.02em;line-height:1.25;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(26px,5vw,38px)}
+h2{font-size:clamp(20px,3.4vw,25px)}
+h3{font-size:17px;margin-top:1.4em;letter-spacing:-.01em}
+.tool h3.ttl{margin:0}
+p,ul,ol{max-width:68ch;margin:0 0 1em}
+ul,ol{padding-left:1.2em}li{margin-bottom:.45em}
+a{color:var(--accent);text-underline-offset:3px}
+code,.mono,.big,output,td.n,.kv dd,.eq{font-family:var(--mono);font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.gutter{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.site-nav{max-width:1240px;margin:0 auto;padding:1rem 0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.site-nav img{height:64px;width:auto;display:block}
+.site-nav ul{list-style:none;margin:0 0 0 auto;padding:0;display:flex;gap:1.5rem;flex-wrap:wrap;max-width:none}
+.site-nav li{margin:0}
+.site-nav a{color:#000;font-family:var(--font-mono);font-size:14px;font-weight:500;text-decoration:underline}
+.site-nav a:hover{color:var(--accent)}
+.band{padding-block:clamp(34px,4.8vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));border-top:1px solid var(--line)}
+header.band#top{border-top:0;padding-top:clamp(20px,3vw,36px)}
+section.alt{background:var(--card)}
+.wrap{max-width:1240px;margin:0 auto}
+.series{font:500 12px/1.4 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 12px;max-width:none}
+.series a{color:var(--accent);text-decoration:underline}
+.htop{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px 52px;align-items:end}
+.deck{font-size:18px;line-height:1.55;margin:0 0 14px}
+.disc{font-size:14.5px;line-height:1.5;color:var(--muted);border-left:3px solid var(--c2);padding:2px 0 2px 12px;margin:0;max-width:62ch}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}
+.stat{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c1);border-radius:10px;padding:12px 14px}
+.stat.brick{border-left-color:var(--c2)}
+.stat b{display:block;font:600 clamp(21px,2.4vw,26px)/1.15 var(--mono);white-space:nowrap}
+.stat span{display:block;font-size:13.5px;line-height:1.45;color:var(--muted);margin-top:4px}
+/* Blueprint Hero Band */
+.blueprint{background:
+  linear-gradient(rgba(125,180,224,0.08) 1px, transparent 1px) 0 0 / 24px 24px,
+  linear-gradient(90deg, rgba(125,180,224,0.08) 1px, transparent 1px) 0 0 / 24px 24px,
+  #0e2439;
+  color:#e8f1f8;padding:26px max(5vw,16px) 24px;border-block:1px solid #26496b}
+.blueprint .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px 40px;align-items:center}
+.blueprint h2{color:#ffffff;font-size:clamp(18px,2.2vw,22px);margin:0 0 6px}
+.blueprint p{color:#b6cde0;font-size:14.5px;margin:0 0 10px;max-width:none}
+.blueprint .big{font-size:clamp(34px,4.5vw,50px);color:#f0b86e;line-height:1.05}
+.blueprint .lab{font-size:14px;color:#d2e2f0;margin:4px 0 12px}
+.bp-frame{background:#091928;border:1px solid #2d557a;border-radius:12px;padding:12px}
+.bp-frame svg{display:block;width:100%;height:270px;overflow:visible}
+.blueprint .ctl label{color:#d2e2f0}
+.blueprint .ctl output{color:#ffffff}
+.blueprint input[type=range]{accent-color:#f0b86e}
+.blueprint button{background:transparent;color:#e8f1f8;border-color:#3a648a}
+.blueprint button:hover{border-color:#f0b86e}
+.blueprint button[aria-pressed=true]{background:#f0b86e;color:#0e2439;border-color:#f0b86e}
+.blueprint .key{color:#b6cde0}
+/* nav */
+nav.toc{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding-inline:max(5vw,16px)}
+nav.toc .wrap{display:flex;gap:2px;overflow-x:auto;padding:7px 0;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;font-size:14.5px;padding:10px 10px;border-radius:8px;color:var(--muted);min-height:44px;display:flex;align-items:center}
+nav.toc a:hover,nav.toc a.on{color:var(--ink);background:var(--card)}
+nav.toc a.on{box-shadow:inset 0 -2px 0 var(--c2)}
+/* sections */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:clamp(24px,4vw,56px);align-items:start}
+@media(min-width:1001px){.two>.tool{position:sticky;top:64px}}
+.part{font:500 13px var(--mono);color:var(--brick);margin:0 0 4px;letter-spacing:.02em}
+.eq{font-size:15px;background:var(--soft);border-left:3px solid var(--c1);padding:10px 14px;border-radius:0 8px 8px 0;margin:0 0 1em;overflow-x:auto;max-width:68ch;line-height:1.55}
+details.aside{border-left:3px solid var(--line);padding:2px 0 2px 14px;margin:0 0 1em;max-width:68ch;font-size:15.5px}
+details.aside summary{cursor:pointer;font-weight:600;color:var(--accent);min-height:44px;display:flex;align-items:center}
+details.aside[open] summary{margin-bottom:4px}
+.flag{display:inline-block;font:600 12px/1.6 var(--body);padding:0 7px;margin-left:4px;border-radius:999px;border:1px solid currentColor;color:var(--ochre-t);white-space:nowrap;vertical-align:1px}
+aside.sidebar{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:0 10px 10px 0;padding:13px 16px;margin:1.1em 0 1.3em;max-width:66ch;font-size:14.5px;line-height:1.58}
+.alt aside.sidebar{background:var(--paper)}
+aside.sidebar .sb-k{font:600 11.5px/1.3 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+aside.sidebar dl{margin:0;display:grid;gap:7px}
+aside.sidebar .sb-row{margin:0}
+aside.sidebar dt{display:inline;font-weight:600;color:var(--ink)}
+aside.sidebar dt::after{content:": ";color:var(--muted);font-weight:400}
+aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
+/* tools */
+.tool{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,2.2vw,22px);display:grid;gap:12px}
+.alt .tool{background:var(--paper)}
+.ttl{font:600 17px var(--display);margin:0}
+.res{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}
+.big{font-size:clamp(30px,4.2vw,44px);font-weight:500;letter-spacing:-.03em;line-height:1.05;white-space:nowrap;color:var(--blue-t)}
+.tag{font-weight:600;font-size:15px}
+.sub{color:var(--muted);font-size:14.5px;margin:0}
+.fig{position:relative;height:230px}
+.fig.s{height:175px}
+.fig.t{height:260px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+svg text{font:12px var(--body);fill:var(--muted);paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+.alt svg text{stroke:var(--paper)}
+svg text.k{fill:var(--ink);font-weight:600}
+svg .g{stroke:var(--line)}
+.wallet{height:38px;border-radius:8px;overflow:hidden;display:flex;background:var(--line);border:1px solid var(--line)}
+.wallet i{display:flex;align-items:center;justify-content:center;font:600 12px var(--mono);color:#fff;font-style:normal;overflow:hidden;white-space:nowrap;transition:width .18s}
+.ctl{display:grid;grid-template-columns:minmax(0,11.8em) minmax(0,1fr) 5.8em;align-items:center;gap:0 12px}
+.ctl label{font-size:14.5px;line-height:1.3}
+.ctl output{text-align:right;font-size:14px;white-space:nowrap}
+input[type=range]{width:100%;height:40px;accent-color:var(--c2);cursor:pointer;margin:0}
+.pre{display:flex;flex-wrap:wrap;gap:8px}
+button{font:500 14px var(--body);min-height:40px;padding:0 13px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--c2)}
+button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:8px 16px;margin:0}
+.kv div{border-top:1px solid var(--line);padding-top:6px}
+.kv dt{font-size:13px;color:var(--muted);line-height:1.35}
+.kv dd{margin:0;font-size:16px;white-space:nowrap}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--muted)}
+.key i{display:inline-block;width:16px;height:0;border-top:3px solid var(--ink);vertical-align:middle;margin-right:6px}
+.key i.sq{width:12px;height:12px;border:0;border-radius:3px;vertical-align:-1px}
+.key i.d{border-top-style:dashed}
+.note{font-size:13.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin:0;max-width:none;line-height:1.5}
+.rows{display:grid;gap:6px}
+.row{display:grid;grid-template-columns:minmax(0,10.5em) minmax(0,1fr) 5.6em;gap:10px;align-items:center;font-size:14px}
+.bar{height:16px;background:color-mix(in srgb,var(--line) 60%,transparent);border-radius:3px;position:relative;overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.row em{font-style:normal;text-align:right;font-family:var(--mono);white-space:nowrap}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:15px 17px}
+.alt .card{background:var(--card)}
+.card h3{margin:0 0 6px;font-size:16.5px}
+.card p{font-size:15px;margin:0}
+details.pq{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px}
+.alt details.pq{background:var(--paper)}
+details.pq summary{cursor:pointer;font-weight:600;list-style:none}
+details.pq summary::-webkit-details-marker{display:none}
+details.pq summary::after{content:"Reveal";display:inline-block;margin-left:10px;font-size:12.5px;font-weight:600;color:var(--accent);border:1px solid var(--line);border-radius:999px;padding:1px 10px}
+details.pq[open] summary::after{content:"Hide"}
+details.pq p{margin:.7em 0 0;font-size:15px}
+.tl{list-style:none;margin:0;padding:0;max-width:80ch}
+.tl li{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:16px;padding:12px 0;border-top:1px solid var(--line);margin:0}
+.tl b{font:500 18px/1.25 var(--mono);color:var(--brick)}
+.tl p{margin:0;font-size:15.5px}
+.tl strong{display:block}
+.books p{max-width:74ch}
+.src{font-size:14.5px;columns:2 360px;column-gap:40px;padding-left:1.2em}
+.src li{break-inside:avoid;margin-bottom:6px;overflow-wrap:anywhere}
+.verified{font-size:14.5px;color:var(--muted)}
+.more{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;max-width:none;margin:12px 0 0}
+.more .grp{font:500 12px/1 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);flex-basis:100%;margin-top:10px}
+.more .grp:first-child{margin-top:0}
+footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px solid #000;padding-block:2rem;margin-top:0}
+.site-foot .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px}
+.site-foot p{margin:0;max-width:none}
+.site-foot a{color:var(--accent)}
+@media(max-width:1000px){.two,.htop,.blueprint .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.ctl{grid-template-columns:minmax(0,1fr) 5.8em}.ctl input{grid-column:1/-1;grid-row:2}.stats{gap:12px}.stat b{font-size:20px}.row{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 4.8em;font-size:13px}.tl li{grid-template-columns:1fr;gap:2px}}
+</style>
+</head>
+<body>
+<header class="gutter"><div class="site-nav">
+  <a href="/" style="border:none"><img src="/assets/images/ashita.jpg" alt="Ashita AI"></a>
+  <ul>
+    <li><a href="/">Home</a></li>
+    <li><a href="/blog/">Blog</a></li>
+    <li><a href="/by-the-numbers/">By the Numbers</a></li>
+    <li><a href="/about/">About</a></li>
+    <li><a href="/contact/">Contact</a></li>
+  </ul>
+</div></header>
+
+<header class="band" id="top">
+<div class="wrap">
+<p class="series"><a href="/by-the-numbers/">By the Numbers</a> / Housing</p>
+<div class="htop">
+<div>
+<h1>Housing by the Numbers</h1>
+<p class="deck">Housing feels abstract until you measure it in square feet, basis points, and years of permitting carry. A single parking space consumes roughly 330 square feet of concrete, half the size of a studio apartment. A four-point jump in 30-year mortgage rates slashes a buyer's purchasing power by more than a third for the exact same monthly paycheck.</p>
+<p class="deck">This guide unpacks the geometry, compound-interest math, and market-filtering chains behind American housing supply and prices, and pairs directly with <a href="/by-the-numbers/homelessness/">Homelessness by the Numbers</a>.</p>
+<p class="disc">Scope note: Every tool below models exact financial, geometric, or empirical relationships from U.S. Census Bureau, Harvard JCHS, FHFA, UC Berkeley Terner Center, and peer-reviewed urban economics studies. It is education, not mortgage or real-estate advice.</p>
+</div>
+<div class="stats">
+<div class="stat"><b>2.07M → 554k</b><span>U.S. annual housing starts fell 73% from the 2005 peak to the 2009 trough, taking more than a decade to rebuild (1.63M completions in 2024, Census).</span></div>
+<div class="stat brick"><b>50% / 27%</b><span>Roughly half of U.S. renters (22.6M+) spend 30%+ of income on rent and utilities; 27% (12.1M+) spend over half (Harvard JCHS).</span></div>
+<div class="stat"><b>≈ 50%</b><span>Share of outstanding U.S. mortgages locked below 4% interest (~65% below 5%, FHFA), freezing existing-home supply when market rates near 6%–7%.</span></div>
+<div class="stat brick"><b>45 to 70</b><span>People who move out of below-median-income neighborhoods within 3 years for every 100 new market-rate apartments built (Mast, <i>JUE</i> 2023).</span></div>
+</div>
+</div>
+</div>
+</header>
+
+<div class="blueprint" id="blueprint">
+<div class="wrap">
+<div class="bp-frame">
+<svg id="bpSvg" role="img" aria-label="Interactive architectural blueprint of a 100 by 120 foot city parcel showing setbacks, surface parking lot, and apartment building footprint"></svg>
+<div class="key" style="margin-top:6px"><span><i class="sq" style="background:#3b7e4f"></i>Required setbacks</span><span><i class="sq" style="background:#566e85"></i>Surface parking (330 sq ft/stall)</span><span><i class="sq" style="background:#d26a49"></i>Apartment building footprint</span></div>
+</div>
+<div>
+<h2>Draft a parcel: how invisible rules become physical buildings</h2>
+<p>Take one flat 100 ft &times; 120 ft city lot (12,000 sq ft). Before an architect draws a wall, three numbers in the zoning code decide how many homes can physically fit: perimeter setbacks, maximum stories, and minimum off-street parking spaces per home. Slide them to redraw the site plan live.</p>
+<div class="big mono" id="bpBig">12 homes</div>
+<div class="lab" id="bpLab">built on a 12,000 sq ft lot</div>
+<div class="ctl"><label for="bpSet">Perimeter setback (ft)</label><input type="range" id="bpSet" min="0" max="25" step="5" value="10"><output id="bpSetO"></output></div>
+<div class="ctl"><label for="bpFl">Max stories</label><input type="range" id="bpFl" min="1" max="5" step="1" value="3"><output id="bpFlO"></output></div>
+<div class="ctl"><label for="bpPk">Parking / home (surface)</label><input type="range" id="bpPk" min="0" max="2" step="0.25" value="1"><output id="bpPkO"></output></div>
+<div class="pre"><button type="button" data-bp="15,2,1.5">Suburban code</button><button type="button" data-bp="10,3,1">Typical 3-story</button><button type="button" data-bp="5,4,0">Transit-oriented (0 pkg)</button></div>
+<p id="bpSub" style="margin-top:10px;color:#e8f1f8"></p>
+</div>
+</div>
+</div>
+
+<nav class="toc" aria-label="Sections"><div class="wrap"><a href="#mortgage">Mortgage &amp; lock-in</a><a href="#burden">30% rule</a><a href="#chains">Moving chains</a><a href="#parking">Parking math</a><a href="#starts">2008 cliff</a><a href="#proforma">Pro forma</a><a href="#practice">Practice</a><a href="#changed">What changed</a><a href="#open">Open questions</a><a href="#reading">Reading</a><a href="#sources">Sources</a></div></nav>
+
+<main>
+<!-- 1 -->
+<section class="band" id="mortgage"><div class="wrap two">
+<div>
+<p class="part">Part 1 · Finance</p>
+<h2>The 30-year mortgage machine and the lock-in effect</h2>
+<p>Most buyers do not shop by sticker price; they shop by monthly payment. On a fixed-rate 30-year loan (360 monthly payments), that payment comes from one compound-interest formula:</p>
+<div class="eq">M = P &times; r(1 + r)<sup>360</sup> ÷ ((1 + r)<sup>360</sup> − 1) &nbsp;&nbsp;(r = annual rate ÷ 12)</div>
+<p>Because interest compounds across 360 months, small rate moves swing purchasing power violently. A monthly principal-and-interest budget of <b>$2,500</b> supports a <b>$593,000</b> mortgage at <b>3.0%</b>. Push the rate to <b>7.0%</b> and that exact same $2,500 payment supports only <b>$376,000</b>, a <b>37% drop</b> in borrowing power without a single brick changing cost.</p>
+<p>That arithmetic created America's <b>mortgage rate lock-in effect</b>. According to Federal Housing Finance Agency (FHFA) National Mortgage Database data, roughly <b>50%</b> of all outstanding U.S. residential mortgages carry rates below 4% (about 19%–20% below 3%), and roughly <b>65%–66%</b> sit below 5%. A homeowner holding a $400,000 loan at 3.25% who sells to buy an identically priced home at 6.75% pays roughly <b>$850 more every single month</b> strictly in extra interest. Millions stay put instead, freezing the supply of existing homes for sale.</p>
+<aside class="sidebar" aria-label="Mortgage terms">
+<div class="sb-k">Mortgage arithmetic decoded</div>
+<dl>
+<div class="sb-row"><dt>Amortization</dt><dd>Paying off a loan in equal monthly installments where early checks go mostly to interest and late checks pay down principal.</dd></div>
+<div class="sb-row"><dt>Lock-in effect</dt><dd>The financial penalty facing owners with low fixed-rate mortgages who must give up that cheap debt if they sell and move.</dd></div>
+<div class="sb-row"><dt>Basis point (bp)</dt><dd>One hundredth of a percentage point (100 bp = 1.00%).</dd></div>
+</dl>
+</aside>
+</div>
+<div class="tool" aria-live="polite">
+<h3 class="ttl">Buying power and the lock-in penalty</h3>
+<div class="res"><span class="big" id="mBig">$2,594 / mo</span><span class="tag" id="mTag">principal &amp; interest at market rate</span></div>
+<p class="sub" id="mSub"></p>
+<div class="fig"><svg id="mSvg" role="img" aria-label="30-year amortization breakdown showing monthly interest versus principal across 30 years"></svg></div>
+<div class="key"><span><i class="sq" style="background:var(--c2)"></i>Monthly interest</span><span><i class="sq" style="background:var(--c1)"></i>Monthly principal</span></div>
+<div class="ctl"><label for="mLoan">Loan balance ($k)</label><input type="range" id="mLoan" min="150" max="1000" step="25" value="400"><output id="mLoanO"></output></div>
+<div class="ctl"><label for="mOld">Existing locked rate</label><input type="range" id="mOld" min="2.5" max="7.5" step="0.25" value="3.25"><output id="mOldO"></output></div>
+<div class="ctl"><label for="mNew">New market rate</label><input type="range" id="mNew" min="2.5" max="8.5" step="0.25" value="6.75"><output id="mNewO"></output></div>
+<dl class="kv" id="mKv"></dl>
+<p class="note">Toy assumptions: Standard 30-year fixed-rate fully amortizing mortgage, principal and interest only (excludes property taxes, insurance, and HOA fees). Buying-power drop holds the monthly payment constant between old and new rates.</p>
+</div>
+</div></section>
+
+<!-- 2 -->
+<section class="band alt" id="burden"><div class="wrap two">
+<div>
+<p class="part">Part 2 · Household budgets</p>
+<h2>The 30% rule and why half of U.S. renters are cost-burdened</h2>
+<p>Since the 1969 Brooke Amendment capped public-housing rent at a fixed share of income (later raised to 30% in 1981), housing analysts have tracked two simple benchmarks: spending more than <b>30%</b> of gross income on housing and utilities marks a household as <b>cost-burdened</b>; spending more than <b>50%</b> marks it as <b>severely cost-burdened</b>.</p>
+<p>According to Harvard's Joint Center for Housing Studies (JCHS), a record <b>22.6 to 22.7 million renter households</b>, roughly <b>half of all U.S. renters</b>, cross the 30% threshold. More than <b>12.1 million</b> (about <b>27%</b> of all renters) spend over half their income just keeping a roof overhead.</p>
+<p>A rule of thumb hides an important asymmetry across incomes. Spending 35% of a $200,000 salary leaves $130,000 a year for everything else. Spending 55% of a $36,000 salary ($3,000/month gross) on a $1,650 apartment leaves only <b>$1,350/month</b> before payroll taxes to cover food, childcare, utilities, transit, and medical bills. One $800 car repair or missed week of work triggers eviction risk, feeding directly into the inflow side of <a href="/by-the-numbers/homelessness/#bathtub">Homelessness by the Numbers</a>.</p>
+</div>
+<div class="tool" aria-live="polite">
+<h3 class="ttl">Monthly household wallet squeeze</h3>
+<div class="res"><span class="big" id="bBig">44%</span><span class="tag" id="bTag">of gross income spent on housing</span></div>
+<p class="sub" id="bSub"></p>
+<div class="wallet" id="bWal" role="img" aria-label="Segmented monthly household budget showing housing share versus taxes, essentials, and remaining buffer"></div>
+<div class="key"><span><i class="sq" style="background:var(--c2)"></i>Rent &amp; utilities</span><span><i class="sq" style="background:var(--muted)"></i>Payroll/income tax (~15%)</span><span><i class="sq" style="background:var(--c1)"></i>Essentials (food, transit, health)</span><span><i class="sq" style="background:var(--c6)"></i>Remaining buffer</span></div>
+<div class="ctl"><label for="bInc">Annual gross income ($k)</label><input type="range" id="bInc" min="20" max="150" step="2" value="48"><output id="bIncO"></output></div>
+<div class="ctl"><label for="bRent">Monthly rent + utilities</label><input type="range" id="bRent" min="700" max="4200" step="50" value="1750"><output id="bRentO"></output></div>
+<div class="pre"><button type="button" data-b="32,1450">Low-wage ($32k)</button><button type="button" data-b="48,1750">Median renter ($48k)</button><button type="button" data-b="90,2250">Middle-income ($90k)</button></div>
+<dl class="kv" id="bKv"></dl>
+<p class="note">Toy assumptions: Flat illustrative 15% effective tax/payroll slice and $1,400/month baseline essentials (food, transit, healthcare) for a small household. The 30% wage metric assumes a 2,080-hour full-time work year.</p>
+</div>
+</div></section>
+
+<!-- 3 -->
+<section class="band" id="chains"><div class="wrap two">
+<div>
+<p class="part">Part 3 · Filtering</p>
+<h2>Moving chains: how new market-rate apartments free older ones</h2>
+<p>A common puzzle in cities is why building expensive new apartments could ever help renters who cannot afford them. The mechanism is a <b>moving chain</b> (or vacancy chain): when a higher-income household moves into a newly built apartment, their old unit becomes vacant. Someone from a slightly cheaper building moves into that vacated unit, freeing a third unit, and so on down the price ladder.</p>
+<p>In a landmark 2023 study in the <i>Journal of Urban Economics</i>, economist Evan Mast tracked individual address histories across large U.S. cities to measure those chains directly. For every <b>100 new market-rate units</b> built, the resulting chain of moves drew <b>45 to 70 residents out of below-median-income neighborhoods</b> within roughly three years, and <b>17 to 39 residents out of bottom-quintile (lowest 20%) tracts</b>.</p>
+<p>The chain does not run forever. It terminates whenever a vacant unit is filled by someone moving in from outside the metro area, a young adult leaving roommates or parents' homes to form a new household, or a home being demolished. Notice both what filtering does and what it cannot do: building market-rate homes measurably loosens competition in mid- and lower-tier neighborhoods over 2 to 5 years, yet private construction alone rarely produces brand-new apartments cheap enough for the very lowest-income households without rental vouchers or subsidies. <span class="flag">active debate on magnitude</span></p>
+</div>
+<div class="tool" aria-live="polite">
+<h3 class="ttl">Trace 100 new units through a moving chain</h3>
+<div class="res"><span class="big" id="cBig">63</span><span class="tag">below-median units freed within 3 years</span></div>
+<p class="sub" id="cSub"></p>
+<div class="fig t"><svg id="cSvg" role="img" aria-label="Cascade diagram showing 100 new top-tier units triggering sequential openings across five neighborhood income tiers"></svg></div>
+<div class="ctl"><label for="cNew">New market-rate units built</label><input type="range" id="cNew" min="50" max="500" step="50" value="100"><output id="cNewO"></output></div>
+<div class="ctl"><label for="cStay">Local-origin share per move</label><input type="range" id="cStay" min="45" max="85" step="1" value="72"><output id="cStayO"></output></div>
+<div class="ctl"><label for="cStep">Share stepping down a tier</label><input type="range" id="cStep" min="30" max="75" step="5" value="55"><output id="cStepO"></output></div>
+<dl class="kv" id="cKv"></dl>
+<p class="note">Toy assumptions: 6-round discrete Markov moving-chain model inspired by Mast (2023). Each round, a fraction of vacancies are filled locally (continuing the chain) while the rest terminate via in-migration or new household formation. Defaults calibrate to Mast's empirical range (45–70 below-median openings per 100 new units).</p>
+</div>
+</div></section>
+
+<!-- 4 -->
+<section class="band alt" id="parking"><div class="wrap two">
+<div>
+<p class="part">Part 4 · Hidden geometry</p>
+<h2>The high cost of mandatory parking</h2>
+<p>A parked car sits motionless roughly 95% of the day, yet municipal zoning codes across the United States have long mandated one to two off-street parking spaces for every new apartment built. UCLA urban planner Donald Shoup calculated the geometry in <i>The High Cost of Free Parking</i>: counting the stall itself plus its share of ramps and drive aisles, one parking space consumes roughly <b>330 to 350 square feet</b>, nearly half the floor area of a 700-square-foot one-bedroom apartment.</p>
+<p>When land gets tight and parking has to move into concrete podiums or underground garages, costs climb steeply. Shoup and industry surveys place structured garage construction at roughly <b>$24,000 to $50,000+ per space</b> before land costs (and underground spaces often run even higher). A UC Berkeley Terner Center analysis of California affordable multifamily housing found structured parking added roughly <b>$36,000 per apartment</b> on average, lifting total development costs by roughly 12.5%.</p>
+<p>Those concrete slabs show up directly in monthly rent. At a typical 7% annual financing and operating return hurdle, every <b>$40,000</b> required parking space adds roughly <b>$233 per month</b> to the break-even rent of the apartment, whether or not the tenant owns a car.</p>
+</div>
+<div class="tool" aria-live="polite">
+<h3 class="ttl">One apartment beside its required parking</h3>
+<div class="res"><span class="big" id="pBig">+$233 / mo</span><span class="tag">added to break-even rent per unit</span></div>
+<p class="sub" id="pSub"></p>
+<div class="fig s"><svg id="pSvg" role="img" aria-label="To-scale floor area comparison of one apartment next to its mandated parking footprint"></svg></div>
+<div class="pre" role="group" aria-label="Parking type"><button type="button" data-pt="surface" aria-pressed="false">Surface ($10k)</button><button type="button" data-pt="podium" aria-pressed="true">Podium ($40k)</button><button type="button" data-pt="under" aria-pressed="false">Underground ($65k)</button></div>
+<div class="ctl"><label for="pApt">Apartment size (sq ft)</label><input type="range" id="pApt" min="400" max="1400" step="50" value="750"><output id="pAptO"></output></div>
+<div class="ctl"><label for="pReq">Spaces required / unit</label><input type="range" id="pReq" min="0" max="2.5" step="0.25" value="1"><output id="pReqO"></output></div>
+<dl class="kv" id="pKv"></dl>
+<p class="note">Toy assumptions: 330 sq ft per stall including circulation aisles (Shoup). Monthly rent impact assumes a 7% annual yield-on-cost hurdle (cost &times; 0.07 ÷ 12) to service construction financing and maintenance.</p>
+</div>
+</div></section>
+
+<!-- 5 -->
+<section class="band" id="starts"><div class="wrap two">
+<div>
+<p class="part">Part 5 · The 2008 cliff</p>
+<h2>A lost decade of homebuilding</h2>
+<p>Housing is extraordinarily durable, which means a decade of underbuilding leaves a scar that lasts for twenty years. From 1960 through 2005, U.S. builders routinely started 1.4 million to 2.0 million new homes per year, peaking at <b>2.07 million starts in 2005</b> (U.S. Census Bureau).</p>
+<p>When the housing bubble burst, starts plunged 73% to a modern low of <b>554,000 in 2009</b> and stayed depressed across the entire 2010s. Builders did not cross 1.5 million annual completions again until <b>2024</b> (<b>1.63 million completions</b>, up 12.4% from 1.45 million in 2023, the highest since 2006). Meanwhile, the largest generation in U.S. history (Millennials) aged straight into peak household-formation years.</p>
+<p>Estimates of the resulting national housing shortage vary from roughly 1.5 million to over 4 million units depending on assumptions about household formation, second homes, and demolition rates. <span class="flag">estimates differ</span> Use the baseline trend slider opposite to see how sensitive that cumulative deficit is to the target pace of annual building.</p>
+</div>
+<div class="tool" aria-live="polite">
+<h3 class="ttl">U.S. housing starts vs. trend (2000–2024)</h3>
+<div class="res"><span class="big" id="sBig">−6.8M</span><span class="tag">cumulative gap since 2008 vs. baseline</span></div>
+<p class="sub" id="sSub"></p>
+<div class="fig"><svg id="sSvg" role="img" aria-label="Annual U.S. housing starts from 2000 to 2024 compared against an annual baseline need line"></svg></div>
+<div class="key"><span><i class="sq" style="background:var(--c1)"></i>Above baseline</span><span><i class="sq" style="background:var(--c2)"></i>Below baseline</span><span><i class="d" style="border-color:var(--ink)"></i>Annual baseline need</span></div>
+<div class="ctl"><label for="sNeed">Baseline annual need (M/yr)</label><input type="range" id="sNeed" min="1.2" max="1.8" step="0.05" value="1.5"><output id="sNeedO"></output></div>
+<dl class="kv" id="sKv"></dl>
+<p class="note">Bars plot historical U.S. Census Bureau privately owned housing starts (2000–2024, rounded to two decimals in millions). Cumulative gap sums (starts − baseline) from 2008 through 2024 to illustrate how post-2008 underbuilding accumulated.</p>
+</div>
+</div></section>
+
+<!-- 6 -->
+<section class="band alt" id="proforma"><div class="wrap two">
+<div>
+<p class="part">Part 6 · Feasibility</p>
+<h2>The developer pro forma: why projects stall when rates or delays rise</h2>
+<p>Builders do not break ground on apartments because a city needs them; they break ground when a simple spreadsheet clears a lender's minimum return hurdle, called <b>yield on cost</b>:</p>
+<div class="eq">yield on cost = (annual rent − operating costs) ÷ total development cost</div>
+<p>Suppose an urban apartment costs <b>$450,000</b> per unit to build (land, lumber, labor, concrete parking, impact fees, and construction-loan interest). If lenders require a <b>6.5%</b> yield on cost to fund the loan (typically 1 to 1.5 percentage points above prevailing commercial rates) and 35% of rent goes to property taxes, insurance, and maintenance, the building must charge at least <b>$3,750/month</b> just to break ground. If neighborhood rents sit at $3,100/month, the project sits unbuilt on a surface parking lot.</p>
+<p>Notice the compounding penalty of <b>permitting time</b>. Every extra year spent in environmental review, design hearings, and appeals forces the builder to keep paying property taxes and interest on land and soft costs before collecting a dollar of rent. Cutting permitting from 4 years to 1 year and removing mandatory structured parking can shave hundreds of dollars off the minimum feasible rent without lowering construction wages by a penny.</p>
+</div>
+<div class="tool" aria-live="polite">
+<h3 class="ttl">Minimum feasible monthly rent stack</h3>
+<div class="res"><span class="big" id="fBig">$3,612 / mo</span><span class="tag">minimum rent to break ground</span></div>
+<p class="sub" id="fSub"></p>
+<div class="rows" id="fRows"></div>
+<div class="ctl"><label for="fHard">Hard construction ($k/unit)</label><input type="range" id="fHard" min="150" max="500" step="10" value="270"><output id="fHardO"></output></div>
+<div class="ctl"><label for="fLand">Land &amp; fees ($k/unit)</label><input type="range" id="fLand" min="20" max="200" step="10" value="90"><output id="fLandO"></output></div>
+<div class="ctl"><label for="fYrs">Permitting + build time (yr)</label><input type="range" id="fYrs" min="1" max="6" step="0.5" value="3"><output id="fYrsO"></output></div>
+<div class="ctl"><label for="fYld">Target yield on cost</label><input type="range" id="fYld" min="4.5" max="8.5" step="0.25" value="6.5"><output id="fYldO"></output></div>
+<dl class="kv" id="fKv"></dl>
+<p class="note">Toy assumptions: Adds $36k/unit illustrative structured parking cost plus financing carry (interest at yield + 1% on land/soft costs across permitting and half of hard costs during build). Assumes 35% operating expense ratio (property tax, insurance, upkeep, vacancy).</p>
+</div>
+</div></section>
+
+<!-- 7 -->
+<section class="band" id="practice"><div class="wrap">
+<p class="part">Part 7 · Check your intuition</p>
+<h2>Three quick guesses</h2>
+<p>Work out each number before clicking Reveal.</p>
+<div class="grid3">
+<details class="pq"><summary>If 30-year mortgage rates jump from 3% to 7%, roughly how much does a homebuyer's borrowing power drop for the same monthly payment?</summary><p>About <b>37%</b>. At 3%, $2,500/month borrows ~$593,000; at 7%, $2,500/month borrows only ~$376,000. That payment math explains why higher rates chill turnover so sharply.</p></details>
+<details class="pq"><summary>An apartment building requires 2 structured parking spaces per unit at $40,000 per space. Roughly how much does that add to break-even monthly rent?</summary><p>$80,000 of parking &times; 7% annual yield ÷ 12 months ≈ <b>$467/month</b> per apartment, before accounting for the floor area displaced by ramps and aisles.</p></details>
+<details class="pq"><summary>Why does Mast's moving-chain result (45–70 below-median openings per 100 new units) not equal a full 100?</summary><p>Chains terminate whenever an open apartment is taken by someone moving in from outside the metro area or a resident splitting off from roommates or parents to form a new household, rather than vacating another local unit.</p></details>
+</div>
+</div></section>
+
+<!-- 8 -->
+<section class="band alt" id="changed"><div class="wrap two">
+<div>
+<p class="part">Part 8 · Timeline</p>
+<h2>What changed</h2>
+<p>Modern American housing prices reflect a century of layered financial inventions, land-use rules, and one massive 2008 construction collapse.</p>
+</div>
+<ol class="tl">
+<li><b>1926</b><p><strong><i>Euclid v. Ambler Realty</i></strong>The U.S. Supreme Court upholds municipal zoning separating residential, commercial, and industrial uses, cementing single-family-only zoning across suburbs.</p></li>
+<li><b>1934–38</b><p><strong>FHA &amp; Fannie Mae</strong>Creates the modern 30-year fixed-rate amortizing mortgage, transforming homeownership from short balloon loans into predictable monthly checks.</p></li>
+<li><b>1969–81</b><p><strong>The 30% affordability rule</strong>The Brooke Amendment (25% cap in 1969, raised to 30% in 1981) establishes the standard benchmark for housing cost burden.</p></li>
+<li><b>2005</b><p><strong>Shoup's <i>The High Cost of Free Parking</i> &amp; 2.07M starts peak</strong>U.S. homebuilding hits its modern peak just as urban planners begin quantifying how parking minimums inflate housing costs.</p></li>
+<li><b>2009</b><p><strong>554,000 starts trough</strong>The financial crisis collapses construction by 73%, beginning a decade of chronic underbuilding.</p></li>
+<li><b>2020–21</b><p><strong>Sub-3% mortgage boom</strong>Historic low rates lock roughly half of U.S. mortgage holders below 4%, setting up the post-2022 lock-in freeze once rates climb back toward 7%.</p></li>
+<li><b>2023–24</b><p><strong>Record cost burden &amp; multifamily wave</strong>Harvard JCHS logs 22.6M+ cost-burdened renters while U.S. completions rebound to 1.63M in 2024 as cities from Austin to Minneapolis relax parking and zoning rules.</p></li>
+</ol>
+</div></section>
+
+<!-- 9 -->
+<section class="band" id="open"><div class="wrap">
+<p class="part">Part 9 · Open questions</p>
+<h2>What the numbers still do not settle</h2>
+<div class="cards">
+<div class="card"><h3>Exact size of the U.S. housing shortage</h3><p>Depending on how economists model latent household formation (young adults still living with parents), second homes, and regional mismatches, national shortage estimates range from ~1.5 million to over 4 million units.</p></div>
+<div class="card"><h3>How fast zoning reform translates into lower rents</h3><p>Upzoning legalizes apartments, yet actual supply depends on construction costs, interest rates, and local permitting speed. Cities like Austin and Minneapolis saw measurable rent cooling after big multifamily waves, while high-cost coastal cities still wrestle with $400k+ hard construction costs per unit.</p></div>
+<div class="card"><h3>When the mortgage lock-in thaws</h3><p>Life events (divorce, new children, job moves, retirement) force sales every year regardless of rates, gradually eroding the sub-4% mortgage share. How many years it takes for turnover to return to pre-2020 norms depends on where long-term rates settle.</p></div>
+<div class="card"><h3>Market supply vs. deep subsidies at the bottom</h3><p>Filtering helps middle- and lower-middle-income households over multi-year horizons, yet households earning under 30% of area median income often cannot cover even basic building operating costs (~$600–$900/month), keeping rental subsidies central at the bottom of the distribution.</p></div>
+</div>
+</div></section>
+
+<!-- 10 -->
+<section class="band alt" id="reading"><div class="wrap books">
+<p class="part">Part 10 · Further reading</p>
+<h2>Books and reports</h2>
+<p><b>Donald Shoup, <i>The High Cost of Free Parking</i> (Routledge, 2005; updated 2011).</b> A surprisingly funny, relentlessly quantitative tour of how minimum parking requirements reshape buildings, rents, and cities.</p>
+<p><b>Harvard Joint Center for Housing Studies (JCHS), <i>The State of the Nation's Housing</i> (annual report).</b> The cleanest single reference for U.S. cost burden, homeownership, completions, and rent trends.</p>
+<p><b>Evan Mast, "JUE Insight: The effect of new market-rate housing construction on the low-income housing market," <i>Journal of Urban Economics</i> 133 (2023).</b> The empirical moving-chain study tracking how new apartments cascade across neighborhood tiers.</p>
+<p><b>Jenny Schuetz, <i>Fixer-Upper: How to Repair America's Broken Housing Systems</i> (Brookings Institution Press, 2022).</b> A clear, practical synthesis of zoning geometry, local public finance, and construction economics.</p>
+</div></section>
+
+<!-- 11 -->
+<section class="band" id="sources"><div class="wrap">
+<p class="part">Part 11 · Sources</p>
+<h2>Primary data and references</h2>
+<ul class="src">
+<li><a href="https://www.census.gov/construction/nrc/index.html">U.S. Census Bureau: New Residential Construction</a>, historical housing starts (2005 peak 2.07M, 2009 trough 554k) and completions (1.45M in 2023, 1.63M in 2024)</li>
+<li><a href="https://www.jchs.harvard.edu/state-nations-housing-2024">Harvard Joint Center for Housing Studies: The State of the Nation's Housing</a>, 22.6M–22.7M cost-burdened renters (~50%), 12.1M+ severely cost-burdened (~27%)</li>
+<li><a href="https://www.fhfa.gov/data/national-mortgage-database-aggregate-statistics">FHFA: National Mortgage Database (NMDB)</a>, share of outstanding U.S. mortgages below 4% (~50%) and below 5% (~65%–66%) and lock-in working papers</li>
+<li><a href="https://www.freddiemac.com/pmms">Freddie Mac: Primary Mortgage Market Survey (PMMS)</a>, historical 30-year fixed-rate mortgage series</li>
+<li><a href="https://research.upjohn.org/up_workingpapers/307/">Evan Mast (2023), Journal of Urban Economics (Upjohn Working Paper 19-307)</a>, moving chains: 45–70 below-median and 17–39 bottom-quintile moves per 100 new market-rate units</li>
+<li><a href="https://www.shoupdogg.com/publications/">Donald Shoup, The High Cost of Free Parking (UCLA)</a>, ~330 sq ft per stall and structured garage cost ranges</li>
+<li><a href="https://ternercenter.berkeley.edu/research-and-policy/making-it-pencil-the-math-behind-housing-development/">UC Berkeley Terner Center for Housing Innovation</a>, multifamily pro-forma math and ~$36,000/unit structured parking impact (~12.5% of project cost)</li>
+</ul>
+<p class="verified">Last verified: December 8, 2026</p>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+<p class="note">Every tool on this page is a transparent arithmetic or geometric model with printed assumptions. Contested policy trade-offs are flagged inline and collected in Open questions.</p>
+<p class="more"><span class="grp">Public Systems</span><a href="/by-the-numbers/homelessness/">Homelessness</a><span class="grp">Music</span><a href="/by-the-numbers/chords/">Chords</a><a href="/by-the-numbers/rhythm/">Rhythm</a><a href="/by-the-numbers/blues/">Blues</a><a href="/by-the-numbers/jazz-harmony/">Jazz Harmony</a><a href="/by-the-numbers/synthesis/">Synthesis</a><a href="/by-the-numbers/midi/">MIDI</a><a href="/by-the-numbers/voice/">Voice</a><a href="/by-the-numbers/guitar-and-bass/">Guitar and Bass</a><span class="grp">Software</span><a href="/by-the-numbers/postgres/">Postgres</a><a href="/by-the-numbers/consensus/">Consensus</a><a href="/by-the-numbers/cryptography/">Cryptography</a><span class="grp">Infrastructure</span><a href="/by-the-numbers/the-grid/">The Grid</a><a href="/by-the-numbers/data-centers/">Data Centers</a><span class="grp">Earth</span><a href="/by-the-numbers/hurricanes/">Hurricanes</a><a href="/by-the-numbers/earthquakes/">Earthquakes</a><a href="/by-the-numbers/turbulence/">Turbulence</a><a href="/by-the-numbers/tides-and-tsunamis/">Tides and Tsunamis</a><span class="grp">Mathematics</span><a href="/by-the-numbers/queues/">Queues</a><a href="/by-the-numbers/randomness/">Randomness</a><a href="/by-the-numbers/riemann/">Riemann</a><a href="/by-the-numbers/symmetry/">Symmetry</a><a href="/by-the-numbers/game-theory/">Game Theory</a><a href="/by-the-numbers/p-vs-np/">P vs NP</a><a href="/by-the-numbers/information/">Information</a><span class="grp">Startups</span><a href="/by-the-numbers/founder-equity/">Founder Equity</a><a href="/by-the-numbers/venture-math/">Venture Math</a></p>
+</div></section>
+</main>
+
+<footer class="site-foot gutter"><div class="wrap">
+  <p>&copy; 2026 Ashita AI</p>
+  <p><a href="https://github.com/ashita-ai" target="_blank" rel="noopener">GitHub</a> &middot; <a href="/contact/">Contact</a></p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=(x,d=0)=>Number(x).toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
+const pct=(x,d=0)=>(x*100).toFixed(d)+'%';
+const kv=(el,rows)=>{el.innerHTML=rows.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')};
+const observe=(el,fn)=>{new ResizeObserver(()=>fn()).observe(el)};
+function chart(svg,o){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return null;
+  const m={l:o.ml??48,r:o.mr??14,t:o.mt??12,b:o.mb??28};
+  const X=x=>m.l+(x-o.x0)/(o.x1-o.x0)*(W-m.l-m.r);
+  const Y=y=>H-m.b-(y-o.y0)/(o.y1-o.y0)*(H-m.t-m.b);
+  let s='';
+  for(const v of (o.yt||[])){const y=Y(v).toFixed(1);s+=`<line class="g" x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}"/><text x="${m.l-6}" y="${+y+4}" text-anchor="end">${o.yl?o.yl(v):v}</text>`}
+  for(const v of (o.xt||[])){const x=X(v);const a=x>W-m.r-18?'end':x<m.l+14?'start':'middle';s+=`<text x="${x.toFixed(1)}" y="${H-m.b+18}" text-anchor="${a}">${o.xl?o.xl(v):v}</text>`}
+  return {W,H,X,Y,m,s};
+}
+const pth=(pts,X,Y)=>pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('');
+
+/* ---------- HERO: INTERACTIVE ARCHITECTURAL BLUEPRINT ---------- */
+const bpSvg=$('bpSvg');
+function drawBP(){
+  const set=+$('bpSet').value,fl=+$('bpFl').value,pk=+$('bpPk').value;
+  $('bpSetO').textContent=set+' ft';$('bpFlO').textContent=fl+(fl===1?' story':' stories');$('bpPkO').textContent=pk.toFixed(2)+' / unit';
+  // Lot: 120 ft wide x 100 ft deep = 12,000 sq ft; average apartment = 900 gross sq ft (incl. hallways); surface stall = 330 sq ft
+  const lotW=120,lotH=100,inW=Math.max(20,lotW-2*set),inH=Math.max(20,lotH-2*set),buildable=inW*inH;
+  // Each unit needs (900 / fl) sq ft of footprint + (330 * pk) sq ft of surface parking
+  const groundPerUnit=(900/fl)+330*pk;
+  const units=Math.max(1,Math.floor(buildable/groundPerUnit));
+  const stalls=Math.ceil(units*pk);
+  const pkgArea=stalls*330,bldgFoot=Math.min(buildable-pkgArea,units*(900/fl));
+  const pkgFrac=Math.min(0.85,pkgArea/buildable);
+  $('bpBig').textContent=units+(units===1?' home':' homes');
+  $('bpLab').textContent=`on a 12,000 sq ft lot (${fmt(stalls)} parking stall${stalls===1?'':'s'}, ${pct(pkgArea/12000)} of lot paved for cars)`;
+  $('bpSub').textContent=`Buildable envelope: ${inW} × ${inH} ft (${fmt(buildable)} sq ft). Each ${fl}-story home uses ${fmt(900/fl)} sq ft of ground plus ${fmt(330*pk)} sq ft of surface parking.`;
+  const W=bpSvg.clientWidth||480,H=270,pad=34;
+  const sc=Math.min((W-2*pad)/lotW,(H-2*pad)/lotH);
+  const ox=(W-lotW*sc)/2,oy=(H-lotH*sc)/2;
+  const bx=ox+set*sc,by=oy+set*sc,bw=inW*sc,bh=inH*sc;
+  const pw=bw*pkgFrac,hw=bw-pw;
+  let s=`<defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#85a2ba" stroke-width="1" opacity=".35"/></pattern></defs>`;
+  // Outer lot + setback zone
+  s+=`<rect x="${ox.toFixed(1)}" y="${oy.toFixed(1)}" width="${(lotW*sc).toFixed(1)}" height="${(lotH*sc).toFixed(1)}" fill="#1f4634" stroke="#88b8de" stroke-width="1.6"/>`;
+  // Buildable envelope
+  s+=`<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" fill="#0d2236" stroke="#88b8de" stroke-dasharray="4 3"/>`;
+  // Building footprint (left)
+  if(hw>2){
+    s+=`<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${hw.toFixed(1)}" height="${bh.toFixed(1)}" fill="#c85a3a" fill-opacity=".82" stroke="#ffd4c2" stroke-width="1.5"/>`;
+    // Draw unit grid lines per floor
+    const perFl=Math.max(1,Math.ceil(units/fl));
+    const cols=Math.max(1,Math.round(Math.sqrt(perFl*(hw/bh)))),rows=Math.max(1,Math.ceil(perFl/cols));
+    for(let c=1;c<cols;c++){const lx=bx+hw*c/cols;s+=`<line x1="${lx.toFixed(1)}" x2="${lx.toFixed(1)}" y1="${by.toFixed(1)}" y2="${(by+bh).toFixed(1)}" stroke="#ffd4c2" stroke-opacity=".45"/>`}
+    for(let r=1;r<rows;r++){const ly=by+bh*r/rows;s+=`<line x1="${bx.toFixed(1)}" x2="${(bx+hw).toFixed(1)}" y1="${ly.toFixed(1)}" y2="${ly.toFixed(1)}" stroke="#ffd4c2" stroke-opacity=".45"/>`}
+    s+=`<text x="${(bx+hw/2).toFixed(1)}" y="${(by+bh/2-4).toFixed(1)}" text-anchor="middle" style="fill:#ffffff;stroke:none;font:600 13px JetBrains Mono,monospace">${units} HOMES</text>`;
+    s+=`<text x="${(bx+hw/2).toFixed(1)}" y="${(by+bh/2+13).toFixed(1)}" text-anchor="middle" style="fill:#ffe4d6;stroke:none;font:500 11px JetBrains Mono,monospace">${fl}F · ${fmt(bldgFoot)} sf</text>`;
+  }
+  // Surface parking slab (right)
+  if(pw>2){
+    s+=`<rect x="${(bx+hw).toFixed(1)}" y="${by.toFixed(1)}" width="${pw.toFixed(1)}" height="${bh.toFixed(1)}" fill="#3d566b" stroke="#9ec0dc" stroke-width="1.2"/>`;
+    s+=`<rect x="${(bx+hw).toFixed(1)}" y="${by.toFixed(1)}" width="${pw.toFixed(1)}" height="${bh.toFixed(1)}" fill="url(#hatch)"/>`;
+    if(pw>44){
+      s+=`<text x="${(bx+hw+pw/2).toFixed(1)}" y="${(by+bh/2-3).toFixed(1)}" text-anchor="middle" style="fill:#e8f1f8;stroke:none;font:600 11.5px JetBrains Mono,monospace">${stalls} CARS</text>`;
+      s+=`<text x="${(bx+hw+pw/2).toFixed(1)}" y="${(by+bh/2+12).toFixed(1)}" text-anchor="middle" style="fill:#b6cde0;stroke:none;font:500 10.5px JetBrains Mono,monospace">${fmt(pkgArea)} sf</text>`;
+    }
+  }
+  // Dimension ticks
+  s+=`<text x="${(ox+lotW*sc/2).toFixed(1)}" y="${(oy-10).toFixed(1)}" text-anchor="middle" style="fill:#9ec0dc;stroke:none;font:500 11px JetBrains Mono,monospace">120 FT LOT WIDTH</text>`;
+  s+=`<text x="${(ox-10).toFixed(1)}" y="${(oy+lotH*sc/2).toFixed(1)}" text-anchor="middle" transform="rotate(-90 ${(ox-10).toFixed(1)} ${(oy+lotH*sc/2).toFixed(1)})" style="fill:#9ec0dc;stroke:none;font:500 11px JetBrains Mono,monospace">100 FT DEPTH</text>`;
+  if(set>0)s+=`<text x="${(ox+lotW*sc/2).toFixed(1)}" y="${(oy+lotH*sc+16).toFixed(1)}" text-anchor="middle" style="fill:#8fd6a5;stroke:none;font:500 11px JetBrains Mono,monospace">setback border: ${set} ft (${fmt(12000-buildable)} sf unbuildable)</text>`;
+  bpSvg.innerHTML=s;
+}
+['bpSet','bpFl','bpPk'].forEach(id=>$(id).addEventListener('input',drawBP));
+document.querySelectorAll('[data-bp]').forEach(b=>b.addEventListener('click',()=>{
+  const[s,f,p]=b.dataset.bp.split(',');$('bpSet').value=s;$('bpFl').value=f;$('bpPk').value=p;drawBP();
+}));
+observe(bpSvg,drawBP);drawBP();
+
+/* ---------- 1. MORTGAGE & LOCK-IN ---------- */
+const mSvg=$('mSvg');
+function pmt(P,rate){const r=rate/100/12;if(r===0)return P/360;return P*r*Math.pow(1+r,360)/(Math.pow(1+r,360)-1)}
+function loanFor(M,rate){const r=rate/100/12;if(r===0)return M*360;return M*(Math.pow(1+r,360)-1)/(r*Math.pow(1+r,360))}
+function drawM(){
+  const loan=+$('mLoan').value*1000,rOld=+$('mOld').value,rNew=+$('mNew').value;
+  $('mLoanO').textContent='$'+fmt(loan/1000)+'k';$('mOldO').textContent=rOld.toFixed(2)+'%';$('mNewO').textContent=rNew.toFixed(2)+'%';
+  const mOld=pmt(loan,rOld),mNew=pmt(loan,rNew),pen=mNew-mOld;
+  const bpNew=loanFor(mOld,rNew),bpDrop=(loan-bpNew)/loan;
+  $('mBig').textContent='$'+fmt(mNew)+' / mo';
+  $('mSub').textContent=`Same $${fmt(loan/1000)}k loan costs $${fmt(mOld)}/mo at ${rOld.toFixed(2)}% vs. $${fmt(mNew)}/mo at ${rNew.toFixed(2)}% (${pen>=0?'+$'+fmt(pen):'−$'+fmt(-pen)}/mo lock-in gap).`;
+  kv($('mKv'),[['Old monthly payment','$'+fmt(mOld)],['Monthly lock-in penalty',(pen>=0?'+':'−')+'$'+fmt(Math.abs(pen))],['Buying power at old payment','$'+fmt(bpNew/1000)+'k'],['Purchasing power shift',(bpDrop>=0?'−':'+')+pct(Math.abs(bpDrop))]]);
+  // Amortization schedule at new rate across 30 years
+  const r=rNew/100/12;let bal=loan;const intPts=[],totPts=[];
+  for(let yr=0;yr<=30;yr++){
+    const intr=bal*r;intPts.push([yr,intr]);totPts.push([yr,mNew]);
+    for(let k=0;k<12;k++){const ii=bal*r;bal=Math.max(0,bal-(mNew-ii))}
+  }
+  const ymax=Math.ceil(mNew/500)*500;
+  const c=chart(mSvg,{x0:0,x1:30,y0:0,y1:ymax,xt:[0,5,10,15,20,25,30],xl:v=>'yr '+v,yt:[0,ymax/2,ymax],yl:v=>'$'+fmt(v),ml:52});
+  if(!c)return;
+  let s=c.s;
+  // Principal area (top) + Interest area (bottom)
+  s+=`<rect x="${c.X(0)}" y="${c.Y(mNew)}" width="${c.X(30)-c.X(0)}" height="${c.Y(0)-c.Y(mNew)}" fill="var(--c1)" opacity=".75"/>`;
+  s+=`<path d="${pth(intPts,c.X,c.Y)}L${c.X(30)},${c.Y(0)}L${c.X(0)},${c.Y(0)}Z" fill="var(--c2)" opacity=".85"/>`;
+  s+=`<text x="${c.X(2)}" y="${c.Y(mNew*0.3)}" style="fill:#fff;stroke:none;font-weight:600">Interest</text>`;
+  s+=`<text x="${c.X(28)}" y="${c.Y(mNew*0.55)}" text-anchor="end" style="fill:#fff;stroke:none;font-weight:600">Principal</text>`;
+  mSvg.innerHTML=s;
+}
+['mLoan','mOld','mNew'].forEach(id=>$(id).addEventListener('input',drawM));
+observe(mSvg,drawM);drawM();
+
+/* ---------- 2. 30% RULE WALLET ---------- */
+function drawB(){
+  const inc=+$('bInc').value*1000,rent=+$('bRent').value;
+  $('bIncO').textContent='$'+fmt(inc/1000)+'k/yr';$('bRentO').textContent='$'+fmt(rent)+'/mo';
+  const mo=inc/12,share=rent/mo,tax=mo*0.15,ess=1400,buf=Math.max(0,mo-rent-tax-ess),shortfall=Math.max(0,rent+tax+ess-mo);
+  const wage30=(rent/0.30)*12/2080;
+  $('bBig').textContent=pct(share,0);
+  $('bTag').textContent=share>=0.5?'severely cost-burdened (50%+)':share>=0.3?'cost-burdened (30%+)':'within the 30% benchmark';
+  $('bSub').textContent=shortfall>0?`After $${fmt(rent)} rent and ~$${fmt(tax)} payroll/income tax, essentials run $${fmt(shortfall)}/month short of $1,400.`:`Leaves $${fmt(buf)}/month buffer after housing, ~15% taxes, and $1,400 baseline essentials.`;
+  const totBar=Math.max(mo,rent+tax+ess);
+  const segs=[[rent,'var(--c2)',pct(rent/mo)],[tax,'var(--muted)','tax'],[Math.min(ess,Math.max(0,mo-rent-tax)),'var(--c1)','ess'],[buf,'var(--c6)','$'+fmt(buf)]];
+  $('bWal').innerHTML=segs.map(([v,col,lab])=>{const w=Math.max(0,v/mo*100);return `<i style="width:${w.toFixed(1)}%;background:${col}">${w>14?lab:''}</i>`}).join('');
+  kv($('bKv'),[['Monthly gross','$'+fmt(mo)],['Left after rent','$'+fmt(Math.max(0,mo-rent))],['Hourly wage for 30%','$'+wage30.toFixed(2)+'/hr'],['Status',share>=0.5?'Severe (50%+)':share>=0.3?'Burdened (30%+)':'Below 30%']]);
+}
+['bInc','bRent'].forEach(id=>$(id).addEventListener('input',drawB));
+document.querySelectorAll('[data-b]').forEach(b=>b.addEventListener('click',()=>{
+  const[i,r]=b.dataset.b.split(',');$('bInc').value=i;$('bRent').value=r;drawB();
+}));
+drawB();
+
+/* ---------- 3. MAST MOVING CHAINS ---------- */
+const cSvg=$('cSvg');
+function drawC(){
+  const n0=+$('cNew').value,stay=+$('cStay').value/100,step=+$('cStep').value/100;
+  $('cNewO').textContent=fmt(n0)+' units';$('cStayO').textContent=pct(stay);$('cStepO').textContent=pct(step);
+  // 5 income tiers (0=Top 20% .. 4=Bottom 20%); 6 rounds of moves
+  const tiers=[0,0,0,0,0];let active=[n0,0,0,0,0];
+  for(let rd=0;rd<6;rd++){
+    const next=[0,0,0,0,0];
+    for(let t=0;t<5;t++){
+      const movers=active[t]*stay;
+      // some stay in same tier, some move up from tier t+1
+      if(t<4){next[t]+=movers*(1-step);next[t+1]+=movers*step}
+      else{next[4]+=movers}
+    }
+    for(let t=0;t<5;t++)tiers[t]+=next[t];
+    active=next;
+  }
+  const belowMed=tiers[2]*0.5+tiers[3]+tiers[4],botQ=tiers[4],totMoves=tiers.reduce((a,b)=>a+b,0);
+  $('cBig').textContent=fmt(belowMed);
+  $('cSub').textContent=`${fmt(n0)} new top-tier units trigger ~${fmt(totMoves)} local vacancy openings across 6 rounds: ~${fmt(belowMed)} in below-median neighborhoods (${fmt(botQ)} in bottom-20% tracts).`;
+  kv($('cKv'),[['Total local moves',fmt(totMoves)],['Below-median openings',fmt(belowMed)],['Bottom-20% openings',fmt(botQ)],['Per 100 new units',fmt(belowMed/n0*100)+' below-med']]);
+  const labels=['Top 20%','Upper-mid','Middle 20%','Lower-mid','Bottom 20%'];
+  const cols=['var(--c1)','var(--c1)','var(--c3)','var(--c6)','var(--c2)'];
+  const W=cSvg.clientWidth||460,H=250,l=84,r=54,t0=18,rowH=42,mx=Math.max(n0,...tiers,10);
+  let s=`<text x="${l}" y="12" class="k">Vacancies opened across neighborhood income tiers</text>`;
+  tiers.forEach((v,i)=>{
+    const y=t0+i*rowH+12,bw=(W-l-r)*(v/mx);
+    s+=`<text x="${l-8}" y="${y+16}" text-anchor="end">${labels[i]}</text>`;
+    s+=`<rect x="${l}" y="${y}" width="${(W-l-r).toFixed(1)}" height="24" rx="4" fill="var(--line)" opacity=".4"/>`;
+    s+=`<rect x="${l}" y="${y}" width="${Math.max(3,bw).toFixed(1)}" height="24" rx="4" fill="${cols[i]}" opacity=".88"/>`;
+    s+=`<text x="${(l+bw+6).toFixed(1)}" y="${y+16}" class="k">${fmt(v)}</text>`;
+    if(i<4)s+=`<path d="M${(l+Math.min(bw,30)).toFixed(1)},${y+24} L${(l+Math.min(bw,30)).toFixed(1)},${y+rowH}" stroke="var(--muted)" stroke-dasharray="2 2"/>`;
+  });
+  cSvg.innerHTML=s;
+}
+['cNew','cStay','cStep'].forEach(id=>$(id).addEventListener('input',drawC));
+observe(cSvg,drawC);drawC();
+
+/* ---------- 4. PARKING FLOOR-AREA GEOMETRY ---------- */
+const PKCOST={surface:10000,podium:40000,under:65000};
+let pkMode='podium';
+const pSvg=$('pSvg');
+function drawP(){
+  const apt=+$('pApt').value,req=+$('pReq').value,costPer=PKCOST[pkMode];
+  $('pAptO').textContent=fmt(apt)+' sf';$('pReqO').textContent=req.toFixed(2)+' / unit';
+  const pkSf=req*330,totCost=req*costPer,rentAdd=totCost*0.07/12;
+  $('pBig').textContent='+$'+fmt(rentAdd)+' / mo';
+  $('pSub').textContent=`${req.toFixed(2)} ${pkMode} stall${req===1?'':'s'} = ${fmt(pkSf)} sq ft (${pct(pkSf/apt)} of the apartment's floor area) and $${fmt(totCost)} in construction cost.`;
+  kv($('pKv'),[['Apartment area',fmt(apt)+' sf'],['Parking area',fmt(pkSf)+' sf'],['Parking cost / unit','$'+fmt(totCost)],['Added monthly rent','+$'+fmt(rentAdd)]]);
+  const W=pSvg.clientWidth||440,H=165,maxSide=Math.sqrt(Math.max(apt,pkSf,1000));
+  const sc=Math.min((W*0.42)/maxSide,(H-44)/maxSide);
+  const aS=Math.sqrt(apt)*sc,pS=Math.sqrt(pkSf)*sc;
+  const x1=W*0.27-aS/2,y1=H-26-aS,x2=W*0.73-pS/2,y2=H-26-pS;
+  let s=`<rect x="${x1.toFixed(1)}" y="${y1.toFixed(1)}" width="${aS.toFixed(1)}" height="${aS.toFixed(1)}" rx="4" fill="var(--c1)" opacity=".85"/>`;
+  s+=`<text x="${(W*0.27).toFixed(1)}" y="${H-8}" text-anchor="middle" class="k">Apartment (${fmt(apt)} sf)</text>`;
+  if(pkSf>0){
+    s+=`<rect x="${x2.toFixed(1)}" y="${y2.toFixed(1)}" width="${pS.toFixed(1)}" height="${pS.toFixed(1)}" rx="4" fill="var(--c2)" opacity=".85"/>`;
+    s+=`<text x="${(W*0.73).toFixed(1)}" y="${H-8}" text-anchor="middle" class="k">Parking (${fmt(pkSf)} sf)</text>`;
+  }else{
+    s+=`<text x="${(W*0.73).toFixed(1)}" y="${H/2}" text-anchor="middle" class="k">0 sq ft mandated</text>`;
+  }
+  pSvg.innerHTML=s;
+}
+document.querySelectorAll('[data-pt]').forEach(b=>b.addEventListener('click',()=>{
+  pkMode=b.dataset.pt;document.querySelectorAll('[data-pt]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));drawP();
+}));
+['pApt','pReq'].forEach(id=>$(id).addEventListener('input',drawP));
+observe(pSvg,drawP);drawP();
+
+/* ---------- 5. 2008 BUILDING CLIFF ---------- */
+// Historical U.S. Census Bureau privately owned housing starts (millions), 2000–2024
+const STARTS=[[2000,1.57],[2001,1.60],[2002,1.70],[2003,1.85],[2004,1.96],[2005,2.07],[2006,1.80],[2007,1.36],[2008,0.91],[2009,0.55],[2010,0.59],[2011,0.61],[2012,0.78],[2013,0.92],[2014,1.00],[2015,1.11],[2016,1.17],[2017,1.20],[2018,1.25],[2019,1.29],[2020,1.38],[2021,1.60],[2022,1.55],[2023,1.42],[2024,1.37]];
+const sSvg=$('sSvg');
+function drawS(){
+  const need=+$('sNeed').value;$('sNeedO').textContent=need.toFixed(2)+'M/yr';
+  let gap08=0,belowYrs=0;
+  STARTS.forEach(([y,v])=>{if(y>=2008){gap08+=v-need;if(v<need)belowYrs++}});
+  $('sBig').textContent=(gap08>=0?'+':'−')+Math.abs(gap08).toFixed(1)+'M';
+  $('sSub').textContent=`Against a ${need.toFixed(2)}M/yr trend, U.S. starts ran below baseline in ${belowYrs} of the 17 years from 2008 to 2024 (2005 peak 2.07M → 2009 trough 0.55M).`;
+  kv($('sKv'),[['2005 peak starts','2.07M'],['2009 trough starts','0.55M'],['2024 completions','1.63M'],['2008–24 net vs. trend',(gap08>=0?'+':'−')+Math.abs(gap08).toFixed(1)+'M']]);
+  const c=chart(sSvg,{x0:1999.5,x1:2024.5,y0:0,y1:2.2,xt:[2000,2005,2009,2015,2020,2024],xl:v=>v,yt:[0,0.5,1.0,1.5,2.0],yl:v=>v.toFixed(1)+'M',ml:46});
+  if(!c)return;
+  let s=c.s;const bw=(c.X(2001)-c.X(2000))*0.72;
+  STARTS.forEach(([y,v])=>{
+    const x=c.X(y)-bw/2,yy=c.Y(v),h=c.Y(0)-yy;
+    s+=`<rect x="${x.toFixed(1)}" y="${yy.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${v>=need?'var(--c1)':'var(--c2)'}" opacity=".85"/>`;
+  });
+  s+=`<line x1="${c.m.l}" x2="${c.W-c.m.r}" y1="${c.Y(need)}" y2="${c.Y(need)}" stroke="var(--ink)" stroke-width="1.8" stroke-dasharray="5 4"/>`;
+  sSvg.innerHTML=s;
+}
+$('sNeed').addEventListener('input',drawS);observe(sSvg,drawS);drawS();
+
+/* ---------- 6. DEVELOPER PRO FORMA ---------- */
+function drawF(){
+  const hard=+$('fHard').value,land=+$('fLand').value,yrs=+$('fYrs').value,yld=+$('fYld').value/100;
+  $('fHardO').textContent='$'+hard+'k';$('fLandO').textContent='$'+land+'k';$('fYrsO').textContent=yrs.toFixed(1)+' yr';$('fYldO').textContent=pct(yld,2);
+  const pkg=36; // Terner Center average structured parking cost ($k/unit)
+  const carryRate=yld+0.01;
+  // Interest carry on land/fees for full timeline + half of hard/parking during 1.5-yr build window
+  const carry=land*carryRate*yrs+(hard+pkg)*carryRate*Math.min(yrs,1.5)*0.5;
+  const tot=hard+land+pkg+carry;
+  const noi=tot*1000*yld,grossAnnual=noi/0.65,minRent=grossAnnual/12;
+  const carryRent=(carry*1000*yld/0.65)/12;
+  $('fBig').textContent='$'+fmt(minRent)+' / mo';
+  $('fSub').textContent=`Total cost $${fmt(tot)}k/unit requires $${fmt(minRent)}/mo gross rent to clear a ${pct(yld,2)} yield on cost (${yrs.toFixed(1)} yr timeline adds $${fmt(carry)}k in carry, or +$${fmt(carryRent)}/mo).`;
+  const mx=tot;
+  $('fRows').innerHTML=[
+    ['Hard construction',hard,'var(--c1)'],
+    ['Land & impact fees',land,'var(--c4)'],
+    ['Structured parking',pkg,'var(--c2)'],
+    ['Financing carry',carry,'var(--c5)']
+  ].map(([l,v,col])=>`<div class="row"><span>${l}</span><div class="bar"><i style="width:${(v/mx*100).toFixed(1)}%;background:${col}"></i></div><em>$${fmt(v)}k</em></div>`).join('');
+  kv($('fKv'),[['Total dev cost / unit','$'+fmt(tot)+'k'],['Annual NOI required','$'+fmt(noi)],['Carry added to rent','+$'+fmt(carryRent)+'/mo'],['Min feasible rent','$'+fmt(minRent)+'/mo']]);
+}
+['fHard','fLand','fYrs','fYld'].forEach(id=>$(id).addEventListener('input',drawF));drawF();
+
+/* ---------- NAV HIGHLIGHT ---------- */
+const links=[...document.querySelectorAll('nav.toc a')];
+const navIO=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))})},{rootMargin:'-35% 0px -55% 0px'});
+document.querySelectorAll('main section[id]').forEach(s=>navIO.observe(s));
+}
+</script>
+</body>
+</html>
