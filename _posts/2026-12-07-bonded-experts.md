@@ -36,7 +36,7 @@ Once a provider has to bond an expert model, economic value shifts straight to v
 
 Not reliably, for two concrete engineering reasons.
 
-First, by Shannon's Data Processing Inequality (which we traced in [Information by the Numbers](/by-the-numbers/information/)), feeding a model's output back through the same weights in a closed loop cannot inject new ground truth about reality beyond what is already in the prompt and the weights.
+First, by Shannon's Data Processing Inequality (which I traced in [Information by the Numbers](/by-the-numbers/information/)), feeding a model's output back through the same weights in a closed loop cannot inject new ground truth about reality beyond what is already in the prompt and the weights.
 
 Second, generator and judge share correlated blind spots. In a 2024 ICLR paper, [Huang et al.](https://arxiv.org/abs/2310.01798) showed that without external feedback, asking an LLM to self-correct its reasoning often degrades accuracy rather than improving it. More recently, [Long et al. (2026)](https://arxiv.org/abs/2602.03485) found that most internal "rechecks" in reasoning models are confirmatory rather than corrective, and [Guo et al. (2026)](https://arxiv.org/abs/2607.24300) documented a sharp "verifier-deployment gap" whenever a self-improving agent authors its own checks instead of answering to an external sealed audit.
 
