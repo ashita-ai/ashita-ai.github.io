@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Water by the Numbers | Ashita AI</title>
+<link rel="icon" href="/assets/images/favicon.ico">
+<link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
+<meta name="description" content="Western water runs on a 1922 accounting error, snowpack timing, 75% agricultural use, groundwater balance, and a 1.06 kWh/m3 thermodynamic desalination floor. Push Lake Mead, seasonal hydrographs, and RO energy math.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;
+--paper:#F6F3EC;--card:#FFFFFF;
+--ink:#141C24;--muted:#535E6B;
+--line:#DBD5C8;
+--accent:#0E6478;--navy:#113A4D;--night:#091C26;
+--c1:#0E6478;--c2:#BA4D27;--c3:#1F8A7E;--c4:#C78926;--c5:#6E578A;--c6:#3E7F52;
+--canyon:#A23E1C;--river:#0A5566;--ochre-t:#8D5A08;--sage-t:#2C6A40;
+--soft:#E6F2F4;--sand:#FBF4E9;
+--display:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+--body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+--font-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;padding-top:env(safe-area-inset-top,0px);background:var(--paper);color:var(--ink);font:16.5px/1.62 var(--body);overflow-x:clip}
+h1,h2,h3{font-family:var(--font-mono);font-weight:600;letter-spacing:-.02em;line-height:1.25;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(26px,5vw,38px)}
+h2{font-size:clamp(20px,3.4vw,25px)}
+h3{font-size:17px;margin-top:1.4em;letter-spacing:-.01em}
+.tool h3.ttl{margin:0}
+p,ul,ol{max-width:68ch;margin:0 0 1em}
+ul,ol{padding-left:1.2em}li{margin-bottom:.45em}
+a{color:var(--accent);text-underline-offset:3px}
+code,.mono,.big,output,td.n,.kv dd,.eq{font-family:var(--mono);font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.gutter{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.site-nav{max-width:1240px;margin:0 auto;padding:1rem 0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.site-nav img{height:64px;width:auto;display:block}
+.site-nav ul{list-style:none;margin:0 0 0 auto;padding:0;display:flex;gap:1.5rem;flex-wrap:wrap;max-width:none}
+.site-nav li{margin:0}
+.site-nav a{color:#000;font-family:var(--font-mono);font-size:14px;font-weight:500;text-decoration:underline}
+.site-nav a:hover{color:var(--accent)}
+.band{padding-block:clamp(34px,4.8vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));border-top:1px solid var(--line)}
+header.band#top{border-top:0;padding-top:clamp(20px,3vw,36px)}
+section.alt{background:var(--card)}
+.wrap{max-width:1240px;margin:0 auto}
+.series{font:500 12px/1.4 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 12px;max-width:none}
+.series a{color:var(--accent);text-decoration:underline}
+.htop{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px 52px;align-items:end}
+.deck{font-size:18px;line-height:1.55;margin:0 0 14px}
+.disc{font-size:14.5px;line-height:1.5;color:var(--muted);border-left:3px solid var(--c1);padding:2px 0 2px 12px;margin:0;max-width:62ch}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}
+.stat{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--c1);border-radius:10px;padding:12px 14px}
+.stat.canyon{border-top-color:var(--c2)}
+.stat b{display:block;font:600 clamp(21px,2.4vw,26px)/1.15 var(--mono);white-space:nowrap}
+.stat span{display:block;font-size:13.5px;line-height:1.45;color:var(--muted);margin-top:4px}
+/* Canyon Dam Hero Band */
+.dam-hero{background:linear-gradient(180deg,#0b202d 0%,#102b38 100%);color:#e8f2f5;padding:26px max(5vw,16px) 24px;border-block:1px solid #1e4254}
+.dam-hero .wrap{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);gap:22px 40px;align-items:center}
+.dam-hero h2{color:#ffffff;font-size:clamp(18px,2.2vw,22px);margin:0 0 6px}
+.dam-hero p{color:#b0cad4;font-size:14.5px;margin:0 0 10px;max-width:none}
+.dam-hero .big{font-size:clamp(34px,4.5vw,50px);color:#58c9dc;line-height:1.05}
+.dam-hero .lab{font-size:14px;color:#cde1e8;margin:4px 0 12px}
+.dam-box{background:#071620;border:1px solid #214557;border-radius:12px;padding:12px}
+.dam-box svg{display:block;width:100%;height:265px;overflow:visible}
+.dam-hero .ctl label{color:#cde1e8}
+.dam-hero .ctl output{color:#ffffff}
+.dam-hero input[type=range]{accent-color:#58c9dc}
+.dam-hero button{background:transparent;color:#e8f2f5;border-color:#2d576b}
+.dam-hero button:hover{border-color:#58c9dc}
+.dam-hero button[aria-pressed=true]{background:#58c9dc;color:#071620;border-color:#58c9dc}
+/* nav */
+nav.toc{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding-inline:max(5vw,16px)}
+nav.toc .wrap{display:flex;gap:2px;overflow-x:auto;padding:7px 0;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;font-size:14.5px;padding:10px 10px;border-radius:8px;color:var(--muted);min-height:44px;display:flex;align-items:center}
+nav.toc a:hover,nav.toc a.on{color:var(--ink);background:var(--card)}
+nav.toc a.on{box-shadow:inset 0 -2px 0 var(--c1)}
+/* sections */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:clamp(24px,4vw,56px);align-items:start}
+@media(min-width:1001px){.two>.tool{position:sticky;top:64px}}
+.part{font:500 13px var(--mono);color:var(--river);margin:0 0 4px;letter-spacing:.02em}
+.eq{font-size:15px;background:var(--soft);border-left:3px solid var(--c1);padding:10px 14px;border-radius:0 8px 8px 0;margin:0 0 1em;overflow-x:auto;max-width:68ch;line-height:1.55}
+details.aside{border-left:3px solid var(--line);padding:2px 0 2px 14px;margin:0 0 1em;max-width:68ch;font-size:15.5px}
+details.aside summary{cursor:pointer;font-weight:600;color:var(--accent);min-height:44px;display:flex;align-items:center}
+details.aside[open] summary{margin-bottom:4px}
+.flag{display:inline-block;font:600 12px/1.6 var(--body);padding:0 7px;margin-left:4px;border-radius:999px;border:1px solid currentColor;color:var(--ochre-t);white-space:nowrap;vertical-align:1px}
+aside.sidebar{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:0 10px 10px 0;padding:13px 16px;margin:1.1em 0 1.3em;max-width:66ch;font-size:14.5px;line-height:1.58}
+.alt aside.sidebar{background:var(--paper)}
+aside.sidebar .sb-k{font:600 11.5px/1.3 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+aside.sidebar dl{margin:0;display:grid;gap:7px}
+aside.sidebar .sb-row{margin:0}
+aside.sidebar dt{display:inline;font-weight:600;color:var(--ink)}
+aside.sidebar dt::after{content:": ";color:var(--muted);font-weight:400}
+aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
+/* tools */
+.tool{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,2.2vw,22px);display:grid;gap:12px}
+.alt .tool{background:var(--paper)}
+.ttl{font:600 17px var(--display);margin:0}
+.res{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}
+.big{font-size:clamp(30px,4.2vw,44px);font-weight:500;letter-spacing:-.03em;line-height:1.05;white-space:nowrap;color:var(--river)}
+.tag{font-weight:600;font-size:15px}
+.sub{color:var(--muted);font-size:14.5px;margin:0}
+.fig{position:relative;height:230px}
+.fig.s{height:180px}
+.fig.t{height:255px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+svg text{font:12px var(--body);fill:var(--muted);paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+.alt svg text{stroke:var(--paper)}
+svg text.k{fill:var(--ink);font-weight:600}
+svg .g{stroke:var(--line)}
+.ctl{display:grid;grid-template-columns:minmax(0,11.8em) minmax(0,1fr) 5.8em;align-items:center;gap:0 12px}
+.ctl label{font-size:14.5px;line-height:1.3}
+.ctl output{text-align:right;font-size:14px;white-space:nowrap}
+input[type=range]{width:100%;height:40px;accent-color:var(--c1);cursor:pointer;margin:0}
+.pre{display:flex;flex-wrap:wrap;gap:8px}
+button{font:500 14px var(--body);min-height:40px;padding:0 13px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--c1)}
+button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:8px 16px;margin:0}
+.kv div{border-top:1px solid var(--line);padding-top:6px}
+.kv dt{font-size:13px;color:var(--muted);line-height:1.35}
+.kv dd{margin:0;font-size:16px;white-space:nowrap}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--muted)}
+.key i{display:inline-block;width:16px;height:0;border-top:3px solid var(--ink);vertical-align:middle;margin-right:6px}
+.key i.sq{width:12px;height:12px;border:0;border-radius:3px;vertical-align:-1px}
+.key i.d{border-top-style:dashed}
+.note{font-size:13.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin:0;max-width:none;line-height:1.5}
+.rows{display:grid;gap:6px}
+.row{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 5.4em;gap:10px;align-items:center;font-size:14px}
+.bar{height:16px;background:color-mix(in srgb,var(--line) 60%,transparent);border-radius:3px;position:relative;overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.row em{font-style:normal;text-align:right;font-family:var(--mono);white-space:nowrap}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:15px 17px}
+.alt .card{background:var(--card)}
+.card h3{margin:0 0 6px;font-size:16.5px}
+.card p{font-size:15px;margin:0}
+details.pq{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px}
+.alt details.pq{background:var(--paper)}
+details.pq summary{cursor:pointer;font-weight:600;list-style:none}
+details.pq summary::-webkit-details-marker{display:none}
+details.pq summary::after{content:"Reveal";display:inline-block;margin-left:10px;font-size:12.5px;font-weight:600;color:var(--accent);border:1px solid var(--line);border-radius:999px;padding:1px 10px}
+details.pq[open] summary::after{content:"Hide"}
+details.pq p{margin:.7em 0 0;font-size:15px}
+.tl{list-style:none;margin:0;padding:0;max-width:80ch}
+.tl li{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:16px;padding:12px 0;border-top:1px solid var(--line);margin:0}
+.tl b{font:500 18px/1.25 var(--mono);color:var(--river)}
+.tl p{margin:0;font-size:15.5px}
+.tl strong{display:block}
+.books p{max-width:74ch}
+.src{font-size:14.5px;columns:2 360px;column-gap:40px;padding-left:1.2em}
+.src li{break-inside:avoid;margin-bottom:6px;overflow-wrap:anywhere}
+.verified{font-size:14.5px;color:var(--muted)}
+.more{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;max-width:none;margin:12px 0 0}
+.more .grp{font:500 12px/1 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);flex-basis:100%;margin-top:10px}
+.more .grp:first-child{margin-top:0}
+footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px solid #000;padding-block:2rem;margin-top:0}
+.site-foot .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px}
+.site-foot p{margin:0;max-width:none}
+.site-foot a{color:var(--accent)}
+@media(max-width:1000px){.two,.htop,.dam-hero .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.ctl{grid-template-columns:minmax(0,1fr) 5.8em}.ctl input{grid-column:1/-1;grid-row:2}.stats{gap:12px}.stat b{font-size:20px}.row{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 4.8em;font-size:13px}.tl li{grid-template-columns:1fr;gap:2px}}
+</style>
+</head>
+<body>
+<header class="gutter"><div class="site-nav">
+  <a href="/" style="border:none"><img src="/assets/images/ashita.jpg" alt="Ashita AI"></a>
+  <ul>
+    <li><a href="/">Home</a></li>
+    <li><a href="/blog/">Blog</a></li>
+    <li><a href="/by-the-numbers/">By the Numbers</a></li>
+    <li><a href="/about/">About</a></li>
+    <li><a href="/contact/">Contact</a></li>
+  </ul>
+</div></header>
+
+<header class="band" id="top">
+<div class="wrap">
+<p class="series"><a href="/by-the-numbers/">By the Numbers</a> / Water</p>
+<div class="htop">
+<div>
+<h1>Water by the Numbers</h1>
+<p class="deck">In November 1922, delegates from seven Western states gathered in Santa Fe and divided up 15 million acre-feet of annual Colorado River water (plus 1.5 million promised to Mexico in 1944). They did the math during one of the wettest twenty-year stretches in twelve centuries. Tree rings later showed the river's true long-run average sits closer to 13 to 14 million acre-feet.</p>
+<p class="deck">Modern water management is a ledger of physical constraints: basin inflow versus withdrawals, who actually consumes the water (mostly irrigated forage crops, not kitchen taps), snowpack timing, aquifer recharge, and an irreducible thermodynamic energy floor for turning seawater into drinking water.</p>
+<p class="disc">Scope note: Every tool below models hydrological conservation, elevation-storage geometry, and osmotic thermodynamics using U.S. Bureau of Reclamation (USBR), USGS, and peer-reviewed desalination benchmarks.</p>
+</div>
+<div class="stats">
+<div class="stat"><b>16.5 vs. 13.5 MAF</b><span>Annual Colorado River claims (15M US + 1.5M Mexico) against a long-run tree-ring mean near 13–14 million acre-feet.</span></div>
+<div class="stat canyon"><b>70%–80%</b><span>Share of Western Colorado River water consumed by agriculture (alfalfa and hay for cattle alone take ~30%–50% of the entire river).</span></div>
+<div class="stat"><b>895 ft</b><span>Lake Mead's dead pool elevation, below which water can no longer flow through Hoover Dam's lowest outlets by gravity.</span></div>
+<div class="stat canyon"><b>1.06 kWh/m³</b><span>Irreducible thermodynamic minimum energy to desalinate seawater at 50% recovery; real plants use ~3.0–4.0 kWh/m³ (~$3,500/acre-foot).</span></div>
+</div>
+</div>
+</div>
+</header>
+
+<div class="dam-hero" id="mead">
+<div class="wrap">
+<div class="dam-box">
+<svg id="dSvg" role="img" aria-label="Cross-section of Lake Mead behind Hoover Dam showing water elevation relative to full pool, Tier 1 shortage at 1075 feet, minimum power pool at 950 feet, and dead pool at 895 feet"></svg>
+</div>
+<div>
+<h2>Lake Mead behind Hoover Dam: a canyon ledger in feet</h2>
+<p>Lake Mead holds up to ~26 million acre-feet (MAF) of active storage behind Hoover Dam. Because the canyon narrows like a V toward the riverbed, every 1 MAF of annual deficit drops water elevation faster as the reservoir shrinks. Slide basin inflow and withdrawals over a 10-year run.</p>
+<div class="big mono" id="dBig">1,016 ft</div>
+<div class="lab" id="dLab">after 10 years: TIER 1+ SHORTAGE</div>
+<div class="ctl"><label for="dIn">River inflow (MAF/yr)</label><input type="range" id="dIn" min="8" max="17" step="0.5" value="12.5"><output id="dInO">12.5 MAF</output></div>
+<div class="ctl"><label for="dUse">Basin use + evap (MAF/yr)</label><input type="range" id="dUse" min="9" max="16" step="0.5" value="13"><output id="dUseO">13.0 MAF</output></div>
+<div class="pre"><button type="button" data-d="12,13">Recent drought (−1 MAF/yr)</button><button type="button" data-d="13.5,13.5">Balanced ledger</button><button type="button" data-d="10.5,13.5">Severe aridification</button></div>
+<p id="dSub" style="margin-top:10px;color:#e8f2f5">Net basin balance −0.5 MAF/yr moves active storage from 9.5 MAF to 4.5 MAF (of 26 MAF max).</p>
+</div>
+</div>
+</div>
+
+<nav class="toc" aria-label="Sections"><div class="wrap"><a href="#uses">Who uses it</a><a href="#compact">1922 error</a><a href="#snow">Snowpack reservoir</a><a href="#aquifer">Groundwater</a><a href="#desal">Desalination physics</a><a href="#practice">Practice</a><a href="#changed">What changed</a><a href="#open">Open questions</a><a href="#reading">Reading</a><a href="#sources">Sources</a></div></nav>
+
+<main>
+<!-- 1 -->
+<section class="band" id="uses"><div class="wrap two">
+<div>
+<p class="part">Part 1 · Allocation</p>
+<h2>Who actually uses Western water: lawns, showers, and alfalfa</h2>
+<p>When drought hits California or Arizona, public campaigns focus on five-minute showers, low-flow toilets, and ripping out front lawns. Municipal conservation genuinely helps local utilities delay expensive new pipes and treatment plants, yet it barely registers on the river basin's total balance sheet.</p>
+<p>Across the seven-state Colorado River Basin (which supplies roughly <b>40 million people</b> in cities from Los Angeles to Phoenix, Las Vegas, and Denver), <b>agriculture accounts for roughly 70% to 80%</b> of all human water consumption (commonly estimated near 74%–75% by USBR and academic water-budget studies). Cities, commerce, and industry combined take roughly <b>15% to 18%</b>, with the remainder lost to reservoir evaporation and riparian wetlands.</p>
+<p>Even more striking is what that agricultural water grows. Studies published in <i>Communications Earth &amp; Environment</i> and USBR crop inventories show that <b>alfalfa and other grass hays</b> fed to beef and dairy cattle consume roughly <b>30% to nearly 50% of the entire Colorado River</b>, more water than every city and factory across all seven states combined.</p>
+<aside class="sidebar" aria-label="Water measurement units">
+<div class="sb-k">Water units decoded</div>
+<dl>
+<div class="sb-row"><dt>Acre-foot (AF)</dt><dd>Water covering one acre (roughly a football field) one foot deep: 325,851 gallons, or 1,233.5 cubic meters. Supplies about 2 to 3 U.S. households for a year.</dd></div>
+<div class="sb-row"><dt>Consumptive use vs. diversion</dt><dd>Diversion is water pulled from a river; consumptive use is the portion that evaporates or transpires through crops and never returns downstream. Indoor city water is largely treated and returned; crop irrigation mostly evaporates.</dd></div>
+<div class="sb-row"><dt>Prior appropriation</dt><dd>Western water law ("first in time, first in right"): senior rights holders from the 1800s and early 1900s (mostly farm districts) get full deliveries before junior rights holders (often newer cities) get a drop.</dd></div>
+</dl>
+</aside>
+</div>
+<div class="tool" aria-live="polite">
+<h3 class="ttl">Proportional basin budget: cities vs. forage crops</h3>
+<div class="res"><span class="big" id="uBig">1.38 MAF</span><span class="tag">annual water saved by your cuts</span></div>
+<p class="sub" id="uSub">Cutting urban use 20% saves 0.46 MAF; cutting alfalfa/hay 15% saves 0.91 MAF (2.0&times; larger).</p>
+<div class="fig s"><svg id="uSvg" role="img" aria-label="Proportional 2D area treemap of Colorado River water consumption showing cattle feed crops, other agriculture, cities, and reservoir evaporation"></svg></div>
+<div class="ctl"><label for="uCity">Cut urban/municipal use</label><input type="range" id="uCity" min="0" max="50" step="5" value="20"><output id="uCityO">20%</output></div>
+<div class="ctl"><label for="uHay">Cut alfalfa &amp; hay irrigation</label><input type="range" id="uHay" min="0" max="50" step="5" value="15"><output id="uHayO">15%</output></div>
+<dl class="kv" id="uKv"></dl>
+<p class="note">Toy assumptions: Illustrative 14.5 MAF basin budget split 42% alfalfa/grass hay, 32% other agriculture (vegetables, orchards, cotton, grains), 16% municipal/industrial, and 10% evaporation/system losses (aligning with USBR &amp; Richter et al. basin water accounting).</p>
+</div>
+</div></section>
+
+<!-- 2 -->
+<section class="band alt" id="compact"><div class="wrap two">
+<div>
+<p class="part">Part 2 · Hydrology</p>
+<h2>The 1922 accounting error written into law</h2>
+<p>In 1922, Commerce Secretary Herbert Hoover helped broker the Colorado River Compact, dividing the watershed at Lees Ferry, Arizona into an Upper Basin (Colorado, Wyoming, Utah, New Mexico) and a Lower Basin (California, Arizona, Nevada), promising <b>7.5 million acre-feet</b> a year to each. A 1944 treaty added another <b>1.5 million acre-feet</b> for Mexico, bringing total paper claims to <b>16.5 MAF/year</b> (not counting ~1.5 MAF of reservoir evaporation).</p>
+<p>At the time, engineers had fewer than twenty years of stream-gauge records (1905–1922), which averaged over 17 MAF/year. Decades later, dendrochronologists (tree-ring scientists) reconstructed 1,200 years of river flows from ancient canyon pines. The early 1900s turned out to be one of the wettest periods in a millennium. The true long-term natural average is closer to <b>13 to 14 MAF</b>, and warm 21st-century droughts (2000–2024) pushed actual flows down near <b>12.3 MAF</b>.</p>
+<div class="eq">structural deficit = legal claims (16.5 MAF) − actual river flow (~12.3 MAF) ≈ 4.2 MAF/yr</div>
+<p>For sixty years, the math stayed hidden because the Upper Basin states did not yet use their full 7.5 MAF share. Once Western cities and farms finally grew into the paper allocations while temperatures rose, the structural deficit drained Lakes Powell and Mead into the red.</p>
+</div>
+<div class="tool" aria-live="polite">
+<h3 class="ttl">Paper claims vs. natural river flow</h3>
+<div class="res"><span class="big" id="cBig">−4.2 MAF/yr</span><span class="tag">paper claims above 21st-century mean</span></div>
+<p class="sub" id="cSub">At +1.4 &deg;C warming (&minus;9%/&deg;C sensitivity), natural flow drops from 14.0 MAF to 12.3 MAF against 16.5 MAF of legal claims.</p>
+<div class="fig"><svg id="cSvg" role="img" aria-label="Comparison of 1922 Compact legal allocation against early 1900s wet period, 1200-year tree-ring average, and 2000-2024 drought average"></svg></div>
+<div class="ctl"><label for="cWarm">Basin warming above 1900s (°C)</label><input type="range" id="cWarm" min="0" max="3" step="0.2" value="1.4"><output id="cWarmO">+1.4 &deg;C</output></div>
+<dl class="kv" id="cKv"></dl>
+<p class="note">Toy assumptions: Milly &amp; Dunne (2020, <i>Science</i>) estimated Colorado River runoff drops roughly 9% per °C of basin warming due to higher evapotranspiration and reduced snow albedo. Applied here to a 14.0 MAF historical baseline to illustrate warming's leverage on river supply.</p>
+</div>
+</div></section>
+
+<!-- 3 -->
+<section class="band" id="snow"><div class="wrap two">
+<div>
+<p class="part">Part 3 · Timing</p>
+<h2>Snowpack is the West's largest free reservoir</h2>
+<p>Western water infrastructure relies on a giant seasonal battery that costs zero dollars to build: mountain snowpack. Across the Sierra Nevada and the Rockies, winter storms dump moisture as snow from November through March, locking billions of tons of water safely on mountain ridges until spring warmth melts it slowly from April through July, right when farms irrigate and cities peak.</p>
+<p>Concrete dams cannot simply replace snowpack. Every major Western dam has to keep its upper volume empty during winter as a <b>flood-control buffer</b> in case an atmospheric river slams into the mountains. When warming shifts winter precipitation from snow to rain, water rushes straight into reservoirs in January and February, forcing dam operators to spill excess water to the ocean for flood safety, leaving far less stored behind the dam come August.</p>
+<p>Even if total annual precipitation stays identical (zero change in total inches of rain + snow), shifting the timing earlier by just four to six weeks cuts usable summer water supply dramatically.</p>
+</div>
+<div class="tool" aria-live="polite">
+<h3 class="ttl">Snowpack vs. rain: same annual total, different summer</h3>
+<div class="res"><span class="big" id="sBig">&minus;32%</span><span class="tag">less usable summer runoff (May&ndash;Aug)</span></div>
+<p class="sub" id="sSub">Same 100 units of annual precipitation, yet shifting 45% from snow to winter rain cuts May&ndash;Aug runoff from 63 to 43 units (+15 dumped in winter).</p>
+<div class="fig"><svg id="sSvg" role="img" aria-label="Monthly seasonal hydrograph comparing cold snowpack spring melt against warmer winter-rain runoff and summer demand"></svg></div>
+<div class="key"><span><i style="border-color:var(--c1)"></i>Snow-dominated runoff</span><span><i style="border-color:var(--c2)"></i>Warmer runoff</span><span><i class="d" style="border-color:var(--c6)"></i>Summer demand curve</span></div>
+<div class="ctl"><label for="sShift">Snow-to-rain shift (warming)</label><input type="range" id="sShift" min="0" max="100" step="5" value="45"><output id="sShiftO">45%</output></div>
+<dl class="kv" id="sKv"></dl>
+<p class="note">Toy assumptions: Holds total 12-month precipitation strictly constant (100 units) while shifting precipitation from spring snowmelt (peak May–June) into winter rain (peak Jan–Feb), illustrating why timing alone creates summer scarcity.</p>
+</div>
+</div></section>
+
+<!-- 4 -->
+<section class="band alt" id="aquifer"><div class="wrap two">
+<div>
+<p class="part">Part 4 · Subsurface savings</p>
+<h2>Groundwater: spending fossil water faster than rain refills it</h2>
+<p>When rivers run short, farms and towns drill deeper into underground aquifers like California's Central Valley or the High Plains Ogallala Aquifer. Groundwater works like a giant bank account: rain and snowmelt deposit a small annual <b>recharge</b>, while pumps make annual <b>withdrawals</b>.</p>
+<p>When pumping exceeds natural recharge year after year (<b>overdraft</b>), two irreversible physics problems follow:</p>
+<ul>
+<li><b>Deeper wells cost exponentially more electricity:</b> Lifting one acre-foot of water 100 feet straight up takes ~102 kWh at 100% efficiency (~150–170 kWh at real pump efficiency). Drop the water table from 100 ft to 400 ft and pumping energy quadruples while shallow domestic wells run dry.</li>
+<li><b>Land subsidence permanently destroys storage:</b> In clay-rich basins like California's San Joaquin Valley, draining pore water collapses microscopic clay layers like a squeezed sponge. Parts of the Central Valley sank nearly <b>30 feet</b> during the 20th century, permanently erasing underground storage capacity that can never refill even in wet years.</li>
+</ul>
+</div>
+<div class="tool" aria-live="polite">
+<h3 class="ttl">Aquifer cross-section: pumping vs. recharge</h3>
+<div class="res"><span class="big" id="aBig">260 ft</span><span class="tag">water-table depth after 20 years</span></div>
+<p class="sub" id="aSub">Overdraft sinks the water table 160 ft over 20 years. Shallow 200-ft domestic wells run dry; pumping energy jumps to 416 kWh/AF.</p>
+<div class="fig"><svg id="aSvg" role="img" aria-label="Underground aquifer cross-section showing water table sinking below shallow domestic wells as pumping exceeds recharge"></svg></div>
+<div class="ctl"><label for="aPump">Annual pumping (units/yr)</label><input type="range" id="aPump" min="40" max="200" step="5" value="130"><output id="aPumpO">130</output></div>
+<div class="ctl"><label for="aRech">Natural recharge (units/yr)</label><input type="range" id="aRech" min="40" max="150" step="5" value="90"><output id="aRechO">90</output></div>
+<dl class="kv" id="aKv"></dl>
+<p class="note">Toy assumptions: Starts at 100 ft depth (shallow domestic well bottoms out at 200 ft; deep agricultural well reaches 450 ft). Pumping energy uses 1.6 kWh per acre-foot per foot of vertical lift (~64% wire-to-water efficiency).</p>
+</div>
+</div></section>
+
+<!-- 5 -->
+<section class="band" id="desal"><div class="wrap two">
+<div>
+<p class="part">Part 5 · Thermodynamics</p>
+<h2>Desalination: why physics sets a 1.06 kWh/m³ floor</h2>
+<p>"Why not just desalinate the ocean?" The answer is not politics; it is the second law of thermodynamics. Pulling fresh water out of salty seawater (35,000 mg/L dissolved salt) requires pushing against seawater's <b>osmotic pressure</b> (~27 atmospheres, roughly the pressure 270 meters underwater).</p>
+<p>Even with a frictionless, 100%-efficient machine recovering half the seawater as freshwater, the irreducible thermodynamic minimum energy is <b>1.06 kWh per cubic meter</b>. Real-world Seawater Reverse Osmosis (SWRO) plants like San Diego's Carlsbad facility use energy-recovery turbines to get remarkably close, operating around <b>3.0 to 4.0 kWh/m³</b> (Carlsbad runs near <b>3.6 kWh/m³</b>, or roughly <b>4,440 kWh per acre-foot</b>), delivering drought-proof water at roughly <b>$3,500 per acre-foot</b>.</p>
+<div class="eq">$3,500 / acre-foot ÷ 325,851 gal = 1.07 cents per gallon</div>
+<p>That single division resolves the entire desalination paradox at once:</p>
+<ul>
+<li><b>For coastal drinking water, it pencils out easily:</b> A household using 3,000 gallons/month pays only about <b>$32/month</b> for 100% desalinated water, a cheap insurance policy against multi-year drought.</li>
+<li><b>For irrigated alfalfa, it fails by an order of magnitude:</b> Growing one acre of desert alfalfa uses ~4 to 6 acre-feet of water a year. At $3,500/AF, water alone would cost <b>$17,500 per acre</b> to grow a crop worth roughly $1,500 to $2,500 per acre.</li>
+</ul>
+</div>
+<div class="tool" aria-live="polite">
+<h3 class="ttl">Energy floor and cost per acre-foot</h3>
+<div class="res"><span class="big" id="eBig">$3,522 / AF</span><span class="tag">~1.08¢ per gallon (Carlsbad SWRO)</span></div>
+<p class="sub" id="eSub">4,441 kWh/AF (3.4&times; the 1.06 kWh/m&sup3; physics floor) = 1.08¢/gal: ~$32/mo for a home vs. ~$17,608/acre for alfalfa.</p>
+<div class="rows" id="eRows"></div>
+<div class="ctl"><label for="eKwh">Plant electricity ($/kWh)</label><input type="range" id="eKwh" min="0.04" max="0.30" step="0.01" value="0.14"><output id="eKwhO">$0.14/kWh</output></div>
+<div class="ctl"><label for="eSec">Plant energy use (kWh/m³)</label><input type="range" id="eSec" min="1.1" max="5.5" step="0.1" value="3.6"><output id="eSecO">3.6 kWh/m&sup3;</output></div>
+<dl class="kv" id="eKv"></dl>
+<p class="note">Toy assumptions: Fixed capital, membranes, intake/outfall, and O&amp;M held near $2,900/AF plus variable electricity (<code>SEC &times; 1,233.5 m&sup3;/AF &times; $/kWh</code>). Compare against ~$100&ndash;$400/AF agricultural irrigation water and ~$1,200&ndash;$1,800/AF potable wastewater recycling.</p>
+</div>
+</div></section>
+
+<!-- 6 -->
+<section class="band alt" id="practice"><div class="wrap">
+<p class="part">Part 6 · Check your intuition</p>
+<h2>Three quick guesses</h2>
+<p>Estimate each answer before clicking Reveal.</p>
+<div class="grid3">
+<details class="pq"><summary>If every city in the Colorado River Basin cut water use by 20% tomorrow, how much of a 3.0 MAF basin deficit would that close?</summary><p>Cities use roughly 16% of a ~14.5 MAF basin budget (~2.3 MAF). A 20% urban cut saves about <b>0.46 MAF/year</b>, roughly 15% of a 3.0 MAF deficit. Urban efficiency matters locally, while basin-scale balance requires agricultural water sharing too.</p></details>
+<details class="pq"><summary>Why does desalination work for San Diego kitchens at $3,500/acre-foot while failing completely for desert farms?</summary><p>$3,500 divided by 325,851 gallons is just 1.07 cents per gallon (~$32/month for a typical household). An acre of alfalfa needs ~5 acre-feet of water, which would cost $17,500 in desalinated water to harvest ~$2,000 of hay.</p></details>
+<details class="pq"><summary>Why can a warmer winter with the exact same total precipitation still cause a summer water shortage?</summary><p>Snowpack stores winter moisture on mountain peaks until May–July. When precipitation falls as winter rain instead, reservoirs must dump excess inflow in January–February to preserve flood-control space, leaving less water stored for dry summer months.</p></details>
+</div>
+</div></section>
+
+<!-- 7 -->
+<section class="band" id="changed"><div class="wrap two">
+<div>
+<p class="part">Part 7 · Timeline</p>
+<h2>What changed</h2>
+<p>Western water infrastructure was built around 20th-century concrete dams and legal compacts; 21st-century hydrology is forcing a shift toward metering, recycling, and demand sharing.</p>
+</div>
+<ol class="tl">
+<li><b>1922</b><p><strong>Colorado River Compact</strong>Allocates 15 MAF/yr between Upper and Lower Basins based on an unusually wet early-1900s stream gauge record.</p></li>
+<li><b>1936</b><p><strong>Hoover Dam completed</strong>Creates Lake Mead (~26 MAF active capacity), turning a volatile seasonal river into a multi-year storage bank.</p></li>
+<li><b>1944</b><p><strong>U.S.–Mexico Water Treaty</strong>Guarantees Mexico 1.5 MAF/yr, lifting total paper claims to 16.5 MAF/yr.</p></li>
+<li><b>1970s–2000s</b><p><strong>Reverse-osmosis energy recovery</strong>Pressure-exchanger energy recovery devices slash seawater desalination power from ~15 kWh/m³ down to 3–4 kWh/m³.</p></li>
+<li><b>2014</b><p><strong>California Sustainable Groundwater Management Act (SGMA)</strong>Requires overdrafted California aquifers to reach pumping-vs.-recharge balance by the 2040s.</p></li>
+<li><b>2015</b><p><strong>Carlsbad Desalination Plant opens</strong>Largest SWRO plant in the Western Hemisphere (~50M gal/day, ~56,000 AF/yr) comes online in San Diego County.</p></li>
+<li><b>2021–26</b><p><strong>First federal Tier 1 shortages &amp; post-2026 rules</strong>Lake Mead crosses below 1,075 ft in August 2021, triggering mandatory Lower Basin cuts and negotiations over post-2026 operating guidelines.</p></li>
+</ol>
+</div></section>
+
+<!-- 8 -->
+<section class="band alt" id="open"><div class="wrap">
+<p class="part">Part 8 · Open questions</p>
+<h2>What the numbers still do not settle</h2>
+<div class="cards">
+<div class="card"><h3>Post-2026 Colorado River sharing rules</h3><p>The 2007 interim shortage guidelines expire in 2026. Upper and Lower Basin states remain locked in negotiations over how to split future 2–4 MAF cuts between senior agricultural rights and growing metropolitan centers.</p></div>
+<div class="card"><h3>Potable reuse vs. coastal desalination</h3><p>Purifying treated municipal wastewater back to drinking-water standards uses roughly half the energy of ocean desalination (because wastewater has ~1/30th the salt of seawater) and avoids coastal brine discharge, yet public acceptance varies by city.</p></div>
+<div class="card"><h3>Agricultural water markets &amp; rural towns</h3><p>Paying farms to fallow alfalfa during droughts saves massive volumes cheaply per acre-foot, yet idling farmland ripples through farmworker jobs, seed suppliers, and rural county tax bases.</p></div>
+<div class="card"><h3>Atmospheric rivers &amp; forecast-informed dam ops</h3><p>Improved weather forecasting lets dam operators keep more winter water behind dams safely instead of dumping it early ("FIRO"), recovering hundreds of thousands of acre-feet without pouring new concrete.</p></div>
+</div>
+</div></section>
+
+<!-- 9 -->
+<section class="band" id="reading"><div class="wrap books">
+<p class="part">Part 9 · Further reading</p>
+<h2>Books and reports</h2>
+<p><b>Marc Reisner, <i>Cadillac Desert</i> (Viking, 1986).</b> The classic narrative history of Western dams, the 1922 Compact, and the politics of turning desert into irrigated farmland.</p>
+<p><b>John Fleck, <i>Water Is for Fighting Over and Other Myths about Water in the West</i> (Island Press, 2016).</b> A quantitative antidote to doomism, showing how Las Vegas and Western cities cut per-capita water use sharply while growing.</p>
+<p><b>Menachem Elimelech and William A. Phillip, "The Future of Seawater Desalination: Energy, Technology, and the Environment," <i>Science</i> 333 (2011).</b> The definitive paper explaining the 1.06 kWh/m³ thermodynamic floor.</p>
+</div></section>
+
+<!-- 10 -->
+<section class="band alt" id="sources"><div class="wrap">
+<p class="part">Part 10 · Sources</p>
+<h2>Primary data and references</h2>
+<ul class="src">
+<li><a href="https://www.usbr.gov/lc/region/g4000/hourly/mead-elv.html">U.S. Bureau of Reclamation (USBR): Lake Mead Elevation &amp; Operations</a>, 1,229 ft full pool, 1,075 ft Tier 1 shortage, 950 ft min power pool, 895 ft dead pool</li>
+<li><a href="https://www.usbr.gov/ColoradoRiverBasin/">USBR: Colorado River Basin Supply and Demand Study</a>, 1922 Compact (15 MAF), 1944 Mexico Treaty (1.5 MAF), tree-ring paleohydrology (~13–14 MAF mean)</li>
+<li><a href="https://www.nature.com/articles/s43247-024-01291-0">Richter et al. (2024), Communications Earth &amp; Environment</a>, full Colorado River water budget (~74% agriculture, alfalfa/hay share vs. 40M municipal users)</li>
+<li><a href="https://www.science.org/doi/10.1126/science.aay9187">Milly &amp; Dunne (2020), Science</a>, ~9% Colorado River runoff loss per °C of basin warming</li>
+<li><a href="https://www.usgs.gov/mission-areas/water-resources/science/land-subsidence-california">USGS: Land Subsidence in California</a>, Central Valley groundwater overdraft and ~30-ft historic subsidence</li>
+<li><a href="https://www.science.org/doi/10.1126/science.1200488">Elimelech &amp; Phillip (2011), Science</a>, 1.06 kWh/m³ thermodynamic minimum for seawater reverse osmosis at 50% recovery</li>
+<li><a href="https://www.sdcwa.org/your-water/local-water-supplies/seawater-desalination/">San Diego County Water Authority: Carlsbad Desalination Plant</a>, ~3.6 kWh/m³ (~4,440 kWh/AF) and ~$3,500/AF delivered water cost</li>
+</ul>
+<p class="verified">Last verified: December 8, 2026</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<p class="note">Every tool on this page is a transparent hydrological or thermodynamic model with printed assumptions.</p>
+<p class="more"><span class="grp">Public Systems</span><a href="/by-the-numbers/housing/">Housing</a><a href="/by-the-numbers/homelessness/">Homelessness</a><a href="/by-the-numbers/healthcare-spending/">Healthcare Spending</a><span class="grp">Music</span><a href="/by-the-numbers/chords/">Chords</a><a href="/by-the-numbers/rhythm/">Rhythm</a><a href="/by-the-numbers/blues/">Blues</a><a href="/by-the-numbers/jazz-harmony/">Jazz Harmony</a><a href="/by-the-numbers/synthesis/">Synthesis</a><a href="/by-the-numbers/midi/">MIDI</a><a href="/by-the-numbers/voice/">Voice</a><a href="/by-the-numbers/guitar-and-bass/">Guitar and Bass</a><span class="grp">Software</span><a href="/by-the-numbers/postgres/">Postgres</a><a href="/by-the-numbers/consensus/">Consensus</a><a href="/by-the-numbers/cryptography/">Cryptography</a><span class="grp">Infrastructure</span><a href="/by-the-numbers/the-grid/">The Grid</a><a href="/by-the-numbers/data-centers/">Data Centers</a><span class="grp">Earth</span><a href="/by-the-numbers/hurricanes/">Hurricanes</a><a href="/by-the-numbers/earthquakes/">Earthquakes</a><a href="/by-the-numbers/turbulence/">Turbulence</a><a href="/by-the-numbers/tides-and-tsunamis/">Tides and Tsunamis</a><span class="grp">Mathematics</span><a href="/by-the-numbers/queues/">Queues</a><a href="/by-the-numbers/randomness/">Randomness</a><a href="/by-the-numbers/riemann/">Riemann</a><a href="/by-the-numbers/symmetry/">Symmetry</a><a href="/by-the-numbers/game-theory/">Game Theory</a><a href="/by-the-numbers/p-vs-np/">P vs NP</a><a href="/by-the-numbers/information/">Information</a><span class="grp">Startups</span><a href="/by-the-numbers/founder-equity/">Founder Equity</a><a href="/by-the-numbers/venture-math/">Venture Math</a></p>
+</div></section>
+</main>
+
+<footer class="site-foot gutter"><div class="wrap">
+  <p>&copy; 2026 Ashita AI</p>
+  <p><a href="https://github.com/ashita-ai" target="_blank" rel="noopener">GitHub</a> &middot; <a href="/contact/">Contact</a></p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=(x,d=0)=>Number(x).toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
+const pct=(x,d=0)=>(x*100).toFixed(d)+'%';
+const kv=(el,rows)=>{el.innerHTML=rows.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')};
+const observe=(el,fn)=>{new ResizeObserver(()=>fn()).observe(el)};
+function chart(svg,o){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return null;
+  const m={l:o.ml??48,r:o.mr??14,t:o.mt??12,b:o.mb??28};
+  const X=x=>m.l+(x-o.x0)/(o.x1-o.x0)*(W-m.l-m.r);
+  const Y=y=>H-m.b-(y-o.y0)/(o.y1-o.y0)*(H-m.t-m.b);
+  let s='';
+  for(const v of (o.yt||[])){const y=Y(v).toFixed(1);s+=`<line class="g" x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}"/><text x="${m.l-6}" y="${+y+4}" text-anchor="end">${o.yl?o.yl(v):v}</text>`}
+  for(const v of (o.xt||[])){const x=X(v);const a=x>W-m.r-18?'end':x<m.l+14?'start':'middle';s+=`<text x="${x.toFixed(1)}" y="${H-m.b+18}" text-anchor="${a}">${o.xl?o.xl(v):v}</text>`}
+  return {W,H,X,Y,m,s};
+}
+const pth=(pts,X,Y)=>pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('');
+
+/* ---------- HERO: LAKE MEAD CANYON CROSS-SECTION ---------- */
+const dSvg=$('dSvg');
+// Approximate elevation (ft) from active storage (0..26 MAF), V-shaped canyon curve: 895 ft dead pool to 1229 ft full
+const elFromStor=s=>895+334*Math.pow(Math.max(0,Math.min(26,s))/26,0.58);
+function drawDam(){
+  const inn=+$('dIn').value,use=+$('dUse').value;
+  $('dInO').textContent=inn.toFixed(1)+' MAF';$('dUseO').textContent=use.toFixed(1)+' MAF';
+  const startStor=9.5; // ~1,060 ft modern baseline
+  const endStor=Math.max(0,Math.min(26,startStor+(inn-use)*10));
+  const el=elFromStor(endStor),net=inn-use;
+  const status=el<=896?'DEAD POOL (gravity outflow stops)':el<950?'BELOW POWER POOL (turbines offline)':el<1075?'TIER 1+ SHORTAGE':'Normal operations';
+  $('dBig').textContent=fmt(el)+' ft';
+  $('dLab').textContent=`after 10 years: ${status}`;
+  $('dSub').textContent=`Net basin balance ${net>=0?'+':'−'}${Math.abs(net).toFixed(1)} MAF/yr moves active storage from 9.5 MAF to ${endStor.toFixed(1)} MAF (of 26 MAF max).`;
+  const W=dSvg.clientWidth||480,H=265;
+  const Y=e=>H-24-(e-850)/(1250-850)*(H-42);
+  const wY=Y(el);
+  // Canyon wall trapezoid: left slope (x=18..130), flat floor (130..310), concrete Hoover Dam on right (310..355)
+  const damX=W*0.72,damW=W*0.10,flL=W*0.26,topL=W*0.04;
+  // Interpolate left canyon wall x at water elevation y
+  const tW=(wY-Y(1250))/(Y(850)-Y(1250));
+  const wlX=topL+(flL-topL)*Math.max(0,Math.min(1,tW));
+  let s=`<defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#48c4d9" stop-opacity=".85"/><stop offset="100%" stop-color="#0b4d63" stop-opacity=".95"/></linearGradient></defs>`;
+  // Water polygon
+  if(el>855){
+    s+=`<polygon points="${wlX.toFixed(1)},${wY.toFixed(1)} ${damX.toFixed(1)},${wY.toFixed(1)} ${damX.toFixed(1)},${Y(850).toFixed(1)} ${flL.toFixed(1)},${Y(850).toFixed(1)}" fill="url(#wg)"/>`;
+  }
+  // Left canyon rock wall
+  s+=`<polygon points="0,${Y(1250).toFixed(1)} ${topL.toFixed(1)},${Y(1250).toFixed(1)} ${flL.toFixed(1)},${Y(850).toFixed(1)} 0,${Y(850).toFixed(1)}" fill="#5c3d2e"/>`;
+  // Canyon floor
+  s+=`<rect x="0" y="${Y(850).toFixed(1)}" width="${W}" height="${(H-Y(850)).toFixed(1)}" fill="#3e2c23"/>`;
+  // Hoover Dam concrete arch wall
+  s+=`<polygon points="${damX.toFixed(1)},${Y(1235).toFixed(1)} ${(damX+damW*0.55).toFixed(1)},${Y(1235).toFixed(1)} ${(damX+damW).toFixed(1)},${Y(850).toFixed(1)} ${damX.toFixed(1)},${Y(850).toFixed(1)}" fill="#b6bec4" stroke="#e4eaee" stroke-width="1"/>`;
+  // Downstream river if above dead pool
+  if(el>896)s+=`<rect x="${(damX+damW*0.9).toFixed(1)}" y="${(Y(850)-14).toFixed(1)}" width="${(W-damX-damW*0.9).toFixed(1)}" height="14" fill="#32a4ba" opacity=".8"/>`;
+  // Threshold lines
+  [[1229,'1,229 ft full','#88b8de'],[1075,'1,075 ft shortage','#e9c07a'],[950,'950 ft min power','#e88c6c'],[895,'895 ft dead pool','#d9534f']].forEach(([lv,lab,col])=>{
+    const yy=Y(lv);
+    s+=`<line x1="${flL.toFixed(1)}" x2="${damX.toFixed(1)}" y1="${yy.toFixed(1)}" y2="${yy.toFixed(1)}" stroke="${col}" stroke-dasharray="4 3" stroke-width="1.2"/>`;
+    s+=`<text x="${(damX+damW+6).toFixed(1)}" y="${(yy+4).toFixed(1)}" style="fill:${col};stroke:none;font:500 11px JetBrains Mono,monospace">${lab}</text>`;
+  });
+  // Current water label
+  s+=`<text x="${((wlX+damX)/2).toFixed(1)}" y="${Math.max(20,wY-8).toFixed(1)}" text-anchor="middle" style="fill:#ffffff;stroke:#071620;stroke-width:3px;font:600 12.5px JetBrains Mono,monospace">LAKE MEAD: ${fmt(el)} ft (${endStor.toFixed(1)} MAF)</text>`;
+  dSvg.innerHTML=s;
+}
+['dIn','dUse'].forEach(id=>$(id).addEventListener('input',drawDam));
+document.querySelectorAll('[data-d]').forEach(b=>b.addEventListener('click',()=>{
+  const[i,u]=b.dataset.d.split(',');$('dIn').value=i;$('dUse').value=u;drawDam();
+}));
+observe(dSvg,drawDam);drawDam();
+
+/* ---------- 1. BASIN TREEMAP ---------- */
+const uSvg=$('uSvg');
+function drawU(){
+  const cCut=+$('uCity').value/100,hCut=+$('uHay').value/100;
+  $('uCityO').textContent=pct(cCut);$('uHayO').textContent=pct(hCut);
+  const tot=14.5,hay=tot*0.42,oth=tot*0.32,city=tot*0.16,evap=tot*0.10;
+  const sCity=city*cCut,sHay=hay*hCut,sTot=sCity+sHay;
+  $('uBig').textContent=sTot.toFixed(2)+' MAF';
+  $('uSub').textContent=`Cutting urban use ${pct(cCut)} saves ${sCity.toFixed(2)} MAF; cutting alfalfa/hay ${pct(hCut)} saves ${sHay.toFixed(2)} MAF (${(sHay/Math.max(0.01,sCity)).toFixed(1)}× larger).`;
+  kv($('uKv'),[['Saved from cities',sCity.toFixed(2)+' MAF'],['Saved from alfalfa/hay',sHay.toFixed(2)+' MAF'],['Alfalfa/hay baseline',hay.toFixed(1)+' MAF (42%)'],['Cities baseline',city.toFixed(1)+' MAF (16%)']]);
+  const W=uSvg.clientWidth||460,H=180;
+  // 2-column proportional treemap: left = Agriculture (74%), right = Cities + Evap (26%)
+  const agW=W*0.74,rtW=W-agW;
+  const hayH=H*(0.42/0.74),othH=H-hayH;
+  const cityH=H*(0.16/0.26),evapH=H-cityH;
+  const cell=(x,y,w,h,col,t1,t2)=>`<rect x="${(x+2).toFixed(1)}" y="${(y+2).toFixed(1)}" width="${Math.max(1,w-4).toFixed(1)}" height="${Math.max(1,h-4).toFixed(1)}" rx="6" fill="${col}" opacity=".88"/><text x="${(x+10).toFixed(1)}" y="${(y+22).toFixed(1)}" style="fill:#fff;stroke:none;font:600 13px JetBrains Mono,monospace">${t1}</text><text x="${(x+10).toFixed(1)}" y="${(y+38).toFixed(1)}" style="fill:#f0f6f8;stroke:none;font-size:12px">${t2}</text>`;
+  uSvg.innerHTML=
+    cell(0,0,agW,hayH,'var(--c2)','Alfalfa & hay (42%)',hay.toFixed(1)+' MAF · cattle feed')+
+    cell(0,hayH,agW,othH,'var(--c4)','Other crops (32%)',oth.toFixed(1)+' MAF · food & fiber')+
+    cell(agW,0,rtW,cityH,'var(--c1)','Cities (16%)',city.toFixed(1)+' MAF')+
+    cell(agW,cityH,rtW,evapH,'var(--muted)','Evap (10%)',evap.toFixed(1)+' MAF');
+}
+['uCity','uHay'].forEach(id=>$(id).addEventListener('input',drawU));
+observe(uSvg,drawU);drawU();
+
+/* ---------- 2. 1922 OVER-ALLOCATION ---------- */
+const cSvg=$('cSvg');
+function drawC(){
+  const w=+$('cWarm').value;$('cWarmO').textContent='+'+w.toFixed(1)+' °C';
+  const flow=14.0*Math.pow(0.91,w),gap=flow-16.5;
+  $('cBig').textContent=(gap>=0?'+':'−')+Math.abs(gap).toFixed(1)+' MAF/yr';
+  $('cSub').textContent=`At +${w.toFixed(1)} °C warming (−9%/°C sensitivity), natural flow drops from 14.0 MAF to ${flow.toFixed(1)} MAF against 16.5 MAF of legal claims.`;
+  kv($('cKv'),[['1922+1944 claims','16.5 MAF'],['1905–22 wet gauge','~17.5 MAF'],['1,200-yr tree rings','~13.5 MAF'],['Model flow at +'+w.toFixed(1)+'°C',flow.toFixed(1)+' MAF']]);
+  const bars=[['1905–22 gauge',17.5,'var(--c3)'],['Legal claims',16.5,'var(--ink)'],['Tree-ring mean',13.5,'var(--c1)'],['At +'+w.toFixed(1)+' °C',flow,'var(--c2)']];
+  const c=chart(cSvg,{x0:0,x1:4,y0:0,y1:20,xt:[0.5,1.5,2.5,3.5],xl:v=>bars[Math.floor(v)][0],yt:[0,5,10,15,20],yl:v=>v+'M',ml:42});
+  if(!c)return;
+  let s=c.s;const bw=(c.X(1)-c.X(0))*0.56;
+  bars.forEach(([nm,v,col],i)=>{
+    const x=c.X(i+0.5)-bw/2,y=c.Y(v),h=c.Y(0)-y;
+    s+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="4" fill="${col}" opacity=".85"/>`;
+    s+=`<text x="${c.X(i+0.5).toFixed(1)}" y="${(y-6).toFixed(1)}" text-anchor="middle" class="k">${v.toFixed(1)}</text>`;
+  });
+  s+=`<line x1="${c.m.l}" x2="${c.W-c.m.r}" y1="${c.Y(16.5)}" y2="${c.Y(16.5)}" stroke="var(--ink)" stroke-dasharray="4 3"/>`;
+  cSvg.innerHTML=s;
+}
+$('cWarm').addEventListener('input',drawC);observe(cSvg,drawC);drawC();
+
+/* ---------- 3. SNOWPACK SEASONAL HYDROGRAPH ---------- */
+const sSvg=$('sSvg');
+// Monthly runoff distributions (sum = 100): cold snowmelt peaks May-Jun; warm rain peaks Jan-Feb
+const COLD=[4,5,7,12,21,23,13,6,3,2,2,2];
+const WARM=[16,18,16,12,8,5,3,2,2,4,6,8];
+const DEM =[4,4,6,9,13,16,17,15,8,4,2,2];
+const MO=['J','F','M','A','M','J','J','A','S','O','N','D'];
+function drawS(){
+  const sh=+$('sShift').value/100;$('sShiftO').textContent=pct(sh);
+  const cur=COLD.map((v,i)=>v*(1-sh)+WARM[i]*sh);
+  const sumCold=COLD.slice(4,8).reduce((a,b)=>a+b,0);
+  const sumCur=cur.slice(4,8).reduce((a,b)=>a+b,0);
+  const drop=(sumCur-sumCold)/sumCold;
+  const winSpill=Math.max(0,(cur[0]+cur[1]+cur[2])-(COLD[0]+COLD[1]+COLD[2]));
+  $('sBig').textContent=(drop>=0?'+':'−')+pct(Math.abs(drop));
+  $('sSub').textContent=`Same 100 units of annual precipitation, yet shifting ${pct(sh)} from snow to winter rain cuts May–Aug runoff from ${sumCold} to ${sumCur.toFixed(0)} units (+${winSpill.toFixed(0)} dumped in winter).`;
+  kv($('sKv'),[['Annual precipitation','100 (unchanged)'],['May–Aug snow baseline',sumCold+' units'],['May–Aug shifted runoff',sumCur.toFixed(0)+' units'],['Extra Jan–Mar flood surge','+'+winSpill.toFixed(0)+' units']]);
+  const c=chart(sSvg,{x0:0,x1:11,y0:0,y1:26,xt:[0,2,4,6,8,10],xl:v=>MO[v],yt:[0,10,20],yl:v=>v+'%',ml:38});
+  if(!c)return;
+  const pC=COLD.map((v,i)=>[i,v]),pW=cur.map((v,i)=>[i,v]),pD=DEM.map((v,i)=>[i,v]);
+  let s=c.s;
+  s+=`<rect x="${c.X(4)}" y="${c.m.t}" width="${c.X(7)-c.X(4)}" height="${c.Y(0)-c.m.t}" fill="var(--c6)" opacity=".08"/>`;
+  s+=`<path d="${pth(pD,c.X,c.Y)}" fill="none" stroke="var(--c6)" stroke-width="1.8" stroke-dasharray="5 4"/>`;
+  s+=`<path d="${pth(pC,c.X,c.Y)}" fill="none" stroke="var(--c1)" stroke-width="2.2" opacity=".7"/>`;
+  s+=`<path d="${pth(pW,c.X,c.Y)}" fill="none" stroke="var(--c2)" stroke-width="2.6"/>`;
+  sSvg.innerHTML=s;
+}
+$('sShift').addEventListener('input',drawS);observe(sSvg,drawS);drawS();
+
+/* ---------- 4. GROUNDWATER AQUIFER CROSS-SECTION ---------- */
+const aSvg=$('aSvg');
+function drawA(){
+  const pump=+$('aPump').value,rech=+$('aRech').value;
+  $('aPumpO').textContent=pump;$('aRechO').textContent=rech;
+  const net=pump-rech; // positive = overdraft
+  const depth=Math.max(40,Math.min(440,100+net*4));
+  const kwhAF=depth*1.6,domDry=depth>200;
+  $('aBig').textContent=fmt(depth)+' ft';
+  $('aSub').textContent=net>0?`Overdraft sinks the water table ${fmt(depth-100)} ft over 20 years. `+(domDry?'Shallow 200-ft domestic wells run dry; pumping energy jumps to '+fmt(kwhAF)+' kWh/AF.':'Domestic wells still reach water.'):`Recharge meets or beats pumping, holding the water table high at ${fmt(depth)} ft.`;
+  kv($('aKv'),[['Starting depth','100 ft'],['20-year depth',fmt(depth)+' ft'],['Domestic well (200 ft)',domDry?'DRY':'Wet'],['Lift energy / AF',fmt(kwhAF)+' kWh']]);
+  const W=aSvg.clientWidth||460,H=220;
+  const Y=d=>24+(d/460)*(H-34);
+  let s='';
+  // Dry unsaturated soil
+  s+=`<rect x="0" y="24" width="${W}" height="${(H-24).toFixed(1)}" fill="#d8c3a5"/>`;
+  // Saturated aquifer below water table
+  s+=`<rect x="0" y="${Y(depth).toFixed(1)}" width="${W}" height="${(H-Y(depth)).toFixed(1)}" fill="#1d7d94" opacity=".82"/>`;
+  // Surface grass line
+  s+=`<rect x="0" y="16" width="${W}" height="8" fill="#4f8c56"/>`;
+  // Shallow domestic well (200 ft)
+  const wx1=W*0.28,wx2=W*0.68;
+  s+=`<line x1="${wx1}" x2="${wx1}" y1="16" y2="${Y(200).toFixed(1)}" stroke="${domDry?'#b53726':'#141c24'}" stroke-width="5"/>`;
+  s+=`<text x="${wx1}" y="${(Y(200)+14).toFixed(1)}" text-anchor="middle" class="k" style="fill:${domDry?'var(--canyon)':'var(--ink)'}">Home well 200 ft (${domDry?'dry':'ok'})</text>`;
+  // Deep ag well (450 ft)
+  s+=`<line x1="${wx2}" x2="${wx2}" y1="16" y2="${Y(430).toFixed(1)}" stroke="#141c24" stroke-width="6"/>`;
+  s+=`<text x="${wx2}" y="${(Y(430)-8).toFixed(1)}" text-anchor="middle" style="fill:#fff;stroke:none;font:600 11.5px Inter,sans-serif">Deep ag well (450 ft)</text>`;
+  // Water table line
+  s+=`<line x1="0" x2="${W}" y1="${Y(depth).toFixed(1)}" y2="${Y(depth).toFixed(1)}" stroke="#ffffff" stroke-width="2" stroke-dasharray="5 3"/>`;
+  s+=`<text x="10" y="${(Y(depth)-6).toFixed(1)}" class="k">Water table: ${fmt(depth)} ft</text>`;
+  aSvg.innerHTML=s;
+}
+['aPump','aRech'].forEach(id=>$(id).addEventListener('input',drawA));observe(aSvg,drawA);drawA();
+
+/* ---------- 5. DESALINATION THERMODYNAMICS ---------- */
+function drawE(){
+  const rate=+$('eKwh').value,sec=+$('eSec').value;
+  $('eKwhO').textContent='$'+rate.toFixed(2)+'/kWh';$('eSecO').textContent=sec.toFixed(1)+' kWh/m³';
+  const kwhAF=sec*1233.5,elecCost=kwhAF*rate,totAF=2900+elecCost;
+  const centsGal=(totAF/325851)*100,homeMo=(totAF/325851)*3000,alfalfaAcre=totAF*5;
+  $('eBig').textContent='$'+fmt(totAF)+' / AF';
+  $('eSub').textContent=`${fmt(kwhAF)} kWh/AF (${(sec/1.06).toFixed(1)}× the 1.06 kWh/m³ physics floor) = ${centsGal.toFixed(2)}¢/gal: ~$${fmt(homeMo)}/mo for a home vs. ~$${fmt(alfalfaAcre)}/acre for alfalfa.`;
+  const items=[
+    ['Ag irrigation water',250,'var(--c6)'],
+    ['Imported river water',1100,'var(--c1)'],
+    ['Potable water reuse',1600,'var(--c3)'],
+    ['Your SWRO desal',totAF,'var(--c2)']
+  ];
+  const mx=Math.max(4000,totAF);
+  $('eRows').innerHTML=items.map(([l,v,col])=>`<div class="row"><span>${l}</span><div class="bar"><i style="width:${(v/mx*100).toFixed(1)}%;background:${col}"></i></div><em>$${fmt(v)}</em></div>`).join('');
+  kv($('eKv'),[['Energy / AF',fmt(kwhAF)+' kWh'],['Electricity slice','$'+fmt(elecCost)+'/AF'],['Home (3k gal/mo)','$'+fmt(homeMo)+'/mo'],['5 AF alfalfa water','$'+fmt(alfalfaAcre)+'/acre']]);
+}
+['eKwh','eSec'].forEach(id=>$(id).addEventListener('input',drawE));drawE();
+
+/* ---------- NAV HIGHLIGHT ---------- */
+const links=[...document.querySelectorAll('nav.toc a')];
+const navIO=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))})},{rootMargin:'-35% 0px -55% 0px'});
+document.querySelectorAll('main section[id]').forEach(s=>navIO.observe(s));
+}
+</script>
+</body>
+</html>
