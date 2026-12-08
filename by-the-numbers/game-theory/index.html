@@ -235,7 +235,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <button type="button" id="hReset">Reset to PD</button>
 </div>
 <p class="hro" id="hRead" aria-live="polite"></p>
-<p class="hnote">Drag the dot, use the sliders or the arrow keys. Mutual cooperation pays R = 1 and mutual defection P = 0, so only S and T move. Toy population: 160 players meet random partners; each round a few compare scores with a random other player and copy the better one with a probability proportional to the gap, plus 1% random switching. Seeded, so a run repeats exactly.</p>
+<p class="hnote">Drag the dot, use the sliders or the arrow keys. Plain payoffs: both cooperate = 1, both defect = 0, a tempted defector gets T, and a cheated cooperator gets S (so only S and T move). Toy population: 160 players meet random partners; each round a few compare scores with a random other player and copy the better one with a probability proportional to the gap, plus 1% random switching. Seeded, so a run repeats exactly.</p>
 </div>
 </div>
 </header>
@@ -279,12 +279,12 @@ aside.sidebar p:last-child{margin-bottom:0}
 <button type="button" data-p1="mp">Matching Pennies</button>
 </div>
 <table class="mat-tbl" aria-label="2 by 2 payoff matrix editor">
-<thead><tr><th></th><th>Col: Left (q)</th><th>Col: Right (1−q)</th></tr></thead>
+<thead><tr><th></th><th id="p1C0">Col: Cooperate (q)</th><th id="p1C1">Col: Defect (1−q)</th></tr></thead>
 <tbody>
-<tr><th>Row: Top (p)</th>
+<tr><th id="p1R0">Row: Cooperate (p)</th>
 <td><div class="mat-pair"><input class="mat-in r" type="number" step="0.5" id="r00" value="3" aria-label="Row Top Left"><span>,</span><input class="mat-in c" type="number" step="0.5" id="c00" value="3" aria-label="Col Top Left"></div></td>
 <td><div class="mat-pair"><input class="mat-in r" type="number" step="0.5" id="r01" value="0" aria-label="Row Top Right"><span>,</span><input class="mat-in c" type="number" step="0.5" id="c01" value="5" aria-label="Col Top Right"></div></td></tr>
-<tr><th>Row: Bottom (1−p)</th>
+<tr><th id="p1R1">Row: Defect (1−p)</th>
 <td><div class="mat-pair"><input class="mat-in r" type="number" step="0.5" id="r10" value="5" aria-label="Row Bottom Left"><span>,</span><input class="mat-in c" type="number" step="0.5" id="c10" value="0" aria-label="Col Bottom Left"></div></td>
 <td><div class="mat-pair"><input class="mat-in r" type="number" step="0.5" id="r11" value="1" aria-label="Row Bottom Right"><span>,</span><input class="mat-in c" type="number" step="0.5" id="c11" value="1" aria-label="Col Bottom Right"></div></td></tr>
 </tbody>
@@ -310,7 +310,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <p class="part">Part 2</p>
 <h2>One map for all the games</h2>
 <p>In 1966 Anatol Rapoport and Melvin Guyer sat down to count every two-person game with two moves each and strictly ranked payoffs, and found 78 that were genuinely different. Decades later, David Robinson and David Goforth arranged them into something like a periodic table, with neighbors differing by a single swap of two payoffs. You don't need all 78 to see the pattern, because the famous symmetric ones fit on one small map.</p>
-<p>The trick is that payoffs only matter relative to each other. Add the same amount to every payoff, or multiply them all by the same positive number, and nobody's best response changes. So set mutual cooperation, R, to 1 and mutual defection, P, to 0. Two numbers are left: T, the temptation to defect on a cooperator, and S, the sucker's payoff for cooperating with a defector. Every symmetric 2×2 game is now a point on a plane.</p>
+<p>The trick is that payoffs only matter relative to each other. Add the same amount to every payoff, or multiply them all by the same positive number, and nobody's best response changes. So subtract P and divide by R − P to set mutual cooperation R = 1 and mutual defection P = 0. Two numbers are left: T, the temptation to defect on a cooperator, and S, the sucker's payoff for cooperating with a defector. For example, subtracting P = 1 and dividing by R − P = 2 turns (R, S, T, P) = (3, 0, 4, 1) into the hero's starting point (S = −0.50, T = 1.50), while Axelrod's classic (3, 0, 5, 1) lands at (S = −0.50, T = 2.00) on the top edge. Every symmetric 2×2 game is now a point on a plane.</p>
 <div class="eq">PD: T &gt; 1, S &lt; 0<br>Snowdrift: T &gt; 1, S &gt; 0<br>Stag Hunt: T &lt; 1, S &lt; 0<br>Harmony: T &lt; 1, S &gt; 0</div>
 <p>The lines between regions are where the story changes. Cross <b>S = 0</b> from the Prisoner's Dilemma and the sucker's payoff turns positive: cooperating alone now beats mutual defection, so a population settles into a mix instead of collapsing to all-defect. That mix is the Snowdrift game, also called Chicken and, by biologists, Hawk-Dove. Cross <b>T = 1</b> and the temptation disappears; the Stag Hunt is a game of trust, not greed, with two stable outcomes and a tipping point between them.</p>
 <p>The colors in the tool show where a population that starts half cooperators and half defectors ends up under <b>replicator dynamics</b>, where better-paying strategies spread in proportion to their advantage. In the Snowdrift region the cooperator share is S / (S + T − 1), so it shades smoothly. In the Stag Hunt it jumps, and the jump sits on the diagonal T = 1 + S. That diagonal is the same one John Harsanyi and Reinhard Selten used in 1988 to define <i>risk dominance</i>: below it, cooperating is the safer bet when you are unsure what your partner will do.</p>
@@ -389,15 +389,16 @@ aside.sidebar p:last-child{margin-bottom:0}
 <h2>The shadow of the future</h2>
 <p>In 1980 Robert Axelrod invited game theorists, economists, psychologists and mathematicians to send him computer programs that would play the Prisoner's Dilemma against each other, 200 rounds a match. Fourteen came in, and he added one that played at random. Some were elaborate, with statistical models of the opponent. The winner was the simplest: Tit for Tat, entered by Anatol Rapoport. Cooperate first, then copy whatever the other player did last.</p>
 <p>Axelrod published the results and ran a second round; 62 entries arrived from six countries, everyone knew what had won, and Tit for Tat won again. Among the losers were a Grim strategy from James Friedman, which never forgives a single defection, and, in the second round, Tit for Two Tats from John Maynard Smith.</p>
-<p>Why should copying work when the one-shot logic says defect? Because a repeated game has a future, and the future can punish. Let δ be the chance that there is another round. Against a partner who plays Grim, cooperating forever pays R every round:</p>
-<div class="eq">R + δR + δ²R + … = R / (1 − δ)</div>
-<p>Defecting once pays T now and P forever after, T + δP / (1 − δ). Cooperation holds if the first is at least the second. Multiply both sides by (1 − δ) and rearrange:</p>
+<p>Why should copying work when the one-shot logic says defect? Because a repeated game has a future, and the future can punish. Let δ be the chance that there is another round. Against a partner who answers a betrayal with permanent defection, cooperation holds whenever the chance of meeting again outweighs today's temptation gain (T − R) relative to the full punishment gap (T − P):</p>
 <div class="eq">δ ≥ δ* = (T − R) / (T − P)</div>
 <p>With Axelrod's payoffs, T = 5, R = 3, P = 1, the threshold δ* is 2/4 = 0.50, so cooperation needs only a coin-flip chance of meeting again. The tool's δ slider shows this threshold live.</p>
+<details class="aside"><summary>Deriving the patience threshold δ* from discounted sums</summary><div>
+<p>Against Grim, cooperating forever pays R every round, which sums as a geometric series to R + δR + δ²R + … = R / (1 − δ). Defecting once pays T today and P in every future round, totaling T + δP / (1 − δ). Setting R / (1 − δ) ≥ T + δP / (1 − δ), multiplying both sides by (1 − δ), and collecting δ gives δ ≥ (T − R) / (T − P).</p>
+</div></details>
 <p>The general version is the <b>folk theorem</b>, so called because game theorists passed it around for years before anyone bothered to publish it: if the future matters enough, almost any outcome that gives each player at least what they could guarantee alone can be sustained as an equilibrium.</p>
 <p>James Friedman proved a version in 1971 using threats to revert to the one-shot equilibrium. Robert Aumann and Lloyd Shapley, and separately Ariel Rubinstein, proved the strongest forms, with punishments that are themselves credible; Aumann and Shapley's paper circulated from 1976 but was not published until 1994. Its implication is broad: peaceful cooperation can be an equilibrium of a repeated game even between parties with sharply opposed short-run interests.</p>
 <p>The catch is the word "almost any." Mutual defection forever is also an equilibrium, so the folk theorem says what is possible, not what will happen.</p>
-<p>Tit for Tat also has a weakness Axelrod's error-free tournaments hid. Add noise, a hand that slips or a message misread, and two Tit for Tat players echo one mistake back and forth for ever. Martin Nowak and Karl Sigmund showed in 1992 that <b>Generous Tit for Tat</b>, which forgives a defection just often enough to break accidental feuds without inviting defectors (1/3 of the time with these payoffs), takes over noisy populations, and in 1993 that <b>Win-Stay, Lose-Shift</b> (repeat your move if it paid well, switch if not) can do better still. Turn the noise up in the tool and switch to evolution to watch it happen.</p>
+<p>Tit for Tat also has a weakness Axelrod's error-free tournaments hid. Add noise, a hand that slips or a message misread, and two Tit for Tat players echo one mistake back and forth for ever. Martin Nowak and Karl Sigmund showed in 1992 that <b>Generous Tit for Tat</b>, which forgives a defection just often enough to break accidental feuds without inviting defectors (1/3 of the time with these payoffs), takes over noisy populations, and in 1993 that <b>Win-Stay, Lose-Shift</b> (repeat your move if it paid well, switch if not) can do better still. The same mechanism shows up in oligopoly pricing: transparent price-matching rules act like Tit for Tat to sustain margins when future sales matter enough, whereas opaque private discounts inject noise (like the 6% preset) that triggers multi-round price wars unless firms use forgiving rules. Turn the noise up in the tool and switch to evolution to watch it happen.</p>
 <aside class="sidebar" aria-label="Key terms">
 <div class="sb-k">Repeated game terms</div>
 <dl>
@@ -435,6 +436,9 @@ aside.sidebar p:last-child{margin-bottom:0}
 <h2>What the last twenty years added to repeated play</h2>
 <p>By 2012 the iterated Prisoner's Dilemma looked like a mined-out seam. Then William Press and Freeman Dyson published a short paper in PNAS with a provocative title: the game "contains strategies that dominate any evolutionary opponent." The name comes from the proof, in which a certain determinant is made to vanish.</p>
 <p>A <b>zero-determinant</b> rule is a <b>memory-one</b> strategy: it looks only at the previous round and cooperates with four fixed probabilities after CC, CD, DC and DD. Tuned right, it forces a straight-line relationship between the two players' long-run payoffs, whatever the opponent does.</p>
+<details class="aside"><summary>How four probabilities force a straight line</summary><div>
+<p>In any repeated match, both players' long-run scores are weighted averages over the four outcomes CC, CD, DC, and DD. Press and Dyson wrote those stationary weights as a 4×4 matrix determinant where one column depends only on your four probabilities (p₁, p₂, p₃, p₄) and another depends only on your opponent's. By setting your four probabilities equal to a scaled blend of both players' payoff tables plus a constant, you make two columns of that determinant match up so the determinant vanishes, canceling your opponent's probabilities out completely and locking every reachable score onto one fixed line a·s<sub>X</sub> + b·s<sub>Y</sub> + c = 0.</p>
+</div></details>
 <p>An <b>equalizer</b> pins the opponent's average to any value between P and R. An <b>extortioner</b> makes its own surplus over mutual defection a fixed multiple of yours: s<sub>X</sub> − P = χ(s<sub>Y</sub> − P). If you try to improve your score against it, it improves its own faster. The tool draws hundreds of random opponents and every one lands on the enforced line.</p>
 <p>The twist came within a year. Alexander Stewart and Joshua Plotkin put zero-determinant strategies into evolving populations, where extortioners mostly meet each other and drag each other down to mutual defection. What won were <b>generous</b> zero-determinant strategies, which enforce s<sub>X</sub> − R = χ(s<sub>Y</sub> − R): they never do better than the partner, but they make sure the partner does well only by cooperating. Christian Hilbe, Martin Nowak and Karl Sigmund, and separately Christoph Adami and Arend Hintze, reached related conclusions the same year. Unilateral control is real, and it is a poor way to make friends.</p>
 <p>Nowak had already stepped back to ask what makes cooperation evolve at all. His 2006 paper in <i>Science</i>, "Five Rules for the Evolution of Cooperation," reduced the field to five mechanisms comparing benefit b to cost c: kin selection (r &gt; c/b, Hamilton's rule), direct reciprocity (w &gt; c/b, this section's δ in other clothes), indirect reciprocity through reputation, network reciprocity (b/c greater than the number of neighbors), and group selection.</p>
@@ -478,9 +482,10 @@ aside.sidebar p:last-child{margin-bottom:0}
 <h2>Many players: the commons, the snowdrift and the volunteer</h2>
 <p>In 1833 the economist William Forster Lloyd asked why the cattle on common pastures were so much scrawnier than those on private fields. Each herder who adds a cow gets all of its milk but shares the cost of the thinner grass with everyone. Garrett Hardin made the argument famous in <i>Science</i> in 1968 as "the tragedy of the commons," and it is the Prisoner's Dilemma with N players.</p>
 <p>In the laboratory version, the <b>public goods game</b>, everyone may put money in a pot that is multiplied by r and split equally. As long as r is less than the group size, every coin you put in returns less than a coin to you, so keeping it dominates, and the group ends poorer than if everyone had given. Elinor Ostrom spent a career showing that real communities often escape this with rules, monitoring and graduated sanctions.</p>
-<p>The many-player Snowdrift is different. Several drivers are stuck behind a drift and someone has to shovel; each would rather someone else did, but each would rather shovel alone than stay stuck. In 1985 the sociologist Andreas Diekmann distilled the extreme case, the <b>volunteer's dilemma</b>: N people, a benefit U to everyone if at least one person acts, and a cost K &lt; U to whoever does. In the symmetric equilibrium each person volunteers with probability p and is indifferent between acting and waiting. Acting pays U − K for sure. Waiting pays U only if someone else acts, which happens with probability 1 − (1 − p)<sup>N−1</sup>. Setting the two equal:</p>
-<div class="eq">(1 − p)<sup>N−1</sup> = K / U, &nbsp;so&nbsp; P(nobody acts) = (K / U)<sup>N/(N−1)</sup></div>
-<p>The second expression rises with N toward K/U. With the cost a fifth of the benefit, two people leave the job undone 4% of the time, ten people 17%, a hundred people 20%. Larger groups make each person much less likely to act, and that more than offsets the extra people. Founders know a version of this: everyone in a round wants another investor to lead, which is part of why <a href="/by-the-numbers/venture-math/#habits">Venture Math by the Numbers</a> spends time on who sets terms.</p>
+<p>The many-player Snowdrift is different. Several drivers are stuck behind a drift and someone has to shovel; each would rather someone else did, but each would rather shovel alone than stay stuck. In 1985 the sociologist Andreas Diekmann distilled the extreme case, the <b>volunteer's dilemma</b>: N people, a benefit U to everyone if at least one person acts, and a cost K &lt; U to whoever does. In the symmetric equilibrium, everyone randomizes with the same probability p so each person is indifferent between volunteering and waiting. With the cost a fifth of the benefit (K/U = 0.2), two people leave the job undone 4% of the time, ten people 16.7%, and a hundred people 19.7%, climbing steadily toward 20% (K/U) as the crowd grows. Larger groups make each person much less likely to act, and that more than offsets the extra people. Founders know a version of this: everyone in a round wants another investor to lead, which is part of why <a href="/by-the-numbers/venture-math/#habits">Venture Math by the Numbers</a> spends time on who sets terms.</p>
+<details class="aside"><summary>Why individual effort shrinks faster than group size grows</summary><div>
+<p>Acting pays U − K for sure. Waiting pays U only if at least one of the other N − 1 people acts, which happens with probability 1 − (1 − p)<sup>N−1</sup>. Setting U − K = U(1 − (1 − p)<sup>N−1</sup>) gives (1 − p)<sup>N−1</sup> = K / U. Raising both sides to the power N / (N − 1) yields the chance that nobody at all acts: P(nobody acts) = (1 − p)<sup>N</sup> = (K / U)<sup>N/(N−1)</sup>, which rises monotonically toward K / U as N grows.</p>
+</div></details>
 <p>The obvious analogy is the bystander effect, and it should be held loosely. In 1968 John Darley and Bibb Latané had students overhear what sounded like a seizure over an intercom; 85% went for help when they believed they were the only listener, 62% with one other, and 31% with four others. The equilibrium predicts the same direction for individuals, and with K/U = 0.2 its value for five potential helpers is close to their 31%, though its other values are not.</p>
 <p>A match in direction proves nothing about mechanism. The group-level prediction also fails in the field: when Richard Philpot and colleagues studied 219 real public conflicts on CCTV in three countries, at least one bystander intervened in nine of ten, and more often when more people were present. <span class="flag">analogy, not cause</span></p>
 <aside class="sidebar" aria-label="Key terms">
@@ -517,7 +522,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <p>In the early 1990s the economist Brian Arthur noticed that El Farol, a bar in Santa Fe, was either pleasantly busy or miserably packed on Thursday nights, and turned it into a 1994 puzzle. A hundred people each decide independently whether to go. The evening is fun if fewer than 60 show up and not if more do. Nobody can coordinate, and the only information is how many came in past weeks.</p>
 <p>Try to solve it deductively and you hit something like the liar's paradox. If there were a forecasting method everyone could see was correct and everyone used it, it would predict either a crowd, so everyone stays home and it is wrong, or a quiet night, so everyone comes and it is wrong again. There is no shared rational forecast to deduce. Arthur's point was that people in such situations reason <i>inductively</i>: they carry a few rules of thumb (same as last week, the average of the last month, a mirror image of last week around 50) and trust whichever has lately worked best.</p>
 <p>So he simulated exactly that, and attendance organized itself around the threshold without anyone planning it. The forecasting rules in use formed an ecology: at any moment, a mix of them predicted a crowd and a mix predicted a quiet night, in roughly the proportions that kept the bar near capacity. Arthur's runs hovered around 60. Replications with different menus of rules, including this one, tend to settle a few people below, because a tie goes to staying home, but the self-organization is robust.</p>
-<p>The toggle shows what breaks it. Give everyone the same rule and the bar swings between empty and mobbed, since a hundred identical forecasts are one forecast. In 1997 the physicists Damien Challet and Yi-Cheng Zhang stripped the problem to its bones as the <b>Minority Game</b>, in which an odd number of players each pick a side and those on the less crowded side win. It became a workhorse model for markets, where profit comes from being on the side most people are not.</p>
+<p>The toggle shows what breaks it. Give everyone the same rule and the bar swings between empty and mobbed, since a hundred identical forecasts are one forecast. Distributed systems hit the same failure: clients running identical deterministic retry timers after an outage recreate that 0-to-100 thundering herd, whereas randomized exponential backoff with jitter restores the diverse predictor mix that keeps shared servers near target capacity. In 1997 the physicists Damien Challet and Yi-Cheng Zhang stripped the problem to its bones as the <b>Minority Game</b>, in which an odd number of players each pick a side and those on the less crowded side win. It became a workhorse model for markets, where profit comes from being on the side most people are not.</p>
 <aside class="sidebar" aria-label="Key terms">
 <div class="sb-k">Bounded rationality</div>
 <dl>
@@ -657,7 +662,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <p class="part">Part 10</p>
 <h2>The Ellsberg pieces: when the odds themselves are unknown</h2>
 <p>In December 1956 the <i>American Economic Review</i> published Daniel Ellsberg's "Theory of the Reluctant Duelist," which argued that the minimax strategy of the previous section is a poor guide to real conflict. A player who doubts that the opponent is a perfect minimaxer may reasonably play something else, raising the question of what decision rule a person should use when unsure what the other side, or the world, will do.</p>
-<p>His 1961 paper in the <i>Quarterly Journal of Economics</i> turned that question into a pair of urns. In one urn there are 100 red and black balls in unknown proportions. In the other there are exactly 50 of each. You win if you draw the color you bet on. Most people would rather bet on red from the known urn, and also on black from the known urn. But if you think the unknown urn has red with probability p, the first choice says p &lt; ½ and the second says p &gt; ½. No single probability explains both. Leonard Savage's theory, then the standard account of rational choice under uncertainty, said one must exist.</p>
+<p>His 1961 paper in the <i>Quarterly Journal of Economics</i> turned that question into a pair of urns. In one urn there are 100 red and black balls in unknown proportions. In the other there are exactly 50 of each. You win if you draw the color you bet on. Most people would rather bet on red from the known urn, and also on black from the known urn. But if you think the unknown urn has red with probability p, the first choice says p &lt; ½ and the second says p &gt; ½. No single probability explains both. He added a single three-color urn too (90 balls: 30 red, and 60 black or yellow in unknown proportions, tested in Questions 3 and 4 beside you) where the exact same contradiction appears inside one box. Leonard Savage's theory, then the standard account of rational choice under uncertainty, said a single consistent probability must exist.</p>
 <p>Ellsberg called the missing ingredient <b>ambiguity</b>, and the preference for known odds is now called ambiguity aversion. It is a different thing from risk aversion, since both urns are equally risky if you take the unknown one as 50-50. Decision theorists later built models for it, most influentially Itzhak Gilboa and David Schmeidler's 1989 rule of maximizing the worst expected payoff over a set of plausible probabilities, which is minimax again, now played against nature.</p>
 <p>How common is it? In a representative survey of Americans, Stephen Dimmock and colleagues classed about half as ambiguity averse, with a sizable minority seeking ambiguity instead; and Martin Kocher, Amrei Lahno and Stefan Trautmann found that outside the classic setting of moderate odds and gains, aversion is the exception rather than the rule. <span class="flag">varies by study</span></p>
 <p>Ellsberg's urns have an older sibling: Maurice Allais's 1953 paradox, which showed people also violate expected utility even when probabilities are known, later helping motivate Kahneman and Tversky's prospect theory.</p>
@@ -734,6 +739,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <span><i style="background:var(--c1)"></i>best reply to Q, restricted</span>
 <span><i style="background:var(--c2)"></i>best reply to Q, full set</span>
 <span><i style="background:var(--c3)"></i>best reply to D, restricted</span>
+<span><i style="background:var(--c4)"></i>best reply to D, full set</span>
 <span><i class="dash" style="border-color:var(--muted)"></i>payoff for staying: 3 at (Q, Q), 1 at (D, D)</span>
 </div>
 <p class="note">Payoffs 3, 0, 5, 1. Exact quantum arithmetic on two qubits in the Eisert-Wilkens-Lewenstein scheme; best replies found by grid search over the restricted family (θ, φ) or over all of SU(2) (three angles).</p>
@@ -749,11 +755,11 @@ aside.sidebar p:last-child{margin-bottom:0}
 <p>Nash proved that equilibria exist. He did not say how to find one, and for half a century nobody knew whether that was merely hard to program or fundamentally hard. In 1991 Christos Papadimitriou defined a complexity class, <b>PPAD</b>, for search problems whose answers are guaranteed to exist by a parity argument, with Nash equilibria as the motivating example.</p>
 <p>In 2005 (published in 2006) Constantinos Daskalakis, Paul Goldberg and Papadimitriou showed that finding a Nash equilibrium is PPAD-complete for games with four players; within weeks it was extended to three, and in 2006 Xi Chen and Xiaotie Deng settled it for two. Unless the whole class is easy, no fast general algorithm exists, which gives a sharp reason to doubt that real players always find equilibria. Zero-sum games and correlated equilibria remain easy, because they are linear programs.</p>
 <p>Computer scientists also started asking how much selfishness costs. Elias Koutsoupias and Papadimitriou defined the ratio between the worst equilibrium and the best possible outcome in 1999, and Papadimitriou named it the <b>price of anarchy</b>. Tim Roughgarden and Éva Tardos then proved that when every road's delay grows in a straight line with its traffic, selfish routing is never more than 4/3 as slow as the best a planner could do, and that the bound is tight.</p>
-<p>The tool shows Dietrich Braess's 1968 paradox, the classic way to approach it: build a free shortcut, and everyone's commute gets worse. In the network beside you, 4,000 drivers average 65 minutes with no shortcut; open a zero-minute shortcut and everyone's equilibrium commute worsens to 80 minutes. The congestion arithmetic is the same that runs <a href="/by-the-numbers/queues/#servers">Queues by the Numbers</a>.</p>
+<p>The tool shows Dietrich Braess's 1968 paradox, the classic way to approach it: build a free shortcut, and everyone's commute gets worse. In the network beside you, 4,000 drivers average 65 minutes with no shortcut; open a zero-minute shortcut and everyone's equilibrium commute worsens to 80 minutes (a 1.24× price of anarchy above the 64.7-minute planner optimum). Selfish shortest-path routing in packet backbones, BGP overlays, and microservice meshes suffers the exact same Braess penalty: turning on a zero-latency shortcut link can degrade latency across the entire cluster unless central traffic engineering or congestion pricing steers flows. The congestion arithmetic is the same that runs <a href="/by-the-numbers/queues/#servers">Queues by the Numbers</a>.</p>
 <h3>Learning, markets and real players</h3>
 <p>The biggest practical surprise came from learning. Players who simply avoid regret (making sure that, looking back, no fixed strategy would have done much better) drive the long-run frequency of play toward a <b>coarse correlated equilibrium</b>, where each player does at least as well as any single fixed strategy chosen upfront even if they ignore signals. Sergiu Hart and Andreu Mas-Colell showed in 2000 that a slightly stronger rule, regret matching, reaches correlated equilibrium, and in two-player zero-sum games the average of no-regret play converges to the minimax solution.</p>
 <p>Martin Zinkevich and colleagues extended regret minimization to poker's hidden cards in 2007 as counterfactual regret minimization. That line led to Libratus, which beat four top professionals over 120,000 hands of heads-up no-limit Hold'em in January 2017, and Pluribus, which beat elite players at six-player Hold'em in 2019. Pluribus has no equilibrium guarantee, since six-player poker is not zero-sum between two sides, and it won anyway.</p>
-<p>Game theory also started building institutions. Stable matching grew from Gale and Shapley's 1962 deferred-acceptance algorithm to Alvin Roth's redesigns of medical residency matching, school choice in New York and Boston, and kidney exchange. Paul Milgrom and Robert Wilson developed auction theory and invented new auction formats, used among other things to sell radio spectrum.</p>
+<p>Game theory also started building institutions. Stable matching grew from Gale and Shapley's 1962 deferred-acceptance algorithm to Alvin Roth's redesigns of medical residency matching, school choice in New York and Boston, and kidney exchange. Paul Milgrom and Robert Wilson developed auction theory and invented new auction formats, used among other things to sell radio spectrum. Mechanism design turns dominant-strategy logic into an engineering tool: in a Vickrey second-price auction (where the winner pays the second-highest bid), bidding your true valuation dominates shading or bluffing, which is why variants of it power online ad auctions and cloud spot markets.</p>
 <p>And economists kept checking theory against people. In the <b>ultimatum game</b>, first run by Werner Güth and colleagues in 1982, one player proposes a split and the other accepts or both get nothing. Theory says offer the minimum, but student proposers typically offer 40 to 50%, and in Joseph Henrich's study of 15 small-scale societies even the stingiest group's average offer was above a quarter of the pie.</p>
 <p>In Rosemarie Nagel's 1995 "guess two-thirds of the average" experiments, guesses cluster where one or two steps of reasoning would put them, far from the equilibrium of zero, which inspired <b>level-k</b> and cognitive-hierarchy models. Richard McKelvey and Thomas Palfrey's <b>quantal response equilibrium</b> (1995) keeps the equilibrium logic but lets players choose better options more often rather than always.</p>
 <aside class="sidebar" aria-label="Key terms">
@@ -782,7 +788,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <span><i class="dash" style="border-color:var(--c2)"></i>equilibrium, computed</span>
 <span><i class="dash" style="border-color:var(--c3)"></i>planner's optimum</span>
 </div>
-<p class="note">Braess's textbook numbers: 4,000 drivers; the roads Home→A and B→Work take (drivers ÷ 100) minutes; Home→B and A→Work take 45 minutes regardless. Equilibrium (nobody can switch to a faster route) and optimum (least total time) are found by minimizing the matching convex function. Learning starts from random routes, seeded.</p>
+<p class="note">Braess's textbook numbers: 4,000 drivers; the roads Home→A and B→Work take (drivers ÷ 100) minutes; Home→B and A→Work take 45 minutes regardless. Equilibrium (nobody can switch to a faster route) and optimum (least total time) are computed in closed form from the convex total-cost and potential equations. Learning starts from random routes, seeded.</p>
 </div>
 </div></section>
 
@@ -1115,6 +1121,21 @@ const P1_PRESETS={
   bos:[[3,0,0,2],[2,0,0,3]],
   mp:[[1,-1,-1,1],[-1,1,1,-1]]
 };
+const P1_LABELS={
+  pd:['Cooperate','Defect'],
+  stag:['Stag','Hare'],
+  chicken:['Swerve','Straight'],
+  bos:['Opera','Football'],
+  mp:['Heads','Tails']
+};
+function setP1Headers(pair){
+  const [a,b]=pair||['Top','Bottom'];
+  const [c,d]=pair||['Left','Right'];
+  $('p1R0').textContent=`Row: ${a} (p)`;
+  $('p1R1').textContent=`Row: ${b} (1−p)`;
+  $('p1C0').textContent=`Col: ${c} (q)`;
+  $('p1C1').textContent=`Col: ${d} (1−q)`;
+}
 function analyze2x2(r00,r01,r10,r11,c00,c01,c10,c11){
   const R=[[r00,r01],[r10,r11]], Co=[[c00,c01],[c10,c11]];
   const pure=[];
@@ -1251,10 +1272,12 @@ document.querySelectorAll('[data-p1]').forEach(btn=>btn.addEventListener('click'
   const [R,Co]=P1_PRESETS[btn.dataset.p1];
   ['r00','r01','r10','r11'].forEach((id,k)=>$(id).value=R[k]);
   ['c00','c01','c10','c11'].forEach((id,k)=>$(id).value=Co[k]);
+  setP1Headers(P1_LABELS[btn.dataset.p1]);
   drawP1();
 }));
 ['r00','r01','r10','r11','c00','c01','c10','c11'].forEach(id=>$(id).addEventListener('input',()=>{
   document.querySelectorAll('[data-p1]').forEach(b=>b.setAttribute('aria-pressed','false'));
+  setP1Headers(null);
   drawP1();
 }));
 
@@ -2269,15 +2292,16 @@ function computeQuantumCurves(){
   const pts=[];
   for(let k=0;k<=60;k++){
     const g=k/60*(Math.PI/2);
-    let brQr=0, brDr=0, brQf=0;
+    let brQr=0, brDr=0, brQf=0, brDf=0;
     for(const U of restGrid){
       const vQ=ewlPayoffRow(U,Q_GATE,g); if(vQ>brQr) brQr=vQ;
       const vD=ewlPayoffRow(U,D_GATE,g); if(vD>brDr) brDr=vD;
     }
     for(const U of fullGrid){
       const vQ=ewlPayoffRow(U,Q_GATE,g); if(vQ>brQf) brQf=vQ;
+      const vD=ewlPayoffRow(U,D_GATE,g); if(vD>brDf) brDf=vD;
     }
-    pts.push({g,brQr,brDr,brQf});
+    pts.push({g,brQr,brDr,brQf,brDf});
   }
   return pts;
 }
@@ -2320,8 +2344,10 @@ function drawP11(){
     <line x1="${sx(g)}" y1="${TP}" x2="${sx(g)}" y2="${H-BT}" stroke="${C.indigo}" stroke-width="1.6" stroke-dasharray="3 3"/>
     <path d="${mkPath(o=>o.brQf)}" fill="none" stroke="${C.c2}" stroke-width="${p11FullMode?3:1.8}" opacity="${p11FullMode?1:0.55}"/>
     <path d="${mkPath(o=>o.brQr)}" fill="none" stroke="${C.c1}" stroke-width="${p11FullMode?1.6:2.8}" opacity="${p11FullMode?0.45:1}"/>
+    <path d="${mkPath(o=>o.brDf)}" fill="none" stroke="${C.c4}" stroke-width="${p11FullMode?2.6:1.6}" opacity="${p11FullMode?1:0.45}"/>
     <path d="${mkPath(o=>o.brDr)}" fill="none" stroke="${C.c3}" stroke-width="${p11FullMode?1.6:2.4}" opacity="${p11FullMode?0.45:1}"/>
     <circle cx="${sx(g)}" cy="${sy(brQNow)}" r="5.5" fill="${p11FullMode?C.c2:C.c1}" stroke="#fff" stroke-width="2"/>
+    <circle cx="${sx(g)}" cy="${sy(brDNow)}" r="5" fill="${p11FullMode?C.c4:C.c3}" stroke="#fff" stroke-width="2"/>
     <text x="${sx(g1)}" y="${TP+12}" text-anchor="middle" class="n">0.46</text>
     <text x="${sx(g2)}" y="${TP+12}" text-anchor="middle" class="n">0.68</text>
     ${[0,1,2,3,4,5].map(v=>`<text x="${L-7}" y="${sy(v)+4}" text-anchor="end" class="n">${v}</text>`).join('')}
