@@ -238,15 +238,14 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="top">
 <div>
 <h1>Randomness by the Numbers</h1>
-<p class="deck">Most everyday talk about chance leans on a single number: the average. This guide traces where the famous shapes of randomness actually come from, and pinpoints the moment an average stops telling you anything useful.</p>
-<p class="deck">Every shape is the fingerprint of a physical process. Adding many small nudges produces a bell curve, while multiplying them yields a lopsided stretch called the lognormal. Counting rare, independent blips gives a Poisson distribution, and letting big piles attract more growth creates a power law.</p>
-<p class="deck">Once you recognize the process, you can predict the shape, and once you know the shape, you know which statistics you can still trust. The whole story opens in the summer of 1654, when a puzzled gambler got Blaise Pascal and Pierre de Fermat trading letters.</p>
+<p class="deck">Most talk about chance leans on a single number: the average. Every famous shape of randomness is the fingerprint of a physical process. Adding small nudges makes a bell curve; multiplying them stretches into a lopsided lognormal; counting rare, independent blips gives a Poisson; letting big piles attract more growth creates a power law.</p>
+<p class="deck">Recognize the process and you can predict the shape; know the shape and you know which statistics you can still trust. The whole story opens in the summer of 1654, when a puzzled gambler got Blaise Pascal and Pierre de Fermat trading letters.</p>
 </div>
 <div class="stats">
-<div><b>≈ 7</b><span>Longest run of heads or tails to expect in 100 fair flips. A streak of six or more turns up 8 times in 10, far more often than human intuition guesses.</span></div>
-<div><b>10<sup>135</sup> yr</b><span>Expected wait between 25-sigma market days (25 times a normal day's typical swing) if daily returns followed a bell curve. The universe is 1.4 × 10<sup>10</sup> years old.</span></div>
-<div><b>109 vs 108.7</b><span>Prussian army corps-years, out of 200, with zero deaths from horse kicks: 109 actually counted, 108.7 predicted by the Poisson formula.</span></div>
-<div><b>1 in 15</b><span>Words in <i>Moby-Dick</i> that are "the". Just 96 distinct words account for half the entire novel.</span></div>
+<div><b>≈ 7</b><span>Expected longest run of heads or tails in 100 fair flips. A streak of six or more turns up 8 times in 10.</span></div>
+<div><b>10<sup>135</sup> yr</b><span>Expected wait between 25-sigma market days (25× a typical swing) if daily returns followed a bell curve. The universe is 1.4 × 10<sup>10</sup> years old.</span></div>
+<div><b>109 vs 108.7</b><span>Prussian army corps-years, out of 200, with zero horse-kick deaths: 109 counted, 108.7 predicted by Poisson.</span></div>
+<div><b>1 in 15</b><span>Words in <i>Moby-Dick</i> that are "the". Just 96 distinct words make up half the novel.</span></div>
 </div>
 </div>
 </div>
@@ -259,7 +258,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 </div>
 <div class="hro" aria-live="polite" id="hRead"></div>
 <div class="hkey"><span><i style="background:#9cadf1"></i>beads, pegs add</span><span><i style="background:#e0805f"></i>beads, pegs multiply</span><span><i style="background:#e8ebf3;height:3px"></i>exact formula for this many beads</span></div>
-<p class="hnote">Twelve rows of pegs. In add mode, each peg nudges a bead one step left or right with equal odds, so the bins follow the binomial distribution (already close to a bell at twelve rows). In multiply mode, each peg multiplies the bead's value by 1.2 or divides it by 1.2, and the bins slice that value evenly. Because twelve wins reach 1.2<sup>12</sup> = 8.92× while twelve losses only shrink to 1.2<sup>−12</sup> = 0.11×, the exact same fair flips now pile up skewed to the right, lifting the average to 1.22× even though 61% of beads land below average. Toy assumptions: perfectly fair pegs and no bouncing between bins. The board starts from a fixed seed, and clicking <b>Clear</b> advances to a fresh seed.</p>
+<p class="hnote">Twelve rows of pegs. In add mode, each peg nudges a bead left or right with equal odds, tracing a binomial curve (already near a bell). In multiply mode, each peg multiplies or divides the bead's value by 1.2: twelve wins reach 1.2<sup>12</sup> = 8.92× while twelve losses shrink to 1.2<sup>−12</sup> = 0.11×, skewing the pile right and lifting the average to 1.22× even though 61% of beads land below average. <b>Toy assumptions:</b> fair pegs and no bouncing between bins. Starts from a fixed seed; <b>Clear</b> advances to a fresh seed.</p>
 </div>
 <nav class="toc" aria-label="Sections" id="toc"><a href="#coins">Coins</a><a href="#sums">Sums</a><a href="#poisson">Rare events</a><a href="#waiting">Waiting</a><a href="#products">Products</a><a href="#power">Power laws</a><a href="#cauchy">No average</a><a href="#student">Small samples</a><a href="#belief">Belief</a><a href="#family">Family tree</a><a href="#practice">Practice</a><a href="#changed">What changed</a><a href="#open">Open questions</a><a href="#reading">Reading</a><a href="#sources">Sources</a></nav>
 
@@ -270,29 +269,25 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div>
 <p class="part">Part 1 · Counts</p>
 <h2>Coins and counts: the binomial</h2>
-<p>In 1654 a French gambler named Antoine Gombaud, known as the Chevalier de Méré, brought Blaise Pascal a puzzle that had stumped mathematicians since Luca Pacioli printed a version of it in 1494. Two players agree that the first to win a set number of rounds takes the pot, but the game is cut short mid-match. What is the fair way to divide the stakes?</p>
-<p>Pascal wrote to Pierre de Fermat, and over that summer the two cracked it by mail. In their surviving letters, Pascal endorsed Fermat's way of counting future paths, offered a faster shortcut of his own, and pushed the method to three-player games.</p>
-<p>Fermat's idea was refreshingly blunt: list every possible ending. Suppose Player A needs two more wins and Player B needs three. At most four more rounds can settle the match (2 + 3 − 1 = 4).</p>
-<p>Pretend they finish all four rounds even if someone clinches early, so all 16 sequences of winners are equally likely. Player A takes the pot in every sequence where A wins 2, 3, or 4 of those rounds (6 + 4 + 1 = 11 ways), while Player B wins the other 5 (1 + 4). Split the money 11 to 5.</p>
-<p>Pascal reached the same ratio by working backward from the finish line, leaning on the triangular table of numbers that now bears his name (even though mathematicians in China and Persia had mapped it out centuries earlier).</p>
-<p>Boil any match down to a single round and you have a <b>Bernoulli trial</b>, named after Jacob Bernoulli: one try, two outcomes, and a fixed success probability <i>p</i>. Run that trial <i>n</i> independent times and tally the successes. That tally follows the <b>binomial distribution</b>.</p>
-<p>Fermat's counting trick explains the entire curve. Every specific sequence containing <i>k</i> successes has the exact same probability, so the height of each bar depends solely on how many different sequences land on <i>k</i>.</p>
-<p>The resulting pile peaks near <i>n</i> × <i>p</i>, while its width grows only with the square root of <i>n</i>. Flip 10 fair coins and the head count typically lands about 1.6 away from 5; flip 1,000 coins and it typically strays about 16 from 500. That typical distance from the average is the <b>standard deviation</b>.</p>
-<p>Multiplying your flips by 100 widens the spread by only a factor of 10, so the fraction of heads tightens steadily around one half. Bernoulli proved this <b>law of large numbers</b> in <i>Ars Conjectandi</i>, published in 1713.</p>
+<p>In 1654 a French gambler named Antoine Gombaud, the Chevalier de Méré, brought Blaise Pascal a puzzle that had stumped mathematicians since Luca Pacioli printed a version in 1494: two players agree the first to win a set number of rounds takes the pot, but the match stops early. How should they split the stakes?</p>
+<p>Pascal wrote to Pierre de Fermat, and over that summer they solved it by mail. Fermat's idea was refreshingly blunt: list every possible ending. Suppose Player A needs two more wins and Player B needs three; at most four rounds can settle the match (2 + 3 − 1 = 4). Pretend they play all four rounds so all 16 sequences are equally likely. Player A takes the pot whenever A wins 2, 3, or 4 rounds (6 + 4 + 1 = 11 ways), leaving 5 for B. Split the money 11 to 5.</p>
+<p>Pascal reached the same ratio working backward from the finish line, leaning on the number triangle that now bears his name (mapped centuries earlier in China and Persia), and extended the method to three players.</p>
+<p>Boil any match down to one round and you have a <b>Bernoulli trial</b> (after Jacob Bernoulli): two outcomes and a fixed success probability <i>p</i>. Run <i>n</i> independent trials and tally the successes, and you get the <b>binomial distribution</b>. Because every specific sequence with <i>k</i> successes has the same probability, each bar's height depends solely on how many sequences land on <i>k</i>.</p>
+<p>The pile peaks near <i>np</i>, while its typical distance from the mean (the <b>standard deviation</b>) grows only with √<i>n</i>. Flip 10 fair coins and heads typically land 1.6 from 5; flip 1,000 and they stray about 16 from 500. Multiplying your flips by 100 widens the spread by only 10, so the share of heads tightens steadily around one half: Bernoulli's <b>law of large numbers</b> (<i>Ars Conjectandi</i>, 1713).</p>
 <aside class="sidebar" aria-label="Key terms in counts and probability">
 <div class="sb-k">First principles</div>
 <dl>
-<div class="sb-row"><dt>Bernoulli trial</dt><dd>One yes-or-no gamble with a fixed chance of success, like a single coin toss or a free throw.</dd></div>
-<div class="sb-row"><dt>Distribution</dt><dd>The full blueprint of how probable each outcome is, drawn as a bar chart or smooth curve.</dd></div>
-<div class="sb-row"><dt>Standard deviation</dt><dd>The typical distance an outcome lands from the average. Larger values mean wider scatter.</dd></div>
-<div class="sb-row"><dt>Factorial (n!)</dt><dd>Every whole number from 1 up to <i>n</i> multiplied together, so 4! = 4 × 3 × 2 × 1 = 24 (with 0! = 1 by convention).</dd></div>
-<div class="sb-row"><dt>Chi-square test &amp; p-value</dt><dd>A sanity check measuring how closely simulated counts match a formula. A p-value above 0.001 means the small gaps look like ordinary luck, not a faulty model.</dd></div>
+<div class="sb-row"><dt>Bernoulli trial</dt><dd>One yes-or-no gamble with a fixed chance of success, like a coin toss or free throw.</dd></div>
+<div class="sb-row"><dt>Distribution</dt><dd>The full map of how probable each outcome is, drawn as bars or a smooth curve.</dd></div>
+<div class="sb-row"><dt>Standard deviation</dt><dd>The typical distance an outcome lands from the average.</dd></div>
+<div class="sb-row"><dt>Factorial (n!)</dt><dd>Every whole number from 1 up to <i>n</i> multiplied together: 4! = 4 × 3 × 2 × 1 = 24 (with 0! = 1).</dd></div>
+<div class="sb-row"><dt>Chi-square test &amp; p-value</dt><dd>Measures how closely simulated counts match a formula; p &gt; 0.001 means small gaps look like ordinary luck.</dd></div>
 </dl>
 </aside>
 <details class="formula"><summary>The formula, read aloud: binomial probability</summary><div>
 <div class="eq">P(<i>k</i> heads) = C(<i>n</i>, <i>k</i>) · <i>p</i><sup><i>k</i></sup> · (1 − <i>p</i>)<sup><i>n</i>−<i>k</i></sup></div>
-<p>The probability of exactly <i>k</i> successes splits into two pieces. First, C(<i>n</i>, <i>k</i>) = <i>n</i>! ⁄ (<i>k</i>!(<i>n</i> − <i>k</i>)!), read "<i>n</i> choose <i>k</i>," counts how many orders the successes can arrive in. Second, <i>p</i><sup><i>k</i></sup> · (1 − <i>p</i>)<sup><i>n</i>−<i>k</i></sup> is the probability of any single one of those orders: <i>k</i> successes at <i>p</i> each, and <i>n</i> − <i>k</i> failures at 1 − <i>p</i> each.</p>
-<p>Imagine walking a city grid where every block goes either east or north. Every <i>n</i>-block route ending <i>k</i> blocks east has the same chance, so all that matters is how many routes reach that corner. For 4 flips and 2 heads, C(4, 2) = 6 (HHTT, HTHT, HTTH, THHT, THTH, TTHH). Out of the 1,024 possible ten-flip sequences, C(10, 5) = 252 land on exactly five heads.</p></div></details>
+<p>Two pieces: C(<i>n</i>, <i>k</i>) = <i>n</i>! ⁄ (<i>k</i>!(<i>n</i> − <i>k</i>)!), read "<i>n</i> choose <i>k</i>," counts how many orders <i>k</i> successes can arrive in, while <i>p</i><sup><i>k</i></sup> · (1 − <i>p</i>)<sup><i>n</i>−<i>k</i></sup> is the probability of any single order.</p>
+<p>Picture walking a city grid where every block goes east or north. Every <i>n</i>-block route ending <i>k</i> blocks east has the same chance, so only route count matters. For 4 flips and 2 heads, C(4, 2) = 6 (HHTT, HTHT, HTTH, THHT, THTH, TTHH). Out of 1,024 ten-flip sequences, C(10, 5) = 252 land on five heads.</p></div></details>
 </div>
 <div class="tool" id="t1">
 <h3 class="cap">Flip <i>n</i> coins, then do it again and again</h3>
@@ -304,19 +299,17 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="ctl"><label for="s1P">Chance of heads</label><input type="range" id="s1P" min="0.05" max="0.95" step="0.05" value="0.5"><output id="s1PO"></output></div>
 <div class="ctl"><label for="s1R">Runs</label><input type="range" id="s1R" min="0" max="4" step="1" value="2"><output id="s1RO"></output></div>
 <div class="pre"><button class="go" id="s1Go">Watch it converge</button><button id="s1New">New sample</button></div>
-<p class="note"><b>Toy assumptions:</b> every flip is independent with a fixed chance of heads. Each run tosses <i>n</i> coins and counts the heads. Bars show the simulated share at each count, and open dots mark the exact formula. <b>Check:</b> across 40,000 runs, the simulated counts pass a chi-square test against the binomial formula (p &gt; 0.001) for 10, 20, and 50 coins. <span class="seed" id="s1Seed"></span></p>
+<p class="note"><b>Toy assumptions:</b> independent flips with a fixed heads probability; each run tosses <i>n</i> coins and tallies heads. <b>Check:</b> across 40,000 runs, simulated counts pass a chi-square test against the binomial formula (p &gt; 0.001) at 10, 20, and 50 coins. <span class="seed" id="s1Seed"></span></p>
 </div>
 </div>
 
 <div class="two">
 <div>
 <h3>The surprise: real randomness is streaky</h3>
-<p>Ask people to fake a string of coin flips and they alternate between heads and tails far too often, acting as though the coin owes them a balancing flip. Real coins have no memory at all.</p>
-<p>In 1991 the psychologists Maya Bar-Hillel and Willem Wagenaar reviewed decades of these tests. People routinely mistake genuine random streaks for patterns, expecting shorter runs and brisker switching than fair chance actually delivers, and their invented sequences give them away.</p>
-<p>In 100 fair tosses, the longest streak of the same face averages roughly seven. The statistician Mark Schilling popularized a classroom party trick originally run by Pál Révész.</p>
-<p>Half the room flips a real coin 200 times while the other half makes up 200 flips on paper. Schilling sorts the sheets almost solely by their longest streak, because human-invented sequences almost never dare to run long enough. He spots the fakes about 85% of the time. Forensic auditors use the exact same run-length test to spot fabricated survey logs and manipulated sensor streams that look suspiciously smooth.</p>
-<p>That exact arithmetic sits underneath the decades-long basketball debate over the "hot hand." In 1985 Thomas Gilovich, Robert Vallone, and Amos Tversky concluded that shooting streaks looked no longer than pure chance. Then in 2018 Joshua Miller and Adam Sanjurjo uncovered a subtle bias in how streaks are tallied in short games, reopening the whole dispute. <span class="flag">contested</span></p>
-<p>You can see their bias in just three fair flips. Look at the six outcomes that contain a head before the final toss: HHH, HHT, HTH, HTT, THH, and THT. In each sequence, calculate the fraction of flips immediately after a head that also land heads (1, 1/2, 0, 0, 1, and 0) and average those six fractions. You get 5/12 (41.7%), not 50%. Measuring post-streak shooting inside short samples drags the observed rate downward, masking genuine hot streaks.</p>
+<p>Ask people to fake a string of coin flips and they alternate far too often, acting as though the coin owes them balance. In 1991 Maya Bar-Hillel and Willem Wagenaar reviewed decades of tests showing that people expect shorter streaks and brisker switching than fair chance delivers, so invented sequences give themselves away.</p>
+<p>In 100 fair tosses, the longest run of the same face averages roughly seven. Mark Schilling popularized a classroom test originally run by Pál Révész: half the room flips a real coin 200 times while the other half invents 200 flips on paper. Sorting sheets almost solely by their longest streak catches the fakes about 85% of the time. Forensic auditors use the same run-length test to spot fabricated survey logs and smoothed sensor streams.</p>
+<p>The same math sits under basketball's "hot hand" debate. In 1985 Thomas Gilovich, Robert Vallone, and Amos Tversky concluded shooting streaks looked no longer than pure chance; in 2018 Joshua Miller and Adam Sanjurjo uncovered a finite-sample bias in how streaks are tallied, reopening the dispute. <span class="flag">contested</span></p>
+<p>You can see their bias in three fair flips. Take the six outcomes with a head before the final toss: HHH, HHT, HTH, HTT, THH, and THT. In each, compute the share of flips immediately after a head that also land heads (1, 1/2, 0, 0, 1, 0) and average those six numbers: you get 5/12 (41.7%), not 50%. Measuring post-streak shooting inside short games drags the observed rate downward, masking genuine hot streaks.</p>
 </div>
 <div class="tool">
 <h3 class="cap">100 flips, and the longest run in them</h3>
@@ -326,7 +319,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="fig short"><svg id="s1bSvg" role="img" aria-label="Distribution of the longest run across many sequences of 100 flips, with the exact distribution"></svg></div>
 <div class="key"><span class="s"><i></i>10,000 simulated sequences</span><span class="o"><i></i>exact distribution</span></div>
 <div class="pre"><button class="go" id="s1bGo">Flip 100 again</button></div>
-<p class="note"><b>Toy assumptions:</b> a fair coin with independent flips. A "run" is any unbroken streak of heads or tails. Filled squares mark heads, and the dark outline highlights the longest streak. The exact dots come from tracking the running streak length flip by flip, using the step-by-step counting rule (recursion) Schilling describes. <b>Check:</b> 40,000 simulated sequences match the exact curve (chi-square p &gt; 0.001). <span class="seed" id="s1bSeed"></span></p>
+<p class="note"><b>Toy assumptions:</b> fair, independent flips; filled squares mark heads, and the dark outline highlights the longest unbroken streak. Exact dots come from Schilling's flip-by-flip counting recursion. <b>Check:</b> 40,000 simulated sequences match the exact curve (chi-square p &gt; 0.001). <span class="seed" id="s1bSeed"></span></p>
 </div>
 </div>
 
@@ -342,24 +335,22 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div>
 <p class="part">Part 2 · Sums</p>
 <h2>Sums make bells: the normal curve</h2>
-<p>On November 12, 1733, Abraham de Moivre circulated a seven-page paper privately to friends. He had cracked a calculation everyone else found impossible: a smooth curve that hugs the binomial pile closely when the number of trials grows large. That was the bell curve, 76 years before Carl Friedrich Gauss applied it to astronomy measurement errors and got his name attached to it.</p>
-<p>Some 140 years later, Francis Galton built a wooden contraption to make the curve visible. His 1873 quincunx (a triangular board of staggered pins) pours lead shot down through rows of pegs. Every pin deflects a pellet left or right, and the pellets settle at the bottom into a tidy bell. The board at the top of this page is its digital descendant.</p>
-<p>The force pulling all those pellets into the same silhouette is the <b>central limit theorem</b>. Add together enough independent nudges, as long as no single nudge dominates the rest, and their sum forgets what the original pieces looked like. Coin flips, dice rolls, flat uniform numbers, and lopsided waiting times all start with wildly different profiles, yet their sums converge onto the same bell.</p>
-<p>To find the exact shape of a sum, you count every combination of parts that lands on each total. Two dice can sum to 7 in six ways, but to 2 in only one way, which makes 7 the peak. Stack more dice into the sum, and those staircase counts round smoothly into the bell.</p>
-<p>Just two numbers pin down a normal curve: the <b>mean</b> (average) sets its center, and the <b>standard deviation</b> sets its width. Together they give the classic rule of thumb: roughly 68% of outcomes fall within one standard deviation of the mean, 95% within two, and 99.7% within three.</p>
-<p>Everything beyond that lives in the <b>tail</b>, the far flanks where rare extremes dwell. A <b>heavy tail</b> drops off much more lazily than the bell's, letting massive shocks happen far more often. Almost every surprise and failure on this page lives out in the tails.</p>
+<p>On November 12, 1733, Abraham de Moivre circulated a seven-page paper deriving a smooth curve that hugs the binomial pile when trials grow large. That was the bell curve, 76 years before Carl Friedrich Gauss applied it to astronomy errors and got his name attached to it.</p>
+<p>In 1873 Francis Galton made the curve visible with his quincunx, a wooden board of staggered pins pouring lead shot left or right into a tidy bell. The board at the top of this page is its digital descendant.</p>
+<p>The force pulling all those pellets into the same silhouette is the <b>central limit theorem</b>. Add enough independent nudges, with no single nudge dominating, and their sum forgets what the original pieces looked like. Coins, dice, flat uniform numbers, and lopsided waits all converge onto the same bell. You can see it starting with two dice: six combinations sum to 7 while only one sums to 2, and stacking more dice rounds that staircase smoothly into a bell.</p>
+<p>Two numbers pin down a normal curve: the <b>mean</b> sets its center, and the <b>standard deviation</b> sets its width. Roughly 68% of outcomes fall within one standard deviation, 95% within two, and 99.7% within three. Everything farther out lives in the <b>tail</b>, where rare extremes dwell. A <b>heavy tail</b> drops off much more lazily than a bell's, letting massive shocks happen far more often; almost every surprise on this page lives in the tails.</p>
 <aside class="sidebar" aria-label="Key terms for the normal curve">
 <div class="sb-k">Reading the bell curve</div>
 <dl>
-<div class="sb-row"><dt>Mean (μ)</dt><dd>The arithmetic average, sitting at the exact balance point of the distribution.</dd></div>
-<div class="sb-row"><dt>Variance &amp; sigma (σ)</dt><dd>Variance is the average squared distance from the mean, measuring overall scatter. Its square root is the standard deviation, written σ ("sigma").</dd></div>
-<div class="sb-row"><dt>Tail</dt><dd>Either far edge of a curve, where extreme outliers live. Heavy tails shrink slowly, keeping rare catastrophes dangerously common.</dd></div>
-<div class="sb-row"><dt>Kolmogorov-Smirnov (KS) test</dt><dd>A check that measures the single largest vertical gap between a simulated cumulative share and the exact formula.</dd></div>
+<div class="sb-row"><dt>Mean (μ)</dt><dd>The arithmetic average, at the balance point of the distribution.</dd></div>
+<div class="sb-row"><dt>Variance &amp; sigma (σ)</dt><dd>Variance is average squared distance from the mean; its square root is the standard deviation, σ ("sigma").</dd></div>
+<div class="sb-row"><dt>Tail</dt><dd>Either far flank where outliers live; heavy tails shrink slowly, keeping catastrophes common.</dd></div>
+<div class="sb-row"><dt>Kolmogorov-Smirnov (KS) test</dt><dd>Measures the largest vertical gap between a simulated cumulative share and the exact formula.</dd></div>
 </dl>
 </aside>
 <details class="formula"><summary>The formula, read aloud: the normal bell curve</summary><div>
 <div class="eq"><i>f</i>(<i>x</i>) = 1 ⁄ (<i>σ</i>√(2π)) · e<sup>−(<i>x</i> − <i>μ</i>)² ⁄ (2<i>σ</i>²)</sup></div>
-<p>Here <i>e</i> ≈ 2.718 is Euler's number. The curve's height depends strictly on how many standard deviations <i>σ</i> a value <i>x</i> sits from the mean <i>μ</i>, plunging with the square of that distance. One step out, the height drops to 61% of the peak; two steps out, 14%; three steps, 1.1%; four steps, just 0.03%. The fraction out front simply scales the total area under the curve to 1.</p></div></details>
+<p>Here <i>e</i> ≈ 2.718 is Euler's number. Height depends solely on how many standard deviations <i>σ</i> a value <i>x</i> sits from <i>μ</i>, plunging with the square of that distance: 61% of peak at 1<i>σ</i>, 14% at 2<i>σ</i>, 1.1% at 3<i>σ</i>, and 0.03% at 4<i>σ</i>. The leading fraction scales total area to 1.</p></div></details>
 </div>
 <div class="tool">
 <h3 class="cap">Add up <i>k</i> random numbers, many times</h3>
@@ -371,18 +362,17 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="ctl sel"><label for="s2Src">Each part is a</label><select id="s2Src"><option value="coin">coin: 0 or 1 (a Galton peg)</option><option value="die" selected>die: 1 to 6</option><option value="unif">uniform: 0 to 1</option><option value="expo">wait: exponential, mean 1</option></select></div>
 <div class="ctl"><label for="s2K">Parts added, k</label><input type="range" id="s2K" min="1" max="50" step="1" value="3"><output id="s2KO"></output></div>
 <div class="pre"><button id="s2Band" aria-pressed="false">Shade 68, 95, 99.7</button><button id="s2New">New sample</button></div>
-<p class="note"><b>Toy assumptions:</b> each sum adds <i>k</i> independent draws. The ink line is the normal curve with the exact same mean and standard deviation. "Largest gap" is the Kolmogorov distance: the biggest mismatch between the simulated share below any cutoff and the bell's share (evaluated at half-steps for coins and dice). <b>Check:</b> all four samplers match their exact sum formulas (convolution for dice, Irwin-Hall for uniforms, gamma for waits) within the 0.001 Kolmogorov-Smirnov limit. For waits, the exact gap shrinks from 0.16 at <i>k</i> = 1 to 0.024 at <i>k</i> = 32, roughly proportional to 1/√<i>k</i>. <span class="seed" id="s2Seed"></span></p>
+<p class="note"><b>Toy assumptions:</b> each sum adds <i>k</i> independent draws; the ink line is the normal curve with the same mean and spread. "Largest gap" is the Kolmogorov distance (at half-steps for coins and dice). <b>Check:</b> all four samplers match their exact sum formulas (convolution for dice, Irwin-Hall for uniforms, gamma for waits) within the 0.001 KS limit. For waits, the exact gap shrinks from 0.16 at <i>k</i> = 1 to 0.024 at <i>k</i> = 32, roughly as 1/√<i>k</i>. <span class="seed" id="s2Seed"></span></p>
 </div>
 </div>
 
 <div class="two">
 <div>
 <h3>The surprise: the theorem has fine print</h3>
-<p>The central limit theorem carries one crucial clause: every piece you add must have a finite <b>variance</b> (the standard deviation squared). Most everyday measurements clear that bar easily, so the bell turns up everywhere.</p>
-<p>Yet some processes spit out values so gigantic, so often, that their variance is infinite. When that happens, averages never settle down and sums refuse to become bells. <a href="#cauchy">Part 7</a> builds one out of a spinning lighthouse.</p>
-<p>That fine print bites hardest in the tails, where financial models price catastrophe. In August 2007, as quantitative hedge funds bled money, Goldman Sachs CFO David Viniar told the <i>Financial Times</i>: "We were seeing things that were 25-standard deviation moves, several days in a row."</p>
-<p>Take that phrase at face value. One sigma is one standard deviation. If daily market moves really obeyed a normal curve, a single 25-sigma loss would arrive roughly once every 10<sup>135</sup> years, while the universe itself is only 1.4 × 10<sup>10</sup> years old. Seeing several in a single week points straight at a broken model whose tails were far too thin.</p>
-<p>Kevin Dowd, John Cotter, Chris Humphrey, and Margaret Woods later ran the numbers in a paper titled "How Unlucky is 25-Sigma?" The tool below lets you test any sigma level against a heavy-tailed rival. At 5 sigma, the bell predicts once in 13,800 years while the heavy-tailed curve says once every 2.5 years. At 25 sigma, the bell says 10<sup>135</sup> years, whereas heavy tails bring it down to about 290 years.</p>
+<p>The central limit theorem carries one crucial clause: every piece you add must have a finite <b>variance</b>. Most everyday measurements clear that bar easily, yet some processes throw values so huge, so often, that variance is infinite. Then averages never settle and sums never form bells (<a href="#cauchy">Part 7</a> builds one from a spinning lighthouse).</p>
+<p>That fine print bites hardest in finance. In August 2007, as quantitative hedge funds bled money, Goldman Sachs CFO David Viniar told the <i>Financial Times</i>: "We were seeing things that were 25-standard deviation moves, several days in a row."</p>
+<p>Under a normal curve, a single 25-sigma loss arrives roughly once every 10<sup>135</sup> years, while the universe is only 1.4 × 10<sup>10</sup> years old. Seeing several in one week points straight at a broken model whose tails were far too thin.</p>
+<p>Kevin Dowd, John Cotter, Chris Humphrey, and Margaret Woods later ran the numbers in "How Unlucky is 25-Sigma?" Compare a bell against a heavy-tailed rival in the tool: at 5 sigma, once in 13,800 years drops to once every 2.5 years; at 25 sigma, 10<sup>135</sup> years drops to about 290 years.</p>
 </div>
 <div class="tool">
 <h3 class="cap">How rare is a <i>k</i>-sigma day?</h3>
@@ -391,7 +381,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="fig strip"><svg id="s2bSvg" role="img" aria-label="Log scale of waiting times from a human lifetime to the age of the universe, with markers for the normal and heavy-tailed answers"></svg></div>
 <div class="ctl"><label for="s2bK">Size of the day</label><input type="range" id="s2bK" min="1" max="25" step="0.5" value="25"><output id="s2bKO"></output></div>
 <div class="ms" id="s2bMs"></div>
-<p class="note"><b>Toy assumptions:</b> 252 independent trading days a year, counting losses only (one tail of the curve). "Heavy tails" uses a Student's t curve (<a href="#student">Part 8</a>) with 3 degrees of freedom (a knob that sets tail heft, with smaller values making extreme jumps far more common), rescaled to the same standard deviation as a simple stand-in for market returns. These curves illustrate tail arithmetic, not real markets or investment advice. <b>Check:</b> the normal tail uses the incomplete gamma function and switches beyond 8 sigma to a matching tail-series expansion; where both apply they agree to one part in a million.</p>
+<p class="note"><b>Toy assumptions:</b> 252 independent trading days a year, counting losses only (one tail). "Heavy tails" uses Student's t (<a href="#student">Part 8</a>) with 3 degrees of freedom, rescaled to the same standard deviation to illustrate tail arithmetic (not market advice). <b>Check:</b> normal tails use the incomplete gamma function and switch beyond 8 sigma to a tail-series expansion; where both apply they agree to one part in a million.</p>
 </div>
 </div>
 
@@ -407,21 +397,19 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div>
 <p class="part">Part 3 · Rare events</p>
 <h2>Rare events in a big crowd: the Poisson</h2>
-<p>In 1898 the statistician Ladislaus Bortkiewicz published a slim book, <i>Das Gesetz der kleinen Zahlen</i> (The Law of Small Numbers), built around an unforgettable dataset: Prussian cavalry soldiers killed by horse kicks.</p>
-<p>He tallied fatal kicks across ten army corps over 20 years, from 1875 to 1894. Those 200 corps-years produced 122 deaths, an average of 0.61 per corps per year. Most corps-years saw none, some saw one, a few saw two, and once a corps lost four men. What caught Bortkiewicz's eye was how tightly those counts hugged a formula Siméon-Denis Poisson had published back in 1837.</p>
-<p>The <b>Poisson distribution</b> is what the binomial becomes in the extreme: a massive crowd of independent chances, each tiny on its own, rolling along at a steady average rate. Picture thousands of soldiers, each with a minuscule chance of a fatal kick in any given year, or billions of radioactive atoms, each with a sliver of a chance of decaying in the next second. You never even need to know how many chances exist, only the average count, written <i>λ</i> ("lambda").</p>
-<p>During the 1944 V-1 flying-bomb attacks on London, an actuary (insurance mathematician) at the Prudential named R. D. Clarke put Poisson to a wartime test. Londoners were convinced the bombs fell in deliberate clusters, hammering some neighborhoods while sparing others.</p>
-<p>Clarke mapped 144 square kilometers of south London into 576 quarter-kilometer squares and counted the 537 bombs that landed inside them. If the impacts were purely random, Poisson's formula predicted 226.7 empty squares and 7.1 squares hit four times. Clarke counted 229 and 7.</p>
-<p>One knob controls the entire Poisson shape. When <i>λ</i> is well below 1, zeros dominate the chart. Around 4, you get a lopsided hump. Past roughly 20, the bars round into a near-bell, because a large Poisson count is simply the sum of many smaller independent counts.</p>
-<p>Its variance always equals its mean, giving you an instant litmus test for pure chance: divide the counts' variance by their mean and check whether the ratio hovers near 1. When a grid averages 4 hits per square, pure chance produces a standard deviation of √4 = 2, making counts from 2 to 6 routine. When hits arrive in bunches, the mix of bare patches and heavy pile-ups pushes variance ÷ mean well above 1.</p>
+<p>In 1898 the statistician Ladislaus Bortkiewicz published a slim book, <i>Das Gesetz der kleinen Zahlen</i> (The Law of Small Numbers), built around an unforgettable dataset: Prussian cavalry soldiers killed by horse kicks. Across ten army corps over 20 years (1875–1894), those 200 corps-years produced 122 deaths, an average of 0.61 per corps-year. Most saw none, some one, a few two, and once a corps lost four men, hugging a formula Siméon-Denis Poisson had published in 1837.</p>
+<p>The <b>Poisson distribution</b> is the binomial taken to the extreme: a massive crowd of independent chances, each tiny on its own, rolling along at a steady average rate <i>λ</i> ("lambda"). Whether counting fatal kicks among thousands of soldiers or decaying atoms in a rock, you never need to know how many chances exist, only the average count <i>λ</i>.</p>
+<p>During the 1944 V-1 flying-bomb attacks on London, an actuary at the Prudential named R. D. Clarke put Poisson to a wartime test. Londoners were convinced the bombs fell in deliberate clusters, hammering some neighborhoods while sparing others.</p>
+<p>Clarke mapped 144 square kilometers of south London into 576 quarter-kilometer squares holding 537 bombs. If impacts were purely random, Poisson's formula predicted 226.7 empty squares and 7.1 squares hit four times. Clarke counted 229 and 7.</p>
+<p>One knob controls the entire Poisson shape: below 1, zeros dominate; near 4, a lopsided hump appears; past roughly 20, the bars round into a near-bell, since a large Poisson count is just a sum of smaller independent counts.</p>
+<p>Its variance always equals its mean, giving an instant test for pure chance: variance ÷ mean hovers near 1. At mean 4, the standard deviation is √4 = 2, making counts from 2 to 6 routine; bunched hits push the ratio well above 1.</p>
 <details class="formula"><summary>The formula, read aloud: Poisson rare-event counts</summary><div>
 <div class="eq">P(<i>k</i> events) = <i>λ</i><sup><i>k</i></sup> e<sup>−<i>λ</i></sup> ⁄ <i>k</i>!</div>
-<p>Out of <i>n</i> tiny chances of size <i>p</i>, there are roughly <i>n</i><sup><i>k</i></sup>/<i>k</i>! ways to pick which <i>k</i> events occur, and each specific group occurs with probability <i>p</i><sup><i>k</i></sup>. Multiply those together and <i>n</i> and <i>p</i> fuse into <i>λ</i> = <i>np</i>, leaving <i>λ</i><sup><i>k</i></sup>/<i>k</i>!. The final factor, e<sup>−<i>λ</i></sup>, is the probability that none of the remaining chances go off.</p>
-<p>Think of raindrops spotting a dry sidewalk during a light drizzle. Every paving stone draws its count from the same recipe, and the only ingredient that recipe needs is the average drops per stone. Plug in Bortkiewicz's 0.61 and you get 54% of corps-years with zero deaths, 33% with one, and 10% with two.</p></div></details>
+<p>Out of <i>n</i> tiny chances of size <i>p</i>, roughly <i>n</i><sup><i>k</i></sup>/<i>k</i>! subsets of size <i>k</i> each occur with probability <i>p</i><sup><i>k</i></sup>. Multiply them and <i>n</i> and <i>p</i> fuse into <i>λ</i> = <i>np</i>, leaving <i>λ</i><sup><i>k</i></sup>/<i>k</i>!; the final factor e<sup>−<i>λ</i></sup> is the probability that none of the rest fire.</p>
+<p>Picture raindrops spotting a dry sidewalk during a light drizzle: only the average drops per paving stone matters. Plug in Bortkiewicz's 0.61 and you get 54% zeros, 33% ones, and 10% twos.</p></div></details>
 <h3>The surprise: chance looks clumpy</h3>
-<p>Glance at a freshly generated random map in the tool and your eye immediately circles clumps and empty holes: a square hit four or five times next to a patch left untouched. Human pattern-hunters read intention into that noise. Psychologists call this the <b>clustering illusion</b>, and Clarke's bomb map remains its classic antidote.</p>
-<p>Now switch the tool to clustered hits. Visually, the grid looks suspiciously similar, yet the numbers give the game away. Because hits travel in groups, the variance leaps to several times the mean.</p>
-<p>That ratio works as a detective tool in reverse. Whenever real counts vary far more than Poisson predicts, something is linking the events together, whether contagion, a shared defect, or arrivals coming in batches.</p>
+<p>Glance at a freshly generated random map in the tool and your eye circles clumps next to bare patches. Psychologists call this the <b>clustering illusion</b>, and Clarke's bomb map remains its classic antidote.</p>
+<p>Switch to clustered hits and the grid looks deceptively similar, yet variance ÷ mean jumps to several times 1. Whenever real counts vary far more than Poisson predicts, something is linking the events: contagion, a shared defect, or batch arrivals.</p>
 </div>
 <div class="tool">
 <h3 class="cap" id="s3Cap">Scatter 537 hits over 576 squares</h3>
@@ -433,12 +421,13 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="key"><span class="s"><i></i>counted</span><span class="o"><i></i>Poisson formula with the same average</span></div>
 <div class="pre" role="group" aria-label="Data"><button id="s3Rand" aria-pressed="true">Random hits</button><button id="s3Clus" aria-pressed="false">Clustered hits</button><button id="s3V1" aria-pressed="false">Clarke's London, 1946</button><button id="s3Horse" aria-pressed="false">Bortkiewicz's corps, 1898</button><button id="s3Alpha" aria-pressed="false">Rutherford and Geiger, 1910</button></div>
 <div class="pre"><button id="s3New">New sample</button></div>
-<p class="note"><b>Toy assumptions:</b> random mode drops each hit independently anywhere on the map with equal probability. Clustered mode scatters the same 537 hits around roughly 90 random centers, keeping the overall average identical while forcing hits into bunches. Real datasets: Clarke's London squares, Bortkiewicz's 200 corps-years, and Rutherford and Geiger's 2,608 eighth-minute counts of alpha particles emitted by a radioactive source. <b>Check:</b> across the first 100 seeded random maps, square counts pass chi-square tests against Poisson(0.932) (p = 0.980) and against the exact binomial (p = 0.947). On 95% of random maps, variance ÷ mean falls between 0.89 and 1.12; clustered maps average 3.7. <span class="seed" id="s3Seed"></span></p>
+<p class="note"><b>Toy assumptions:</b> random mode drops hits independently and uniformly; clustered mode scatters 537 hits around ~90 random centers (same mean, bunched arrivals). Real datasets: Clarke's London squares, Bortkiewicz's 200 corps-years, and Rutherford and Geiger's 2,608 eighth-minute alpha-particle counts. <b>Check:</b> across the first 100 seeded random maps, counts pass chi-square tests against Poisson(0.932) (p = 0.980) and the exact binomial (p = 0.947); 95% of random maps have variance ÷ mean in 0.89–1.12, while clustered maps average 3.7. <span class="seed" id="s3Seed"></span></p>
 </div>
 </div>
 <div class="seen">
 <h3>Where you have seen this</h3>
-<div><p>Random arrivals at a checkout counter form a Poisson stream, the starting assumption behind most of <a href="/by-the-numbers/queues/#little">Queues by the Numbers</a>. Its <a href="/by-the-numbers/queues/#bursts">Bursts</a> section shows what happens when arrivals clump: same average rate, much longer lines. The same rare-pair math drives hash and ID collisions (the birthday bound): out of <i>M</i> possible IDs, the odds of a duplicate cross 50% near 1.18√<i>M</i>, which is 23 people for 365 birthdays, only 77,163 items for a 32-bit hash (2<sup>32</sup>), and 2.7 × 10<sup>18</sup> for a 122-bit random UUIDv4. <a href="/by-the-numbers/earthquakes/#odds">Earthquakes</a> pits the memoryless Poisson quake model against one where faults build strain over time. And William Gosset, who stars in <a href="#student">Part 8</a>, published a 1907 paper applying Poisson counts to yeast cells measured on a haemacytometer (a gridded glass slide viewed under a microscope).</p></div>
+<div><p>Random arrivals at a counter form a Poisson stream, the starting model in <a href="/by-the-numbers/queues/#little">Queues by the Numbers</a>, while <a href="/by-the-numbers/queues/#bursts">Bursts</a> shows clumped arrivals lengthening lines at the same average rate. <a href="/by-the-numbers/earthquakes/#odds">Earthquakes</a> pits memoryless Poisson quakes against faults building strain, and William Gosset (<a href="#student">Part 8</a>) published a 1907 paper applying Poisson counts to yeast cells on a haemacytometer.</p>
+<p>The same rare-pair math governs hash and ID collisions (the birthday bound): out of <i>M</i> possible IDs, duplicate odds pass 50% near 1.18√<i>M</i>: 23 people for 365 birthdays, just 77,163 items for a 32-bit hash (2<sup>32</sup>), and 2.7 × 10<sup>18</sup> for a 122-bit random UUIDv4.</p></div>
 </div>
 </div></section>
 
@@ -448,34 +437,31 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div>
 <p class="part">Part 4 · Waiting</p>
 <h2>Waiting: the exponential, gamma and Weibull</h2>
-<p>In 1909 Agner Krarup Erlang, a mathematician at the Copenhagen Telephone Company, published a short paper on incoming calls. Telephone calls mirror Prussian horse kicks: thousands of subscribers, each unlikely to lift the handset during any single minute. Count calls arriving per minute and you get a Poisson distribution.</p>
-<p>Flip the question to how long you wait until the next call rings, and you meet Poisson's twin: the <b>exponential distribution</b>. Erlang's work on call waits launched the entire field now called <b>queueing theory</b>.</p>
-<p>The exponential curve belongs to processes with no memory. If an event carries the same tiny probability in every passing second, regardless of how much time has already elapsed, waiting buys you zero progress. A radioactive atom that has already sat intact for a thousand years is no closer to decaying this second than a brand-new one.</p>
-<p>Wait for the <i>k</i>-th arrival instead of the first, and the gaps add up into the <b>gamma distribution</b>. Now allow the per-second failure risk to shift with age, either dropping as defective units break early or rising as old parts wear down. That flexible family is the <b>Weibull distribution</b>, named after the Swedish engineer Waloddi Weibull, who championed it in 1951.</p>
-<p>Unlike a bell, the exponential has no hump at all. It starts at its highest point right at zero and slides steadily downhill. Most waits end quickly, while a handful of marathon waits drag the average upward, leaving the <b>median</b> (middle) wait at just 69% of the average.</p>
-<p>Memorylessness produces an unsettling consequence at a random bus stop. If buses arrive purely at random with a 10-minute average gap, and you have already stood at the curb for 10 minutes, your expected remaining wait is still another 10 minutes.</p>
+<p>In 1909 Agner Krarup Erlang, a mathematician at the Copenhagen Telephone Company, published a short paper on incoming calls. Telephone calls mirror Prussian horse kicks: thousands of subscribers, each unlikely to lift the handset during any single minute. Count calls per minute and you get a Poisson distribution.</p>
+<p>Flip the question to how long you wait until the next call rings, and you meet Poisson's twin: the <b>exponential distribution</b>. Erlang's work on call waits launched the field of <b>queueing theory</b>.</p>
+<p>The exponential curve belongs to processes with no memory. When an event carries the same tiny probability every second, waiting buys zero progress: a radioactive atom intact after a thousand years is no closer to decaying this second than a brand-new one.</p>
+<p>Wait for the <i>k</i>-th arrival instead of the first, and the gaps add up into a <b>gamma distribution</b>. Let per-second failure risk shift with age, falling as defective units break early or climbing as parts wear down, and you get the <b>Weibull distribution</b>, championed by Swedish engineer Waloddi Weibull in 1951.</p>
+<p>Unlike a bell, the exponential has no hump: it peaks right at zero and slides downhill. Most waits end quickly while marathon stragglers pull the average up, leaving the <b>median</b> at 69% of the mean. If buses arrive purely at random with a 10-minute mean gap and you have already stood at the curb for 10 minutes, your expected remaining wait is still another 10 minutes.</p>
 <aside class="sidebar" aria-label="Waiting-time and reliability terms">
 <div class="sb-k">Waiting-time vocabulary</div>
 <dl>
-<div class="sb-row"><dt>Median</dt><dd>The middle value once all outcomes are sorted in order: half fall below it, half above.</dd></div>
-<div class="sb-row"><dt>Memoryless</dt><dd>A process whose odds over the next minute never depend on how long you have already waited.</dd></div>
-<div class="sb-row"><dt>Coefficient of variation (c)</dt><dd>Standard deviation divided by the mean, measuring gap unevenness on a unit-free scale (0 is clockwork, 1 is pure exponential randomness).</dd></div>
-<div class="sb-row"><dt>Standard error</dt><dd>How far a sample average typically strays from the true mean. Larger samples narrow it.</dd></div>
-<div class="sb-row"><dt>Failure (hazard) rate</dt><dd>The instantaneous risk that a component fails right now, given it has survived up to this age.</dd></div>
+<div class="sb-row"><dt>Median</dt><dd>The sorted middle value: half of outcomes fall below it, half above.</dd></div>
+<div class="sb-row"><dt>Memoryless</dt><dd>Next-minute odds never depend on how long you have already waited.</dd></div>
+<div class="sb-row"><dt>Coefficient of variation (c)</dt><dd>Standard deviation divided by mean, measuring gap unevenness (0 clockwork, 1 exponential).</dd></div>
+<div class="sb-row"><dt>Standard error</dt><dd>How far a sample average typically strays from the true mean.</dd></div>
+<div class="sb-row"><dt>Failure (hazard) rate</dt><dd>Instantaneous risk of failing right now, given survival up to this age.</dd></div>
 </dl>
 </aside>
 <div class="formula"><p class="lab">The formula, read aloud</p>
 <div class="eq">P(still waiting after <i>t</i>) = e<sup>−<i>t</i> ⁄ <i>m</i></sup></div>
-<p>With mean wait <i>m</i>, the chance that you are still waiting shrinks by the exact same fraction every passing minute, just like radioactive half-life. For a 10-minute average, a quarter of waits stretch past 13.9 minutes and a tenth stretch past 23. Because the curve never looks backward, your odds of waiting another <i>t</i> minutes stay unchanged no matter how long you have already stood there.</p></div>
+<p>With mean wait <i>m</i>, the chance of still waiting shrinks by the same fraction every minute, like radioactive half-life. For a 10-minute mean, a quarter of waits pass 13.9 minutes and a tenth pass 23, no matter how long you have already stood at the curb.</p></div>
 <h3>The surprise: the bus you catch was late</h3>
-<p>Suppose buses average one every 10 minutes and you walk up to the stop at a random moment. Common sense promises a 5-minute wait, yet you only get 5 minutes if the fleet runs like Swiss clockwork.</p>
-<p>Show up at a random time and you are far more likely to drop into a long gap than a short one, simply because long gaps occupy more minutes of the hour. As a result, the bus you catch is usually running late, and your wait is half of a gap that was already longer than average.</p>
-<p>Imagine buses alternating strictly between a 2-minute gap and an 18-minute gap (still averaging 10 minutes). Out of every 20 minutes on the clock, 18 minutes (90%) belong to the long gap. A random rider lands inside that 18-minute stretch 9 times in 10 (waiting 9 minutes on average) and inside the 2-minute gap only once in 10 (waiting 1 minute), pushing the average wait to 8.2 minutes instead of 5.</p>
-<p>When buses arrive completely at random, the gap you step into averages 20 minutes, double the timetable, so your wait averages the full 10 minutes. Bunched buses make it worse still.</p>
-<p>Statisticians call this the <b>inspection paradox</b>, and it pops up whenever you sample by time or by crowd. The average class size felt by a student is larger than the college's average class size, because more students sit in the giant lecture halls. For the same reason, the server your web request hits is usually busier than the average server in the rack.</p>
+<p>Suppose buses average one every 10 minutes and you walk up at a random moment. Common sense promises a 5-minute wait, yet you only get 5 minutes if the fleet runs like Swiss clockwork. Random arrivals land disproportionately inside long gaps because long gaps occupy more minutes of the hour, so the bus you catch is usually late and your wait is half of a gap already longer than average.</p>
+<p>Imagine buses alternating strictly between a 2-minute gap and an 18-minute gap (still averaging 10 minutes). Out of every 20 minutes, 18 minutes (90%) belong to the long gap, so 9 riders in 10 wait 9 minutes on average while 1 in 10 waits 1 minute, lifting the average wait to 8.2 minutes. When arrivals are purely random, the gap you step into averages 20 minutes, doubling your wait to 10 minutes; bunched buses are worse still.</p>
+<p>Statisticians call this the <b>inspection paradox</b>, and it shows up whenever you sample by time or crowd. The average class size felt by a student beats the college's average because more students sit in giant lecture halls, and your web request usually hits a busier server than the rack average.</p>
 <div class="formula"><p class="lab">The formula, read aloud</p>
 <div class="eq">average wait = (<i>m</i> ⁄ 2) × (1 + <i>c</i>²)</div>
-<p>Your average wait starts at half the average gap <i>m</i>, then inflates with how erratic the gaps are. Here <i>c</i> is the coefficient of variation (the gaps' standard deviation divided by their mean): 0 for clockwork, 1 for pure random arrivals, and 2 for badly bunched buses. Picture tossing a dart blindly at the day's timeline. Every gap catches darts in proportion to its length, so long gaps collect more than their share of riders.</p></div>
+<p>Your wait starts at half the mean gap <i>m</i>, then inflates with gap unevenness <i>c</i> (0 for clockwork, 1 for random, 2 for bunched). Toss a dart blindly at the day's timeline and each gap catches darts in proportion to its length.</p></div>
 </div>
 <div class="tool">
 <h3 class="cap">A stop where buses average one every 10 minutes</h3>
@@ -486,19 +472,16 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="key"><span class="s"><i></i>50,000 simulated riders</span><span class="e"><i></i>exact wait distribution</span></div>
 <div class="ms" id="s4Ms"></div>
 <div class="pre" role="group" aria-label="How buses run"><button data-bus="clock" aria-pressed="false">Clockwork</button><button data-bus="sched" aria-pressed="false">Mostly on time</button><button data-bus="random" aria-pressed="true">Random</button><button data-bus="bunched" aria-pressed="false">Bunched</button><button id="s4New">New sample</button></div>
-<p class="note"><b>Toy assumptions:</b> 20,000 simulated buses whose gaps follow a gamma distribution with a 10-minute mean. Clockwork has zero spread; mostly on time uses <i>c</i> = 0.5; random uses <i>c</i> = 1; bunched uses <i>c</i> = 2. Next, 50,000 riders arrive at uniformly random times, and the top strip zooms in on the first two hours. The ink curve draws the exact probability density of your wait: the chance a gap outlasts that wait, divided by the mean gap. <b>Check:</b> every simulated mean stays within 4 standard errors of the formula, and the wait curves pass a KS test at the 0.001 level. <span class="seed" id="s4Seed"></span></p>
+<p class="note"><b>Toy assumptions:</b> 20,000 simulated buses with gamma gaps (10-minute mean; <i>c</i> = 0, 0.5, 1, 2) and 50,000 uniformly random riders; the top strip zooms into the first two hours. The ink curve is the exact wait density (gap survival divided by mean gap). <b>Check:</b> simulated means stay within 4 standard errors of the formula, and wait curves pass KS at the 0.001 level. <span class="seed" id="s4Seed"></span></p>
 </div>
 </div>
 
 <div class="two">
 <div>
 <h3>Wear and tear: the Weibull and the bathtub</h3>
-<p>Reliability engineers have long sketched a machine's life expectancy as a bathtub. The failure rate starts high while factory defects weed themselves out, drops onto a low, flat floor of random midlife failures, and finally climbs a steep wall as aging components wear out.</p>
-<p>Each wall and floor of that tub is a Weibull curve, controlled by a single shape number. Below 1, failure risk falls with age; at 1, risk stays constant, returning you to the memoryless exponential; above 1, risk climbs steadily as parts tire.</p>
-<p>Backblaze, a cloud backup provider that publishes failure logs from its data centers, checked whether real hard drives actually follow the tub. Its 2013 fleet looked like a textbook illustration: 5.1% of drives failed per year during their first 18 months, just 1.4% per year from 18 months to three years, and 11.8% in year four.</p>
-<p>Then the bathtub sprang a leak. When Backblaze revisited the numbers in 2021 and again in October 2025 (tracking 317,230 drives through the end of Q2), early infant-mortality failures had almost vanished.</p>
-<p>By 2025, the yearly failure rate topped out at just 4.25%, arriving at ten years and three months. Compare that with the 2013 peak of 13.73% around three years and three months, or the 2021 peak of 14.24% at seven years and nine months.</p>
-<p>Backblaze notes that purchasing cycles, retirements, workloads, and drive-model turnover all sculpt these curves. The bathtub is a handy mental model, yet live data always gets the final vote.</p>
+<p>Reliability engineers have long sketched machine life as a bathtub: high early failure as factory defects shake out, a low flat floor of random midlife failures, and a steep climb as parts wear out. Each phase is a Weibull curve: shape below 1 falls with age, shape 1 stays flat (memoryless exponential), and shape above 1 climbs with wear.</p>
+<p>Cloud backup provider Backblaze tested this against its data-center drives. Its 2013 fleet looked textbook: 5.1% annual failure in the first 18 months, 1.4% from 18 months to three years, and 11.8% in year four.</p>
+<p>Then the bathtub sprang a leak. When Backblaze revisited the data in 2021 and October 2025 (317,230 drives through Q2), early infant-mortality failures had almost vanished. By 2025 the yearly rate peaked at just 4.25% at ten years and three months, versus 13.73% at three years and three months in 2013 and 14.24% at seven years and nine months in 2021. Purchasing cycles, retirements, and drive-model turnover sculpt these curves: the bathtub is a handy sketch, but live data gets the final vote.</p>
 </div>
 <div class="tool">
 <h3 class="cap">A fleet of 20,000 drives, watched for 12 years</h3>
@@ -511,7 +494,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="ctl"><label for="s4bR">Random failures</label><input type="range" id="s4bR" min="0" max="5" step="0.1" value="1.5"><output id="s4bRO"></output></div>
 <div class="ctl"><label for="s4bW">Wear-out age</label><input type="range" id="s4bW" min="3" max="20" step="0.5" value="9"><output id="s4bWO"></output></div>
 <div class="pre"><button data-drv="classic" aria-pressed="true">Classic bathtub</button><button data-drv="bb13" aria-pressed="false">Backblaze 2013, roughly</button><button data-drv="bb25" aria-pressed="false">Drives in 2025, roughly</button><button id="s4bNew">New sample</button></div>
-<p class="note"><b>Toy assumptions:</b> every drive fails from whichever of three independent hazards strikes first. Early defects follow a Weibull (shape 0.4) whose slider sets the failure rate at three months; midlife failures occur at a steady constant rate; wear-out follows a Weibull (shape 6) whose slider shifts its characteristic age. Bars count failures per drive-year each quarter, and the ink line is the exact failure rate. Switch to the <b>Backblaze 2013</b> preset to overlay Backblaze's three measured 2013 rates as orange bars (which a smooth curve can only approximate because their jump at year three is so abrupt). <b>Check:</b> simulated quarterly failures stay within 4 standard errors of the exact curve. <span class="seed" id="s4bSeed"></span></p>
+<p class="note"><b>Toy assumptions:</b> every drive fails from whichever of three independent hazards strikes first: early Weibull (shape 0.4, slider sets rate at three months), constant midlife rate, and wear-out Weibull (shape 6, slider sets characteristic age). Switch to <b>Backblaze 2013</b> to overlay the three measured 2013 rates in orange (a smooth curve only approximates their abrupt year-three jump). <b>Check:</b> simulated quarterly failures stay within 4 standard errors of the exact curve. <span class="seed" id="s4bSeed"></span></p>
 </div>
 </div>
 <div class="seen">
@@ -526,24 +509,22 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div>
 <p class="part">Part 5 · Products</p>
 <h2>Products make skew: the lognormal</h2>
-<p>In 1879 Francis Galton, the pegboard builder from Part 2, lodged a complaint with the Royal Society: statisticians were cramming the bell curve onto measurements it had no business describing. A bell insists that every step above the average is mirrored by an equal step below. For anything that cannot dip below zero, that symmetry turns nonsensical. Plenty of natural quantities, Galton argued, grow by percentages rather than fixed steps.</p>
-<p>At Galton's urging, Donald McAlister worked out the math for errors that multiply instead of add. His companion paper, "The Law of the Geometric Mean," unveiled the curve we now call the <b>lognormal</b>.</p>
-<p>Picture a population, a company, or a computer file changing by a random percentage at each step: up 20% one year, down 10% the next. Multiply a chain of those factors together and take the logarithm of the final result. Because logarithms convert multiplication into addition, the log of the product is just the sum of the logs of each step. Sums make bells, so the log ends up normal and the original product ends up <b>lognormal</b>.</p>
-<p>In 1931 the French engineer Robert Gibrat turned this "law of proportionate effect" into a theory of how companies grow. Since then, lognormals have shown up across science and economics, though nearly every real-world example has active critics:</p>
+<p>In 1879 Francis Galton, the pegboard builder from Part 2, lodged a complaint with the Royal Society: statisticians were cramming the bell curve onto quantities that cannot dip below zero and grow by percentages rather than fixed steps. At Galton's urging, Donald McAlister worked out the math for errors that multiply instead of add in "The Law of the Geometric Mean," unveiling the <b>lognormal</b>.</p>
+<p>Picture a population, a company, or a computer file changing by a random percentage at each step: up 20% one year, down 10% the next. Multiply those factors and take the logarithm, and multiplication turns into addition; sums make bells, so the log ends up normal and the original product ends up <b>lognormal</b>.</p>
+<p>In 1931 the French engineer Robert Gibrat turned this "law of proportionate effect" into a theory of company growth. Lognormals show up across science and economics, though nearly every real example has critics:</p>
 <ul>
-<li>In 2001 Allen Downey surveyed 562 computer file systems and found file sizes closely matching a lognormal, modeled by treating each new file as an older file scaled by a random factor.</li>
-<li>Classic stock-price models, including the Black-Scholes formula used to price financial options, assume prices follow a lognormal curve.</li>
-<li>The lower and middle bulk of personal incomes is often fitted with a lognormal or exponential curve, while the extreme top switches over to a power law (Part 6).</li>
+<li>In 2001 Allen Downey surveyed 562 file systems and found file sizes closely matching a lognormal, modeled as each new file scaling an older one by a random factor.</li>
+<li>Classic stock-price models, including Black-Scholes option pricing, assume prices follow a lognormal curve.</li>
+<li>The lower and middle bulk of personal incomes is often fitted as lognormal or exponential, switching to a power law at the top (Part 6).</li>
 </ul>
-<p>A lognormal leans hard to the left, while its right tail stretches far off the page. That long tail pulls the average well above the median. Call the standard deviation of the logarithm <i>σ</i>: then the mean sits e<sup><i>σ</i>²/2</sup> times higher than the median. That gap is 1.13× at <i>σ</i> = 0.5, 2.7× at <i>σ</i> = 1.4, and 7.4× at <i>σ</i> = 2.</p>
+<p>A lognormal leans hard left while its long right tail pulls the average well above the median. Call the standard deviation of the logarithm <i>σ</i>: then the mean sits e<sup><i>σ</i>²/2</sup> times higher than the median, or 1.13× at <i>σ</i> = 0.5, 2.7× at <i>σ</i> = 1.4, and 7.4× at <i>σ</i> = 2.</p>
 <details class="formula"><summary>The formula, read aloud: the lognormal curve</summary><div>
 <div class="eq"><i>f</i>(<i>x</i>) = 1 ⁄ (<i>x σ</i>√(2π)) · e<sup>−(ln <i>x</i> − <i>μ</i>)² ⁄ (2<i>σ</i>²)</sup></div>
-<p>Take the natural logarithm (ln <i>x</i>) of a lognormal quantity and you recover an ordinary bell curve with mean <i>μ</i> and standard deviation <i>σ</i>. The extra 1/<i>x</i> out front stretches the right half of that bell much farther than the left, because equal steps in the logarithm correspond to larger and larger leaps in <i>x</i>.</p>
-<p>A wooden slide rule runs on the same geometry: it turns multiplication into addition by spacing its markings by logarithms. Logs turn products into sums, and sums build bells.</p></div></details>
+<p>Take ln <i>x</i> and you recover an ordinary bell with mean <i>μ</i> and spread <i>σ</i>. The extra 1/<i>x</i> stretches the right half far beyond the left, because equal steps in the log mean larger leaps in <i>x</i>, the same geometry a wooden slide rule uses to turn multiplication into addition.</p></div></details>
 <h3>The surprise: an average almost nobody gets</h3>
-<p>Play a simple two-flip game: heads multiplies your money by 1.5 (+50%), and tails multiplies it by 0.5 (−50%). Each flip averages 1.0, so the game sounds break-even. Yet one head and one tail leave you with 1.5 × 0.5 = 0.75, a 25% loss. Across all four equally likely two-flip paths (2.25, 0.75, 0.75, and 0.25), the arithmetic average remains 1.00, even though three paths out of four lose money.</p>
-<p>Every factor in the tool averages exactly 1, keeping the average product locked at 1 no matter how many steps you chain together. Crank the swing to ±60% over 60 steps, however, and the median outcome plunges to roughly 0.0175. Around 91.7% of all runs finish below the average, while a tiny sliver of runaway winners props that average up.</p>
-<p>Whenever gains and losses compound by multiplication, the arithmetic average stops describing the typical experience, whether you are looking at a simulated portfolio, an evolving population, or a cohort of startups. The median shows what actually happens to most participants. Here it tracks the <b>geometric mean</b>, the average built by multiplying <i>n</i> numbers together and taking the <i>n</i>th root.</p>
+<p>Play a simple two-flip game: heads multiplies your money by 1.5 (+50%), tails by 0.5 (−50%). Each flip averages 1.0, yet one head and one tail leave 1.5 × 0.5 = 0.75, a 25% loss. Across all four equally likely paths (2.25, 0.75, 0.75, 0.25), the arithmetic average remains 1.00 even though three paths out of four lose money.</p>
+<p>Every factor in the tool averages 1, locking the average product at 1. Crank the swing to ±60% over 60 steps, however, and the median drops near 0.0175, with over 91% of runs finishing below average while a tiny sliver of runaway winners props that average up.</p>
+<p>Whenever gains and losses compound by multiplication (portfolios, populations, or startup cohorts), the arithmetic average stops describing the typical experience. The median shows what happens to most participants, tracking the <b>geometric mean</b> (multiplying <i>n</i> numbers and taking the <i>n</i>th root).</p>
 </div>
 <div class="tool">
 <h3 class="cap">Multiply <i>k</i> random factors, many times</h3>
@@ -555,7 +536,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="ctl"><label for="s5K">Factors, k</label><input type="range" id="s5K" min="1" max="60" step="1" value="20"><output id="s5KO"></output></div>
 <div class="ctl"><label for="s5S">Swing per factor</label><input type="range" id="s5S" min="0.05" max="0.8" step="0.05" value="0.4"><output id="s5SO"></output></div>
 <div class="pre"><div class="seg" role="group" aria-label="Axis"><button id="s5Lin" aria-pressed="true">Ordinary axis</button><button id="s5Log" aria-pressed="false">Log axis</button></div><button id="s5New">New sample</button></div>
-<p class="note"><b>Toy assumptions:</b> each factor is drawn uniformly between 1 − swing and 1 + swing, so both a single factor and the overall product average exactly 1. The ink line is a matched lognormal whose logarithm has <i>k</i> times the exact mean and variance of one factor's log. On the ordinary axis, the chart cuts off at the 95th percentile so the extreme right tail doesn't crush the rest into a sliver. <b>Check:</b> the ink curve is a matched lognormal approximation rather than the exact finite-product formula. Across 40,000 samples the gap at <i>k</i> = 10 is still measurable, and it tightens steadily as <i>k</i> grows. <span class="seed" id="s5Seed"></span></p>
+<p class="note"><b>Toy assumptions:</b> each factor is uniform on [1 − swing, 1 + swing], so every factor and product averages 1. The ink line is a matched lognormal with <i>k</i> times one factor's exact log-mean and log-variance; the ordinary axis clips at the 95th percentile so the tail doesn't crush the bulk. <b>Check:</b> the ink curve is a matched lognormal approximation rather than the exact finite-product formula; across 40,000 samples the gap at <i>k</i> = 10 is measurable and tightens as <i>k</i> grows. <span class="seed" id="s5Seed"></span></p>
 </div>
 </div>
 <div class="seen">
@@ -570,38 +551,33 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div>
 <p class="part">Part 6 · Power laws</p>
 <h2>The rich get richer: power laws</h2>
-<p>In his <i>Cours d'économie politique</i> of 1896 and 1897, the economist Vilfredo Pareto plotted European income-tax tables on log paper (a graph where each equal step along either axis multiplies the value by ten). He charted how many people earned more than <i>x</i> against <i>x</i>. Country after country, the dots snapped onto nearly straight lines with slopes around 1.5.</p>
-<p>The famous "80/20 rule" came decades later, after quality engineer Joseph Juran attached Pareto's name to his idea of "the vital few" in the 1940s.</p>
-<p>A straight line on log paper is the calling card of a <b>power law</b>: the fraction of cases bigger than <i>x</i> shrinks as a fixed power of <i>x</i>. The linguist George Kingsley Zipf spotted the exact same signature in human language. In most books, the second most common word shows up roughly half as often as the first, the third roughly a third as often, and so on down the list.</p>
-<p>I counted the words in a mirrored Project Gutenberg edition of <i>Moby-Dick</i>, stripping the Project Gutenberg header and license while keeping Melville's own contents list, etymology, and extracts. The book contains 216,634 total words drawn from 17,376 distinct words. Rank those words from most to least common, and from rank 10 through rank 1,000, the best-fit straight line on log paper (a least-squares fit) has a slope of −1.08. That exact slope shifts slightly depending on how you split words and which ranks you include.</p>
-<p>City populations line up the same way, as Felix Auerbach noticed in 1913. So do earthquakes through the Gutenberg-Richter law, where each step down in magnitude produces roughly ten times as many quakes (explored in <a href="/by-the-numbers/earthquakes/#frequency">Earthquakes by the Numbers</a>).</p>
-<p>The mechanism most often credited with building power laws is <b>preferential attachment</b>, where big piles attract growth in proportion to their current size. Different fields kept rediscovering it independently:</p>
+<p>In his <i>Cours d'économie politique</i> (1896–1897), economist Vilfredo Pareto plotted European income-tax tables on log paper (where equal steps along either axis multiply by ten), charting earners above <i>x</i> against <i>x</i>. Country after country snapped onto nearly straight lines with slopes around 1.5. Decades later, in the 1940s, quality engineer Joseph Juran attached Pareto's name to his "80/20 rule" of "the vital few."</p>
+<p>A straight line on log paper is the calling card of a <b>power law</b>: the fraction above <i>x</i> shrinks as a fixed power of <i>x</i>. Linguist George Kingsley Zipf spotted the same signature in language, where the second most common word shows up roughly half as often as the first, the third a third as often, and so on.</p>
+<p>I counted the words in a mirrored Project Gutenberg edition of <i>Moby-Dick</i>, stripping the ebook header and license while keeping Melville's contents list, etymology, and extracts: 216,634 total words across 17,376 distinct words. From rank 10 through rank 1,000, the least-squares log slope is −1.08 (shifting slightly with tokenization and rank window). City populations (Felix Auerbach, 1913) and earthquakes (the Gutenberg-Richter law in <a href="/by-the-numbers/earthquakes/#frequency">Earthquakes</a>) line up the same way.</p>
+<p>The mechanism most often credited with building power laws is <b>preferential attachment</b>, where big piles attract growth in proportion to their current size, rediscovered independently across four fields:</p>
 <ul>
-<li>1925: the statistician G. Udny Yule, modeling the number of species in each biological genus.</li>
+<li>1925: statistician G. Udny Yule, modeling species per biological genus.</li>
 <li>1955: Herbert Simon, modeling word frequencies and city sizes.</li>
 <li>1976: Derek de Solla Price, modeling scientific citations.</li>
 <li>1999: Albert-László Barabási and Réka Albert, modeling links across the web.</li>
 </ul>
-<p>Sociologist Robert Merton dubbed this snowball effect the Matthew effect in 1968, after the gospel verse promising more to those who already have. The tool below runs Simon's version: each fresh item (a word use, a dollar, a resident) usually joins an existing pile, favoring larger piles in proportion to their size, while occasionally starting a brand-new pile of size 1.</p>
-<p>Power laws have no typical scale. Double <i>x</i> and the share of items above it drops by the exact same multiplier, no matter where you start.</p>
-<p>The line's steepness on log paper, written <i>α</i> ("alpha"), decides which everyday statistics still mean anything. At <i>α</i> ≤ 2, the population variance blows up to infinity. At <i>α</i> ≤ 1, even the average is infinite. The classic 80/20 split corresponds to <i>α</i> = 1.16, while Pareto's gentler 1.5 leaves the top fifth holding 58%.</p>
+<p>Sociologist Robert Merton dubbed this snowball effect the Matthew effect in 1968, after the gospel verse promising more to those who already have. The tool runs Simon's version: each fresh item (a word use, dollar, or resident) usually joins an existing pile in proportion to its size, while occasionally starting a new pile of size 1.</p>
+<p>Power laws have no typical scale: double <i>x</i> and the share above it drops by the exact same multiplier everywhere. The log slope <i>α</i> ("alpha") decides which everyday statistics still work: variance turns infinite at <i>α</i> ≤ 2, and even the mean turns infinite at <i>α</i> ≤ 1. The 80/20 split corresponds to <i>α</i> = 1.16, while Pareto's gentler 1.5 leaves the top fifth holding 58%.</p>
 <aside class="sidebar" aria-label="Power-law vocabulary and tests">
 <div class="sb-k">Power-law tools and tests</div>
 <dl>
-<div class="sb-row"><dt>Log-log plot ("log paper")</dt><dd>A chart where equal steps along either axis multiply the value by 10, turning power laws into straight lines.</dd></div>
-<div class="sb-row"><dt>Tail exponent (α)</dt><dd>The steepness of that straight line. Smaller α means heavier extremes: variance turns infinite at α ≤ 2, and the average turns infinite at α ≤ 1.</dd></div>
-<div class="sb-row"><dt>Scale-free</dt><dd>Lacking any characteristic size. Doubling a threshold cuts the share above it by the exact same factor everywhere.</dd></div>
-<div class="sb-row"><dt>Maximum likelihood</dt><dd>Choosing the curve parameters that make the actual data you observed as probable as possible.</dd></div>
-<div class="sb-row"><dt>Likelihood-ratio test</dt><dd>A head-to-head statistical test comparing two competing curves (here, power law vs. lognormal) to see whether one explains the tail clearly better.</dd></div>
+<div class="sb-row"><dt>Log-log plot ("log paper")</dt><dd>Equal steps multiply both axes by 10, turning power laws into straight lines.</dd></div>
+<div class="sb-row"><dt>Tail exponent (α)</dt><dd>The line's steepness; smaller α means heavier extremes (infinite variance at α ≤ 2, infinite mean at α ≤ 1).</dd></div>
+<div class="sb-row"><dt>Scale-free</dt><dd>No characteristic size: doubling a threshold cuts the share above it by a constant factor.</dd></div>
+<div class="sb-row"><dt>Maximum likelihood</dt><dd>Choosing the curve parameters that make the observed data most probable.</dd></div>
+<div class="sb-row"><dt>Likelihood-ratio test</dt><dd>Head-to-head test pitting two curves (here, power law vs. lognormal) on the same tail.</dd></div>
 </dl>
 </aside>
 <div class="formula"><p class="lab">The formula, read aloud</p>
 <div class="eq">P(<i>X</i> ≥ <i>x</i>) = (<i>x</i> ⁄ <i>x</i><sub>min</sub>)<sup>−<i>α</i></sup></div>
-<p>Among all items at least <i>x</i><sub>min</sub> big, the fraction at least <i>x</i> big equals the ratio <i>x</i> ⁄ <i>x</i><sub>min</sub> raised to the power −<i>α</i>. Double <i>x</i> and the surviving share shrinks by 2<sup><i>α</i></sup> (a factor of 2.8 when <i>α</i> = 1.5). Because that ratio stays identical at every scale, power laws are called <b>scale-free</b>, much like nested Russian dolls where each doll repeats the exact proportions of the one around it.</p>
-<p>One caution when reading other textbooks: many authors define <i>α</i> from the curve's density rather than the tail share, which adds 1 to the exponent and shifts infinite variance from 2 to 3.</p></div>
+<p>Above <i>x</i><sub>min</sub>, doubling <i>x</i> cuts the surviving share by 2<sup><i>α</i></sup> (2.8× at <i>α</i> = 1.5) at every scale, making power laws <b>scale-free</b> like nested Russian dolls. Caution: many textbooks define <i>α</i> from the density rather than the tail share, adding 1 and shifting infinite variance from 2 to 3.</p></div>
 <h3>The surprise: averages that never settle</h3>
-<p>Once <i>α</i> hits 2 or below, the theoretical variance is infinite, so your sample variance refuses to settle no matter how much data you gather. A single new record-breaker can outweigh everything you measured before it.</p>
-<p>Drop to <i>α</i> ≤ 1 and the theoretical mean disappears too, letting the running average lurch wildly forever. More observations stop buying stability when the very next point might dwarf the entire history. <a href="#cauchy">Part 7</a> puts that wandering average on display.</p>
+<p>At <i>α</i> ≤ 2, population variance is infinite, so sample variance refuses to settle as single record-breakers outweigh everything before them. Drop to <i>α</i> ≤ 1 and the theoretical mean disappears too, letting the running average lurch forever whenever the next draw dwarfs the entire history (<a href="#cauchy">Part 7</a> puts that wandering average on display).</p>
 </div>
 <div class="tool">
 <h3 class="cap">Let the big get bigger</h3>
@@ -613,25 +589,23 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="ctl"><label for="s6A">Chance of a newcomer</label><input type="range" id="s6A" min="0.02" max="0.7" step="0.01" value="0.2"><output id="s6AO"></output></div>
 <div class="ctl"><label for="s6N">Growth steps</label><input type="range" id="s6N" min="0" max="3" step="1" value="2"><output id="s6NO"></output></div>
 <div class="pre"><button id="s6Moby" aria-pressed="false">Compare Moby-Dick</button><button id="s6New">New sample</button></div>
-<p class="note"><b>Toy assumptions:</b> Simon's model. At each step, with the chosen newcomer probability, a brand-new unit appears with size 1. Otherwise, one existing item (a word use, a dollar, a resident) is picked at random and duplicated, so piles grow in proportion to their size. The exact curve is the Yule-Simon distribution, with tail exponent 1/(1 − chance). "Compare Moby-Dick" sets the newcomer chance to Melville's new-word rate of 8.0% and overlays the real counts of all 17,376 distinct words across 216,634 words of text (mirrored Project Gutenberg wrapper removed, case ignored, words split on a–z with internal apostrophes). <b>Check:</b> at 200,000 steps, unit shares for sizes 1 through 15 stay within 4 standard errors of the formula at newcomer chances of 0.1, 0.3, and 0.5. In shorter runs, the single largest units can outrun the long-run curve by amounts that depend heavily on the random seed. <span class="seed" id="s6Seed"></span></p>
+<p class="note"><b>Toy assumptions:</b> Simon's model: each step either starts a new size-1 unit with the newcomer chance or duplicates a random existing item (piles grow proportional to size). Exact curve: Yule-Simon with tail exponent 1/(1 − chance). "Compare Moby-Dick" sets the newcomer rate to Melville's 8.0% and overlays all 17,376 distinct words across 216,634 words (wrapper removed, case ignored, a–z with internal apostrophes). <b>Check:</b> at 200,000 steps, unit shares for sizes 1–15 stay within 4 standard errors of theory at chances 0.1, 0.3, and 0.5. <span class="seed" id="s6Seed"></span></p>
 </div>
 </div>
 
 <div class="two">
 <div>
 <h3>The harder surprise: is it a power law at all?</h3>
-<p>For decades, researchers hunted power laws with a ruler: plot the data on log paper, fit a least-squares line, and declare victory. In 2009 Aaron Clauset, Cosma Shalizi, and Mark Newman exposed how often that shortcut misfires, laying out a four-step checklist instead:</p>
+<p>For decades researchers hunted power laws with a ruler: plot on log paper, fit a least-squares line, declare victory. In 2009 Aaron Clauset, Cosma Shalizi, and Mark Newman exposed how often that misfires and laid out a four-step gauntlet, breaking several of 24 famous "power law" datasets:</p>
 <ol>
-<li>Locate where the tail actually begins.</li>
-<li>Pick the exponent that makes the observed data most probable (<b>maximum likelihood</b>).</li>
-<li>Test whether a power law is even statistically plausible.</li>
-<li>Pit it directly against an alternative, usually a lognormal, to see which fits better.</li>
+<li>Locate where the tail begins.</li>
+<li>Fit the exponent by <b>maximum likelihood</b>.</li>
+<li>Test whether a power law is even plausible.</li>
+<li>Pit it head to head against a rival, usually a lognormal.</li>
 </ol>
-<p>When they ran 24 famous "power law" datasets through that gauntlet, some survived while others fell apart.</p>
-<p>A wide lognormal causes most of the confusion: across several orders of magnitude on log paper, it looks deceptively straight. The two curves peel apart only deep in the tail, right where observations are scarcest.</p>
-<p>Try the tool with a few hundred points and the test almost always shrugs. Even when the true process is lognormal, it takes thousands of observations before the data can tell them apart. When the true process really is a power law, the test never rules out the lognormal at all: across the seeded runs from 300 to 30,000 points, the p-value stays above 0.5. Real-world datasets are rarely even that clean.</p>
-<p>Just how universal power laws are remains an open fight. In 2019 Anna Broido and Aaron Clauset tested nearly a thousand real networks and concluded that strongly scale-free networks are rare, with lognormals fitting most of them just as well or better. <span class="flag">contested</span></p>
-<p>Barabási and others pushed back, arguing that rigid statistical tests demand an idealized purity no finite real-world network can meet, and that preferential attachment still explains why heavy tails keep emerging even if the curve bends slightly. Skeptics rightly point out that sloppy line-fitting made power laws look more universal than they are; defenders rightly note that rich-get-richer dynamics drive heavy tails regardless of the exact algebraic label.</p>
+<p>A wide lognormal causes most of the confusion: across several decades on log paper it looks deceptively straight, peeling apart only deep in the sparse tail. Even when the true process is lognormal, it takes thousands of observations to tell them apart; when truly a power law, seeded runs from 300 to 30,000 points never rule out the lognormal (p &gt; 0.5).</p>
+<p>How universal power laws are remains an open fight. In 2019 Anna Broido and Aaron Clauset tested nearly a thousand real networks and found strongly scale-free networks rare, with lognormals fitting most just as well or better. <span class="flag">contested</span></p>
+<p>Barabási and others pushed back, arguing rigid statistical tests demand an idealized purity no finite real network can meet, and that preferential attachment still drives heavy tails even if the curve bends slightly. Skeptics rightly note that sloppy line-fitting overstated universality; defenders rightly note that rich-get-richer dynamics still explain why heavy tails keep emerging.</p>
 </div>
 <div class="tool">
 <h3 class="cap">Fit a power law and a lognormal to the same sample</h3>
@@ -642,7 +616,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="ms" id="s6bMs"></div>
 <div class="ctl"><label for="s6bN">Sample size</label><input type="range" id="s6bN" min="0" max="5" step="1" value="1"><output id="s6bNO"></output></div>
 <div class="pre" role="group" aria-label="True shape"><button id="s6bLN" aria-pressed="true">Truly lognormal</button><button id="s6bPL" aria-pressed="false">Truly power law</button><button id="s6bNew">New sample</button></div>
-<p class="note"><b>Toy assumptions:</b> samples are drawn either from a lognormal (log spread 2) or from a Pareto power law (<i>α</i> = 1.5). Following Clauset, Shalizi, and Newman, the tail starts at the cutoff where a power law fits best (smallest KS gap). Both the power law and a matching truncated lognormal (cut off at that same starting threshold) are fitted by maximum likelihood, then pitted head to head with Vuong's likelihood-ratio test. A p-value above 0.1 means the data cannot reliably separate them. <b>Check:</b> on seeded Pareto draws at 3,000 or 10,000 points, the fitted exponent stays within roughly 0.05 of the true 1.5. On the seeded lognormal draws, the test stays inconclusive at 300 points and favors the lognormal by 3,000 points (p = 0.026). <span class="seed" id="s6bSeed"></span></p>
+<p class="note"><b>Toy assumptions:</b> draws from a lognormal (log spread 2) or Pareto power law (<i>α</i> = 1.5). Following Clauset, Shalizi, and Newman, the tail starts where a power law minimizes KS gap; both Pareto and truncated lognormal are fitted by maximum likelihood and compared with Vuong's likelihood-ratio test (p &gt; 0.1 is inconclusive). <b>Check:</b> on seeded Pareto draws at 3,000–10,000 points, fitted <i>α</i> stays within ~0.05 of 1.5; on seeded lognormals, the test is inconclusive at 300 points and favors lognormal by 3,000 (p = 0.026). <span class="seed" id="s6bSeed"></span></p>
 </div>
 </div>
 <div class="seen">
@@ -657,16 +631,13 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div>
 <p class="part">Part 7 · No average</p>
 <h2>A distribution with no average: the Cauchy</h2>
-<p>In 1853 Augustin-Louis Cauchy and Irénée-Jules Bienaymé sparred in the pages of the French Academy's <i>Comptes rendus</i> over the best way to fit a line to noisy measurements. To undercut the standard argument for least squares, Cauchy unveiled a deceptively tidy curve that breaks averaging altogether.</p>
-<p>Siméon-Denis Poisson had actually stumbled onto the same curve back in 1824, as a counterexample to Laplace's version of the central limit theorem (a piece of history traced by Stephen Stigler). Still, Cauchy's name stuck.</p>
-<p>The clearest way to feel this curve is a lighthouse puzzle. A lighthouse sits one mile offshore from a long, straight beach. It fires flashes at random moments, aiming in a uniformly random direction each time, while sensors along the coast log where every beam hits the sand.</p>
-<p>Most flashes strike near the point directly across from the lighthouse, yet any beam aimed nearly parallel to the coastline shoots astonishingly far down the beach. At 45° it hits 1 mile away; at 89° it lands 57 miles out; at 89.9° it lands 573 miles out, and angles beyond 89° happen once every 90 flashes. That landing spot along the shore is the tangent of a uniform random angle, which obeys the <b>Cauchy distribution</b>.</p>
-<p>Now try locating the lighthouse by taking the average of the flash positions. It completely fails. The average of 1,000 flashes wanders just as wildly as a single flash, because sooner or later a grazing beam lands hundreds of miles out and yanks the running mean off course.</p>
-<p>Where the central limit theorem demands a finite variance, the Cauchy lacks even a defined mean. The <b>median</b>, by contrast, locks onto the lighthouse effortlessly, since one absurd flash a thousand miles away shifts the middle value by at most a single rank.</p>
+<p>In 1853 Augustin-Louis Cauchy and Irénée-Jules Bienaymé sparred in the French Academy's <i>Comptes rendus</i> over the best way to fit a line to noisy data. To undercut least squares, Cauchy unveiled a deceptively tidy curve that breaks averaging altogether. Siméon-Denis Poisson had already found it in 1824 as a counterexample to Laplace's central limit theorem (traced by Stephen Stigler), yet Cauchy's name stuck.</p>
+<p>The clearest way to feel this curve is a lighthouse puzzle. A lighthouse sits one mile offshore from a long, straight beach, firing flashes at random moments in uniformly random directions while coastal sensors log where each beam hits sand.</p>
+<p>Most flashes strike near the spot dead ahead, yet grazing beams shoot astonishingly far down the beach: 1 mile at 45°, 57 miles at 89°, 573 miles at 89.9°, with angles beyond 89° occurring once every 90 flashes. That landing spot along the shore is the tangent of a uniform random angle: the <b>Cauchy distribution</b>.</p>
+<p>Try locating the lighthouse by averaging flash positions and it fails completely. The average of 1,000 flashes wanders just as wildly as a single flash, because sooner or later a grazing beam lands hundreds of miles out and yanks the running mean off course. The Cauchy lacks even a defined mean; the <b>median</b>, by contrast, locks onto the lighthouse effortlessly, since one distant flash shifts the middle value by at most a single rank.</p>
 <details class="formula"><summary>The formula, read aloud: the Cauchy curve</summary><div>
 <div class="eq"><i>f</i>(<i>x</i>) = 1 ⁄ (π (1 + <i>x</i>²))</div>
-<p>Far from the center, the curve drops off like 1/<i>x</i>², so a spot 10 miles out is roughly a hundredth as likely as the spot dead ahead. Glance at it on a chart and it mimics a slightly broad bell.</p>
-<p>To compute an average, however, you weight each distance <i>x</i> by its likelihood 1/<i>x</i>², leaving terms that shrink only like 1/<i>x</i>. Summing those behaves like the endless series 1 + 1/2 + 1/3 + 1/4 + …: each piece gets smaller, yet the total climbs past every bound.</p></div></details>
+<p>Far from center, height decays like 1/<i>x</i>², so a spot 10 miles out is roughly a hundredth as likely as the spot dead ahead, mimicking a broad bell. To compute an average, however, you weight each distance <i>x</i> by probability 1/<i>x</i>², leaving terms like 1/<i>x</i> whose sum (1 + 1/2 + 1/3 + 1/4 + …) climbs past every bound.</p></div></details>
 </div>
 <div class="tool">
 <h3 class="cap">Find the lighthouse by averaging</h3>
@@ -677,12 +648,12 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="key"><span class="s"><i></i>running average, simulated</span><span class="e"><i></i>true center or mean</span><span class="d"><i></i>±2 standard errors (normal only)</span></div>
 <div class="ms" id="s7Ms"></div>
 <div class="pre"><button class="go" id="s7Go">Run 100,000 flashes</button><button id="s7New">New sample</button></div>
-<p class="note"><b>Toy assumptions:</b> the top panel draws from a normal curve (mean 0, standard deviation 1). The middle panel draws from a Pareto power law (<i>α</i> = 1.5, minimum 1), which has a real mean of 3 but infinite variance. The bottom panel is the lighthouse, flashing uniformly across angles. Running averages are sampled at 205 log-spaced checkpoints. <b>Check:</b> simulated flash positions pass a KS test against the Cauchy, and averages of 1,000 flashes (repeated 3,000 times) still pass as standard Cauchy at the 0.001 level. Meanwhile, averages of 1,000 normal draws tighten to a standard deviation of 0.032, right on theory. <span class="seed" id="s7Seed"></span></p>
+<p class="note"><b>Toy assumptions:</b> top panel draws normal(0, 1); middle draws Pareto(<i>α</i> = 1.5, minimum 1; mean 3, infinite variance); bottom is the uniform-angle lighthouse, sampled at 205 log-spaced checkpoints. <b>Check:</b> simulated flashes pass KS against Cauchy, and 3,000 averages of 1,000 flashes still pass as standard Cauchy at 0.001, while 1,000-draw normal averages tighten to standard deviation 0.032. <span class="seed" id="s7Seed"></span></p>
 </div>
 </div>
 <div class="seen">
 <h3>Where you have seen this</h3>
-<div><p>Physicists know this exact curve as the <b>Lorentzian</b>: it describes sharp physical resonances and atomic spectral lines (the narrow bands of light atoms emit or absorb). Push a resonant synthesizer filter, like the Moog ladder nearing self-oscillation in <a href="/by-the-numbers/synthesis/#filters">Synthesis</a>, and its frequency peak bends into nearly this shape. And Student's t with one degree of freedom (a sample of just two numbers) is mathematically identical to the Cauchy, which brings us to Part 8.</p></div>
+<div><p>Physicists know this exact curve as the <b>Lorentzian</b>: it describes sharp physical resonances and atomic spectral lines (the narrow bands of light atoms emit or absorb). Push a resonant synthesizer filter, like the Moog ladder nearing self-oscillation in <a href="/by-the-numbers/synthesis/#filters">Synthesis</a>, and its frequency peak bends into nearly this shape. And Student's t with one degree of freedom (a sample of just two numbers) is mathematically identical to the Cauchy, covered next in Part 8.</p></div>
 </div>
 </div></section>
 
@@ -692,18 +663,15 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div>
 <p class="part">Part 8 · Small samples</p>
 <h2>Small samples: Student's t</h2>
-<p>In 1899 William Sealy Gosset went to work at Arthur Guinness, Son and Co. in Dublin, where the brewery was recruiting young scientists to bring rigor to barley and malt testing. Gosset's daily headache was tiny samples: a handful of experimental plots, four or five lab readings. Textbooks of the era assumed you already knew the true standard deviation of your measurements, a luxury nobody has with five data points.</p>
-<p>In 1908 Gosset published "The Probable Error of a Mean" in <i>Biometrika</i> under the pen name "Student," since his Guinness contract forbade publishing under his real name.</p>
-<p>When you only have a few measurements, you have to estimate both their average and their spread from that exact same handful of numbers. Every so often, those few points happen to cluster abnormally close together. Your estimated spread comes out artificially small, making your average look far more trustworthy than it really is.</p>
-<p>Gosset calculated how widely the sample mean actually wanders when measured in units of that shaky estimated spread. To verify his algebra by hand, he ran what may be the first Monte Carlo sampling experiment in statistics: he copied the physical measurements of 3,000 criminals onto cards, shuffled the deck, and dealt out 750 hands of four.</p>
-<p>His resulting curve, <b>Student's t</b>, resembles a bell with heavier tails whose heft depends on the <b>degrees of freedom</b> (one fewer than the sample size). Once you fix the average of <i>n</i> numbers, the final number is forced by the first <i>n</i> − 1, leaving <i>n</i> − 1 independent pieces of information about spread. At <i>n</i> = 2 (1 degree of freedom), Student's t turns into the Cauchy. By around <i>n</i> = 30, it nearly merges with the normal curve. Ronald Fisher later gave Gosset's formula its modern notation and the letter <i>t</i>.</p>
+<p>In 1899 William Sealy Gosset went to work at Arthur Guinness, Son and Co. in Dublin, bringing rigor to barley and malt testing on tiny samples of four or five lab readings. Textbooks assumed you knew the true standard deviation, a luxury nobody has with five points. Because Guinness forbade publishing under his real name, Gosset published "The Probable Error of a Mean" in <i>Biometrika</i> (1908) as "Student."</p>
+<p>With few points, you estimate both average and spread from the same handful of numbers. Every so often those points cluster abnormally close, making your estimated spread too small and your average look far surer than it is. To check his algebra, Gosset ran what may be statistics' first Monte Carlo by hand: copying measurements of 3,000 criminals onto cards, shuffling the deck, and dealing 750 hands of four.</p>
+<p>His curve, <b>Student's t</b> (given the letter <i>t</i> by Ronald Fisher), resembles a bell with heavier tails set by its <b>degrees of freedom</b> (<i>n</i> − 1, since fixing the average forces the last point). At <i>n</i> = 2 (1 degree of freedom) it becomes the Cauchy; by around <i>n</i> = 30 it nearly merges with the normal.</p>
 <details class="formula"><summary>The formula, read aloud: Student's t statistic</summary><div>
 <div class="eq"><i>t</i> = (<i style="font-family:Inter,sans-serif">x̄</i> − <i>μ</i>) ⁄ (<i>s</i> ⁄ √<i>n</i>)</div>
-<p>The denominator, <i>s</i> ⁄ √<i>n</i>, is the <b>standard error</b>: how far a sample mean typically sits from the true mean <i>μ</i>. The <i>t</i> statistic counts how many standard errors your sample average <i>x̄</i> landed from the truth, using the spread <i>s</i> estimated from those same <i>n</i> points.</p>
-<p>Imagine measuring a room with a rubber tape measure that randomly stretches or shrinks on every try. Some measurements will look wildly off simply because your tape shrank that afternoon. Those phantom misses are what fatten the tails of Student's t.</p></div></details>
+<p>The denominator, <i>s</i> ⁄ √<i>n</i>, is the <b>standard error</b>, and <i>t</i> counts how many estimated standard errors your sample mean <i>x̄</i> sits from <i>μ</i>. Picture measuring a room with a rubber tape that randomly stretches or shrinks on every try: phantom misses when the tape shrinks are what fatten the tails.</p></div></details>
 <h3>The surprise: the 95% interval that isn't</h3>
-<p>Take 5 measurements and compute the classic 95% <b>confidence interval</b> (the range built around your sample mean so that 95% of repeated experiments bracket the true mean) from a normal table: your sample mean plus or minus 1.96 standard errors. That interval promises to miss only once in 20 tries. In reality, it catches the truth only 88% of the time, missing roughly once in eight. To earn an honest 95% interval from 5 measurements, you must widen the multiplier from 1.96 to 2.78.</p>
-<p>That extra cushion makes small studies far weaker than the square-root rule alone suggests. Moving from 500 measurements down to 5 widens an honest confidence interval by a factor of 14, not 10.</p>
+<p>Take 5 measurements and build the classic normal 95% <b>confidence interval</b> (the range around your sample mean meant to bracket the true mean in 95% of repeated experiments): mean plus or minus 1.96 standard errors. It promises to miss once in 20 tries, yet catches the truth only 88% of the time, missing roughly once in eight. Earning an honest 95% interval requires widening the multiplier from 1.96 to 2.78.</p>
+<p>That extra cushion makes small studies far weaker than the square-root rule alone suggests: dropping from 500 measurements to 5 widens an honest confidence interval by a factor of 14, not 10.</p>
 </div>
 <div class="tool">
 <h3 class="cap">Measure <i>n</i> things, compute t, repeat</h3>
@@ -729,30 +697,25 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div>
 <p class="part">Part 9 · Belief</p>
 <h2>Belief about a rate: the beta</h2>
-<p>In 1814 Pierre-Simon Laplace published a popular introduction to probability, the <i>Essai philosophique sur les probabilités</i>, in which he asked how confident we should be that the sun will rise tomorrow. Placing the dawn of recorded history 5,000 years back, he counted 1,826,213 consecutive sunrises and calculated odds of 1,826,214 to 1 that it rises again.</p>
-<p>Right after that sentence, Laplace added that anyone who understands the physics of the solar system would be far more confident still. Critics routinely drop the second half and tease him for the first.</p>
-<p>Laplace was really tackling a universal inference problem: estimating an unknown rate from limited evidence. Whether you are watching a possibly biased coin, a new medical treatment, or ad clicks, you observe successes and failures and want to pin down the true underlying probability. Starting with zero data, Laplace treated every rate from 0 to 1 as equally plausible, then let each new observation reweight the candidates in favor of rates that best explain what happened.</p>
-<p>After <i>s</i> successes in <i>n</i> trials, that updated belief takes the shape of a <b>beta distribution</b>.</p>
-<p>The tool below constructs it from scratch without algebra. It picks a candidate rate from your starting belief, simulates <i>n</i> trials using that rate, and keeps the candidate only when the simulated tally matches yours. Repeat that a few hundred thousand times, and the surviving rates stack neatly under the exact beta curve. Modern statisticians call this trick <b>approximate Bayesian computation</b>.</p>
-<p>Living strictly between 0 and 1, the beta starts broad, peaks around your observed success rate as evidence mounts, and narrows roughly with the square root of the trial count. After three successes out of three tries, the honest forecast for the fourth try is 80%, not the 100% you get from dividing 3 by 3.</p>
+<p>In his 1814 <i>Essai philosophique sur les probabilités</i>, Pierre-Simon Laplace asked how confident we should be that the sun rises tomorrow. Placing recorded history 5,000 years back, he counted 1,826,213 sunrises and got odds of 1,826,214 to 1, immediately adding that anyone who understands solar-system physics would be far more confident still (the half critics routinely drop).</p>
+<p>Laplace was tackling a universal problem: estimating an unknown rate from limited evidence, whether watching a biased coin, a new treatment, or ad clicks. Treat every rate from 0 to 1 as equally plausible at the start, then reweight candidates by how well they explain <i>s</i> successes in <i>n</i> trials. That updated belief takes the shape of a <b>beta distribution</b>.</p>
+<p>The tool constructs it without algebra: pick a candidate rate from your starting belief, simulate <i>n</i> trials, and keep the rate only when the tally matches yours (<b>approximate Bayesian computation</b>). Living strictly on 0 to 1, the beta peaks near your observed rate and narrows roughly with √<i>n</i>. After three successes out of three tries, the honest forecast for the fourth try is 80%, not 100%.</p>
 <aside class="sidebar" aria-label="Bayesian updating terms">
 <div class="sb-k">Bayesian updating, decoded</div>
 <dl>
-<div class="sb-row"><dt>Prior (starting belief)</dt><dd>Your spread of plausible rates before seeing any new trials.</dd></div>
-<div class="sb-row"><dt>Posterior (updated belief)</dt><dd>The reshaped curve after reweighting every candidate rate by how well it explains the evidence.</dd></div>
-<div class="sb-row"><dt>Beta distribution</dt><dd>A flexible curve living strictly between 0 and 1 that tracks your uncertainty about a probability or rate.</dd></div>
-<div class="sb-row"><dt>Jeffreys's prior</dt><dd>A neutral U-shaped starting curve, beta(½, ½), chosen so your initial uncertainty stays consistent even if you re-express probabilities as odds.</dd></div>
-<div class="sb-row"><dt>Approximate Bayesian computation</dt><dd>A simulation shortcut: draw candidate rates from your prior, simulate trials, and keep only the rates that reproduce your real data.</dd></div>
+<div class="sb-row"><dt>Prior &amp; posterior</dt><dd>Your belief curve before seeing data (prior) and after reweighting candidates by the evidence (posterior).</dd></div>
+<div class="sb-row"><dt>Beta distribution</dt><dd>A curve strictly between 0 and 1 tracking uncertainty about a probability or rate.</dd></div>
+<div class="sb-row"><dt>Jeffreys's prior</dt><dd>A U-shaped beta(½, ½) start chosen so initial uncertainty stays consistent whether phrased as probabilities or odds.</dd></div>
+<div class="sb-row"><dt>Approximate Bayesian computation</dt><dd>Draw rates from the prior, simulate trials, and keep only rates that reproduce your real tally.</dd></div>
 </dl>
 </aside>
 <div class="formula"><p class="lab">The formula, read aloud</p>
 <div class="eq">P(next try succeeds) = (<i>s</i> + 1) ⁄ (<i>n</i> + 2)</div>
-<p>Laplace's <b>rule of succession</b> says: add one imaginary success and one imaginary failure to your tally, then divide. Behind it sits the full beta curve, whose height at any rate <i>p</i> is proportional to <i>p</i><sup><i>s</i></sup> (1 − <i>p</i>)<sup><i>n</i>−<i>s</i></sup> (the probability of seeing your record if the true rate were <i>p</i>). Starting with a prior of beta(<i>a</i>, <i>b</i>) behaves just like carrying <i>a</i> − 1 earlier successes and <i>b</i> − 1 earlier failures into the room.</p>
-<p>Picture a giant jar containing every possible biased coin. Each flip you witness tosses out the coins least likely to have produced it. Whatever stays inside the jar is your beta distribution.</p></div>
+<p>Laplace's <b>rule of succession</b> adds one imaginary success and one failure, then divides. Behind it sits the beta curve, proportional to <i>p</i><sup><i>s</i></sup> (1 − <i>p</i>)<sup><i>n</i>−<i>s</i></sup>: starting at beta(<i>a</i>, <i>b</i>) acts like carrying <i>a</i> − 1 earlier successes and <i>b</i> − 1 earlier failures into the room.</p>
+<p>Picture a giant jar containing every possible biased coin. Each flip you witness tosses out the coins least likely to have produced it; whatever remains inside the jar is your beta distribution.</p></div>
 <h3>In plain words: Bayesian updating</h3>
-<p>Begin with your prior belief, weight every candidate hypothesis by how well it explains the new data, and rescale so the weights add to 1. With scarce data, your starting assumption steers the answer heavily; with abundant data, the evidence overwhelms it. Two observers who start wildly apart end up agreeing after enough flips.</p>
-<p>Bayesian updating also enforces humility about rare failures. After a clean streak of successes, the honest forecast is "very likely next time," never 100% certainty.</p>
-<p>An ideal reasoner updates probabilities this smoothly, while real humans bend them. <b>Prospect theory</b>, introduced by Daniel Kahneman and Amos Tversky in 1979 to capture real choices under risk, shows that people overweight tiny probabilities and underweight near-certainties, helping explain why the same person buys both lottery tickets and home insurance.</p>
+<p>Begin with your prior belief, weight every candidate hypothesis by how well it explains the new data, and rescale so the weights sum to 1. With scarce data, priors steer heavily; with abundant data, evidence overwhelms them so two observers starting wildly apart converge, while a clean streak never reaches 100% certainty.</p>
+<p>An ideal reasoner updates odds this smoothly, while real humans bend them. Daniel Kahneman and Amos Tversky's <b>prospect theory</b> (1979) shows people overweight tiny probabilities and underweight near-certainties, helping explain why the same person buys both lottery tickets and home insurance.</p>
 </div>
 <div class="tool">
 <h3 class="cap">Watch a belief about a rate sharpen</h3>
@@ -764,7 +727,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="pre"><button id="s9S">+1 success</button><button id="s9F">+1 failure</button><button class="go" id="s9Ten">+10 tries at the hidden rate</button><button id="s9Reset">Start over</button></div>
 <div class="ctl sel"><label for="s9Prior">Starting belief</label><select id="s9Prior"><option value="1,1">Flat (Laplace)</option><option value="0.5,0.5">Jeffreys: beta(½, ½)</option><option value="10,10">Skeptical: probably near 50%</option></select></div>
 <div class="pre"><button id="s9Reveal" aria-pressed="false">Reveal the hidden rate</button><button id="s9Sun">Laplace's sunrise</button></div>
-<p class="note"><b>Toy assumptions:</b> independent trials with a single hidden true rate, chosen fresh when you start over. Jeffreys's prior, beta(½, ½), places extra weight near 0% and 100% so the starting belief stays consistent whether you express it as probabilities or odds. The histogram runs approximate Bayesian computation: candidate rates are drawn from your starting belief and kept whenever a simulated run of the same length matches your success count (this switches off past 150 trials because exact matches become rare). <b>Check:</b> for 7 of 10, 0 of 3, and 15 of 20 under both flat and skeptical starts, 4,000 kept rates pass a KS test against the exact beta at the 0.001 level. <span class="seed" id="s9Seed"></span></p>
+<p class="note"><b>Toy assumptions:</b> independent trials with one hidden true rate, redrawn on reset. Jeffreys's prior, beta(½, ½), puts extra weight near 0% and 100% so belief stays consistent across probabilities or odds. The histogram runs approximate Bayesian computation (switched off past 150 trials as exact matches grow rare). <b>Check:</b> for 7 of 10, 0 of 3, and 15 of 20 under flat and skeptical starts, 4,000 kept rates pass KS against the exact beta at 0.001. <span class="seed" id="s9Seed"></span></p>
 </div>
 </div>
 <div class="seen">
@@ -780,11 +743,9 @@ aside.sidebar p:last-child{margin-bottom:0}
 <h2>The family tree</h2>
 <div class="two">
 <div>
-<p>In 1986 the statistician Lawrence Leemis sketched a map showing how everyday probability distributions morph into one another. By 2008 he and Jacquelyn McQueston had expanded it to 76 distributions: 19 discrete (counting whole numbers) and 57 continuous (measuring smooth quantities). Arrows connect them through special cases, algebraic transformations, large-sample limits, and Bayesian updates, revealing that a textbook's separate chapters actually belong to one tight family.</p>
-<p>The diagram below carves out the corner of their map featuring every shape on this page and the bridges linking them.</p>
-<p>Sums lead into the normal; limits of rare counts lead into the Poisson. Exponentials, powers, and logarithms link waiting times to skewed heavy tails. Meanwhile, squaring or dividing bell curves creates chi-square (the sum of squared normal draws, central to variance and goodness-of-fit tests), Student's t, and the Cauchy.</p>
-<p>Tap any connecting road to simulate that bridge live.</p>
-<p>Colors stay consistent with the rest of the guide: counts in indigo, sums and small samples in teal, waiting times in green, skew and heavy tails in terracotta, and belief in plum. The uniform distribution (the flat 0-to-1 random number generator feeding every simulation here) sits in grey.</p>
+<p>In 1986 Lawrence Leemis mapped how everyday probability distributions morph into one another; by 2008 he and Jacquelyn McQueston had expanded it to 76 distributions (19 discrete, 57 continuous), linked by special cases, transforms, limits, and Bayesian updates.</p>
+<p>The diagram below carves out the corner covering this guide. Sums lead into the normal; rare-count limits lead into the Poisson; exponentials, powers, and logs link waits to skewed heavy tails; squaring or dividing bells produces chi-square (sums of squared normals, central to goodness-of-fit tests), Student's t, and Cauchy. Tap any connecting road to simulate that bridge live.</p>
+<p>Colors match the rest of the guide: counts indigo, sums and small samples teal, waits green, skew and heavy tails terracotta, belief plum, and the flat 0-to-1 uniform generator in grey.</p>
 </div>
 <div class="tool" id="t10">
 <h3 class="cap" id="s10Title"></h3>
@@ -793,7 +754,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="fig short"><svg id="s10Svg" role="img" aria-label="Mini simulation for the selected relationship, with the exact target distribution"></svg></div>
 <div class="key"><span class="s" id="s10KeyS"><i></i>20,000 simulated draws</span><span class="e"><i></i>exact target distribution</span></div>
 <div class="ctl" id="s10Ctl"><label for="s10P" id="s10PL"></label><input type="range" id="s10P"><output id="s10PO"></output></div>
-<p class="note"><b>Check:</b> at its default setting, every exact relationship passes a KS or chi-square test at the 0.001 level against its target curve. Limit bridges display their remaining gap, which narrows as you slide the parameter up. <span class="seed" id="s10Seed"></span></p>
+<p class="note"><b>Toy assumptions:</b> 20,000 independent draws from the source distribution fed through the selected bridge rule, compared against the closed-form target distribution. <b>Check:</b> at its default setting, every exact relationship passes a KS or chi-square test at the 0.001 level against its target curve. Limit bridges display their remaining gap, which narrows as you slide the parameter up. <span class="seed" id="s10Seed"></span></p>
 </div>
 </div>
 <div class="tree" id="s10Tree"><div class="treein"><svg id="s10TreeSvg" role="group" aria-label="Family tree of distributions. Each road is a button."></svg></div></div>
@@ -815,13 +776,13 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="opts" id="pqOpts" role="group" aria-label="Your guess"></div>
 <div class="ans" id="pqAns" aria-live="polite"></div>
 <div class="pre"><button class="go" id="pqNext">New mystery sample</button><button id="pqChest">Real: Quetelet's soldiers</button><button id="pqAlpha">Real: alpha particles</button><button id="pqMoby">Real: Moby-Dick words</button></div>
-<p class="note" id="pqNote">Score: 0 of 0. Mystery samples have 400 draws from one of eight shapes with settings chosen to be fair but not obvious.</p>
+<p class="note" id="pqNote">Score: 0 of 0.</p>
+<p class="note"><b>Toy assumptions:</b> Mystery rounds draw 400 independent samples from one of eight parametric families with mid-range parameters; real-data buttons load historical published counts (Stigler-corrected Quetelet, Rutherford–Geiger, Project Gutenberg <i>Moby-Dick</i>). <b>Check:</b> Each answer prints the exact generating parameters and diagnostic signatures (variance-to-mean ratio, skew, and log-tail slope).</p>
 </div>
 <div>
 <h3>What to look for</h3>
-<p>Start with the numbers themselves. Whole numbers whose variance roughly matches their mean point to a Poisson, while whole numbers with a hard ceiling and a variance below the mean point to a binomial. A symmetric hump where mean and median agree, with extremes staying within roughly four standard deviations, is usually normal. A flat rectangle with crisp vertical walls is uniform.</p>
-<p>Next, check for skew. A sharp peak right at zero, with the standard deviation near the mean and the median near 69% of the mean, marks an exponential wait. A right-leaning hump whose mean sits well above its median suggests a lognormal, and its tail bends steadily downward on log paper.</p>
-<p>Finally, look at the extremes. A tail running nearly straight on log paper, capped by a maximum towering far past the rest, suggests a power law. Whenever the histogram flags points spilling past the frame (as with <i>Moby-Dick</i> words or a heavy tail), flip to <b>Tail on log paper</b> to inspect them. A symmetric middle flanked by wild outliers on both sides, plus a standard deviation that lurches wildly between samples, points to the Cauchy. With just 400 points, as Part 6 demonstrated, a few pairs remain genuinely close calls.</p>
+<p>Start with the numbers. Whole numbers whose variance roughly matches their mean point to Poisson; whole numbers with a ceiling and variance below mean point to binomial. A symmetric hump where mean and median agree and extremes stay within ~4<i>σ</i> is usually normal; a flat rectangle with hard edges is uniform.</p>
+<p>Next check skew and extremes. A peak at zero with standard deviation ≈ mean and median ≈ 69% of mean marks an exponential. A right-leaning hump whose tail bends down on log paper is lognormal; a near-straight log tail with a towering maximum suggests a power law (switch to <b>Tail on log paper</b> whenever points spill past the frame). A symmetric middle with wild two-sided outliers and an unstable standard deviation points to Cauchy.</p>
 </div>
 </div>
 </div></section>
@@ -830,7 +791,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <section class="band" id="changed"><div class="wrap">
 <h2>What changed</h2>
 <ol class="tl">
-<li><b>1949</b><p><strong>Monte Carlo</strong>Nicholas Metropolis and Stanislaw Ulam publish "The Monte Carlo Method," sparked by Ulam's solitaire puzzle at Los Alamos and his work with John von Neumann and Metropolis simulating neutron diffusion on the ENIAC computer. Every interactive tool on this page is a Monte Carlo simulation, using random draws to estimate an answer. When variance is finite, Monte Carlo error shrinks like 1/√<i>N</i> (meaning each extra decimal digit of precision costs 100× more draws), and breaks down completely once tails hit <i>α</i> ≤ 2. In software, pick the generator to match the job: deterministic seeded PRNGs (like the mulberry32 generator running this page) make simulations reproducible, whereas session tokens and encryption keys require an OS cryptographic generator (CSPRNG) seeded from hardware entropy.</p></li>
+<li><b>1949</b><p><strong>Monte Carlo</strong>Nicholas Metropolis and Stanislaw Ulam publish "The Monte Carlo Method," sparked by Ulam's solitaire puzzle and ENIAC neutron-diffusion runs with John von Neumann. Every tool here is a Monte Carlo simulation: with finite variance, error shrinks like 1/√<i>N</i> (100× more draws per extra decimal digit), breaking down once <i>α</i> ≤ 2. Match the generator to the job: seeded PRNGs (like mulberry32 here) for reproducible simulations, OS cryptographic generators (CSPRNGs) for session tokens and keys.</p></li>
 <li><b>1979</b><p><strong>The bootstrap</strong>Bradley Efron shows that you can measure how much almost any statistic wobbles simply by resampling your own dataset with replacement (allowing repeats) thousands of times, no closed-form formula required. Cheap computing turned uncertainty from an algebra problem into a simulation.</p></li>
 <li><b>1999</b><p><strong>Networks and power laws</strong>Barabási and Albert's preferential-attachment paper kicks off a decade of spotting power laws everywhere, followed by a decade of auditing them. Clauset, Shalizi, and Newman's 2009 toolkit sets the new testing bar, and Broido and Clauset's 2019 survey reopens the debate over how common true scale-free networks really are.</p></li>
 <li><b>2007</b><p><strong>Heavy tails, after the crash</strong>Viniar's 25-sigma comment and the ensuing financial crisis expose thin-tailed risk models in full public view. In 2016 the Basel Committee (global banking regulators) replaces value-at-risk, which only asks how often losses cross a line, with expected shortfall, which measures how ugly losses get once they cross it.</p></li>
@@ -842,10 +803,10 @@ aside.sidebar p:last-child{margin-bottom:0}
 <section class="band" id="open"><div class="wrap">
 <h2>Open questions</h2>
 <div class="q">
-<div class="card"><h3>Telling tails apart</h3><p>Extreme tails drive most real-world risk, yet tails are precisely where data runs thinnest. Separating a power law from a lognormal, or pinning down a tail exponent near 2, can demand more observations than an entire field will ever collect. Sharper tests help, though understanding the physical process generating the data often tells you more.</p></div>
-<div class="card"><h3>Dependence and cascades</h3><p>Almost every curve on this page assumes events happen independently. Real crises rarely do: defaults trigger defaults, aftershocks spark more aftershocks, and market panics feed on themselves. Statisticians model these chains with self-exciting processes (where each hit raises the odds of the next) and tail-dependence tools, though fitting them reliably remains hard, and how much they would have caught in 2008 is still debated.</p></div>
-<div class="card"><h3>How universal are the laws?</h3><p>Power laws, lognormals, and bathtub curves have each been claimed for far more systems than anyone has rigorously audited. Sorting out which claims survive strict testing, and deciding whether the exact curve even matters once a tail is heavy, remain live arguments.</p></div>
-<div class="card"><h3>Small samples, big claims</h3><p>Gosset cracked the math of small samples back in 1908, yet getting researchers to stop making sweeping claims from tiny studies remains an unsolved problem. The math is settled; the publishing incentives are the hurdle, as the replication crisis keeps reminding us.</p></div>
+<div class="card"><h3>Telling tails apart</h3><p>Extreme tails drive real-world risk precisely where data is scarcest. Separating a power law from a lognormal, or pinning down an exponent near 2, can demand more observations than a field will ever collect; understanding the physical process often beats curve-fitting.</p></div>
+<div class="card"><h3>Dependence and cascades</h3><p>Most curves here assume independent events, yet crises cascade: defaults trigger defaults, aftershocks spark aftershocks, and market panics feed on themselves. Self-exciting processes and tail-dependence models capture these chains, though fitting them reliably remains hard.</p></div>
+<div class="card"><h3>How universal are the laws?</h3><p>Power laws, lognormals, and bathtub curves have been claimed far beyond what strict audits support. Sorting which claims survive, and whether the exact algebraic label matters once a tail is heavy, remain live arguments.</p></div>
+<div class="card"><h3>Small samples, big claims</h3><p>Gosset cracked small-sample math in 1908, yet researchers still make sweeping claims from tiny studies. The math is settled; publishing incentives remain the hurdle, as the replication crisis keeps showing.</p></div>
 </div>
 </div></section>
 
@@ -855,7 +816,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <p><b>David Salsburg, <i>The Lady Tasting Tea</i> (2001).</b> A lively history of twentieth-century statistics told through its characters, Gosset and Fisher included, light on equations and rich in stories.</p>
 <p><b>Stephen Stigler, <i>The History of Statistics: The Measurement of Uncertainty before 1900</i> (1986).</b> The authoritative historical account behind de Moivre, Laplace, Quetelet, and Galton, including the corrected Scottish-soldier chest table used in Practice.</p>
 <p><b>Keith Devlin, <i>The Unfinished Game</i> (2008).</b> A crisp close reading of one letter from Pascal to Fermat, tracing how a gambling dispute sparked modern probability.</p>
-<p><b>Nassim Nicholas Taleb, <i>The Black Swan</i> (2007) and <i>Statistical Consequences of Fat Tails</i> (2020).</b> A sharp, pugnacious argument that thin-tailed models blind us to the shocks that matter most.</p>
+<p><b>Nassim Nicholas Taleb, <i>The Black Swan</i> (2007) and <i>Statistical Consequences of Fat Tails</i> (2020).</b> A sharp, pugnacious argument that thin-tailed models blind analysts to the shocks that matter most.</p>
 <p>Pair him with his critics. The August 2007 issue of <i>The American Statistician</i> published reviews by Robert Lund, by Peter Westfall and Joseph Hilbe, and by Aaron Brown, along with a reply from Taleb. The reviewers backed his core warning about tails while pushing back on his overstatements and his caricature of practicing statisticians.</p>
 <p><b>Michael Mitzenmacher, "A Brief History of Generative Models for Power Law and Lognormal Distributions" (2004).</b> A brisk, readable guide to why those two heavy-tailed curves keep showing up in the same places, sparked by the file-size debate.</p>
 <p><b>Lawrence Leemis's <a href="https://www.math.wm.edu/~leemis/chart/UDR/UDR.html">interactive distribution chart</a></b>, hosted at William &amp; Mary, is the complete 76-distribution version of the family tree above.</p>
@@ -865,7 +826,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <section class="band" id="sources"><div class="wrap">
 <h2>Sources</h2>
 <ul class="src" id="srcList"></ul>
-<p class="verified">Last verified: November 29, 2026. Numbers on the page are computed in the page's own code or taken from the sources above. Contested claims are marked.</p>
+<p class="verified">Last verified: December 9, 2026. Numbers on the page are computed in the page's own code or taken from the sources above. Contested claims are marked.</p>
 </div></section>
 </main>
 
@@ -1083,11 +1044,11 @@ const EDGES=[
  {id:'norm-chi',from:'norm',to:'chi',kind:'sum',title:'Add up squared bells',par:{name:'squares k',min:1,max:30,step:1,v:3},disc:false,draw:(S,k)=>{let s=0;for(let i=0;i<k;i++){const z=S.n();s+=z*z}return s},cdf:(x,k)=>M.gammaCdf(x,k/2,2),pdf:(x,k)=>M.chisqPdf(x,k),range:k=>[0,k+5*sqrt(2*k)+1],note:'Square k independent standard normals and add them: chi-square with k degrees of freedom. It measures how far a sample variance can wander.'},
  {id:'chi-t',from:'chi',to:'t',kind:'ratio',title:'A bell over an uncertain ruler',par:{name:'degrees k',min:1,max:30,step:1,v:4},disc:false,draw:(S,k)=>S.n()/sqrt(S.chisq(k)/k),cdf:(x,k)=>M.tCdf(x,k),pdf:(x,k)=>M.tPdf(x,k),range:()=>[-5,5],note:'Divide a standard normal by the square root of an independent chi-square over its degrees of freedom. That is Gosset\'s t: a normal measured with a ruler that is itself uncertain.'},
  {id:'norm-cau',from:'norm',to:'cau',kind:'ratio',title:'One bell divided by another',par:null,disc:false,draw:S=>S.n()/S.n(),cdf:x=>M.cauchyCdf(x),pdf:x=>M.cauchyPdf(x),range:()=>[-8,8],note:'The ratio of two independent standard normals is Cauchy. Small denominators are common enough to make the tails enormous.'},
- {id:'unif-cau',from:'unif',to:'cau',kind:'transform',title:'The lighthouse',par:null,disc:false,draw:S=>Math.tan(PI*(S.r()-0.5)),cdf:x=>M.cauchyCdf(x),pdf:x=>M.cauchyPdf(x),range:()=>[-8,8],note:'A uniform angle, projected onto a straight shore with the tangent, gives the Cauchy. That is the lighthouse in section 7.'},
+ {id:'unif-cau',from:'unif',to:'cau',kind:'transform',title:'The lighthouse',par:null,disc:false,draw:S=>Math.tan(PI*(S.r()-0.5)),cdf:x=>M.cauchyCdf(x),pdf:x=>M.cauchyPdf(x),range:()=>[-8,8],note:'A uniform angle, projected onto a straight shore with the tangent, gives the Cauchy. That is the lighthouse in Part 7.'},
  {id:'t-cau',from:'t',to:'cau',kind:'special',title:'Student\'s t with one degree of freedom',par:null,disc:false,draw:S=>S.n()/abs(S.n()),cdf:x=>M.cauchyCdf(x),pdf:x=>M.cauchyPdf(x),range:()=>[-8,8],note:'With a sample of two (one degree of freedom), t is exactly Cauchy: no mean, no variance.'},
  {id:'t-norm',from:'t',to:'norm',kind:'limit',title:'More data, firmer ruler',par:{name:'degrees k',min:1,max:100,step:1,v:3},disc:false,draw:(S,k)=>S.t(k),cdf:x=>M.normCdf(x),pdf:x=>M.normPdf(x),range:()=>[-5,5],note:'As the degrees of freedom grow, the uncertain ruler settles and t becomes the normal.'},
  {id:'gam-beta',from:'gam',to:'beta',kind:'ratio',title:'A share of two waits',par:{name:'shape a',min:0.5,max:10,step:0.5,v:2},disc:false,draw:(S,a)=>{const x=S.gam(a),y=S.gam(3);return x/(x+y)},cdf:(x,a)=>M.betaCdf(x,a,3),pdf:(x,a)=>M.betaPdf(x,a,3),range:()=>[0,1],note:'If X and Y are independent gammas with shapes a and 3, the share X/(X+Y) is beta(a, 3).'},
- {id:'unif-beta',from:'unif',to:'beta',kind:'order',title:'The k-th smallest of n uniforms',par:{name:'rank k of 9',min:1,max:9,step:1,v:3},disc:false,draw:(S,k)=>{const a=[];for(let i=0;i<9;i++)a.push(S.r());a.sort((x,y)=>x-y);return a[k-1]},cdf:(x,k)=>M.betaCdf(x,k,10-k),pdf:(x,k)=>M.betaPdf(x,k,10-k),range:()=>[0,1],note:'Drop 9 uniform points and take the k-th from the left. Its position is beta(k, 10 - k).'},
+ {id:'unif-beta',from:'unif',to:'beta',kind:'order',title:'The k-th smallest of n uniforms',par:{name:'rank k of 9',min:1,max:9,step:1,v:3},disc:false,draw:(S,k)=>{const a=[];for(let i=0;i<9;i++)a.push(S.r());a.sort((x,y)=>x-y);return a[k-1]},cdf:(x,k)=>M.betaCdf(x,k,10-k),pdf:(x,k)=>M.betaPdf(x,k,10-k),range:()=>[0,1],note:'Drop 9 uniform points and take the k-th from the left. Its position is beta(k, 10 − k).'},
  {id:'chi-gam',from:'chi',to:'gam',kind:'special',title:'Chi-square is a gamma',par:{name:'degrees k',min:1,max:30,step:1,v:4},disc:false,draw:(S,k)=>S.gam(k/2)*2,cdf:(x,k)=>M.gammaCdf(x,k/2,2),pdf:(x,k)=>M.chisqPdf(x,k),range:k=>[0,k+5*sqrt(2*k)+1],note:'Chi-square with k degrees of freedom is a gamma with shape k/2 and scale 2. Two names, one family.'}
 ];
 function edgeSample(e,seed,par,N){const S=M.sampler(seed);const a=new Float64Array(N);for(let i=0;i<N;i++)a[i]=e.draw(S,par);return a}
@@ -1097,7 +1058,7 @@ const HIDDEN={
  ln:{name:'Lognormal',params:'Lognormal(log μ = 3, log σ = 0.9)',draw:S=>exp(3+0.9*S.n())},
  expo:{name:'Exponential',params:'Exponential(mean = 12)',draw:S=>S.exp(12)},
  pois:{name:'Poisson',params:'Poisson(λ = 3.2)',draw:S=>S.pois(3.2),disc:true},
- pl:{name:'Power law',params:'Pareto(x_min = 1, α = 1.3)',draw:S=>S.pareto(1,1.3)},
+ pl:{name:'Power law',params:'Pareto(<i>x</i><sub>min</sub> = 1, α = 1.3)',draw:S=>S.pareto(1,1.3)},
  cau:{name:'Cauchy',params:'Cauchy(center = 0, scale = 4)',draw:S=>S.cauchy()*4},
  unif:{name:'Uniform',params:'Uniform(20 to 80)',draw:S=>20+60*S.r()},
  bin:{name:'Binomial',params:'Binomial(n = 30, p = 0.8)',draw:S=>S.binom(30,0.8),disc:true}};
@@ -1446,7 +1407,7 @@ const press=(btns,on)=>btns.forEach(b=>b.setAttribute('aria-pressed',String(b===
       return F.s+`<path class="ex" d="${pathFn(F,gpdf,b<1?xmax/400:0,xmax,240)}"/>`}
     let list=[];let ym=0;if(kept){const h=histo(kept,0,1,50);list=Array.from(h.c,(c,i)=>[i*h.w,(i+1)*h.w,c/kept.length/h.w])}
     for(let i=1;i<200;i++)ym=max(ym,M.betaPdf(i/200,a,b));ym=max(ym,...list.map(l=>l[2]),1.2)*1.15;ym=min(ym,60);
-    const F=frame(W,H,{x0:0,x1:1,y0:0,y1:ym,yt:null,pl:12,xt:[0,0.25,0.5,0.75,1],xf:v=>fmt(100*v,0)+'%',xl:'underlying rate'});let out=F.s+barsSvg(F,list)+`<path class="ex" d="${pathFn(F,x=>M.betaPdf(x,a,b),0.0005,0.9995,300)}"/>`;
+    const F=frame(W,H,{x0:0,x1:1,y0:0,y1:ym,yt:null,pl:12,pr:22,xt:[0,0.25,0.5,0.75,1],xf:v=>fmt(100*v,0)+'%',xl:'underlying rate'});let out=F.s+barsSvg(F,list)+`<path class="ex" d="${pathFn(F,x=>M.betaPdf(x,a,b),0.0005,0.9995,300)}"/>`;
     if(reveal)out+=`<line class="ref" x1="${F.sx(truth)}" x2="${F.sx(truth)}" y1="${F.pt}" y2="${F.H-F.pb}"/>`;return out}
   const tryOnce=()=>{if(S9.r()<truth)s++;else f++};
   $('s9S').onclick=()=>{sun=false;s++;run()};$('s9F').onclick=()=>{sun=false;f++;run()};$('s9Ten').onclick=()=>{if(sun){sun=false;s=0;f=0}for(let i=0;i<10;i++)tryOnce();run()};
@@ -1519,7 +1480,7 @@ const press=(btns,on)=>btns.forEach(b=>b.setAttribute('aria-pressed',String(b===
     const h=histo(xs,a,b,40);const list=Array.from(h.c,(c,i)=>[a+i*h.w,a+(i+1)*h.w,c]);const ym=max(...list.map(l=>l[2]))*1.15;const F=frame(W,H,{x0:a,x1:b,y0:0,y1:ym,yt:null,pl:12});const out=h.out?`<text x="${W-14}" y="${F.pt+12}" text-anchor="end">${h.out} point${h.out>1?'s':''} beyond the edges</text>`:'';return F.s+barsSvg(F,list)+out}
   $('pqOpts').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||answered)return;answered=true;rounds++;const ok=b.dataset.k===cur.ans;if(ok)score++;
     document.querySelectorAll('#pqOpts button').forEach(x=>{if(x.dataset.k===cur.ans)x.classList.add('ok');else if(x===b)x.classList.add('no')});
-    $('pqAns').innerHTML=`<p><b>${ok?'Right':'Not quite'}: ${cur.params||NAMES[cur.ans]}.</b> ${cur.why}</p>`;$('pqBig').textContent=NAMES[cur.ans];$('pqNote').textContent=`Score: ${score} of ${rounds}. Mystery samples have 400 draws from one of eight shapes with settings chosen to be fair but not obvious.`});
+    $('pqAns').innerHTML=`<p><b>${ok?'Right':'Not quite'}: ${cur.params||NAMES[cur.ans]}.</b> ${cur.why}</p>`;$('pqBig').textContent=NAMES[cur.ans];$('pqNote').textContent=`Score: ${score} of ${rounds}.`});
   $('pqNext').onclick=()=>newRound();$('pqChest').onclick=()=>newRound('chest');$('pqAlpha').onclick=()=>newRound('alpha');$('pqMoby').onclick=()=>newRound('moby');
   $('pqHist').onclick=()=>{view='hist';press([$('pqHist'),$('pqTail')],$('pqHist'));redraw('pqSvg')};$('pqTail').onclick=()=>{if($('pqTail').disabled)return;view='tail';press([$('pqHist'),$('pqTail')],$('pqTail'));redraw('pqSvg')};
   fig('pqSvg',draw);newRound();
@@ -1530,7 +1491,7 @@ const SRC=[
 ['Pascal and Fermat, correspondence on the problem of points, 1654 (trans. Pulskamp)','https://gtfp.cs.rhul.ac.uk/pulskamp/Pascal/Sources/pasfer.pdf'],
 ['APS News (2009), July 1654: Pascal\'s letters to Fermat on the problem of points','https://www.aps.org/apsnews/2009/07/pascal-letters-fermat-points'],
 ['Bar-Hillel and Wagenaar (1991), The perception of randomness, Advances in Applied Mathematics 12','https://doi.org/10.1016/0196-8858(91)90029-I'],
-['Schilling (1990), The longest run of heads, College Mathematics Journal 21 (author\'s copy; classroom experiment, around 85% correct)','http://www.csun.edu/~hcmth031/tlroh.pdf'],
+['Schilling (1990), The longest run of heads, College Mathematics Journal 21 (author\'s copy; classroom experiment, around 85% correct)','https://www.csun.edu/~hcmth031/tlroh.pdf'],
 ['Wikipedia, Hot hand (the 1985 Gilovich, Vallone and Tversky study and the Miller and Sanjurjo correction)','https://en.wikipedia.org/wiki/Hot_hand'],
 ['Miller and Sanjurjo (2018), Surprised by the hot hand fallacy? Econometrica 86','https://www.econometricsociety.org/publications/econometrica/2018/11/01/surprised-hot-hand-fallacy-truth-law-small-numbers'],
 ['De Moivre (1733), Approximatio ad summam terminorum binomii, with notes (York history of statistics)','https://www.york.ac.uk/depts/maths/histstat/demoivre.htm'],

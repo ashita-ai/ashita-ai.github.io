@@ -6,7 +6,7 @@
 <title>Healthcare Spending by the Numbers | Ashita AI</title>
 <link rel="icon" href="/assets/images/favicon.ico">
 <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
-<meta name="description" content="U.S. healthcare spending ($5.3 trillion, 18.0% of GDP) runs on power-law risk concentration, Price x Quantity arithmetic, adverse selection spirals, billing friction, and Baumol's cost disease.">
+<meta name="description" content="U.S. healthcare spending ($5.3 trillion, 18.0% of GDP) runs on power-law risk concentration, deductible-tail arithmetic, Price x Quantity gaps, commercial hospital multipliers, gross-to-net drug rebates, adverse selection spirals, billing friction, and Baumol's cost disease.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
@@ -17,7 +17,7 @@
 --line:#D2DCE2;
 --accent:#0C6B6E;--navy:#163347;--night:#0B1620;
 --c1:#0C6B6E;--c2:#B83B2E;--c3:#234B7A;--c4:#B87814;--c5:#6D4A82;--c6:#2E7D52;
---crimson:#9E2C21;--teal-t:#095558;--ochre-t:#875509;--sage-t:#23613F;
+--crimson:#9E2C21;--teal-t:#095558;--ochre-t:#875509;--sage-t:#23613F;--plum-t:#58386B;
 --soft:#E5F2F2;--sand:#FCF3EB;
 --display:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
 --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -33,7 +33,7 @@ h2{font-size:clamp(20px,3.4vw,25px)}
 h3{font-size:17px;margin-top:1.4em;letter-spacing:-.01em}
 .tool h3.ttl{margin:0}
 p,ul,ol{max-width:68ch;margin:0 0 1em}
-ul,ol{padding-left:1.2em}li{margin-bottom:.45em}
+ul,ol{padding-left:1.25em}li{margin-bottom:.45em}
 a{color:var(--accent);text-underline-offset:3px}
 code,.mono,.big,output,td.n,.kv dd,.eq{font-family:var(--mono);font-variant-numeric:tabular-nums}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -56,7 +56,7 @@ section.alt{background:var(--card)}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}
 .stat{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--c1);border-radius:10px;padding:12px 14px}
 .stat.alert{border-top-color:var(--c2)}
-.stat b{display:block;font:600 clamp(21px,2.4vw,26px)/1.15 var(--mono);white-space:nowrap}
+.stat b{display:block;font:600 clamp(20px,2.3vw,25px)/1.15 var(--mono);white-space:nowrap}
 .stat span{display:block;font-size:13.5px;line-height:1.45;color:var(--muted);margin-top:4px}
 /* Clinical Monitor Hero Band */
 .vitals-hero{background:linear-gradient(180deg,#0b1620 0%,#122331 100%);color:#e6f1f4;padding:26px max(5vw,16px) 24px;border-block:1px solid #213a4d}
@@ -66,28 +66,32 @@ section.alt{background:var(--card)}
 .vitals-hero .big{font-size:clamp(34px,4.5vw,50px);color:#f0786c;line-height:1.05}
 .vitals-hero .lab{font-size:14px;color:#cde1e8;margin:4px 0 12px}
 .vitals-box{background:#071119;border:1px solid #1f394c;border-radius:12px;padding:12px;background-image:linear-gradient(rgba(52,168,175,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(52,168,175,.07) 1px,transparent 1px);background-size:24px 24px}
-.vitals-box svg{display:block;width:100%;height:265px;overflow:visible}
+.vitals-box svg{display:block;width:100%;height:280px;overflow:visible}
 .vitals-hero .ctl label{color:#cde1e8}
 .vitals-hero .ctl output{color:#ffffff}
 .vitals-hero input[type=range]{accent-color:#f0786c}
 .vitals-hero button{background:transparent;color:#e6f1f4;border-color:#2d5168}
 .vitals-hero button:hover{border-color:#56c7cb}
 .vitals-hero button[aria-pressed=true]{background:#56c7cb;color:#071119;border-color:#56c7cb}
+.vitals-hero .hkey{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:#a9c2d1;margin-top:8px}
+.vitals-hero .hkey i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 /* nav */
 nav.toc{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding-inline:max(5vw,16px)}
 nav.toc .wrap{display:flex;gap:2px;overflow-x:auto;padding:7px 0;scrollbar-width:none}
 nav.toc .wrap::-webkit-scrollbar{display:none}
-nav.toc a{flex:none;text-decoration:none;font-size:14.5px;padding:10px 10px;border-radius:8px;color:var(--muted);min-height:44px;display:flex;align-items:center}
+nav.toc a{flex:none;text-decoration:none;font-size:13.5px;padding:10px 8px;border-radius:8px;color:var(--muted);min-height:44px;display:flex;align-items:center;white-space:nowrap}
+@media(max-width:1280px){nav.toc .wrap{-webkit-mask-image:linear-gradient(to right,#000 94%,transparent 100%);mask-image:linear-gradient(to right,#000 94%,transparent 100%);padding-right:24px}}
 nav.toc a:hover,nav.toc a.on{color:var(--ink);background:var(--card)}
 nav.toc a.on{box-shadow:inset 0 -2px 0 var(--c1)}
 /* sections */
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:clamp(24px,4vw,56px);align-items:start}
 @media(min-width:1001px){.two>.tool{position:sticky;top:64px}}
 .part{font:500 13px var(--mono);color:var(--teal-t);margin:0 0 4px;letter-spacing:.02em}
-.eq{font-size:15px;background:var(--soft);border-left:3px solid var(--c1);padding:10px 14px;border-radius:0 8px 8px 0;margin:0 0 1em;overflow-x:auto;max-width:68ch;line-height:1.55}
-details.aside{border-left:3px solid var(--line);padding:2px 0 2px 14px;margin:0 0 1em;max-width:68ch;font-size:15.5px}
+.eq{font-size:14.5px;background:var(--soft);border-left:3px solid var(--c1);padding:10px 14px;border-radius:0 8px 8px 0;margin:0 0 1em;overflow-x:auto;max-width:68ch;line-height:1.55}
+details.aside{border-left:3px solid var(--line);padding:2px 0 2px 14px;margin:0 0 1em;max-width:68ch;font-size:15px}
 details.aside summary{cursor:pointer;font-weight:600;color:var(--accent);min-height:44px;display:flex;align-items:center}
 details.aside[open] summary{margin-bottom:4px}
+details.aside p{font-size:15px}
 .flag{display:inline-block;font:600 12px/1.6 var(--body);padding:0 7px;margin-left:4px;border-radius:999px;border:1px solid currentColor;color:var(--ochre-t);white-space:nowrap;vertical-align:1px}
 aside.sidebar{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:0 10px 10px 0;padding:13px 16px;margin:1.1em 0 1.3em;max-width:66ch;font-size:14.5px;line-height:1.58}
 .alt aside.sidebar{background:var(--paper)}
@@ -102,51 +106,60 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
 .alt .tool{background:var(--paper)}
 .ttl{font:600 17px var(--display);margin:0}
 .res{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}
-.big{font-size:clamp(30px,4.2vw,44px);font-weight:500;letter-spacing:-.03em;line-height:1.05;white-space:nowrap;color:var(--teal-t)}
-.tag{font-weight:600;font-size:15px}
-.sub{color:var(--muted);font-size:14.5px;margin:0}
+.big{font-size:clamp(28px,4vw,42px);font-weight:500;letter-spacing:-.03em;line-height:1.05;white-space:nowrap;color:var(--teal-t)}
+.tag{font-weight:600;font-size:14.5px}
+.sub{color:var(--muted);font-size:14.5px;margin:0;max-width:none}
 .fig{position:relative;height:230px}
-.fig.s{height:175px}
-.fig.t{height:255px}
+.fig.s{height:180px}
+.fig.t{height:260px}
+.fig.tall{height:285px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 svg text{font:12px var(--body);fill:var(--muted);paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
 .alt svg text{stroke:var(--paper)}
 svg text.k{fill:var(--ink);font-weight:600}
 svg .g{stroke:var(--line)}
-.ctl{display:grid;grid-template-columns:minmax(0,11.8em) minmax(0,1fr) 5.8em;align-items:center;gap:0 12px}
-.ctl label{font-size:14.5px;line-height:1.3}
+.ctl{display:grid;grid-template-columns:minmax(0,12.2em) minmax(0,1fr) 5.8em;align-items:center;gap:0 12px}
+.ctl label{font-size:14px;line-height:1.3}
 .ctl output{text-align:right;font-size:14px;white-space:nowrap}
-input[type=range]{width:100%;height:40px;accent-color:var(--c1);cursor:pointer;margin:0}
-.pre{display:flex;flex-wrap:wrap;gap:8px}
-button{font:500 14px var(--body);padding:9px 13px;min-height:42px;border-radius:9px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+input[type=range]{width:100%;height:38px;accent-color:var(--c1);cursor:pointer;margin:0}
+.pre{display:flex;flex-wrap:wrap;gap:7px}
+button{font:500 13.5px var(--body);padding:8px 12px;min-height:40px;border-radius:9px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
 .alt button{background:var(--card)}
 button:hover{border-color:var(--accent)}
 button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
 .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:10px;border-top:1px solid var(--line);padding-top:12px;margin:0}
 .kv dt{font-size:12px;color:var(--muted);margin-bottom:2px}
-.kv dd{margin:0;font-size:17px;font-weight:500;line-height:1.25}
-.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted)}
+.kv dd{margin:0;font-size:16.5px;font-weight:500;line-height:1.25}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted)}
 .leg span{display:inline-flex;align-items:center;gap:6px}
 .leg i{width:12px;height:3px;border-radius:2px;display:inline-block}
-.note{font-size:13px;color:var(--muted);margin:0;line-height:1.45}
-/* bars */
-.rows{display:grid;gap:10px}
-.row{display:grid;grid-template-columns:minmax(0,11.5em) minmax(0,1fr) 5.4em;gap:10px;align-items:center;font-size:14px}
+.leg i.sq{width:11px;height:11px;border-radius:3px}
+.note{font-size:13px;color:var(--muted);margin:0;line-height:1.48;max-width:none}
+.chk{font-size:12.5px;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px;margin:0;line-height:1.45;max-width:none}
+.chk b{color:var(--teal-t)}
+/* bars & tables */
+.rows{display:grid;gap:9px}
+.row{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:13.5px}
 .row span{color:var(--muted);line-height:1.25}
-.bar{height:12px;background:var(--line);border-radius:999px;overflow:hidden}
-.bar i{display:block;height:100%;border-radius:999px}
+.bar{height:13px;background:var(--line);border-radius:999px;overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
 .row em{font:500 13.5px var(--mono);text-align:right;white-space:nowrap}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+th{font-weight:600;color:var(--muted);font-size:12.5px}
 /* practice, timeline, cards, sources */
-.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
 details.pq{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px}
 .alt details.pq{background:var(--paper)}
 details.pq summary{cursor:pointer;font-weight:600;list-style:none;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 details.pq summary::-webkit-details-marker{display:none}
 details.pq summary::after{content:"Show";font:500 13px var(--mono);color:var(--accent);flex:none}
 details.pq[open] summary::after{content:"Hide"}
-details.pq p{margin:10px 0 0;font-size:15.5px;border-top:1px solid var(--line);padding-top:10px;max-width:none}
+details.pq p{margin:10px 0 0;font-size:15px;border-top:1px solid var(--line);padding-top:10px;max-width:none}
 .tl{list-style:none;padding:0;margin:0;display:grid;gap:14px;max-width:74ch}
-.tl li{display:grid;grid-template-columns:86px minmax(0,1fr);gap:14px;padding-top:14px;border-top:1px solid var(--line)}
+.tl li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;padding-top:14px;border-top:1px solid var(--line)}
 .tl li:first-child{border-top:0;padding-top:0}
 .tl b{font:500 14px var(--mono);color:var(--teal-t);padding-top:2px;white-space:nowrap}
 .tl strong{display:block;margin-bottom:2px}
@@ -156,10 +169,10 @@ details.pq p{margin:10px 0 0;font-size:15.5px;border-top:1px solid var(--line);p
 .alt .card{background:var(--paper)}
 .card h3{margin:0 0 6px;font-size:16.5px}
 .card p{margin:0;font-size:15px}
-.books p{max-width:70ch;margin:0 0 12px}
-.src{list-style:none;padding:0;margin:0;display:grid;gap:8px;max-width:none;font-size:14.5px}
-.src li{margin:0}
-.verified{font:500 12.5px/1.4 var(--mono);color:var(--muted);margin:14px 0 0;max-width:none}
+.books p{max-width:72ch;margin:0 0 12px}
+.src{list-style:none;padding:0;margin:0;columns:2 380px;column-gap:36px;max-width:none;font-size:14px}
+.src li{break-inside:avoid;margin:0 0 9px;overflow-wrap:anywhere}
+.verified{font:500 12.5px/1.4 var(--mono);color:var(--muted);margin:16px 0 0;max-width:none}
 .more{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;margin:14px 0 0;max-width:none}
 .more .grp{flex-basis:100%;font:600 11.5px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:8px}
 .more .grp:first-child{margin-top:0}
@@ -188,14 +201,14 @@ details.pq p{margin:10px 0 0;font-size:15.5px;border-top:1px solid var(--line);p
   <div class="htop">
     <div>
       <h1>Healthcare Spending by the Numbers</h1>
-      <p class="deck">United States healthcare reached $5.3 trillion in 2024: $15,474 per person and 18.0% of GDP. Behind that headline sit five clean mathematical laws: extreme power-law risk concentration, Price &times; Quantity arithmetic, adverse selection spirals, multi-payer billing friction, and Baumol&rsquo;s cost disease.</p>
-      <p class="disc">This guide models the accounting, actuarial, and macroeconomic structure of healthcare spending using federal CMS, MEPS, and OECD data. It compares mechanisms rather than advocating a specific insurance system.</p>
+      <p class="deck">United States healthcare reached $5.3 trillion in 2024: $15,474 per person and 18.0% of GDP. That headline is governed by nine interlocking mathematical mechanisms: power-law risk concentration, national payer-service accounting, deductible-tail insurance math, Price &times; Quantity unit-price gaps, commercial hospital multipliers, gross-to-net pharmaceutical rebates, adverse selection death spirals, multi-payer billing friction, and Baumol&rsquo;s cost disease.</p>
+      <p class="disc">This guide models the actuarial, accounting, and industrial-organization mechanics of healthcare spending using federal CMS, AHRQ MEPS, RAND, OECD, FTC, FDA, and KFF datasets. Every calculator runs locally in your browser with printed assumptions and compares mechanisms rather than advocating a single policy system.</p>
     </div>
     <div class="stats">
-      <div class="stat"><b>$5.3T / 18.0%</b><span>2024 U.S. health spending: $15,474 per person (CMS NHE)</span></div>
-      <div class="stat alert"><b>5% &rarr; 49%</b><span>top 5% of patients account for nearly half of all health spending</span></div>
-      <div class="stat"><b>50% &rarr; 3%</b><span>healthiest half of the population accounts for roughly 3% of spending</span></div>
-      <div class="stat alert"><b>~2.1&times; OECD</b><span>higher U.S. spend per capita despite median-or-lower utilization</span></div>
+      <div class="stat"><b>$5.3T / 18.0%</b><span>2024 U.S. health spending ($5,278.6B, +7.2% YoY, $15,474 per person; CMS NHE)</span></div>
+      <div class="stat alert"><b>5% &rarr; 49%</b><span>top 5% of patients drive nearly half of spending; healthiest 50% spend under 3% (MEPS)</span></div>
+      <div class="stat alert"><b>254% Medicare</b><span>average commercial hospital price vs. Medicare for the exact same service (RAND Round 5.1)</span></div>
+      <div class="stat"><b>$356B bubble</b><span>2024 brand-drug gross-to-net discounts between list price and manufacturer net (DCI)</span></div>
     </div>
   </div>
 </div></header>
@@ -203,12 +216,13 @@ details.pq p{margin:10px 0 0;font-size:15.5px;border-top:1px solid var(--line);p
 <!-- CLINICAL MONITOR HERO: 100-PATIENT POWER-LAW SKYLINE -->
 <section class="vitals-hero" id="concentration"><div class="wrap">
   <div class="vitals-box">
-    <svg id="hSvg" role="img" aria-label="100-patient power-law healthcare spending skyline showing top 1 percent and top 5 percent concentration against a deductible line"></svg>
+    <svg id="hSvg" role="img" aria-label="100-patient power-law healthcare spending skyline showing top 1 percent and top 5 percent concentration against a deductible and out-of-pocket maximum"></svg>
+    <div class="hkey"><span><i style="background:#3cb4b9"></i>Below deductible (patient OOP)</span><span><i style="background:#e09a5b"></i>Above deductible (risk pool, 6th&ndash;95th)</span><span><i style="background:#f0786c"></i>Catastrophic tail (top 5 patients)</span></div>
   </div>
   <div>
     <h2>Why healthcare cannot work like groceries</h2>
-    <p>Each vertical bar is one person in a representative 100-person U.S. pool, sorted from healthiest (left) to most acutely ill (right). The mean is $15,474, yet half the room spends almost nothing while five people drive half the bill.</p>
-    <div class="big" id="hBig">88%</div>
+    <p>Each bar is one person in a representative 100-person U.S. pool, sorted from healthiest (left) to most acutely ill (right). The mean is $15,474, yet half the room spends under $2,000 while five patients drive almost half the total bill.</p>
+    <div class="big" id="hBig">87.5%</div>
     <div class="lab" id="hLab">of all dollars sit above a $3,000 deductible (paid by the risk pool)</div>
     <div class="ctl"><label for="hDed">Annual deductible</label><input id="hDed" type="range" min="0" max="12000" step="500" value="3000"><output id="hDedO">$3,000</output></div>
     <div class="pre" style="margin-top:8px">
@@ -216,225 +230,554 @@ details.pq p{margin:10px 0 0;font-size:15.5px;border-top:1px solid var(--line);p
       <button type="button" data-h="mod" aria-pressed="false">Moderate skew</button>
       <button type="button" data-h="flat" aria-pressed="false">Hypothetical flat risk</button>
     </div>
-    <p id="hSub" style="margin-top:10px;font-size:13.5px;color:#b8d1dc">Top 1 person spends $355,902 (23%); top 5 spend $758,226 (49%); median person spends $1,360 vs. $15,474 mean.</p>
+    <p id="hSub" style="margin-top:10px;font-size:13.5px;color:#b8d1dc">Top 1 person spends $355,902 (23%); top 5 spend $758,226 (49%); median spends $1,876 vs. $15,474 mean (Gini 0.78).</p>
+    <p style="margin-top:6px;font-size:12px;color:#89abbf"><b>Toy assumptions:</b> 100-person pool calibrated to $15,474 NHE mean and MEPS percentile shares (bottom 50% = 3%, top 10% = 66%, top 5% = 49%, top 1% = 23%). Vertical axis uses a 0.42-power scale so both $900 and $356,000 remain visible. <b>Check:</b> At $0 deductible, pool share equals 100.0%; under flat risk, the $3,000 line absorbs 19.4% of spend.</p>
   </div>
 </div></section>
 
 <nav class="toc" aria-label="Sections"><div class="wrap">
-  <a href="#concentration" class="on">Power-law risk</a>
-  <a href="#ledger">The $5.3T ledger</a>
-  <a href="#prices">Price &times; Quantity</a>
+  <a href="#concentration" class="on">Skyline</a>
+  <a href="#lorenz">50/5 curve</a>
+  <a href="#ledger">$5.3T ledger</a>
+  <a href="#costshare">Deductibles</a>
+  <a href="#prices">Price &times; Qty</a>
+  <a href="#hospitals">Hospitals</a>
+  <a href="#drugs">Drugs &amp; PBMs</a>
   <a href="#spiral">Death spirals</a>
-  <a href="#admin">Billing friction</a>
+  <a href="#admin">Billing &amp; MLR</a>
   <a href="#baumol">Cost disease</a>
   <a href="#practice">Practice</a>
-  <a href="#changed">What changed</a>
+  <a href="#changed">Timeline</a>
   <a href="#open">Open questions</a>
   <a href="#sources">Sources</a>
 </div></nav>
 
 <main>
-<!-- 1 -->
-<section class="band" id="ledger"><div class="wrap two">
+<!-- 1: THE 50/5 CONCENTRATION CURVE -->
+<section class="band" id="lorenz"><div class="wrap two">
 <div>
-  <p class="part">Part 1 &middot; The $5.3 trillion ledger</p>
+  <p class="part">Part 1 &middot; The 50/5 concentration curve</p>
+  <h2>Half the population spends 3%; five percent spends half</h2>
+  <p>Groceries, gasoline, and haircuts follow relatively tight distributions: the biggest grocery shopper in a neighborhood rarely outspends the median shopper by more than 3&times; or 4&times;. Medical care obeys an extreme right-skewed power law that looks far more like venture capital returns or earthquake magnitudes than household retail.</p>
+  <p>Every year, the Agency for Healthcare Research and Quality (AHRQ) measures individual spending across the U.S. civilian noninstitutionalized population through the Medical Expenditure Panel Survey (MEPS). In Statistical Brief #560 (covering 2018 to 2022) and Statistical Brief #556, the same lopsided geometry repeats with clockwork stability:</p>
+  <ul>
+    <li><b>The bottom 50%</b> of Americans account for <b>under 3%</b> of total healthcare expenditures (roughly 2.8% in 2022), and roughly one in seven residents logs zero medical spending in a calendar year.</li>
+    <li><b>The top 10%</b> account for roughly <b>66%</b> of all spending.</li>
+    <li><b>The top 5%</b> account for nearly <b>half (49% to 50%)</b> of every healthcare dollar spent nationwide.</li>
+    <li><b>The top 1%</b> alone accounts for <b>21.7%</b> of total spending in 2022 (averaging $147,071 per person in MEPS) and hit <b>24.0%</b> in 2021 ($166,980 per person).</li>
+  </ul>
+  <p>Plot cumulative population share on the horizontal axis against cumulative spending share on the vertical axis and you get a <b>Lorenz curve</b>. If everyone spent equally, the curve would sit on the 45-degree diagonal (Gini coefficient = 0). U.S. household income sits near Gini 0.48. Annual U.S. healthcare spending bows all the way into the bottom-right corner at a <b>Gini coefficient near 0.78 to 0.83</b>.</p>
+  <div class="eq">Gini = 1 &minus; 2 &int;<sub>0</sub><sup>1</sup> L(p) dp &nbsp;&nbsp;&bull;&nbsp;&nbsp; Mean / Median &approx; 5&times; to 8&times;</div>
+  <h3>Acute shock vs. chronic persistence</h3>
+  <p>A common misconception is that the exact same 1% of patients stays at the top forever. Multi-year MEPS panels prove otherwise: only roughly <b>20% to 30%</b> of patients in the top 1% in Year 1 remain in the top 1% in Year 2. Most single-year spikes come from acute, non-repeating shocks (trauma, premature birth, bypass surgery, a single course of oncology) that regress sharply toward the mean the next year.</p>
+  <p>At the same time, chronic illness anchors a persistent core: in AHRQ&rsquo;s 2022 data, <b>75.1%</b> of adults in the top 5% expenditure tier had two or more designated priority chronic conditions (such as heart disease, diabetes, COPD, or cancer). That split creates the central tension of health insurance: acute shocks are classic insurable randomness, while persistent chronic risk is predictable and therefore vulnerable to risk selection.</p>
+  <aside class="sidebar">
+    <p class="sb-k">Distribution concepts</p>
+    <dl>
+      <div class="sb-row"><dt>MEPS vs. NHE mean</dt><dd>MEPS tracks the civilian noninstitutionalized population (excluding nursing homes, active military, and insurer admin), so its per-capita mean (~$7,100) is lower than total NHE ($15,474), while the concentration shape is nearly identical.</dd></div>
+      <div class="sb-row"><dt>Lorenz curve &amp; Gini</dt><dd>The Lorenz curve maps the poorest-spending fraction p of patients to their cumulative share L(p) of total dollars. Twice the area between the 45-degree line and L(p) is the Gini coefficient.</dd></div>
+      <div class="sb-row"><dt>Heavy-tail cousin</dt><dd>Compare the right tail of chronic emergency care in <a href="/by-the-numbers/homelessness/#murray">Million-Dollar Murray</a> and the mathematics of skewed averages in <a href="/by-the-numbers/randomness/#power">Randomness by the Numbers</a>.</dd></div>
+    </dl>
+  </aside>
+  <details class="aside"><summary>Derivation: why Gini = 0.80 breaks consumer price shopping</summary>
+    <p>For a Pareto-like Lorenz curve L(p) = 1 &minus; (1 &minus; p)<sup>1&minus;&alpha;</sup> with concentration index &alpha; &isin; (0, 1), integrating gives Gini = &alpha; / (2 &minus; &alpha;). When the top 5% holds 50% of spending, 1 &minus; 0.05<sup>1&minus;&alpha;</sup> = 0.50, so 1 &minus; &alpha; = ln(0.50)/ln(0.05) &approx; 0.231 and &alpha; &approx; 0.769.</p>
+    <p>In that regime, the 50th percentile patient spends only a tiny fraction of the mean. Any policy that relies purely on routine retail deductibles targets the left 85% of the curve, which controls barely a quarter of total dollars, while leaving the rightmost 5% completely insulated above the out-of-pocket ceiling.</p>
+  </details>
+</div>
+<div class="tool" id="tLorenz" aria-live="polite">
+  <h3 class="ttl">Lorenz curve &amp; 50/5 concentration explorer</h3>
+  <div class="res"><span class="big" id="zBig">49.0%</span><span class="tag" id="zTag">of all health dollars spent by the top 5%</span></div>
+  <p class="sub" id="zSub">Gini 0.78: the healthiest 50% spend 3.0% of total dollars, while the top 1% spends 23.0%. In Year 2, only ~28% of the top 1% stays in the top 1%.</p>
+  <div class="fig t"><svg id="zSvg" role="img" aria-label="Lorenz curve plotting cumulative share of population against cumulative share of healthcare spending with shaded Gini area"></svg></div>
+  <div class="leg"><span><i style="background:var(--c2)"></i>Healthcare Lorenz curve</span><span><i style="background:var(--muted)"></i>Equal spending (45&deg;)</span><span><i class="sq" style="background:var(--c2);opacity:.18"></i>Gini inequality area</span></div>
+  <div class="ctl"><label for="zTop">Top spender slice (k%)</label><input id="zTop" type="range" min="1" max="50" step="1" value="5"><output id="zTopO">Top 5%</output></div>
+  <div class="ctl"><label for="zSkew">Tail concentration (&lambda;)</label><input id="zSkew" type="range" min="0.20" max="1.25" step="0.01" value="1.00"><output id="zSkewO">1.00&times; MEPS</output></div>
+  <div class="ctl"><label for="zPers">Year-2 top-1% retention</label><input id="zPers" type="range" min="10" max="80" step="1" value="28"><output id="zPersO">28%</output></div>
+  <div class="pre">
+    <button type="button" data-z="5,1.00,28" aria-pressed="true">MEPS 2022 actual</button>
+    <button type="button" data-z="1,1.08,26" aria-pressed="false">MEPS 2021 peak (top 1%)</button>
+    <button type="button" data-z="5,0.85,35" aria-pressed="false">Under-65 employer pool</button>
+    <button type="button" data-z="5,0.25,20" aria-pressed="false">Near-flat retail good</button>
+  </div>
+  <dl class="kv" id="zKv"></dl>
+  <p class="note"><b>Toy assumptions:</b> Interpolates smoothly between the empirical 100-person MEPS distribution (&lambda; = 1.00) and a uniform baseline (&lambda; = 0) via power-transformed shares normalized to the $15,474 per-capita NHE mean. Year-2 regression assumes non-retaining top-1% patients revert to the 90th-percentile chronic average.</p>
+  <p class="chk"><b>Check:</b> At &lambda; = 1.00 and k = 5%, the model reproduces the MEPS 50/5 benchmark (top 5% = 49.0%, top 1% = 23.0%, bottom 50% = 3.0%, Gini = 0.78). Lowering &lambda; toward 0.25 collapses the top-5% share below 14%.</p>
+</div>
+</div></section>
+
+<!-- 2: THE $5.3T LEDGER -->
+<section class="band alt" id="ledger"><div class="wrap two">
+<div>
+  <p class="part">Part 2 &middot; The $5.3 trillion ledger</p>
   <h2>Hospitals and doctors are half the bill; retail drugs are 9%</h2>
-  <p>Public debates often focus on pharmacy prices because patients see copays at the counter every month. In the full federal ledger published by the Centers for Medicare &amp; Medicaid Services (CMS), retail prescription drugs account for <b>$467 billion</b>, or <b>8.8%</b> of total national health spending in 2024 (note: specialty drugs infused inside hospitals and clinics are booked under hospital or physician care, not retail pharmacy).</p>
-  <p>The two largest blocks are <b>hospital care ($1.635 trillion, 31%)</b> and <b>physician and clinical services ($1.110 trillion, 21%)</b>. Together they make up more than half of all healthcare dollars. Net health insurance overhead and government program administration account for roughly 8%, while nursing homes, home health, dental care, public health, and medical equipment fill the remaining 31%.</p>
-  <div class="eq">2024 NHE = $5.278T &divide; 341M residents = $15,474 / person = 18.0% of U.S. GDP</div>
-  <p>A subtle compounding rule governs the macro trend: whenever healthcare spending grows faster than the rest of the economy by even 1.0 percentage point per year, its share of GDP climbs steadily from 18% toward 21% in 15 years.</p>
+  <p>Public debates fixate on pharmacy bills because patients swipe a card at the drugstore counter every month. In the complete federal ledger published by the Centers for Medicare &amp; Medicaid Services (CMS) for 2024 (and detailed in <i>Health Affairs</i> by Hartman, Martin, and the National Health Expenditure Accounts Team), <b>retail prescription drugs totaled $467.0 billion</b>, or <b>8.8%</b> of the $5,278.6 billion national health bill.</p>
+  <p>One accounting nuance matters before dismissing pharmaceutical spending: specialty biologics, chemotherapies, and infusions administered inside hospital outpatient clinics or doctors&rsquo; offices are booked under hospital or physician care, not retail pharmacy. Including provider-administered drugs raises total medicine spending to roughly 13% to 15% of NHE. Even so, the core weight of the ledger sits in clinical facilities and labor:</p>
+  <ul>
+    <li><b>Hospital care:</b> $1,634.7 billion (<b>31.0%</b>, up 8.9% in 2024).</li>
+    <li><b>Physician and clinical services:</b> $1,109.7 billion (<b>21.0%</b>, up 8.1%).</li>
+    <li><b>Retail prescription drugs:</b> $467.0 billion (<b>8.8%</b>, up 7.9%).</li>
+    <li><b>Net health insurance cost &amp; government administration:</b> ~$422 billion (<b>8.0%</b>).</li>
+    <li><b>Nursing homes, home health, dental, medical equipment, public health &amp; investment:</b> ~$1,645 billion (<b>31.2%</b>).</li>
+  </ul>
+  <div class="eq">2024 NHE = $5,278.6B &divide; 341.1M residents = $15,474 / person = 18.0% of GDP</div>
+  <h3>Flip the ledger: who actually pays?</h3>
+  <p>Switch the tool to <b>By Payer Source</b> and the multi-payer architecture comes into sharp focus. <b>Private health insurance</b> paid $1,644.6 billion (<b>31.2%</b>, covering 214.3 million people), <b>Medicare</b> paid $1,118.0 billion (<b>21.2%</b>, 66.6 million enrollees), and <b>Medicaid</b> paid $931.7 billion (<b>17.7%</b>, 84.3 million enrollees). Direct household <b>out-of-pocket spending</b> was $556.6 billion (<b>10.5%</b>), down from nearly half of all health spending in 1960 before Medicare, Medicaid, and expansive employer insurance matured. Other third-party payers (VA, Defense, CHIP, workers&rsquo; comp) and public health/investment accounted for the remaining $1,027.7 billion (19.5%).</p>
+  <p>CMS actuaries projected national health spending to reach roughly <b>$5.7 trillion in 2025</b> (+7.3% growth). Over decades, the single decisive macro parameter is <b>excess cost growth</b> (health spending growth minus nominal GDP growth). Even a 1.0 percentage point annual excess lifts healthcare from 18.0% of GDP to 20.9% in 15 years and 23.1% in 25 years.</p>
   <aside class="sidebar">
     <p class="sb-k">Key accounting terms</p>
     <dl>
-      <div class="sb-row"><dt>NHE (National Health Expenditures)</dt><dd>CMS&rsquo;s official all-payer accounting of U.S. health spending across private insurance, Medicare, Medicaid, out-of-pocket payments, and public health.</dd></div>
-      <div class="sb-row"><dt>MEPS (Medical Expenditure Panel Survey)</dt><dd>Annual federal household survey run by AHRQ measuring how spending concentrates across individual patients.</dd></div>
-      <div class="sb-row"><dt>Power-law tail</dt><dd>A distribution where the extreme right tail dominates the average; compare <a href="/by-the-numbers/homelessness/#murray">Million-Dollar Murray</a> and <a href="/by-the-numbers/randomness/#tails">Heavy Tails</a>.</dd></div>
+      <div class="sb-row"><dt>NHE (National Health Expenditures)</dt><dd>CMS&rsquo;s official all-payer accounting of U.S. health spending, covering personal health care, insurance net cost, public health, research, and medical structures/equipment.</dd></div>
+      <div class="sb-row"><dt>Health Consumption Expenditures (HCE)</dt><dd>NHE minus medical research and capital structures/equipment (~$5.0T in 2024). OECD international per-capita comparisons use an HCE-aligned definition ($14,775 PPP in 2024).</dd></div>
+      <div class="sb-row"><dt>Excess cost growth</dt><dd>The percentage-point spread between annual per-capita health spending growth and annual per-capita GDP growth. From 1970 to 2010 it averaged roughly +2.0 to +2.4 points/yr before moderating in the 2010s.</dd></div>
     </dl>
   </aside>
+  <details class="aside"><summary>Derivation: GDP share compounding &amp; the tax-exclusion subsidy</summary>
+    <p>Let H<sub>0</sub> / Y<sub>0</sub> = s<sub>0</sub> = 0.180 be healthcare&rsquo;s initial share of nominal GDP. If health spending grows at rate g<sub>H</sub> and GDP grows at g<sub>Y</sub>, then the exact ratio after t years is s<sub>t</sub> = s<sub>0</sub> &times; [(1 + g<sub>H</sub>) / (1 + g<sub>Y</sub>)]<sup>t</sup>. Defining excess growth e = (1 + g<sub>H</sub>) / (1 + g<sub>Y</sub>) &minus; 1 yields s<sub>t</sub> = 18.0% &times; (1 + e)<sup>t</sup>.</p>
+    <p>Notice also why private insurance dominates the working-age ledger: employer-paid health premiums are excluded from federal income and payroll taxes (worth roughly $300B+ per year in foregone federal revenue), making a dollar of employer health benefit worth $1.30 to $1.50 in pre-tax wage equivalent for a middle-to-upper-bracket worker.</p>
+  </details>
 </div>
-<div class="tool">
-  <h3 class="ttl">The $5.3 trillion ledger &amp; GDP share</h3>
+<div class="tool" id="tLedger" aria-live="polite">
+  <h3 class="ttl">The $5.3 trillion ledger &amp; GDP trajectory</h3>
   <div class="res"><span class="big" id="lBig">20.9%</span><span class="tag">projected share of GDP</span></div>
-  <p class="sub" id="lSub">At +1.0%/yr excess growth over GDP for 15 years, healthcare moves from 18.0% to 20.9% of GDP ($17,965 per person in GDP-adjusted dollars).</p>
-  <div class="fig s"><svg id="lSvg" role="img" aria-label="Proportional breakdown of 2024 U.S. National Health Expenditures by category"></svg></div>
+  <p class="sub" id="lSub">At +1.0%/yr excess growth over GDP for 15 years, healthcare climbs from 18.0% to 20.9% of GDP ($17,965 per person in GDP-adjusted dollars).</p>
+  <div class="pre">
+    <button type="button" id="lViewSvc" aria-pressed="true">View: By Service</button>
+    <button type="button" id="lViewPay" aria-pressed="false">View: By Payer</button>
+  </div>
+  <div class="fig" style="height:78px"><svg id="lSvg" role="img" aria-label="Proportional breakdown of 2024 U.S. National Health Expenditures by service category or payer source"></svg></div>
+  <div class="leg" id="lLeg"><span><i class="sq" style="background:var(--c1)"></i>Hospitals: $1.63T (31.0%)</span><span><i class="sq" style="background:var(--c3)"></i>Physicians: $1.11T (21.0%)</span><span><i class="sq" style="background:var(--c5)"></i>Retail Rx: $467B (8.8%)</span><span><i class="sq" style="background:var(--c4)"></i>Admin &amp; Ins.: $422B (8.0%)</span><span><i class="sq" style="background:var(--muted)"></i>Other care: $1.65T (31.2%)</span></div>
+  <div class="fig s"><svg id="lTrendSvg" role="img" aria-label="Projected healthcare share of U.S. GDP over time under selected excess growth rate"></svg></div>
   <div class="ctl"><label for="lGrow">Excess growth over GDP</label><input id="lGrow" type="range" min="-0.5" max="3.0" step="0.1" value="1.0"><output id="lGrowO">+1.0%/yr</output></div>
   <div class="ctl"><label for="lYrs">Projection horizon</label><input id="lYrs" type="range" min="5" max="25" step="1" value="15"><output id="lYrsO">15 yrs</output></div>
+  <div class="pre">
+    <button type="button" data-l="1.0,15">CMS trend (+1.0%)</button>
+    <button type="button" data-l="2.2,15">1970&ndash;2010 pace (+2.2%)</button>
+    <button type="button" data-l="0.0,15">Flat GDP share (0.0%)</button>
+    <button type="button" data-l="1.8,20">Utilization surge (+1.8%)</button>
+  </div>
   <dl class="kv" id="lKv"></dl>
-  <p class="note">Baseline: 2024 CMS NHE ($5.278T, $15,474/person, 18.0% GDP). Excess growth multiplies GDP share as 18.0% &times; (1 + g)<sup>t</sup>.</p>
+  <p class="note"><b>Toy assumptions:</b> Anchored to 2024 CMS NHE historical release ($5,278.6B, 341.1M population, $15,474/person, 18.0% of GDP; stacked-bar category shares rounded to sum to 100.0%). Excess growth multiplies GDP share as 18.0% &times; (1 + e)<sup>t</sup> without modeling general-equilibrium crowd-out of non-health consumption.</p>
+  <p class="chk"><b>Check:</b> At +1.0%/yr for 15 years, 18.0% &times; 1.01<sup>15</sup> = 20.90% of GDP and $15,474 &times; 1.01<sup>15</sup> = $17,965 per capita in constant-GDP-share dollars. At +2.2%/yr for 15 years, GDP share hits 24.9%.</p>
 </div>
 </div></section>
 
-<!-- 2 -->
+<!-- 3: DEDUCTIBLES, COINSURANCE & THE CATASTROPHIC TAIL -->
+<section class="band" id="costshare"><div class="wrap two">
+<div>
+  <p class="part">Part 3 &middot; Deductibles, coinsurance &amp; the catastrophic tail</p>
+  <h2>Why consumer cost-sharing barely touches 80% of health dollars</h2>
+  <p>A recurring idea in health policy is &ldquo;skin in the game&rdquo;: give patients high deductibles and coinsurance so they shop for medical care the way they shop for cars or appliances. Insurance math reveals both why cost-sharing works on routine care and why it runs straight into a mathematical brick wall at the national level.</p>
+  <p>Every modern U.S. health insurance contract is a three-piece curve linking total annual medical bills (x) to what the patient pays out of pocket:</p>
+  <div class="eq">OOP(x) = min(x, D) + min(M &minus; D, c &times; max(0, x &minus; D))</div>
+  <p>Up to the <b>annual deductible D</b>, the patient pays 100 cents on the dollar (marginal price = $1.00). Between D and the <b>out-of-pocket maximum M</b>, the patient pays a <b>coinsurance rate c</b> (typically 20% to 40%). Once cumulative patient spending hits M (capped by federal ACA law at $9,200 for an individual in 2025), the insurer pays 100% of every remaining dollar: the patient&rsquo;s <b>marginal price drops to $0.00</b>.</p>
+  <h3>What the two gold-standard randomized experiments proved</h3>
+  <p>Two landmark randomized controlled trials measure how humans respond to those price zones:</p>
+  <ul>
+    <li><b>The RAND Health Insurance Experiment (1971 to 1982; Manning et al., <i>AER</i> 1987):</b> Randomly assigned nearly 6,000 people across plans ranging from free care (0% coinsurance) to 95% coinsurance with an income-capped stop-loss. The headline parameter became the bedrock of health economics: an <b>arc price elasticity of roughly &minus;0.20</b> (raising consumer price 10% cuts medical use about 2%). Free-care participants spent roughly 30% to 40% more than 95%-coinsurance participants. The catch: high-deductible patients cut back on <b>medically necessary care and unnecessary care at nearly the same rate</b>, and among low-income sicker enrollees, free care significantly improved blood pressure and vision.</li>
+    <li><b>The Oregon Health Insurance Experiment (2008 to 2013; Finkelstein et al., <i>QJE</i> 2012; Baicker et al., <i>NEJM</i> 2013):</b> When Oregon allocated limited Medicaid slots by lottery, winners increased total healthcare utilization by roughly 25% to 30% across primary care, prescriptions, and hospitalizations, virtually eliminated catastrophic out-of-pocket bills and medical collections, and cut rates of diagnosed depression by 30% (while showing no statistically significant short-term change in measured physical biomarkers like HbA1c or cholesterol over two years).</li>
+  </ul>
+  <p>In 2013, Aron-Dine, Einav, and Finkelstein pointed out a crucial twist in the RAND data: because insurance contracts are non-linear, a single &minus;0.20 elasticity cannot simply be applied to the whole $5.3 trillion healthcare bill. In KFF&rsquo;s 2025 Employer Health Benefits Survey, average employer premiums reached <b>$26,993 for family coverage</b> ($9,325 single) with an average single deductible of <b>$1,886</b>. Overlay that contract onto the calibrated MEPS 50/5 distribution in the simulator: <b>91% of all medical dollars are spent past the deductible</b>, and <b>55% of all dollars are spent past the out-of-pocket maximum trigger</b> ($22,456) by catastrophic patients whose marginal price is literally $0. Raising deductibles squeezes routine office visits while leaving inpatient trauma, ICU stays, and oncology virtually untouched.</p>
+  <aside class="sidebar">
+    <p class="sb-k">ACA Metal Tiers (Actuarial Value)</p>
+    <dl>
+      <div class="sb-row"><dt>Actuarial Value (AV)</dt><dd>The percentage of total average covered medical expenses paid by the insurance plan across a standard population (100% minus average patient OOP share).</dd></div>
+      <div class="sb-row"><dt>Bronze / Silver / Gold / Platinum</dt><dd>Statutory ACA tiers targeting roughly 60%, 70%, 80%, and 90% actuarial value respectively on the lower-mean under-65 commercial population. Lower premiums buy higher deductibles and coinsurance, not lower hospital prices.</dd></div>
+      <div class="sb-row"><dt>Spot vs. forward-looking price</dt><dd>A patient who knows in February that their chemotherapy will blow past a $6,000 OOP max by April faces an effective marginal price of $0 for every visit all year.</dd></div>
+    </dl>
+  </aside>
+  <details class="aside"><summary>Derivation: why an $8,000 deductible still leaves ~75% of spending untouched</summary>
+    <p>Let F(x) be the patient spending distribution with mean &mu;. Total out-of-pocket payments under a pure deductible D (with c = 0, M = D) equal E[min(X, D)] = &int;<sub>0</sub><sup>D</sup> (1 &minus; F(x)) dx. Because 50% of patients spend under $2,000, the survivor function 1 &minus; F(x) collapses rapidly as x moves from $0 to $5,000.</p>
+    <p>In the calibrated MEPS pool (&mu; = $15,474), setting D = $1,886 and c = 20% with M = $6,000 yields an average patient OOP of $2,524 (16.3% of total spend; plan AV = 83.7%). Even an aggressive ACA Bronze design ($7,500 deductible, 40% coinsurance, $9,200 OOP max) still leaves 72.8% of NHE-scaled dollars paid by the insurer, with 68% of all dollars sitting completely above the $11,750 OOP-max trigger.</p>
+  </details>
+</div>
+<div class="tool" id="tCostShare" aria-live="polite">
+  <h3 class="ttl">Deductible, coinsurance &amp; catastrophic tail simulator</h3>
+  <div class="res"><span class="big" id="cBig">83.7%</span><span class="tag">plan Actuarial Value (insurer share of spend)</span></div>
+  <p class="sub" id="cSub">Under a $1,886 deductible, 20% coinsurance, and $6,000 OOP max, 91% of all dollars sit past the deductible and 55% sit past the $22,456 OOP-max trigger ($0 marginal price).</p>
+  <div class="fig t"><svg id="cSvg" role="img" aria-label="Piecewise patient out-of-pocket cost curve against total annual medical bill showing deductible, coinsurance, and out-of-pocket maximum zones"></svg></div>
+  <div class="leg"><span><i style="background:var(--c2)"></i>Patient OOP bill</span><span><i style="background:var(--c1)"></i>Insurer payout</span><span><i class="sq" style="background:var(--c4);opacity:.16"></i>Price-sensitive zone</span></div>
+  <div class="ctl"><label for="cDed">Annual deductible (D)</label><input id="cDed" type="range" min="0" max="9200" step="1" value="1886"><output id="cDedO">$1,886</output></div>
+  <div class="ctl"><label for="cCoin">Coinsurance rate (c)</label><input id="cCoin" type="range" min="0" max="50" step="5" value="20"><output id="cCoinO">20%</output></div>
+  <div class="ctl"><label for="cMax">Out-of-pocket max (M)</label><input id="cMax" type="range" min="1500" max="9200" step="100" value="6000"><output id="cMaxO">$6,000</output></div>
+  <div class="ctl"><label for="cElas">RAND price elasticity</label><input id="cElas" type="range" min="-0.40" max="0.00" step="0.05" value="-0.20"><output id="cElasO">&minus;0.20</output></div>
+  <div class="pre">
+    <button type="button" data-c="1886,20,6000,-0.20">KFF 2025 Employer Avg</button>
+    <button type="button" data-c="7500,40,9200,-0.20">ACA Bronze design</button>
+    <button type="button" data-c="4800,30,8500,-0.20">ACA Silver design</button>
+    <button type="button" data-c="1500,20,5000,-0.20">ACA Gold design</button>
+    <button type="button" data-c="0,0,1500,-0.20">RAND Free Care</button>
+  </div>
+  <dl class="kv" id="cKv"></dl>
+  <p class="note"><b>Toy assumptions:</b> Evaluates OOP(x) across the calibrated 100-person NHE-scaled MEPS pool ($15,474 mean; note that ACA statutory metal-tier AVs of 60%/70%/80% are measured on the lower-mean under-65 commercial pool, so the same deductibles yield higher AVs here). Enforces M &ge; D. The RAND moral-hazard spend reduction applies the selected arc elasticity only to dollars below each patient&rsquo;s OOP-max trigger, assuming zero response on catastrophic dollars above M.</p>
+  <p class="chk"><b>Check:</b> Under RAND Free Care ($0 deductible, 0% coinsurance), AV = 100.0% and moral-hazard reduction = 0.0%. Under KFF 2025 ($1,886 ded / 20% / $6,000 max), a patient hits the $6,000 OOP max at $1,886 + ($4,114 / 0.20) = $22,456 in total billed care, producing 83.7% AV and an estimated &minus;4.7% RAND demand cut.</p>
+</div>
+</div></section>
+
+<!-- 4: PRICE x QUANTITY -->
 <section class="band alt" id="prices"><div class="wrap two">
 <div>
-  <p class="part">Part 2 &middot; Price &times; Quantity</p>
+  <p class="part">Part 4 &middot; Price &times; Quantity</p>
   <h2>&ldquo;It&rsquo;s the prices, stupid!&rdquo;</h2>
-  <p>Total healthcare spending per person is the area of a rectangle: <b>Quantity (Q)</b> of visits, scans, hospital stays, and prescriptions multiplied by the <b>Price (P)</b> paid for each one.</p>
+  <p>Total healthcare spending per person is the area of a rectangle: the physical <b>Quantity (Q)</b> of doctor visits, hospital bed-days, surgeries, imaging scans, and prescriptions multiplied by the <b>Unit Price (P)</b> paid for each one.</p>
   <div class="eq">Spend per capita = Quantity (Q) &times; Unit Price (P)</div>
-  <p>In a landmark 2003 <i>Health Affairs</i> study, updated in 2019, health economists Gerard Anderson, Uwe Reinhardt, Peter Hussey, and Varduhi Petrosyan decomposed U.S. spending against peer wealthy OECD countries (such as Germany, Switzerland, Canada, France, and Japan). Their finding upended the intuition that Americans simply consume far more medical care.</p>
-  <p>On physical volume, the United States sits <b>near or slightly below the peer median</b>: fewer annual physician visits per person and fewer hospital bed-days per capita (though higher imaging scans and certain specialist procedures). The rectangle is more than twice as large in total area because the vertical axis, unit prices for hospital stays, procedures, branded pharmaceuticals, and physician services, runs roughly <b>2&times; to 3&times; higher</b> than peer nations.</p>
-  <details class="aside"><summary>Why are U.S. unit prices so much higher?</summary><p>Three structural forces stack together: fragmented bargaining (hundreds of commercial insurers negotiate separately with consolidated hospital systems rather than via unified fee schedules), higher clinical salaries and medical-education debt, and higher prices for patent-protected drugs where federal payers historically faced restrictions on price negotiation.</p></details>
+  <p>In a landmark 2003 <i>Health Affairs</i> paper, updated in 2019 as a tribute to Uwe Reinhardt, health economists Gerard Anderson, Uwe Reinhardt, Peter Hussey, and Varduhi Petrosyan decomposed U.S. health spending against wealthy OECD peer nations (including Switzerland, Germany, the Netherlands, Austria, Sweden, France, Canada, the United Kingdom, and Japan). Their conclusion overturned the common assumption that Americans simply consume far more medical care.</p>
+  <p>On overall physical volume, the United States sits <b>near or slightly below the peer median</b>: Americans average roughly 4 physician visits per year versus 6 to 12 in Germany and Japan, and log fewer acute hospital bed-days per capita (though Americans receive more MRI/CT scans, knee replacements, and certain specialist interventions). According to Peterson-KFF&rsquo;s 2024 OECD comparison (using Purchasing Power Parity health consumption expenditures), the U.S. spent <b>$14,775 per capita</b> versus a <b>$7,860 comparable-country average</b>: nearly <b>1.9&times;</b> higher (and 2.0&times; on full NHE of $15,474).</p>
+  <p>Because the horizontal axis (Quantity) sits near 0.95&times; the peer benchmark, the vertical axis (Unit Price) carries essentially the entire gap, running roughly <b>2.0&times; to 2.5&times;</b> peer prices across hospital stays, outpatient procedures, specialist fees, and patent-protected pharmaceuticals.</p>
+  <details class="aside"><summary>Derivation: order-invariant logarithmic decomposition of P &times; Q</summary>
+    <p>When comparing Spend<sub>US</sub> = Q<sub>US</sub> &times; P<sub>US</sub> against Spend<sub>peer</sub> = Q<sub>0</sub> &times; P<sub>0</sub>, linear subtraction creates an interaction term: &Delta;S = P<sub>0</sub>&Delta;Q + Q<sub>0</sub>&Delta;P + &Delta;Q&Delta;P. Taking natural logarithms eliminates the interaction ambiguity cleanly:</p>
+    <p>ln(S<sub>US</sub> / S<sub>peer</sub>) = ln(Q<sub>US</sub> / Q<sub>0</sub>) + ln(P<sub>US</sub> / P<sub>0</sub>).</p>
+    <p>At Q = 0.95&times; and P = 1.98&times;, total log ratio is ln(1.881) = +0.632, composed of ln(0.95) = &minus;0.051 from lower volume and ln(1.98) = +0.683 from higher prices. Prices account for more than 100% of the net international spending gap because lower utilization slightly offsets them.</p>
+  </details>
+  <details class="aside"><summary>Why are U.S. unit prices roughly double peer nations?</summary>
+    <p>Four structural forces stack together: (1) fragmented insurer bargaining against consolidated local hospital systems rather than unified all-payer fee schedules (Part 5), (2) higher physician and nurse wages alongside higher U.S. median incomes and medical-school debt, (3) market-set launch prices for patented drugs (Part 6), and (4) higher administrative overhead embedded inside hospital and physician fee rates (Part 8).</p>
+  </details>
 </div>
-<div class="tool">
+<div class="tool" id="tPQ" aria-live="polite">
   <h3 class="ttl">2D Spend Area: Price (P) &times; Quantity (Q)</h3>
-  <div class="res"><span class="big" id="pBig">$15,465</span><span class="tag">per person / year</span></div>
-  <p class="sub" id="pSub">At 0.95&times; peer utilization and 2.23&times; peer unit prices, total area is 2.12&times; the $7,300 OECD peer median.</p>
-  <div class="fig t"><svg id="pSvg" role="img" aria-label="2D area rectangle comparing U.S. Price times Quantity spending against the OECD peer median rectangle"></svg></div>
+  <div class="res"><span class="big" id="pBig">$14,785</span><span class="tag">per person / year (PPP)</span></div>
+  <p class="sub" id="pSub">At 0.95&times; peer utilization and 1.98&times; peer unit prices, total area is 1.88&times; the $7,860 comparable-country average.</p>
+  <div class="fig t"><svg id="pSvg" role="img" aria-label="2D area rectangle comparing selected Price times Quantity spending against the OECD comparable country benchmark rectangle"></svg></div>
   <div class="ctl"><label for="pQ">Utilization (Q vs. peer)</label><input id="pQ" type="range" min="0.70" max="1.50" step="0.05" value="0.95"><output id="pQO">0.95&times;</output></div>
-  <div class="ctl"><label for="pP">Unit price (P vs. peer)</label><input id="pP" type="range" min="0.80" max="3.00" step="0.01" value="2.23"><output id="pPO">2.23&times;</output></div>
+  <div class="ctl"><label for="pP">Unit price (P vs. peer)</label><input id="pP" type="range" min="0.60" max="2.80" step="0.01" value="1.98"><output id="pPO">1.98&times;</output></div>
   <div class="pre">
-    <button type="button" data-p="0.95,2.23">U.S. actual</button>
-    <button type="button" data-p="1.00,1.00">OECD peer median</button>
-    <button type="button" data-p="1.25,1.00">High Q, peer P</button>
-    <button type="button" data-p="0.95,1.56">&minus;30% U.S. prices</button>
+    <button type="button" data-p="0.95,1.98">U.S. 2024 PPP ($14.8k)</button>
+    <button type="button" data-p="1.00,1.00">Peer average ($7.9k)</button>
+    <button type="button" data-p="1.30,0.65">Japan (High Q, Low P)</button>
+    <button type="button" data-p="0.95,1.35">Switzerland (High P peer)</button>
+    <button type="button" data-p="0.95,1.39">&minus;30% U.S. prices</button>
   </div>
   <dl class="kv" id="pKv"></dl>
-  <p class="note">Reference box = $7,300/person OECD high-income peer median (1.00&times; Q, 1.00&times; P). Area scales strictly as Q &times; P.</p>
+  <p class="note"><b>Toy assumptions:</b> Reference rectangle = $7,860/person (2024 Peterson-KFF / OECD comparable-country average, PPP health consumption). Area scales strictly as $7,860 &times; Q &times; P. Log attribution splits ln(Q&times;P) into pure price and quantity log components.</p>
+  <p class="chk"><b>Check:</b> At Q = 0.95 and P = 1.98, spend = $7,860 &times; 0.95 &times; 1.98 = $14,785 (matching the $14,775 2024 U.S. PPP figure within 0.1%). Cutting U.S. unit prices 30% to 1.39&times; lowers per-capita spend by $4,405.</p>
 </div>
 </div></section>
 
-<!-- 3 -->
+<!-- 5: HOSPITAL CHARGEMASTER & COMMERCIAL MULTIPLIER -->
+<section class="band" id="hospitals"><div class="wrap two">
+<div>
+  <p class="part">Part 5 &middot; Hospitals, market power &amp; the commercial multiplier</p>
+  <h2>Same bed, same surgeon, 2.5&times; the price</h2>
+  <p>Hospital care is the single biggest line item in American healthcare ($1.635 trillion, 31% of NHE), and it runs on one of the strangest pricing systems in modern economics: the exact same appendectomy, MRI, or knee replacement in the exact same room carries radically different prices depending on which card is in the patient&rsquo;s wallet.</p>
+  <p>In 2024, the RAND Corporation released <b>Round 5.1 of its Hospital Price Transparency Study</b> (Whaley, Kerber, Wang, Kofner, and Briscombe), analyzing $77.4 billion in commercial claims across more than 4,000 U.S. hospitals against what Medicare would have paid for the exact same clinical services at the exact same facilities:</p>
+  <ul>
+    <li><b>Overall commercial hospital prices averaged 254% of Medicare</b> (remarkably stable across rounds: 254% in 2018, 246% in 2020, 254% in 2022).</li>
+    <li><b>Inpatient hospital facility fees</b> averaged <b>254% of Medicare</b>; <b>outpatient hospital facility fees</b> ran even higher at <b>279% of Medicare</b>.</li>
+    <li><b>Associated physician/professional claims</b> averaged roughly <b>184% to 188% of Medicare</b>.</li>
+    <li><b>Extreme geographic dispersion:</b> State averages ranged from under 170% of Medicare (Arkansas) and under 200% (Massachusetts, Michigan, Mississippi, Rhode Island) to <b>over 300% of Medicare</b> in California, Delaware, Florida, Georgia, New York, South Carolina, West Virginia, and Wisconsin.</li>
+  </ul>
+  <p>Meanwhile, public payers sit at the opposite end of the spectrum. Federal Medicare sets administered Diagnosis-Related Group (DRG) prices, while Medicaid base plus supplemental payments (such as Disproportionate Share Hospital funds, tracked by MACPAC and KFF) often reimburse hospitals at roughly 75% to 90% of Medicare levels and roughly 88% to 90% of average reported hospital operating costs.</p>
+  <div class="eq">Blended Revenue = s<sub>com</sub>M<sub>com</sub> + s<sub>med</sub>(1.00) + s<sub>mcaid</sub>M<sub>mcaid</sub> + s<sub>unins</sub>(0.25)</div>
+  <h3>Consolidation vs. &ldquo;cost-shifting&rdquo;</h3>
+  <p>Why do commercial plans pay 254% of Medicare? Two competing hypotheses dominate the debate. Hospital associations argue <b>cost-shifting</b>: because Medicare and Medicaid pay below average hospital cost, hospitals must mark up commercial insurers to keep the doors open. Health economists point instead to <b>local market power</b>.</p>
+  <p>In <i>The Quarterly Journal of Economics</i> (2019), Zack Cooper, Stuart Craig, Martin Gaynor, and John Van Reenen analyzed commercial claims covering 28% of privately insured Americans. They found that <b>monopoly hospitals charge 12% to 15.3% more</b> than hospitals facing four or more local rivals, that mergers between hospitals within five miles raise prices by <b>over 6%</b>, and that regional commercial spending has a correlation of only <b>0.14</b> with regional Medicare spending (because commercial variation is driven by local price bargaining while Medicare variation is driven by volume).</p>
+  <p>Equally revealing, Austin Frakt&rsquo;s 2011 <i>Milbank Quarterly</i> review of the empirical evidence found that hospital cost-shifting is modest rather than dollar-for-dollar: when public reimbursement tightens, hospitals mostly respond by trimming operating costs, whereas hospitals with high local market concentration (high Herfindahl-Hirschman Index, HHI) charge steep commercial markups regardless of their Medicaid load.</p>
+  <aside class="sidebar">
+    <p class="sb-k">Hospital pricing terms</p>
+    <dl>
+      <div class="sb-row"><dt>Chargemaster (CDM)</dt><dd>A hospital&rsquo;s internal list-price catalog, often set at 400% to 1,000% of cost. Almost no insurer pays chargemaster rates, yet they anchor out-of-network bills and percentage-of-charge commercial contracts.</dd></div>
+      <div class="sb-row"><dt>HHI (Herfindahl-Hirschman Index)</dt><dd>Sum of squared market shares (0 to 10,000). Under DOJ/FTC guidelines, HHI above 1,800 signals a highly concentrated market; over 90% of U.S. metro hospital markets exceed 2,500.</dd></div>
+      <div class="sb-row"><dt>Maryland all-payer model</dt><dd>Since the 1970s, Maryland&rsquo;s HSCRC sets uniform hospital rates across Medicare, Medicaid, and commercial insurers, compressing commercial multipliers dramatically.</dd></div>
+    </dl>
+  </aside>
+  <details class="aside"><summary>Derivation: hospital break-even multiplier &amp; HHI bargaining leverage</summary>
+    <p>Normalize Medicare&rsquo;s payment for a standard DRG bundle to 1.00 ($10,000) and average hospital operating cost to C (say 1.05, meaning Medicare covers 95.2% of cost). With payer shares s<sub>com</sub>, s<sub>med</sub>, s<sub>mcaid</sub>, s<sub>unins</sub> summing to 1, the hospital&rsquo;s operating margin is (R<sub>blend</sub> &minus; C) / R<sub>blend</sub>.</p>
+    <p>Solving R<sub>blend</sub> = C for M<sub>com</sub> shows the pure break-even commercial multiplier needed just to cover public shortfalls: at 35% commercial, 45% Medicare, 16% Medicaid (0.80&times;), and 4% uninsured (0.25&times;), break-even requires only M<sub>com</sub> = (1.05 &minus; 0.45 &minus; 0.128 &minus; 0.010) / 0.35 = <b>1.32&times; Medicare (132%)</b>. Yet the actual national average is <b>254%</b>: the gap between 132% and 254% funds higher hospital cost structures, capital expansion, executive overhead, and surplus margins extracted through local bargaining power.</p>
+  </details>
+</div>
+<div class="tool" id="tHospital" aria-live="polite">
+  <h3 class="ttl">Hospital payer-mix &amp; commercial multiplier simulator</h3>
+  <div class="res"><span class="big" id="hoBig">148%</span><span class="tag">blended hospital revenue (% of Medicare)</span></div>
+  <p class="sub" id="hoSub">At RAND&rsquo;s 254% commercial multiplier and 35% commercial mix, blended revenue is 147.6% of Medicare ($14,760 per case), clearing 105% cost by +42.6 pts.</p>
+  <div class="fig t"><svg id="hoSvg" role="img" aria-label="Hospital reimbursement rates by payer relative to Medicare 100 percent baseline and operating cost threshold"></svg></div>
+  <div class="leg"><span><i class="sq" style="background:var(--c2)"></i>Commercial</span><span><i class="sq" style="background:var(--c3)"></i>Medicare (100%)</span><span><i class="sq" style="background:var(--c5)"></i>Medicaid</span><span><i class="sq" style="background:var(--c1)"></i>Blended revenue</span></div>
+  <div class="ctl"><label for="hoMult">Commercial rate (% Medicare)</label><input id="hoMult" type="range" min="120" max="360" step="1" value="254"><output id="hoMultO">254%</output></div>
+  <div class="ctl"><label for="hoShare">Commercial patient share</label><input id="hoShare" type="range" min="15" max="60" step="1" value="35"><output id="hoShareO">35%</output></div>
+  <div class="ctl"><label for="hoMcaid">Medicaid rate (% Medicare)</label><input id="hoMcaid" type="range" min="60" max="105" step="5" value="80"><output id="hoMcaidO">80%</output></div>
+  <div class="ctl"><label for="hoCost">Hospital cost (% Medicare)</label><input id="hoCost" type="range" min="90" max="140" step="1" value="105"><output id="hoCostO">105%</output></div>
+  <div class="pre">
+    <button type="button" data-ho="254,35,80,105">U.S. median (RAND 254%)</button>
+    <button type="button" data-ho="185,38,85,105">Competitive metro (185%)</button>
+    <button type="button" data-ho="315,35,80,120">Monopoly system (315%)</button>
+    <button type="button" data-ho="254,18,75,105">Safety-net (high Medicaid)</button>
+    <button type="button" data-ho="135,35,95,105">All-payer model (135%)</button>
+  </div>
+  <dl class="kv" id="hoKv"></dl>
+  <p class="note"><b>Toy assumptions:</b> Standard DRG case normalized to Medicare = 100% ($10,000). Remaining non-commercial volume splits as 68% Medicare, 26% Medicaid, and 6% uninsured/charity care (recovering 25% of Medicare). Break-even commercial multiplier solves for 0% operating margin at the selected cost level.</p>
+  <p class="chk"><b>Check:</b> At 35% commercial (254%), 44.2% Medicare (100%), 16.9% Medicaid (80%), and 3.9% uninsured (25%), blended revenue = 0.35(254) + 0.442(100) + 0.169(80) + 0.039(25) = 147.6% of Medicare, while break-even at 105% cost requires only 132%.</p>
+</div>
+</div></section>
+
+<!-- 6: DRUG PRICING, GROSS-TO-NET BUBBLE & PATENT CLIFF -->
+<section class="band alt" id="drugs"><div class="wrap two">
+<div>
+  <p class="part">Part 6 &middot; Pharmaceuticals, PBMs &amp; the patent cliff</p>
+  <h2>Two prices for one pill: the $356 billion gross-to-net bubble</h2>
+  <p>No corner of healthcare has more confusing price tags than prescription drugs. In the United States, a branded drug does not have one price; it has two wildly diverging prices separated by a labyrinth of middlemen called <b>Pharmacy Benefit Managers (PBMs)</b>.</p>
+  <p>A manufacturer sets a public list price called the <b>Wholesale Acquisition Cost (WAC)</b>. To secure favorable placement on an insurer&rsquo;s formulary (the list of covered drugs), the manufacturer negotiates confidential retrospective <b>rebates and administrative fees</b> back to the PBM, plus statutory discounts for Medicaid and 340B safety-net hospitals. According to Drug Channels Institute&rsquo;s 2025 analysis, total brand-name manufacturer gross-to-net reductions hit <b>$356 billion in 2024</b> (growing 7%, the slowest pace in a decade as federal scrutiny intensified). Meanwhile, IQVIA&rsquo;s 2025 <i>Understanding the Use of Medicines in the U.S.</i> report tracked a record <b>215 billion days of therapy</b> and over $600 billion in net medicine spending.</p>
+  <p>In July 2024 and January 2025, the Federal Trade Commission published two landmark interim staff reports documenting how the &ldquo;Big Three&rdquo; PBMs (CVS Caremark, Express Scripts, and OptumRx), vertically integrated with major insurers and specialty pharmacies, control roughly <b>80% of U.S. prescriptions</b>. Rebate-driven contracting produces two counterintuitive distortions:</p>
+  <ul>
+    <li><b>The list-price coinsurance trap:</b> When a patient is in their deductible or pays percentage coinsurance (say 25% on a specialty tier), their out-of-pocket share is typically calculated off the <b>undiscounted WAC list price</b>, not the insurer&rsquo;s net price. On a $1,000 list drug with a 50% rebate ($500 net), a 25% coinsurance patient pays <b>$250</b>, which is <b>50% of the actual net cost of the drug</b>, effectively cross-subsidizing the plan&rsquo;s general premiums.</li>
+    <li><b>Rebate walls:</b> Because PBM fees and rebate guarantees often scale with list prices and rebate percentages, a brand manufacturer can raise WAC from $800 to $1,000 while raising the rebate from 35% to 50%: the insurer&rsquo;s net price actually <i>drops</i> (from $520 to $500), the PBM books a bigger rebate headline, and the uninsured or coinsurance patient absorbs the $200 list-price hike.</li>
+  </ul>
+  <div class="eq">Effective Patient Share of Net Cost = (Coinsurance &times; WAC) &divide; [WAC &times; (1 &minus; Rebate)]</div>
+  <h3>The patent cliff: where competition actually works</h3>
+  <p>The flip side of U.S. drug pricing is one of the most competitive generic markets on Earth, created by the 1984 Hatch-Waxman Act. Over 90% of U.S. prescriptions are filled with generics, which account for a small fraction of total drug dollars. In an empirical FDA study (Conrad and Lutter, 2019), tracking Average Manufacturer Prices (AMP) as generic manufacturers enter after patent expiration shows a dramatic cliff:</p>
+  <ul>
+    <li><b>1 generic competitor:</b> price falls <b>39%</b> below the pre-generic brand price (31% on pharmacy invoice prices).</li>
+    <li><b>2 generic competitors:</b> price falls <b>54%</b> (44% invoice).</li>
+    <li><b>4 generic competitors:</b> price falls <b>79%</b> (73% invoice).</li>
+    <li><b>6 or more generic competitors:</b> price collapses by <b>more than 95%</b>.</li>
+  </ul>
+  <p>As the FTC&rsquo;s January 2025 specialty-generic report warned, however, complex biologics (biosimilars) and vertically integrated specialty pharmacies can blunt this cliff when PBMs steer volume toward higher-margin affiliated pharmacies or retain preferred placement for high-rebate originators.</p>
+  <details class="aside"><summary>Derivation: how a higher list price lowers insurer net cost while hurting patients</summary>
+    <p>Suppose a drug has list price L<sub>1</sub> = $800, rebate r<sub>1</sub> = 35%, and patient coinsurance c = 25% calculated on list price. Manufacturer net is $520; patient pays 0.25 &times; $800 = $200; insurer net payout is $520 &minus; $200 = $320.</p>
+    <p>Now raise the list price to L<sub>2</sub> = $1,000 and the rebate to r<sub>2</sub> = 50%. Manufacturer net falls slightly to $500. Patient pays 0.25 &times; $1,000 = $250 (+25% higher). Insurer net payout drops from $320 to $500 &minus; $250 = <b>$250</b> (a 22% savings for the plan). Only switching patient coinsurance to the point-of-sale net price (c &times; Net = $125) breaks this perverse incentive.</p>
+  </details>
+</div>
+<div class="tool" id="tDrug" aria-live="polite">
+  <h3 class="ttl">Drug gross-to-net waterfall &amp; patent-cliff simulator</h3>
+  <div class="res"><span class="big" id="dBig">48%</span><span class="tag" id="dTag">effective patient share of manufacturer net price</span></div>
+  <p class="sub" id="dSub">On a $1,000 WAC drug with a 48% rebate ($520 net), 25% list-price coinsurance charges the patient $250: nearly half the real net price of the medication.</p>
+  <div class="fig t"><svg id="dSvg" role="img" aria-label="Drug pricing waterfall from WAC list price to manufacturer net revenue alongside FDA generic competition price collapse curve"></svg></div>
+  <div class="leg"><span><i class="sq" style="background:var(--c3)"></i>Manufacturer net</span><span><i class="sq" style="background:var(--c4)"></i>PBM rebate &amp; spread</span><span><i class="sq" style="background:var(--c2)"></i>Patient OOP</span><span><i style="background:var(--c6)"></i>FDA generic cliff</span></div>
+  <div class="ctl"><label for="dWac">Monthly WAC list price</label><input id="dWac" type="range" min="200" max="3000" step="50" value="1000"><output id="dWacO">$1,000</output></div>
+  <div class="ctl"><label for="dReb">Gross-to-net rebate %</label><input id="dReb" type="range" min="0" max="75" step="1" value="48"><output id="dRebO">48%</output></div>
+  <div class="ctl"><label for="dCoin">Patient coinsurance %</label><input id="dCoin" type="range" min="0" max="40" step="5" value="25"><output id="dCoinO">25%</output></div>
+  <div class="ctl"><label for="dGen">Post-patent generic entrants</label><input id="dGen" type="range" min="0" max="6" step="1" value="0"><output id="dGenO">0 (Brand)</output></div>
+  <div class="pre">
+    <button type="button" id="dPosBtn" aria-pressed="false">Coinsurance basis: WAC List Price</button>
+    <button type="button" data-d="1000,48,25,0,0">Typical brand (48% rebate)</button>
+    <button type="button" data-d="1000,60,25,0,0">High-rebate insulin / GLP-1</button>
+    <button type="button" data-d="1000,48,25,0,1">POS net coinsurance</button>
+    <button type="button" data-d="1000,48,25,4,0">4 generics (FDA &minus;79%)</button>
+    <button type="button" data-d="1000,48,25,6,0">6+ generics (FDA &minus;95%)</button>
+  </div>
+  <dl class="kv" id="dKv"></dl>
+  <p class="note"><b>Toy assumptions:</b> On-patent brand assumes PBM retains 10% of gross rebate (passing 90% to plan sponsor) plus a $25 dispensing/supply margin; total net drug spend equals manufacturer net [WAC &times; (1 &minus; Rebate)] + PBM retained rebate (10% of gross rebate) + $25 dispensing margin ($593 at defaults). Post-patent generic prices follow FDA Conrad &amp; Lutter (2019) AMP benchmarks (1 = &minus;39%, 2 = &minus;54%, 3 = &minus;68%, 4 = &minus;79%, 5 = &minus;88%, 6+ = &minus;95%) with zero brand rebate.</p>
+  <p class="chk"><b>Check:</b> At $1,000 WAC, 48% rebate, and 25% coinsurance on list price, patient pays $250 against $520 manufacturer net (48.1% of net). Toggling to point-of-sale net coinsurance cuts patient OOP to $130 (25.0%). Adding 4 generics drops monthly price to $210.</p>
+</div>
+</div></section>
+
+<!-- 7: RISK POOLING & ADVERSE SELECTION -->
 <section class="band" id="spiral"><div class="wrap two">
 <div>
-  <p class="part">Part 3 &middot; Risk pooling &amp; adverse selection</p>
+  <p class="part">Part 7 &middot; Risk pooling &amp; adverse selection</p>
   <h2>How an insurance pool enters a death spiral</h2>
-  <p>Because the top 5% of patients generate nearly half of all medical claims, insurance only stays affordable when healthy people and sick people share the same risk pool. Break that shared pool, and a feedback loop takes over.</p>
-  <p>In 1995, Harvard University changed how it subsidized employee health plans. Previously, Harvard paid a proportional share of each plan&rsquo;s cost. In 1995 it switched to a <b>fixed dollar contribution</b>, making employees pay the full marginal difference if they chose the generous Preferred Provider Organization (PPO) over cheaper HMOs.</p>
-  <p>Economists David Cutler and Sarah Reber (1998) tracked what happened next. Younger, healthier employees noticed the higher PPO price and moved to HMOs. That left an older, sicker group inside the PPO, forcing its premium higher the following year. Higher premiums drove out the next wave of healthy members. Within <b>three years</b>, the generous PPO collapsed completely.</p>
-  <div class="eq">Premium<sub>t+1</sub> = Average Claim of Remaining Pool<sub>t</sub> &nbsp;&rarr;&nbsp; Healthy Exit &nbsp;&rarr;&nbsp; Higher Premium<sub>t+2</sub></div>
-  <p>This is why almost every functioning health insurance market relies on either broad automatic pooling (large employers, Medicare, national pools) or <b>risk-adjustment transfers</b> that move money from plans enrolling unusually healthy people to plans enrolling sicker patients.</p>
+  <p>Because the top 5% of patients generate nearly half of all medical claims, insurance only stays affordable when healthy people and sick people remain inside the same risk pool. Break that shared pool under voluntary choice, and an algebraic feedback loop takes over.</p>
+  <p>In 1995, Harvard University changed how it subsidized employee health plans. Previously, Harvard paid a proportional share of each plan&rsquo;s premium. In 1995 it switched to a <b>fixed dollar contribution</b>, requiring employees to pay 100% of the marginal difference if they chose the generous Preferred Provider Organization (PPO) over cheaper HMOs.</p>
+  <p>Economists David Cutler and Sarah Reber (<i>Quarterly Journal of Economics</i>, 1998) tracked the aftermath. Younger, healthier workers saw the wider PPO price tag and shifted to HMOs. Their exit raised the average claim of the older, sicker members left behind, forcing the PPO&rsquo;s premium sharply higher the next year. Higher premiums chased away the next wave of healthy enrollees. Within <b>three years</b>, Harvard&rsquo;s generous PPO collapsed completely.</p>
+  <div class="eq">Premium<sub>t+1</sub> = E[Claim | Remaining Pool<sub>t</sub>] &nbsp;&rarr;&nbsp; Healthy Exit &nbsp;&rarr;&nbsp; Higher Premium<sub>t+2</sub></div>
+  <h3>The Einav-Finkelstein-Cullen geometry of selection markets</h3>
+  <p>In standard markets for apples or laptops, a firm&rsquo;s cost per unit does not depend on <i>who</i> buys the product. In 2010 (<i>QJE</i>), Liran Einav, Amy Finkelstein, and Mark Cullen formalized why insurance breaks standard supply-and-demand diagrams: as an insurer lowers its price to attract more buyers, the marginal new enrollees are progressively <b>healthier</b>, so both the <b>marginal cost curve (MC)</b> and the <b>average cost curve (AC)</b> slope <i>downward</i>.</p>
+  <p>Because competitive insurers must price at average cost (P = AC) to break even, and AC always sits strictly above MC when healthier buyers enter last, private markets systematically under-insure healthy people. If willingness to pay falls below AC at every enrollment share, the market unravels completely to zero enrollment.</p>
+  <p>Every functioning health insurance system prevents unraveling using at least one of three stabilizers: (1) <b>automatic broad pooling</b> (universal national pools, Medicare, or large employers subsidizing 70% to 85% of premiums), (2) <b>income-linked subsidies and coverage mandates</b>, or (3) <b>risk-adjustment transfers</b> (like the ACA&rsquo;s HHS-HCC program, which scores every enrollee&rsquo;s diagnoses and transfers cash from plans with unusually healthy members to plans with sicker patients).</p>
+  <details class="aside"><summary>Derivation: equilibrium stability condition under risk adjustment</summary>
+    <p>Let healthy share be h<sub>t</sub> with expected claim C<sub>H</sub> = $3,200 and high-need share be (1 &minus; h<sub>t</sub>) with claim C<sub>S</sub> = $24,000. Raw community-rated premium is P<sub>raw</sub>(h) = C<sub>S</sub> &minus; h(C<sub>S</sub> &minus; C<sub>H</sub>). A risk-adjustment system with transfer intensity &tau; &isin; [0, 1] rebates fraction &tau; of the pool&rsquo;s excess risk relative to the population benchmark P<sub>0</sub> = $8,400:</p>
+    <p>P<sub>eff</sub>(h) = P<sub>0</sub> + (1 &minus; &tau;)(P<sub>raw</sub>(h) &minus; P<sub>0</sub>).</p>
+    <p>The feedback slope dP<sub>eff</sub>/dh shrinks by factor (1 &minus; &tau;). Once &tau; approaches 0.75 to 0.85, losing a healthy enrollee barely budges the plan&rsquo;s effective premium, cutting the loop gain below 1 and stabilizing the equilibrium.</p>
+  </details>
 </div>
-<div class="tool">
-  <h3 class="ttl">8-year adverse selection simulator</h3>
+<div class="tool" id="tSpiral" aria-live="polite">
+  <h3 class="ttl">8-year adverse selection &amp; risk-adjustment simulator</h3>
   <div class="res"><span class="big" id="sBig">$21,320</span><span class="tag">Year 8 PPO premium</span></div>
   <p class="sub" id="sSub">Healthy enrollment falls from 75% to 13% as premiums climb from $8,400 to $21,320: a textbook death spiral.</p>
   <div class="fig"><svg id="sSvg" role="img" aria-label="8-year line chart showing PPO premium climbing and healthy enrollee share collapsing under adverse selection"></svg></div>
-  <div class="leg"><span><i style="background:var(--c2)"></i>PPO annual premium</span><span><i style="background:var(--c6)"></i>Healthy share in PPO</span></div>
+  <div class="leg"><span><i style="background:var(--c2)"></i>PPO annual premium</span><span><i style="background:var(--c6)"></i>Healthy share in PPO (%)</span></div>
   <div class="ctl"><label for="sSubS">Employer gap subsidy</label><input id="sSubS" type="range" min="0" max="90" step="5" value="0"><output id="sSubSO">0%</output></div>
   <div class="ctl"><label for="sSens">Healthy price mobility</label><input id="sSens" type="range" min="0.4" max="2.0" step="0.1" value="1.0"><output id="sSensO">1.0&times;</output></div>
+  <div class="ctl"><label for="sTau">Risk-adjustment transfer (&tau;)</label><input id="sTau" type="range" min="0" max="90" step="5" value="0"><output id="sTauO">0% (OFF)</output></div>
   <div class="pre">
-    <button type="button" id="sAdjBtn" aria-pressed="false">Risk-adjustment transfer: OFF</button>
     <button type="button" data-s="0,1.0,0">Harvard 1995 (spiral)</button>
     <button type="button" data-s="75,1.0,0">75% proportional subsidy</button>
+    <button type="button" data-s="0,1.0,80">ACA risk adjustment (80%)</button>
+    <button type="button" data-s="0,1.6,0">High-mobility exchange</button>
   </div>
   <dl class="kv" id="sKv"></dl>
-  <p class="note">Starts with 75% healthy ($3,200/yr claim) and 25% high-need ($24,000/yr claim; blended $8,400) vs. $5,400 HMO benchmark. Toggle risk adjustment to see how transfers halt the spiral.</p>
+  <p class="note"><b>Toy assumptions:</b> Starts with 750 healthy enrollees ($3,200/yr claim) and 250 high-need enrollees ($24,000/yr claim; Year 1 blended premium $8,400) competing against a $5,400 HMO benchmark. Healthy enrollees exit each year once their out-of-pocket gap above the HMO exceeds $1,600. Risk adjustment reimburses fraction &tau; of claims above the $8,400 population mean.</p>
+  <p class="chk"><b>Check:</b> At 0% subsidy and 0% risk adjustment, healthy share drops from 75% to 13% and premiums jump +154% to $21,320. Enabling 80% risk adjustment holds Year 8 premium to $9,404 with 51% healthy share.</p>
 </div>
 </div></section>
 
-<!-- 4 -->
+<!-- 8: BILLING FRICTION & ACA MLR -->
 <section class="band alt" id="admin"><div class="wrap two">
 <div>
-  <p class="part">Part 4 &middot; Billing friction</p>
+  <p class="part">Part 8 &middot; Billing friction &amp; the ACA 80/85 rule</p>
   <h2>The hidden tax of multi-payer fragmentation</h2>
-  <p>Every medical encounter in the United States navigates a maze of contracts: commercial insurers with thousands of plan designs, pharmacy benefit managers, Medicare fee-for-service, Medicare Advantage, Medicaid managed care, and uninsured self-pay billing. Each layer requires prior authorization, medical coding, claims scrubbing, and denial appeals.</p>
-  <p>Official CMS accounts measure <b>insurer and government program administration</b> at roughly <b>8%</b> of total spending (~$1,238 per person). That line item does not count the billing staff, revenue-cycle software, and clinician charting time spent inside hospitals and doctor offices to submit and contest claims.</p>
-  <p>Peer-reviewed studies <span class="flag">Estimate range</span> (such as Cutler &amp; Ly 2011 and Himmelstein et al. 2020) estimate that adding provider-side billing brings total U.S. billing and insurance administration to roughly <b>15% to 25%</b> of healthcare spending, compared with roughly <b>5% to 10%</b> in countries that run either unified single-payer systems (Canada) or standardized multi-payer electronic billing rules (Germany, the Netherlands).</p>
+  <p>Every clinical encounter in the United States navigates a maze of heterogeneous contracts: hundreds of commercial insurers running thousands of benefit designs, PBMs with custom formularies, traditional Medicare, Medicare Advantage, Medicaid managed care, and uninsured self-pay billing. Each layer adds eligibility checks, prior authorization, ICD-10 and CPT coding, claims scrubbing, and denial appeals.</p>
+  <p>Official CMS national accounts report <b>insurer net cost and government program administration</b> at roughly <b>8% of NHE</b> (~$1,238 per person). That accounting line captures insurance company overhead and profit, but it misses the entire administrative apparatus sitting inside hospitals, clinics, and physician practices.</p>
+  <p>Three peer-reviewed benchmarks bracket the true scale <span class="flag">Estimate range</span>:</p>
+  <ul>
+    <li><b>Cutler &amp; Ly (<i>Journal of Economic Perspectives</i>, 2011):</b> Showed that U.S. hospitals employ significantly more administrative staff per bed than Canadian hospitals, and U.S. insurance overhead runs multiples above peer systems.</li>
+    <li><b>Tseng, Kaplan, Richman, Shah &amp; Schulman (<i>JAMA</i>, 2018):</b> Using time-driven activity-based costing at a major academic medical center, measured direct physician billing and insurance-related (BIR) costs of <b>$20 per primary care visit (13 minutes of staff and clinician time)</b> scaling up to <b>$215 per inpatient surgical procedure (100 minutes)</b>.</li>
+    <li><b>Himmelstein, Campbell &amp; Woolhandler (<i>Annals of Internal Medicine</i>, 2020):</b> Applying the broadest cross-sector definition (insurers plus hospital, physician, nursing home, and home-care administration), estimated total U.S. administrative spending at <b>34.2% of NHE</b> ($2,497 per capita; $812B in 2017) compared with <b>17.0% in Canada</b>, a 17.2-point structural gap. Narrower billing-only studies place U.S. BIR overhead around 15% to 20% versus 6% to 10% in standardized peer nations (such as Canada, Germany, or the Netherlands).</li>
+  </ul>
+  <h3>The ACA Medical Loss Ratio (80/85%) paradox</h3>
+  <p>The 2010 Affordable Care Act imposed a statutory <b>Medical Loss Ratio (MLR)</b> floor: insurers must spend at least <b>80%</b> of premium dollars on medical claims and quality improvement in individual and small-group plans, and at least <b>85%</b> in large-group plans, or rebate the excess to enrollees. Self-insured employer plans are exempt.</p>
+  <div class="eq">Max Insurer Gross Margin = [(1 &minus; MLR) / MLR] &times; Total Medical Claims</div>
+  <p>Notice the subtle arithmetic trap hidden inside that ratio. Under an 85% large-group MLR cap, an insurer&rsquo;s maximum allowed non-claims retention equals <code>(0.15 / 0.85) = 17.65%</code> of paid claims. If hospital and drug claims rise by 20%, the insurer&rsquo;s maximum permitted dollar margin also rises by 20%. Percentage caps limit excessive margins on a fixed pie, yet they weaken a commercial insurer&rsquo;s profit motive to wage bruising contract wars against high-priced hospital systems (and create an incentive to acquire clinics and PBMs whose affiliated revenues count as &ldquo;medical claims&rdquo;).</p>
+  <details class="aside"><summary>Derivation: narrow BIR vs. broad administrative accounting</summary>
+    <p>Why does one study cite 15% while Himmelstein et al. cite 34.2%? Both measure real dollars, but they draw different boundaries. Narrow <b>billing and insurance-related (BIR)</b> estimates isolate only claim submission, coding, prior authorization, and payer overhead (~8% insurer + 7% to 12% provider BIR = 15% to 20%). Broad administrative studies also include general hospital management, HR, IT, compliance, and scheduling, which exist in every country (explaining why Canada&rsquo;s broad share is 17.0%, not 0%). The excess U.S. gap sits near 9 to 17 percentage points across both methodologies.</p>
+  </details>
 </div>
-<div class="tool">
-  <h3 class="ttl">Administrative overhead per person</h3>
-  <div class="res"><span class="big" id="aBig">$2,321</span><span class="tag">admin per person / year (15%)</span></div>
-  <p class="sub" id="aSub">Combining 8.0% insurer admin ($1,238) and 7.0% provider billing ($1,083) totals $791B/yr nationwide: $1,393 above a 6% standardized benchmark.</p>
+<div class="tool" id="tAdmin" aria-live="polite">
+  <h3 class="ttl">Administrative overhead &amp; ACA MLR margin explorer</h3>
+  <div class="res"><span class="big" id="aBig">$2,321</span><span class="tag" id="aTag">admin per person / year (15.0%)</span></div>
+  <p class="sub" id="aSub">Combining 8.0% insurer admin ($1,238) and 7.0% provider billing ($1,083) totals $792B/yr nationwide: $1,393/person above a 6% standardized benchmark.</p>
   <div class="rows" id="aRows"></div>
-  <div class="ctl"><label for="aIns">Insurer &amp; plan admin</label><input id="aIns" type="range" min="2" max="12" step="0.5" value="8"><output id="aInsO">8.0%</output></div>
-  <div class="ctl"><label for="aProv">Provider billing overhead</label><input id="aProv" type="range" min="2" max="14" step="0.5" value="7"><output id="aProvO">7.0%</output></div>
+  <div class="ctl"><label for="aIns">Insurer &amp; plan admin</label><input id="aIns" type="range" min="2" max="15" step="0.5" value="8"><output id="aInsO">8.0%</output></div>
+  <div class="ctl"><label for="aProv">Provider billing &amp; admin</label><input id="aProv" type="range" min="2" max="26" step="0.5" value="7"><output id="aProvO">7.0%</output></div>
+  <div class="ctl"><label for="aClaim">Underlying claim level</label><input id="aClaim" type="range" min="80" max="140" step="5" value="100"><output id="aClaimO">100% ($8,000)</output></div>
   <div class="pre">
-    <button type="button" data-a="8,7">U.S. mid estimate (15%)</button>
-    <button type="button" data-a="8,12">U.S. high estimate (20%)</button>
-    <button type="button" data-a="3,3">Standardized benchmark (6%)</button>
+    <button type="button" data-a="8,7,100">U.S. narrow BIR (15%)</button>
+    <button type="button" data-a="8,12,100">U.S. high BIR (20%)</button>
+    <button type="button" data-a="9,25,100">Himmelstein broad (34%)</button>
+    <button type="button" data-a="3,14,100">Canada broad (17%)</button>
+    <button type="button" data-a="3,3,100">Standardized BIR (6%)</button>
   </div>
   <dl class="kv" id="aKv"></dl>
-  <p class="note">Applied to $15,474 per capita &times; 341M U.S. population ($5.278T). Provider billing share is harder to isolate cleanly than insurer admin and varies across studies.</p>
+  <p class="note"><b>Toy assumptions:</b> Per-capita overhead applies selected shares to $15,474 NHE &times; 341.1M residents ($5.278T). The ACA 85% large-group MLR readout illustrates maximum permitted insurer dollar retention per enrollee on an $8,000 baseline commercial claim book scaled by the claim-level slider.</p>
+  <p class="chk"><b>Check:</b> At 8.0% insurer + 7.0% provider = 15.0%, overhead equals $2,321/person ($792B/yr). Under the 85% MLR cap, raising claims 20% from $8,000 to $9,600 lifts the insurer&rsquo;s max allowed retention from $1,412 to $1,694 (+20%).</p>
 </div>
 </div></section>
 
-<!-- 5 -->
+<!-- 9: BAUMOL'S COST DISEASE -->
 <section class="band" id="baumol"><div class="wrap two">
 <div>
-  <p class="part">Part 5 &middot; Baumol&rsquo;s cost disease</p>
+  <p class="part">Part 9 &middot; Baumol&rsquo;s cost disease</p>
   <h2>Why healthcare rises as a share of GDP even with zero waste</h2>
-  <p>Even if a country eliminated every billing error and set fair prices tomorrow, healthcare would still absorb a larger fraction of GDP decade after decade. Economists William Baumol and William Bowen explained why in 1966 using a string quartet: it took four musicians forty minutes to play a Beethoven quartet in 1825, and it takes four musicians forty minutes today.</p>
-  <p>Manufacturing, software, and semiconductors compound output per worker-hour by 2% to 4% every year. Bedside nursing, surgery, physical therapy, and psychiatric care are fundamentally human-time intensive, so their measured productivity rises much more slowly (roughly 0.5% per year). Yet hospitals compete in the exact same labor market as tech and industry: if nurses&rsquo; wages do not rise alongside economy-wide wages, people stop becoming nurses.</p>
+  <p>Even if a country eliminated every billing error, abolished PBM rebates, and set transparent hospital rates tomorrow, healthcare would still absorb a rising share of GDP decade after decade. Economists William Baumol and William Bowen (1966) and Baumol (<i>American Economic Review</i>, 1967; <i>The Cost Disease</i>, 2012) explained why using a Beethoven string quartet: it took four musicians forty minutes to perform it in 1825, and it takes four musicians forty minutes today.</p>
+  <p>Semiconductors, software, logistics, and manufacturing compound output per worker-hour by 2% to 4% every year. Bedside nursing, physical therapy, emergency medicine, and psychotherapy are intrinsically human-time intensive, so their measured labor productivity grows far more slowly (roughly 0.5% per year). Yet hospitals hire from the exact same national labor market as technology and manufacturing: if nurses&rsquo; and clinicians&rsquo; wages do not rise alongside economy-wide wages, talented workers leave medicine.</p>
   <div class="eq">Relative Care Price<sub>t</sub> = [(1 + g<sub>goods</sub>) / (1 + g<sub>care</sub>)]<sup>t</sup></div>
-  <p>Hold physical quantities completely fixed, and the math is relentless: the relative price of human care climbs every year, pulling healthcare&rsquo;s share of GDP upward from 18% toward 28% over 30 years. Baumol&rsquo;s reassuring flip side: rising healthcare GDP share is partly a <b>byproduct of getting richer</b>. Because food, electronics, and manufactured goods become dramatically cheaper in hours of labor, society can afford both more goods and more care.</p>
+  <p>When Jochen Hartwig tested Baumol&rsquo;s unbalanced-growth model across 19 OECD countries in the <i>Journal of Health Economics</i> (2008), he found strong empirical support across single-payer and multi-payer systems alike: economy-wide wage growth outpacing health-sector productivity pushes up healthcare&rsquo;s nominal GDP share everywhere.</p>
+  <h3>The reassuring paradox: why 28% of GDP still leaves households richer</h3>
+  <p>Hold physical utilization completely fixed (zero extra visits, zero aging), set goods productivity at 2.5%/yr and care productivity at 0.5%/yr, and the relative price of care climbs by <b>1.81&times; over 30 years</b>, pulling U.S. healthcare from 18.0% to <b>28.4% of GDP</b>. Add even modest real volume growth (+0.6%/yr for aging demographics and new therapies), and healthcare crosses <b>32% of GDP</b>.</p>
+  <p>Does that mean society goes bankrupt? Baumol&rsquo;s crucial insight is the exact opposite: rising healthcare GDP share is a <b>mathematical consequence of getting dramatically richer in physical goods</b>. Because televisions, food, clothing, and compute plummet in hours of labor required to produce them, a smaller fraction of the workforce produces far more physical abundance, freeing labor and nominal income to buy more healthcare. In the 30-year baseline, even as healthcare absorbs +10.4 percentage points more of nominal GDP, <b>real non-healthcare goods consumed per worker still rises 1.83&times;</b>.</p>
+  <details class="aside"><summary>Derivation: two-sector nominal GDP share vs. real goods abundance</summary>
+    <p>Consider a two-sector economy with total labor normalized to 1, producing Goods (G) and Care (C) with labor productivities A<sub>G</sub>(t) = (1 + g<sub>m</sub>)<sup>t</sup> and A<sub>C</sub>(t) = (1 + g<sub>c</sub>)<sup>t</sup>. Competitive labor mobility equalizes nominal wages w(t) across sectors, so unit prices satisfy P<sub>C</sub>(t) / P<sub>G</sub>(t) = A<sub>G</sub>(t) / A<sub>C</sub>(t) = R<sup>t</sup> where R = (1 + g<sub>m</sub>)/(1 + g<sub>c</sub>).</p>
+    <p>If real care volume relative to real goods grows at factor V<sup>t</sup> = (1 + g<sub>v</sub>)<sup>t</sup>, then nominal care share of GDP is s(t) = s<sub>0</sub>(RV)<sup>t</sup> / [(1 &minus; s<sub>0</sub>) + s<sub>0</sub>(RV)<sup>t</sup>]. Because wages equal P<sub>G</sub>A<sub>G</sub>, real non-health goods per worker equal (1 &minus; s(t)) &times; A<sub>G</sub>(t). Relative to Year 0, real goods per worker scale by [(1 &minus; s(t)) / (1 &minus; s<sub>0</sub>)] &times; (1 + g<sub>m</sub>)<sup>t</sup> = (0.716 / 0.820) &times; 2.098 = <b>1.83&times;</b> even while nominal healthcare climbs to 28.4% of GDP.</p>
+  </details>
 </div>
-<div class="tool">
-  <h3 class="ttl">30-year productivity divergence</h3>
+<div class="tool" id="tBaumol" aria-live="polite">
+  <h3 class="ttl">30-year Baumol productivity &amp; abundance simulator</h3>
   <div class="res"><span class="big" id="bBig">28.4%</span><span class="tag">care share of GDP at Year 30</span></div>
-  <p class="sub" id="bSub">With goods productivity at 2.5%/yr and care at 0.5%/yr, care moves +10.4 pts of GDP with zero extra utilization, while goods output per worker still grows 2.10&times;.</p>
-  <div class="fig"><svg id="bSvg" role="img" aria-label="30-year dual curve showing goods productivity growing rapidly while care share of GDP rises due to Baumol cost disease"></svg></div>
-  <div class="leg"><span><i style="background:var(--c2)"></i>Healthcare GDP share (%)</span><span><i style="background:var(--c3)"></i>Goods productivity (index)</span></div>
+  <p class="sub" id="bSub">With goods productivity at 2.5%/yr and care at 0.5%/yr, care rises +10.4 pts of GDP with zero extra volume, yet real non-health goods per worker still grow 1.83&times;.</p>
+  <div class="fig"><svg id="bSvg" role="img" aria-label="30-year dual curve showing healthcare nominal GDP share rising while real non-health goods consumption per worker still grows"></svg></div>
+  <div class="leg"><span><i style="background:var(--c2)"></i>Healthcare GDP share (%)</span><span><i style="background:var(--c3)"></i>Real non-health goods / worker</span></div>
   <div class="ctl"><label for="bGm">Goods productivity growth</label><input id="bGm" type="range" min="1.0" max="4.0" step="0.1" value="2.5"><output id="bGmO">2.5%/yr</output></div>
   <div class="ctl"><label for="bGc">Care productivity growth</label><input id="bGc" type="range" min="0.0" max="2.5" step="0.1" value="0.5"><output id="bGcO">0.5%/yr</output></div>
+  <div class="ctl"><label for="bGv">Real care volume growth</label><input id="bGv" type="range" min="0.0" max="1.5" step="0.1" value="0.0"><output id="bGvO">0.0%/yr</output></div>
+  <div class="pre">
+    <button type="button" data-b="2.5,0.5,0.0">Classic Baumol (2.5% vs 0.5%)</button>
+    <button type="button" data-b="2.5,0.5,0.6">Aging + new tech (+0.6% vol)</button>
+    <button type="button" data-b="2.5,1.5,0.0">AI lifts care prod (1.5%)</button>
+    <button type="button" data-b="2.0,2.0,0.0">Balanced growth (2% vs 2%)</button>
+  </div>
   <dl class="kv" id="bKv"></dl>
-  <p class="note">Starts from 2024 U.S. 18.0% healthcare GDP share with fixed real quantity ratio and economy-wide wage growth tracking goods productivity.</p>
+  <p class="note"><b>Toy assumptions:</b> Two-sector closed economy starting at 2024 U.S. 18.0% healthcare GDP share with equalized cross-sector wages. Real non-health goods per worker tracks [(1 &minus; s<sub>t</sub>)/(1 &minus; 0.18)] &times; (1 + g<sub>m</sub>)<sup>t</sup>.</p>
+  <p class="chk"><b>Check:</b> At g<sub>m</sub> = 2.5%, g<sub>c</sub> = 0.5%, g<sub>v</sub> = 0.0%, relative care price hits (1.025/1.005)<sup>30</sup> = 1.81&times;, nominal GDP share hits 28.4%, and real non-health goods per worker climbs 1.83&times;. At balanced growth (2.0% vs 2.0%), GDP share stays flat at 18.0%.</p>
 </div>
 </div></section>
 
-<!-- 6 -->
+<!-- 10: PRACTICE -->
 <section class="band alt" id="practice"><div class="wrap">
-  <p class="part">Part 6 &middot; Practice</p>
-  <h2>Three quick estimates</h2>
+  <p class="part">Part 10 &middot; Practice</p>
+  <h2>Five quick quantitative estimates</h2>
   <div class="grid3">
-    <details class="pq"><summary>If you raised every American&rsquo;s annual deductible to $3,000, what share of national health dollars would patients pay out of pocket?</summary><p>Only about <b>12%</b> in a representative MEPS pool! Roughly <b>88%</b> of all healthcare dollars sit in the extreme right tail (hospitalizations, cancer care, trauma, chronic illness) far above any household deductible.</p></details>
-    <details class="pq"><summary>Suppose every retail prescription drug in the U.S. became 100% free tomorrow. How much would total $5.3T healthcare spending drop?</summary><p>Retail prescription drugs are <b>8.8% ($467B)</b> of National Health Expenditures. Cutting them to zero would reduce total spending from $5.28T to ~$4.81T (~16.4% of GDP), still well above peer nations because hospital care (31%) and physician services (21%) dominate the ledger.</p></details>
-    <details class="pq"><summary>Why can healthcare climb from 18% to 28% of GDP over 30 years without Americans seeing a doctor any more often?</summary><p>Baumol&rsquo;s cost disease: when goods productivity grows 2 percentage points faster than bedside-care productivity each year while wages rise together across the labor market, relative care prices compound by ~1.8&times; over 30 years.</p></details>
+    <details class="pq"><summary>1. If every American faced a $3,000 annual deductible, what share of national health dollars would patients pay out of pocket?</summary><p>Only about <b>12.5%</b> in a representative MEPS pool. Roughly <b>87.5%</b> of all healthcare dollars sit in the extreme right tail (hospitalizations, oncology, trauma, severe chronic care) far above any household deductible.</p></details>
+    <details class="pq"><summary>2. Suppose every retail prescription drug in the U.S. became 100% free tomorrow. Where would U.S. healthcare share of GDP land?</summary><p>Retail prescription drugs are <b>$467.0B (8.8%)</b> of the $5.279T 2024 ledger. Cutting them to zero reduces total spending to $4.81T, or roughly <b>16.4% of GDP</b>, still far above OECD peers (9% to 12%) because hospital care (31%) and physician services (21%) dominate total spend.</p></details>
+    <details class="pq"><summary>3. A brand drug carries a $1,000 list price, a 50% PBM rebate ($500 net), and 25% coinsurance calculated off list price. What share of the actual net cost does the patient pay?</summary><p><b>50%</b>, double their nominal 25% coinsurance rate. The patient pays 0.25 &times; $1,000 = $250, while the insurer&rsquo;s net cost after the $500 rebate is only $500 &minus; $250 = $250. Calculating coinsurance off list price silently shifts rebate gains away from sick patients.</p></details>
+    <details class="pq"><summary>4. A hospital treats 35% commercial patients (at RAND&rsquo;s 254% of Medicare), 45% Medicare (100%), and 20% Medicaid (80%). What is its blended revenue relative to Medicare?</summary><p><b>150% of Medicare:</b> 0.35(254%) + 0.45(100%) + 0.20(80%) = 88.9% + 45.0% + 16.0% = <b>149.9%</b>. If hospital operating cost is 105% of Medicare, it only needed 126% from commercial payers to break even.</p></details>
+    <details class="pq"><summary>5. In Baumol&rsquo;s model (2.5% goods productivity, 0.5% care productivity), healthcare climbs from 18.0% to 28.4% of GDP over 30 years. Do households get poorer in non-health goods?</summary><p>No: they get <b>1.83&times; richer</b> in real non-health goods. Output per worker in goods multiplies by 1.025<sup>30</sup> = 2.10&times;. Even after shifting 10.4 percentage points of nominal GDP to care, remaining real goods consumption scales by (0.716 / 0.820) &times; 2.10 = <b>1.83&times;</b>.</p></details>
   </div>
 </div></section>
 
-<!-- 7 -->
+<!-- 11: TIMELINE -->
 <section class="band" id="changed"><div class="wrap two">
 <div>
-  <p class="part">Part 7 &middot; Timeline</p>
+  <p class="part">Part 11 &middot; Timeline</p>
   <h2>What changed</h2>
-  <p>Modern U.S. healthcare spending was shaped by wartime tax rules, 1960s public insurance, payment-formula experiments, and half a century of clinical technology.</p>
+  <p>Modern U.S. healthcare spending was shaped by wartime tax rulings, 1960s federal pooling, randomized experiments, generic-drug legislation, hospital consolidation, and statutory insurance rules.</p>
 </div>
 <ol class="tl">
-  <li><b>1943</b><p><strong>IRS employer health-benefit tax exclusion</strong>Wartime wage freezes push companies to offer untaxed health insurance as compensation, cementing employer-sponsored pooling.</p></li>
-  <li><b>1965</b><p><strong>Medicare &amp; Medicaid enacted</strong>Creates universal risk pooling for seniors (65+) and a joint federal-state safety net for low-income households.</p></li>
-  <li><b>1966</b><p><strong>Baumol &amp; Bowen publish Cost Disease paper</strong>Demonstrates mathematically why labor-intensive services grow as a share of GDP in high-productivity economies.</p></li>
-  <li><b>1983</b><p><strong>Medicare DRG prospective payment</strong>Shifts hospital reimbursement from cost-plus billing to fixed Diagnosis-Related Group bundles, cutting average inpatient length of stay.</p></li>
-  <li><b>1998</b><p><strong>Cutler &amp; Reber document Harvard death spiral</strong>Empirical natural experiment proving how fixed-dollar employer contributions trigger rapid adverse selection across competing plans.</p></li>
-  <li><b>2003 &amp; 2019</b><p><strong>&ldquo;It&rsquo;s the Prices, Stupid!&rdquo; (Health Affairs)</strong>Anderson, Reinhardt, Hussey &amp; Petrosyan isolate unit prices rather than utilization as the primary driver of the U.S.&ndash;OECD spending gap.</p></li>
-  <li><b>2010</b><p><strong>Affordable Care Act risk adjustment &amp; MLR</strong>Pairs guaranteed issue with cross-insurer risk transfers and 80%/85% Medical Loss Ratio floors to stabilize individual pools.</p></li>
-  <li><b>2024</b><p><strong>U.S. spending reaches $5.3 trillion</strong>CMS reports $5.278T total (+7.2% YoY), $15,474 per capita, and 18.0% of GDP.</p></li>
+  <li><b>1943</b><p><strong>IRS employer health-benefit tax exclusion</strong>Wartime wage freezes push companies to offer untaxed health insurance as compensation, cementing employer-sponsored pooling for working-age Americans.</p></li>
+  <li><b>1965</b><p><strong>Medicare &amp; Medicaid enacted</strong>Creates near-universal risk pooling for adults 65+ and a federal-state safety net for low-income households, slashing direct out-of-pocket share from ~47% toward ~11%.</p></li>
+  <li><b>1966&ndash;1967</b><p><strong>Baumol &amp; Bowen publish Cost Disease papers</strong>Demonstrate mathematically why labor-intensive human services grow relentlessly as a share of GDP inside high-productivity economies.</p></li>
+  <li><b>1971&ndash;1982</b><p><strong>RAND Health Insurance Experiment</strong>Gold-standard RCT establishes the &minus;0.20 arc price elasticity of medical demand and shows high cost-sharing cuts necessary and unnecessary care alike.</p></li>
+  <li><b>1983</b><p><strong>Medicare DRG prospective payment</strong>Shifts inpatient hospital reimbursement from cost-plus billing to fixed Diagnosis-Related Group bundles, cutting average hospital length of stay sharply.</p></li>
+  <li><b>1984</b><p><strong>Hatch-Waxman Act</strong>Creates the abbreviated generic approval pathway, building a market where 4+ generic entrants cut drug prices by 79% to 95%+.</p></li>
+  <li><b>1998</b><p><strong>Cutler &amp; Reber document Harvard death spiral</strong>Empirical natural experiment proving how fixed-dollar employer contributions trigger rapid adverse selection and collapse generous plans within three years.</p></li>
+  <li><b>2003 &amp; 2019</b><p><strong>&ldquo;It&rsquo;s the Prices, Stupid!&rdquo; (Health Affairs)</strong>Anderson, Reinhardt, Hussey &amp; Petrosyan isolate unit prices rather than utilization as the decisive driver of the U.S.&ndash;OECD spending gap.</p></li>
+  <li><b>2008&ndash;2013</b><p><strong>Oregon Health Insurance Experiment</strong>Medicaid lottery RCT shows coverage raises utilization ~25% to 30%, virtually eliminates catastrophic medical debt, and lowers depression.</p></li>
+  <li><b>2010</b><p><strong>Affordable Care Act risk adjustment, OOP caps &amp; MLR</strong>Pairs guaranteed issue with HHS-HCC cross-insurer risk transfers, statutory out-of-pocket ceilings, and 80%/85% Medical Loss Ratio floors.</p></li>
+  <li><b>2022&ndash;2026</b><p><strong>Inflation Reduction Act &amp; $5.3T milestone</strong>CMS reports 2024 NHE of $5.279T (18.0% of GDP); Medicare Part D caps senior OOP drug costs at $2,000 (2025) and initial federal negotiated drug prices take effect in 2026.</p></li>
 </ol>
 </div></section>
 
-<!-- 8 -->
+<!-- 12: OPEN QUESTIONS -->
 <section class="band alt" id="open"><div class="wrap">
-  <p class="part">Part 8 &middot; Open questions</p>
+  <p class="part">Part 12 &middot; Open questions</p>
   <h2>What the numbers still do not settle</h2>
   <div class="cards">
-    <div class="card"><h3>All-payer rate setting vs. commercial competition</h3><p>Maryland sets uniform hospital rates across every payer, while most states rely on insurer-hospital bargaining. Economists still debate how much lower regulated prices slow hospital capital investment and specialty access.</p></div>
-    <div class="card"><h3>GLP-1 therapies &amp; specialty biologics</h3><p>Breakthrough obesity and cardiometabolic drugs could prevent expensive downstream hospitalizations, yet high annual list prices across tens of millions of eligible patients create a massive near-term budget shock.</p></div>
-    <div class="card"><h3>Can AI bend Baumol&rsquo;s cost disease?</h3><p>Ambient clinical scribing, automated prior authorization, and triage tools target billing overhead directly. Whether software meaningfully raises bedside clinical productivity without degrading care quality remains an open empirical test.</p></div>
-    <div class="card"><h3>Does preventive care save money overall?</h3><p>Many preventive interventions (vaccines, blood-pressure control) deliver high health value per dollar, yet screening large healthy populations plus longer lifespans often increases total lifetime spending rather than lowering it.</p></div>
+    <div class="card"><h3>All-payer rate setting vs. commercial competition</h3><p>Uniform rate-setting (as in Maryland&rsquo;s HSCRC) compresses commercial hospital markups, yet economists still debate how much lower regulated prices slow hospital capital investment, clinical innovation, and specialty access.</p></div>
+    <div class="card"><h3>GLP-1 therapies &amp; specialty biologics</h3><p>Breakthrough obesity and cardiometabolic therapies reduce downstream cardiovascular risk, yet high annual net prices across tens of millions of eligible adults create an unprecedented near-term budget shock before long-run offsets arrive.</p></div>
+    <div class="card"><h3>Can AI bend Baumol&rsquo;s cost disease?</h3><p>Ambient clinical scribing, automated coding, and prior-authorization tools target billing overhead directly. Whether software meaningfully lifts bedside clinical throughput without degrading safety remains an open empirical question.</p></div>
+    <div class="card"><h3>Popping the gross-to-net bubble</h3><p>Between IRA maximum fair prices, FTC PBM scrutiny, and direct-to-consumer net-price platforms, several manufacturers have begun slashing list prices. How fast rebate walls unwind across commercial employer formularies is still playing out.</p></div>
+    <div class="card"><h3>Vertical integration around the MLR cap</h3><p>Major insurers now own PBMs, specialty pharmacies, and tens of thousands of physician practices. Payments to affiliated provider arms count as medical claims under the 80/85% MLR rule, blurring the boundary between clinical care and insurer profit.</p></div>
+    <div class="card"><h3>Does preventive care save money overall?</h3><p>High-value prevention (vaccines, hypertension control) buys years of healthy life cheaply, yet screening broad healthy populations plus the medical costs of longer lifespans typically raises total lifetime spending rather than lowering it.</p></div>
   </div>
 </div></section>
 
-<!-- 9 -->
+<!-- 13: FURTHER READING -->
 <section class="band" id="reading"><div class="wrap books">
-  <p class="part">Part 9 &middot; Further reading</p>
-  <h2>Books and papers</h2>
-  <p><b>Uwe E. Reinhardt, <i>Priced Out: The Economic and Ethical Costs of American Health Care</i> (Princeton University Press, 2019).</b> The clearest, most quantitative single-volume accounting of U.S. pricing, billing, and international comparisons.</p>
-  <p><b>William J. Baumol, <i>The Cost Disease: Why Computers Get Cheaper and Health Care Doesn&rsquo;t</i> (Yale University Press, 2012).</b> Accessible explanation of why rising healthcare GDP share is built into uneven productivity growth.</p>
-  <p><b>Gerard F. Anderson, Peter Hussey, and Varduhi Petrosyan, &ldquo;It&rsquo;s Still the Prices, Stupid: Why the US Spends So Much on Health Care, and a Tribute to Uwe Reinhardt,&rdquo; <i>Health Affairs</i> 38 (2019).</b> The 15-year empirical update to the classic Price &times; Quantity paper.</p>
+  <p class="part">Part 13 &middot; Further reading</p>
+  <h2>Books and foundational papers</h2>
+  <p><b>Uwe E. Reinhardt, <i>Priced Out: The Economic and Ethical Costs of American Health Care</i> (Princeton University Press, 2019).</b> The clearest, most quantitative single-volume accounting of U.S. pricing, administrative overhead, and international comparisons.</p>
+  <p><b>William J. Baumol, <i>The Cost Disease: Why Computers Get Cheaper and Health Care Doesn&rsquo;t</i> (Yale University Press, 2012).</b> Accessible explanation of unbalanced productivity growth and why rising nominal healthcare shares coexist with rising material living standards.</p>
+  <p><b>Joseph P. Newhouse and the Insurance Experiment Group, <i>Free for All? Lessons from the RAND Health Insurance Experiment</i> (Harvard University Press, 1993).</b> The definitive synthesis of the largest randomized cost-sharing trial in health economics.</p>
+  <p><b>Gerard F. Anderson, Peter Hussey, and Varduhi Petrosyan, &ldquo;It&rsquo;s Still the Prices, Stupid: Why the US Spends So Much on Health Care, and a Tribute to Uwe Reinhardt,&rdquo; <i>Health Affairs</i> 38 (2019).</b> The 15-year empirical update to the classic Price &times; Quantity international decomposition.</p>
+  <p><b>Zack Cooper, Stuart V. Craig, Martin Gaynor, and John Van Reenen, &ldquo;The Price Ain&rsquo;t Right? Hospital Prices and Health Spending on the Privately Insured,&rdquo; <i>Quarterly Journal of Economics</i> 134 (2019).</b> Landmark empirical study of hospital market power, mergers, and the 0.14 correlation between private and Medicare spending.</p>
 </div></section>
 
-<!-- 10 -->
+<!-- 14: SOURCES -->
 <section class="band alt" id="sources"><div class="wrap">
-  <p class="part">Part 10 &middot; Sources</p>
+  <p class="part">Part 14 &middot; Sources</p>
   <h2>Primary data and references</h2>
   <ul class="src">
-    <li><a href="https://www.cms.gov/data-research/statistics-trends-and-reports/national-health-expenditure-data/historical">Centers for Medicare &amp; Medicaid Services (CMS): National Health Expenditure Data</a>, 2024 NHE ($5.278T, $15,474/person, 18.0% GDP; hospital $1.635T, physician $1.110T, retail Rx $467B)</li>
-    <li><a href="https://www.healthsystemtracker.org/chart-collection/health-expenditures-vary-across-population/">Peterson-KFF Health System Tracker (MEPS analysis)</a>, spending concentration across the U.S. population (top 1% ~23%, top 5% ~49%, bottom 50% ~3%)</li>
-    <li><a href="https://meps.ahrq.gov/">AHRQ Medical Expenditure Panel Survey (MEPS)</a>, primary federal household survey of healthcare utilization and spending distribution</li>
-    <li><a href="https://www.healthaffairs.org/doi/10.1377/hlthaff.2018.05144">Anderson, Hussey &amp; Petrosyan (2019), Health Affairs</a>, &ldquo;It&rsquo;s Still the Prices, Stupid&rdquo; Price &times; Quantity international decomposition</li>
-    <li><a href="https://www.nber.org/papers/w5796">Cutler &amp; Reber (1998), Quarterly Journal of Economics / NBER WP 5796</a>, Harvard health-plan adverse selection death spiral natural experiment</li>
-    <li><a href="https://www.oecd.org/en/data/datasets/oecd-health-statistics.html">OECD Health Statistics</a>, international per-capita health spending, doctor visits, and hospital bed-days across peer nations</li>
+    <li><a href="https://www.cms.gov/data-research/statistics-trends-and-reports/national-health-expenditure-data/historical">Centers for Medicare &amp; Medicaid Services (CMS): Historical National Health Expenditure Data</a>, 2024 NHE ($5,278.6B, $15,474/person, 18.0% GDP)</li>
+    <li><a href="https://www.cms.gov/data-research/statistics-trends-and-reports/national-health-expenditure-data/nhe-fact-sheet">CMS National Health Expenditure Fact Sheet (2024)</a>, service breakdown (hospital $1,634.7B, physician $1,109.7B, retail Rx $467.0B) and payer shares (private $1,644.6B, Medicare $1,118.0B, Medicaid $931.7B, OOP $556.6B)</li>
+    <li><a href="https://doi.org/10.1377/hlthaff.2025.01683">Hartman, Martin et al. (2026), Health Affairs</a>, &ldquo;National Health Care Spending Increased 7.2 Percent In 2024 As Utilization Remained Elevated&rdquo;</li>
+    <li><a href="https://meps.ahrq.gov/">AHRQ Medical Expenditure Panel Survey (MEPS)</a>, primary federal household survey of healthcare spending distribution and persistence</li>
+    <li><a href="https://meps.ahrq.gov/data_files/publications/st560/stat560.shtml">Hernandez-Viver &amp; Mitchell (2025), AHRQ MEPS Statistical Brief #560</a>, concentration of healthcare expenditures 2018&ndash;2022 (top 1% = 21.7%, bottom 50% &lt; 3%, 75.1% of top 5% adults with 2+ priority conditions)</li>
+    <li><a href="https://www.healthsystemtracker.org/spending/health-expenditures-vary-across-population/">Peterson-KFF Health System Tracker (MEPS Concentration Analysis)</a>, top 1%, top 5%, and bottom 50% spending shares across the U.S. population</li>
+    <li><a href="https://www.healthsystemtracker.org/spending/health-spending-u-s-compare-countries/">Peterson-KFF Health System Tracker (International Spending Comparison)</a>, 2024 PPP health consumption ($14,775 U.S. vs. $7,860 comparable-country average)</li>
+    <li><a href="https://www.oecd.org/en/data/datasets/oecd-health-statistics.html">OECD Health Statistics</a>, international per-capita health spending, physician consultations, and hospital bed-days across peer nations</li>
+    <li><a href="https://doi.org/10.1377/hlthaff.22.3.89">Anderson, Reinhardt, Hussey &amp; Petrosyan (2003), Health Affairs</a>, &ldquo;It&rsquo;s The Prices, Stupid: Why The United States Is So Different From Other Countries&rdquo;</li>
+    <li><a href="https://doi.org/10.1377/hlthaff.2018.05144">Anderson, Hussey &amp; Petrosyan (2019), Health Affairs</a>, &ldquo;It&rsquo;s Still The Prices, Stupid&rdquo; 15-year empirical update</li>
+    <li><a href="https://pubmed.ncbi.nlm.nih.gov/10284091/">Manning, Newhouse, Duan, Keeler, Leibowitz &amp; Marquis (1987), American Economic Review</a>, RAND Health Insurance Experiment final demand findings (~&minus;0.20 arc elasticity)</li>
+    <li><a href="https://doi.org/10.1257/jep.27.1.197">Aron-Dine, Einav &amp; Finkelstein (2013), Journal of Economic Perspectives</a>, &ldquo;The RAND Health Insurance Experiment, Three Decades Later&rdquo; (non-linear contract analysis)</li>
+    <li><a href="https://doi.org/10.1093/qje/qjs020">Finkelstein, Taubman, Wright et al. (2012), Quarterly Journal of Economics</a>, &ldquo;The Oregon Health Insurance Experiment: Evidence from the First Year&rdquo;</li>
+    <li><a href="https://doi.org/10.1056/NEJMsa1212321">Baicker, Taubman, Allen et al. (2013), New England Journal of Medicine</a>, &ldquo;The Oregon Experiment: Effects of Medicaid on Clinical Outcomes&rdquo;</li>
+    <li><a href="https://www.kff.org/health-costs/2025-employer-health-benefits-survey/">KFF 2025 Employer Health Benefits Survey</a>, average family premium ($26,993), single premium ($9,325), worker contributions, and single deductible ($1,886)</li>
+    <li><a href="https://www.rand.org/pubs/research_reports/RRA1144-2-v2.html">Whaley, Kerber, Wang, Kofner &amp; Briscombe (2024), RAND RR-A1144-2</a>, Hospital Price Transparency Round 5.1 (254% of Medicare overall, 254% inpatient, 279% outpatient across $77.4B claims)</li>
+    <li><a href="https://doi.org/10.1093/qje/qjy020">Cooper, Craig, Gaynor &amp; Van Reenen (2019), Quarterly Journal of Economics</a>, &ldquo;The Price Ain&rsquo;t Right?&rdquo; (monopoly hospitals +12% to 15.3%, close mergers +6%+, 0.14 commercial-Medicare correlation)</li>
+    <li><a href="https://doi.org/10.1111/j.1468-0009.2011.00621.x">Frakt (2011), The Milbank Quarterly</a>, &ldquo;How Much Do Hospitals Cost Shift? A Review of the Evidence&rdquo;</li>
+    <li><a href="https://www.macpac.gov/publication/medicaid-hospital-payment-a-comparison-across-states-and-to-medicare/">MACPAC: Medicaid Hospital Payment Comparison Across States and to Medicare</a>, base and supplemental payment ratios</li>
+    <li><a href="https://www.ftc.gov/reports/pharmacy-benefit-managers-powerful-middlemen-inflating-drug-costs-squeezing-main-street-pharmacies">Federal Trade Commission (July 2024), First Interim Staff Report on PBMs</a>, Big Three ~80% prescription share, vertical integration, and rebate walls</li>
+    <li><a href="https://www.ftc.gov/reports/specialty-generic-drugs-growing-profit-center-vertically-integrated-pharmacy-benefit-managers">Federal Trade Commission (January 2025), Second Interim Staff Report on PBMs</a>, specialty generic markups at vertically integrated pharmacies</li>
+    <li><a href="https://www.drugchannels.net/2025/07/gross-to-net-bubble-hits-356b-in.html">Drug Channels Institute (July 2025)</a>, &ldquo;Gross-to-Net Bubble Hits $356B in 2024, But Growth Slows to 10-Year Low&rdquo;</li>
+    <li><a href="https://www.iqvia.com/insights/the-iqvia-institute/reports-and-publications/reports/understanding-the-use-of-medicines-in-the-us-2025">IQVIA Institute (2025), Understanding the Use of Medicines in the U.S. 2025</a>, 215B days of therapy and net vs. list medicine spending</li>
+    <li><a href="https://www.fda.gov/about-fda/center-drug-evaluation-and-research-cder/generic-competition-and-drug-prices">FDA CDER (Conrad &amp; Lutter 2019): Generic Competition and Drug Prices</a>, AMP reductions by generic entrant count (1: &minus;39%, 2: &minus;54%, 4: &minus;79%, 6+: &gt;95%)</li>
+    <li><a href="https://www.cbo.gov/publication/57050">Congressional Budget Office (CBO, Pub. 57050)</a>, &ldquo;Prescription Drugs: Spending, Use, and Prices&rdquo;</li>
+    <li><a href="https://doi.org/10.1162/003355398555649">Cutler &amp; Reber (1998), Quarterly Journal of Economics</a>, &ldquo;Paying for Health Insurance: The Trade-Off between Competition and Adverse Selection&rdquo; (Harvard death spiral)</li>
+    <li><a href="https://doi.org/10.1162/qjec.2010.125.3.877">Einav, Finkelstein &amp; Cullen (2010), Quarterly Journal of Economics</a>, &ldquo;Estimating Welfare in Insurance Markets Using Variation in Prices&rdquo;</li>
+    <li><a href="https://doi.org/10.1257/jep.25.2.3">Cutler &amp; Ly (2011), Journal of Economic Perspectives</a>, &ldquo;The (Paper)Work of Medicine: Understanding International Medical Costs&rdquo;</li>
+    <li><a href="https://doi.org/10.7326/M19-2818">Himmelstein, Campbell &amp; Woolhandler (2020), Annals of Internal Medicine</a>, U.S. (34.2%) vs. Canada (17.0%) broad health care administrative costs</li>
+    <li><a href="https://doi.org/10.1001/jama.2017.19148">Tseng, Kaplan, Richman, Shah &amp; Schulman (2018), JAMA</a>, physician billing and insurance-related costs ($20 primary care visit to $215 inpatient surgery)</li>
+    <li><a href="https://www.cms.gov/marketplace/private-health-insurance/medical-loss-ratio">CMS: Medical Loss Ratio (MLR) 80/85% Rule</a>, statutory minimum medical spend floors and consumer rebate rules</li>
+    <li><a href="https://www.jstor.org/stable/1812111">Baumol (1967), American Economic Review</a>, &ldquo;Macroeconomics of Unbalanced Growth: The Anatomy of Urban Crisis&rdquo;</li>
+    <li><a href="https://doi.org/10.1016/j.jhealeco.2007.05.006">Hartwig (2008), Journal of Health Economics</a>, &ldquo;What drives health care expenditure? Baumol&rsquo;s model of unbalanced growth revisited&rdquo; (19 OECD nations)</li>
   </ul>
-  <p class="verified">Last verified: December 8, 2026</p>
+  <p class="verified">Last verified: December 9, 2026</p>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -449,7 +792,223 @@ details.pq p{margin:10px 0 0;font-size:15.5px;border-top:1px solid var(--line);p
 </div></footer>
 
 <script>
-{
+const HC=(()=>{
+  const NHE_TOT=5278.6; // $B, 2024 CMS
+  const NHE_POP=341.1;  // M, 2024
+  const NHE_PC=15474;   // $/person
+  const NHE_GDP=18.0;   // % of GDP
+  const TOT_POOL=NHE_PC*100; // $1,547,400 across 100 representative residents
+  const OECD_PEER=7860; // 2024 PPP comparable country average (Peterson-KFF / OECD)
+
+  /* Monotonic 100-person MEPS distribution hitting exact empirical cumulative shares:
+     bottom 50% = 3.0%, 51-80% = 14.0%, 81-90% = 17.0%, 91-95% = 17.0%, 96-99% = 26.0%, top 1% = 23.0% */
+  function buildMepsBase(){
+    const segs=[
+      {n:50,share:0.03,lo:0,hi:1800},
+      {n:30,share:0.14,lo:1880,hi:13600},
+      {n:10,share:0.17,lo:14500,hi:38000},
+      {n:5,share:0.17,lo:40000,hi:66000},
+      {n:4,share:0.26,lo:72000,hi:140000}
+    ];
+    const out=[];
+    for(const g of segs){
+      const target=TOT_POOL*g.share;
+      const mean=target/g.n;
+      const frac=(mean-g.lo)/(g.hi-g.lo);
+      const p=Math.max(0.25,Math.min(6,(1-frac)/Math.max(0.05,frac)));
+      const raw=[];
+      for(let i=0;i<g.n;i++){
+        const u=(i+0.5)/g.n;
+        raw.push(g.lo+(g.hi-g.lo)*Math.pow(u,p));
+      }
+      const s=raw.reduce((a,b)=>a+b,0);
+      const scale=target/s;
+      for(const v of raw)out.push(v*scale);
+    }
+    out.push(TOT_POOL*0.23);
+    // Ensure strict non-decreasing monotonicity while preserving exact total
+    for(let i=1;i<100;i++)if(out[i]<out[i-1])out[i]=out[i-1];
+    const sTot=out.reduce((a,b)=>a+b,0);
+    return out.map(v=>v*(TOT_POOL/sTot));
+  }
+  const MEPS_BASE=buildMepsBase();
+
+  function buildPool(mode){
+    if(mode==='meps')return MEPS_BASE.slice();
+    const raw=[];
+    if(mode==='mod'){
+      let sw=0;for(let i=1;i<=100;i++){const w=Math.pow(i/100,1.6);raw.push(w);sw+=w}
+      return raw.map(w=>TOT_POOL*(w/sw));
+    }
+    let sw=0;for(let i=0;i<100;i++){const w=0.65+0.70*(i/99);raw.push(w);sw+=w}
+    return raw.map(w=>TOT_POOL*(w/sw));
+  }
+
+  function buildSkewPool(lambda){
+    // Smoothly morphs from uniform (lambda=0) to MEPS_BASE (lambda=1) to steeper tail (lambda>1)
+    const raw=MEPS_BASE.map(v=>Math.pow(Math.max(10,v)/NHE_PC,lambda));
+    const sw=raw.reduce((a,b)=>a+b,0);
+    return raw.map(w=>TOT_POOL*(w/sw));
+  }
+
+  function gini(arr){
+    const n=arr.length,tot=arr.reduce((a,b)=>a+b,0);
+    if(tot<=0)return 0;
+    let cum=0,area=0;
+    for(let i=0;i<n;i++){
+      const prev=cum/tot;
+      cum+=arr[i];
+      const next=cum/tot;
+      area+=(prev+next)/(2*n);
+    }
+    return Math.max(0,Math.min(1,1-2*area));
+  }
+
+  function lorenzPoints(arr){
+    const n=arr.length,tot=arr.reduce((a,b)=>a+b,0);
+    const pts=[[0,0]];let cum=0;
+    for(let i=0;i<n;i++){cum+=arr[i];pts.push([(i+1)/n*100,cum/tot*100])}
+    return pts;
+  }
+
+  function ledgerProject(excessPct,yrs){
+    const g=excessPct/100;
+    const mult=Math.pow(1+g,yrs);
+    return {gdpEnd:NHE_GDP*mult,pcEnd:NHE_PC*mult,mult};
+  }
+
+  function oopAmount(x,ded,coin,oopMax){
+    const M=Math.max(ded,oopMax);
+    if(x<=ded)return x;
+    return Math.min(M,ded+coin*(x-ded));
+  }
+
+  function costShareStats(ded,coin,oopMax,elas){
+    const M=Math.max(ded,oopMax);
+    const trigger=coin>0?ded+(M-ded)/coin:ded;
+    let tot=0,totOop=0,aboveDed=0,aboveMax=0,sensitiveSpend=0;
+    for(const x of MEPS_BASE){
+      tot+=x;
+      const o=oopAmount(x,ded,coin,M);
+      totOop+=o;
+      aboveDed+=Math.max(0,x-ded);
+      aboveMax+=Math.max(0,x-trigger);
+      sensitiveSpend+=Math.min(x,trigger);
+    }
+    const av=1-totOop/tot;
+    // Moral hazard: effective coinsurance on sensitive segment vs 0% free-care benchmark
+    const effCoinSens=sensitiveSpend>0?totOop/sensitiveSpend:0;
+    // RAND arc reduction relative to free care: e * 2 * (p2 - p1) / (p2 + p1) approximated smoothly
+    const redSens=Math.min(0.45,Math.abs(elas)*effCoinSens*1.45);
+    const totalRed=(sensitiveSpend/tot)*redSens;
+    return{
+      av,
+      avgOop:totOop/100,
+      shareAboveDed:aboveDed/tot,
+      shareAboveMax:aboveMax/tot,
+      trigger,
+      totalRed,
+      M
+    };
+  }
+
+  function pqStats(q,p){
+    const spend=OECD_PEER*q*p;
+    const ratio=q*p;
+    const logTot=Math.log(ratio),logP=Math.log(p),logQ=Math.log(q);
+    return{
+      spend,ratio,diff:spend-OECD_PEER,
+      priceDol:OECD_PEER*q*(p-1),
+      volDol:OECD_PEER*(q-1),
+      logP,logQ,logTot
+    };
+  }
+
+  function hospitalStats(multPct,comSharePct,mcaidPct,costPct){
+    const sCom=comSharePct/100;
+    const rem=1-sCom;
+    const sMed=rem*0.68,sMcaid=rem*0.26,sUn=rem*0.06;
+    const rCom=multPct,rMed=100,rMcaid=mcaidPct,rUn=25;
+    const blended=sCom*rCom+sMed*rMed+sMcaid*rMcaid+sUn*rUn;
+    const margin=(blended-costPct)/blended;
+    const breakEvenCom=(costPct-(sMed*rMed+sMcaid*rMcaid+sUn*rUn))/sCom;
+    const excessCom=Math.max(0,rCom-breakEvenCom);
+    return{sCom,sMed,sMcaid,sUn,blended,margin,breakEvenCom,excessCom};
+  }
+
+  const FDA_GEN_RETAIN=[1.00,0.61,0.46,0.32,0.21,0.12,0.05]; // Conrad & Lutter 2019 AMP benchmarks
+  function drugStats(wac,rebatePct,coinPct,genCount,onNet){
+    const gen=Math.max(0,Math.min(6,Math.round(genCount)));
+    const isGen=gen>0;
+    const effList=isGen?wac*FDA_GEN_RETAIN[gen]:wac;
+    const rebFrac=isGen?0:rebatePct/100;
+    const rebDol=effList*rebFrac;
+    const mfgNet=effList-rebDol;
+    const pbmKeep=rebDol*0.10;
+    const planReb=rebDol-pbmKeep;
+    const pharmSpread=isGen?Math.min(18,effList*0.20):25;
+    const netDrugCost=mfgNet+pbmKeep+pharmSpread;
+    const coin=coinPct/100;
+    const patientOop=Math.min(netDrugCost,onNet?coin*mfgNet:coin*effList);
+    const planNetPay=Math.max(0,netDrugCost-patientOop);
+    const effPatientShare=mfgNet>0?patientOop/mfgNet:0;
+    return{isGen,effList,rebDol,mfgNet,pbmKeep,planReb,pharmSpread,netDrugCost,patientOop,planNetPay,effPatientShare};
+  }
+
+  function spiralSim(subPct,sens,tauPct){
+    const sub=subPct/100,tau=tauPct/100;
+    let nH=750,nS=250;
+    const cH=3200,cS=24000,hmo=5400,popMean=8400;
+    const ptsP=[],ptsH=[];
+    for(let y=1;y<=8;y++){
+      const rawPrem=(nH*cH+nS*cS)/(nH+nS);
+      const prem=popMean+(rawPrem-popMean)*(1-tau);
+      const hShare=nH/(nH+nS);
+      ptsP.push([y,prem]);ptsH.push([y,hShare*100]);
+      const empGap=Math.max(0,(prem-hmo)*(1-sub));
+      const exitRate=Math.min(0.55,Math.max(0,(empGap-1600)/6000)*0.48*sens);
+      nH=Math.max(10,nH*(1-exitRate));
+    }
+    return{ptsP,ptsH,p1:ptsP[0][1],p8:ptsP[7][1],h8:ptsH[7][1],spiral:ptsH[7][1]<30};
+  }
+
+  function adminStats(insPct,provPct,claimIdxPct){
+    const ins=insPct/100,prov=provPct/100,tot=ins+prov;
+    const insDol=NHE_PC*ins,provDol=NHE_PC*prov,totDol=NHE_PC*tot;
+    const benchDol=NHE_PC*0.06,gapDol=totDol-benchDol;
+    const natB=(totDol*NHE_POP)/1000;
+    const claims=8000*(claimIdxPct/100);
+    const maxRet85=claims*(0.15/0.85);
+    const maxRet80=claims*(0.20/0.80);
+    return{tot,insDol,provDol,totDol,benchDol,gapDol,natB,claims,maxRet85,maxRet80};
+  }
+
+  function baumolSim(gmPct,gcPct,gvPct){
+    const gm=gmPct/100,gc=gcPct/100,gv=gvPct/100;
+    const s0=0.18,R=(1+gm)/(1+gc),RV=R*(1+gv);
+    const ptsShare=[],ptsGoods=[];
+    for(let t=0;t<=30;t++){
+      const f=Math.pow(RV,t);
+      const sh=s0*f/((1-s0)+s0*f);
+      const goodsReal=((1-sh)/(1-s0))*Math.pow(1+gm,t);
+      ptsShare.push([t,sh*100]);
+      ptsGoods.push([t,goodsReal]);
+    }
+    return{
+      ptsShare,ptsGoods,
+      endSh:ptsShare[30][1],
+      endGoods:ptsGoods[30][1],
+      relPrice:Math.pow(R,30),
+      prodIdx:Math.pow(1+gm,30)
+    };
+  }
+
+  return{NHE_TOT,NHE_POP,NHE_PC,NHE_GDP,TOT_POOL,OECD_PEER,MEPS_BASE,FDA_GEN_RETAIN,
+    buildPool,buildSkewPool,gini,lorenzPoints,ledgerProject,oopAmount,costShareStats,
+    pqStats,hospitalStats,drugStats,spiralSim,adminStats,baumolSim};
+})();
+
+if(typeof document!=='undefined'){
 const $=id=>document.getElementById(id);
 const fmt=(x,d=0)=>Number(x).toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
 const pct=(x,d=0)=>(x*100).toFixed(d)+'%';
@@ -457,51 +1016,31 @@ const kv=(el,rows)=>{el.innerHTML=rows.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}<
 const observe=(el,fn)=>{new ResizeObserver(()=>fn()).observe(el)};
 function chart(svg,o){
   const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return null;
-  const m={l:o.ml??48,r:o.mr??14,t:o.mt??12,b:o.mb??28};
+  const m={l:o.ml??48,r:o.mr??16,t:o.mt??14,b:o.mb??28};
   const X=x=>m.l+(x-o.x0)/(o.x1-o.x0)*(W-m.l-m.r);
   const Y=y=>H-m.b-(y-o.y0)/(o.y1-o.y0)*(H-m.t-m.b);
   let s='';
   for(const v of (o.yt||[])){const y=Y(v).toFixed(1);s+=`<line class="g" x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}"/><text x="${m.l-6}" y="${+y+4}" text-anchor="end">${o.yl?o.yl(v):v}</text>`}
   for(const v of (o.xt||[])){const x=X(v);const a=x>W-m.r-18?'end':x<m.l+14?'start':'middle';s+=`<text x="${x.toFixed(1)}" y="${H-m.b+18}" text-anchor="${a}">${o.xl?o.xl(v):v}</text>`}
-  return {W,H,X,Y,m,s};
+  return{W,H,X,Y,m,s};
 }
 const pth=(pts,X,Y)=>pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('');
 
 /* ---------- HERO: 100-PATIENT POWER-LAW SKYLINE ---------- */
 const hSvg=$('hSvg');
-const TOT_POOL=1547400; // 100 people * $15,474 mean
-function buildDist(mode){
-  const raw=[];
-  if(mode==='meps'){
-    // Calibrated to KFF/MEPS shares: bottom 50% = 3%, 51-80 = 14%, 81-95 = 34%, 96-99 = 26%, top 1% = 23%
-    const seg=(n,share,p)=>{
-      const ws=[];let sw=0;
-      for(let i=0;i<n;i++){const w=Math.pow((i+1)/n,p);ws.push(w);sw+=w}
-      return ws.map(w=>TOT_POOL*share*(w/sw));
-    };
-    return [...seg(50,0.03,1.8),...seg(30,0.14,1.3),...seg(15,0.34,1.5),...seg(4,0.26,1.4),TOT_POOL*0.23];
-  }
-  if(mode==='mod'){
-    let sw=0;for(let i=1;i<=100;i++){const w=Math.pow(i/100,1.6);raw.push(w);sw+=w}
-    return raw.map(w=>TOT_POOL*(w/sw));
-  }
-  // Flat bell-like risk around $15,474
-  let sw=0;for(let i=0;i<100;i++){const w=0.65+0.70*(i/99);raw.push(w);sw+=w}
-  return raw.map(w=>TOT_POOL*(w/sw));
-}
 let hMode='meps';
 function drawHero(){
   const ded=+$('hDed').value;$('hDedO').textContent='$'+fmt(ded);
-  const arr=buildDist(hMode);
+  const arr=HC.buildPool(hMode);
   const tot=arr.reduce((a,b)=>a+b,0);
   const poolPaid=arr.reduce((a,v)=>a+Math.max(0,v-ded),0);
   const poolShare=poolPaid/tot;
   const top1=arr[99],top5=arr.slice(95).reduce((a,b)=>a+b,0),med=(arr[49]+arr[50])/2;
-  $('hBig').textContent=pct(poolShare,0);
+  const g=HC.gini(arr);
+  $('hBig').textContent=pct(poolShare,1);
   $('hLab').textContent=`of all dollars sit above a $${fmt(ded)} deductible (paid by the risk pool)`;
-  $('hSub').textContent=`Top 1 person spends $${fmt(top1)} (${pct(top1/tot,0)}); top 5 spend $${fmt(top5)} (${pct(top5/tot,0)}); median person spends $${fmt(med)} vs. $15,474 mean.`;
-  const W=hSvg.clientWidth||500,H=265,ml=48,mr=14,mt=24,mb=30;
-  // Use piecewise/sqrt vertical scale so both bottom-50 and $356k skyscraper are visibly legible
+  $('hSub').textContent=`Top 1 person spends $${fmt(top1)} (${pct(top1/tot,0)}); top 5 spend $${fmt(top5)} (${pct(top5/tot,0)}); median spends $${fmt(med)} vs. $15,474 mean (Gini ${g.toFixed(2)}).`;
+  const W=hSvg.clientWidth||500,H=280,ml=48,mr=14,mt=24,mb=30;
   const maxV=Math.max(360000,top1*1.05);
   const sc=v=>Math.pow(Math.max(0,v)/maxV,0.42);
   const Y=v=>H-mb-sc(v)*(H-mt-mb);
@@ -512,24 +1051,18 @@ function drawHero(){
     s+=`<line x1="${ml}" x2="${W-mr}" y1="${yy.toFixed(1)}" y2="${yy.toFixed(1)}" stroke="#244256" stroke-width="1"/>`;
     s+=`<text x="${ml-6}" y="${(yy+4).toFixed(1)}" text-anchor="end" style="fill:#89abbf;stroke:none;font:500 10.5px JetBrains Mono,monospace">${v===0?'$0':'$'+fmt(v/1000)+'k'}</text>`;
   });
-  // Bars
   arr.forEach((v,i)=>{
-    const x=ml+i*bw,yTop=Y(v),yBase=Y(0);
-    const yDed=Y(Math.min(v,ded));
-    // Out-of-pocket portion (teal)
+    const x=ml+i*bw,yTop=Y(v),yBase=Y(0),yDed=Y(Math.min(v,ded));
     if(yBase-yDed>0.4){
-      s+=`<rect x="${x.toFixed(1)}" y="${yDed.toFixed(1)}" width="${Math.max(1.5,bw-0.8).toFixed(1)}" height="${(yBase-yDed).toFixed(1)}" fill="#3cb4b9" opacity=".85"/>`;
+      s+=`<rect x="${x.toFixed(1)}" y="${yDed.toFixed(1)}" width="${Math.max(1.5,bw-0.8).toFixed(1)}" height="${(yBase-yDed).toFixed(1)}" fill="#3cb4b9" opacity=".88"/>`;
     }
-    // Risk-pool portion above deductible (coral)
     if(v>ded){
       s+=`<rect x="${x.toFixed(1)}" y="${yTop.toFixed(1)}" width="${Math.max(1.5,bw-0.8).toFixed(1)}" height="${Math.max(1,yDed-yTop).toFixed(1)}" fill="${i>=95?'#f0786c':'#e09a5b'}" opacity=".92"/>`;
     }
   });
-  // Deductible horizontal dashed line
   const dy=Y(ded);
   s+=`<line x1="${ml}" x2="${W-mr}" y1="${dy.toFixed(1)}" y2="${dy.toFixed(1)}" stroke="#56c7cb" stroke-width="1.8" stroke-dasharray="5 3"/>`;
   s+=`<text x="${ml+6}" y="${Math.max(16,dy-6).toFixed(1)}" style="fill:#56c7cb;stroke:#071119;stroke-width:3px;font:600 11px JetBrains Mono,monospace">Deductible: $${fmt(ded)}</text>`;
-  // Mean callout & x-axis labels
   s+=`<text x="${(ml+(W-ml-mr)*0.25).toFixed(1)}" y="${H-10}" text-anchor="middle" style="fill:#89abbf;stroke:none;font:500 11px Inter,sans-serif">Healthiest 50 people (${pct(arr.slice(0,50).reduce((a,b)=>a+b,0)/tot,0)} of spend)</text>`;
   s+=`<text x="${(W-mr-4).toFixed(1)}" y="${H-10}" text-anchor="end" style="fill:#f0786c;stroke:none;font:600 11px Inter,sans-serif">Top 5 (${pct(top5/tot,0)})</text>`;
   hSvg.innerHTML=s;
@@ -542,72 +1075,214 @@ document.querySelectorAll('[data-h]').forEach(b=>b.addEventListener('click',()=>
 }));
 observe(hSvg,drawHero);drawHero();
 
-/* ---------- 1. THE $5.3T LEDGER ---------- */
-const lSvg=$('lSvg');
-const NHE_CATS=[
-  ['Hospitals',31.0,'$1.64T','var(--c1)'],
+/* ---------- 1. LORENZ CURVE & 50/5 CONCENTRATION ---------- */
+const zSvg=$('zSvg');
+function drawLorenz(){
+  const topK=+$('zTop').value,lam=+$('zSkew').value,pers=+$('zPers').value;
+  $('zTopO').textContent='Top '+topK+'%';
+  $('zSkewO').textContent=lam.toFixed(2)+'× MEPS';
+  $('zPersO').textContent=pers+'%';
+  const arr=HC.buildSkewPool(lam);
+  const tot=arr.reduce((a,b)=>a+b,0);
+  const topSlice=arr.slice(100-topK).reduce((a,b)=>a+b,0)/tot;
+  const top1=arr[99]/tot,bot50=arr.slice(0,50).reduce((a,b)=>a+b,0)/tot;
+  const med=(arr[49]+arr[50])/2,g=HC.gini(arr);
+  const yr2Drop=(1-pers/100)*0.72;
+  $('zBig').textContent=(topSlice*100).toFixed(1)+'%';
+  $('zTag').textContent=`of all health dollars spent by the top ${topK}%`;
+  $('zSub').textContent=`Gini ${g.toFixed(2)}: the healthiest 50% spend ${(bot50*100).toFixed(1)}% of total dollars, while the top 1% spends ${(top1*100).toFixed(1)}%. With ${pers}% Year-2 retention, average top-1% spend drops ~${Math.round(yr2Drop*100)}% the next year.`;
+  kv($('zKv'),[
+    ['Gini coefficient',g.toFixed(2)],
+    ['Top 1% share',(top1*100).toFixed(1)+'%'],
+    ['Bottom 50% share',(bot50*100).toFixed(1)+'%'],
+    ['Mean / median ratio',(HC.NHE_PC/Math.max(1,med)).toFixed(1)+'×']
+  ]);
+  const c=chart(zSvg,{x0:0,x1:100,y0:0,y1:100,xt:[0,25,50,75,100],xl:v=>v+'%',yt:[0,25,50,75,100],yl:v=>v+'%',ml:44,mr:16,mt:14,mb:30});
+  if(!c)return;
+  const pts=HC.lorenzPoints(arr);
+  const cutX=100-topK,cutY=pts[cutX][1];
+  let s=c.s;
+  // Equality diagonal
+  s+=`<line x1="${c.X(0)}" y1="${c.Y(0)}" x2="${c.X(100)}" y2="${c.Y(100)}" stroke="var(--muted)" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+  // Shaded Gini polygon
+  const poly=pth(pts,c.X,c.Y)+`L${c.X(0).toFixed(1)},${c.Y(0).toFixed(1)}Z`;
+  s+=`<path d="${poly}" fill="var(--c2)" opacity=".16"/>`;
+  // Lorenz curve
+  s+=`<path d="${pth(pts,c.X,c.Y)}" fill="none" stroke="var(--c2)" stroke-width="2.8"/>`;
+  // Interactive cutoff crosshairs
+  s+=`<line x1="${c.X(cutX)}" y1="${c.Y(0)}" x2="${c.X(cutX)}" y2="${c.Y(cutY)}" stroke="var(--c1)" stroke-width="1.6" stroke-dasharray="3 3"/>`;
+  s+=`<line x1="${c.X(0)}" y1="${c.Y(cutY)}" x2="${c.X(cutX)}" y2="${c.Y(cutY)}" stroke="var(--c1)" stroke-width="1.6" stroke-dasharray="3 3"/>`;
+  s+=`<circle cx="${c.X(cutX)}" cy="${c.Y(cutY)}" r="5.5" fill="var(--c1)" stroke="var(--card)" stroke-width="2"/>`;
+  const lblAlign=cutX>68?'end':'start';
+  const lblDx=cutX>68?-8:8;
+  s+=`<text class="k" x="${(c.X(cutX)+lblDx).toFixed(1)}" y="${Math.max(24,c.Y(cutY)-10).toFixed(1)}" text-anchor="${lblAlign}" style="fill:var(--teal-t)">Bottom ${cutX}% = ${cutY.toFixed(1)}%</text>`;
+  s+=`<text x="${(c.X(28)).toFixed(1)}" y="${(c.Y(36)).toFixed(1)}" text-anchor="middle">Equal spending</text>`;
+  zSvg.innerHTML=s;
+}
+['zTop','zSkew','zPers'].forEach(id=>$(id).addEventListener('input',drawLorenz));
+document.querySelectorAll('[data-z]').forEach(b=>b.addEventListener('click',()=>{
+  const[k,l,p]=b.dataset.z.split(',');
+  $('zTop').value=k;$('zSkew').value=l;$('zPers').value=p;
+  document.querySelectorAll('[data-z]').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
+  drawLorenz();
+}));
+observe(zSvg,drawLorenz);drawLorenz();
+
+/* ---------- 2. THE $5.3T LEDGER ---------- */
+const lSvg=$('lSvg'),lTrendSvg=$('lTrendSvg');
+let lView='svc';
+const NHE_SVC=[
+  ['Hospitals',31.0,'$1.63T','var(--c1)'],
   ['Physicians',21.0,'$1.11T','var(--c3)'],
   ['Retail Rx',8.8,'$467B','var(--c5)'],
-  ['Admin',8.0,'$422B','var(--c4)'],
-  ['Long-term & other',31.2,'$1.64T','var(--muted)']
+  ['Admin & Ins.',8.0,'$422B','var(--c4)'],
+  ['Other care',31.2,'$1.65T','var(--muted)']
+];
+const NHE_PAY=[
+  ['Private Ins.',31.2,'$1.64T','var(--c1)'],
+  ['Medicare',21.2,'$1.12T','var(--c3)'],
+  ['Medicaid',17.7,'$932B','var(--c6)'],
+  ['Out-of-pocket',10.5,'$557B','var(--c2)'],
+  ['Other / public',19.4,'$1.03T','var(--muted)']
 ];
 function drawLedger(){
-  const g=+$('lGrow').value/100,yrs=+$('lYrs').value;
-  $('lGrowO').textContent=(g>=0?'+':'−')+Math.abs(g*100).toFixed(1)+'%/yr';
+  const g=+$('lGrow').value,yrs=+$('lYrs').value;
+  $('lGrowO').textContent=(g>=0?'+':'−')+Math.abs(g).toFixed(1)+'%/yr';
   $('lYrsO').textContent=yrs+' yrs';
-  const mult=Math.pow(1+g,yrs);
-  const gdpEnd=18.0*mult,pcEnd=15474*mult;
-  $('lBig').textContent=gdpEnd.toFixed(1)+'%';
-  $('lSub').textContent=`At ${(g>=0?'+':'−')+Math.abs(g*100).toFixed(1)}%/yr excess growth over GDP for ${yrs} years, healthcare moves from 18.0% to ${gdpEnd.toFixed(1)}% of GDP ($${fmt(pcEnd)} per person in GDP-adjusted dollars).`;
-  kv($('lKv'),[['2024 total NHE','$5.28T'],['2024 per person','$15,474'],['Year '+yrs+' GDP share',gdpEnd.toFixed(1)+'%'],['Year '+yrs+' per person','$'+fmt(pcEnd)]]);
-  const W=lSvg.clientWidth||460,H=175;
+  const P=HC.ledgerProject(g,yrs);
+  $('lBig').textContent=P.gdpEnd.toFixed(1)+'%';
+  $('lSub').textContent=`At ${(g>=0?'+':'−')+Math.abs(g).toFixed(1)}%/yr excess growth over GDP for ${yrs} years, healthcare moves from 18.0% to ${P.gdpEnd.toFixed(1)}% of GDP ($${fmt(P.pcEnd)} per person in GDP-adjusted dollars).`;
+  kv($('lKv'),[
+    ['2024 total NHE','$5.28T'],
+    ['2024 per person','$15,474'],
+    ['Year '+yrs+' GDP share',P.gdpEnd.toFixed(1)+'%'],
+    ['Year '+yrs+' per person','$'+fmt(P.pcEnd)]
+  ]);
+  const cats=lView==='svc'?NHE_SVC:NHE_PAY;
+  const W=lSvg.clientWidth||460;
   let x=0,s='';
-  const barY=24,barH=66;
-  NHE_CATS.forEach(([nm,sh,dol,col])=>{
+  const barY=8,barH=62;
+  cats.forEach(([nm,sh,dol,col])=>{
     const w=W*(sh/100);
     s+=`<rect x="${(x+1).toFixed(1)}" y="${barY}" width="${Math.max(1,w-2).toFixed(1)}" height="${barH}" rx="4" fill="${col}" opacity=".9"/>`;
-    if(w>56){
-      s+=`<text x="${(x+w/2).toFixed(1)}" y="${barY+29}" text-anchor="middle" style="fill:#fff;stroke:none;font:600 12px JetBrains Mono,monospace">${sh.toFixed(0)}%</text>`;
-      s+=`<text x="${(x+w/2).toFixed(1)}" y="${barY+46}" text-anchor="middle" style="fill:#e8f2f4;stroke:none;font:500 11px Inter,sans-serif">${nm}</text>`;
+    if(w>66){
+      s+=`<text x="${(x+w/2).toFixed(1)}" y="${barY+27}" text-anchor="middle" style="fill:#fff;stroke:none;font:600 12px JetBrains Mono,monospace">${sh.toFixed(0)}%</text>`;
+      s+=`<text x="${(x+w/2).toFixed(1)}" y="${barY+44}" text-anchor="middle" style="fill:#eef5f7;stroke:none;font:500 11px Inter,sans-serif">${nm}</text>`;
+    }else if(w>32){
+      s+=`<text x="${(x+w/2).toFixed(1)}" y="${barY+35}" text-anchor="middle" style="fill:#fff;stroke:none;font:600 11.5px JetBrains Mono,monospace">${sh.toFixed(0)}%</text>`;
     }
     x+=w;
   });
-  // Legend row below for narrow slices (Retail Rx, Admin)
-  let lx=4;
-  NHE_CATS.forEach(([nm,sh,dol,col],i)=>{
-    const colX=(i%3)*(W/3)+4,rowY=114+Math.floor(i/3)*26;
-    s+=`<rect x="${colX.toFixed(1)}" y="${rowY-10}" width="10" height="10" rx="2" fill="${col}"/>`;
-    s+=`<text x="${(colX+15).toFixed(1)}" y="${rowY-1}" style="stroke:none;font-size:12px">${nm}: ${dol} (${sh.toFixed(1)}%)</text>`;
-    lx+=1;
-  });
   lSvg.innerHTML=s;
+  $('lLeg').innerHTML=cats.map(([nm,sh,dol,col])=>`<span><i class="sq" style="background:${col}"></i>${nm}: ${dol} (${sh.toFixed(1)}%)</span>`).join('');
+
+  // Trend curve
+  const ymax=Math.max(25,Math.ceil((Math.max(P.gdpEnd,22)+1.5)/5)*5);
+  const y0=ymax>35?10:14;
+  const yStep=ymax>35?10:5;
+  const yt=[];
+  for(let v=(ymax>35?10:15);v<=ymax;v+=yStep)yt.push(v);
+  const c=chart(lTrendSvg,{x0:0,x1:yrs,y0,y1:ymax,xt:[0,Math.round(yrs/2),yrs],xl:v=>'Y'+v,yt,yl:v=>v+'%',ml:40,mr:28,mt:14,mb:26});
+  if(!c)return;
+  const pts=[];
+  for(let t=0;t<=yrs;t++)pts.push([t,HC.ledgerProject(g,t).gdpEnd]);
+  let ts=c.s;
+  ts+=`<line x1="${c.m.l}" x2="${c.W-c.m.r}" y1="${c.Y(18)}" y2="${c.Y(18)}" stroke="var(--muted)" stroke-dasharray="4 3"/>`;
+  ts+=`<path d="${pth(pts,c.X,c.Y)}" fill="none" stroke="var(--c2)" stroke-width="2.6"/>`;
+  ts+=`<circle cx="${c.X(yrs)}" cy="${c.Y(P.gdpEnd)}" r="5" fill="var(--c2)" stroke="var(--card)" stroke-width="2"/>`;
+  ts+=`<text class="k" x="${(c.X(yrs)-6).toFixed(1)}" y="${Math.max(18,c.Y(P.gdpEnd)-10).toFixed(1)}" text-anchor="end" style="fill:var(--crimson)">${P.gdpEnd.toFixed(1)}% GDP</text>`;
+  const baseY=g>=0?(c.Y(18)+14):(c.Y(18)-6);
+  ts+=`<text x="${c.m.l+6}" y="${baseY.toFixed(1)}">2024 baseline (18.0%)</text>`;
+  lTrendSvg.innerHTML=ts;
 }
 ['lGrow','lYrs'].forEach(id=>$(id).addEventListener('input',drawLedger));
+$('lViewSvc').addEventListener('click',()=>{lView='svc';$('lViewSvc').setAttribute('aria-pressed','true');$('lViewPay').setAttribute('aria-pressed','false');drawLedger()});
+$('lViewPay').addEventListener('click',()=>{lView='pay';$('lViewPay').setAttribute('aria-pressed','true');$('lViewSvc').setAttribute('aria-pressed','false');drawLedger()});
+document.querySelectorAll('[data-l]').forEach(b=>b.addEventListener('click',()=>{
+  const[g,y]=b.dataset.l.split(',');$('lGrow').value=g;$('lYrs').value=y;drawLedger();
+}));
 observe(lSvg,drawLedger);drawLedger();
 
-/* ---------- 2. PRICE x QUANTITY 2D AREA RECTANGLE ---------- */
+/* ---------- 3. DEDUCTIBLES, COINSURANCE & CATASTROPHIC TAIL ---------- */
+const cSvg=$('cSvg');
+function drawCostShare(){
+  let ded=+$('cDed').value;
+  const coin=+$('cCoin').value/100;
+  let oopMax=+$('cMax').value;
+  if(oopMax<ded){oopMax=ded;$('cMax').value=ded}
+  const elas=+$('cElas').value;
+  $('cDedO').textContent='$'+fmt(ded);
+  $('cCoinO').textContent=Math.round(coin*100)+'%';
+  $('cMaxO').textContent='$'+fmt(oopMax);
+  $('cElasO').textContent=(elas<0?'−':'')+Math.abs(elas).toFixed(2);
+  const R=HC.costShareStats(ded,coin,oopMax,elas);
+  $('cBig').textContent=(R.av*100).toFixed(1)+'%';
+  $('cSub').textContent=`Under a $${fmt(ded)} deductible, ${Math.round(coin*100)}% coinsurance, and $${fmt(R.M)} OOP max, ${pct(R.shareAboveDed,0)} of all dollars sit past the deductible and ${pct(R.shareAboveMax,0)} sit past the $${fmt(R.trigger)} OOP-max trigger ($0 marginal price).`;
+  kv($('cKv'),[
+    ['Average patient OOP','$'+fmt(R.avgOop)],
+    ['Dollars past deductible',pct(R.shareAboveDed,0)],
+    ['Dollars at $0 marginal price',pct(R.shareAboveMax,0)],
+    ['Est. RAND demand cut','−'+(R.totalRed*100).toFixed(1)+'%']
+  ]);
+  const xMax=45000,yMax=10500;
+  const c=chart(cSvg,{x0:0,x1:xMax,y0:0,y1:yMax,xt:[0,10000,20000,30000,40000],xl:v=>v===0?'$0':'$'+v/1000+'k',yt:[0,3000,6000,9000],yl:v=>'$'+v/1000+'k',ml:44,mr:16,mt:16,mb:30});
+  if(!c)return;
+  const pts=[];
+  for(let x=0;x<=xMax;x+=500)pts.push([x,HC.oopAmount(x,ded,coin,R.M)]);
+  const trigX=Math.min(xMax,R.trigger);
+  let s=c.s;
+  // Price-sensitive shaded region (0 to trigger)
+  s+=`<rect x="${c.X(0).toFixed(1)}" y="${c.m.t}" width="${Math.max(0,c.X(trigX)-c.X(0)).toFixed(1)}" height="${(c.Y(0)-c.m.t).toFixed(1)}" fill="var(--c4)" opacity=".14"/>`;
+  // Deductible & trigger lines
+  if(ded>0)s+=`<line x1="${c.X(ded)}" x2="${c.X(ded)}" y1="${c.m.t}" y2="${c.Y(0)}" stroke="var(--c1)" stroke-dasharray="4 3"/>`;
+  if(trigX<xMax&&trigX>ded)s+=`<line x1="${c.X(trigX)}" x2="${c.X(trigX)}" y1="${c.m.t}" y2="${c.Y(0)}" stroke="var(--c2)" stroke-dasharray="4 3"/>`;
+  // OOP curve
+  s+=`<path d="${pth(pts,c.X,c.Y)}" fill="none" stroke="var(--c2)" stroke-width="2.8"/>`;
+  s+=`<circle cx="${c.X(ded)}" cy="${c.Y(ded)}" r="4.5" fill="var(--c1)"/>`;
+  if(trigX<=xMax)s+=`<circle cx="${c.X(trigX)}" cy="${c.Y(R.M)}" r="4.5" fill="var(--c2)"/>`;
+  const narrowC=c.W<420;
+  const oopLbl=narrowC?`OOP max $${fmt(R.M)} ($0)`:`OOP max $${fmt(R.M)} ($0 marginal)`;
+  const oopY=c.Y(R.M)-8<c.m.t+26?c.Y(R.M)+16:Math.max(22,c.Y(R.M)-8);
+  s+=`<text class="k" x="${(c.W-c.m.r-4).toFixed(1)}" y="${oopY.toFixed(1)}" text-anchor="end" style="fill:var(--crimson)">${oopLbl}</text>`;
+  const rawPzX=c.X(Math.min(trigX,xMax)/2);
+  const useStart=narrowC||rawPzX<c.m.l+68;
+  const pzX=useStart?(c.m.l+6):rawPzX;
+  const pzAnc=useStart?'start':'middle';
+  s+=`<text x="${pzX.toFixed(1)}" y="${c.m.t+14}" text-anchor="${pzAnc}" style="fill:var(--ochre-t);font-weight:600">Price-sensitive zone</text>`;
+  cSvg.innerHTML=s;
+}
+['cDed','cCoin','cMax','cElas'].forEach(id=>$(id).addEventListener('input',drawCostShare));
+document.querySelectorAll('[data-c]').forEach(b=>b.addEventListener('click',()=>{
+  const[d,co,m,e]=b.dataset.c.split(',');
+  $('cDed').value=d;$('cCoin').value=co;$('cMax').value=m;$('cElas').value=e;
+  drawCostShare();
+}));
+observe(cSvg,drawCostShare);drawCostShare();
+
+/* ---------- 4. PRICE x QUANTITY 2D AREA RECTANGLE ---------- */
 const pSvg=$('pSvg');
 function drawPQ(){
   const q=+$('pQ').value,p=+$('pP').value;
   $('pQO').textContent=q.toFixed(2)+'×';$('pPO').textContent=p.toFixed(2)+'×';
-  const base=7300,spend=base*q*p,ratio=q*p,diff=spend-base;
-  const pricePart=base*q*(p-1),volPart=base*(q-1);
-  $('pBig').textContent='$'+fmt(spend);
-  $('pSub').textContent=`At ${q.toFixed(2)}× peer utilization and ${p.toFixed(2)}× peer unit prices, total area is ${ratio.toFixed(2)}× the $7,300 OECD peer median.`;
-  kv($('pKv'),[['OECD peer median','$7,300'],['Your P × Q spend','$'+fmt(spend)],['Gap from prices',(pricePart>=0?'+$':'−$')+fmt(Math.abs(pricePart))],['Gap from volume',(volPart>=0?'+$':'−$')+fmt(Math.abs(volPart))]]);
-  const c=chart(pSvg,{x0:0,x1:1.6,y0:0,y1:3.2,xt:[0,0.5,1.0,1.5],xl:v=>v.toFixed(1)+'× Q',yt:[0,1,2,3],yl:v=>v+'× P',ml:46,mt:16,mb:30});
+  const R=HC.pqStats(q,p);
+  $('pBig').textContent='$'+fmt(R.spend);
+  $('pSub').textContent=`At ${q.toFixed(2)}× peer utilization and ${p.toFixed(2)}× peer unit prices, total area is ${R.ratio.toFixed(2)}× the $7,860 comparable-country average.`;
+  kv($('pKv'),[
+    ['Comparable peer avg','$7,860'],
+    ['Your P × Q spend','$'+fmt(R.spend)],
+    ['Price gap ($)',(R.priceDol>=0?'+$':'−$')+fmt(Math.abs(R.priceDol))],
+    ['Volume gap ($)',(R.volDol>=0?'+$':'−$')+fmt(Math.abs(R.volDol))]
+  ]);
+  const c=chart(pSvg,{x0:0,x1:1.6,y0:0,y1:3.0,xt:[0,0.5,1.0,1.5],xl:v=>v.toFixed(1)+'× Q',yt:[0,1,2,3],yl:v=>v+'× P',ml:46,mt:16,mb:30});
   if(!c)return;
   let s=c.s;
-  // User rectangle (Price x Quantity)
   const ux=c.X(0),uy=c.Y(p),uw=c.X(q)-c.X(0),uh=c.Y(0)-c.Y(p);
   s+=`<rect x="${ux.toFixed(1)}" y="${uy.toFixed(1)}" width="${uw.toFixed(1)}" height="${uh.toFixed(1)}" fill="var(--c2)" opacity=".22" stroke="var(--c2)" stroke-width="2.4"/>`;
-  // OECD reference rectangle (1.0 x 1.0)
   const ox=c.X(0),oy=c.Y(1),ow=c.X(1)-c.X(0),oh=c.Y(0)-c.Y(1);
   s+=`<rect x="${ox.toFixed(1)}" y="${oy.toFixed(1)}" width="${ow.toFixed(1)}" height="${oh.toFixed(1)}" fill="var(--c3)" opacity=".24" stroke="var(--c3)" stroke-width="2" stroke-dasharray="5 3"/>`;
-  // Labels inside boxes
-  s+=`<text x="${(ox+ow/2).toFixed(1)}" y="${(oy+oh/2+4).toFixed(1)}" text-anchor="middle" class="k" style="fill:var(--c3)">OECD Peer ($7,300)</text>`;
+  s+=`<text x="${(ox+ow/2).toFixed(1)}" y="${(oy+oh/2+4).toFixed(1)}" text-anchor="middle" class="k" style="fill:var(--c3)">Peer Avg ($7,860)</text>`;
   const lblY=p>1.25?(uy+Math.min(28,(oy-uy)/2+6)):Math.max(20,uy-8);
-  s+=`<text x="${(ux+uw/2).toFixed(1)}" y="${lblY.toFixed(1)}" text-anchor="middle" class="k" style="fill:var(--crimson)">Area = $${fmt(spend)} (${ratio.toFixed(2)}×)</text>`;
+  s+=`<text x="${(ux+uw/2).toFixed(1)}" y="${lblY.toFixed(1)}" text-anchor="middle" class="k" style="fill:var(--crimson)">Area = $${fmt(R.spend)} (${R.ratio.toFixed(2)}×)</text>`;
   pSvg.innerHTML=s;
 }
 ['pQ','pP'].forEach(id=>$(id).addEventListener('input',drawPQ));
@@ -616,122 +1291,268 @@ document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>
 }));
 observe(pSvg,drawPQ);drawPQ();
 
-/* ---------- 3. ADVERSE SELECTION DEATH SPIRAL ---------- */
+/* ---------- 5. HOSPITAL PAYER-MIX & COMMERCIAL MULTIPLIER ---------- */
+const hoSvg=$('hoSvg');
+function drawHospital(){
+  const mult=+$('hoMult').value,sh=+$('hoShare').value,mc=+$('hoMcaid').value,cost=+$('hoCost').value;
+  $('hoMultO').textContent=mult+'%';$('hoShareO').textContent=sh+'%';
+  $('hoMcaidO').textContent=mc+'%';$('hoCostO').textContent=cost+'%';
+  const R=HC.hospitalStats(mult,sh,mc,cost);
+  const spreadPts=R.blended-cost;
+  $('hoBig').textContent=R.blended.toFixed(0)+'%';
+  $('hoSub').textContent=`At ${mult}% commercial multiplier and ${sh}% commercial mix, blended revenue is ${R.blended.toFixed(1)}% of Medicare ($${fmt(R.blended*100)} per case), ${spreadPts>=0?'clearing':'missing'} ${cost}% cost by ${(spreadPts>=0?'+':'−')+Math.abs(spreadPts).toFixed(1)} pts.`;
+  kv($('hoKv'),[
+    ['Blended revenue',R.blended.toFixed(1)+'% Med'],
+    ['Operating margin',(R.margin>=0?'+':'−')+Math.abs(R.margin*100).toFixed(1)+'%'],
+    ['Break-even comm. rate',Math.max(0,R.breakEvenCom).toFixed(0)+'% Med'],
+    ['Markup above break-even','+'+R.excessCom.toFixed(0)+' pts']
+  ]);
+  const rawW=hoSvg.clientWidth||460;
+  const narrow=rawW<420;
+  const c=chart(hoSvg,{x0:0,x1:380,y0:0,y1:5,xt:[0,100,200,300],xl:v=>v+'%',yt:[],ml:narrow?112:126,mr:42,mt:16,mb:28});
+  if(!c)return;
+  const bars=[
+    ['Commercial ('+sh+'%)',mult,'var(--c2)'],
+    ['Medicare ('+(R.sMed*100).toFixed(0)+'%)',100,'var(--c3)'],
+    ['Medicaid ('+(R.sMcaid*100).toFixed(0)+'%)',mc,'var(--c5)'],
+    ['Blended avg',R.blended,'var(--c1)']
+  ];
+  let s=c.s;
+  // Vertical gridlines
+  [100,200,300].forEach(v=>{
+    const x=c.X(v).toFixed(1);
+    s+=`<line class="g" x1="${x}" x2="${x}" y1="${c.m.t}" y2="${c.Y(0)}"/>`;
+  });
+  // Cost line
+  const cx=c.X(cost).toFixed(1);
+  s+=`<line x1="${cx}" x2="${cx}" y1="${c.m.t}" y2="${c.Y(0)}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 3"/>`;
+  s+=`<text class="k" x="${(+cx+4).toFixed(1)}" y="${c.m.t+10}">Cost ${cost}%</text>`;
+  const lblStyle=narrow?' style="font-size:11px"':'';
+  bars.forEach(([nm,val,col],i)=>{
+    const y=c.Y(4.1-i*1.05);
+    const w=Math.max(2,c.X(Math.min(380,val))-c.X(0));
+    s+=`<text x="${c.m.l-8}" y="${(y+14).toFixed(1)}" text-anchor="end"${lblStyle}>${nm}</text>`;
+    s+=`<rect x="${c.X(0).toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="20" rx="4" fill="${col}" opacity=".9"/>`;
+    s+=`<text class="k" x="${(c.X(0)+w+6).toFixed(1)}" y="${(y+14).toFixed(1)}">${val.toFixed(0)}%</text>`;
+  });
+  hoSvg.innerHTML=s;
+}
+['hoMult','hoShare','hoMcaid','hoCost'].forEach(id=>$(id).addEventListener('input',drawHospital));
+document.querySelectorAll('[data-ho]').forEach(b=>b.addEventListener('click',()=>{
+  const[m,s,mc,co]=b.dataset.ho.split(',');
+  $('hoMult').value=m;$('hoShare').value=s;$('hoMcaid').value=mc;$('hoCost').value=co;
+  drawHospital();
+}));
+observe(hoSvg,drawHospital);drawHospital();
+
+/* ---------- 6. DRUG PRICING WATERFALL & PATENT CLIFF ---------- */
+const dSvg=$('dSvg');
+let dOnNet=false;
+function drawDrug(){
+  const wac=+$('dWac').value,reb=+$('dReb').value,coin=+$('dCoin').value,gen=+$('dGen').value;
+  $('dWacO').textContent='$'+fmt(wac);
+  $('dRebO').textContent=reb+'%';
+  $('dCoinO').textContent=coin+'%';
+  $('dGenO').textContent=gen===0?'0 (Brand)':gen===6?'6+ generics':gen+(gen===1?' generic':' generics');
+  const R=HC.drugStats(wac,reb,coin,gen,dOnNet);
+  $('dBig').textContent=R.isGen?'−'+Math.round((1-HC.FDA_GEN_RETAIN[gen])*100)+'%':Math.round(R.effPatientShare*100)+'%';
+  $('dTag').textContent=R.isGen?'price drop vs. pre-generic brand (FDA AMP)':'effective patient share of manufacturer net price';
+  $('dSub').textContent=R.isGen
+    ?`With ${gen===6?'6+':gen} generic entrant${gen>1?'s':''}, monthly price drops from $${fmt(wac)} to $${fmt(R.effList)}; patient pays $${fmt(R.patientOop)} out of pocket.`
+    :`On a $${fmt(wac)} WAC drug with a ${reb}% rebate ($${fmt(R.mfgNet)} mfg net), ${coin}% coinsurance on ${dOnNet?'net':'list'} price charges the patient $${fmt(R.patientOop)} (${Math.round(R.effPatientShare*100)}% of net).`;
+  kv($('dKv'),[
+    ['Effective list price','$'+fmt(R.effList)],
+    ['Manufacturer net','$'+fmt(R.mfgNet)],
+    ['Patient OOP / mo','$'+fmt(R.patientOop)],
+    ['Plan net payout','$'+fmt(R.planNetPay)]
+  ]);
+  const W=dSvg.clientWidth||480,H=260;
+  const narrow=W<420;
+  // Split visual: top half stacked waterfall bar (WAC -> Net / Rebate / OOP); bottom half FDA generic cliff curve
+  let s='';
+  const ml=76,mr=58,bw=Math.max(60,W-ml-mr);
+  const mx=Math.max(wac,R.netDrugCost);
+  const wx=v=>ml+(v/mx)*bw;
+  // Top: 2 horizontal stacked bars (Gross WAC breakdown vs Who Pays Net)
+  const topTtl=narrow?`Monthly split (WAC = $${fmt(wac)})`:`Monthly drug dollar split (base WAC = $${fmt(wac)})`;
+  s+=`<text class="k" x="0" y="15">${topTtl}</text>`;
+  // Bar 1: Gross -> Mfg net + Rebate passed + PBM keep
+  const y1=26,bh=22;
+  const wNet=wx(R.mfgNet)-ml,wPbm=wx(R.pbmKeep)-ml,wPlanR=wx(R.planReb)-ml;
+  s+=`<text x="${ml-6}" y="${y1+15}" text-anchor="end">Gross WAC</text>`;
+  s+=`<rect x="${ml}" y="${y1}" width="${Math.max(1,wNet).toFixed(1)}" height="${bh}" rx="3" fill="var(--c3)"/>`;
+  if(wPlanR>1)s+=`<rect x="${(ml+wNet).toFixed(1)}" y="${y1}" width="${wPlanR.toFixed(1)}" height="${bh}" fill="var(--c4)" opacity=".85"/>`;
+  if(wPbm>1)s+=`<rect x="${(ml+wNet+wPlanR).toFixed(1)}" y="${y1}" width="${wPbm.toFixed(1)}" height="${bh}" rx="2" fill="var(--c5)"/>`;
+  s+=`<text class="k" x="${(ml+wNet+wPlanR+wPbm+5).toFixed(1)}" y="${y1+15}">$${fmt(R.effList)}</text>`;
+  // Bar 2: Who pays net cost (Patient OOP + Plan net)
+  const y2=58;
+  const wOop=wx(R.patientOop)-ml,wPlan=wx(R.planNetPay)-ml;
+  s+=`<text x="${ml-6}" y="${y2+15}" text-anchor="end">Net paid</text>`;
+  s+=`<rect x="${ml}" y="${y2}" width="${Math.max(1,wOop).toFixed(1)}" height="${bh}" rx="3" fill="var(--c2)"/>`;
+  s+=`<rect x="${(ml+wOop).toFixed(1)}" y="${y2}" width="${Math.max(1,wPlan).toFixed(1)}" height="${bh}" rx="3" fill="var(--c1)" opacity=".85"/>`;
+  const bar2X=ml+wOop+wPlan+5;
+  const bar2Lbl=(W-bar2X>=132)?`$${fmt(R.netDrugCost)} (OOP $${fmt(R.patientOop)})`:`$${fmt(R.netDrugCost)}`;
+  s+=`<text class="k" x="${bar2X.toFixed(1)}" y="${y2+15}">${bar2Lbl}</text>`;
+
+  // Divider + bottom half: FDA Generic Competition Cliff (0..6 entrants)
+  s+=`<line class="g" x1="0" x2="${W}" y1="96" y2="96"/>`;
+  const botTtl=narrow?'FDA patent cliff vs. generics (AMP)':'FDA patent cliff: price vs. generic manufacturer count (AMP)';
+  s+=`<text class="k" x="0" y="111">${botTtl}</text>`;
+  const gTop=124,gBot=230;
+  const gX=i=>ml+(i/6)*bw;
+  const gY=f=>gBot-f*(gBot-gTop);
+  [0,0.5,1].forEach(f=>{
+    const yy=gY(f).toFixed(1);
+    s+=`<line class="g" x1="${ml}" x2="${W-mr}" y1="${yy}" y2="${yy}"/>`;
+    s+=`<text x="${ml-6}" y="${+yy+3}" text-anchor="end">${Math.round(f*100)}%</text>`;
+  });
+  const gPts=HC.FDA_GEN_RETAIN.map((f,i)=>[i,f]);
+  s+=`<path d="${pth(gPts,gX,gY)}" fill="none" stroke="var(--c6)" stroke-width="2.6"/>`;
+  gPts.forEach(([i,f])=>{
+    const active=i===gen;
+    s+=`<circle cx="${gX(i).toFixed(1)}" cy="${gY(f).toFixed(1)}" r="${active?6:3.2}" fill="${active?'var(--c2)':'var(--c6)'}" stroke="var(--card)" stroke-width="${active?2:1}"/>`;
+    s+=`<text x="${gX(i).toFixed(1)}" y="${gBot+20}" text-anchor="${i===6?'end':'middle'}">${i===0?'Brand':i===6?'6+':i}</text>`;
+  });
+  const actF=HC.FDA_GEN_RETAIN[gen];
+  s+=`<text class="k" x="${(gX(gen)+(gen>=4?-8:8)).toFixed(1)}" y="${Math.max(gTop+10,gY(actF)-10).toFixed(1)}" text-anchor="${gen>=4?'end':'start'}" style="fill:var(--crimson)">$${fmt(wac*actF)} (${Math.round(actF*100)}%)</text>`;
+  dSvg.innerHTML=s;
+}
+['dWac','dReb','dCoin','dGen'].forEach(id=>$(id).addEventListener('input',drawDrug));
+$('dPosBtn').addEventListener('click',()=>{
+  dOnNet=!dOnNet;
+  $('dPosBtn').setAttribute('aria-pressed',String(dOnNet));
+  $('dPosBtn').textContent='Coinsurance basis: '+(dOnNet?'Net Price (POS)':'WAC List Price');
+  drawDrug();
+});
+document.querySelectorAll('[data-d]').forEach(b=>b.addEventListener('click',()=>{
+  const[w,r,c,g,n]=b.dataset.d.split(',');
+  $('dWac').value=w;$('dReb').value=r;$('dCoin').value=c;$('dGen').value=g;
+  dOnNet=n==='1';
+  $('dPosBtn').setAttribute('aria-pressed',String(dOnNet));
+  $('dPosBtn').textContent='Coinsurance basis: '+(dOnNet?'Net Price (POS)':'WAC List Price');
+  drawDrug();
+}));
+observe(dSvg,drawDrug);drawDrug();
+
+/* ---------- 7. ADVERSE SELECTION DEATH SPIRAL ---------- */
 const sSvg=$('sSvg');
-let riskAdj=false;
 function drawSpiral(){
-  const subPct=+$('sSubS').value/100,sens=+$('sSens').value;
-  $('sSubSO').textContent=pct(subPct);$('sSensO').textContent=sens.toFixed(1)+'×';
-  let nH=750,nS=250; // 75% healthy ($3,200), 25% high-need ($24,000)
-  const cH=3200,cS=2400,hmo=5400;
-  const cSick=24000;
-  const ptsP=[],ptsH=[];
-  for(let y=1;y<=8;y++){
-    const rawPrem=(nH*cH+nS*cSick)/(nH+nS);
-    // Risk adjustment reimburses 80% of excess risk above population mean ($8,400)
-    const prem=riskAdj?8400+(rawPrem-8400)*0.20:rawPrem;
-    const hShare=nH/(nH+nS);
-    ptsP.push([y,prem]);ptsH.push([y,hShare*100]);
-    const empGap=Math.max(0,(prem-hmo)*(1-subPct));
-    // Fraction of healthy leaving when employee-paid gap > $1,600
-    const exitRate=Math.min(0.55,Math.max(0,(empGap-1600)/6000)*0.48*sens);
-    nH=Math.max(10,nH*(1-exitRate));
-  }
-  const p1=ptsP[0][1],p8=ptsP[7][1],h8=ptsH[7][1];
-  const spiral=h8<30;
-  $('sBig').textContent='$'+fmt(p8);
-  $('sSub').textContent=riskAdj
-    ?`Risk-adjustment transfers offset excess risk, stabilizing Year 8 PPO premiums at $${fmt(p8)} with ${h8.toFixed(0)}% healthy enrollment.`
-    :spiral
-      ?`Healthy enrollment falls from 75% to ${h8.toFixed(0)}% as premiums climb from $${fmt(p1)} to $${fmt(p8)}: a textbook death spiral.`
-      :`Employer subsidy keeps out-of-pocket gaps narrow enough that ${h8.toFixed(0)}% of the pool stays healthy at $${fmt(p8)}.`;
-  kv($('sKv'),[['Year 1 premium','$'+fmt(p1)],['Year 8 premium','$'+fmt(p8)],['Year 8 healthy %',h8.toFixed(0)+'%'],['Pool status',spiral?'Death spiral':'Stable']]);
-  const c=chart(sSvg,{x0:1,x1:8,y0:0,y1:26000,xt:[1,2,3,4,5,6,7,8],xl:v=>'Y'+v,yt:[0,8000,16000,24000],yl:v=>'$'+fmt(v/1000)+'k',ml:46,mr:34});
+  const subPct=+$('sSubS').value,sens=+$('sSens').value,tauPct=+$('sTau').value;
+  $('sSubSO').textContent=subPct+'%';
+  $('sSensO').textContent=sens.toFixed(1)+'×';
+  $('sTauO').textContent=tauPct===0?'0% (OFF)':tauPct+'%';
+  const R=HC.spiralSim(subPct,sens,tauPct);
+  $('sBig').textContent='$'+fmt(R.p8);
+  $('sSub').textContent=tauPct>=60
+    ?`Risk-adjustment transfers (${tauPct}%) offset excess risk, stabilizing Year 8 PPO premiums at $${fmt(R.p8)} with ${R.h8.toFixed(0)}% healthy enrollment.`
+    :R.spiral
+      ?`Healthy enrollment falls from 75% to ${R.h8.toFixed(0)}% as premiums climb from $${fmt(R.p1)} to $${fmt(R.p8)}: a textbook death spiral.`
+      :`Subsidy and transfer settings keep out-of-pocket gaps narrow enough that ${R.h8.toFixed(0)}% of the pool stays healthy at $${fmt(R.p8)}.`;
+  kv($('sKv'),[
+    ['Year 1 premium','$'+fmt(R.p1)],
+    ['Year 8 premium','$'+fmt(R.p8)],
+    ['Year 8 healthy %',R.h8.toFixed(0)+'%'],
+    ['Pool status',R.spiral?'Death spiral':'Stable']
+  ]);
+  const c=chart(sSvg,{x0:1,x1:8,y0:0,y1:26000,xt:[1,2,3,4,5,6,7,8],xl:v=>'Y'+v,yt:[0,8000,16000,24000],yl:v=>'$'+fmt(v/1000)+'k',ml:46,mr:36});
   if(!c)return;
   const Yh=p=>c.Y(p/100*26000);
   let s=c.s;
-  // Right axis hint for healthy %
-  s+=`<path d="${pth(ptsH,c.X,Yh)}" fill="none" stroke="var(--c6)" stroke-width="2.4" stroke-dasharray="5 3"/>`;
-  s+=`<path d="${pth(ptsP,c.X,c.Y)}" fill="none" stroke="var(--c2)" stroke-width="2.8"/>`;
-  s+=`<text x="${(c.W-c.m.r+4).toFixed(1)}" y="${(Yh(h8)+4).toFixed(1)}" style="fill:var(--sage-t);stroke:none;font:600 11px JetBrains Mono,monospace">${h8.toFixed(0)}%</text>`;
-  s+=`<text x="${(c.X(8)-4).toFixed(1)}" y="${Math.max(18,c.Y(p8)-8).toFixed(1)}" text-anchor="end" class="k" style="fill:var(--crimson)">$${fmt(p8)}</text>`;
+  s+=`<path d="${pth(R.ptsH,c.X,Yh)}" fill="none" stroke="var(--c6)" stroke-width="2.4" stroke-dasharray="5 3"/>`;
+  s+=`<path d="${pth(R.ptsP,c.X,c.Y)}" fill="none" stroke="var(--c2)" stroke-width="2.8"/>`;
+  s+=`<text x="${(c.W-c.m.r+4).toFixed(1)}" y="${(Yh(R.h8)+4).toFixed(1)}" style="fill:var(--sage-t);stroke:none;font:600 11px JetBrains Mono,monospace">${R.h8.toFixed(0)}%</text>`;
+  s+=`<text x="${(c.X(8)-4).toFixed(1)}" y="${Math.max(18,c.Y(R.p8)-8).toFixed(1)}" text-anchor="end" class="k" style="fill:var(--crimson)">$${fmt(R.p8)}</text>`;
   sSvg.innerHTML=s;
 }
-['sSubS','sSens'].forEach(id=>$(id).addEventListener('input',drawSpiral));
-$('sAdjBtn').addEventListener('click',()=>{
-  riskAdj=!riskAdj;
-  $('sAdjBtn').setAttribute('aria-pressed',riskAdj?'true':'false');
-  $('sAdjBtn').textContent='Risk-adjustment transfer: '+(riskAdj?'ON':'OFF');
-  drawSpiral();
-});
+['sSubS','sSens','sTau'].forEach(id=>$(id).addEventListener('input',drawSpiral));
 document.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>{
-  const[sb,sn,ra]=b.dataset.s.split(',');
-  $('sSubS').value=sb;$('sSens').value=sn;riskAdj=ra==='1';
-  $('sAdjBtn').setAttribute('aria-pressed',riskAdj?'true':'false');
-  $('sAdjBtn').textContent='Risk-adjustment transfer: '+(riskAdj?'ON':'OFF');
+  const[sb,sn,ta]=b.dataset.s.split(',');
+  $('sSubS').value=sb;$('sSens').value=sn;$('sTau').value=ta;
   drawSpiral();
 }));
 observe(sSvg,drawSpiral);drawSpiral();
 
-/* ---------- 4. MULTI-PAYER BILLING FRICTION ---------- */
+/* ---------- 8. MULTI-PAYER BILLING FRICTION & MLR ---------- */
 function drawAdmin(){
-  const ins=+$('aIns').value/100,prov=+$('aProv').value/100;
-  $('aInsO').textContent=pct(ins,1);$('aProvO').textContent=pct(prov,1);
-  const totShare=ins+prov,pc=15474;
-  const insDol=pc*ins,provDol=pc*prov,totDol=pc*totShare;
-  const benchDol=pc*0.06,gapDol=totDol-benchDol;
-  const natB=(totDol*341)/1000; // $ billions
-  $('aBig').textContent='$'+fmt(totDol);
-  $('aSub').textContent=`Combining ${pct(ins,1)} insurer admin ($${fmt(insDol)}) and ${pct(prov,1)} provider billing ($${fmt(provDol)}) totals $${fmt(natB)}B/yr nationwide: ${(gapDol>=0?'$'+fmt(gapDol)+' above':'$'+fmt(Math.abs(gapDol))+' below')} a 6% standardized benchmark.`;
+  const ins=+$('aIns').value,prov=+$('aProv').value,cl=+$('aClaim').value;
+  $('aInsO').textContent=ins.toFixed(1)+'%';
+  $('aProvO').textContent=prov.toFixed(1)+'%';
+  const R=HC.adminStats(ins,prov,cl);
+  $('aClaimO').textContent=cl+'% ($'+fmt(R.claims)+')';
+  $('aBig').textContent='$'+fmt(R.totDol);
+  $('aTag').textContent=`admin per person / year (${(R.tot*100).toFixed(1)}%)`;
+  $('aSub').textContent=`Combining ${ins.toFixed(1)}% insurer admin ($${fmt(R.insDol)}) and ${prov.toFixed(1)}% provider admin ($${fmt(R.provDol)}) totals $${fmt(R.natB)}B/yr nationwide: ${(R.gapDol>=0?'$'+fmt(R.gapDol)+' above':'$'+fmt(Math.abs(R.gapDol))+' below')} a 6% standardized benchmark.`;
   const items=[
-    ['Standardized benchmark (6%)',benchDol,'var(--c6)'],
-    ['Insurer & plan admin',insDol,'var(--c4)'],
-    ['Provider billing & coding',provDol,'var(--c5)'],
-    ['Combined admin overhead',totDol,'var(--c2)']
+    ['Standardized BIR (6%)',R.benchDol,'var(--c6)'],
+    ['Insurer & plan admin',R.insDol,'var(--c4)'],
+    ['Provider billing & admin',R.provDol,'var(--c5)'],
+    ['Combined admin overhead',R.totDol,'var(--c2)']
   ];
-  const mx=Math.max(4000,totDol);
+  const mx=Math.max(5500,R.totDol);
   $('aRows').innerHTML=items.map(([l,v,col])=>`<div class="row"><span>${l}</span><div class="bar"><i style="width:${(v/mx*100).toFixed(1)}%;background:${col}"></i></div><em>$${fmt(v)}</em></div>`).join('');
-  kv($('aKv'),[['Total admin share',pct(totShare,1)],['National admin cost','$'+fmt(natB)+'B'],['vs. 6% benchmark',(gapDol>=0?'+$':'−$')+fmt(Math.abs(gapDol))],['Direct clinical care','$'+fmt(pc-totDol)]]);
+  kv($('aKv'),[
+    ['National admin total','$'+fmt(R.natB)+'B'],
+    ['vs. 6% benchmark',(R.gapDol>=0?'+$':'−$')+fmt(Math.abs(R.gapDol))],
+    ['85% MLR max retention','$'+fmt(R.maxRet85)+'/yr'],
+    ['80% MLR max retention','$'+fmt(R.maxRet80)+'/yr']
+  ]);
 }
-['aIns','aProv'].forEach(id=>$(id).addEventListener('input',drawAdmin));
+['aIns','aProv','aClaim'].forEach(id=>$(id).addEventListener('input',drawAdmin));
 document.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>{
-  const[i,p]=b.dataset.a.split(',');$('aIns').value=i;$('aProv').value=p;drawAdmin();
+  const[i,p,c]=b.dataset.a.split(',');
+  $('aIns').value=i;$('aProv').value=p;$('aClaim').value=c;
+  drawAdmin();
 }));
 drawAdmin();
 
-/* ---------- 5. BAUMOL'S COST DISEASE ---------- */
+/* ---------- 9. BAUMOL'S COST DISEASE ---------- */
 const bSvg=$('bSvg');
 function drawBaumol(){
-  const gm=+$('bGm').value/100,gc=+$('bGc').value/100;
-  $('bGmO').textContent=pct(gm,1)+'/yr';$('bGcO').textContent=pct(gc,1)+'/yr';
-  const s0=0.18,R=(1+gm)/(1+gc);
-  const ptsShare=[],ptsProd=[];
-  for(let t=0;t<=30;t++){
-    const sh=s0*Math.pow(R,t)/((1-s0)+s0*Math.pow(R,t))*100;
-    const prod=Math.pow(1+gm,t);
-    ptsShare.push([t,sh]);ptsProd.push([t,prod]);
-  }
-  const endSh=ptsShare[30][1],delta=endSh-18.0,endProd=ptsProd[30][1],relP=Math.pow(R,30);
-  $('bBig').textContent=endSh.toFixed(1)+'%';
-  $('bSub').textContent=`With goods productivity at ${pct(gm,1)}/yr and care at ${pct(gc,1)}/yr, care moves ${(delta>=0?'+':'−')+Math.abs(delta).toFixed(1)} pts of GDP with zero extra utilization, while goods output per worker still grows ${endProd.toFixed(2)}×.`;
-  kv($('bKv'),[['Start GDP share','18.0%'],['Year 30 GDP share',endSh.toFixed(1)+'%'],['Relative care price',relP.toFixed(2)+'×'],['Goods output / worker',endProd.toFixed(2)+'×']]);
-  const c=chart(bSvg,{x0:0,x1:30,y0:0,y1:45,xt:[0,5,10,15,20,25,30],xl:v=>'Y'+v,yt:[0,15,30,45],yl:v=>v+'%',ml:42,mr:40});
+  const gm=+$('bGm').value,gc=+$('bGc').value,gv=+$('bGv').value;
+  $('bGmO').textContent=gm.toFixed(1)+'%/yr';
+  $('bGcO').textContent=gc.toFixed(1)+'%/yr';
+  $('bGvO').textContent=gv.toFixed(1)+'%/yr';
+  const R=HC.baumolSim(gm,gc,gv);
+  const delta=R.endSh-18.0;
+  $('bBig').textContent=R.endSh.toFixed(1)+'%';
+  $('bSub').textContent=`With goods productivity at ${gm.toFixed(1)}%/yr, care at ${gc.toFixed(1)}%/yr, and real care volume at +${gv.toFixed(1)}%/yr, care moves ${(delta>=0?'+':'−')+Math.abs(delta).toFixed(1)} pts of GDP while real non-health goods per worker still grow ${R.endGoods.toFixed(2)}×.`;
+  kv($('bKv'),[
+    ['Year 30 GDP share',R.endSh.toFixed(1)+'%'],
+    ['Relative care price',R.relPrice.toFixed(2)+'×'],
+    ['Goods output / worker',R.prodIdx.toFixed(2)+'×'],
+    ['Real non-health goods',R.endGoods.toFixed(2)+'×']
+  ]);
+  const ymax=Math.max(45,Math.ceil(R.endSh/5)*5+5);
+  const c=chart(bSvg,{x0:0,x1:30,y0:0,y1:ymax,xt:[0,5,10,15,20,25,30],xl:v=>'Y'+v,yt:[0,15,30,45].filter(v=>v<=ymax),yl:v=>v+'%',ml:42,mr:44});
   if(!c)return;
-  const Yp=idx=>c.Y(Math.min(44,idx*12));
+  const gMax=Math.max(3.2,R.endGoods*1.15);
+  const Yg=idx=>c.Y((idx/gMax)*ymax);
   let s=c.s;
-  s+=`<path d="${pth(ptsProd,c.X,Yp)}" fill="none" stroke="var(--c3)" stroke-width="2.2" stroke-dasharray="5 3"/>`;
-  s+=`<path d="${pth(ptsShare,c.X,c.Y)}" fill="none" stroke="var(--c2)" stroke-width="2.8"/>`;
-  s+=`<text x="${(c.W-c.m.r+4).toFixed(1)}" y="${(c.Y(endSh)+4).toFixed(1)}" style="fill:var(--crimson);stroke:none;font:600 11px JetBrains Mono,monospace">${endSh.toFixed(1)}%</text>`;
-  s+=`<text x="${(c.W-c.m.r+4).toFixed(1)}" y="${(Yp(endProd)+4).toFixed(1)}" style="fill:var(--c3);stroke:none;font:600 11px JetBrains Mono,monospace">${endProd.toFixed(1)}×</text>`;
+  s+=`<path d="${pth(R.ptsGoods,c.X,Yg)}" fill="none" stroke="var(--c3)" stroke-width="2.2" stroke-dasharray="5 3"/>`;
+  s+=`<path d="${pth(R.ptsShare,c.X,c.Y)}" fill="none" stroke="var(--c2)" stroke-width="2.8"/>`;
+  let ySh=c.Y(R.endSh)+4,yGd=Yg(R.endGoods)+4;
+  if(Math.abs(ySh-yGd)<15){
+    const mid=(ySh+yGd)/2;
+    if(ySh<=yGd){ySh=mid-8;yGd=mid+8}else{yGd=mid-8;ySh=mid+8}
+  }
+  ySh=Math.max(c.m.t+10,Math.min(c.Y(0),ySh));
+  yGd=Math.max(c.m.t+10,Math.min(c.Y(0),yGd));
+  s+=`<text x="${(c.W-c.m.r+4).toFixed(1)}" y="${ySh.toFixed(1)}" style="fill:var(--crimson);stroke:none;font:600 11px JetBrains Mono,monospace">${R.endSh.toFixed(1)}%</text>`;
+  s+=`<text x="${(c.W-c.m.r+4).toFixed(1)}" y="${yGd.toFixed(1)}" style="fill:var(--c3);stroke:none;font:600 11px JetBrains Mono,monospace">${R.endGoods.toFixed(2)}×</text>`;
   bSvg.innerHTML=s;
 }
-['bGm','bGc'].forEach(id=>$(id).addEventListener('input',drawBaumol));
+['bGm','bGc','bGv'].forEach(id=>$(id).addEventListener('input',drawBaumol));
+document.querySelectorAll('[data-b]').forEach(b=>b.addEventListener('click',()=>{
+  const[m,c,v]=b.dataset.b.split(',');
+  $('bGm').value=m;$('bGc').value=c;$('bGv').value=v;
+  drawBaumol();
+}));
 observe(bSvg,drawBaumol);drawBaumol();
 
 /* ---------- NAV HIGHLIGHT ---------- */
 const links=[...document.querySelectorAll('nav.toc a')];
 const navIO=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))})},{rootMargin:'-35% 0px -55% 0px'});
-document.querySelectorAll('main section[id]').forEach(s=>navIO.observe(s));
+document.querySelectorAll('section[id]').forEach(s=>navIO.observe(s));
 }
 </script>
 </body>
