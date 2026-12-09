@@ -5,6 +5,11 @@ date: 2025-12-16
 category: "ai-failures"
 description: "Dumping everything into a million-token context window degrades accuracy, scales compute quadratically, and hides middle failures. Larger windows demand stricter context curation."
 tags: [architecture, economics, production]
+image:
+  path: /assets/images/og/blog-context-windows-are-not-free.png
+  width: 1200
+  height: 630
+  alt: "Context Windows Are Not Free"
 ---
 
 Gemini offers a 2 million token context window. Claude goes to 200K, with a 1M beta. GPT-4.1 handles 1M tokens.

@@ -4,6 +4,11 @@ layout: project
 logo: /assets/images/akashi.png
 github: https://github.com/ashita-ai/akashi
 description: Version control for AI decisions. Coordinate multi-agent systems before contradictions become incidents.
+image:
+  path: /assets/images/og/project-akashi.png
+  width: 1200
+  height: 630
+  alt: "Akashi open source project"
 ---
 
 Multi-agent systems have a coordination problem.

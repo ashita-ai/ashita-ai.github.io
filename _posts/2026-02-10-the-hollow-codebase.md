@@ -5,6 +5,11 @@ date: 2026-02-10
 category: "ai-failures"
 description: "AI coding tools doubled pull request volume while review times rose 91%, turning comprehension into the real bottleneck and hollowing out who still understands the system."
 tags: [agents, comprehension, review]
+image:
+  path: /assets/images/og/blog-the-hollow-codebase.png
+  width: 1200
+  height: 630
+  alt: "Hollow Codebases"
 ---
 
 *Update (October 2026): I later pushed this argument further, questioning whether human pull-request review was ever a reliable gate in the first place, in [Review Was Never the Gate](/blog/review-was-never-the-gate/).*

@@ -5,6 +5,11 @@ date: 2026-02-24
 category: "regulation"
 description: "Two Sigma paid a $90 million fine after live models changed unnoticed for years. Lineage, versioning, and approval gates are not busywork; they are your AI control plane."
 tags: [governance, data, architecture]
+image:
+  path: /assets/images/og/blog-the-metadata-control-plane.png
+  width: 1200
+  height: 630
+  alt: "Metadata as Control Plane"
 ---
 
 In January 2025, the SEC [fined Two Sigma $90 million](https://www.sec.gov/files/litigation/admin/2025/34-102207.pdf) for failing to address security vulnerabilities in its algorithmic trading models. An employee modified live-trading models without approval for nearly two years. Some funds overperformed by $400 million. Others underperformed by $165 million.

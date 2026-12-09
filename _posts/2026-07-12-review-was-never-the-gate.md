@@ -5,6 +5,11 @@ date: 2026-07-12
 category: "architecture"
 description: "The xz backdoor passed every reading it would ever face and failed its first measurement. I spent this year prescribing more code review: scheduled hours, funded doubt, calibrated bots. I now think I was funding the wrong instrument."
 tags: [review, security, evals, reversibility]
+image:
+  path: /assets/images/og/blog-review-was-never-the-gate.png
+  width: 1200
+  height: 630
+  alt: "Review Was Never the Gate"
 ---
 
 On the morning of March 29, 2024, a database engineer named Andres Freund sent an email to a security mailing list with the subject line ["backdoor in upstream xz/liblzma leading to ssh server compromise."](https://www.openwall.com/lists/oss-security/2024/03/29/4) He opened with a disclaimer: "I am *not* a security researcher, nor a reverse engineer." He had been [microbenchmarking PostgreSQL](https://mastodon.social/@AndresFreundTec/112180406142695845), and to reduce noise he went looking for stray load on the machine. He found sshd processes burning CPU on logins that were failing immediately. He profiled them, saw the time disappearing into a compression library with no symbols attached, and remembered an odd valgrind complaint from automated Postgres testing a few weeks earlier. The number that made him keep pulling: ssh logins that used to take 0.299 seconds were taking 0.807.

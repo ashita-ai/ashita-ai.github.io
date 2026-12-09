@@ -5,6 +5,11 @@ date: 2025-12-09
 category: "architecture"
 description: "Sending every query to a frontier model wastes budget on work smaller models handle well. Conduit uses contextual bandits to learn your workload and balance quality, cost, and latency."
 tags: [architecture, economics, open-source]
+image:
+  path: /assets/images/og/blog-introducing-conduit.png
+  width: 1200
+  height: 630
+  alt: "Route Smarter, Not Harder"
 ---
 
 *Conduit is alpha software. Use at your own risk, expect breaking changes, and please report bugs.*

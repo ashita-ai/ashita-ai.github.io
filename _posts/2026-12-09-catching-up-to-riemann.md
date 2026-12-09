@@ -6,6 +6,11 @@ category: "architecture"
 description: "Ashita holds a tension down its middle: By the Numbers tries to make complex systems legible to humans, while Second Place accepts that machines are outrunning human comprehension. When Riemann's six pages return 167 years later as 17 million lines of Lean nobody has read, catching up starts a new round."
 series: "second-place"
 tags: [comprehension, agents, attention, architecture]
+image:
+  path: /assets/images/og/blog-catching-up-to-riemann.png
+  width: 1200
+  height: 630
+  alt: "Catching Up to Riemann"
 ---
 
 There is a contradiction running down the middle of this site. [By the Numbers](/by-the-numbers/) tries to make complex systems legible to a curious human; the *Second Place* essays (starting with [The Supervisor Was Supposed to Be Smarter](/blog/the-supervisor-was-supposed-to-be-smarter/) and [What We Called Pattern Matching](/blog/what-we-called-pattern-matching/)) accept that machines are already outrunning human comprehension on checkable problems.

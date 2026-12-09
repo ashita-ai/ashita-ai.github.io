@@ -6,6 +6,11 @@ category: "properties-series"
 description: "OSI had the formal spec, yet TCP/IP survived because it embodied durable properties rather than rigid patterns. Most AI stacks today are paradigm-bound patterns waiting to expire."
 series: "the-properties-that-survive"
 tags: [architecture, data, reversibility]
+image:
+  path: /assets/images/og/blog-the-properties-that-survive.png
+  width: 1200
+  height: 630
+  alt: "The Properties That Survive"
 ---
 
 In August 1988, the United States government published [FIPS 146](https://en.wikipedia.org/wiki/Government_Open_Systems_Interconnection_Profile), mandating that all federal agencies purchase networking equipment compliant with OSI protocols. Several allied governments issued comparable mandates. The International Organization for Standardization had spent over a decade designing a comprehensive seven-layer networking model that was more rigorous, more formally specified, and more theoretically complete than anything TCP/IP offered.

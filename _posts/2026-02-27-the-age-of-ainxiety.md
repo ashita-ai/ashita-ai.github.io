@@ -5,6 +5,11 @@ date: 2026-02-27
 category: "economics"
 description: "Block cut 4,000 jobs citing AI and gained 24% in stock, while junior tech postings dropped 35%. Anxiety targets mid-career workers, yet entry-level roles are absorbing the actual cut."
 tags: [economics, agents]
+image:
+  path: /assets/images/og/blog-the-age-of-ainxiety.png
+  width: 1200
+  height: 630
+  alt: "The Age of A(I)nxiety"
 ---
 
 On February 26, 2026, Jack Dorsey announced Block would cut about 4,000 employees, nearly half its workforce. He cited AI explicitly. Block's stock surged 24% in extended trading. On an analyst call, Dorsey said he expects "a majority of companies" to reach the same conclusion within a year.

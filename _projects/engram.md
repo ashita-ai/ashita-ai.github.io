@@ -5,6 +5,11 @@ logo: /assets/images/engram.jpg
 github: https://github.com/ashita-ai/engram
 description: AI memory that preserves ground truth. Because most memory systems hallucinate more than the models they serve.
 listed: false
+image:
+  path: /assets/images/og/project-engram.png
+  width: 1200
+  height: 630
+  alt: "Engram open source project"
 ---
 
 Memory is strange.

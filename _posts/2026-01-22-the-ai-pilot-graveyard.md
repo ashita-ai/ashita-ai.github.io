@@ -5,6 +5,11 @@ date: 2026-01-22
 category: "ai-failures"
 description: "Most enterprise AI pilots fail because isolated demos with friendly users hide production edge cases. The few teams that succeed skip pilots and deploy narrowly with automatic rollback."
 tags: [production, economics, data]
+image:
+  path: /assets/images/og/blog-the-ai-pilot-graveyard.png
+  width: 1200
+  height: 630
+  alt: "The AI Pilot Graveyard"
 ---
 
 Zillow had the model. They had the data. They had years of Zestimate predictions behind them. In 2018, they launched their AI-powered iBuyer program and expanded it to 25 metropolitan areas. By the time they [shut it down](https://www.geekwire.com/2021/zillow-shutter-home-buying-business-lay-off-2k-employees-big-real-estate-bet-falters/) in November 2021, the division had [lost $881 million](https://therealdeal.com/new-york/2022/02/13/zillow-reports-880m-loss-on-failed-home-flipping-business/) for the year, they had cut 2,000 jobs (25% of their workforce), and watched their stock drop over 20% in a single day.

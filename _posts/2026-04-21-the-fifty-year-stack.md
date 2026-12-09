@@ -6,6 +6,11 @@ category: "properties-series"
 description: "SQL absorbed NoSQL, Linux absorbed containers, and TCP/IP absorbed ATM by keeping what worked and dropping hype. The fifty-year stack sits under AI tooling, ready to absorb what lasts."
 series: "the-properties-that-survive"
 tags: [architecture, data]
+image:
+  path: /assets/images/og/blog-the-fifty-year-stack.png
+  width: 1200
+  height: 630
+  alt: "The Fifty-Year Stack"
 ---
 
 On June 11, 2009, a developer named Johan Oskarsson organized a meetup in San Francisco to discuss open-source, distributed, non-relational databases. He needed a Twitter hashtag. Eric Evans at Rackspace [suggested](https://martinfowler.com/bliki/NosqlDefinition.html) "#NoSQL." The term, Evans later said, did not have a deep meaning. It was supposed to be used for one meeting.

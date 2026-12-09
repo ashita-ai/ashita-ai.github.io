@@ -5,6 +5,11 @@ date: 2026-01-15
 category: "data-infrastructure"
 description: "Architecture debt is recoverable while data quality debt poisons downstream decisions. Shipping imperfect code that produces right answers beats perfecting infrastructure nobody uses."
 tags: [architecture, data, economics]
+image:
+  path: /assets/images/og/blog-technical-debt-as-strategy.png
+  width: 1200
+  height: 630
+  alt: "Technical Debt as Strategy"
 ---
 
 In 2017, Segment's engineering team found themselves ["falling from the microservices tree, hitting every branch on the way down."](https://segment.com/blog/goodbye-microservices/) What started as a sensible migration (one service per integration destination) had become a nightmare. Velocity plummeted. Defect rate exploded. They abandoned microservices and returned to a monolith. Three years later, Twilio acquired them for [$3.2 billion](https://techcrunch.com/2020/10/12/twilio-confirms-it-is-buying-segment-for-3-2b-in-an-all-stock-deal/).

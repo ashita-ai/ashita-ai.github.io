@@ -5,6 +5,11 @@ date: 2025-12-05
 category: "data-infrastructure"
 description: "Schema registries validate format without coordinating dependencies. When AI agents ship dozens of schema changes a day, Tessera turns schemas into explicit dependency contracts."
 tags: [agents, data, architecture, open-source]
+image:
+  path: /assets/images/og/blog-introducing-tessera.png
+  width: 1200
+  height: 630
+  alt: "Data Contracts for the Age of Agentic Engineering"
 ---
 
 I have been thinking about what happens when AI agents write data engineering code.

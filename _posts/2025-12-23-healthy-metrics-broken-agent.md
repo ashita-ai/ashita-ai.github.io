@@ -5,6 +5,11 @@ date: 2025-12-23
 category: "ai-failures"
 description: "An infinite agent loop burned $47,000 in weeks while latency and error dashboards stayed green. Traditional infrastructure metrics monitor whether AI runs, not whether it works."
 tags: [agents, production, evals]
+image:
+  path: /assets/images/og/blog-healthy-metrics-broken-agent.png
+  width: 1200
+  height: 630
+  alt: "Healthy Metrics, Broken Agent"
 ---
 
 An infinite agent loop ran undetected for [11 days at GetOnStack](https://www.zenml.io/blog/what-1200-production-deployments-reveal-about-llmops-in-2025). Weekly costs escalated from $127 to $47,000 over four weeks.

@@ -5,6 +5,11 @@ date: 2026-01-16
 category: "architecture"
 description: "Benchmark scores collapse on real codebases and custom evals miss production edge cases. Build evaluatable systems that enforce structure and learn from real feedback after launch."
 tags: [evals, production, architecture]
+image:
+  path: /assets/images/og/blog-your-evals-wont-save-you.png
+  width: 1200
+  height: 630
+  alt: "Your Evals Won't Save You"
 ---
 
 In 2024, [42% of companies](https://www.spglobal.com/market-intelligence/en/news-insights/research/ai-experiences-rapid-adoption-but-with-mixed-outcomes-highlights-from-vote-ai-machine-learning) abandoned most of their AI initiatives before reaching production. Up from 17% the year before. Gartner [predicts](https://www.gartner.com/en/newsroom/press-releases/2024-07-29-gartner-predicts-30-percent-of-generative-ai-projects-will-be-abandoned-after-proof-of-concept-by-end-of-2025) 30% of GenAI projects will be abandoned after proof of concept by the end of 2025.

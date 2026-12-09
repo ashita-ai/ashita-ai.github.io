@@ -5,6 +5,11 @@ date: 2026-02-03
 category: "economics"
 description: "Inference costs dropped, yet Perplexity spent 164% of revenue on API bills. The real cost moved from models to stateless context, bloated pipelines, and pilot architecture choices."
 tags: [economics, production, architecture]
+image:
+  path: /assets/images/og/blog-the-token-tax.png
+  width: 1200
+  height: 630
+  alt: "Paying the Token Tax"
 ---
 
 Perplexity spent [164% of their revenue](https://www.wheresyoured.at/why-everybody-is-losing-money-on-ai/) on AWS, Anthropic, and OpenAI bills in 2024. They were not training models. They were running searches. The cost structure made profitability mathematically impossible at their current scale.

@@ -5,6 +5,11 @@ date: 2026-01-27
 category: "economics"
 description: "Ninety percent of developers use AI at work, yet thirty percent distrust the code they ship. The industry cannot talk its way out of this gap; it must build verification infrastructure."
 tags: [agents, economics, comprehension]
+image:
+  path: /assets/images/og/blog-the-trust-gap.png
+  width: 1200
+  height: 630
+  alt: "The Trust Gap"
 ---
 
 Google's [2025 DORA report](https://dora.dev/research/2025/dora-report/) found that 90% of developers now use AI at work. It also found that [30% report little or no trust](https://www.infoq.com/news/2025/09/dora-state-of-ai-in-dev-2025/) in the AI-generated code they are shipping. Only 24% report trusting it "a lot" or "a great deal." The remaining 49% fall into "somewhat," the shrug emoji of confidence levels.

@@ -6,6 +6,11 @@ category: "properties-series"
 description: "When the physical kilogram drifted, physicists anchored mass to the Planck constant. Today's AI decisions in hiring, medicine, and finance rest on unmeasured, drifting ground truth."
 series: "the-properties-that-survive"
 tags: [data, architecture, governance]
+image:
+  path: /assets/images/og/blog-ground-truth-as-foundation.png
+  width: 1200
+  height: 630
+  alt: "Ground Truth as Foundation"
 ---
 
 On November 16, 2018, representatives from sixty nations [voted](https://en.wikipedia.org/wiki/2019_redefinition_of_the_SI_base_units) to redefine the kilogram. For 130 years, the kilogram had been a platinum-iridium cylinder in a vault outside Paris: Le Grand K. Not a reference for the kilogram. The kilogram itself.

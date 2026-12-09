@@ -5,6 +5,11 @@ date: 2026-05-12
 category: "architecture"
 description: "Since 1665, quality has required paying a doubt budget out of human review time. AI agents now generate code far faster than teams can inspect it, making that hidden cost unavoidable."
 tags: [review, comprehension, economics]
+image:
+  path: /assets/images/og/blog-the-cost-of-doubt.png
+  width: 1200
+  height: 630
+  alt: "The Cost of Doubt"
 ---
 
 On March 6, 1665, Henry Oldenburg published the first issue of *Philosophical Transactions of the Royal Society*. He was the Society's first Secretary; the journal was the second of its kind in the world and is the longest-running scientific journal still publishing today. Oldenburg did not write the papers that appeared in it. His job was to read them, decide which were worth publishing, and steward the process by which the Society's Council vetted the work before it went to print.

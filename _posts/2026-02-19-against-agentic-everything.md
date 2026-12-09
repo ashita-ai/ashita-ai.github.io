@@ -5,6 +5,11 @@ date: 2026-02-19
 category: "ai-failures"
 description: "Compounding error rates, prompt injection, messy data, and agent-washing show why broad autonomous agents fail in production while narrow, supervised workflows hold up."
 tags: [agents, production, architecture]
+image:
+  path: /assets/images/og/blog-against-agentic-everything.png
+  width: 1200
+  height: 630
+  alt: "Against Agentic Everything"
 ---
 
 *Update (December 2026): Late-2026 reasoning loops and formal verifiers moved the reliability bar faster than I expected in checkable domains, which I tracked in [What We Called Pattern Matching](/blog/what-we-called-pattern-matching/) and [Bonded Experts](/blog/bonded-experts/).*

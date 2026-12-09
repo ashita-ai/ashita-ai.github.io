@@ -5,6 +5,11 @@ date: 2026-02-26
 category: "economics"
 description: "IBM sold Watson Health for parts after $4 billion, despite engineers warning it could not match the marketing. Good architecture always loses when incentives reward demos over truth."
 tags: [economics, architecture, production]
+image:
+  path: /assets/images/og/blog-the-incentive-problem.png
+  width: 1200
+  height: 630
+  alt: "Incentives Eat Architecture"
 ---
 
 After Watson's 2011 Jeopardy victory, IBM's Watson team cautioned leadership that the system was designed to identify word patterns and predict answers to trivia questions. It was not, as David Ferrucci put it, "an all-purpose answer box ready to take on the commercial world." The warning [fell on deaf ears](https://www.advisory.com/daily-briefing/2021/07/21/ibm-watson). "It wasn't the marketing message," Ferrucci said. He left IBM in 2012.

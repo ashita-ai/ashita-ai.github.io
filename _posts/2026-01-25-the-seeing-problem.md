@@ -5,6 +5,11 @@ date: 2026-01-25
 category: "ai-failures"
 description: "Technical debt meant someone once understood the code, while comprehension debt means nobody ever did. AI ships functional applications faster than teams can inspect or verify them."
 tags: [agents, comprehension, review]
+image:
+  path: /assets/images/og/blog-the-seeing-problem.png
+  width: 1200
+  height: 630
+  alt: "Comprehension Debt"
 ---
 
 A startup used AI to translate their codebase into a new language. The AI generated a hardcoded UUID that assigned every new user the identical identifier. The code worked perfectly for the first user. For everyone after that, the signup flow crashed on database uniqueness constraints.

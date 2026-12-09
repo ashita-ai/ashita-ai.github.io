@@ -5,6 +5,11 @@ date: 2026-02-12
 category: "economics"
 description: "Startups rarely fail because they cannot build; 42% fail because they build something nobody wants. AI amplifies the trap of polishing backend elegance instead of validating user value."
 tags: [attention, economics, architecture]
+image:
+  path: /assets/images/og/blog-the-attention-economy-of-engineering.png
+  width: 1200
+  height: 630
+  alt: "The Attention Economy of Engineering"
 ---
 
 The first startup I worked for built an intelligent scraper. The technology was genuinely impressive, and we engineered for Netflix-scale when we were a tiny fraction of it. We invested engineering attention in the scraper and the data infrastructure to support it, instead of the front-end product and user experience. The startup was acquired for less than a million dollars.

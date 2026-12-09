@@ -5,6 +5,11 @@ date: 2026-01-31
 category: "building-with-agents"
 description: "An hour of structured Q&A yielded a working multi-SDK library with 63 passing tests. Writing code is now cheap; resolving contradictions in the specification is the actual work."
 tags: [agents, architecture, comprehension]
+image:
+  path: /assets/images/og/blog-how-i-learned-to-stop-worrying-and-write-the-spec.png
+  width: 1200
+  height: 630
+  alt: "How I Learned to Stop Worrying and Write the Spec"
 ---
 
 I answered questions for an hour. Then I said "implement this" and walked away. I came back to a working library: Python SDK, TypeScript SDK, FastAPI collector, TimescaleDB migrations, 63 passing tests.

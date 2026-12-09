@@ -6,6 +6,11 @@ category: "architecture"
 description: "Brains are pattern-detection machines that organize noise into something actionable or insightful. Large language models are pattern machines too, with real structural limits. Wherever answers can be checked, individual humans are already in second place, and the checkable territory keeps growing."
 series: "second-place"
 tags: [agents, comprehension, evals, architecture]
+image:
+  path: /assets/images/og/blog-what-we-called-pattern-matching.png
+  width: 1200
+  height: 630
+  alt: "What We Called Pattern Matching"
 ---
 
 Two years ago, working with coding agents felt like babysitting a fast, forgetful contractor. I hand-wrote memory files so they would remember what we had tried, hand-wrote crash-recovery files so a dropped session would not erase an afternoon, kept a dozen terminal windows open, and hand-held models through work I could finish nearly as fast myself.

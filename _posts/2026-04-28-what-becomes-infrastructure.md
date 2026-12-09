@@ -5,6 +5,11 @@ date: 2026-04-28
 category: "properties-series"
 description: "Deployment reversibility is already platform default, while data contracts, ground truth, and provenance still require deliberate investment. Winning infrastructure eventually vanishes."
 tags: [architecture, data, production]
+image:
+  path: /assets/images/og/blog-what-becomes-infrastructure.png
+  width: 1200
+  height: 630
+  alt: "What Becomes Infrastructure"
 ---
 
 The [fifty-year stack](/blog/the-fifty-year-stack/) absorbs its challengers. PostgreSQL ate NoSQL. Linux ate containers. TCP/IP ate ATM. In each case, the survivor incorporated what was useful and discarded what was noise. The challenger's best ideas became features. The challenger itself became unnecessary.

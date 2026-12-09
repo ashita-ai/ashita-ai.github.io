@@ -6,6 +6,11 @@ category: "properties-series"
 description: "Standardized shipping containers cut loading costs by 97% and outlasted every vessel built for them. Explicit data and API contracts will similarly outlast today's AI models."
 series: "the-properties-that-survive"
 tags: [architecture, data, governance]
+image:
+  path: /assets/images/og/blog-contracts-as-infrastructure.png
+  width: 1200
+  height: 630
+  alt: "Contracts as Infrastructure"
 ---
 
 On April 26, 1956, a converted World War II tanker named the Ideal X sailed from Newark, New Jersey to Houston, Texas carrying 58 aluminum truck bodies on a specially constructed spar deck. Loading loose cargo onto a medium-sized ship cost [$5.83 per ton](https://press.princeton.edu/books/paperback/9780691170817/the-box). Loading the Ideal X cost 15.8 cents per ton. A 97% reduction.

@@ -5,6 +5,11 @@ logo: /assets/images/conduit.jpg
 github: https://github.com/ashita-ai/conduit
 description: LLM routing that learns which model works best for each query. Stop overpaying for simple tasks.
 listed: false
+image:
+  path: /assets/images/og/project-conduit.png
+  width: 1200
+  height: 630
+  alt: "Conduit open source project"
 ---
 
 Conduit learns which LLM works best for each type of query.

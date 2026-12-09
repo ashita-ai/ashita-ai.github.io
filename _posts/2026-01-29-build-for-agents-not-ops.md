@@ -5,6 +5,11 @@ date: 2026-01-29
 category: "building-with-agents"
 description: "Enterprises spend four to six times more operating AI than building it, yet ops toil keeps climbing. Systems must be structured so agents can inspect, verify, and remediate failures."
 tags: [agents, economics, production]
+image:
+  path: /assets/images/og/blog-build-for-agents-not-ops.png
+  width: 1200
+  height: 630
+  alt: "Build for Agents, Not Ops"
 ---
 
 A [$500,000 model cost $3.5 million to operate](https://itsoli.ai/the-hidden-tax-of-ai/) over three years. Gartner found that for every dollar spent on AI development, enterprises spend [$4-6 on ongoing operations](https://itsoli.ai/the-hidden-tax-of-ai/). Google spends [10-20x more on inference than model training](https://ficustechnologies.com/blog/why-ai-is-so-expensive-in-2025-breaking-down-the-real-costs/). [60% of enterprise GenAI investments](https://menlovc.com/2024-the-state-of-generative-ai-in-the-enterprise/) come from innovation budgets, not operational budgets.

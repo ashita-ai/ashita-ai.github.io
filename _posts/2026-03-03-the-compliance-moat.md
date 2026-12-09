@@ -5,6 +5,11 @@ date: 2026-03-03
 category: "regulation"
 description: "AWS built GovCloud in 2011 before contracts existed and won intelligence deals rivals could not bid on. In regulated AI, audit trails and lineage form a durable competitive moat."
 tags: [governance, economics, architecture]
+image:
+  path: /assets/images/og/blog-the-compliance-moat.png
+  width: 1200
+  height: 630
+  alt: "The Compliance Moat"
 ---
 
 In 2011, Amazon Web Services [built GovCloud](https://aws.amazon.com/govcloud-us/) before they had the government contracts to justify it. By 2013, [they had the CIA](https://www.theregister.com/2013/03/19/aws_allegedly_helps_cia_build_spy_cloud/). By 2021, [the NSA](https://www.nextgov.com/modernization/2021/08/nsa-awards-secret-10-billion-contract-amazon/184390/). Competitors with comparable technology lost those bids. They had not built the infrastructure.

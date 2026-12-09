@@ -5,6 +5,11 @@ date: 2026-01-24
 category: "architecture"
 description: "Teams keep scaling agent orchestration while one agent in a bash loop with a tight spec outperforms them. The constraint in agentic engineering moved upstream to the design department."
 tags: [agents, architecture, comprehension]
+image:
+  path: /assets/images/og/blog-the-factory-without-a-design-department.png
+  width: 1200
+  height: 630
+  alt: "The Factory Without a Design Department"
 ---
 
 <img src="/assets/images/the_blueprint.jpg" alt="The Blueprint Spec-Press vs the Orchestration Engine" style="width: 120%; max-width: none; margin-left: -10%; height: auto; margin-bottom: 2rem;">

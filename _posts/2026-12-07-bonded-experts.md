@@ -6,6 +6,11 @@ category: "architecture"
 description: "We already operate high-stakes machines we do not independently understand, backed by bounded scope, reversibility, and someone you can hold financially liable. When nobody understands the bottom of an AI stack, a surety bond lets insurers price the loss distribution and shifts real value to external validation."
 series: "second-place"
 tags: [agents, governance, reversibility, architecture]
+image:
+  path: /assets/images/og/blog-bonded-experts.png
+  width: 1200
+  height: 630
+  alt: "Bonded Experts"
 ---
 
 How well does an MRI technician understand the superconducting magnets or embedded radio-frequency firmware inside a multi-million-dollar scanner? Not deeply, and they do not need to. They know the operating envelope, the safety checklist, and when to hit stop, while the manufacturer, hospital, and regulators carry the engineering and legal liability underneath.

@@ -5,6 +5,11 @@ date: 2026-01-28
 category: "building-with-agents"
 description: "Building four open-source tools with coding agents surfaced eight practical lessons: design for deletion, decompose specs tightly, validate first, and keep state in GitHub."
 tags: [agents, open-source, architecture]
+image:
+  path: /assets/images/og/blog-what-i-learned-building-four-tools-with-ai-agents.png
+  width: 1200
+  height: 630
+  alt: "What I Learned Building Four Tools With AI Agents"
 ---
 
 Over the past year, I built four open-source tools almost entirely with AI coding agents: [Engram](https://github.com/ashita-ai/engram) (a memory system for AI applications that preserves ground truth and tracks confidence), [Tessera](https://github.com/ashita-ai/tessera) (data contract coordination for warehouses), [Conduit](https://github.com/ashita-ai/conduit) (ML-powered LLM routing using contextual bandits), and [Arbiter](https://github.com/ashita-ai/arbiter) (a provider-agnostic LLM evaluation framework). Combined: 1,016 commits, tens of thousands of lines of code.

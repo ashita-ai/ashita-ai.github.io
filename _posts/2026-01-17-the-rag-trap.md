@@ -5,6 +5,11 @@ date: 2026-01-17
 category: "ai-failures"
 description: "Most RAG failures trace to chunking, retrieval, and stale documents rather than the LLM. Insufficient retrieval context makes models hallucinate more confidently instead of abstaining."
 tags: [data, production, architecture]
+image:
+  path: /assets/images/og/blog-the-rag-trap.png
+  width: 1200
+  height: 630
+  alt: "Why RAG Fails at Seven Points"
 ---
 
 In February 2024, Jake Moffatt's grandmother died. He went to Air Canada's website to book a flight for the funeral. The airline's chatbot told him he could book a full-fare ticket now and apply for the bereavement discount retroactively within 90 days.

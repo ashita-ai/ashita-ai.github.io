@@ -4,6 +4,11 @@ layout: project
 logo: /assets/images/tessera.png
 github: https://github.com/ashita-ai/tessera
 description: Data contract coordination. No more 3am surprises when someone upstream drops a column.
+image:
+  path: /assets/images/og/project-tessera.png
+  width: 1200
+  height: 630
+  alt: "Tessera open source project"
 ---
 
 Tessera coordinates breaking changes between data producers and consumers.

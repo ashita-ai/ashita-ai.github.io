@@ -6,6 +6,11 @@ category: "properties-series"
 description: "Airbnb's ML models changed three times while its feature platform Zipline survived every shift. Tooling built for today's models expires; structural data properties outlast paradigms."
 series: "the-properties-that-survive"
 tags: [architecture, data, production]
+image:
+  path: /assets/images/og/blog-building-for-tomorrow.png
+  width: 1200
+  height: 630
+  alt: "Building for Tomorrow"
 ---
 
 By 2019, Airbnb's ML infrastructure was among the most sophisticated in production use. They had built Bighead, an end-to-end machine learning platform presented at Strata in 2018 and Data Council in 2019. They had also built an internal feature platform called Zipline, designed to solve a specific problem: ensuring that the features used to train a model are identical to the features served in production. Since then, the ML paradigm has shifted multiple times: gradient-boosted trees gave way to neural networks, then to foundation models. The feature platform they built, renamed and [open-sourced in 2024 as Chronon](https://www.infoq.com/news/2024/04/airbnb-chronon-open-sourced/), is still in active use. Stripe co-maintains it.

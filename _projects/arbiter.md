@@ -5,6 +5,11 @@ logo: /assets/images/arbiter.jpg
 github: https://github.com/ashita-ai/arbiter
 description: LLM evaluation with cost transparency. Know what your evals cost before the invoice arrives.
 listed: false
+image:
+  path: /assets/images/og/project-arbiter.png
+  width: 1200
+  height: 630
+  alt: "Arbiter open source project"
 ---
 
 The only LLM evaluation framework that shows you exactly what your evaluations cost.

@@ -5,6 +5,11 @@ date: 2025-12-12
 category: "architecture"
 description: "Running an LLM evaluation suite should not produce a surprise API bill. Arbiter tracks cost per evaluator and test case natively, with zero lock-in and extensible Python evaluators."
 tags: [evals, architecture, open-source]
+image:
+  path: /assets/images/og/blog-introducing-arbiter.png
+  width: 1200
+  height: 630
+  alt: "LLM Evals Should Not Be a Black Box"
 ---
 
 *Arbiter is available on PyPI. Install with `pip install arbiter-ai`.*

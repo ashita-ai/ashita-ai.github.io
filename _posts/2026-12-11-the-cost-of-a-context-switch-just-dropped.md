@@ -6,6 +6,11 @@ category: "building-with-agents"
 description: "Working with coding agents shortened my concentration more than my phone ever did. Context switching feels cheaper because agents hold my working memory for me, yet the Jevons paradox kicks in, attention residue maxes out across open loops, and changing the cadence takes deliberate harness design."
 series: "second-place"
 tags: [attention, agents, comprehension]
+image:
+  path: /assets/images/og/blog-the-cost-of-a-context-switch-just-dropped.png
+  width: 1200
+  height: 630
+  alt: "The Cost of a Context Switch Just Dropped"
 ---
 
 It crept up on me. Over the last year, my concentration on any single problem got noticeably shorter, and not because of my phone. My attention quietly adapted to the thirty-second feedback loop of interacting with coding agents.

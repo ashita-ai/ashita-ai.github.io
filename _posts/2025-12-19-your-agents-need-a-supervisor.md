@@ -5,6 +5,11 @@ date: 2025-12-19
 category: "architecture"
 description: "Multi-agent failures are rarely model hallucinations. They are error cascades, and fixing them takes supervisors, checkpoints, rollback logic, and validation bottlenecks."
 tags: [agents, architecture, production]
+image:
+  path: /assets/images/og/blog-your-agents-need-a-supervisor.png
+  width: 1200
+  height: 630
+  alt: "Your Agents Don't Need to Be Smarter. They Need a Supervisor."
 ---
 
 *Update (December 2026): A year later, I revisited the core assumption of this post after formal verifiers and stronger models inverted the supervisor relationship in [The Supervisor Was Supposed to Be Smarter](/blog/the-supervisor-was-supposed-to-be-smarter/).*

@@ -5,6 +5,11 @@ date: 2026-07-23
 category: "architecture"
 description: "1Password for Claude is the right primitive: credential access granted at runtime, scoped to a task, kept out of the model. The uncomfortable part is what it proves. The password was never the boundary. Authority is."
 tags: [security, agents, governance]
+image:
+  path: /assets/images/og/blog-zero-exposure-is-not-zero-trust.png
+  width: 1200
+  height: 630
+  alt: "Zero Exposure Is Not Zero Trust"
 ---
 
 On July 16, 2026, [1Password and Anthropic announced 1Password for Claude](https://1password.com/press/2026/july/1password-for-claude): a browser integration that lets Claude use approved credentials without those credentials reaching the model, its memory, or Anthropic's systems. The password stays in 1Password. The one-time code stays in 1Password. The user approves each request with a biometric prompt, 1Password injects the credential into the page, and Claude keeps working.

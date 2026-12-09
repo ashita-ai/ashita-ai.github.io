@@ -6,6 +6,11 @@ category: "properties-series"
 description: "Delaying Challenger was reversible while launching was not, and Three Mile Island worsened when operators lacked state visibility. Durable AI systems make reversibility the default."
 series: "the-properties-that-survive"
 tags: [reversibility, architecture, production]
+image:
+  path: /assets/images/og/blog-reversibility-as-default.png
+  width: 1200
+  height: 630
+  alt: "Reversibility as Default"
 ---
 
 On the night of January 27, 1986, engineers at Morton Thiokol held a teleconference with NASA about the planned launch of Space Shuttle Challenger the next morning. Roger Boisjoly [presented data](https://www.uml.edu/engineering/research/engineering-solutions/roger-boisjoly-challenger.aspx) showing that O-ring resilience degraded at low temperatures. He and his colleagues recommended against launching. NASA officials pressured Morton Thiokol to reverse its position.
