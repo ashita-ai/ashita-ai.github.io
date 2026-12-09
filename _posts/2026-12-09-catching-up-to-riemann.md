@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "Catching Up to Riemann"
-date: 2026-12-11
+date: 2026-12-09
 category: "architecture"
 description: "Ashita holds a tension down its middle: By the Numbers tries to make complex systems legible to humans, while Second Place accepts that machines are outrunning human comprehension. When Riemann's six pages return 167 years later as 17 million lines of Lean nobody has read, catching up starts a new round."
 series: "second-place"
@@ -16,7 +16,7 @@ I do not want to smooth that tension out. It is the actual subject: what does it
 
 Machine code turned into assembly. Assembly turned into C. C turned into Python. Every time the abstraction climbed, the generation closer to the metal worried the next generation would never really understand computers. Expertise did not vanish; it moved up a floor. Raw source code is starting to look very little different from assembly.
 
-There is an obvious objection to that analogy, and it is right. Compilers are deterministic and preserve the meaning of your code; large language models are neither. Every prior jump up the abstraction stack came with a mechanical guarantee that the lower layer matched your intent, and this jump does not. That missing guarantee is the exact reason [Bonded Experts](/blog/bonded-experts/) and [Automated Pascal](/blog/automated-pascal/) exist: when the translator itself is probabilistic, external verification, bonded envelopes, and audited cutoffs have to replace the certainty compilers used to provide for free.
+There is an obvious objection to that analogy, and it is right. Compilers are deterministic and preserve the meaning of your code; large language models are neither. Every prior jump up the abstraction stack came with a mechanical guarantee that the lower layer matched your intent, and this jump does not. That missing guarantee is the exact reason [Bonded Experts](/blog/bonded-experts/) exists: when the translator itself is probabilistic, external verification, bounded envelopes, and strict reversibility have to replace the certainty compilers used to provide for free.
 
 That still means asking how to preserve yesterday's exact ten-year coding craft is the wrong question. Creative destruction is real, job markets are shifting fast, and static memorized syntax will not protect anyone. What travels across shifts is adaptability (learning to work alongside systems whose capabilities move quarterly) paired with experimental discipline: designing clean tests, bounding blast radius, and learning from measured outcomes.
 
@@ -66,4 +66,4 @@ The real difference today is velocity: Riemann's six pages held still while huma
 
 ---
 
-The apparent contradiction running down the middle of this site dissolves once you stop treating understanding as all-or-nothing. The *Second Place* essays are about accepting reality without pride: machines now out-think any single person across a growing map of checkable problems, which is why operating safely alongside them takes [bonded experts](/blog/bonded-experts/), reversibility, and [honest filters](/blog/automated-pascal/). [By the Numbers](/by-the-numbers/) is the refusal of cognitive surrender. You do not stop studying Riemann because Riemann got there first, and you do not stop lifting weights because forklifts exist. You keep learning the shape of the world, because seeing how it actually works is still worth the friction.
+The apparent contradiction running down the middle of this site dissolves once you stop treating understanding as all-or-nothing. The *Second Place* essays are about accepting reality without pride: machines now out-think any single person across a growing map of checkable problems, which is why operating safely alongside them takes [bonded experts](/blog/bonded-experts/), strict reversibility, and outside verification. [By the Numbers](/by-the-numbers/) is the refusal of cognitive surrender. You do not stop studying Riemann because Riemann got there first, and you do not stop lifting weights because forklifts exist. You keep learning the shape of the world, because seeing how it actually works is still worth the friction.

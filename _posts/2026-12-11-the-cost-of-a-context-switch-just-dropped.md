@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "The Cost of a Context Switch Just Dropped"
-date: 2026-12-14
+date: 2026-12-11
 category: "building-with-agents"
 description: "Working with coding agents shortened my concentration more than my phone ever did. Context switching feels cheaper because agents hold my working memory for me, yet the Jevons paradox kicks in, attention residue maxes out across open loops, and changing the cadence takes deliberate harness design."
 series: "second-place"
@@ -42,7 +42,7 @@ Once you have felt the throughput of parallel agents shipping code, tests, and r
 
 Still, the thirty-second cadence is partly a choice about how you use the harness, not a law of physics. If throttling back to one thread is a non-starter, the real lever is stretching the task horizon so the interruption interval changes from thirty seconds to thirty minutes.
 
-That is the concrete experiment I am starting to test: before entering a two-hour focus block, give every open agent session a self-contained twenty-to-thirty-minute specification with clear completion criteria and [Automated Pascal](/blog/automated-pascal/)-style compressed check-ins, close the terminal panes, and sit with one hard design problem until the block ends. Same parallel throughput, ten times fewer open-loop pings.
+That is the concrete experiment I am starting to test: before entering a two-hour focus block, give every open agent session a self-contained twenty-to-thirty-minute specification with clear completion criteria and compressed check-ins, close the terminal panes, and sit with one hard design problem until the block ends. Same parallel throughput, ten times fewer open-loop pings.
 
 ## What happens to problems that take days
 
