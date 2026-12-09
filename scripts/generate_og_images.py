@@ -260,6 +260,7 @@ h1{{margin-top:16px;font-size:66px;font-weight:800;line-height:1.03;letter-spaci
       <div class="chip"><b>4</b>Software</div>
       <div class="chip"><b>2</b>Infrastructure</div>
       <div class="chip"><b>4</b>Earth</div>
+      <div class="chip"><b>3</b>Physics</div>
       <div class="chip"><b>7</b>Mathematics</div>
       <div class="chip"><b>2</b>Startups</div>
       <div class="chip"><b>4</b>Public Systems</div>
@@ -436,7 +437,7 @@ def main():
     projects = parse_projects()
 
     jobs = []
-    # 1. By the Numbers hub + 31 guides
+    # 1. By the Numbers hub + all guides
     jobs.append(("btn-index.png", btn_hub_html(len(btn_cards), logo_uri)))
     for c in btn_cards:
         jobs.append((f"btn-{c['slug']}.png", btn_card_html(c, logo_uri)))
@@ -449,7 +450,7 @@ def main():
                 "Ashita AI",
                 "ashita.ai",
                 "Data systems that survive contact with production.",
-                "Engineering essays on AI agents, databases, reliability, and 31 interactive By the Numbers field guides.",
+                f"Engineering essays on AI agents, databases, reliability, and {len(btn_cards)} interactive By the Numbers field guides.",
                 "ashita.ai",
                 "#2C4A6E",
                 logo_uri,
