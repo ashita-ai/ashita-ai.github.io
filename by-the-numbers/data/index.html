@@ -233,7 +233,7 @@ table.t td.n{text-align:right;white-space:nowrap}
   <div class="htop">
     <div>
       <h1>Data by the Numbers</h1>
-      <p class="deck">One physical constraint shapes every modern data system: moving bytes costs orders of magnitude more time and money than processing them. That single tax governs the whole stack, from an L1 cache hit and a Parquet scan on S3 to H100 HBM bandwidth and the finite web corpus left to train frontier models.</p>
+      <p class="deck">Why does reading the same 10 GB cost so much more one way than another? Scanning 10 GB on S3 200 times a day costs $240.05/month across 100 KB files and $0.49/month when compacted into 100 MB files: a 490&times; bill cliff for the exact same bytes. One physical constraint drives every chapter below: moving bytes costs orders of magnitude more time and money than processing them, from storage latency, columnar pruning, Parquet encoding, small-file taxes, single-node vs. cluster overheads, join shuffles, and cold-tier egress down to GPU HBM Roofline limits. Only in Part 9 does moving bytes stop being the bottleneck, where raw public human-token supply takes over.</p>
       <p class="disc">Every interactive tool below turns hardware specifications, Parquet and Iceberg formats, cloud pricing tables, warehouse telemetry, and AI scaling papers into transparent calculators with explicit assumptions. Toy models and upper bounds show where scaling regimes flip; benchmark production queries before sizing clusters.</p>
     </div>
     <div class="stats">
@@ -338,7 +338,7 @@ table.t td.n{text-align:right;white-space:nowrap}
 <div>
   <p class="part">Part 2 &middot; Storage layout &amp; predicate pushdown</p>
   <h2>Why columnar Parquet + zone maps cut analytical bytes read by 100&times;&ndash;2,000&times;</h2>
-  <p>Transactional engines like <a href="/by-the-numbers/postgres/">Postgres</a> pack all columns of a single record onto the same 8 KiB heap page so looking up or updating one customer takes one disk read. Analytical queries invert that access pattern: they touch 3 columns out of 100 across 500 million rows, often filtered to last week&rsquo;s timestamps or one region.</p>
+  <p>Before upgrading hardware, ask how much of those 10 GB you actually needed to read. Transactional engines like <a href="/by-the-numbers/postgres/">Postgres</a> pack all columns of a single record onto the same 8 KiB heap page so looking up or updating one customer takes one disk read. Analytical queries invert that access pattern: they touch 3 columns out of 100 across 500 million rows, often filtered to last week&rsquo;s timestamps or one region.</p>
   <p>Store a 100-column table row by row (CSV, JSON, or a row heap), and storage I/O must drag all 97 irrelevant columns across NVMe and into CPU cache just to compute <code>SUM(revenue) GROUP BY country</code>. Transposing the table into <b>columnar files</b> (Apache Parquet on disk, Apache Arrow in RAM) stacks three multiplicative I/O reductions:</p>
   <ul>
     <li><b>Column pruning:</b> Touch only the 3 requested columns (33.3&times; fewer raw bytes read on an equal-width table).</li>
@@ -387,7 +387,7 @@ table.t td.n{text-align:right;white-space:nowrap}
 <div>
   <p class="part">Part 3 &middot; Inside a column: lightweight encodings</p>
   <h2>Why homogeneous columns compress 5&times;&ndash;30&times; before Zstd even runs</h2>
-  <p>Columnar compression is not magic; it is the direct payoff of putting values of the same data type and statistical distribution next to each other. In a row-oriented file, an 8-byte Unix timestamp sits beside a 20-byte email string, a 2-byte country code, and an 8-byte price. A general-purpose byte compressor sees high-entropy alternating patterns and struggles to find repeating structures across wide rows.</p>
+  <p>Once column pruning drops the irrelevant fields, encoding shrinks the bytes that remain on the wire. Columnar compression is not magic; it is the direct payoff of putting values of the same data type and statistical distribution next to each other. In a row-oriented file, an 8-byte Unix timestamp sits beside a 20-byte email string, a 2-byte country code, and an 8-byte price. A general-purpose byte compressor sees high-entropy alternating patterns and struggles to find repeating structures across wide rows.</p>
   <p>Inside a Parquet column chunk, every value shares one physical type. Before applying a generic block compressor like <b>Zstandard (RFC 8878)</b> or Snappy, Parquet runs lightweight, CPU-friendly encodings defined in <code>Encodings.md</code> that strip redundancy directly at the value level:</p>
   <ul>
     <li><b>Dictionary + Bit-Packing (<code>RLE_DICTIONARY</code>):</b> Replaces repeating values (HTTP status strings, country codes, product prices) with tiny integer IDs. Six distinct HTTP statuses require only <code>&lceil;log<sub>2</sub>(6)&rceil; = 3 bits</code> per row instead of 10&ndash;25 bytes of ASCII text. If cardinality grows too high and the dictionary bloats past raw size, Parquet writers fall back automatically to <code>PLAIN</code>.</li>
@@ -446,7 +446,7 @@ table.t td.n{text-align:right;white-space:nowrap}
     <li><b>Broken compression &amp; metadata bloat:</b> A 100 KB file holds only a few thousand rows, starving Parquet dictionaries and row-group zone maps while swelling Iceberg manifest files by 1,000&times;.</li>
   </ul>
   <div class="eq">Monthly GET bill ($) = (Files &times; GETs/file + Manifests) &times; Queries/day &times; 30 &divide; 1,000 &times; $0.0004</div>
-  <p>Running periodic background compaction (<code>rewrite_data_files</code> in Iceberg or <code>OPTIMIZE</code> in Delta Lake) merges those 100,000 files into 100 files of 100 MB each. Query time collapses from <b>160 s down to ~4.3 s</b> (a 37&times; speedup), and monthly S3 GET spend drops from <b>$240.05 to $0.49</b>. Push file sizes too high (say 1+ GB monoliths on a small table) and you lose parallel worker fanout unless the reader splits individual row groups; the operational sweet spot sits squarely at <b>64 MB&ndash;256 MB per Parquet file</b>.</p>
+  <p>Running periodic background compaction (<code>rewrite_data_files</code> in Iceberg or <code>OPTIMIZE</code> in Delta Lake) merges those 100,000 files into 100 files of 100 MB each. Query time collapses from <b>160 s down to ~4.3 s</b> (a 37&times; speedup), and monthly S3 GET spend drops from <b>$240.05 to $0.49</b>: a <b>490&times; bill cliff</b> for reading the exact same 10 GB. Push file sizes too high (say 1+ GB monoliths on a small table) and you lose parallel worker fanout unless the reader splits individual row groups; the operational sweet spot sits squarely at <b>64 MB&ndash;256 MB per Parquet file</b>.</p>
   <details class="aside">
     <summary>Derivation: how a 10-second streaming micro-batch creates 864,000 files per day</summary>
     <p>Imagine an ingestion pipeline writing Kafka events into a lakehouse table partitioned by 100 tenant buckets, committing one micro-batch every 10 seconds to keep freshness low. Each 10-second commit touches up to 100 partitions, producing <code>100 files &times; 8,640 commits/day = 864,000 new files every 24 hours</code>.</p>
@@ -488,7 +488,7 @@ table.t td.n{text-align:right;white-space:nowrap}
 <div>
   <p class="part">Part 5 &middot; Hardware outran dataset growth</p>
   <h2>Why &ldquo;Big Data&rdquo; shrank back onto one machine</h2>
-  <p>In 2006, a flagship datacenter server held 16 GB of RAM, four CPU cores, and spinning SAS disks streaming at 100 MB/s. Scanning 500 GB required a Hadoop cluster of dozens of machines. Over the next twenty years, single-node hardware scaled faster than almost every company&rsquo;s working dataset: one cloud instance now packs <b>128+ cores, 1 TB+ of DDR5 RAM, and 12+ GB/s of local PCIe Gen5 NVMe</b>.</p>
+  <p>Compacted into 100 MB Parquet files, reading 10 GB on one local NVMe box takes roughly 1 second, while a 16-node cluster spends 1.5 seconds just starting up. In 2006, a flagship datacenter server held 16 GB of RAM, four CPU cores, and spinning SAS disks streaming at 100 MB/s. Scanning 500 GB required a Hadoop cluster of dozens of machines. Over the next twenty years, single-node hardware scaled faster than almost every company&rsquo;s working dataset: one cloud instance now packs <b>128+ cores, 1 TB+ of DDR5 RAM, and 12+ GB/s of local PCIe Gen5 NVMe</b>.</p>
   <p>Meanwhile, empirical warehouse telemetry showed that enterprise analytical queries are overwhelmingly small. Founding Google BigQuery engineer Jordan Tigani reported that roughly <b>90% of BigQuery queries processed under 100 MB</b> in his analysis of customers spending over $1,000/year. In 2024, AWS and TU Munich published a fleet-wide study of Amazon Redshift (<i>Why TPC Is Not Enough</i>, VLDB 2024), reporting a <b>~100 ms median query runtime</b> and strongly long-tailed table sizes. In Amazon&rsquo;s public 0.1% <i>Redset</i> sample, median reported scan sizes are 39 MB (provisioned) and 96 MB (serverless) across all queries, rising to 135 MB and 2,646 MB for non-aborted, uncached SELECTs with positive scan bytes (AWS explicitly cautions the 0.1% sample cannot establish fleet-wide rates).</p>
   <p>Distributed clusters pay a fixed coordination tax on every query: distributed query planning, task scheduling, container warm-up, serialization, and result gathering. Below a workload-dependent crossover size, spreading a query across 16 nodes makes it <b>slower</b> than running an embedded vectorized engine like <b>DuckDB</b> (Raasveldt &amp; M&uuml;hleisen, SIGMOD 2019), <b>Polars</b>, or <b>Meta Velox</b> (Pedreira et al., VLDB 2022) inside one fast machine.</p>
   <div class="eq">T<sub>single</sub> = 5 ms + Size / BW<sub>node</sub> &nbsp; vs. &nbsp; T<sub>cluster</sub> = T<sub>coord</sub> + Size / (N &times; BW<sub>eff</sub>)</div>
@@ -533,7 +533,7 @@ table.t td.n{text-align:right;white-space:nowrap}
 <div>
   <p class="part">Part 6 &middot; Distributed joins &amp; the shuffle wall</p>
   <h2>When network shuffle and key skew eat every core in your cluster</h2>
-  <p>Pure scans and filters are embarrassingly parallel: double the nodes and you roughly halve the scan time. <b>Joins and high-cardinality GROUP BYs</b> break that scaling because rows sharing the same join key sit on different machines. From Google&rsquo;s <i>MapReduce</i> (2004) through Apache Spark RDDs (Zaharia et al., NSDI 2012) and Snowflake&rsquo;s disaggregated warehouse (Dageville et al., SIGMOD 2016; Vuppalapati et al., NSDI 2020), moving data across the cluster network, called the <b>shuffle</b>, has remained the hardest bottleneck in distributed analytics.</p>
+  <p>A single machine loses only when data outgrows one box, and the moment two tables must cross the network, the byte-movement tax returns as a shuffle. Pure scans and filters are embarrassingly parallel: double the nodes and you roughly halve the scan time. <b>Joins and high-cardinality GROUP BYs</b> break that scaling because rows sharing the same join key sit on different machines. From Google&rsquo;s <i>MapReduce</i> (2004) through Apache Spark RDDs (Zaharia et al., NSDI 2012) and Snowflake&rsquo;s disaggregated warehouse (Dageville et al., SIGMOD 2016; Vuppalapati et al., NSDI 2020), moving data across the cluster network, called the <b>shuffle</b>, has remained the hardest bottleneck in distributed analytics.</p>
   <p>Distributed query planners choose between three physical join strategies, each with a sharp mathematical regime:</p>
   <ul>
     <li><b>Single-node local hash join:</b> Reads both probe table <code>R</code> and build table <code>S</code> locally with <b>zero network bytes</b>. Fits comfortably in RAM on a 1 TB machine until <code>S</code> grows huge, after which it spills partitions to local NVMe.</li>
@@ -587,7 +587,7 @@ table.t td.n{text-align:right;white-space:nowrap}
 <div>
   <p class="part">Part 7 &middot; Retention, cold storage &amp; cloud egress economics</p>
   <h2>A 100,000&times; $/GB span, Jim Gray&rsquo;s 5-Minute Rule, and the $0.09/GB egress trap</h2>
-  <p>Data teams rarely go broke storing hot tables; they go broke storing <b>cold data on hot media</b> or moving data across cloud boundaries. Across today&rsquo;s memory and storage hierarchy, monthly cost per gigabyte spans more than <b>five orders of magnitude</b>, tracking access latency along an unforgiving Pareto frontier:</p>
+  <p>Even when queries stay cheap, leaving cold bytes on hot media or pulling them across cloud borders turns the same byte-movement tax into a recurring bill. Across today&rsquo;s memory and storage hierarchy, monthly cost per gigabyte spans more than <b>five orders of magnitude</b>, tracking access latency along an unforgiving Pareto frontier:</p>
   <ul>
     <li><b>Silicon tiers (nanoseconds):</b> GPU HBM3e (~$12/GB-month amortized module silicon, or $200+/GB-month priced inside a full GPU server) and DDR5 server RAM (~$0.15/GB-month amortized over 36 months) buy 100 ns access and 200&ndash;8,000 GB/s bandwidth.</li>
     <li><b>Flash &amp; low-latency object tiers (microseconds to milliseconds):</b> Bare PCIe Gen5 NVMe costs ~$0.0033/GB-month amortized over 36 months (cloud managed EBS gp3 runs ~$0.08/GB-month); AWS S3 Express One Zone delivers single-digit-millisecond object reads at <b>$0.11/GB-month</b>.</li>
@@ -639,7 +639,7 @@ table.t td.n{text-align:right;white-space:nowrap}
 <div>
   <p class="part">Part 8 &middot; The memory wall</p>
   <h2>The Roofline: why GPUs wait for bytes</h2>
-  <p>Everything in Parts 1 through 7 obeys one bottleneck: network pipes, NVMe lanes, and S3 prefixes choke long before CPUs run out of instructions. Step inside a single AI accelerator and the exact same byte-movement wall reappears at a thousand times the speed. A flagship GPU can execute nearly a quadrillion floating-point operations per second, yet spend over 99% of its cycles waiting on HBM memory bytes. Once you widen that memory bus, the next byte-supply wall is the finite stock of human text on the public web (Part 9).</p>
+  <p>Everything in Parts 1 through 7 answers the same question about why reading identical bytes costs wildly different amounts of time and money: pipes, NVMe lanes, and S3 prefixes choke long before CPUs run out of instructions. Step inside a single AI accelerator and that exact byte-movement tax reappears at a thousand times the speed. A flagship GPU can execute nearly a quadrillion floating-point operations per second, yet spend over 99% of its cycles waiting on HBM memory bytes.</p>
   <p>Over the past three decades, raw floating-point arithmetic on CPUs and GPUs expanded orders of magnitude faster than off-chip memory bandwidth and DRAM latency. William Wulf and Sally McKee named this widening chasm the <b>Memory Wall</b> in 1995: silicon can multiply numbers far faster than wires can feed operands to the execution units.</p>
   <p>In 2009, Samuel Williams, Andrew Waterman, and David Patterson introduced the <b>Roofline Model</b> (CACM) to compress a processor&rsquo;s <b>theoretical performance upper bound</b> onto one log-log chart. Every floating-point kernel has an <b>Operational Intensity (I)</b>: how many FLOPs it executes per byte moved from main memory (DRAM or HBM).</p>
   <ul>
@@ -688,7 +688,7 @@ table.t td.n{text-align:right;white-space:nowrap}
 <div>
   <p class="part">Part 9 &middot; AI training corpus limits &amp; synthetic data</p>
   <h2>The 300-trillion-token estimate, Chinchilla overtraining, and the synthetic data race</h2>
-  <p>For the first decade of deep learning, compute was the binding constraint. Since DeepMind&rsquo;s <b>Chinchilla</b> scaling paper (Hoffmann et al., 2022) showed that compute-optimal training scales tokens roughly linearly with parameters (<code>D &asymp; 20 N</code>), frontier labs pushed far beyond Chinchilla into <b>inference-optimal overtraining</b>: feeding smaller, cheaper-to-serve models vastly more tokens. Meta trained Llama 3 (including its 8B model) on <b>15 trillion tokens</b> (~1,875 tokens per parameter for 8B, nearly 94&times; Chinchilla-optimal), and DeepSeek-V3 trained on <b>14.8 trillion tokens</b>.</p>
+  <p>Parts 1 through 8 all answer the same physical question: how to move bytes faster and cheaper. Part 9 marks the boundary where moving bytes stops being the bottleneck and raw public human-token supply takes over. Since DeepMind&rsquo;s <b>Chinchilla</b> scaling paper (Hoffmann et al., 2022) showed that compute-optimal training scales tokens roughly linearly with parameters (<code>D &asymp; 20 N</code>), frontier labs pushed far beyond Chinchilla into <b>inference-optimal overtraining</b>: feeding smaller, cheaper-to-serve models vastly more tokens. Meta trained Llama 3 (including its 8B model) on <b>15 trillion tokens</b> (~1,875 tokens per parameter for 8B, nearly 94&times; Chinchilla-optimal), and DeepSeek-V3 trained on <b>14.8 trillion tokens</b>.</p>
   <p>That appetite collides with a finite planet of public human writing. In 2024, researchers at <b>Epoch AI</b> (Villalobos et al., ICML 2024) audited indexed web pages, books, code, and papers, estimating humanity&rsquo;s effective public human text pool at roughly <b>300 trillion tokens</b> <span class="flag">90% CI: 100T&ndash;1,000T</span> after accounting for quality filtering and moderate multi-epoch reuse. Conditional on historical dataset growth continuing (~2.5&times;&ndash;3&times; per year), Epoch AI projects frontier pretraining runs exhaust public human text between <b>2026 and 2032</b> (median ~2028).</p>
   <p>Repeating the same corpus buys limited headroom. Muennighoff et al. (NeurIPS 2023) measured multi-epoch decay and found that up to <b>~4 epochs</b> matches fresh tokens closely, while their fitted exponential-decay scaling law implies an asymptotic repetition constant of <code>R<sub>D</sub>* &asymp; 15</code> (an upper ceiling near ~16&times; unique tokens under infinite passes, with steeply diminishing marginal value per pass). The interactive model below uses a tighter saturation constant of <code>3</code> (capping effective reuse at 4&times;, or 2.90&times; at 4 epochs) so 100T core unique tokens align with Epoch AI&rsquo;s ~300T quality- and repetition-adjusted stock. That leaves labs facing two distinct questions around <b>synthetic data</b>:</p>
   <ul>
@@ -821,6 +821,7 @@ table.t td.n{text-align:right;white-space:nowrap}
 <section class="band" id="open"><div class="wrap">
   <p class="part">Part 12 &middot; Open questions</p>
   <h2>What the numbers still do not settle</h2>
+  <p class="sub" style="margin-bottom:14px">Across eight orders of magnitude, reading the same 10 GB can cost $0.49 or $240.05, take 1 second or 160, and idle 99.7% of an H100 depending on how many boundaries the bytes cross. Once software and silicon push that movement tax to physical limits, these six open frontiers decide what comes next.</p>
   <div class="cards">
     <div class="card"><h3>Verified synthetic data beyond code &amp; math</h3><p>Compilers, unit tests, and theorem provers give exact binary verification for code and math. Whether rubrics, process reward models, and agent environments can verify open-ended research, writing, or engineering without subtle tail collapse remains unsettled.</p></div>
     <div class="card"><h3>Multimodal video &amp; sensor corpora</h3><p>Public human web text sits near ~300T tokens, whereas video, audio, robotics telemetry, and scientific instruments hold orders of magnitude more raw bits. How efficiently non-text tokens transfer into general reasoning is still an open empirical question.</p></div>
@@ -1640,7 +1641,7 @@ const PARETO_TIERS=[
   ['DDR5 RAM',1e-7,0.15,'var(--c1)',8,4,'start','DDR5'],
   ['NVMe Gen5',5e-5,0.0033,'var(--c3)',0,16,'middle','NVMe Gen5'],
   ['S3 Express 1Z',4e-3,0.11,'var(--c5)',8,-6,'start','S3 Express'],
-  ['S3 Standard',0.1,0.023,'var(--c2)',8,-4,'start','S3 Standard'],
+  ['S3 Standard',0.1,0.023,'var(--c2)',-8,4,'end','S3 Standard'],
   ['Glacier Instant',0.1,0.004,'var(--c2)',8,2,'start','Glacier IR'],
   ['Glacier Deep',43200,0.00099,'var(--c1)',-8,14,'end','Glacier Deep'],
   ['LTO-9 (media)',60,0.000092,'var(--c3)',-8,4,'end','LTO-9 (media)']
@@ -1710,7 +1711,7 @@ function drawTiers(){
   // S3 Standard break-even horizontal boundary ($0.023/GB-mo)
   const yBreak=c.Y(Math.log10(0.023));
   s+=`<line x1="${c.X(-1.3).toFixed(1)}" x2="${c.W-c.m.r}" y1="${yBreak.toFixed(1)}" y2="${yBreak.toFixed(1)}" stroke="var(--c2)" stroke-width="1.4" stroke-dasharray="5 3" opacity=".85"/>`;
-  s+=`<text x="${(c.W-c.m.r).toFixed(1)}" y="${(yBreak-5).toFixed(1)}" text-anchor="end" style="fill:var(--amber-t);font-size:10px;font-weight:600">S3 Std break-even ($0.023)</text>`;
+  s+=`<text x="${(c.W-c.m.r).toFixed(1)}" y="${(yBreak-6).toFixed(1)}" text-anchor="end" style="fill:var(--amber-t);font-size:10px;font-weight:600">${narrow?'Break-even ($0.023)':'S3 Std break-even ($0.023)'}</text>`;
   PARETO_TIERS.forEach(([nm,lat,cost,col,dx,dy,anc,shortNm])=>{
     const x=c.X(Math.log10(lat)),y=c.Y(Math.log10(cost));
     const highlight=(nm==='S3 Standard'||nm==='Glacier Deep');
@@ -1804,13 +1805,21 @@ function drawRoof(){
     const rRight=rx<=2.1;
     s+=`<text x="${(rXpx+(rRight?6:-6)).toFixed(1)}" y="${(c.Y(-0.5)-8).toFixed(1)}" text-anchor="${rRight?'start':'end'}" class="k" style="font-size:${narrow?10.5:11.5}px">Ridge: ${fmt(ridge)}</text>`;
   }
-  KERNELS.forEach(([nm,kOi,col],idx)=>{
+  const kPts=KERNELS.map(([nm,kOi,col],idx)=>{
     const tf=Math.min(peak,(bw*kOi)/1000);
     const x=c.X(Math.log10(kOi)),y=c.Y(Math.log10(Math.max(0.32,tf)));
+    return {nm,kOi,col,idx,tf,x,y};
+  });
+  // Place idx===0 (Vector add) BELOW its dot and idx===1 (LLM decode) ABOVE its dot with guaranteed vertical separation
+  const ly0=Math.min(c.H-c.m.b-5,kPts[0].y+16);
+  const ly1=Math.min(kPts[1].y-12,ly0-20);
+  const ly2=Math.max(c.m.t+10,kPts[2].y-10);
+  const kLys=[ly0,ly1,ly2];
+  kPts.forEach(({nm,kOi,col,idx,tf,x,y})=>{
     s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.5" fill="${col}" stroke="#fff" stroke-width="1.5"/>`;
-    const lblNm=narrow&&idx===0?'Vec add':nm;
-    let anchor=kOi>100?'end':'start',tx=kOi>100?Math.min(c.W-4,x+10):x+10,dy=idx===0?-10:idx===1?20:-10;
-    s+=`<text x="${tx.toFixed(1)}" y="${(y+dy).toFixed(1)}" text-anchor="${anchor}" class="k" style="fill:${col};font-size:${narrow?10.5:11}px">${lblNm} (${tf<10?tf.toFixed(1):fmt(tf)} TF)</text>`;
+    const lblNm=narrow?(idx===0?'Vec add':idx===1?'LLM decode (b=1)':nm):nm;
+    const anchor=kOi>100?'end':'start',tx=kOi>100?Math.min(c.W-4,x+10):x+9;
+    s+=`<text x="${tx.toFixed(1)}" y="${kLys[idx].toFixed(1)}" text-anchor="${anchor}" class="k" style="fill:${col};font-size:${narrow?10.5:11}px">${lblNm} (${tf<10?tf.toFixed(1):fmt(tf)} TF)</text>`;
   });
   // Movable user kernel dot
   const ux=c.X(oiLog),uy=c.Y(Math.log10(Math.max(0.32,curTf)));

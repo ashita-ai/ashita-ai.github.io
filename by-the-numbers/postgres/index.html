@@ -531,7 +531,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <p>Once a sort or hash outgrows its budget, Postgres spills excess data to temporary files on disk. Other allocations, temp-file caps, and out-of-memory errors still apply, which means a single heavy query rarely topples a server on its own. Multiplying moderate budgets across hundreds of concurrent processes does.</p>
 <h3>How many connections are actually busy?</h3>
 <p>In 1961 John Little proved that the average number of jobs inside any steady system equals their arrival rate times their average stay, regardless of arrival pattern. <a href="/by-the-numbers/queues/#little">Queues by the Numbers</a> unpacks that law in detail. For Postgres, it cuts straight to the sizing question behind every connection pool: how many connections are actively running queries right now?</p>
-<div class="math"><b>Think of a highway.</b> Cars on the road equal cars entering per hour multiplied by the hours each car drives (<a href="https://en.wikipedia.org/wiki/Little%27s_law">L = λW</a>). At 2,000 queries a second taking 5 ms each, only 10 queries are in flight on average. Picture a pool as a bank of checkout lanes: adding a few lanes past that average absorbs brief bursts cleanly, whereas opening far more active lanes than CPU cores slows every lane down as cashiers fight over the same processors.</div>
+<div class="math"><b>Think of a highway.</b> Cars on the road equal cars entering per hour multiplied by the hours each car drives (<a href="https://www2.isye.gatech.edu/~spyros/courses/IE7201/Fall-13/Little-OR-paper.pdf">L = λW</a>). At 2,000 queries a second taking 5 ms each, only 10 queries are in flight on average. Picture a pool as a bank of checkout lanes: adding a few lanes past that average absorbs brief bursts cleanly, whereas opening far more active lanes than CPU cores slows every lane down as cashiers fight over the same processors.</div>
 <p>The active count is almost always far smaller than the open connection count. Most application connections sit idle waiting on user input or HTTP calls, so a connection pooler running in transaction mode (lending a Postgres process to a client only for the span of one transaction, then handing it straight to the next caller) lets a few dozen server processes comfortably serve thousands of clients.</p>
 <p>In PgBouncer transaction mode, applications cannot rely on session-level state such as <code>SET</code> variables, advisory locks, or <code>LISTEN/NOTIFY</code> across transactions. Keeping transactions short also prevents lock queues: a single idle-in-transaction session holding a shared read lock blocks an incoming <code>ALTER TABLE</code> (<code>ACCESS EXCLUSIVE</code>), which in turn stalls every new query behind it until the pool fills. Setting <code>lock_timeout</code> (for example, <code>2s</code> on migrations) and <code>idle_in_transaction_session_timeout</code> protects both lock queues and the MVCC vacuum horizon.</p>
 <p><a href="/by-the-numbers/queues/#servers">Queues by the Numbers</a> brackets a pool from both sides: a floor wide enough to keep checkouts from waiting, and a ceiling near twice the database's physical CPU cores where extra active processes start fighting one another. The second calculator here computes that floor for a single pool.</p>
@@ -767,13 +767,13 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <li><a href="https://www.vldb.org/pvldb/vol9/p204-leis.pdf">Leis et al. (2015), How Good Are Query Optimizers, Really? PVLDB 9(3)</a></li>
 <li><a href="https://thebuild.com/blog/all-your-gucs-in-a-row-file_copy_method/">Christophe Pettus, file_copy_method</a></li>
 <li><a href="https://github.com/brettwooldridge/HikariCP/wiki/About-Pool-Sizing">HikariCP wiki: About Pool Sizing</a></li>
-<li><a href="https://en.wikipedia.org/wiki/Little%27s_law">Little's law</a></li>
+<li><a href="https://www2.isye.gatech.edu/~spyros/courses/IE7201/Fall-13/Little-OR-paper.pdf">Little (1961), A Proof for the Queuing Formula: L = λW, Operations Research 9(3)</a></li>
 <li><a href="https://openzfs.github.io/openzfs-docs/Performance%20and%20Tuning/Workload%20Tuning.html">OpenZFS: performance tuning, recordsize</a></li>
 <li><a href="https://postgrespro.com/community/books/internals">Rogov, PostgreSQL 14 Internals (free PDF)</a></li>
 <li><a href="https://www.interdb.jp/pg/">Suzuki, The Internals of PostgreSQL</a></li>
 <li><a href="https://postgrespro.ru/education/books/internals">Rogov, PostgreSQL 18 изнутри (publisher page)</a></li>
 <li><a href="https://martin.kleppmann.com/2026/03/24/designing-data-intensive-applications-2e.html">Kleppmann, Designing Data-Intensive Applications, 2nd edition</a></li>
-<li><a href="https://en.wikipedia.org/wiki/B-tree">B-tree, Wikipedia</a>: history</li>
+<li><a href="https://link.springer.com/article/10.1007/BF00288683">Bayer and McCreight (1972), Organization and Maintenance of Large Ordered Indexes, Acta Informatica 1(3)</a>: B-tree history</li>
 </ul>
 <p class="verified">Last verified: December 9, 2026</p>
 </div></section>
@@ -1121,13 +1121,15 @@ const drawP=()=>{
   s+=dot(X1(k),Y1(Math.min(ymax,e)),pRand?'var(--c1)':'var(--c2)');
 
   // Panel 2 (bottom): Nested Loop vs Hash Join cost crossover (outer rows 1..1e7)
-  const t2=b1+38,b2=H-24;
+  const t2=b1+38,b2=H-30;
   const X2=rows=>ml+(Math.log10(Math.max(1,Math.min(1e7,rows)))/7)*(W-ml-mr);
   const cMin=1,cMax=1e8;
   const Y2=cost=>b2-(Math.log10(Math.max(cMin,Math.min(cMax,cost)))/8)*(b2-t2);
   s+=`<text x="${ml}" y="${t2-5}" style="font-size:11.5px;font-weight:600;fill:var(--ink)">2. Plan cost vs. outer rows (1M-row inner table)</text>`;
   [10,1e3,1e5,1e7].forEach(v=>{const y=Y2(v);s+=`<line x1="${ml}" x2="${W-mr}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--line)"/><text x="${ml-6}" y="${(y+4).toFixed(1)}" text-anchor="end" style="font-size:11.5px">${big(v)}</text>`});
-  [1,1e2,1e4,1e6,1e7].forEach((v,i,arr)=>{if(narrow&&i===3)return;const an=i===arr.length-1?'end':i===0?'start':'middle';s+=`<text x="${X2(v).toFixed(1)}" y="${b2+15}" text-anchor="${an}" style="font-size:11.5px">${v===1?'1':big(v)}${v===1e7?' rows':''}</text>`});
+  const xTicks=[[1,'1'],[1e2,'100'],[1e4,'10k'],[1e6,'1M'],[1e7,'10M']];
+  xTicks.forEach(([v,lbl],i,arr)=>{if(narrow&&v===1e6)return;const an=i===arr.length-1?'end':i===0?'start':'middle';s+=`<text x="${X2(v).toFixed(1)}" y="${b2+13}" text-anchor="${an}" style="font-size:11.5px">${lbl}</text>`});
+  s+=`<text x="${((ml+W-mr)/2).toFixed(1)}" y="${H-3}" text-anchor="middle" style="font-size:10.5px;fill:var(--muted)">outer rows</text>`;
   const ptsNL=[],ptsHJ=[];
   for(let lx=0;lx<=7.001;lx+=0.2){const r=10**lx;ptsNL.push([r,nlCost(r)]);ptsHJ.push([r,hjCost(r)])}
   // Crossover line

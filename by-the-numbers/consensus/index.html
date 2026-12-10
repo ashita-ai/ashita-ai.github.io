@@ -1444,35 +1444,36 @@ function renderRaftCluster(svgEl,logsEl,sim,W,H){
     if(mode==='ntp'){
       const tMax=Math.max(del*1.6,40);
       const xOf=t=>65+(t/tMax)*420;
-      s+=`<text x="16" y="34" class="k">True time</text>`;
-      s+=`<line x1="65" y1="54" x2="495" y2="54" stroke="${C.line}" stroke-width="2"/>`;
+      s+=`<text x="16" y="18" class="k">True time</text>`;
+      s+=`<line x1="65" y1="58" x2="495" y2="58" stroke="${C.line}" stroke-width="2"/>`;
       const xA=xOf(0), xB=xOf(del);
-      s+=`<circle cx="${xA}" cy="54" r="6" fill="${C.c1}"/>`;
-      s+=`<text x="${xA}" y="42" text-anchor="middle" class="n" fill="${C.c1}">A: x=1 (0 ms)</text>`;
-      s+=`<circle cx="${xB.toFixed(1)}" cy="54" r="6" fill="${C.c3}"/>`;
-      s+=`<text x="${xB.toFixed(1)}" y="42" text-anchor="middle" class="n" fill="${C.c3}">B: x=2 (${del} ms)</text>`;
-      s+=`<line x1="${xA+7}" y1="54" x2="${(xB-8).toFixed(1)}" y2="54" stroke="${C.ink}" stroke-width="1.5" stroke-dasharray="4 3"/>`;
-      s+=`<text x="${((xA+xB)/2).toFixed(1)}" y="71" text-anchor="middle" class="n">message (${del} ms)</text>`;
+      const xBLbl=Math.max(xB,xA+104);
+      s+=`<circle cx="${xA}" cy="58" r="6" fill="${C.c1}"/>`;
+      s+=`<text x="${xA}" y="43" text-anchor="middle" class="n" fill="${C.c1}">A: x=1 (0 ms)</text>`;
+      s+=`<circle cx="${xB.toFixed(1)}" cy="58" r="6" fill="${C.c3}"/>`;
+      s+=`<text x="${xBLbl.toFixed(1)}" y="43" text-anchor="middle" class="n" fill="${C.c3}">B: x=2 (${del} ms)</text>`;
+      s+=`<line x1="${xA+7}" y1="58" x2="${(xB-8).toFixed(1)}" y2="58" stroke="${C.ink}" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+      s+=`<text x="${Math.max(xA+48,(xA+xB)/2).toFixed(1)}" y="76" text-anchor="middle" class="n">message (${del} ms)</text>`;
 
       // Clock timestamp scale
       const lo=Math.min(tsA,tsB,-20), hi=Math.max(tsA,tsB,20), pad=(hi-lo)*0.15||10;
       const cxOf=v=>65+((v-(lo-pad))/((hi+pad)-(lo-pad)))*420;
-      s+=`<text x="16" y="116" class="k">Wall clock</text>`;
-      s+=`<line x1="65" y1="136" x2="495" y2="136" stroke="${C.line}" stroke-width="2"/>`;
+      s+=`<text x="16" y="102" class="k">Wall clock</text>`;
+      s+=`<line x1="65" y1="142" x2="495" y2="142" stroke="${C.line}" stroke-width="2"/>`;
       const cA=cxOf(tsA), cB=cxOf(tsB);
-      s+=`<circle cx="${cA.toFixed(1)}" cy="136" r="6" fill="${lwwLost?C.c2:C.c1}"/>`;
-      s+=`<text x="${cA.toFixed(1)}" y="123" text-anchor="middle" class="n" fill="${lwwLost?C.terra:C.c1}">ts(A)=${tsA.toFixed(1)} ms</text>`;
-      s+=`<circle cx="${cB.toFixed(1)}" cy="136" r="6" fill="${C.c3}"/>`;
-      s+=`<text x="${cB.toFixed(1)}" y="157" text-anchor="middle" class="n" fill="${C.teal}">ts(B)=${tsB.toFixed(1)} ms</text>`;
+      s+=`<circle cx="${cA.toFixed(1)}" cy="142" r="6" fill="${lwwLost?C.c2:C.c1}"/>`;
+      s+=`<text x="${cA.toFixed(1)}" y="128" text-anchor="middle" class="n" fill="${lwwLost?C.terra:C.c1}">ts(A)=${tsA.toFixed(1)} ms</text>`;
+      s+=`<circle cx="${cB.toFixed(1)}" cy="142" r="6" fill="${C.c3}"/>`;
+      s+=`<text x="${cB.toFixed(1)}" y="162" text-anchor="middle" class="n" fill="${C.teal}">ts(B)=${tsB.toFixed(1)} ms</text>`;
       if(lwwLost){
-        s+=`<text x="280" y="180" text-anchor="middle" class="n" fill="${C.terra}">ts(A) &ge; ts(B): clock skew flips causal order</text>`;
+        s+=`<text x="280" y="183" text-anchor="middle" class="n" fill="${C.terra}">ts(A) &ge; ts(B): clock skew flips causal order</text>`;
       } else {
-        s+=`<text x="280" y="180" text-anchor="middle" class="n" fill="${C.teal}">ts(B) &gt; ts(A): clock skew smaller than message delay</text>`;
+        s+=`<text x="280" y="183" text-anchor="middle" class="n" fill="${C.teal}">ts(B) &gt; ts(A): clock skew smaller than message delay</text>`;
       }
     } else {
       const span=Math.max(ttStartB+eps+10,40);
       const xOf=t=>65+((t+eps)/(span+eps))*425;
-      s+=`<text x="16" y="34" class="k">TrueTime</text>`;
+      s+=`<text x="16" y="18" class="k">TrueTime</text>`;
       s+=`<line x1="65" y1="95" x2="500" y2="95" stroke="${C.line}" stroke-width="2"/>`;
       // Commit wait shading for A on physical true-time axis [0, 2*eps]
       const x0=xOf(0), xWait=xOf(waitMs), xB=xOf(ttStartB);

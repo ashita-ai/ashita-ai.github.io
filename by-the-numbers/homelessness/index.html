@@ -1216,19 +1216,19 @@ const EV={
     rows:[['Usual care (3-yr base)',100,'var(--muted)','100% (base)'],['Transitional (24 mo)',95,'var(--c4)','~95% (same)'],['Rapid rehousing (18 mo)',94,'var(--c1)','~94% (same)'],['Long-term voucher',45,'var(--c6)','<50%']],
     kv:[['Sample','2,282 families, 12 cities'],['Follow-up','37 months (3 years)'],['Voucher net cost','~+9% vs. usual care'],['Extra gains','Fewer child separations']],
     note:'<b>Toy assumptions:</b> Bottom bars all share one unit (relative 3-year repeat-homelessness rate vs. usual care = 100%). <b>Check:</b> Source is HUD Family Options Study 3-Year Impact Report (Gubits, Shinn et al., 2016).'},
-  den:{short:'Denver SIB RCT',score:77,scoreTxt:'77% yr-3 kept',col:'var(--c1)',
+  den:{short:'Denver SIB RCT',score:77,scoreTxt:'77% yr-3 kept',scoreMob:'77% yr-3',col:'var(--c1)',
     big:'77% / 3 yr',tag:'stably housed at year 3 (Denver SIB RCT, Urban Institute)',
     sub:'Randomizing 724 chronically unhoused adults with frequent jail contact, Housing First supportive housing delivered 653.9 vs. 94.3 days of housing assistance over 3 years (86%/81%/77% 1/2/3-yr retention), offsetting ~50% of total per-person costs.',
     rows:[['Control (of 1,095 d)',8.6,'var(--muted)','94 days'],['Treatment (of 1,095 d)',59.7,'var(--c3)','654 days']],
     kv:[['Design','5-year RCT (n = 724)'],['1 / 2 / 3-yr retention','86% / 81% / 77%'],['Housing day gain','+560 days over 3 yr'],['Cost offsets','~50% tot (75–94% svc)']],
     note:'<b>Toy assumptions:</b> Bottom bars share one unit: share of a 3-year (1,095-day) window spent in housing assistance (94.3 vs. 653.9 days); retention and cost offsets appear in the cards below rather than mixed onto the days axis. <b>Check:</b> Source is Urban Institute (2021) Denver SIB RCT and Costs &amp; Offsets companion report.'},
-  can:{short:'At Home/Chez Soi',score:73,scoreTxt:'73% days housed',col:'var(--c4)',
+  can:{short:'At Home/Chez Soi',shortMob:'At Home',score:73,scoreTxt:'73% days housed',scoreMob:'73% housed',col:'var(--c4)',
     big:'~2× days',tag:'stably housed over 24 months (Canada At Home / Chez Soi RCT)',
     sub:'Across five Canadian cities ($110M pragmatic RCT for homeless adults with serious mental illness), scattered-site Housing First + ACT/ICM roughly doubled the share of time stably housed over 24 months compared with treatment as usual, with modest average clinical differences.',
     rows:[['Usual care (24-mo time)',34,'var(--muted)','~32%–35%'],['Housing First + ACT/ICM',73,'var(--c6)','~71%–75%']],
     kv:[['Design','5-city pragmatic RCT'],['Budget','$110M (Health Canada)'],['1-yr early instability','~13.5%'],['Arms','ACT (high) & ICM (mod)']],
     note:'<b>Toy assumptions:</b> Bottom bars share one unit: percentage of 24-month follow-up days stably housed across high-need and moderate-need arms. <b>Check:</b> Sources are Stergiopoulos et al. (2015, JAMA, PMID 25734732) and Aubry, Goering et al. (2016, Psych Serv, PMID 26620289).'},
-  vet:{short:'U.S. Veterans',score:56,scoreTxt:'−56% PIT drop',col:'var(--c5)',
+  vet:{short:'U.S. Veterans',score:56,scoreTxt:'−56% PIT drop',scoreMob:'−56% PIT',col:'var(--c5)',
     big:'−56%',tag:'national drop in veteran homelessness (2010–2025)',
     sub:'Pairing permanent HUD-VASH vouchers (~90,000 active veteran leases) with VA clinical case management and SSVF prevention/rapid rehousing cut one-night veteran homelessness more than in half, reaching 32,882 in January 2024 and 32,495 in January 2025.',
     rows:[['2009–10 veteran PIT',100,'var(--c2)','~73.0k'],['2024 veteran PIT',45,'var(--c3)','32.9k'],['2025 veteran PIT',44,'var(--c6)','32.5k']],
@@ -1242,16 +1242,18 @@ function drawEv(){
   $('eBig').textContent=d.big;$('eTag').textContent=d.tag;$('eSub').textContent=d.sub;$('eNote').innerHTML=d.note;
   $('eRows').innerHTML=d.rows.map(([l,w,col,txt])=>`<div class="row"><span>${l}</span><div class="bar"><i style="width:${w}%;background:${col}"></i></div><em>${txt}</em></div>`).join('');
   kv($('eKv'),d.kv);
-  const W=eSvg.clientWidth||460,H=155,narrow=W<400,l=narrow?88:112,r=narrow?92:104,t0=18,rowH=26;
+  const W=eSvg.clientWidth||460,H=155,narrow=W<400,l=narrow?92:112,r=narrow?84:104,t0=18,rowH=26;
   eSvg.setAttribute('viewBox',`0 0 ${W} ${H}`);
   let s=`<text x="${narrow?4:l}" y="11" class="k" style="font-size:11px">${narrow?'Headline effect size (%, tap bar)':'Headline effect size across all 5 benchmarks (% scale, click bar to inspect)'}</text>`;
   EV_ORDER.forEach((k,i)=>{
     const item=EV[k],y=t0+i*rowH,bw=Math.max(2,(W-l-r)*(item.score/100)),act=k===curEv;
+    const lTxt=narrow&&item.shortMob?item.shortMob:item.short;
+    const rTxt=narrow&&item.scoreMob?item.scoreMob:item.scoreTxt;
     s+=`<g data-evbar="${k}" style="cursor:pointer">`;
-    s+=`<text x="${l-6}" y="${y+15}" text-anchor="end" class="${act?'k':''}" style="font-size:${narrow?'10.5':'11.5'}px">${item.short}</text>`;
+    s+=`<text x="${l-6}" y="${y+15}" text-anchor="end" class="${act?'k':''}" style="font-size:${narrow?'10.5':'11.5'}px">${lTxt}</text>`;
     s+=`<rect x="${l}" y="${y+2}" width="${(W-l-r).toFixed(1)}" height="18" rx="3" fill="var(--line)" opacity="${act?'.65':'.32'}"/>`;
     s+=`<rect x="${l}" y="${y+2}" width="${bw.toFixed(1)}" height="18" rx="3" fill="${item.col}" opacity="${act?'1':'.48'}" stroke="${act?'var(--ink)':'none'}" stroke-width="${act?'1.4':'0'}"/>`;
-    s+=`<text x="${Math.min(W-4,l+bw+5).toFixed(1)}" y="${y+15}" class="${act?'k':''}" style="font-size:${narrow?'10':'11'}px">${item.scoreTxt}</text></g>`;
+    s+=`<text x="${Math.min(W-4,l+bw+5).toFixed(1)}" y="${y+15}" class="${act?'k':''}" style="font-size:${narrow?'10':'11'}px">${rTxt}</text></g>`;
   });
   eSvg.innerHTML=s;
 }

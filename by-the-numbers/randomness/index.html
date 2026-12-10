@@ -1176,7 +1176,7 @@ function histo(xs,a,b,nb){const c=new Float64Array(nb);let out=0;const w=(b-a)/n
 const FIG={};
 function fig(id,draw){const s=$(id);FIG[id]=()=>{const W=s.clientWidth,H=s.clientHeight;if(W>0&&H>0)s.innerHTML=draw(W,H)};const ro=new ResizeObserver(()=>FIG[id]());ro.observe(s)}
 const redraw=id=>FIG[id]&&FIG[id]();
-function animate(steps,fn,done){/* call fn(i) for i=1..steps across frames; instant under reduced motion */if(RM){fn(steps);done&&done();return}let i=0;const tick=()=>{i++;fn(i);if(i<steps)requestAnimationFrame(tick);else done&&done()};requestAnimationFrame(tick)}
+function animate(steps,fn,done){/* call fn(i) for i=1..steps across frames; instant under reduced motion */if(RM){fn(steps);done&&done();return}let i=0,id=0;const tick=()=>{id=0;if(document.hidden)return;i++;fn(i);if(i<steps)id=requestAnimationFrame(tick);else{document.removeEventListener('visibilitychange',onVis);done&&done()}};const onVis=()=>{if(document.hidden){if(id){cancelAnimationFrame(id);id=0}}else if(i<steps&&!id)id=requestAnimationFrame(tick)};document.addEventListener('visibilitychange',onVis);if(!document.hidden)id=requestAnimationFrame(tick)}
 const setMs=(id,rows)=>{$(id).innerHTML=rows.map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('')};
 const press=(btns,on)=>btns.forEach(b=>b.setAttribute('aria-pressed',String(b===on)));
 
@@ -1215,13 +1215,16 @@ const press=(btns,on)=>btns.forEach(b=>b.setAttribute('aria-pressed',String(b===
     for(const b of beads){b.t+=spd;const r=floor(b.t),f=b.t-r;if(r>=R){const y0=yAt(R-1,G);const fall=(b.t-R)*(G.binB-y0);b.y=y0+fall;const x1=mode==='add'?G.cx+(b.j-R/2)*G.dx:G.pad+MUL**(2*b.j-R)/VMAX*(W-2*G.pad);b.x=x1;if(b.y>=G.binB-4){b.done=true;land(b.j)}continue}
       const jr=b.path[r],jn=r+1<R?b.path[r+1]:b.j;const xa=xAt(r,jr,G),xb=r+1<R?xAt(r+1,jn,G):(mode==='add'?G.cx+(b.j-R/2)*G.dx:G.pad+MUL**(2*b.j-R)/VMAX*(W-2*G.pad));b.x=xa+(xb-xa)*f;b.y=yAt(r,G)+(yAt(min(r+1,R-1),G)-yAt(r,G))*f-(r+1<R?6*Math.sin(PI*f):0)}
     beads=beads.filter(b=>!b.done)}
-  function loop(ts){if(!last)last=ts;const dt=min(60,ts-last);last=ts;step(dt);paint();read();if(queue>0||beads.length)requestAnimationFrame(loop);else{running=false;last=0}}
-  function drop(n){if(RM){for(let i=0;i<n;i++)land(spawn().j);paint();read();return}queue+=n;if(!running){running=true;last=0;requestAnimationFrame(loop)}}
+  let rafId=0;
+  function loop(ts){rafId=0;if(document.hidden){running=false;last=0;return}if(!last)last=ts;const dt=min(60,ts-last);last=ts;step(dt);paint();read();if(queue>0||beads.length)rafId=requestAnimationFrame(loop);else{running=false;last=0}}
+  function startLoop(){if(running||document.hidden||RM||!(queue>0||beads.length))return;running=true;last=0;rafId=requestAnimationFrame(loop)}
+  function drop(n){if(RM){for(let i=0;i<n;i++)land(spawn().j);paint();read();return}queue+=n;startLoop()}
   function instant(n){for(let i=0;i<n;i++)land(spawn().j);paint();read()}
   function setMode(m){mode=m;press([$('hAdd'),$('hMul')],$(m==='add'?'hAdd':'hMul'));paint();read()}
   $('hAdd').onclick=()=>setMode('add');$('hMul').onclick=()=>setMode('mul');
   $('hDrop').onclick=()=>drop(500);$('hFast').onclick=()=>instant(5000);
-  $('hClear').onclick=()=>{counts.fill(0);N=0;beads=[];queue=0;bump('hero');S=M.sampler(seedOf('hero',181));paint();read()};
+  $('hClear').onclick=()=>{if(rafId){cancelAnimationFrame(rafId);rafId=0}running=false;last=0;counts.fill(0);N=0;beads=[];queue=0;bump('hero');S=M.sampler(seedOf('hero',181));paint();read()};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(rafId){cancelAnimationFrame(rafId);rafId=0}running=false;last=0}else startLoop()});
   new ResizeObserver(resize).observe(box);
   instant(700);drop(300);
 }

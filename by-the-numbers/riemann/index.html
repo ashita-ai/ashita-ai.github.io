@@ -1158,12 +1158,13 @@ function maxMidErr(r){let m=0,at=0;for(let i=GX.uni;i<GX.half;i++){const x=GX.x[
   let n=0,timer=null;const NMAX=100;
   const hz=ZEROS.slice(0,NMAX);const T=ceil(hz[NMAX-1]/10)*10+10;
   function drawStair(W,H){
-    const F=frame(W,H,{x0:2,x1:100,y0:0,y1:27,pl:34,pb:28,xt:[10,20,30,40,50,60,70,80,90,100],yt:[0,5,10,15,20,25]});
+    const xt=W<380?[20,40,60,80,100]:[10,20,30,40,50,60,70,80,90,100];
+    const F=frame(W,H,{x0:2,x1:100,y0:0,y1:27,pl:34,pb:40,xt,yt:[0,5,10,15,20,25]});
     const r=recon(n);let pts=[];for(let i=0;i<GX.uni;i++)pts.push([F.sx(GX.x[i]),F.sy(r[i])]);
     return F.s.replace(/class="gr"/g,'class="gr" style="stroke:#1d2546"').replace(/class="ax"/g,'class="ax" style="stroke:#2f3768"')+
       `<path d="${stairPath(F,2,100)}" fill="none" stroke="#e8ebf3" stroke-width="2"/>`+
       `<path d="${path(pts)}" fill="none" stroke="#e2b36a" stroke-width="2.2"/>`+
-      `<text x="${F.pl+6}" y="${F.pt+14}">primes up to x</text><text x="${W-14}" y="${H-2}" text-anchor="end">x</text>`}
+      `<text x="${F.pl+6}" y="${F.pt+14}">primes up to x</text><text x="${(F.pl+F.pw/2).toFixed(1)}" y="${H-4}" text-anchor="middle">x</text>`}
   function drawLine(W,H){
     const pt=12,pb=28,ph=H-pt-pb;const sy=v=>pt+ph-v/T*ph;const cx=W*0.62;
     let s=`<line x1="${cx}" x2="${cx}" y1="${pt}" y2="${pt+ph}" stroke="#c6903a" stroke-width="2"/>`;
@@ -1275,14 +1276,16 @@ function maxMidErr(r){let m=0,at=0;for(let i=GX.uni;i<GX.half;i++){const x=GX.x[
   new ResizeObserver(()=>paint()).observe($('s3Fig'));
   const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();compute()}},{rootMargin:'300px'});io.observe($('s3Fig'));
   /* Z strip: fast preview on input, full-res zero finder on change/debounce */
-  let T0=0,zPreview=false,zDeb=null;const winW=()=>$('s3Z').parentElement.getBoundingClientRect().width<520?30:50;
+  let T0=0,zPreview=false,zDeb=null,lastWin=0;const winW=(W)=>(W||$('s3Z').parentElement.getBoundingClientRect().width)<520?30:50;
   let zs=[];
-  function drawZ(W,H){const w=winW();const t0=max(0,T0),t1=t0+w;const N=zPreview?160:520;let ymax=1;
+  function drawZ(W,H){const w=winW(W);if(lastWin&&lastWin!==w){lastWin=w;setTimeout(updZFull,0)}else if(!lastWin){lastWin=w}
+    const t0=max(0,T0),t1=t0+w;const N=zPreview?160:520;let ymax=1;
     const vals=[];for(let i=0;i<=N;i++){const t=t0+(t1-t0)*i/N;const v=M.Z(max(0.01,t));vals.push([t,v]);ymax=max(ymax,abs(v))}
-    const F=frame(W,H,{x0:t0,x1:t1,y0:-ymax*1.1,y1:ymax*1.1,pl:34,pb:30,yt:[0],xl:'height t'});
-    let s=F.s+`<line class="ax" x1="${F.pl}" x2="${F.pl+F.pw}" y1="${F.sy(0)}" y2="${F.sy(0)}" style="stroke:var(--c4);stroke-width:2"/>`;
+    const F=frame(W,H,{x0:t0,x1:t1,y0:-ymax*1.1,y1:ymax*1.1,pl:34,pr:18,pt:16,pb:40,yt:[0],xt:ticksLin(t0,t1,W<420?3:5)});
+    let s=F.s+`<text x="${(F.pl+F.pw/2).toFixed(1)}" y="${H-4}" text-anchor="middle">height t</text>`+`<line class="ax" x1="${F.pl}" x2="${F.pl+F.pw}" y1="${F.sy(0)}" y2="${F.sy(0)}" style="stroke:var(--c4);stroke-width:2"/>`;
     s+=`<path class="li" d="${path(vals.map(p=>[F.sx(p[0]),F.sy(p[1])]))}"/>`;
-    for(const z of zs){const idx=ZEROS.findIndex(g=>abs(g-z)<1e-2)+1;s+=`<circle class="ochref" cx="${F.sx(z)}" cy="${F.sy(0)}" r="4.5"/><text class="n o" x="${F.sx(z)}" y="${F.pt+10}" text-anchor="middle">${idx||''}</text>`}
+    let lastLx=-999;
+    for(const z of zs){if(z<t0||z>t1)continue;const idx=ZEROS.findIndex(g=>abs(g-z)<1e-2)+1;const zx=F.sx(z);s+=`<circle class="ochref" cx="${zx.toFixed(1)}" cy="${F.sy(0).toFixed(1)}" r="4.5"/>`;if(idx&&zx>=F.pl+6&&zx<=F.pl+F.pw-6&&zx-lastLx>=16){s+=`<text class="n o" x="${zx.toFixed(1)}" y="${F.pt+8}" text-anchor="middle">${idx}</text>`;lastLx=zx}}
     return s}
   function updZFull(){clearTimeout(zDeb);zDeb=null;zPreview=false;const w=winW();T0=+$('s3T').value;zs=M.findZeros(max(0.5,T0),T0+w,0.05);$('s3TO').textContent=`${T0} to ${T0+w}`;
     $('s3List').innerHTML=zs.length?zs.map(z=>{const i=ZEROS.findIndex(g=>abs(g-z)<1e-3);return `<div><b>#${i+1}</b>  computed ${z.toFixed(5)}  table ${i>=0?ZEROS[i].toFixed(6):'?'}</div>`}).join(''):'No zeros in this window.';redraw('s3Z')}
@@ -1451,47 +1454,50 @@ function maxMidErr(r){let m=0,at=0;for(let i=GX.uni;i<GX.half;i++){const x=GX.x[
     size:{
       big:'2,700×',tag:'Alpöge/Claude (17.4M lines) vs. Wiles (129 pp.)',
       sub:'Log10 scale of proof length (lines). Sernau\'s compact rewrite cuts code lines 204× from the original 15.5M code lines.',
-      maxLog:8,
-      ticks:[1e3,1e4,1e5,1e6,1e7,4e7],
+      minLog:2,maxLog:8,
+      ticks:[1e2,1e4,1e6,1e8],
       rows:[
-        {lbl:'Wiles + Taylor–Wiles (1995)',val:6450,txt:'~6,450 lines (129 pp.)',col:'var(--c3)'},
-        {lbl:'Sernau compact Lean (Nov 25)',val:76149,txt:'76,149 code lines',col:'var(--c1)'},
-        {lbl:'Sernau readable Lean (Nov 25)',val:299902,txt:'299,902 code lines',col:'var(--c1)'},
-        {lbl:'Alpöge/Claude Lean (Nov 20)',val:17374215,txt:'17.37M total lines',col:'var(--c4)'},
-        {lbl:'Linux 7.0 kernel (ref.)',val:39621378,txt:'39.62M lines',col:'var(--muted)'}
+        {lbl:'Wiles + Taylor–Wiles (1995)',mLbl:'Wiles (1995)',val:6450,txt:'~6,450 lines (129 pp.)',mTxt:'6.5k',col:'var(--c3)'},
+        {lbl:'Sernau compact Lean (Nov 25)',mLbl:'Compact Lean',val:76149,txt:'76,149 code lines',mTxt:'76k',col:'var(--c1)'},
+        {lbl:'Sernau readable Lean (Nov 25)',mLbl:'Readable Lean',val:299902,txt:'299,902 code lines',mTxt:'300k',col:'var(--c1)'},
+        {lbl:'Alpöge/Claude Lean (Nov 20)',mLbl:'Alpöge/Claude',val:17374215,txt:'17.37M total lines',mTxt:'17.4M',col:'var(--c4)'},
+        {lbl:'Linux 7.0 kernel (ref.)',mLbl:'Linux 7.0 (ref.)',val:39621378,txt:'39.62M lines',mTxt:'39.6M',col:'var(--muted)'}
       ]
     },
     time:{
       big:'500×',tag:'human line-by-line reading vs. Lean single-thread kernel',
       sub:'Log10 scale of hours. Software replays every logical step in 48 hours; Clay\'s waiting gate runs 2 full years after refereed publication.',
-      maxLog:5,
-      ticks:[10,100,1000,10000,30000],
+      minLog:1,maxLog:5,
+      ticks:[10,100,1000,10000,100000],
+      mTicks:[10,1000,100000],
       rows:[
-        {lbl:'Lean kernel check (1 thread)',val:48,txt:'48 hr (2 days)',col:'var(--c3)'},
-        {lbl:'Lean community RH audit',val:24,txt:'~24 hr (Nov 20–21)',col:'var(--c1)'},
-        {lbl:'Full 5-theorem audit window',val:168,txt:'7 days (Nov 20–27)',col:'var(--c1)'},
-        {lbl:'Clay 2-year waiting gate',val:17520,txt:'2 years (17,520 hr)',col:'var(--c4)'},
-        {lbl:'Human read of 17.4M lines',val:24131,txt:'~12 work-yrs (5 s/line)',col:'var(--c2)'}
+        {lbl:'Lean kernel check (1 thread)',mLbl:'Lean kernel',val:48,txt:'48 hr (2 days)',mTxt:'48 hr',col:'var(--c3)'},
+        {lbl:'Lean community RH audit',mLbl:'RH audit',val:24,txt:'~24 hr (Nov 20–21)',mTxt:'~24 hr',col:'var(--c1)'},
+        {lbl:'Full 5-theorem audit window',mLbl:'5-thm audit',val:168,txt:'7 days (Nov 20–27)',mTxt:'7 days',col:'var(--c1)'},
+        {lbl:'Clay 2-year waiting gate',mLbl:'Clay 2-yr gate',val:17520,txt:'2 years (17,520 hr)',mTxt:'2 yr',col:'var(--c4)'},
+        {lbl:'Human read of 17.4M lines',mLbl:'Human read',val:24131,txt:'~12 work-yrs (5 s/line)',mTxt:'~12 yr',col:'var(--c2)'}
       ]
     }
   };
   function draw(W,H){
-    const d=DATA[mode], pl=W<420?132:182, pr=W<420?74:120, pt=10, pb=24, pw=max(60,W-pl-pr), ph=H-pt-pb;
-    const minL=mode==='size'?3:1, maxL=d.maxLog;
+    const d=DATA[mode], mob=W<500, pl=mob?108:192, pr=mob?58:144, pt=10, pb=24, pw=max(60,W-pl-pr), ph=H-pt-pb;
+    const minL=d.minLog, maxL=d.maxLog;
     const sx=v=>pl+max(0,min(1,(log(v)/LN10-minL)/(maxL-minL)))*pw;
     const rh=ph/d.rows.length;
+    const ticks=(mob&&d.mTicks)?d.mTicks:d.ticks;
     let s='';
-    for(const t of d.ticks){
+    for(const t of ticks){
       const x=sx(t);
       s+=`<line class="gr" x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${pt}" y2="${pt+ph}"/>`;
-      const tl=mode==='size'?(t>=1e6?(t/1e6)+'M':(t/1e3)+'k'):(t>=1000?(t/1000)+'k hr':t+' hr');
+      const tl=mode==='size'?(t>=1e6?(t/1e6)+'M':t>=1e3?(t/1e3)+'k':String(t)):(t>=1000?(t/1000)+'k hr':t+' hr');
       s+=`<text class="n" x="${x.toFixed(1)}" y="${H-6}" text-anchor="middle">${tl}</text>`;
     }
     d.rows.forEach((r,i)=>{
       const y=pt+i*rh+rh*0.2, bh=max(12,rh*0.58), w=max(4,sx(r.val)-pl);
-      s+=`<text x="${pl-8}" y="${(y+bh*0.72).toFixed(1)}" text-anchor="end" style="font-size:11.5px;fill:var(--ink)">${r.lbl}</text>`;
+      const lbl=mob?r.mLbl:r.lbl, txt=mob?r.mTxt:r.txt;
+      s+=`<text x="${pl-8}" y="${(y+bh*0.72).toFixed(1)}" text-anchor="end" style="font-size:${mob?11:11.5}px;fill:var(--ink)">${lbl}</text>`;
       s+=`<rect x="${pl}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="${r.col}" fill-opacity="0.82"/>`;
-      s+=`<text class="n" x="${(pl+w+6).toFixed(1)}" y="${(y+bh*0.72).toFixed(1)}" style="font-size:11px;fill:var(--ink)">${r.txt}</text>`;
+      s+=`<text class="n" x="${(pl+w+6).toFixed(1)}" y="${(y+bh*0.72).toFixed(1)}" style="font-size:${mob?10.5:11}px;fill:var(--ink)">${txt}</text>`;
     });
     return s;
   }
