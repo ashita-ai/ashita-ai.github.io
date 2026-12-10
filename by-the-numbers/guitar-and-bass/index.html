@@ -158,6 +158,10 @@ details.tbl summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;
 .card h3{margin-top:0}
 .card p{font-size:15.5px;margin:0 0 .6em}
 .card p:last-child{margin-bottom:0}
+.game .ans{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.game .out{font-size:15.5px;min-height:1.6em;margin:8px 0 0}
+.game .out b.ok{color:var(--sage-t)}.game .out b.no{color:var(--terra-t)}
+.bigq{font:700 20px/1.25 "JetBrains Mono",monospace;margin:4px 0 6px}
 details.pq{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px}
 details.pq summary{cursor:pointer;font-weight:600;list-style:none;min-height:44px}
 details.pq summary::-webkit-details-marker{display:none}
@@ -248,7 +252,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div><b>8.3 m</b><span>One sound wave of an unfretted bass low E (41.2 Hz) in air: two parked cars, nose to tail.</span></div>
 </div>
 <div class="stage" aria-label="Piano keyboard stacked on a guitar fretboard">
-<div class="sbar"><span class="lab">Tap a chord</span><div class="chips" id="heroChips" role="group" aria-label="Chord"></div></div>
+<div class="sbar"><span class="lab">Tap a chord</span><div class="chips" id="heroChips" role="group" aria-label="Chord"></div><span class="lab" style="margin-left:auto">Labels</span><div class="chips" id="heroLab" role="group" aria-label="Hero fretboard labels"></div></div>
 <div class="neck"><div class="in"><svg id="heroKb" role="img" aria-label="Piano keyboard from E2 to G5"></svg><svg id="heroNeck" role="img" aria-label="Guitar fretboard, frets 0 to 15"></svg></div></div>
 <p class="read" id="heroRead" aria-live="polite"></p>
 </div>
@@ -347,6 +351,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="res"><span class="big" id="f3Big"></span><span class="tag" id="f3Tag"></span></div>
 <p class="sub" id="f3Sub"></p>
 <div class="fig s"><svg id="f3Svg" role="img" aria-label="Neck drawn to scale with fret positions"></svg></div>
+<div class="fig s"><svg id="f3Err" role="img" aria-label="Rule of 18 flatness error in cents and millimetres across frets 1 to 24"></svg></div>
 <div class="legend"><span><i class="sq" style="background:var(--fret);height:10px;width:3px"></i>Exact fret</span><span><i class="sq" style="background:var(--c4)"></i>Rule of 18</span><span><i class="sq" style="background:var(--c2)"></i>Selected fret</span></div>
 <details class="tbl"><summary>All 24 frets</summary><div class="scroll"><table id="f3Tbl"></table></div></details>
 <p class="note"><b>Toy assumptions.</b> Distances measure from the nut along an idealized, uncompensated string. Real bridge saddles sit a few millimetres farther back (saddle compensation) to counteract string stiffness and fretting stretch. The cents column shows how flat the rule of 18 lands relative to exact equal temperament without compensation. Positions match StewMac's published calculator to 0.001 in.</p>
@@ -482,13 +487,16 @@ aside.sidebar p:last-child{margin-bottom:0}
 <p class="kicker">8 · Tunings</p>
 <h2>Retuning moves the whole grid</h2>
 <div class="prose">
-<p>Drop D turns just one tuning peg, lowering the bottom E string by two semitones. Suddenly the three lowest strings spell D A D (root, fifth and octave), so a full power chord takes only one finger laid flat across a single fret, gliding up and down the neck in a flash. Lower tunings push further: D standard drops every string a whole step, while drop C and B tunings dive deeper still, right where section 4's string-tension law starts to bite.</p>
-<p>Open tunings take a different tack, tuning the unfretted strings straight into a ringing chord. Strum Open G (D G D G B D) with your left hand off the neck and out rings G major; barre a single finger across any fret and every step up delivers the next major chord. In Chords' language, the open strings already form a chord shape on the 12-note clock, and a barre rotates the entire polygon at once.</p>
+<p>Drop D turns just one tuning peg, lowering the low E2 string two semitones to D2 (73.4 Hz). That multiplies its frequency by 2<sup>−2/12</sup> = 0.8909, and because tension scales with the square of pitch (section 4), a .046 low string on a 25.5-inch Fender drops to 79.4% of its standard pull, falling from 17.5 lb down to 13.9 lb. One peg change rearranges the bottom three strings into D, A and D (root, fifth and octave), collapsing a three-finger power chord into a flat one-finger barre across a single fret so heavy riffs slide at full speed. Swapping just that bottom string from .046 up to .052 restores the original 17.5 lb feel.</p>
+<p>Drop every string together by one semitone and you get E♭ standard, the tuning behind Jimi Hendrix, Stevie Ray Vaughan and Guns N' Roses. Every chord shape and the G–B seam stay identical, while tension drops uniformly to 89.1% across all six strings. On a 25.5-inch scale strung with 10–46s, total neck pull falls from 103.5 lb to 92.2 lb, shaving 11.3 lb off the neck. That 11% slackening makes whole-step bends noticeably easier, which is why blues players often pair E♭ tuning with heavier gauges to gain fuller low-end weight without tearing up their fingertips.</p>
+<p>Push five semitones lower into B standard (low B1 at 61.7 Hz) and a standard 25.5-inch neck runs straight into physics. A .046 string loses nearly half its pull, sinking to 56.1% (9.8 lb) and rattling against the frets. Restoring ~18 lb by gauge alone takes a .062 wound string (18.1 lb), whose stiff steel core bends less cleanly over the fret crown and sharpens upper overtones (inharmonicity), forcing the bridge saddle further back to keep the 12th fret in tune. Moving to a 27-inch baritone scale buys back (27 ÷ 25.5)² = 12.1% tension for the same wire (a .056 already pulls 16.6 lb at B1), while a seven-string guitar adds that low B below E2 without slackening the original six strings.</p>
+<p>Big retunings also shift the guitar's mechanical setup. Shedding 10 to 20 lb of string pull lets the steel truss rod inside the neck pull the fingerboard slightly straighter or into back-bow, lowering string height until notes buzz. Heavier gauges installed to recover lost tension then stretch differently when fretted, requiring fresh saddle compensation at the bridge so fretted octaves match the 12th-fret harmonic.</p>
+<p>Open tunings change the grid for a different reason: harmony rather than weight. Strum Open G (D G D G B D, often played without the bottom string as five-string G D G B D by Keith Richards) or Open D (D A D F♯ A D) with your left hand off the neck and out rings a full major triad. Lay a single finger or glass slide straight across any fret and every step up delivers the next major chord. In Chords' language, the unfretted strings already form a chord polygon on the 12-note clock, and a barre rotates the entire polygon at once. DADGAD leaves out the third altogether, building a suspended Dsus4 frame that stays open to both major and minor melodies.</p>
 </div>
 <div class="tool" id="t8">
 <h3>Retune the fretboard and check string tension</h3>
 <div class="row2"><span class="lab">Tuning</span><div class="chips" id="u8Tun" role="group" aria-label="Tuning"></div></div>
-<div class="row2"><label class="lab" for="u8Root">Chord</label><select id="u8Root" aria-label="Chord root"></select><select id="u8Type" aria-label="Chord type"></select><button type="button" class="play" id="u8Play">Play chord</button><button type="button" id="u8Open">Strum open strings</button></div>
+<div class="row2"><label class="lab" for="u8Root">Chord</label><select id="u8Root" aria-label="Chord root"></select><select id="u8Type" aria-label="Chord type"></select><div class="chips" id="u8Lab" role="group" aria-label="Fretboard labels"></div><button type="button" class="play" id="u8Play">Play chord</button><button type="button" id="u8Open">Strum open strings</button></div>
 <div class="res"><span class="big" id="u8Big"></span><span class="tag" id="u8Tag"></span></div>
 <p class="sub" id="u8Sub" aria-live="polite"></p>
 <div class="two" style="gap:18px;align-items:center">
@@ -498,7 +506,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="rows" id="u8Rows" style="margin:0"></div>
 </div>
 </div>
-<p class="note"><b>Toy assumptions.</b> Uses the same voicing finder as section 1. Tension bars assume you keep a standard 10–46 string set and simply turn the tuning pegs, displaying each string's pull as a percentage of its standard-tuning tension.</p>
+<p class="note"><b>Toy assumptions.</b> Uses the same voicing finder as section 1. Tension bars assume you keep a standard 10–46 string set on a 25.5-inch scale and simply turn the tuning pegs, displaying each string's pull as a percentage of its standard-tuning tension.</p>
 </div>
 </div></section>
 
@@ -506,8 +514,10 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div>
 <p class="kicker">9 · Rhythm on strings</p>
 <h2>The chug and the lock</h2>
-<p>Lay the meaty edge of your picking hand lightly across the strings just ahead of the bridge and dig in with a pick. Your palm damps (soaks up) the vibration, cutting sustain down to a fraction of a second and smothering the upper harmonics. A roaring power chord shrinks into a tight, percussive thump that punches like a drum: the palm-muted chug driving rock and metal riffs. String skipping (jumping over adjacent strings with the pick) pulls off the opposite trick, flinging wide melodic leaps out of tiny hand motions.</p>
-<p>Down in the bottom octave, bass and kick drum share the exact same frequency real estate, so lining up their attacks (the crisp start of each hit) fuses them into one unified punch. A 20 ms gap equals the time sound takes to cross 7 m of air, close enough to blur into a single smeared thud. Players often swear tiny timing offsets create groove, though lab evidence is mixed; <a href="/by-the-numbers/rhythm/#groove">Rhythm by the Numbers</a> reviews studies where tightly quantized grooves (locked strictly to the beat grid) rated just as high as loose ones.</p>
+<p>Lay the meaty edge of your picking hand lightly across the strings right in front of the bridge saddles and dig in with a pick. Soft flesh acts as a mechanical damper right beside the string's fixed endpoint. Because high harmonics have short wavelengths and build large displacement very close to the saddle, light palm pressure drains treble overtones far faster than the broad fundamental and slashes total decay time (T60) from two or three seconds down to roughly 100 to 150 milliseconds. Send that damped power chord through section 6's heavy distortion and the contrast sharpens: clipping turns the crisp pick transient into a thick percussive thump, while the fast decay drops below the clipping threshold almost immediately, leaving clean silence between eighth-note hits.</p>
+<p>Hand position works like a continuous low-pass filter on the string. Sliding your palm just 1 to 2 cm toward the neck shifts the damping zone into the region where even the fundamental swings wide, choking pitch out altogether into a dry percussive click (a dead note). Rolling your wrist back by a few millimetres onto the saddle metal lets upper harmonics reopen, letting players swell smoothly between tight muted chugs and wide open chords without touching an amp knob.</p>
+<p>Down between 40 and 120 Hz, bass guitar and kick drum share the exact same sub-bass real estate and the same slow acoustic cycles (one cycle of 50 Hz lasts 20 ms). Their envelopes mirror each other: a kick drum front-loads its energy into a sharp beater click above 2 kHz followed by a fast pitch sweep down to 50 or 60 Hz that vanishes within 150 to 250 ms, whereas a plucked bass note takes longer to bloom to full fundamental weight and rings for seconds. Because both occupy the same narrow critical band in the ear (see <a href="/by-the-numbers/chords/#roughness">Chords</a>), misaligned hits easily mask each other or add out of phase into a hollow thud, which is why mix engineers often duck the bass briefly under each kick transient with sidechain compression.</p>
+<p>Timing turns that overlap into weight. When bass and kick strike within a few milliseconds of each other, the ear fuses the kick's crisp attack with the bass's pitched sustain into one unified punch. Pull the bass 20 to 30 ms ahead or behind the kick (20 ms is the time sound takes to cross 6.9 m of air, roughly the width of a club stage) and the combined hit smears into a loose double-thump. Musicians often argue that nudging the bass slightly behind the beat creates a deeper pocket, though lab evidence is mixed: <a href="/by-the-numbers/rhythm/#groove">Rhythm by the Numbers</a> reviews studies where tightly quantized grooves rated just as high as loose ones. Drag the slider below while the loop plays to slide the bass against the kick in real time.</p>
 </div>
 <div class="tool" id="t9">
 <h3>Shift the bass against the kick drum</h3>
@@ -515,13 +525,36 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="ctl"><label for="r9Off">Bass vs kick</label><input type="range" id="r9Off" min="-40" max="40" step="1" value="0"><output id="r9OffO"></output></div>
 <div class="res"><span class="big" id="r9Big"></span><span class="tag" id="r9Tag"></span></div>
 <div class="fig s"><svg id="r9Svg" role="img" aria-label="One bar of kick, bass and guitar onsets"></svg></div>
-<p class="note"><b>Toy assumptions.</b> One looped bar at 100 BPM (beats per minute). The kick drum is a fast-falling sine wave (a quick pitch drop from click to thump), bass and guitar are plucked-string models, and the guitar feeds through section 6's distortion. Palm muting is modelled with rapid decay plus a 1.2 kHz low-pass filter that trims treble above 1,200 Hz.</p>
+<p class="note"><b>Toy assumptions.</b> One looped bar at 100 BPM (beats per minute). The kick drum is a fast-falling sine wave (a quick pitch drop from click to thump), bass and guitar are plucked-string models, and the guitar feeds through section 6's distortion. Palm muting is modelled with rapid decay plus a 1.2 kHz low-pass filter that trims treble above 1,200 Hz. Dragging the timing slider adjusts a live delay line on the bass track, and toggling palm muting crossfades tracks smoothly without restarting beat 1.</p>
 </div>
 </div></section>
 
 <section class="band alt" id="practice"><div class="wrap">
-<h2>Practice: predict, then reveal</h2>
-<p>Make the guess before you open each one. Every answer can be checked with a tool above.</p>
+<h2>Practice: predict, then check</h2>
+<p>Test your neck map and ear with the two interactive drills first, then work through the six numerical predictions below.</p>
+<div class="q q2" style="margin-bottom:18px">
+<div class="card game">
+<h3>Find that note on the neck</h3>
+<p>Tap any fret on the guitar neck that sounds this exact pitch (or press Hear target to match by ear). All matching spots light up after your guess.</p>
+<p class="bigq" id="pg1Q"></p>
+<div class="row2"><button type="button" class="play" id="pg1Hear">Hear target</button><button type="button" id="pg1New">Next note</button></div>
+<div class="neck"><div class="in" style="min-width:440px"><svg id="pg1Neck" role="img" aria-label="Interactive guitar fretboard for note-finding drill"></svg></div></div>
+<p class="out" id="pg1Out" aria-live="polite">Tap a string and fret on the neck.</p>
+</div>
+<div class="card game">
+<h3>Hear the intermodulation</h3>
+<p>Listen to two plucked strings pushed through 65% uneven distortion, then identify the interval from its roughness and combination tones.</p>
+<div class="row2"><button type="button" class="play" id="pg2Play">Play distorted</button><button type="button" id="pg2Clean">Hear clean</button><button type="button" id="pg2New">Next interval</button></div>
+<div class="ans" id="pg2Ans" role="group" aria-label="Interval choices">
+<button type="button" data-pg2="12">Octave</button>
+<button type="button" data-pg2="7">Power chord (5th)</button>
+<button type="button" data-pg2="4">Major third</button>
+<button type="button" data-pg2="6">Tritone</button>
+</div>
+<p class="out" id="pg2Out" aria-live="polite">Listen first, then pick an interval.</p>
+</div>
+</div>
+<h3>Six quick predictions</h3>
 <div class="q q2">
 <details class="pq"><summary>Why does a chord shape bend when you move it from the G string onto the B string?</summary><p>Every neighbouring string pair sits 5 semitones apart except G to B, which sits only 4 apart. To keep the same interval across that shorter jump, every note on the B and high E strings has to shift one fret higher toward the bridge.</p></details>
 <details class="pq"><summary>How far from the nut is the 7th fret on a 25.5-inch Fender scale?</summary><p>8.48 in (215 mm). That works out to 1 − 2<sup>−7/12</sup> = 0.333 of the string, almost exactly one third, because fret 7 plays a fifth and a pure 3:2 fifth leaves two thirds of the string vibrating.</p></details>
@@ -535,14 +568,32 @@ aside.sidebar p:last-child{margin-bottom:0}
 <section class="band" id="changed"><div class="wrap two">
 <div>
 <h2>What changed</h2>
-<p>For its first six decades, the electric guitar boiled down to a magnet, a wire coil and a loud amplifier, and nearly its entire sonic vocabulary came from pushing those three pieces around: shifting pickups, overdriving amps and lowering tunings. Since the 1990s, digital math has steadily stepped in for heavy vacuum-tube amps, while guitars and basses have sprouted extra low strings to reach deeper registers.</p>
+<p>Every milestone on the timeline starts with a physical constraint on a vibrating wire. In 1931–32, George Beauchamp's cast-aluminium Frying Pan solved dance-band volume by trading a howling hollow wood box for a magnet and a coil. Two decades later, Leo Fender's solid-body Telecaster (1950–51) and Precision Bass (1951), answered by Gibson's Les Paul (1952), turned that idea into mass-produced blueprints and locked the electric bass onto a 34-inch fretted scale.</p>
+<p>Once electric strings grew loud enough to fill rooms, electrical physics drove the next wave of inventions. Seth Lover's 1955 humbucker cancelled 60 Hz wall-power hum by pairing reversed windings over flipped magnetic poles. Five years later, a failing Nashville console channel accidentally turned nonlinear clipping from a defect into a musical texture, inspiring the 1962 Maestro FZ-1 Fuzz-Tone and cementing the intermodulation-clean power chord at the center of rock harmony by 1965.</p>
+<p>As PA systems and bass cabinets gained the headroom to move deeper air, players stretched the fretboard grid downward instead of letting strings go slack. Anthony Jackson's 1975 Carl Thompson six-string contrabass and Jimmy Johnson's 1976 Alembic five-string added a low B0 at 30.9 Hz; in 1990, Steve Vai's Ibanez Universe brought the seven-string guitar to mass production, solving section 4's drop-tuning tension cliff by adding a dedicated seventh string.</p>
+<p>Since the late 1990s, the heaviest hardware in the signal chain has migrated into code. Line 6's AxSys 212 (1996) and POD (1998) replaced glass vacuum tubes and copper transformers with real-time circuit models, and the Kemper Profiler (2011) flipped that method by measuring real amps directly as black-box nonlinear systems. Yet everything under the player's fingers, from equal-tempered fret geometry and pickup comb filters to Mersenne's square law, still obeys the exact same physics it did in 1951.</p>
 </div>
-<ol class="tl" id="tl"></ol>
+<ol class="tl" id="tl">
+<li><b>1931–32</b><p><strong>The Frying Pan</strong>George Beauchamp's cast-aluminium lap steel, made by the company that became Rickenbacker, is widely counted as the first commercially successful electric guitar. The patent comes through on August 10, 1937.</p></li>
+<li><b>1950–51</b><p><strong>Telecaster and Precision Bass</strong>Fender launches the solid-body Telecaster (originally the Broadcaster) and follows in October 1951 with the Precision Bass, fixing the bass scale at 34 inches.</p></li>
+<li><b>1952</b><p><strong>Gibson Les Paul</strong>Gibson answers Fender with a carved-top solid-body electric guitar.</p></li>
+<li><b>1955–59</b><p><strong>The humbucker</strong>Seth Lover files on June 22, 1955; the patent is granted on July 28, 1959. Gibson pickups carry a "Patent Applied For" decal until 1962.</p></li>
+<li><b>1960–65</b><p><strong>Fuzz</strong>A failing console channel on "Don't Worry" becomes the Maestro FZ-1 in 1962, which takes off with "Satisfaction" in 1965.</p></li>
+<li><b>1975–76</b><p><strong>The low B</strong>Anthony Jackson's six-string bass from Carl Thompson (1975) and Jimmy Johnson's Alembic five-string add a low B at 30.9 Hz. Johnson's five-string dates from 1976, and he credits Jackson with going low first.</p></li>
+<li><b>1990</b><p><strong>Seven strings</strong>The Ibanez Universe, designed with Steve Vai, is the first mass-produced seven-string solid body.</p></li>
+<li><b>1996–98</b><p><strong>Digital modelling</strong>Line 6 ships the AxSys 212 modelling amp in 1996 and the POD desktop unit in 1998.</p></li>
+<li><b>2011</b><p><strong>Profiling</strong>The Kemper Profiler debuts: instead of modelling an amp from its circuit, it measures a real one and copies its behaviour.</p></li>
+</ol>
 </div></section>
 
 <section class="band alt" id="open"><div class="wrap">
 <h2>Open questions</h2>
-<div class="q" id="qs"></div>
+<div class="q q2" id="qs">
+<div class="card"><h3>What does the body wood do?</h3><p>On a solid-body guitar, body wood influences sound mainly by absorbing string energy at certain frequencies rather than others. Manfred Zollner's lab measurements found virtually no effect on the amplified signal. A 2021 study on a simplified test guitar did measure differences larger than published just-noticeable differences (the smallest acoustic changes humans can reliably detect), with an informal listening test distinguishing the woods, while another study found ash let certain upper harmonics sustain longer than walnut. Whether any of that remains audible in a blind test inside a full band mix is still open.</p></div>
+<div class="card"><h3>What does modelling still miss?</h3><p>A classic amp profile snapshots one amplifier at a single knob setting (Kemper's 2023 Liquid Profiling adds modelled tone controls). Players most often bring up feel: how an amp breathes under changing pick attack across a gig, how cabinet and room acoustics interact, and stage-volume feedback shaking the strings, Beauchamp's original hurdle. Those reports come straight from working musicians, while controlled blind tests remain scarce.</p></div>
+<div class="card"><h3>Should frets be straight?</h3><p>Curved-fret necks tune intonation (how accurately each fretted note hits pitch up the neck) string by string, and builders report cleaner chords with less beating under distortion. Published blind tests asking whether listeners actually prefer them, or how much straight-fret compromises even register once fuzz and finger vibrato enter, are still rare.</p></div>
+<div class="card"><h3>How much of the bass is felt?</h3><p>The missing fundamental explains how bass pitch survives laptop speakers, yet at concert volumes low waves also shake your chest and floor directly. How much physical vibration adds to perceived weight in a mix, beyond what reaches the eardrums, remains an open question.</p></div>
+</div>
 </div></section>
 
 <section class="band" id="reading"><div class="wrap">
@@ -561,39 +612,35 @@ aside.sidebar p:last-child{margin-bottom:0}
 <ul class="src">
 <li><a href="https://liutaiomottola.com/PrevPubs/RuleOf18/RuleOf18.htm">R.M. Mottola, Was the Rule of 18 Good Enough?</a>: proportional dividers, first use unknown, modelled flatness</li>
 <li><a href="https://liutaiomottola.com/formulae/fret.htm">Mottola, Calculating fret positions</a>: 17.817 constant</li>
-<li><a href="https://luth.org/2021_0351300-buckland-ro18-direct/">James Buckland, Rule of 18 vs Rule of 17.817 (Guild of American Luthiers, 2021)</a></li>
-<li><a href="https://www.scribd.com/document/678921284/Dissertation-Final">Dissertation citing Lindley and Meffen</a>: rule of 18 credited to Vincenzo Galilei's <i>Dialogo</i></li>
-<li><a href="https://www.stewmac.com/FretCalculator">StewMac fret position calculator</a>; <a href="https://stewmac.com/video-and-ideas/online-resources/learn-about-guitar-and-instrument-fretting-and-fretwork/scale-length-explained">StewMac, Scale length explained</a></li>
-<li><a href="https://en.wikipedia.org/wiki/Scale_(string_instruments)">Scale length (string instruments)</a>: Fender 25.5, Gibson 24.75, bass 34</li>
+<li><a href="https://luth.org/2021_0351300-buckland-ro18-direct/">James Buckland, Rule of 18 vs Rule of 17.817 (Guild of American Luthiers, 2021)</a>; Mark Lindley, <i>Lutes, Viols and Temperaments</i> (Cambridge University Press, 1984): Vincenzo Galilei's 18:17 lute fretting in <i>Dialogo</i> (1581) and <i>Fronimo</i> (1584)</li>
+<li><a href="https://www.stewmac.com/FretCalculator">StewMac fret position calculator</a>; <a href="https://stewmac.com/video-and-ideas/online-resources/learn-about-guitar-and-instrument-fretting-and-fretwork/scale-length-explained">StewMac, Scale length explained</a>: Fender 25.5, Gibson 24.75, PRS 25, bass 34</li>
 <li><a href="https://www.pressreader.com/australia/guitarist/20210917/282097754826016">Guitarist (2021), A Question of Scale</a>: Gibson's 24.75 is nominal</li>
-<li><a href="https://www.fender.com/articles/behind-the-scenes/legendary-lows-the-precision-bass-story">Fender, The Precision Bass story</a>: first produced October 1951</li>
+<li><a href="https://www.fender.com/articles/behind-the-scenes/legendary-lows-the-precision-bass-story">Fender, The Precision Bass story</a>: first produced October 1951, 34-inch scale</li>
 <li><a href="https://truetemperament.com/history/">True Temperament history</a>; <a href="https://truetemperament.com/news/paul-guy-remembers-anders-thidell-and-the-beginnings-of-true-temperament/">Paul Guy remembers Anders Thidell</a>; <a href="https://truetemperament.com/faq/">TT FAQ</a>: Thidell Formula 1</li>
 <li><a href="https://www.daddario.com/the-lesson-room/guitar/acoustic-guitar/care/all-about-string-tension">D'Addario, All about string tension</a>; <a href="https://web.archive.org/web/20260222151657id_/https://www.daddario.com/globalassets/pdfs/accessories/tension_chart_13934.pdf">D'Addario tension chart (PDF, archived 22 February 2026)</a></li>
 <li><a href="https://www.logosfoundation.org/instrum_gwr/synchrochord/datasheets/EverTune-Tension-Chart.pdf">EverTune tension chart</a>: D'Addario PL and NW unit weights</li>
 <li>D'Addario set pages: <a href="https://daddario.com/products/guitar/bass-guitar/xl-nickel-bass/exl170-5-nickel-wound-5-string-bass-light-45-130-long-scale">EXL170-5</a>, <a href="https://daddario.com/products/guitar/bass-guitar/xl-nickel-bass/exl160-nickel-wound-bass-medium-50-105-long-scale/">EXL160</a>, <a href="https://daddario.com/products/guitar/bass-guitar/xl-nickel-bass/exl220-nickel-wound-bass-super-light-40-95-long-scale/">EXL220</a></li>
-<li><a href="https://en.wikipedia.org/wiki/Mersenne%27s_laws">Mersenne's laws</a>, <i>Harmonie universelle</i> (1636)</li>
+<li><a href="https://gallica.bnf.fr/ark:/12148/bpt6k5471093v/f496">Marin Mersenne, <i>Harmonie universelle</i> (1636, BnF Gallica)</a> and <a href="https://doi.org/10.1007/978-0-387-21603-4">Fletcher and Rossing, <i>The Physics of Musical Instruments</i> (Springer, 2nd ed.)</a>: string frequency, length, tension and linear mass density</li>
 <li><a href="https://arxiv.org/abs/2608.22572">Negrepontis, Farmaki and Pisimisi, The Birth of Number Theory from the Arithmetization of Pythagorean Music (arXiv, 2026)</a>: Galilei's refutation of the Pythagoras acoustics stories; <a href="https://arxiv.org/abs/2512.23259">Papadopoulos, Galilei and Huygens: music and science (arXiv, 2025)</a></li>
 <li><a href="https://www.guitarworld.com/artists/guitarists/stanley-jordans-tuning-system">Guitar World: Stanley Jordan's tuning</a>; <a href="https://guitarplayer.com/players/stanley-jordan-state-of-nature">Guitar Player: Jordan on all fourths</a></li>
-<li><a href="https://en.wikipedia.org/wiki/Frying_Pan_(guitar)">Frying Pan (guitar)</a>; <a href="https://www.history.com/this-day-in-history/august-10/first-ever-electric-guitar-patent-awarded-to-the-electro-string-corporation">History.com: patent 2,089,171, August 10, 1937</a></li>
+<li><a href="https://patents.google.com/patent/US2089171A/en">George Beauchamp, US Patent 2,089,171 (granted August 10, 1937)</a>: Electrical Stringed Musical Instrument (the cast-aluminium "Frying Pan" lap steel, sold from 1932)</li>
 <li><a href="https://www.britannica.com/art/Fender-Telecaster">Britannica: Fender Telecaster</a>: Broadcaster, Nocaster, Telecaster; Gibson Les Paul 1952</li>
-<li><a href="https://en.wikipedia.org/wiki/Gibson_Les_Paul">Gibson Les Paul</a>; <a href="https://www.premierguitar.com/articles/Les_Pauls_Log_Solidbody_Guitar">Premier Guitar, Les Paul's Log</a>: Les Paul's pitch to Gibson, early 1940s (accounts differ on the year)</li>
-<li><a href="https://en.wikipedia.org/wiki/Equal_temperament">Equal temperament</a>: Galilei's 18:17 lute fretting</li>
+<li><a href="https://www.premierguitar.com/articles/Les_Pauls_Log_Solidbody_Guitar">Premier Guitar, Les Paul's Log</a>: Les Paul's pitch to Gibson, early 1940s (accounts differ on the year)</li>
 <li><a href="https://till.com/articles/PickupMixing">Don Tillman, Pickup mixing</a>: Strat pickups at 6.375, 3.875 and 1.625 in; notch spacing</li>
 <li><a href="https://courses.physics.illinois.edu/phys406/sp2017/Lecture_Notes/Fourier_Analysis/PDF_FIles/Fourier_Analysis4.pdf">UIUC Physics 406 notes</a>: neck pickup suppresses the 4th harmonic</li>
 <li><a href="https://www.seymourduncan.com/?p=5348">Seymour Duncan: PAF patent dates</a>; <a href="https://patents.google.com/patent/US2896491">US 2,896,491</a>; <a href="https://www.guitarworld.com/features/gibson-paf-pickups">Guitar World: PAF decal to 1962, Ray Butts</a></li>
-<li><a href="https://en.wikipedia.org/wiki/Maestro_FZ-1_Fuzz-Tone">Maestro FZ-1 Fuzz-Tone</a>; <a href="https://www.guitarplayer.com/gear/pedals-pedalboards/how-grady-martin-nancy-sinatra-and-ann-margret-helped-launch-the-fuzz-pedal">Guitar Player: Grady Martin and the console</a></li>
-<li><a href="https://web.archive.org/web/2023/https://iipc.utu.fi/MHM/Lilja2.pdf">Lilja (2015), archived copy</a>: difference tone of a fifth; <a href="https://www.mtosmt.org/docs/diss-index.php?id=385">Lilja (2009) thesis</a>; <a href="https://pure.hud.ac.uk/ws/portalfiles/portal/15105454/Herbst_Distortion_and_Rock_Guitar_Harmony.pdf">Herbst, Distortion and rock guitar harmony</a></li>
-<li><a href="https://en.wikipedia.org/wiki/Power_chord">Power chord</a>: intermodulation and the octave-below component</li>
+<li><a href="https://www.namm.org/library/oral-history/glenn-snoddy">NAMM Oral History: Glenn Snoddy</a>; <a href="https://www.guitarplayer.com/gear/pedals-pedalboards/how-grady-martin-nancy-sinatra-and-ann-margret-helped-launch-the-fuzz-pedal">Guitar Player: Grady Martin, the failing console channel and the Maestro FZ-1</a></li>
+<li><a href="https://web.archive.org/web/2023/https://iipc.utu.fi/MHM/Lilja2.pdf">Lilja (2015), archived copy</a>: difference tone of a distorted fifth; <a href="https://www.mtosmt.org/docs/diss-index.php?id=385">Lilja (2009) thesis</a>; <a href="https://pure.hud.ac.uk/ws/portalfiles/portal/15105454/Herbst_Distortion_and_Rock_Guitar_Harmony.pdf">Herbst, Distortion and rock guitar harmony</a></li>
 <li><a href="https://acousticstoday.org/issues/2015AT/Summer2015/files/basic-html/page50.html">Acoustics Today (2015)</a>: Seebeck's siren, Helmholtz, Schouten 1940</li>
 <li><a href="https://www.cambridge.org/core/journals/british-journal-for-the-history-of-science/article/abs/ohmseebeck-dispute-hermann-von-helmholtz-and-the-origins-of-physiological-acoustics/86FAEB166982C6C86C9C98DB5BE701BE">Turner, The Ohm–Seebeck dispute (BJHS)</a></li>
 <li><a href="https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/8929578">US 8,929,578</a>: small loudspeakers and 40–200 Hz</li>
-<li><a href="https://en.wikipedia.org/wiki/Amplifier_modeling">Amplifier modeling</a>; <a href="https://line6.com/timeline/">Line 6 timeline</a>: AxSys 212 (1996), POD (1998); <a href="https://en.wikipedia.org/wiki/Kemper_Profiler">Kemper Profiler</a> (2011)</li>
-<li><a href="https://en.wikipedia.org/wiki/Ibanez_Universe">Ibanez Universe</a>: first mass-produced seven-string, 1990</li>
-<li><a href="https://bassmusicianmagazine.com/2020/09/six-string-electric-bass-history/amp">Bass Musician: six-string bass history</a>; <a href="https://en.wikipedia.org/wiki/Anthony_Jackson_(musician)">Anthony Jackson</a>; <a href="https://club.alembicguitars.com/index.php?msg=1767">Alembic club: Jimmy Johnson's low-B five-string</a></li>
+<li><a href="https://line6.com/timeline/">Line 6 timeline</a>: AxSys 212 (1996), POD (1998); <a href="https://www.soundonsound.com/reviews/kemper-profiling-amplifier">Sound on Sound: Kemper Profiling Amplifier review</a>; <a href="https://forum.kemper-amps.com/forum/thread/64273-in-depth-information-about-liquid-profiles/">Kemper: Liquid Profiling technical notes</a></li>
+<li><a href="https://www.guitarworld.com/artists/guitarists/steve-vai-is-bringing-his-original-for-the-love-of-god-ibanez">Guitar World: Steve Vai and the 1990 Ibanez Universe</a>, first mass-produced seven-string solid body</li>
+<li><a href="https://www.guitarworld.com/artists/bassists/anthony-jackson-six-string-bass-origins">Guitar World: Anthony Jackson's 1975 Carl Thompson six-string bass</a>; <a href="https://bassmusicianmagazine.com/2020/09/six-string-electric-bass-history/amp">Bass Musician: six-string bass history</a>; <a href="https://club.alembicguitars.com/index.php?msg=1767">Alembic club: Jimmy Johnson's low-B five-string</a></li>
 <li><a href="https://acoustics.ippt.pan.pl/index.php/aa/article/view/2949">Jasiński et al. (2021), On the audibility of electric guitar tonewood</a></li>
 <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8465587">Ray, Kaljun and Straže (2021), body wood and open-string vibration</a>; <a href="https://www.spektrum.de/magazin/rezension-zu-physik-der-elektrogitarre-von-manfred-zollner/1342448">Spektrum review of Zollner</a></li>
 </ul>
-<p class="verified">Last verified: 1 December 2026</p>
+<p class="verified">Last verified: December 9, 2026</p>
 </div></section>
 
 <section class="band alt"><div class="wrap">
@@ -646,9 +693,11 @@ const nameOct=m=>PLAIN[mod(m,12)]+(Math.floor(m/12)-1);
 
 const TUN={
  std:{name:'Standard',n:[40,45,50,55,59,64]},
+ ebStd:{name:'E♭ standard',n:[39,44,49,54,58,63]},
  dropD:{name:'Drop D',n:[38,45,50,55,59,64]},
  dStd:{name:'D standard',n:[38,43,48,53,57,62]},
  dropC:{name:'Drop C',n:[36,43,48,53,57,62]},
+ bStd:{name:'B standard',n:[35,40,45,50,54,59]},
  openG:{name:'Open G',n:[38,43,50,55,59,62]},
  openD:{name:'Open D',n:[38,45,50,54,57,62]},
  dadgad:{name:'DADGAD',n:[38,45,50,55,57,62]},
@@ -681,7 +730,7 @@ function findVoicing(tun,root,t,maxFret=15){
         for(const p of need)if(!got.has(p))return;
         const fr=cur.filter(f=>f>0), opens=cur.filter(f=>f===0).length;
         let fingers=0, span=0;
-        if(fr.length){const mn=Math.min(...fr), mx=Math.max(...fr);span=mx-mn;if(span>3)return;if(opens>0&&mx>=4)return;const atMin=fr.filter(f=>f===mn).length;fingers=atMin===1?fr.length:fr.length-atMin+1;if(atMin>1){let lo=n,hi=-1;cur.forEach((f,i)=>{if(f===mn){lo=Math.min(lo,i);hi=Math.max(hi,i)}});for(let i=lo;i<=hi;i++)if(cur[i]===0)return}}
+        if(fr.length){const mn=Math.min(...fr), mx=Math.max(...fr);span=mx-mn;if(span>3)return;if(opens>0&&mx>=4&&(w===0||opens>1||cur[first]!==0))return;const atMin=fr.filter(f=>f===mn).length;fingers=atMin===1?fr.length:fr.length-atMin+1;if(atMin>1){let lo=n,hi=-1;cur.forEach((f,i)=>{if(f===mn){lo=Math.min(lo,i);hi=Math.max(hi,i)}});for(let i=lo;i<=hi;i++)if(cur[i]===0)return}}
         if(fingers>4)return;
         const pos=fr.length?Math.min(...fr):0;
         const fullBarre=cnt>=3&&opens===0&&span===0;
@@ -887,15 +936,17 @@ function keyMarks(lo,hi,root,t,vo,lab){
 /* ======================= HERO ======================= */
 {
   const HC=[['C',0,'maj'],['Am',9,'min'],['E',4,'maj'],['G',7,'maj'],['D',2,'maj'],['E5',4,'5'],['Dm7',2,'m7']];
-  const kb=$('heroKb'),nk=$('heroNeck'),B=Board(nk,15);let cur=0,vo=null;
+  const kb=$('heroKb'),nk=$('heroNeck'),B=Board(nk,15);let cur=0,vo=null,labMode='names';
   const chips=makeChips($('heroChips'),HC.map(h=>h[0]),i=>{cur=i;draw();const v=vo;if(v&&audio()){stopAll();playData(strum(v.notes))}});
+  const lChips=makeChips($('heroLab'),['Names','0–11'],i=>{labMode=i?'num':'names';draw()});
   function draw(){
-    press(chips,cur);const[,r,id]=HC[cur],t=TYPES[TI[id]];vo=findVoicing(TUN.std.n,r,t);
-    const lab=m=>String(mod(m,12));
-    drawKeys(kb,40,79,keyMarks(40,79,r,t,vo,lab),m=>pluck(m));
-    B.draw(chordMarks(TUN.std.n,r,t,15,vo,'num').bm);
+    press(chips,cur);press(lChips,labMode==='names'?0:1);
+    const[,r,id]=HC[cur],t=TYPES[TI[id]];vo=findVoicing(TUN.std.n,r,t);
+    const cm=chordMarks(TUN.std.n,r,t,15,vo,labMode);
+    drawKeys(kb,40,79,keyMarks(40,79,r,t,vo,cm.lab),m=>pluck(m));
+    B.draw(cm.bm);
     const raw=t.iv.map(v=>v+r),wr=raw.map(v=>mod(v,12));
-    $('heroRead').innerHTML=`<b>${esc(chordName(r,t))}</b> = ${setStr(t.iv)} + ${r} = ${setStr(wr)} · frets <b>${fretStr(vo)}</b> · ${vo?vo.notes.map(nameOct).join(' '):''}`;
+    $('heroRead').innerHTML=`<b>${esc(chordName(r,t))}</b> (${esc(spellChord(r,t).join(' '))}) = ${setStr(t.iv)} + ${r} = ${setStr(wr)} · frets <b>${fretStr(vo)}</b> · ${vo?vo.notes.map(nameOct).join(' '):''}`;
   }
   nk.addEventListener('click',e=>{const p=nk.getBoundingClientRect(),vb=nk.viewBox.baseVal,h=B.hit((e.clientX-p.left)*vb.width/p.width,(e.clientY-p.top)*vb.height/p.height);pluck(TUN.std.n[h.s]+h.f)});
   watch(nk,draw);
@@ -976,7 +1027,7 @@ function keyMarks(lo,hi,root,t,vo,lab){
   const PRE=[['24.75 Gibson',24.75],['25 PRS',25],['25.5 Fender',25.5],['27 baritone',27],['30 short bass',30],['34 bass',34]];
   const st={L:25.5,n:7};
   const pB=makeChips($('f3Pre'),PRE.map(p=>p[0]),i=>{st.L=PRE[i][1];$('f3L').value=st.L;upd()});
-  const svg=$('f3Svg');
+  const svg=$('f3Svg'),esvg=$('f3Err');
   const pos=(L,n)=>L*(1-Math.pow(2,-n/12));
   function r18(L,n){let rem=L;for(let i=0;i<n;i++)rem*=17/18;return L-rem}
   const cents=(L,n)=>1200*Math.log2((L/(L-r18(L,n)))/Math.pow(2,n/12));
@@ -984,16 +1035,16 @@ function keyMarks(lo,hi,root,t,vo,lab){
     const v=parseFloat($('f3L').value);if(isFinite(v)&&v>=10&&v<=40)st.L=v;
     st.n=+$('f3N').value;$('f3NO').textContent='fret '+st.n;
     press(pB,PRE.findIndex(p=>Math.abs(p[1]-st.L)<1e-6));
-    const x=pos(st.L,st.n),rem=st.L-x;
+    const x=pos(st.L,st.n),rem=st.L-x,mmShort=Math.abs(x-r18(st.L,st.n))*25.4;
     $('f3mm').textContent=fmt(st.L*25.4,1)+' mm';
     $('f3Big').textContent=fmt(x,3)+' in';
     $('f3Tag').textContent=`fret ${st.n} · ${fmt(x*25.4,1)} mm from the nut`;
     const ratio=Math.pow(2,-st.n/12);
-    $('f3Sub').innerHTML=`= ${fmt(st.L,2)} × (1 − 2<sup>−${st.n}/12</sup>) = ${fmt(st.L,2)} × ${fmt(1-ratio,4)}. The string left vibrating is ${fmt(rem,3)} in, ${fmt(ratio,4)} of the whole. The rule of 18 puts this fret at ${fmt(r18(st.L,st.n),3)} in, ${fmt(Math.abs(cents(st.L,st.n)),1)} cents flat.`;
+    $('f3Sub').innerHTML=`= ${fmt(st.L,2)} × (1 − 2<sup>−${st.n}/12</sup>) = ${fmt(st.L,2)} × ${fmt(1-ratio,4)}. The string left vibrating is ${fmt(rem,3)} in, ${fmt(ratio,4)} of the whole. The rule of 18 puts this fret at ${fmt(r18(st.L,st.n),3)} in (${fmt(mmShort,2)} mm short), ${fmt(Math.abs(cents(st.L,st.n)),1)} cents flat.`;
     let h='<thead><tr><th>Fret</th><th>From nut (in)</th><th>(mm)</th><th>Gap (in)</th><th>Rule of 18 (¢)</th></tr></thead><tbody>';
     for(let n=1;n<=24;n++){const p=pos(st.L,n),g=p-pos(st.L,n-1);h+=`<tr${n===st.n?' class="hi"':''}><td>${n}</td><td>${fmt(p,3)}</td><td>${fmt(p*25.4,1)}</td><td>${fmt(g,3)}</td><td>${fmt(cents(st.L,n),1)}</td></tr>`}
     $('f3Tbl').innerHTML=h+'</tbody>';
-    draw();
+    draw();drawErr();
   }
   function draw(){
     const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;svg.textContent='';
@@ -1012,8 +1063,24 @@ function keyMarks(lo,hi,root,t,vo,lab){
     svg.appendChild(el('text',{x:x0,y:H-6,class:'lbl'},'nut'));
     svg.appendChild(el('text',{x:x1,y:H-6,'text-anchor':'end',class:'lbl'},'saddle, '+fmt(st.L,2)+' in'));
   }
+  function drawErr(){
+    const W=esvg.clientWidth,H=esvg.clientHeight;if(!W)return;esvg.textContent='';
+    const x0=40,x1=W-10,yT=24,yB=H-22,bw=(x1-x0)/24,Y=c=>yT+(yB-yT)*(-c)/26;
+    [0,-10,-20].forEach(c=>{const y=Y(c);esvg.appendChild(el('line',{x1:x0,x2:x1,y1:y,y2:y,stroke:'var(--line)'}));esvg.appendChild(el('text',{x:x0-6,y:y+4,'text-anchor':'end',style:'font:11px "JetBrains Mono",monospace;fill:var(--muted)'},c+'¢'))});
+    const y12=Y(cents(st.L,12));
+    esvg.appendChild(el('line',{x1:x0,x2:x1,y1:y12,y2:y12,stroke:'var(--muted)','stroke-dasharray':'3 3',opacity:0.65}));
+    for(let n=1;n<=24;n++){
+      const c=cents(st.L,n),sel=n===st.n,x=x0+(n-1)*bw+bw*0.16,w=Math.max(2,bw*0.68),h=Math.max(1,Y(c)-yT);
+      esvg.appendChild(el('rect',{x:x.toFixed(1),y:yT,width:w.toFixed(1),height:h.toFixed(1),rx:2,fill:sel?'var(--c2)':'var(--c4)',opacity:sel?1:0.75,'data-fn':n,style:'cursor:pointer'}));
+      if(n===1||n===6||n===12||n===18||n===24||sel)esvg.appendChild(el('text',{x:x+w/2,y:H-6,'text-anchor':'middle',style:`font:${sel?600:400} 11px "JetBrains Mono",monospace;fill:${sel?'var(--res)':'var(--muted)'}`},n));
+    }
+    const sc=cents(st.L,st.n),smm=Math.abs(pos(st.L,st.n)-r18(st.L,st.n))*25.4;
+    esvg.appendChild(el('text',{x:x0,y:13,class:'lbl',style:'font:600 11.5px "Inter",sans-serif;fill:var(--ink)'},'Rule of 18 flatness by fret (click any bar)'));
+    esvg.appendChild(el('text',{x:x1,y:yB-6,'text-anchor':'end',class:'lbl',style:'font:600 12px "JetBrains Mono",monospace;fill:var(--res)'},`fret ${st.n}: ${fmt(sc,1)}¢ (${fmt(smm,2)} mm short)`));
+  }
+  esvg.addEventListener('click',e=>{const t=e.target.closest('[data-fn]');if(t){$('f3N').value=t.dataset.fn;upd()}});
   $('f3L').addEventListener('input',upd);$('f3N').addEventListener('input',upd);
-  watch(svg,draw);upd();
+  watch(svg,draw);watch(esvg,drawErr);upd();
 }
 
 /* ======================= 4 STRING TENSION ======================= */
@@ -1238,19 +1305,21 @@ function keyMarks(lo,hi,root,t,vo,lab){
 
 /* ======================= 8 TUNINGS ======================= */
 {
-  const LIST=['std','dropD','dStd','dropC','openG','openD','dadgad','p4'];
-  const st={t:1,root:2,type:TI['5']};
+  const LIST=['std','ebStd','dropD','dStd','dropC','bStd','openG','openD','dadgad','p4'];
+  const st={t:2,root:2,type:TI['5'],lab:'names'};
   const tB=makeChips($('u8Tun'),LIST.map(k=>TUN[k].name),i=>{st.t=i;upd()});
+  const lB=makeChips($('u8Lab'),['Names','0–11'],i=>{st.lab=i?'num':'names';upd()});
   fill($('u8Root'),PLAIN.map((p,i)=>[i,p]),2);fill($('u8Type'),TYPES.map((t,i)=>[i,t.name]),st.type);
   $('u8Root').addEventListener('change',()=>{st.root=+$('u8Root').value;upd()});
   $('u8Type').addEventListener('change',()=>{st.type=+$('u8Type').value;upd()});
   const nk=$('u8Neck'),B=Board(nk,12),clk=$('u8Clock');let vo=null;
   function setName(pcs){for(let r=0;r<12;r++)for(const t of TYPES){const s=new Set(t.iv.map(v=>mod(r+v,12)));if(s.size===pcs.size&&[...pcs].every(p=>s.has(p)))return chordName(r,t)}return null}
   function upd(){
-    press(tB,st.t);const T=TUN[LIST[st.t]],tun=T.n,t=TYPES[st.type];B.tun=tun;
+    press(tB,st.t);press(lB,st.lab==='names'?0:1);
+    const T=TUN[LIST[st.t]],tun=T.n,t=TYPES[st.type];B.tun=tun;
     vo=findVoicing(tun,st.root,t,12);
     const marks=[];
-    if(vo){vo.frets.forEach((f,s)=>{if(f<0)marks.push({s,f:0,x:true});else{const m=tun[s]+f;marks.push({s,f,label:String(mod(m,12)),root:mod(m,12)===st.root})}})}
+    if(vo){vo.frets.forEach((f,s)=>{if(f<0)marks.push({s,f:0,x:true});else{const m=tun[s]+f;marks.push({s,f,label:st.lab==='names'?spellNameFor(m,st.root,t):String(mod(m,12)),root:mod(m,12)===st.root})}})}
     B.draw(marks);
     const stdV=findVoicing(TUN.std.n,st.root,t,12);
     $('u8Big').textContent=fretStr(vo);
@@ -1270,7 +1339,7 @@ function keyMarks(lo,hi,root,t,vo,lab){
     if(on.length===2){const[a,b]=on.map(p=>pt(p,R));clk.appendChild(el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'var(--tone)','stroke-width':2}))}
     for(let k=0;k<12;k++){const[x,y]=pt(k,R),[nx,ny]=pt(k,R+17),is=pcs.has(k);
       clk.appendChild(el('circle',{cx:x,cy:y,r:is?6.5:4,fill:is?'var(--tone)':'var(--card)',stroke:is?'var(--tone)':'var(--muted)','stroke-width':1.3}));
-      clk.appendChild(el('text',{x:nx,y:ny+4,'text-anchor':'middle',style:`font:${is?600:400} 11px "JetBrains Mono",monospace;fill:${is?'var(--ink)':'var(--muted)'}`},k))}
+      clk.appendChild(el('text',{x:nx,y:ny+4,'text-anchor':'middle',style:`font:${is?600:400} 11px "JetBrains Mono",monospace;fill:${is?'var(--ink)':'var(--muted)'}`},st.lab==='names'?PLAIN[k]:k))}
     clk.appendChild(el('text',{x:cx,y:cy+5,'text-anchor':'middle',style:'font:600 13px "Inter",sans-serif;fill:var(--ink)'},'open strings'));
   }
   $('u8Play').addEventListener('click',()=>{if(!audio()||!vo)return;stopAll();playData(strum(vo.notes))});
@@ -1280,36 +1349,54 @@ function keyMarks(lo,hi,root,t,vo,lab){
 
 /* ======================= 9 RHYTHM ======================= */
 {
-  const st={mute:0,off:0,playing:false,src:null};
-  const mB=makeChips($('r9Mute'),['Palm muted','Let ring'],i=>{st.mute=i;upd(true)});
+  const st={mute:0,off:0,playing:false,srcs:[],bDel:null,gM:null,gR:null,bufs:null};
+  const mB=makeChips($('r9Mute'),['Palm muted','Let ring'],i=>{st.mute=i;upd()});
   const btn=$('r9Play');btn.dataset.loop='1';btn.dataset.label='Play loop';
   const svg=$('r9Svg');
-  const BPM=100,step=60/BPM/4,bar=16*step;
+  const BPM=100,step=60/BPM/4,bar=16*step,BASE_DELAY=0.05;
   const KICK=[0,3,6,8,11,14],BASS=[0,3,6,8,11,14],GTR=[0,2,4,6,8,10,12,14];
   function kick(){const sr=AU.sr,n=Math.floor(0.35*sr),o=new Float32Array(n);let ph=0;for(let i=0;i<n;i++){const t=i/sr,f=48+110*Math.exp(-t*28);ph+=2*Math.PI*f/sr;o[i]=Math.sin(ph)*Math.exp(-t*9)*(i<40?i/40:1)}return o}
-  function build(){
-    const sr=AU.sr,len=Math.round(bar*sr),out=new Float32Array(len);
-    const add=(p,t,g)=>{const o=Math.round(t*sr);for(let i=0;i<p.length;i++){const j=mod(o+i,len);out[j]+=p[i]*g}};
-    const k=kick();KICK.forEach(s=>add(k,s*step,0.9));
-    const bn=norm(bassTone(hz(28),0.5),1);BASS.forEach(s=>add(bn,s*step+st.off/1000,0.55));
-    const muted=st.mute===0,g=new Float32Array(len);
-    const chord=[40,47,52];
-    const hits=muted?GTR:[0,8];
-    hits.forEach(s=>{const d=muted?0.3:1.4;chord.forEach((m,i)=>{const p=ks(hz(m),d,{bright:muted?0.3:0.55,pos:0.15,t60:muted?0.12:2.2,damp:muted?1200:0});const o=Math.round((s*step+i*0.006)*sr);for(let j=0;j<p.length;j++)g[mod(o+j,len)]+=p[j]*0.4})});
-    const gd=norm(distort(norm(g,0.9),0.7,true),0.35);for(let i=0;i<len;i++)out[i]+=gd[i];
-    return norm(out,0.8);
+  function buildTracks(){
+    const sr=AU.sr,len=Math.round(bar*sr);
+    const add=(dst,p,t,g)=>{const o=Math.round(t*sr);for(let i=0;i<p.length;i++){const j=mod(o+i,len);dst[j]+=p[i]*g}};
+    const kBuf=new Float32Array(len),k=kick();KICK.forEach(s=>add(kBuf,k,s*step,0.72));
+    const bBuf=new Float32Array(len),bn=norm(bassTone(hz(28),0.5),1);BASS.forEach(s=>add(bBuf,bn,s*step,0.44));
+    const makeGtr=muted=>{const g=new Float32Array(len),chord=[40,47,52],hits=muted?GTR:[0,8];
+      hits.forEach(s=>{const d=muted?0.3:1.4;chord.forEach((m,i)=>{const p=ks(hz(m),d,{bright:muted?0.3:0.55,pos:0.15,t60:muted?0.12:2.2,damp:muted?1200:0});const o=Math.round((s*step+i*0.006)*sr);for(let j=0;j<p.length;j++)g[mod(o+j,len)]+=p[j]*0.4})});
+      return norm(distort(norm(g,0.9),0.7,true),0.28)};
+    return {sr,kBuf,bBuf,gmBuf:makeGtr(true),grBuf:makeGtr(false)};
   }
-  function upd(restart){
+  function stopLoop(){st.srcs.forEach(s=>{try{s.stop()}catch(e){}AU.live.delete(s)});st.srcs=[];st.playing=false;st.bDel=null;st.gM=null;st.gR=null}
+  function start(){
+    const a=audio();if(!a)return;
+    stopLoop();
+    if(!st.bufs||st.bufs.sr!==AU.sr)st.bufs=buildTracks();
+    const {kBuf,bBuf,gmBuf,grBuf}=st.bufs,t0=a.currentTime+0.03;
+    const mkSrc=data=>{const b=a.createBuffer(1,data.length,AU.sr);b.copyToChannel(data,0);const s=a.createBufferSource();s.buffer=b;s.loop=true;s.loopEnd=bar;AU.live.add(s);s.onended=()=>AU.live.delete(s);return s};
+    const fixDel=a.createDelay(0.15);fixDel.delayTime.value=BASE_DELAY;fixDel.connect(AU.gain);
+    const bDel=a.createDelay(0.15);bDel.delayTime.value=BASE_DELAY+st.off/1000;bDel.connect(AU.gain);
+    const gM=a.createGain();gM.gain.value=st.mute===0?1:0;gM.connect(fixDel);
+    const gR=a.createGain();gR.gain.value=st.mute===1?1:0;gR.connect(fixDel);
+    const sk=mkSrc(kBuf),sb=mkSrc(bBuf),sgm=mkSrc(gmBuf),sgr=mkSrc(grBuf);
+    sk.connect(fixDel);sb.connect(bDel);sgm.connect(gM);sgr.connect(gR);
+    sk.start(t0);sb.start(t0);sgm.start(t0);sgr.start(t0);
+    st.srcs=[sk,sb,sgm,sgr];st.bDel=bDel;st.gM=gM;st.gR=gR;st.playing=true;
+    btn.setAttribute('aria-pressed','true');btn.textContent='Stop loop';
+  }
+  function upd(){
     st.off=+$('r9Off').value;press(mB,st.mute);$('r9OffO').textContent=(st.off>0?'+':'')+st.off+' ms';
     $('r9Big').textContent=(st.off>0?'+':st.off<0?'−':'')+Math.abs(st.off)+' ms';
     $('r9Tag').textContent=st.off===0?'bass and kick together':`bass ${st.off>0?'after':'before'} the kick: sound covers ${fmt(Math.abs(st.off)/1000*343,1)} m in that time`;
     draw();
-    if(restart&&st.playing){start()}
+    if(st.playing&&AU.ac){
+      const now=AU.ac.currentTime;
+      if(st.bDel)st.bDel.delayTime.setTargetAtTime(BASE_DELAY+st.off/1000,now,0.015);
+      if(st.gM&&st.gR){st.gM.gain.setTargetAtTime(st.mute===0?1:0,now,0.015);st.gR.gain.setTargetAtTime(st.mute===1?1:0,now,0.015)}
+    }
   }
-  function start(){if(!audio())return;if(st.src){try{st.src.stop()}catch(e){}AU.live.delete(st.src)}st.src=playData(build(),{loop:true,loopEnd:bar});st.playing=true;btn.setAttribute('aria-pressed','true');btn.textContent='Stop loop'}
-  btn.addEventListener('click',()=>{if(st.playing&&btn.getAttribute('aria-pressed')==='true'){stopAll();st.playing=false;st.src=null;return}stopAll();start()});
-  $('stopAll').addEventListener('click',()=>{st.playing=false;st.src=null});
-  $('r9Off').addEventListener('input',()=>upd(false));$('r9Off').addEventListener('change',()=>upd(true));
+  btn.addEventListener('click',()=>{if(st.playing&&btn.getAttribute('aria-pressed')==='true'){stopAll();stopLoop();return}stopAll();start()});
+  $('stopAll').addEventListener('click',()=>{stopLoop()});
+  $('r9Off').addEventListener('input',upd);
   function draw(){
     const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;svg.textContent='';
     const x0=64,x1=W-8,X=t=>x0+(x1-x0)*t/bar,lanes=[['Kick',KICK,0],['Bass',BASS,st.off/1000],['Guitar',st.mute===0?GTR:[0,8],0]],lh=(H-24)/3;
@@ -1318,30 +1405,74 @@ function keyMarks(lo,hi,root,t,vo,lab){
       arr.forEach(s=>{const x=X(mod(s*step+off,bar));const c=i===0?'var(--ink)':i===1?'var(--bas)':'var(--gtr)';const w=Math.min(x1-x,i===2&&st.mute===1?X(8*step)-X(0)-6:Math.max(6,(x1-x0)/16*0.45));svg.appendChild(el('rect',{x,y:y-lh*0.3,width:Math.max(3,w),height:lh*0.6,rx:3,fill:c,opacity:i===2?0.75:0.9}))})});
     [1,2,3,4].forEach((b,i)=>svg.appendChild(el('text',{x:X(i*4*step)+3,y:H-6,style:'font:11px "JetBrains Mono",monospace;fill:var(--muted)'},'beat '+b)));
   }
-  watch(svg,draw);upd(false);
+  watch(svg,draw);upd();
 }
 
-/* ======================= timeline and questions ======================= */
+/* ======================= PRACTICE DRILLS ======================= */
 {
-  const TL=[
-    ['1931–32','The Frying Pan','George Beauchamp\'s cast-aluminium lap steel, made by the company that became Rickenbacker, is widely counted as the first commercially successful electric guitar. The patent comes through on August 10, 1937.'],
-    ['1950–51','Telecaster and Precision Bass','Fender launches the solid-body Telecaster (originally the Broadcaster) and follows in October 1951 with the Precision Bass, fixing the bass scale at 34 inches.'],
-    ['1952','Gibson Les Paul','Gibson answers Fender with a carved-top solid-body electric guitar.'],
-    ['1955–59','The humbucker','Seth Lover files on June 22, 1955; the patent is granted on July 28, 1959. Gibson pickups carry a "Patent Applied For" decal until 1962.'],
-    ['1960–65','Fuzz','A failing console channel on "Don\'t Worry" becomes the Maestro FZ-1 in 1962, which takes off with "Satisfaction" in 1965.'],
-    ['1975–76','The low B','Anthony Jackson\'s six-string bass from Carl Thompson (1975) and Jimmy Johnson\'s Alembic five-string add a low B at 30.9 Hz. Johnson\'s five-string dates from 1976, and he credits Jackson with going low first.'],
-    ['1990','Seven strings','The Ibanez Universe, designed with Steve Vai, is the first mass-produced seven-string solid body.'],
-    ['1996–98','Digital modelling','Line 6 ships the AxSys 212 modelling amp in 1996 and the POD desktop unit in 1998.'],
-    ['2011','Profiling','The Kemper Profiler debuts: instead of modelling an amp from its circuit, it measures a real one and copies its behaviour.']
+  /* Drill 1: Find that note on the neck */
+  const nk=$('pg1Neck'),B=Board(nk,12);
+  const POOL=[48,50,52,53,55,57,59,60,62,64,45,47,49,54,56,58];
+  const g1={m:48,done:false,score:0,n:0,pick:null};
+  function drawG1(){
+    const marks=[];
+    if(g1.done){
+      for(let s=0;s<6;s++)for(let f=0;f<=12;f++)if(TUN.std.n[s]+f===g1.m)marks.push({s,f,label:PLAIN[mod(g1.m,12)],root:true});
+      if(g1.pick&&TUN.std.n[g1.pick.s]+g1.pick.f!==g1.m)marks.push({s:g1.pick.s,f:g1.pick.f,ghost:true});
+    }
+    B.draw(marks);
+  }
+  function nextG1(){
+    let m;do{m=POOL[Math.floor(Math.random()*POOL.length)]}while(m===g1.m);
+    g1.m=m;g1.done=false;g1.pick=null;
+    $('pg1Q').textContent=`${nameOct(m)} · clock ${mod(m,12)} · ${fmt(hz(m),1)} Hz`;
+    $('pg1Out').textContent=g1.n?`Score ${g1.score} of ${g1.n}. Tap any matching fret on the neck.`:'Tap any string and fret on the neck.';
+    drawG1();
+  }
+  $('pg1Hear').addEventListener('click',()=>pluck(g1.m));
+  $('pg1New').addEventListener('click',nextG1);
+  nk.addEventListener('click',e=>{
+    const p=nk.getBoundingClientRect(),vb=nk.viewBox.baseVal,h=B.hit((e.clientX-p.left)*vb.width/p.width,(e.clientY-p.top)*vb.height/p.height);
+    const m=TUN.std.n[h.s]+h.f;pluck(m);
+    if(g1.done)return;
+    g1.done=true;g1.pick=h;g1.n++;
+    const ok=m===g1.m;if(ok)g1.score++;
+    const spots=[];for(let s=0;s<6;s++){const f=g1.m-TUN.std.n[s];if(f>=0&&f<=12)spots.push(strName(TUN.std.n[s])+' fret '+f)}
+    const diff=m-g1.m;
+    $('pg1Out').innerHTML=`<b class="${ok?'ok':'no'}">${ok?'Right.':'Not quite.'}</b> You tapped ${nameOct(m)} (${strName(TUN.std.n[h.s])} fret ${h.f}${ok?'':`, ${Math.abs(diff)} semitone${Math.abs(diff)===1?'':'s'} ${diff>0?'high':'low'}`}). ${nameOct(g1.m)} lives at ${spots.length} spot${spots.length===1?'':'s'} on frets 0 to 12: ${spots.join(', ')}. Score ${g1.score} of ${g1.n}.`;
+    drawG1();
+  });
+  watch(nk,drawG1);nextG1();
+
+  /* Drill 2: Hear the intermodulation */
+  const ROOTS=[40,45,50];
+  const OPTS=[
+    {iv:12,name:'Octave',why:'its 2:1 ratio aligns every intermodulation product directly onto the root\'s own harmonic series'},
+    {iv:7,name:'Power chord (5th)',why:'its 3:2 difference tone drops cleanly one octave below the root, thickening the chord without clash'},
+    {iv:4,name:'Major third',why:'its 5:4 products fall two octaves down and beat against the 13.7-cent sharp fretted third'},
+    {iv:6,name:'Tritone',why:'its irrational √2 ratio sprays dense, clashing sum and difference tones across the spectrum'}
   ];
-  $('tl').innerHTML=TL.map(([y,h,p])=>`<li><b>${esc(y)}</b><p><strong>${esc(h)}</strong>${esc(p)}</p></li>`).join('');
-  const QS=[
-    ['What does the body wood do?','On a solid-body guitar, body wood influences sound mainly by absorbing string energy at certain frequencies rather than others. Manfred Zollner\'s lab measurements found virtually no effect on the amplified signal. A 2021 study on a simplified test guitar did measure differences larger than published just-noticeable differences (the smallest acoustic changes humans can reliably detect), with an informal listening test distinguishing the woods, while another study found ash let certain upper harmonics sustain longer than walnut. Whether any of that remains audible in a blind test inside a full band mix is still open.'],
-    ['What does modelling still miss?','A classic amp profile snapshots one amplifier at a single knob setting (Kemper\'s 2023 Liquid Profiling adds modelled tone controls). Players most often bring up feel: how an amp breathes under changing pick attack across a gig, how cabinet and room acoustics interact, and stage-volume feedback shaking the strings, Beauchamp\'s original hurdle. Those reports come straight from working musicians, while controlled blind tests remain scarce.'],
-    ['Should frets be straight?','Curved-fret necks tune intonation (how accurately each fretted note hits pitch up the neck) string by string, and builders report cleaner chords with less beating under distortion. Published blind tests asking whether listeners actually prefer them, or how much straight-fret compromises even register once fuzz and finger vibrato enter, are still rare.'],
-    ['How much of the bass is felt?','The missing fundamental explains how bass pitch survives laptop speakers, yet at concert volumes low waves also shake your chest and floor directly. How much physical vibration adds to perceived weight in a mix, beyond what reaches the eardrums, remains an open question.']
-  ];
-  $('qs').className='q q2';$('qs').innerHTML=QS.map(([h,p])=>`<div class="card"><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join('');
+  const g2={root:45,opt:OPTS[1],done:false,score:0,n:0};
+  function playG2(dist){
+    if(!audio())return;stopAll();
+    const dur=2.2,a=g2.root,b=g2.root+g2.opt.iv;
+    const x=mix(Math.ceil(dur*AU.sr),[[ks(hz(a),dur,{bright:0.6,pos:0.15,t60:2.6}),0,0.5],[ks(hz(b),dur,{bright:0.6,pos:0.15,t60:2.6}),0.014,0.5]]);
+    norm(x,0.9);playData(norm(dist?distort(x,0.65,true):x,0.7));
+  }
+  function nextG2(){
+    let o;do{o=OPTS[Math.floor(Math.random()*OPTS.length)]}while(o.iv===g2.opt.iv);
+    g2.opt=o;g2.root=ROOTS[Math.floor(Math.random()*ROOTS.length)];g2.done=false;
+    $('pg2Out').textContent=g2.n?`Score ${g2.score} of ${g2.n}. Listen to the distorted pair, then pick an interval.`:'Listen first, then pick an interval.';
+  }
+  $('pg2Play').addEventListener('click',()=>playG2(true));
+  $('pg2Clean').addEventListener('click',()=>playG2(false));
+  $('pg2New').addEventListener('click',nextG2);
+  document.querySelectorAll('[data-pg2]').forEach(b=>b.addEventListener('click',()=>{
+    if(g2.done)return;g2.done=true;g2.n++;
+    const ok=+b.dataset.pg2===g2.opt.iv;if(ok)g2.score++;
+    $('pg2Out').innerHTML=`<b class="${ok?'ok':'no'}">${ok?'Right.':'Not quite.'}</b> That was a ${g2.opt.name.toLowerCase()} (${nameOct(g2.root)} + ${nameOct(g2.root+g2.opt.iv)}): ${g2.opt.why}. Score ${g2.score} of ${g2.n}.`;
+  }));
+  nextG2();
 }
 
 /* sticky nav highlight */

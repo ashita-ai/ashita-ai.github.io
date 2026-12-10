@@ -371,7 +371,7 @@ aside.sidebar p:last-child{margin-bottom:0}
   <button type="button" id="t3Play">Play tone (&divide;10 freq)</button>
 </div>
 <div class="ms" id="t3Ms"></div>
-<p class="note">Every quantized dot sits on the true wave rounded to <code>2<sup>b</sup></code> amplitude steps. When <code>f &gt; f<sub>s</sub> / 2</code>, the red curve threads the exact same unquantized sample points at a lower frequency. Audio playback scales frequencies down by 10&times; so 14 kHz (1,400 Hz) and its 6 kHz alias (600 Hz) stay clearly audible on laptop speakers.</p>
+<p class="note">Every quantized dot sits on the true wave rounded to <code>2<sup>b</sup></code> amplitude steps. When <code>f &gt; f<sub>s</sub> / 2</code>, the red curve threads the exact same unquantized sample points at a lower frequency. Audio playback scales frequencies down by 10&times; and plays the clean original wave followed by the <code>b</code>-bit quantized output (at the aliased frequency when above Nyquist) so you can hear both frequency folding and 3-bit quantization crunch.</p>
 </div>
 </div></section>
 
@@ -485,8 +485,14 @@ aside.sidebar p:last-child{margin-bottom:0}
   <span><i style="background:var(--c4)"></i>Repetition 3&times; (R=0.33)</span>
   <span><i style="background:var(--c1)"></i>Hamming(7,4) (R=0.57)</span>
   <span><i style="background:var(--c3)"></i>RS(15,11) (R=0.73)</span>
+  <span id="t6WfKey"><i style="background:var(--c5)"></i>Long block n=2,048 (R=0.50, PPV waterfall)</span>
 </div>
 <div class="ctl"><label for="t6P">Raw bit-flip rate p</label><input type="range" id="t6P" min="0" max="30" step="0.5" value="5"><output id="t6PO"></output></div>
+<div class="pre">
+  <span style="align-self:center;font-size:14px;color:var(--muted)">Channel noise:</span>
+  <button type="button" data-t6m="iid" aria-pressed="true">Random flips (IID)</button>
+  <button type="button" data-t6m="burst" aria-pressed="false">Burst errors (4-bit clusters)</button>
+</div>
 <div class="pre">
   <button type="button" data-t6="1">Clean (1%)</button>
   <button type="button" data-t6="5" aria-pressed="true">Noisy (5%)</button>
@@ -495,7 +501,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 </div>
 <div class="rows" id="t6Rows"></div>
 <div class="ms" id="t6Ms"></div>
-<p class="note">Seeded simulation of 1,000 frames carrying an identical <b>44-bit payload</b> per frame: Uncoded (44 bits), Repetition 3&times; (132 bits), 11 blocks of Hamming(7,4) (77 bits), and one Reed-Solomon(15,11) block over 4-bit symbols (60 bits, correcting up to 2 corrupted symbols). Dashed vertical markers show where Binary Symmetric Channel (BSC) capacity <code>1 &minus; H<sub>2</sub>(p)</code> crosses each code's rate: short finite blocks roll off smoothly across those thresholds (at 5%, RS(15,11) still recovers ~45% of frames), while arbitrarily long blocks cannot achieve reliable decoding past them.</p>
+<p class="note">Seeded simulation of 1,000 frames carrying an identical <b>44-bit payload</b> per frame: Uncoded (44 bits), Repetition 3&times; (132 bits), 11 blocks of Hamming(7,4) (77 bits), and one Reed-Solomon(15,11) block over 4-bit symbols (60 bits, correcting up to 2 corrupted symbols). In <b>Random flips (IID)</b> mode, dashed verticals mark BSC capacity cliffs and the plum curve plots the Polyanskiy-Poor-Verd&uacute; finite-blocklength waterfall for an <code>n = 2,048</code> rate-1/2 code dropping sharply near <code>p = 11%</code>. Switch to <b>Burst errors (4-bit clusters)</b> at the same average bit-flip rate <code>p</code>: a single 4-bit burst wrecks Hamming(7,4) and Repetition 3&times;, while RS(15,11) absorbs it inside at most two 4-bit symbols.</p>
 </div>
 </div></section>
 
@@ -524,11 +530,11 @@ aside.sidebar p:last-child{margin-bottom:0}
 </div>
 <div class="tool" aria-live="polite">
 <h3>Test cross-entropy, KL asymmetry, and perplexity</h3>
-<div class="res"><span class="big" id="t7Big">3.91 bits</span><span class="tag" id="t7Tag">Perplexity 15.07 (optimal floor 3.35)</span></div>
+<div class="res"><span class="big" id="t7Big">3.93 bits</span><span class="tag" id="t7Tag">Perplexity 15.21 (optimal floor 2.37)</span></div>
 <div class="fig"><svg id="t7Svg" viewBox="0 0 560 226" role="img" aria-label="Top panel compares true distribution P against model distribution Q across four outcomes; bottom bar decomposes cross-entropy into true entropy H(P) plus KL divergence bit tax"></svg></div>
 <div class="pre">
   <button type="button" data-t7="50,25,15,10|50,25,15,10">Exact match</button>
-  <button type="button" data-t7="50,25,15,10|5,5,5,85" aria-pressed="true">Overconfident wrong</button>
+  <button type="button" data-t7="48,48,2,2|95.5,0.5,2,2" aria-pressed="true">Overconfident wrong</button>
   <button type="button" data-t7="70,15,10,5|25,25,25,25">Uniform guess</button>
   <button type="button" data-t7="50,25,15,10|40,30,20,10">Slightly off</button>
   <button type="button" id="t7Swap">Swap P &harr; Q</button>
@@ -536,21 +542,21 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="split2">
   <div>
     <p class="sub" style="margin:4px 0 2px"><b>True reality P</b></p>
-    <div class="ctl"><label for="t7p0">P(A)</label><input type="range" id="t7p0" min="1" max="95" step="1" value="50"><output id="t7p0O"></output></div>
-    <div class="ctl"><label for="t7p1">P(B)</label><input type="range" id="t7p1" min="1" max="95" step="1" value="25"><output id="t7p1O"></output></div>
-    <div class="ctl"><label for="t7p2">P(C)</label><input type="range" id="t7p2" min="1" max="95" step="1" value="15"><output id="t7p2O"></output></div>
-    <div class="ctl"><label for="t7p3">P(D)</label><input type="range" id="t7p3" min="1" max="95" step="1" value="10"><output id="t7p3O"></output></div>
+    <div class="ctl"><label for="t7p0">P(A)</label><input type="range" id="t7p0" min="0.5" max="98" step="0.5" value="48"><output id="t7p0O"></output></div>
+    <div class="ctl"><label for="t7p1">P(B)</label><input type="range" id="t7p1" min="0.5" max="98" step="0.5" value="48"><output id="t7p1O"></output></div>
+    <div class="ctl"><label for="t7p2">P(C)</label><input type="range" id="t7p2" min="0.5" max="98" step="0.5" value="2"><output id="t7p2O"></output></div>
+    <div class="ctl"><label for="t7p3">P(D)</label><input type="range" id="t7p3" min="0.5" max="98" step="0.5" value="2"><output id="t7p3O"></output></div>
   </div>
   <div>
     <p class="sub" style="margin:4px 0 2px"><b>Model belief Q</b></p>
-    <div class="ctl"><label for="t7q0">Q(A)</label><input type="range" id="t7q0" min="1" max="95" step="1" value="5"><output id="t7q0O"></output></div>
-    <div class="ctl"><label for="t7q1">Q(B)</label><input type="range" id="t7q1" min="1" max="95" step="1" value="5"><output id="t7q1O"></output></div>
-    <div class="ctl"><label for="t7q2">Q(C)</label><input type="range" id="t7q2" min="1" max="95" step="1" value="5"><output id="t7q2O"></output></div>
-    <div class="ctl"><label for="t7q3">Q(D)</label><input type="range" id="t7q3" min="1" max="95" step="1" value="85"><output id="t7q3O"></output></div>
+    <div class="ctl"><label for="t7q0">Q(A)</label><input type="range" id="t7q0" min="0.5" max="98" step="0.5" value="95.5"><output id="t7q0O"></output></div>
+    <div class="ctl"><label for="t7q1">Q(B)</label><input type="range" id="t7q1" min="0.5" max="98" step="0.5" value="0.5"><output id="t7q1O"></output></div>
+    <div class="ctl"><label for="t7q2">Q(C)</label><input type="range" id="t7q2" min="0.5" max="98" step="0.5" value="2"><output id="t7q2O"></output></div>
+    <div class="ctl"><label for="t7q3">Q(D)</label><input type="range" id="t7q3" min="0.5" max="98" step="0.5" value="2"><output id="t7q3O"></output></div>
   </div>
 </div>
 <div class="ms" id="t7Ms"></div>
-<p class="note">Hit <b>Swap P &harr; Q</b> on the Overconfident wrong preset: <code>D<sub>KL</sub>(P &Vert; Q)</code> and <code>D<sub>KL</sub>(Q &Vert; P)</code> differ sharply because betting heavily on a rare event hurts differently than starving a common event.</p>
+<p class="note">Hit <b>Swap P &harr; Q</b> on the Overconfident wrong preset (bimodal <code>P</code> vs. mode-collapsed <code>Q</code>): forward <code>D<sub>KL</sub>(P &Vert; Q) = 2.684 bits</code> plunges nearly 3&times; to <code>0.915 bits</code> when reversed, because starving a common mode (B) hurts far more than ignoring half of a bimodal target.</p>
 </div>
 </div></section>
 
@@ -646,7 +652,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <section class="band" id="changed"><div class="wrap two">
 <div>
 <h2>What changed</h2>
-<p>For a century after the telegraph, communications engineering was a pile of hardware tricks: better copper coils, cleaner filters, louder transmitters. Between 1948 and 2014, a small stack of theorems unified compression, error correction, sampling, and statistical modeling into one quantitative discipline.</p>
+<p>For a century after the telegraph, communications engineering was a pile of hardware tricks: better copper coils, cleaner filters, louder transmitters. Between 1928 and 2009, a small stack of theorems unified compression, error correction, sampling, and statistical modeling into one quantitative discipline.</p>
 </div>
 <ol class="tl">
 <li><b>1928</b><p><strong>Nyquist and Hartley quantify bandwidth</strong>Nyquist derives the <code>2W</code> pulse rate limit; Hartley introduces <code>log<sub>2</sub>(N)</code> for equiprobable messages.</p></li>
@@ -713,7 +719,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <li><a href="http://prize.hutter1.net/">Hutter Prize: Human Knowledge Compression Contest</a> (100,424,672-byte record on 1 GB <code>enwik9</code>)</li>
 <li><a href="https://www.inference.org.uk/mackay/itila/">David MacKay (2003), Information Theory, Inference, and Learning Algorithms</a></li>
 </ol>
-<p class="verified">Last verified: December 5, 2026. Every calculation on this page runs live in browser code: exact 0th-order Shannon entropy, bottom-up Huffman trees, sliding-window LZ77 scanning, Nyquist alias wrapping, Shannon-Hartley capacity curves, all 112 single-bit Hamming(7,4) syndrome repairs, 1,000-frame seeded BSC channel simulations, KL divergence and perplexity decomposition, Markov-chain mutual information, and 1,000 exact digits of &pi; generated via BigInt Machin arithmetic.</p>
+<p class="verified">Last verified: December 9, 2026. Every calculation on this page runs live in browser code: exact 0th-order Shannon entropy, bottom-up Huffman trees, sliding-window LZ77 scanning, Nyquist alias wrapping with quantized WebAudio synthesis, Shannon-Hartley capacity curves, all 112 single-bit Hamming(7,4) syndrome repairs, 1,000-frame seeded IID and burst-error channel simulations with a Polyanskiy-Poor-Verd&uacute; waterfall reference, KL divergence and perplexity decomposition, Markov-chain mutual information, and 1,000 exact digits of &pi; generated via BigInt Machin arithmetic.</p>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -932,7 +938,10 @@ function computePiDigits(digits){
     $('hBarSvg').innerHTML=svg;
   }
 
-  ta.addEventListener('input',renderHero);
+  ta.addEventListener('input',()=>{
+    document.querySelectorAll('[data-hero]').forEach(b=>b.setAttribute('aria-pressed','false'));
+    renderHero();
+  });
   document.querySelectorAll('[data-hero]').forEach(btn=>{
     btn.onclick=()=>{
       document.querySelectorAll('[data-hero]').forEach(b=>b.setAttribute('aria-pressed',b===btn?'true':'false'));
@@ -1029,7 +1038,10 @@ function computePiDigits(digits){
       [(H2>0?(1/H2):0).toFixed(1)+' flips','Coin flips to equal 1 fair bit']
     ]);
   }
-  [...els,pEl].forEach(e=>e.oninput=render1);
+  [...els,pEl].forEach(e=>e.oninput=()=>{
+    document.querySelectorAll('[data-t1]').forEach(b=>b.setAttribute('aria-pressed','false'));
+    render1();
+  });
   document.querySelectorAll('[data-t1]').forEach(btn=>{
     btn.onclick=()=>{
       document.querySelectorAll('[data-t1]').forEach(b=>b.setAttribute('aria-pressed',b===btn?'true':'false'));
@@ -1115,33 +1127,39 @@ function computePiDigits(digits){
 
   function render2(key){
     const s=SAMPLES[key];
+    const isBin=key==='bin90';
     const h=buildHuffman(s);
     const lz=lz77Compress(s);
-    const rawBits=s.length*8;
+    const rawBits=isBin?s.length:s.length*8;
     const arithBits=Math.ceil(s.length*h.H);
-    const bestBits=Math.min(h.totalBits,lz.bits,arithBits);
+    const bestBits=isBin?Math.min(h.totalBits,arithBits):Math.min(h.totalBits,lz.bits,arithBits);
     const ratio=(rawBits/Math.max(1,lz.bits)).toFixed(2);
     $('t2Big').textContent=h.avgLen.toFixed(2)+' vs '+h.H.toFixed(2)+' b/sym';
-    $('t2Tag').textContent=`Huffman vs Arithmetic/Shannon bound (LZ77: ${ratio}× vs raw)`;
+    $('t2Tag').textContent=isBin?`Huffman spends ${(h.avgLen/h.H).toFixed(2)}× entropy (zero gain vs raw 1-bit binary)`:`Huffman vs Arithmetic/Shannon bound (LZ77: ${ratio}× vs raw)`;
     $('t2Svg').innerHTML=drawHuffmanTree(h.root);
     $('t2Lz').innerHTML=lz.tokens.map(t=>{
       if(t.type==='lit') return esc(t.ch);
       return `<span class="lz-m" title="Copy ${t.len} chars from ${t.dist} back">${esc(t.text)}<sub>(${t.dist},${t.len})</sub></span>`;
     }).join('');
-    const bars=[
+    const bars=isBin?[
+      ['Raw 1-bit binary',rawBits,''],
+      ['Static Huffman',h.totalBits,'me'],
+      ['0th-order ANS bound (N·H₀)',arithBits,'sage']
+    ]:[
       ['Raw 8-bit ASCII',rawBits,''],
       ['Static Huffman',h.totalBits,''],
       ['LZ77 back-refs',lz.bits,'teal'],
       ['0th-order ANS bound (N·H₀)',arithBits,'sage']
     ];
+    const maxB=Math.max(rawBits,...bars.map(x=>x[1]));
     $('t2Rows').innerHTML=bars.map(([lab,b,cls])=>{
-      const pct=Math.max(3,Math.min(100,(b/rawBits)*100));
+      const pct=Math.max(3,Math.min(100,(b/maxB)*100));
       return `<div class="row ${cls}"><span>${lab}</span><div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div><em>${fmt(b)} b</em></div>`;
     }).join('');
     ms('t2Ms',[
-      [s.length+' chars','Input length ('+fmt(rawBits)+' raw bits)'],
+      [s.length+(isBin?' bits':' chars'),'Input length ('+fmt(rawBits)+' raw bits)'],
       [h.avgLen.toFixed(3)+' b/sym','Huffman avg (floor '+h.H.toFixed(3)+')'],
-      [lz.matchCount+' matches',lz.matchChars+' chars replaced by (d,l)'],
+      [lz.matchCount+' matches',lz.matchChars+(isBin?' bits':' chars')+' replaced by (d,l)'],
       [(bestBits/s.length).toFixed(2)+' b/sym','Tightest bound shown here']
     ]);
   }
@@ -1249,25 +1267,48 @@ function computePiDigits(digits){
       if(audioCtx.state==='suspended') audioCtx.resume();
       const f=+fEl.value*100; // scaled /10: 14 kHz -> 1400 Hz
       const fA=aliasFreq(+fEl.value,+fsEl.value)*100;
+      const b=+bEl.value;
+      const levels=Math.pow(2,b);
       const now=audioCtx.currentTime;
-      const playBeep=(freq,t0,dur)=>{
+      const sr=audioCtx.sampleRate;
+      const playTone=(freq,t0,dur,quantize)=>{
         if(freq<20) return;
-        const osc=audioCtx.createOscillator();
-        const g=audioCtx.createGain();
-        osc.type='sine';
-        osc.frequency.setValueAtTime(freq,t0);
-        g.gain.setValueAtTime(0.001,t0);
-        g.gain.linearRampToValueAtTime(0.12,t0+0.03);
-        g.gain.linearRampToValueAtTime(0.001,t0+dur);
-        osc.connect(g); g.connect(audioCtx.destination);
-        osc.start(t0); osc.stop(t0+dur+0.02);
+        const len=Math.floor(sr*dur);
+        const buf=audioCtx.createBuffer(1,len,sr);
+        const ch=buf.getChannelData(0);
+        const fade=Math.min(len/4,Math.floor(sr*0.02));
+        for(let i=0;i<len;i++){
+          const env=i<fade?i/fade:i>len-fade?(len-i)/fade:1;
+          const raw=Math.sin(2*Math.PI*freq*(i/sr));
+          let sample=raw;
+          if(quantize){
+            const qIdx=Math.max(0,Math.min(levels-1,Math.floor(((raw+1)/2)*levels)));
+            sample=((qIdx+0.5)/levels)*2-1;
+          }
+          ch[i]=sample*env*0.14;
+        }
+        const src=audioCtx.createBufferSource();
+        src.buffer=buf;
+        src.connect(audioCtx.destination);
+        src.start(t0);
       };
-      playBeep(f,now,0.38);
-      if(Math.abs(f-fA)>1) playBeep(fA,now+0.46,0.45);
+      const aliased=Math.abs(f-fA)>1;
+      if(aliased){
+        playTone(f,now,0.38,false);
+        playTone(fA,now+0.46,0.48,true);
+      }else if(b<=8){
+        playTone(f,now,0.34,false);
+        playTone(f,now+0.42,0.48,true);
+      }else{
+        playTone(f,now,0.45,true);
+      }
     }catch(_e){}
   };
 
-  [fEl,fsEl,bEl].forEach(e=>e.oninput=render3);
+  [fEl,fsEl,bEl].forEach(e=>e.oninput=()=>{
+    document.querySelectorAll('[data-t3]').forEach(b=>b.setAttribute('aria-pressed','false'));
+    render3();
+  });
   document.querySelectorAll('[data-t3]').forEach(btn=>{
     btn.onclick=()=>{
       document.querySelectorAll('[data-t3]').forEach(b=>b.setAttribute('aria-pressed',b===btn?'true':'false'));
@@ -1297,6 +1338,11 @@ function computePiDigits(digits){
     return Math.round(bps)+' bps';
   }
 
+  function niceCeil(v){
+    const e=Math.floor(Math.log10(Math.max(v,1))), base=Math.pow(10,e), f=v/base;
+    return (f<=1?1:f<=2?2:f<=5?5:10)*base;
+  }
+
   function render4(){
     const B=Math.pow(10,+bEl.value);
     const snrDb=+sEl.value;
@@ -1312,31 +1358,35 @@ function computePiDigits(digits){
     $('t4Big').textContent=fmtBps(C);
     $('t4Tag').textContent=`${se.toFixed(2)} bits/s/Hz | +${jumpDb.toFixed(1)} dB needed to match 2× bandwidth`;
 
-    /* Plot normalized capacity C/B = log2(1 + S/N) vs 2*log2(1 + S/N) across -10 to +45 dB */
-    const W=560, H=226, padL=48, padR=18, padT=22, padB=32;
+    /* Plot actual throughput C (bps/kbps/Mbps/Gbps/Tbps) vs SNR (dB) with dynamic nice-ceiling scale so dragging B visibly shifts curves */
+    const W=560, H=226, padL=66, padR=18, padT=22, padB=32;
     const pw=W-padL-padR, ph=H-padT-padB;
-    const dbMin=-10, dbMax=45, yMax=30; // bits/s/Hz normalized to original B
+    const dbMin=-10, dbMax=45;
+    const yMax=niceCeil(Math.max(2.6*C,4*B));
     const xOf=db=>padL+((db-dbMin)/(dbMax-dbMin))*pw;
-    const yOf=v=>padT+ph-Math.min(1,v/yMax)*ph;
+    const yOf=v=>padT+ph-Math.min(1.08,v/yMax)*ph;
 
-    let svg=`<rect x="${padL}" y="${padT}" width="${pw}" height="${ph}" rx="6" fill="var(--paper)" stroke="var(--line)"/>`;
-    for(const yv of [5,10,15,20,25]){
-      const y=yOf(yv);
+    let svg=`<defs><clipPath id="t4Clip"><rect x="${padL}" y="${padT}" width="${pw}" height="${ph}" rx="6"/></clipPath></defs>`;
+    svg+=`<rect x="${padL}" y="${padT}" width="${pw}" height="${ph}" rx="6" fill="var(--paper)" stroke="var(--line)"/>`;
+    for(const frac of [0.25,0.5,0.75,1]){
+      const yv=yMax*frac;
+      const y=padT+ph-frac*ph;
       svg+=`<line x1="${padL}" y1="${y.toFixed(1)}" x2="${padL+pw}" y2="${y.toFixed(1)}" stroke="var(--line)" stroke-dasharray="3 3"/>`;
-      svg+=`<text x="${padL-6}" y="${(y+4).toFixed(1)}" text-anchor="end" class="n">${yv}</text>`;
+      svg+=`<text x="${padL-6}" y="${(y+4).toFixed(1)}" text-anchor="end" class="n">${fmtBps(yv)}</text>`;
     }
     let p1='', p2='';
     for(let db=dbMin;db<=dbMax;db+=0.5){
       const lin=Math.pow(10,db/10);
-      const v=Math.log2(1+lin);
+      const cap=B*Math.log2(1+lin);
       const x=xOf(db);
-      p1+=(db===dbMin?'M':'L')+x.toFixed(1)+','+yOf(v).toFixed(1)+' ';
-      p2+=(db===dbMin?'M':'L')+x.toFixed(1)+','+yOf(2*v).toFixed(1)+' ';
+      p1+=(db===dbMin?'M':'L')+x.toFixed(1)+','+yOf(cap).toFixed(1)+' ';
+      p2+=(db===dbMin?'M':'L')+x.toFixed(1)+','+yOf(2*cap).toFixed(1)+' ';
     }
+    svg+=`<g clip-path="url(#t4Clip)">`;
     svg+=`<path d="${p1}" fill="none" stroke="var(--c1)" stroke-width="2.4"/>`;
     svg+=`<path d="${p2}" fill="none" stroke="var(--c3)" stroke-width="2.4"/>`;
 
-    const xNow=xOf(snrDb), yNow=yOf(se), y2Now=yOf(2*se);
+    const xNow=xOf(snrDb), yNow=yOf(C), y2Now=yOf(2*C);
     svg+=`<line x1="${xNow.toFixed(1)}" y1="${yNow.toFixed(1)}" x2="${xNow.toFixed(1)}" y2="${y2Now.toFixed(1)}" stroke="var(--c3)" stroke-width="2" stroke-dasharray="3 2"/>`;
     const xTar=xOf(Math.min(dbMax,targetDb));
     svg+=`<line x1="${xNow.toFixed(1)}" y1="${y2Now.toFixed(1)}" x2="${xTar.toFixed(1)}" y2="${y2Now.toFixed(1)}" stroke="var(--c2)" stroke-width="2.2"/>`;
@@ -1347,11 +1397,15 @@ function computePiDigits(digits){
     }
     svg+=`<circle cx="${xNow.toFixed(1)}" cy="${yNow.toFixed(1)}" r="5.5" fill="var(--c1)" stroke="var(--card)" stroke-width="2"/>`;
     svg+=`<circle cx="${xNow.toFixed(1)}" cy="${y2Now.toFixed(1)}" r="5" fill="var(--c3)" stroke="var(--card)" stroke-width="1.5"/>`;
+    const lblRight=snrDb<24;
+    const lx=lblRight?xNow+8:xNow-8, anc=lblRight?'start':'end';
+    svg+=`<text x="${lx.toFixed(1)}" y="${Math.min(padT+ph-6,yNow+4).toFixed(1)}" text-anchor="${anc}" class="n k" style="paint-order:stroke;stroke:var(--paper);stroke-width:3px">${fmtBps(C)}</text>`;
+    svg+=`</g>`;
 
     for(const db of [-10,0,10,20,30,40]){
       svg+=`<text x="${xOf(db).toFixed(1)}" y="${H-10}" text-anchor="middle" class="n">${db>=0?'+'+db:db} dB</text>`;
     }
-    svg+=`<text x="${padL}" y="14" class="n">Throughput in multiples of B (bits/s/Hz) vs SNR (dB)</text>`;
+    svg+=`<text x="${padL}" y="14" class="n">Channel capacity C at B = ${fmtHz(B)} vs 2B = ${fmtHz(2*B)}</text>`;
     $('t4Svg').innerHTML=svg;
 
     const multStr=mult>=1e4?fmt(Math.round(mult))+'×':mult>=100?mult.toFixed(0)+'×':mult.toFixed(1)+'×';
@@ -1362,7 +1416,10 @@ function computePiDigits(digits){
       ['+'+jumpDb.toFixed(1)+' dB','SNR jump needed at fixed B']
     ]);
   }
-  [bEl,sEl].forEach(e=>e.oninput=render4);
+  [bEl,sEl].forEach(e=>e.oninput=()=>{
+    document.querySelectorAll('[data-t4]').forEach(b=>b.setAttribute('aria-pressed','false'));
+    render4();
+  });
   document.querySelectorAll('[data-t4]').forEach(btn=>{
     btn.onclick=()=>{
       document.querySelectorAll('[data-t4]').forEach(b=>b.setAttribute('aria-pressed',b===btn?'true':'false'));
@@ -1518,7 +1575,10 @@ function computePiDigits(digits){
 /* ===== PART 6: NOISY CHANNEL & WATERFALL LAB ===== */
 {
   const pEl=$('t6P');
-  /* Exact analytical frame error rates for smooth SVG curves (44 data bits per frame) */
+  let mode='iid';
+  const erf=x=>{const s=Math.sign(x);x=Math.abs(x);const t=1/(1+0.3275911*x);return s*(1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x))};
+  const Qfn=z=>0.5*(1-erf(z/Math.SQRT2));
+  /* Exact analytical frame error rates for IID BSC (44 data bits per frame) */
   function ferUncoded(p){ return 1-Math.pow(1-p,44); }
   function ferRep3(p){
     const pBitErr=3*p*p*(1-p)+p*p*p;
@@ -1539,40 +1599,86 @@ function computePiDigits(digits){
     for(let e=0;e<=2;e++) ok+=c(15,e)*Math.pow(ps,e)*Math.pow(1-ps,15-e);
     return Math.max(0,1-ok);
   }
+  /* Polyanskiy-Poor-Verdu normal approximation waterfall for an n=2048 rate-1/2 block code over BSC */
+  function ferLongHalf(p){
+    if(p<=0.001) return 0;
+    if(p>=0.499) return 1;
+    const C=1-binEntropy(p), lg=Math.log2((1-p)/p), V=p*(1-p)*lg*lg;
+    if(V<1e-12) return C>=0.5?0:1;
+    return Qfn(Math.sqrt(2048/V)*(C-0.5));
+  }
 
-  /* Live 1,000-frame Monte Carlo simulation with seeded PRNG */
-  function simFrames(p){
-    const N=1000;
-    const rng=makeRng(200100+Math.round(p*10000));
+  /* Live 1,000-frame Monte Carlo simulation with seeded PRNG (IID or 4-bit burst clusters) */
+  function simFrames(p,chMode,N=1000){
+    const rng=makeRng(200100+Math.round(p*10000)+(chMode==='burst'?7777:0));
     let uOk=0, rOk=0, hOk=0, rsOk=0;
-    for(let f=0;f<N;f++){
-      /* Uncoded: 44 bits */
-      let bad=false;
-      for(let i=0;i<44;i++) if(rng()<p){ bad=true; break; }
-      if(!bad) uOk++;
-      /* Repetition 3x: 44 triples */
-      let rBad=false;
-      for(let i=0;i<44;i++){
-        const errs=(rng()<p?1:0)+(rng()<p?1:0)+(rng()<p?1:0);
-        if(errs>=2){ rBad=true; break; }
+    if(chMode==='iid'){
+      for(let f=0;f<N;f++){
+        let bad=false;
+        for(let i=0;i<44;i++) if(rng()<p){ bad=true; break; }
+        if(!bad) uOk++;
+        let rBad=false;
+        for(let i=0;i<44;i++){
+          const errs=(rng()<p?1:0)+(rng()<p?1:0)+(rng()<p?1:0);
+          if(errs>=2){ rBad=true; break; }
+        }
+        if(!rBad) rOk++;
+        let hBad=false;
+        for(let b=0;b<11;b++){
+          let errs=0;
+          for(let j=0;j<7;j++) if(rng()<p) errs++;
+          if(errs>=2){ hBad=true; break; }
+        }
+        if(!hBad) hOk++;
+        let symErrs=0;
+        for(let s=0;s<15;s++){
+          if(rng()<p||rng()<p||rng()<p||rng()<p) symErrs++;
+        }
+        if(symErrs<=2) rsOk++;
       }
-      if(!rBad) rOk++;
-      /* Hamming(7,4): 11 blocks of 7 bits */
-      let hBad=false;
-      for(let b=0;b<11;b++){
-        let errs=0;
-        for(let j=0;j<7;j++) if(rng()<p) errs++;
-        if(errs>=2){ hBad=true; break; }
+    }else{
+      const q=Math.min(0.99,p/4);
+      const makeErrs=len=>{
+        const e=new Uint8Array(len);
+        for(let i=0;i<len;i++){
+          if(rng()<q){
+            for(let k=0;k<4&&i+k<len;k++) e[i+k]=1;
+            i+=3;
+          }
+        }
+        return e;
+      };
+      for(let f=0;f<N;f++){
+        const eu=makeErrs(44);
+        let bad=false; for(let i=0;i<44;i++) if(eu[i]){ bad=true; break; }
+        if(!bad) uOk++;
+        const er=makeErrs(132);
+        let rBad=false;
+        for(let i=0;i<44;i++) if(er[3*i]+er[3*i+1]+er[3*i+2]>=2){ rBad=true; break; }
+        if(!rBad) rOk++;
+        const eh=makeErrs(77);
+        let hBad=false;
+        for(let b=0;b<11;b++){ let c=0; for(let j=0;j<7;j++) c+=eh[b*7+j]; if(c>=2){ hBad=true; break; } }
+        if(!hBad) hOk++;
+        const ers=makeErrs(60);
+        let symErrs=0;
+        for(let s=0;s<15;s++) if(ers[4*s]||ers[4*s+1]||ers[4*s+2]||ers[4*s+3]) symErrs++;
+        if(symErrs<=2) rsOk++;
       }
-      if(!hBad) hOk++;
-      /* RS(15,11) over GF(16): 15 symbols of 4 bits, heals up to 2 corrupted symbols */
-      let symErrs=0;
-      for(let s=0;s<15;s++){
-        if(rng()<p||rng()<p||rng()<p||rng()<p) symErrs++;
-      }
-      if(symErrs<=2) rsOk++;
     }
     return {N,uOk,rOk,hOk,rsOk};
+  }
+
+  let burstCurveCache=null;
+  function getBurstCurves(){
+    if(burstCurveCache) return burstCurveCache;
+    const pts=[];
+    for(let pp=0;pp<=30;pp+=1){
+      const r=simFrames(pp/100,'burst',400);
+      pts.push({pp,u:1-r.uOk/r.N,r3:1-r.rOk/r.N,h:1-r.hOk/r.N,rs:1-r.rsOk/r.N});
+    }
+    burstCurveCache=pts;
+    return pts;
   }
 
   function render6(){
@@ -1581,7 +1687,8 @@ function computePiDigits(digits){
     $('t6PO').textContent=pPct.toFixed(1)+'%';
     const cap=1-binEntropy(p);
     $('t6Big').textContent=cap.toFixed(3)+' bits';
-    $('t6Tag').textContent=`BSC capacity 1 − H₂(${p.toFixed(3)}) per channel use`;
+    $('t6Tag').textContent=mode==='iid'?`BSC capacity 1 − H₂(${p.toFixed(3)}) per channel use`:`4-bit burst clusters at ${pPct.toFixed(1)}% average flip rate`;
+    $('t6WfKey').hidden=mode!=='iid';
 
     const W=560, H=228, padL=46, padR=16, padT=36, padB=32;
     const pw=W-padL-padR, ph=H-padT-padB;
@@ -1595,43 +1702,57 @@ function computePiDigits(digits){
       svg+=`<text x="${padL-6}" y="${(y+4).toFixed(1)}" text-anchor="end" class="n">${Math.round(yv*100)}%</text>`;
     }
 
-    /* Capacity cliff verticals where 1 - H2(p) = R */
-    const cliffs=[
-      {r:11/15,col:'var(--c3)',pStar:4.54,lab:'RS cliff'},
-      {r:4/7,col:'var(--c1)',pStar:8.76,lab:'H(7,4)'},
-      {r:1/3,col:'var(--c4)',pStar:17.40,lab:'Rep3'}
-    ];
-    cliffs.forEach(cf=>{
-      const cx=xOf(cf.pStar);
-      svg+=`<line x1="${cx.toFixed(1)}" y1="${padT}" x2="${cx.toFixed(1)}" y2="${padT+ph}" stroke="${cf.col}" stroke-dasharray="2 3" opacity="0.7"/>`;
-      svg+=`<text x="${(cx+2).toFixed(1)}" y="30" class="n" fill="${cf.col}">${cf.lab}</text>`;
-    });
+    if(mode==='iid'){
+      const cliffs=[
+        {r:11/15,col:'var(--c3)',pStar:4.54,lab:'RS'},
+        {r:4/7,col:'var(--c1)',pStar:8.76,lab:'H(7,4)'},
+        {r:0.5,col:'var(--c5)',pStar:11.00,lab:'R=½'},
+        {r:1/3,col:'var(--c4)',pStar:17.40,lab:'Rep3'}
+      ];
+      cliffs.forEach(cf=>{
+        const cx=xOf(cf.pStar);
+        svg+=`<line x1="${cx.toFixed(1)}" y1="${padT}" x2="${cx.toFixed(1)}" y2="${padT+ph}" stroke="${cf.col}" stroke-dasharray="2 3" opacity="0.7"/>`;
+        svg+=`<text x="${(cx+2).toFixed(1)}" y="30" class="n" fill="${cf.col}">${cf.lab}</text>`;
+      });
 
-    const curves=[
-      [ferUncoded,'var(--muted)'],
-      [ferRep3,'var(--c4)'],
-      [ferHamming,'var(--c1)'],
-      [ferRS1511,'var(--c3)']
-    ];
-    curves.forEach(([fn,col])=>{
-      let d='';
-      for(let i=0;i<=120;i++){
-        const pp=(i/120)*30;
-        const x=xOf(pp), y=yOf(fn(pp/100));
-        d+=(i===0?'M':'L')+x.toFixed(1)+','+y.toFixed(1)+' ';
-      }
-      svg+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="2.3"/>`;
-    });
+      const curves=[
+        [ferUncoded,'var(--muted)','none'],
+        [ferRep3,'var(--c4)','none'],
+        [ferHamming,'var(--c1)','none'],
+        [ferRS1511,'var(--c3)','none'],
+        [ferLongHalf,'var(--c5)','6 3']
+      ];
+      curves.forEach(([fn,col,dash])=>{
+        let d='';
+        for(let i=0;i<=120;i++){
+          const pp=(i/120)*30;
+          const x=xOf(pp), y=yOf(fn(pp/100));
+          d+=(i===0?'M':'L')+x.toFixed(1)+','+y.toFixed(1)+' ';
+        }
+        svg+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="2.3"${dash!=='none'?` stroke-dasharray="${dash}"`:''}/>`;
+      });
+    }else{
+      const bPts=getBurstCurves();
+      const series=[['u','var(--muted)'],['r3','var(--c4)'],['h','var(--c1)'],['rs','var(--c3)']];
+      series.forEach(([k,col])=>{
+        let d='';
+        bPts.forEach((pt,i)=>{
+          d+=(i===0?'M':'L')+xOf(pt.pp).toFixed(1)+','+yOf(pt[k]).toFixed(1)+' ';
+        });
+        svg+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="2.3"/>`;
+      });
+      svg+=`<text x="${padL+pw-6}" y="30" text-anchor="end" class="n" fill="var(--teal-t)">RS(15,11) absorbs 4-bit bursts inside ≤2 symbols</text>`;
+    }
 
     const xNow=xOf(pPct);
     svg+=`<line x1="${xNow.toFixed(1)}" y1="${padT}" x2="${xNow.toFixed(1)}" y2="${padT+ph}" stroke="var(--c2)" stroke-width="2"/>`;
     for(const pp of [0,5,10,15,20,25,30]){
       svg+=`<text x="${xOf(pp).toFixed(1)}" y="${H-10}" text-anchor="middle" class="n">${pp}%</text>`;
     }
-    svg+=`<text x="${padL}" y="13" class="n">Frame Error Rate (44-bit payload) vs raw bit-flip probability p</text>`;
+    svg+=`<text x="${padL}" y="13" class="n">Frame Error Rate (${mode==='iid'?'IID flips + n=2,048 waterfall':'4-bit burst clusters'}) vs bit-flip rate p</text>`;
     $('t6Svg').innerHTML=svg;
 
-    const sim=simFrames(p);
+    const sim=simFrames(p,mode,1000);
     const rows=[
       ['Uncoded (R=1.00)',sim.uOk/10,''],
       ['RS(15,11) (R=0.73)',sim.rsOk/10,'teal'],
@@ -1646,11 +1767,21 @@ function computePiDigits(digits){
       [(sim.uOk/10).toFixed(1)+'%','Uncoded clean frames']
     ]);
   }
-  pEl.oninput=render6;
+  pEl.oninput=()=>{
+    document.querySelectorAll('[data-t6]').forEach(b=>b.setAttribute('aria-pressed','false'));
+    render6();
+  };
   document.querySelectorAll('[data-t6]').forEach(btn=>{
     btn.onclick=()=>{
       document.querySelectorAll('[data-t6]').forEach(b=>b.setAttribute('aria-pressed',b===btn?'true':'false'));
       pEl.value=btn.dataset.t6;
+      render6();
+    };
+  });
+  document.querySelectorAll('[data-t6m]').forEach(btn=>{
+    btn.onclick=()=>{
+      document.querySelectorAll('[data-t6m]').forEach(b=>b.setAttribute('aria-pressed',b===btn?'true':'false'));
+      mode=btn.dataset.t6m;
       render6();
     };
   });
@@ -1723,7 +1854,10 @@ function computePiDigits(digits){
     ]);
   }
 
-  [...pEls,...qEls].forEach(e=>e.oninput=render7);
+  [...pEls,...qEls].forEach(e=>e.oninput=()=>{
+    document.querySelectorAll('[data-t7]').forEach(b=>b.setAttribute('aria-pressed','false'));
+    render7();
+  });
   document.querySelectorAll('[data-t7]').forEach(btn=>{
     btn.onclick=()=>{
       document.querySelectorAll('[data-t7]').forEach(b=>b.setAttribute('aria-pressed',b===btn?'true':'false'));
@@ -1734,6 +1868,7 @@ function computePiDigits(digits){
     };
   });
   $('t7Swap').onclick=()=>{
+    document.querySelectorAll('[data-t7]').forEach(b=>b.setAttribute('aria-pressed','false'));
     const pv=pEls.map(e=>e.value);
     const qv=qEls.map(e=>e.value);
     pEls.forEach((e,i)=>e.value=qv[i]);
@@ -1925,18 +2060,18 @@ function computePiDigits(digits){
 /* ===== PRACTICE CARDS ===== */
 {
   const QS=[
-    {q:'A binary sensor outputs 0 ninety percent of the time and 1 ten percent of the time. What is its Shannon entropy per symbol, and why does static Huffman coding struggle on it?',
-     opts:['0.469 bits/symbol; Huffman must spend at least 1 bit/symbol','0.900 bits/symbol; Huffman spends 2 bits/symbol','0.100 bits/symbol; Huffman matches it exactly'],ok:0,
-     why:'H₂(0.9) = −0.9 log₂(0.9) − 0.1 log₂(0.1) = 0.469 bits. Symbol-by-symbol Huffman cannot assign fewer than 1 bit to a single symbol, so it pays 1.000 bit (more than 2× entropy) unless symbols are grouped or coded with arithmetic coding / ANS.'},
-    {q:'You sample a 14 kHz sine wave with a 20 kHz analog-to-digital converter and no anti-aliasing filter. What phantom frequency appears in the digital output?',
-     opts:['14 kHz, just quieter','6 kHz','4 kHz'],ok:1,
-     why:'Nyquist is f<sub>s</sub> / 2 = 10 kHz. A 14 kHz wave sits 4 kHz above Nyquist and folds symmetrically back to |20 &minus; 14| = 6 kHz.'},
-    {q:'A wireless link sits at SNR = 20 dB (power ratio 100:1). Roughly how much more transmitter power do you need to double its Shannon-Hartley capacity without widening the channel?',
-     opts:['About 2× the power (+3 dB)','About 10× the power (+10 dB)','About 102× the power (+20.1 dB)'],ok:2,
-     why:'Doubling log₂(1 + S/N) requires squaring (1 + S/N): 101² − 1 = 10,200, which is 102× the original S/N of 100. Exact formula: multiplier = (S/N) + 2.'},
-    {q:'An LLM evaluates a test document at cross-entropy 4.0 bits per token. You improve the model so loss drops to 3.0 bits per token. What happens to its perplexity?',
-     opts:['Drops from 16 to 8 (halved)','Drops from 4 to 3 (25% lower)','Drops from 16 to 9'],ok:0,
-     why:'Perplexity is 2 raised to the cross-entropy in bits: 2⁴ = 16 drops to 2³ = 8. Every 1-bit drop in cross-entropy cuts the effective branching factor in half.'}
+    {q:'A binary telemetry flag emits 0 seventy-five percent of the time and 1 twenty-five percent of the time. What is its Shannon entropy H₂(0.75), and what does symbol-by-symbol Huffman spend?',
+     opts:['0.811 bits/symbol; Huffman still spends 1.000 bit/symbol','0.750 bits/symbol; Huffman matches it exactly','0.500 bits/symbol; Huffman spends 2.000 bits/symbol'],ok:0,
+     why:'H₂(0.75) = −0.75 log₂(0.75) − 0.25 log₂(0.25) = 0.311 + 0.500 = 0.811 bits/symbol. Because symbol-by-symbol Huffman must emit at least 1 whole bit per symbol, it pays 1.000 bit (23% overhead) unless you group symbols or use arithmetic coding / ANS.'},
+    {q:'An industrial accelerometer samples a 19 kHz vibration tone at 24 kHz with no anti-aliasing filter. What phantom frequency appears in the digital stream?',
+     opts:['12 kHz','5 kHz','7 kHz'],ok:1,
+     why:'Nyquist sits at f<sub>s</sub> / 2 = 12 kHz. A 19 kHz tone lies 7 kHz above Nyquist and folds back across 12 kHz to |24 &minus; 19| = 5 kHz.'},
+    {q:'A wireless link runs at SNR = 10 dB (linear S/N = 10). Roughly how much more transmitter power must you spend to double its Shannon-Hartley capacity without widening the channel?',
+     opts:['About 2× the power (+3 dB)','About 12× the power (+10.8 dB)','About 100× the power (+20 dB)'],ok:1,
+     why:'Doubling log₂(1 + S/N) squares (1 + S/N): 11² − 1 = 120, which is 12× the original linear S/N of 10 (+10.8 dB). Exact formula: multiplier = (S/N) + 2.'},
+    {q:'A language model scores a held-out passage at cross-entropy 5.0 bits/token. After fine-tuning, cross-entropy drops to 2.5 bits/token. What happens to its perplexity?',
+     opts:['Drops from 32.0 to 16.0 (halved)','Drops from 32.0 to 5.66 (cut by 5.66×)','Drops from 25.0 to 6.25 (cut by 4×)'],ok:1,
+     why:'Perplexity is 2 raised to the cross-entropy in bits: 2⁵ = 32.0 drops to 2²·⁵ = 4√2 ≈ 5.66. Cutting cross-entropy by 2.5 bits divides perplexity by 2²·⁵ ≈ 5.66×.'}
   ];
   const el=$('pq');
   QS.forEach(item=>{

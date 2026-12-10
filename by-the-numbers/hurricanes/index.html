@@ -250,7 +250,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <section class="band alt files" id="files"><div class="wrap">
 <div>
 <h2>Storm files</h2>
-<p>Pick a historical storm to load its recorded numbers into every calculator on the page: landfall wind, central pressure, latitude, size, and forward speed. As you scroll, you can see how each piece of the storm machine behaved on the day it struck. Whenever the historical archive lacks a measurement for a tool, that calculator keeps its default and flags it for you.</p>
+<p>Pick a historical storm to load its recorded numbers into the calculators below: sea surface warmth, landfall wind, central pressure, latitude, size, and forward speed. Each storm file card lists which sections use historical records and which keep modeled defaults.</p>
 <div class="picker" id="picker"><button data-s="toy" aria-pressed="true">Toy defaults</button><button data-s="galveston">Galveston 1900</button><button data-s="katrina">Katrina 2005</button><button data-s="harvey">Harvey 2017</button><button data-s="melissa">Melissa 2025</button></div>
 </div>
 <div class="card sf" id="sf" aria-live="polite"></div>
@@ -285,15 +285,16 @@ aside.sidebar p:last-child{margin-bottom:0}
 <p>The energy scale is hard to picture. NOAA (the National Oceanic and Atmospheric Administration) estimates that condensing rain inside an average hurricane releases heat at about 6.0 × 10¹⁴ watts. By comparison, humanity's total electricity use in 2025 averaged about 3.6 × 10¹² watts (31,779 terawatt-hours spread across 8,760 hours). A single hurricane releases heat roughly 165 times faster than the entire world uses electricity, yet only about 1 part in 400 of that heat turns into wind.</p>
 <p>Textbooks often cite 26 °C as the minimum ocean temperature for hurricanes, though you will not spot that cutoff in the formula. What actually decides whether the engine can run is buoyancy: air lifted off the water must stay warmer than the surrounding atmosphere all the way up. Because the whole tropical atmosphere warms alongside the ocean, a patch of sea mainly needs to be warm relative to the rest of the tropics. Our simplified calculator skips that atmospheric background, which makes it overly generous over cooler water (click "Cool Atlantic" to see the difference).</p>
 <details class="aside"><summary>Derivation: the potential intensity formula</summary><div>
-<div class="eq">V<sub>max</sub>² ≈ (C<sub>k</sub>/C<sub>d</sub>) · (T<sub>s</sub> − T<sub>o</sub>)/T<sub>o</sub> · Δk</div>
+<div class="eq">V<sub>10m</sub> ≈ 0.8 · √((C<sub>k</sub>/C<sub>d</sub>) · (T<sub>s</sub> − T<sub>o</sub>)/T<sub>o</sub> · Δk)</div>
 <ul class="sym">
 <li>T<sub>s</sub>: sea surface temperature, in kelvin</li>
 <li>T<sub>o</sub>: outflow (cloud top) temperature, in kelvin</li>
 <li>C<sub>k</sub>/C<sub>d</sub>: the ratio of how easily the sea hands over heat to how hard it drags on wind, roughly 0.9</li>
 <li>Δk: the enthalpy gap, measuring how far air just above the waves sits from being as warm and humid as the water surface itself</li>
+<li>0.8: Emanuel's gradient-to-surface reduction factor, converting wind at the top of the friction layer (~1 km up) to 10-meter sustained surface wind</li>
 </ul>
 <p>Picture Δk as a kitchen towel. A dry towel drinks up water in a hurry while a damp one barely absorbs anything; air far from saturation pulls vapor off the sea just as fast. Because the amount of vapor warm air can hold rises steeply with temperature, Δk climbs steeply too and dominates the formula.</p>
-<p>Why does T<sub>o</sub> sit in the denominator instead of Carnot's T<sub>s</sub>? In 1998 Bister and Emanuel showed that friction recycles wind energy back into heat inside the warm boundary layer (the lowest kilometer or so of air rubbing against the ocean) at temperature T<sub>s</sub>. That recycling multiplies the classic Carnot factor (T<sub>s</sub> − T<sub>o</sub>)/T<sub>s</sub> by T<sub>s</sub>/T<sub>o</sub>, leaving (T<sub>s</sub> − T<sub>o</sub>)/T<sub>o</sub>. At the tool's defaults (29 °C sea, −70 °C cloud tops, 80% relative humidity), Carnot efficiency is 33%, this dissipative factor is 48.7%, and Δk is 16.1 kJ/kg, giving V<sub>max</sub> = √(0.9 × 0.487 × 16,090) ≈ 84 m/s, or 188 mph.</p>
+<p>Why does T<sub>o</sub> sit in the denominator instead of Carnot's T<sub>s</sub>? In 1998 Bister and Emanuel showed that friction recycles wind energy back into heat inside the warm boundary layer (the lowest kilometer or so of air rubbing against the ocean) at temperature T<sub>s</sub>. That recycling multiplies the classic Carnot factor (T<sub>s</sub> − T<sub>o</sub>)/T<sub>s</sub> by T<sub>s</sub>/T<sub>o</sub>, leaving (T<sub>s</sub> − T<sub>o</sub>)/T<sub>o</sub>. At the tool's defaults (29 °C sea, −70 °C cloud tops, 80% relative humidity), Carnot efficiency is 33%, this dissipative factor is 48.7%, and Δk is 16.1 kJ/kg, giving a gradient wind of √(0.9 × 0.487 × 16,104) ≈ 84 m/s (188 mph). Applying the 0.8 boundary-layer reduction brings 10-meter surface wind to about 67 m/s, or 150 mph.</p>
 </div></details>
 </div>
 <div class="tool" aria-live="polite">
@@ -306,7 +307,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="ctl"><label for="tout">Outflow (cloud top)</label><input type="range" id="tout" min="-85" max="-50" step="1" value="-70"><output id="toutO"></output></div>
 <div class="ctl"><label for="rh">Air humidity at sea level</label><input type="range" id="rh" min="65" max="95" step="1" value="80"><output id="rhO"></output></div>
 <div class="pre"><button data-p="30.5,-72,80">Gulf, late August</button><button data-p="26.5,-68,82">Cool Atlantic</button><button data-p="29,-60,80">Warm upper air</button><button data-p="29,-70,93">Muggy surface</button></div>
-<p class="note">Toy assumptions: sea-level air sits 1 °C cooler than the ocean, the heat-to-drag ratio C<sub>k</sub>/C<sub>d</sub> is 0.9, and sea-level pressure is 1013 hPa. Try "Warm upper air": the water temperature stays untouched, yet warmer cloud tops narrow the temperature gap and lower the speed limit.</p>
+<p class="note">Toy assumptions: sea-level air sits 1 °C cooler than the ocean, the heat-to-drag ratio C<sub>k</sub>/C<sub>d</sub> is 0.9, ambient pressure is held at 1013 hPa (omitting the extra enthalpy boost from eye pressure drop), and gradient winds are multiplied by 0.8 to estimate 10-meter sustained surface winds. Try "Warm upper air": the water temperature stays untouched, yet warmer cloud tops narrow the temperature gap and lower the speed limit.</p>
 </div>
 </div></section>
 
@@ -426,10 +427,11 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="res"><span class="big" id="rnV">0</span><span class="tag">local rainfall</span></div>
 <div class="ms" id="rnMs"></div>
 <p class="lf" id="lf-rn"></p>
+<div class="fig" id="rnFig"><svg id="rnSvg" role="img" aria-label="Cumulative rainfall depth in inches as a storm passes over one town, compared with Katrina, Ian, and Harvey benchmarks"></svg></div>
 <div class="ctl"><label for="dt">Warming</label><input type="range" id="dt" min="0" max="3" step="0.1" value="1"><output id="dtO"></output></div>
 <div class="ctl"><label for="cc">Rain rate per °C</label><input type="range" id="cc" min="5" max="15" step="1" value="7"><output id="ccO"></output></div>
 <div class="ctl"><label for="sl">Storm slowdown</label><input type="range" id="sl" min="0" max="30" step="1" value="10"><output id="slO"></output></div>
-<p class="note">Toy assumptions: local rainfall scales as rain rate divided by forward speed, giving total = (1 + rate)<sup>warming</sup> ÷ (1 − slowdown). Bars compare wind power against the 74 mph Category 1 threshold. "Category 6" above 192 mph is a 2024 proposal by Michael Wehner and James Kossin, not an official tier.</p>
+<p class="note">Toy assumptions: local rainfall scales as rain rate divided by forward speed, giving total = (1 + rate)<sup>warming</sup> ÷ (1 − slowdown). The chart applies that multiplier to an illustrative 20-inch, 24-hour baseline storm passage (warming steepens the curve; slowdown stretches its duration) beside NHC recorded storm peaks for Katrina (14.9 in, Big Branch, LA), Ian (27.0 in, Grove City, FL), and Harvey (60.6 in, Nederland, TX). Bars above compare wind power against the 74 mph Category 1 threshold. "Category 6" above 192 mph is a 2024 proposal by Michael Wehner and James Kossin, not an official tier.</p>
 </div>
 </div></section>
 
@@ -474,7 +476,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="ctl"><label for="sw">Onshore wind</label><input type="range" id="sw" min="40" max="190" step="1" value="120"><output id="swO"></output></div>
 <div class="ctl"><label for="sp">Central pressure</label><input type="range" id="sp" min="880" max="1005" step="1" value="945"><output id="spO"></output></div>
 <div class="ctl"><label for="sk">Shelf width</label><input type="range" id="sk" min="10" max="150" step="5" value="150"><output id="skO"></output></div>
-<p class="note">Toy assumptions: test all three coastlines with the same storm. This sketch assumes steady onshore wind across the entire shelf, seafloor depth sloping smoothly from 100 m offshore to 1 m at the coast, and a wind-to-water drag coefficient of 0.002. It omits funneling bays, tides, and breaking waves, all of which can add many feet. NOAA forecasts real surge with its SLOSH model.</p>
+<p class="note">Toy assumptions: test all three coastlines with the same storm. This linearized sketch evaluates wind tilt using undisturbed water depth h (sloping smoothly from 100 m offshore to a 1 m shore floor), ignoring that a multi-meter surge deepens nearshore water and moderates steepness near the beach. Wind-to-water drag is 0.002, and funneling bays, tides, and breaking waves are omitted. The coastal house stands 24 ft tall on 10.5 ft ground and scales with the vertical foot axis. NOAA forecasts real surge with its SLOSH model.</p>
 </div>
 </div></section>
 
@@ -493,9 +495,21 @@ aside.sidebar p:last-child{margin-bottom:0}
 </dl>
 </aside>
 <h3>Already seen</h3>
-<div class="ledger" id="ledObs"></div>
+<div class="ledger" id="ledObs">
+<div class="card"><span class="conf c-md">Medium confidence</span><h3>Share of major hurricanes is rising</h3><p>The fraction of Category 3 to 5 storms has likely climbed over the past four decades, though researchers have not yet pinned that rise squarely on human warming.</p></div>
+<div class="card"><span class="conf c-md">Medium confidence</span><h3>Rapid intensification is more likely</h3><p>Bursts of rapid strengthening have become more common in the Atlantic since 1982, though separating human warming from natural ocean swings remains tricky.</p></div>
+<div class="card"><span class="conf c-md">Medium confidence</span><h3>Peak intensity is moving poleward</h3><p>Western North Pacific storms now hit their top strength farther north than in past decades.</p></div>
+<div class="card"><span class="conf c-hi">High confidence</span><h3>Surge starts from a higher sea</h3><p>Global sea level rise, mostly human-driven since at least 1971, lifts the starting line beneath every storm surge.</p></div>
+<div class="card"><span class="conf c-lo">Low or contested</span><h3>Storms are moving more slowly</h3><p>Kossin reported a 10% global slowdown from 1949 to 2016. Critics note abrupt jumps in the historical data that could be natural or measurement artifacts, leaving the climate link unresolved.</p></div>
+</div>
 <h3>Expected with more warming</h3>
-<div class="ledger" id="ledProj"></div>
+<div class="ledger" id="ledProj">
+<div class="card"><span class="conf c-md">Medium to high confidence</span><h3>Rain rates go up</h3><p>Warmer air carries more moisture straight from basic physics, and attribution studies already detect heavier rain in individual storms like Harvey.</p></div>
+<div class="card"><span class="conf c-md">Medium to high confidence</span><h3>Average intensity rises</h3><p>Expect roughly 1 to 10% stronger winds at 2 °C of global warming. Because wind power climbs with speed cubed, destructive power per storm rises much faster than wind speed alone.</p></div>
+<div class="card"><span class="conf c-md">Medium to high confidence</span><h3>More storms reach Category 4 and 5</h3><p>Confidence is medium to high that their share of all storms will grow, and lower for their raw annual count.</p></div>
+<div class="card"><span class="conf c-lo">Low or contested</span><h3>Total number of storms</h3><p>Most climate models project fewer tropical cyclones overall, or roughly the same annual count, and scientists still debate why.</p></div>
+<div class="card"><span class="conf c-lo">Low or contested</span><h3>Storm size</h3><p>Still uncertain, with models pointing in different directions.</p></div>
+</div>
 </div></section>
 
 <section class="band alt" id="forecast"><div class="wrap two">
@@ -505,12 +519,12 @@ aside.sidebar p:last-child{margin-bottom:0}
 <p>In the early 1970s, meteorologist Vernon Dvorak noticed that you could estimate a storm's wind speed straight from early weather satellite pictures: tighter, colder, rounder cloud tops signaled a stronger hurricane. Forecasters worldwide still rely on his technique whenever no reconnaissance aircraft can reach a storm.</p>
 <div class="steps">
 <div><b>Observe</b>Satellites keep constant watch from orbit. Hurricane Hunter crews fly right through the eyewall and release parachute-borne sensors (called dropsondes) that radio back wind and pressure all the way down, while underwater gliders and robot saildrones sample the sea below.</div>
-<div><b>Model</b>Physics models run dozens of slightly tweaked versions of the forecast, called an ensemble, to map out the spread of plausible tracks. Since 2025 AI models have run alongside them. <span class="lv">Last verified: Nov 29, 2026</span></div>
+<div><b>Model</b>Physics models run dozens of slightly tweaked versions of the forecast, called an ensemble, to map out the spread of plausible tracks. Since 2025 AI models have run alongside them. <span class="lv">Last verified: Dec 9, 2026</span></div>
 <div><b>Decide</b>Forecasters at the National Hurricane Center weigh every model and observation to issue the official track. In 2024 that human-guided forecast outperformed most individual models on track and beat all of them at 96-hour and 120-hour lead times.</div>
 </div>
 <p>Joseph Duckworth's 1943 daredevil flight evolved into a permanent mission. Today the Air Force Reserve's 53rd Weather Reconnaissance Squadron flies C-130J Hercules aircraft, and NOAA operates two WP-3D Orions, slicing repeatedly across the eye on every sortie.</p>
 <p>All those measurements feed into the forecast cone, one of the most frequently misread graphics in weather. The National Hurricane Center plots a circle around each forecast position at 12, 24, 36, 48, 60, 72, 96, and 120 hours, sizing every circle so that two-thirds of its track errors over the previous five years would have fallen inside. Connecting the outer edges of those circles draws the cone.</p>
-<p>At any given forecast hour, the storm's true center should land inside that circle roughly two-thirds of the time. Even then, a storm's winding path can wander outside the cone at some hours while staying inside at others. <span class="lv">Last verified: Nov 29, 2026</span></p>
+<p>At any given forecast hour, the storm's true center should land inside that circle roughly two-thirds of the time. Even then, a storm's winding path can wander outside the cone at some hours while staying inside at others. <span class="lv">Last verified: Dec 9, 2026</span></p>
 <p>Five days out, the circle stretches to a radius of 200 nautical miles (about 230 land miles), making the cone roughly 460 miles wide, wider than the distance from San Francisco to Los Angeles. Just as important, the cone tracks only the pinpoint center and says nothing about how big the storm is. Wind, surge, and rain often reach far beyond the shaded border, especially in the first day or two when the cone is narrow. Slide the wind radius wider in the tool to see how quickly a storm spills outside.</p>
 <aside class="sidebar" aria-label="Key terms">
 <div class="sb-k">Forecasting terms</div>
@@ -531,29 +545,54 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="ctl"><label for="ch">Forecast hour</label><input type="range" id="ch" min="0" max="120" step="6" value="48"><output id="chO"></output></div>
 <div class="ctl"><label for="cw">Tropical-storm wind radius</label><input type="range" id="cw" min="40" max="300" step="5" value="150"><output id="cwO"></output></div>
 <div class="pre"><button id="cc1" aria-pressed="false">Show the error circles</button></div>
-<p class="note">Toy assumptions: circle radii match NHC's 2026 Atlantic values, growing from 25 nautical miles at 12 hours to 200 nautical miles at 120 hours (the 8 nm circle at hour 0 is a rough toy placeholder). The curved track is invented, and the wind field is simplified as a circle. One nautical mile equals 1.15 land miles. <span class="lv">Last verified: Nov 29, 2026</span></p>
+<p class="note">Toy assumptions: circle radii match NHC's 2026 Atlantic values, growing from 25 nautical miles at 12 hours to 200 nautical miles at 120 hours (the 8 nm circle at hour 0 is a rough toy placeholder). The curved track is invented, and the wind field is simplified as a circle. One nautical mile equals 1.15 land miles. <span class="lv">Last verified: Dec 9, 2026</span></p>
 </div>
 </div></section>
 
 <section class="band" id="practice"><div class="wrap">
 <h2>Practice: predict, then reveal</h2>
 <p>Commit to a guess before opening the answer. Every solution comes straight from the same toy calculators above, so if a number catches you off guard, the matching section shows what drove it.</p>
-<div class="q" id="pq"></div>
+<div class="q" id="pq">
+<div class="card pq" data-i="0" data-k="1"><p style="margin:0 0 4px;font-weight:500">The sea under a storm warms from 28 °C to 29 °C. How much does the toy's speed limit rise?</p><div class="opts"><button type="button" data-j="0">About 0.5%</button><button type="button" data-j="1">About 3%</button><button type="button" data-j="2">About 15%</button></div><div class="ans" hidden><b>About 3.2%.</b> The limit grows with the square root of the enthalpy gap, so a 6% jump in vapor capacity becomes roughly half that in wind speed.</div></div>
+<div class="card pq" data-i="1" data-k="2"><p style="margin:0 0 4px;font-weight:500">Sustained wind rises from 100 to 150 mph. How much more wind power does the storm carry?</p><div class="opts"><button type="button" data-j="0">1.5 times</button><button type="button" data-j="1">2.3 times</button><button type="button" data-j="2">3.4 times</button></div><div class="ans" hidden><b>3.4 times.</b> Power goes with the cube of speed: 1.5³ = 3.375. Force on a wall goes with the square, 1.5² = 2.25, which is the tempting wrong answer.</div></div>
+<div class="card pq" data-i="2" data-k="2"><p style="margin:0 0 4px;font-weight:500">Which pushes more surge ashore: a Category 4 (140 mph, 940 hPa) on a 15 km shelf, or a Category 2 (105 mph, 965 hPa) on a 150 km shelf?</p><div class="opts"><button type="button" data-j="0">The Category 4</button><button type="button" data-j="1">About the same</button><button type="button" data-j="2">The Category 2</button></div><div class="ans" hidden><b>The Category 2,</b> about 14 feet against 5. The wide shelf multiplies the wind's push by ten times the distance, which outweighs the stronger wind.</div></div>
+<div class="card pq" data-i="3" data-k="1"><p style="margin:0 0 4px;font-weight:500">At 48 hours your town lies 100 miles from the forecast track, outside the cone. The storm's tropical-storm-force winds reach 150 nautical miles. Are you clear of them?</p><div class="opts"><button type="button" data-j="0">Yes</button><button type="button" data-j="1">No</button></div><div class="ans" hidden><b>No.</b> The cone's radius at 48 hours is 71 miles, but the wind field reaches 173 miles, so the town is 73 miles inside it even if the forecast is perfect.</div></div>
+<div class="card pq" data-i="4" data-k="2"><p style="margin:0 0 4px;font-weight:500">Two degrees of warming at 7% per degree, and storms move 10% slower. How much more rain falls on one town?</p><div class="opts"><button type="button" data-j="0">About 14%</button><button type="button" data-j="1">About 24%</button><button type="button" data-j="2">About 27%</button></div><div class="ans" hidden><b>About 27%.</b> The effects multiply: 1.07² ÷ 0.9 = 1.272. Adding 14% and 10% gives the tempting 24%.</div></div>
+<div class="card pq" data-i="5" data-k="2"><p style="margin:0 0 4px;font-weight:500">Which latitude hands a storm more spin to concentrate: 10° or 25°?</p><div class="opts"><button type="button" data-j="0">10°</button><button type="button" data-j="1">About the same</button><button type="button" data-j="2">25°</button></div><div class="ans" hidden><b>25°,</b> about 2.4 times as much, because f grows with the sine of latitude. Storms still favor the deep tropics, where the water is warmest.</div></div>
+<div class="card" id="pgS"><p style="margin:0 0 4px;font-weight:500">A 120 mph storm with a 950 hPa center comes ashore over a shelf <b id="pgW" class="mono">60 km</b> wide. Guess the surge at the coast, then reveal.</p><div class="gs"><input type="range" id="pgG" min="0" max="30" step="1" value="10" aria-label="Your surge guess in feet"><output id="pgGO">10 ft</output></div><div class="pre"><button type="button" id="pgR">Reveal</button><button type="button" id="pgN">Try another shelf</button></div><div class="ans" id="pgA" hidden style="font-size:15.5px;border-top:1px solid var(--line);padding-top:10px"></div></div>
+<div class="card" id="pgC"><p style="margin:0 0 4px;font-weight:500">Here is the 48-hour cone circle. Where will the storm's center actually be? Guess, then see where it lands.</p><div class="fig" style="min-height:200px"><svg id="pgCs" aria-label="Cone circle with the storm's actual position"></svg></div><div class="pre"><button type="button" id="pgIn">Inside the cone</button><button type="button" id="pgOut">Outside the cone</button></div><p class="ans" id="pgCA" style="font-size:15.5px;border-top:1px solid var(--line);padding-top:10px;margin:0">Make a guess for the next storm.</p></div>
+</div>
 </div></section>
 
 <section class="band alt" id="changed"><div class="wrap two">
 <div>
 <h2>What changed since 2005</h2>
 <p>Over the past two decades, track forecasts improved dramatically while intensity forecasts advanced much more slowly. Track errors have shrunk by up to 75% compared with a few decades ago, and in 2024 the National Hurricane Center set accuracy records at every lead time.</p>
-<p>The latest leap comes from machine learning. In 2025 Google DeepMind's cyclone model ran alongside official NHC guidance, and James Franklin, a former hurricane center branch chief, judged it the season's top performer. In August 2026 the team published the model in <i>Nature</i> as WeatherNext Cyclones, reporting roughly a full day of extra warning time, and released the code openly. <span class="lv">Last verified: Nov 29, 2026</span></p>
+<p>The latest leap comes from machine learning. In 2025 Google DeepMind's cyclone model ran alongside official NHC guidance, and James Franklin, a former hurricane center branch chief, judged it the season's top performer. In August 2026 the team published the model in <i>Nature</i> as WeatherNext Cyclones, reporting roughly a full day of extra warning time, and released the code openly. <span class="lv">Last verified: Dec 9, 2026</span></p>
 <p>Over the same stretch, the climate debate shifted from early theory to decades of hard measurements. The timeline tracks the turning points.</p>
 </div>
-<ol class="tl" id="tl"></ol>
+<ol class="tl" id="tl">
+<li><b>2005</b><p><strong>Katrina, Rita, Wilma</strong>Wilma plunges to 882 hPa, still the lowest central pressure recorded in an Atlantic hurricane, just weeks after Emanuel links rising sea temperatures to storm destructiveness.</p></li>
+<li><b>2015</b><p><strong>Patricia</strong>Peak winds hit an estimated 185 knots (about 215 mph) off Mexico in the eastern Pacific, the strongest hurricane ever measured in the Western Hemisphere.</p></li>
+<li><b>2017</b><p><strong>Harvey stalls</strong>More than 50 inches of rain swamp parts of southeast Texas, and two independent teams estimate human warming made the deluge heavier by 15% and by 38%.</p></li>
+<li><b>2018</b><p><strong>Storms are slowing</strong>Kossin reports a 10% global drop in forward speed since 1949, and 19 to 30% over some land areas. A 2019 critique challenges whether the trend is smooth or real.</p></li>
+<li><b>2021</b><p><strong>IPCC Sixth Assessment Report (AR6)</strong>Concludes that the share of major hurricanes has likely risen over four decades and that western Pacific peaks are creeping farther north.</p></li>
+<li><b>2024</b><p><strong>Category 6 proposed</strong>Wehner and Kossin count five storms since 2013 exceeding 192 mph. The same year, NHC sets track accuracy records at every forecast lead time.</p></li>
+<li><b>2025</b><p><strong>Melissa, and AI at the hurricane center</strong>Melissa jumps roughly 65 mph in a single day and strikes Jamaica as a Category 5. DeepMind's model aids the forecast, and a post-season reanalysis ties Melissa with Allen (1980) for the strongest Atlantic winds.</p></li>
+<li><b>2026</b><p><strong>A quiet test</strong>A strong El Niño (warm Pacific waters that crank up Atlantic wind shear) keeps the Atlantic quiet until October. Google DeepMind publishes and open-sources WeatherNext Cyclones.</p></li>
+</ol>
 </div></section>
 
 <section class="band" id="next"><div class="wrap">
 <h2>Open questions</h2>
-<div class="q" id="qs"></div>
+<div class="q" id="qs">
+<div class="card"><h3>Can we predict rapid intensification?</h3><p>Rapid intensification (gaining at least 30 knots, or 35 mph, in 24 hours) remains forecasting's hardest problem. Part of the fuel hides below the surface: Melissa exploded over deep reservoirs of warm water with high ocean heat content. Roughly 32 ocean gliders were scheduled for 2026 hurricane missions to measure those warm layers directly.</p></div>
+<div class="card"><h3>Can AI forecast a storm it has never seen?</h3><p>Machine-learning models train on historical storms, yet record-breakers are rare by definition. DeepMind now generates 1,000 ensemble scenarios per cyclone, and the real stress test arrives with the next storm that pushes beyond past records.</p></div>
+<div class="card"><h3>Why fewer storms, but stronger ones?</h3><p>Climate models broadly agree that top storms will grow fiercer, yet disagree on why annual storm counts should shrink or stay flat. Genesis, the fragile moment a ripple organizes into a spinning cyclone, remains the least understood chapter of a hurricane's life.</p></div>
+<div class="card"><h3>Is the record long enough?</h3><p>Consistent satellite monitoring of the Atlantic reaches back only to the 1960s, and instruments measuring wind speed have grown sharper ever since. Over a short, evolving record, long-term shifts are hard to separate from natural noise, which keeps attribution cautious.</p></div>
+<div class="card"><h3>Should the scale change?</h3><p>Saffir-Simpson grades wind alone and tops out at Category 5 with no upper cap. Adding a Category 6 is one idea; many coastal experts would rather overhaul the scale to highlight surge and rainfall, since water causes most deaths.</p></div>
+<div class="card"><h3>How big will storms get?</h3><p>A hurricane's physical width controls both storm surge and how much coastline takes a hit, yet climate models disagree on future storm size. It remains one of the biggest blind spots in hurricane projections.</p></div>
+</div>
 </div></section>
 
 <section class="band alt books" id="reading"><div class="wrap">
@@ -580,12 +619,12 @@ aside.sidebar p:last-child{margin-bottom:0}
 <li><a href="https://www.nhc.noaa.gov/aboutgloss.shtml">NHC glossary (rapid intensification)</a></li>
 <li><a href="https://www.nhc.noaa.gov/data/tcr/AL182012_Sandy.pdf">NHC: Tropical Cyclone Report, Hurricane Sandy (post-tropical landfall)</a></li>
 <li><a href="https://www.omao.noaa.gov/node/2554">NOAA OMAO: hurricane hunter WP-3D Orions</a></li>
-<li><a href="https://en.wikipedia.org/wiki/1943_Surprise_Hurricane">Wikipedia: 1943 Surprise Hurricane (Duckworth's flight)</a></li>
+<li><a href="https://www.nhc.noaa.gov/aboutrecon.shtml">NOAA National Hurricane Center: Aircraft Reconnaissance (including Colonel Joseph Duckworth's 1943 flight)</a></li>
 <li><a href="https://repository.library.noaa.gov/view/noaa/65827">Lanzante (2019), Uncertainties in tropical-cyclone translation speed, Nature (comment on Kossin)</a></li>
 <li><a href="https://science.nasa.gov/earth/earth-observatory/a-rare-cyclone-on-the-equator-3441">NASA Earth Observatory: A rare cyclone on the equator (Typhoon Vamei)</a></li>
 <li><a href="https://www.nhc.noaa.gov/data/tcr/EP202015_Patricia.pdf">NHC: Tropical Cyclone Report, Hurricane Patricia (185 kt)</a></li>
-<li><a href="https://www.nhc.noaa.gov/data/tcr/AL122005_Katrina.pdf">NHC: Tropical Cyclone Report, Hurricane Katrina (surge 24 to 28 ft; 1,392 deaths, 520 direct)</a></li>
-<li><a href="https://www.sciencedaily.com/releases/2024/02/240205164816.htm">Wehner and Kossin (2024), Category 6, PNAS</a></li>
+<li><a href="https://www.nhc.noaa.gov/data/tcr/AL122005_Katrina.pdf">NHC: Tropical Cyclone Report, Hurricane Katrina (surge 24 to 28 ft; 14.92 in at Big Branch, LA; 1,392 deaths, 520 direct)</a></li>
+<li><a href="https://doi.org/10.1073/pnas.2308901121">Wehner and Kossin (2024), The growing inadequacy of an open-ended Saffir-Simpson hurricane wind scale in a warming world, PNAS 121(7)</a></li>
 <li><a href="https://www.texastribune.org/2017/12/14/global-warming-boosted-hurricane-harveys-rainfall-least-15-percent-stu">Harvey rainfall attribution studies (2017)</a></li>
 <li><a href="https://web.archive.org/web/20060718105909/http://www.aoml.noaa.gov/hrd/tcfaq/A4.html">NOAA AOML: What is an easterly wave? (Landsea; archived NOAA original)</a></li>
 <li><a href="https://jrussell.chpc.utah.edu/wp-content/uploads/2019/04/2016GL071236.pdf">Russell et al. (2017), African easterly waves and Atlantic cyclogenesis, GRL</a></li>
@@ -602,9 +641,11 @@ aside.sidebar p:last-child{margin-bottom:0}
 <li><a href="https://www.npr.org/2025/11/29/nx-s1-5604290/atlantic-hurricane-season-forecast-ai-google">NPR: 2025 season and AI forecasting</a></li>
 <li><a href="https://www.theweathernetwork.com/en/news/weather/severe/305-km-h-hurricane-melissa-ties-as-strongest-atlantic-hurricane">Weather Network: Melissa's post-season reanalysis</a></li>
 <li><a href="https://nesdis.noaa.gov/news/2026-hurricane-season-wrap">NOAA NESDIS: 2026 hurricane season wrap-up</a></li>
-<li><a href="https://patch.com/texas/meyerland/final-hurricane-harvey-stats-quite-mind-boggling-numbers">Patch: Harvey final report figures, including new NWS rainfall colors</a></li>
-<li><a href="https://www.discovermagazine.com/how-galveston-survived-the-deadliest-hurricane-in-american-history-791">Discover: How Galveston survived the deadliest hurricane in American history (Cline's 1891 quote)</a></li>
-<li><a href="https://momlevel.readthedocs.io/en/latest/inverse_barometer.html">momlevel: the inverse barometer effect (about 1 cm per hPa)</a></li>
+<li><a href="https://www.nhc.noaa.gov/data/tcr/AL092017_Harvey.pdf">NHC: Tropical Cyclone Report, Hurricane Harvey (60.58 in at Nederland, TX; 140 nm wind radius at landfall)</a></li>
+<li><a href="https://www.nhc.noaa.gov/data/tcr/AL092022_Ian.pdf">NHC: Tropical Cyclone Report, Hurricane Ian (26.95 in near Grove City, FL)</a></li>
+<li><a href="https://www.weather.gov/hgx/">NWS Houston/Galveston: Historical Gulf Coast and 1900 Galveston hurricane archives</a></li>
+<li><a href="https://glossary.ametsoc.org/wiki/Inverted_barometer_effect">AMS Glossary of Meteorology: Inverted barometer effect (1 cm per hPa)</a></li>
+<li><a href="https://doi.org/10.1007/BF01030791">Bister and Emanuel (1998), Dissipative heating and hurricane intensity, Meteorol. Atmos. Phys. 65</a></li>
 <li><a href="https://www.nhc.noaa.gov/data/tcr/AL132025_Melissa.pdf">NHC: Tropical Cyclone Report, Hurricane Melissa (897 hPa at landfall, 892 hPa minimum, eyewall lightning rate; revised May 2026)</a></li>
 <li><a href="https://www.nhc.noaa.gov/data/hurdat/hurdat2-1851-2025-092326.txt">NHC HURDAT2: landfall values, including Melissa's 5 nmi radius of maximum wind</a></li>
 <li><a href="https://severeweather.wmo.int/TCFW/RAIV_Workshop2019/31_Loss-of-life_EdRappaport.pdf">Rappaport (2019 workshop slides, from his 2014 BAMS study): US tropical cyclone deaths, 1963 to 2012</a></li>
@@ -612,7 +653,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <li><a href="https://doi.org/10.1175/1520-0469(1986)043%3C0585:AASITF%3E2.0.CO;2">Emanuel (1986), An air-sea interaction theory for tropical cyclones, Part I, J. Atmos. Sci. (bibliographic record only)</a></li>
 <li><a href="https://arxiv.org/html/2508.17027v1">Reflections of Sadi Carnot (arXiv): the 1824 principle</a></li>
 </ul>
-<p class="verified">Last verified: November 29, 2026</p>
+<p class="verified">Last verified: December 9, 2026</p>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -688,7 +729,7 @@ const path=(pts,X,Y)=>pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).
 
 /* models, shared by tools and practice */
 const qs=T=>0.622*6.112*Math.exp(17.67*T/(T+243.5))/1013;
-const pi=(sst,tout,rh)=>{const dk=1005+2.5e6*(qs(sst)-rh*qs(sst-1));const eff=(sst-tout)/(tout+273.15);return{v:Math.sqrt(Math.max(0,0.9*eff*dk)),dk,car:(sst-tout)/(sst+273.15)}};
+const pi=(sst,tout,rh)=>{const dk=1005+2.5e6*(qs(sst)-rh*qs(sst-1));const eff=(sst-tout)/(tout+273.15);const vg=Math.sqrt(Math.max(0,0.9*eff*dk));return{v:0.8*vg,vg,dk,car:(sst-tout)/(sst+273.15)}};
 const surge=(mph,p,km)=>{const U=mph/MPH,tau=1.2*0.002*U*U,L=km*1000,h0=100,hm=1;const w=tau*L/(1025*9.81*(h0-hm))*Math.log(h0/hm);const pr=Math.max(0,1013-p)*100/(1025*9.81);return{w,pr,tau,L,h0,hm}};
 const FT=3.28084;
 
@@ -696,16 +737,24 @@ const FT=3.28084;
 const DEF={sst:29,tout:-70,rh:80,lat:20,r0:500,vm:130,rm:30,fw:12,sh:8,mh:70,wd:130,dt:1,cc:7,sl:10,sw:120,sp:945,sk:150,ch:48,cw:150};
 const shelfName={150:'wide, shallow shelf',60:'moderate shelf',15:'narrow, steep shelf'};
 const STORMS={
-galveston:{name:'Galveston, 1900',short:'the Galveston hurricane',lat:29,vm:138,rm:28,fw:null,wd:138,sw:138,sp:936,sk:150,cw:null,obs:'about 15 ft',
+galveston:{name:'Galveston, 1900',short:'the Galveston hurricane',sst:null,lat:29,vm:138,rm:28,fw:10,wd:138,sw:138,sp:936,sk:150,cw:null,obs:'about 15 ft',
+ loaded:'Parts 2, 3, 5a, 6 (HURDAT2 track, wind, pressure, Rmax, ~10 mph approach)',
+ defaults:'Part 1 (no 1900 SST/outflow buoys), Part 4 (shear), Part 5b (rain model), Part 8 (no wind radius archive)',
  story:'The hurricane struck a barrier island whose highest point stood 8.7 feet above sea level, pushing roughly 15 feet of surge across the city over the wide, shallow northern Gulf shelf.',
  facts:[['138 mph','landfall wind (120 kt), Category 4'],['936 hPa','central pressure'],['~15 ft','surge, on an island whose highest point was 8.7 ft'],['6,000 to 12,000','deaths, the most of any US natural disaster']]},
-katrina:{name:'Katrina, 2005',short:'Katrina',lat:29,vm:127,rm:37,fw:15,wd:127,sw:127,sp:920,sk:150,cw:200,obs:'24 to 28 ft on the Mississippi coast',
+katrina:{name:'Katrina, 2005',short:'Katrina',sst:30.5,sstNote:'late-August Gulf Loop Current (~30.5 °C, 1–2 °C above normal)',lat:29,vm:127,rm:37,fw:15,wd:127,sw:127,sp:920,sk:150,cw:200,obs:'24 to 28 ft on the Mississippi coast',
+ loaded:'Parts 1 (Gulf SST), 2, 3, 5a, 6, 8 (NHC report & HURDAT2)',
+ defaults:'Part 1 outflow/RH, Part 4 (shear), Part 5b (warming rain scenario)',
  story:'Katrina weakened from Category 5 to Category 3 before landfall, yet kept the enormous wind field it had built at peak strength. That vast swath of wind drove a 24 to 28 foot surge onto the Mississippi coast, far exceeding what the Category 3 label alone suggested.',
  facts:[['127 mph','landfall wind (110 kt), Category 3'],['920 hPa','central pressure at landfall'],['24 to 28 ft','surge on the Mississippi coast'],['1,392','deaths in NHC\'s updated count, direct, indirect and indeterminate combined (520 confirmed direct)']]},
-harvey:{name:'Harvey, 2017',short:'Harvey',lat:28,vm:132,rm:19,fw:7,wd:132,sw:132,sp:937,sk:60,cw:null,obs:'6 to 10 ft above ground',
+harvey:{name:'Harvey, 2017',short:'Harvey',sst:30.5,sstNote:'pre-landfall Texas Gulf waters (30–31 °C)',lat:28,vm:132,rm:19,fw:7,wd:132,sw:132,sp:937,sk:60,cw:140,rainSl:30,obs:'6 to 10 ft above ground',
+ loaded:'Parts 1 (Gulf SST), 2, 3, 5a, 5b (stalling slider), 6, 8 (NHC 140 nm wind radius)',
+ defaults:'Part 1 outflow/RH, Part 4 (shear)',
  story:'Harvey came ashore near Rockport as a Category 4 and then nearly stopped, drifting at only a few miles per hour for days. Almost all of its deaths came from freshwater flooding.',
  facts:[['132 mph','landfall wind (115 kt), Category 4'],['937 hPa','central pressure'],['60.58 in','rain at Nederland, Texas, a US record'],['68','direct deaths, all in Texas']]},
-melissa:{name:'Melissa, 2025',short:'Melissa',lat:18,vm:185,rm:9.3,fw:9,wd:185,sw:185,sp:897,sk:15,cw:170,obs:'7 to 11 ft above ground, NHC\'s post-storm estimate',
+melissa:{name:'Melissa, 2025',short:'Melissa',sst:30.5,sstNote:'Caribbean waters (~30.5 °C, ~1.4 °C above late-October normal)',lat:18,vm:185,rm:9.3,fw:9,wd:185,sw:185,sp:897,sk:15,cw:170,obs:'7 to 11 ft above ground, NHC\'s post-storm estimate',
+ loaded:'Parts 1 (Caribbean SST), 2, 3, 5a, 6, 8 (NHC report & HURDAT2)',
+ defaults:'Part 1 outflow/RH, Part 4 (shear), Part 5b (warming rain scenario)',
  story:'Melissa strengthened so fast over the warm Caribbean that it hit Jamaica at 185 mph, tying the strongest Atlantic landfall on record. On the morning it hit, satellite sensors counted about 600 lightning flashes every 30 minutes in its eyewall.',
  facts:[['185 mph','landfall wind, Category 5'],['897 hPa','central pressure at landfall, after an 892 hPa minimum hours earlier'],['190 mph','peak wind after NHC\'s reanalysis'],['≥93','known deaths in NHC\'s May 2026 revision']]}};
 let cur=null;
@@ -717,8 +766,8 @@ const drawPI=()=>{
   $('sstO').textContent=sst.toFixed(1)+' °C';$('toutO').textContent=tout+' °C';$('rhO').textContent=Math.round(rh*100)+'%';
   const r=pi(sst,tout,rh),mph=r.v*MPH,up=pi(sst+1,tout,rh).v/r.v-1;
   $('piV').textContent=fmt(mph)+' mph';$('piCat').textContent=cat(mph);
-  ms('piMs',[[fmt(r.v)+' m/s','speed limit, metric'],[fmt(r.car*100)+'%','Carnot efficiency'],[fmt(r.dk/1000,1)+' kJ/kg','enthalpy gap'],['+'+fmt(up*100,1)+'%','limit per +1 °C of sea']]);
-  const y0=80,y1=300;
+  ms('piMs',[[fmt(r.v)+' m/s','10-m speed limit, metric'],[fmt(r.car*100)+'%','Carnot efficiency'],[fmt(r.dk/1000,1)+' kJ/kg','enthalpy gap'],['+'+fmt(up*100,1)+'%','limit per +1 °C of sea']]);
+  const y0=60,y1=240;
   const c=chart(piSvg,{x0:24,x1:32,y0,y1,xt:[24,26,28,30,32],xl:v=>v+' °C'});if(!c)return;
   const pts=[];for(let t=24;t<=32.001;t+=0.1){const v=pi(t,tout,rh).v*MPH;if(v>=y0&&v<=y1)pts.push([t,v])}
   let s=c.s;
@@ -814,12 +863,37 @@ const drawWD=()=>{
 };
 
 /* 5b. rain */
+const rnSvg=$('rnSvg');
 const drawRN=()=>{
   const dt=+$('dt').value,cc=$('cc').value/100,sl=$('sl').value/100;
   $('dtO').textContent=dt.toFixed(1)+' °C';$('ccO').textContent=Math.round(cc*100)+'%';$('slO').textContent=Math.round(sl*100)+'%';
   const rate=(1+cc)**dt,tot=rate/(1-sl);
+  const baseIn=20, baseDur=24, stormIn=baseIn*tot, stormDur=baseDur/(1-sl);
   $('rnV').textContent=(tot>=1?'+':'')+fmt((tot-1)*100)+'%';
-  ms('rnMs',[['+'+fmt((rate-1)*100)+'%','from rain rate alone'],['+'+fmt((1/(1-sl)-1)*100)+'%','from slowdown alone'],['multiply','how they combine']]);
+  ms('rnMs',[['+'+fmt((rate-1)*100)+'%','from rain rate alone'],['+'+fmt((1/(1-sl)-1)*100)+'%','from slowdown alone'],[fmt(stormIn,1)+' in','modeled total (20 in base)']]);
+  const y1=Math.max(66,Math.ceil(stormIn*1.12/10)*10);
+  const c=chart(rnSvg,{x0:0,x1:40,y0:0,y1,xt:[0,10,20,30,40],xl:v=>v+' h'});if(!c)return;
+  const sig=u=>u<=0?0:u>=1?1:u*u*(3-2*u);
+  const basePts=[],modPts=[];
+  for(let h=0;h<=40;h+=0.5){
+    basePts.push([h,baseIn*sig(h/baseDur)]);
+    modPts.push([h,stormIn*sig(h/stormDur)]);
+  }
+  let s=c.s;
+  const refs=[['Katrina (14.9 in)',14.9,'var(--muted)'],['Ian (27.0 in)',27.0,'var(--c4)'],['Harvey (60.6 in)',60.6,'var(--c2)']];
+  refs.forEach(([lab,val,col])=>{
+    const y=c.Y(val);
+    s+=`<line x1="${c.X(0)}" x2="${c.X(40)}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${col}" stroke-width="1.3" stroke-dasharray="4 4"/>`;
+    s+=`<text class="n" x="${c.X(0)+4}" y="${(y-5).toFixed(1)}" style="fill:${col};font-size:11.5px">${lab}</text>`;
+  });
+  const areaD=path(modPts,c.X,c.Y)+` L${c.X(40).toFixed(1)},${c.Y(0).toFixed(1)} L${c.X(0).toFixed(1)},${c.Y(0).toFixed(1)} Z`;
+  s+=`<path d="${areaD}" fill="var(--c1)" opacity=".15"/>`;
+  s+=`<path d="${path(basePts,c.X,c.Y)}" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4"/>`;
+  s+=`<path d="${path(modPts,c.X,c.Y)}" fill="none" stroke="var(--c1)" stroke-width="3"/>`;
+  s+=`<circle cx="${c.X(Math.min(40,stormDur)).toFixed(1)}" cy="${c.Y(stormIn).toFixed(1)}" r="5.5" fill="var(--c1)" stroke="var(--card)" stroke-width="2"/>`;
+  s+=`<text class="n" x="${c.X(40)-4}" y="${Math.max(c.m.t+14,c.Y(stormIn)-7).toFixed(1)}" text-anchor="end" style="fill:var(--ink);font-weight:700">${fmt(stormIn,1)} in (${fmt(stormDur,0)} h)</text>`;
+  s+=`<text x="${c.X(40)-4}" y="${(c.Y(baseIn)+15).toFixed(1)}" text-anchor="end" style="font-size:12px">Baseline: 20 in over 24 h</text>`;
+  rnSvg.innerHTML=s;
 };
 
 /* 6. surge */
@@ -832,21 +906,24 @@ const drawSU=()=>{
   ms('suMs',[[fmt(r.w*FT,1)+' ft','from wind'],[fmt(r.pr*FT,1)+' ft','from low pressure'],[fmt(r.w/(r.w+r.pr)*100)+'%','wind share']]);
   document.querySelectorAll('#coast button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.c===km)));
   const W=suSvg.clientWidth,H=suSvg.clientHeight;if(!W||!H)return;
-  const shore=W*0.72,left=10,sl=H*0.36,maxFt=Math.max(34,tot*1.12),ft=Math.min(9,(sl-24)/maxFt);
+  const shore=W*0.72,left=10,sl=H*0.44,maxFt=Math.max(36,tot*1.12),ft=(sl-22)/maxFt;
   const yS=v=>sl-v*ft;
   const prof=[];for(let i=0;i<=60;i++){const x=i/60;const h=Math.max(r.hm,r.h0-(r.h0-r.hm)*x);const eta=(r.tau*r.L/(1025*9.81*(r.h0-r.hm)))*Math.log(r.h0/h)+r.pr*x;prof.push([left+x*(shore-left),yS(eta*FT)])}
-  const floorY=x=>sl+12+(1-(x-left)/(shore-left))*(H-sl-40);
-  let s=`<path d="M${left},${floorY(left)} L${shore},${sl+12} L${shore},${H} L${left},${H} Z" fill="var(--c4)" opacity=".45"/>`;
+  const floorY=x=>sl+10+(1-(x-left)/(shore-left))*(H-sl-38);
+  const landTopFt=22, landTopY=yS(landTopFt);
+  let s=`<path d="M${left},${floorY(left)} L${shore},${sl+10} L${shore},${H} L${left},${H} Z" fill="var(--c4)" opacity=".45"/>`;
   s+=`<path d="M${prof.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' L')} L${shore},${floorY(shore)} L${left},${floorY(left)} Z" fill="var(--c1)" opacity=".32"/>`;
-  s+=`<path d="M${shore},${sl+12} L${W},${sl-60} L${W},${H} L${shore},${H} Z" fill="var(--c4)" opacity=".7"/>`;
+  s+=`<path d="M${shore},${sl+10} L${W},${landTopY.toFixed(1)} L${W},${H} L${shore},${H} Z" fill="var(--c4)" opacity=".7"/>`;
   const top=prof[prof.length-1][1];
-  const run=Math.max(0,(sl+12-top)/(72/(W-shore)));
-  if(top<sl+12)s+=`<path d="M${shore},${top} L${Math.min(W,shore+run)},${top} L${shore},${sl+12} Z" fill="var(--c1)" opacity=".32"/>`;
+  const landSlope=(sl+10-landTopY)/(W-shore);
+  const run=landSlope>0?Math.max(0,(sl+10-top)/landSlope):0;
+  if(top<sl+10)s+=`<path d="M${shore},${top.toFixed(1)} L${Math.min(W,shore+run).toFixed(1)},${top.toFixed(1)} L${shore},${sl+10} Z" fill="var(--c1)" opacity=".32"/>`;
   s+=`<line x1="${left}" x2="${W}" y1="${sl}" y2="${sl}" stroke="var(--muted)" stroke-dasharray="4 4"/><text x="${left}" y="${sl-8}">Normal sea level</text>`;
-  const hx=shore+(W-shore)*0.45,hy=sl+12-(W-shore)*0.45*72/(W-shore);
-  s+=`<rect x="${hx-14}" y="${hy-22}" width="28" height="22" fill="var(--card)" stroke="var(--ink)"/><path d="M${hx-18},${hy-22} L${hx},${hy-36} L${hx+18},${hy-22} Z" fill="var(--c2)"/>`;
-  s+=`<line x1="${shore-4}" x2="${shore-4}" y1="${sl}" y2="${top}" stroke="var(--c2)" stroke-width="2"/><text class="n" x="${shore-10}" y="${Math.min(top+18,sl-4)}" text-anchor="end" style="fill:var(--ink);font-weight:700">${fmt(tot,1)} ft</text>`;
-  s+=`<text x="${left}" y="${H-10}">Shelf edge, 100 m deep</text><text x="${shore+6}" y="${H-10}">Coast</text>`;
+  const hx=shore+(W-shore)*0.48,hy=sl+10-(hx-shore)*landSlope;
+  const hWall=Math.max(6,16*ft), hRoof=Math.max(4,8*ft), hHalf=Math.max(8,12*ft);
+  s+=`<rect x="${(hx-hHalf).toFixed(1)}" y="${(hy-hWall).toFixed(1)}" width="${(hHalf*2).toFixed(1)}" height="${hWall.toFixed(1)}" fill="var(--card)" stroke="var(--ink)"/><path d="M${(hx-hHalf*1.25).toFixed(1)},${(hy-hWall).toFixed(1)} L${hx.toFixed(1)},${(hy-hWall-hRoof).toFixed(1)} L${(hx+hHalf*1.25).toFixed(1)},${(hy-hWall).toFixed(1)} Z" fill="var(--c2)"/>`;
+  s+=`<line x1="${shore-4}" x2="${shore-4}" y1="${sl}" y2="${top.toFixed(1)}" stroke="var(--c2)" stroke-width="2"/><text class="n" x="${shore-10}" y="${Math.min(top+18,sl-4).toFixed(1)}" text-anchor="end" style="fill:var(--ink);font-weight:700">${fmt(tot,1)} ft</text>`;
+  s+=`<text x="${left}" y="${H-10}">Shelf edge, 100 m deep</text><text x="${shore+6}" y="${H-10}">Coast (24 ft house, to scale)</text>`;
   suSvg.innerHTML=s;
 };
 
@@ -855,6 +932,7 @@ const coSvg=$('coSvg');let showC=false;
 const radii=[[0,8],[12,25],[24,39],[36,49],[48,62],[60,77],[72,95],[96,134],[120,200]];
 const rad=t=>{for(let i=1;i<radii.length;i++){if(t<=radii[i][0]){const[a,ra]=radii[i-1],[b,rb]=radii[i];return ra+(rb-ra)*(t-a)/(b-a)}}return 200};
 const track=[];{let x=0,y=0;for(let t=0;t<=120;t++){track.push([x,y]);const h=(165-t*0.9)*Math.PI/180;x+=11*Math.cos(h);y+=11*Math.sin(h)}}
+const CO_BOX=(()=>{let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;track.forEach(([x,y],i)=>{const r=Math.max(rad(i),300);x0=Math.min(x0,x-r);x1=Math.max(x1,x+r);y0=Math.min(y0,y-r);y1=Math.max(y1,y+r)});return{x0,x1,y0,y1}})();
 const drawCO=()=>{
   const t=+$('ch').value,wr=+$('cw').value;$('chO').textContent=t+' h';$('cwO').textContent=wr+' nm';
   const cr=rad(t);
@@ -862,7 +940,7 @@ const drawCO=()=>{
   const out=wr-cr;
   ms('coMs',[[fmt(cr*1.15)+' mi','cone radius, miles'],[fmt(wr*1.15)+' mi','tropical-storm wind radius'],[out>0?fmt(out*1.15)+' mi':'inside','beyond cone edge (if track is centered)'],['~2 in 3','chance the center stays inside']]);
   const W=coSvg.clientWidth,H=coSvg.clientHeight;if(!W||!H)return;
-  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;track.forEach(([x,y],i)=>{const r=Math.max(rad(i),i===t?wr:0);x0=Math.min(x0,x-r);x1=Math.max(x1,x+r);y0=Math.min(y0,y-r);y1=Math.max(y1,y+r)});
+  const {x0,x1,y0,y1}=CO_BOX;
   const pad=14,k=Math.min((W-2*pad)/(x1-x0),(H-2*pad-18)/(y1-y0));
   const ox=(W-(x1-x0)*k)/2,oy=(H-18-(y1-y0)*k)/2;
   const X=x=>ox+(x-x0)*k,Y=y=>H-oy-(y-y0)*k;
@@ -880,20 +958,7 @@ const drawCO=()=>{
   coSvg.innerHTML=s;
 };
 
-/* 8. practice, answers computed from the same models */
-const piUp=pi(29,-70,.8).v/pi(28,-70,.8).v-1;
-const sA=surge(140,940,15),sB=surge(105,965,150);
-const ftA=(sA.w+sA.pr)*FT,ftB=(sB.w+sB.pr)*FT;
-const prac=[
-['The sea under a storm warms from 28 °C to 29 °C. How much does the toy\'s speed limit rise?',['About 0.5%','About '+fmt(piUp*100)+'%','About 15%'],1,`<b>About ${fmt(piUp*100,1)}%.</b> The limit grows with the square root of the enthalpy gap, so a 6% jump in vapor capacity becomes roughly half that in wind speed.`],
-['Sustained wind rises from 100 to 150 mph. How much more wind power does the storm carry?',['1.5 times','2.3 times','3.4 times'],2,'<b>3.4 times.</b> Power goes with the cube of speed: 1.5³ = 3.375. Force on a wall goes with the square, 1.5² = 2.25, which is the tempting wrong answer.'],
-['Which pushes more surge ashore: a Category 4 (140 mph, 940 hPa) on a 15 km shelf, or a Category 2 (105 mph, 965 hPa) on a 150 km shelf?',['The Category 4','About the same','The Category 2'],2,`<b>The Category 2,</b> about ${fmt(ftB)} feet against ${fmt(ftA)}. The wide shelf multiplies the wind's push by ten times the distance, which outweighs the stronger wind.`],
-['At 48 hours your town lies 100 miles from the forecast track, outside the cone. The storm\'s tropical-storm-force winds reach 150 nautical miles. Are you clear of them?',['Yes','No'],1,`<b>No.</b> The cone's radius at 48 hours is ${fmt(rad(48)*1.15)} miles, but the wind field reaches ${fmt(150*1.15)} miles, so the town is ${fmt(150*1.15-100)} miles inside it even if the forecast is perfect.`],
-['Two degrees of warming at 7% per degree, and storms move 10% slower. How much more rain falls on one town?',['About 14%','About 24%','About 27%'],2,`<b>About ${fmt((1.07**2/0.9-1)*100)}%.</b> The effects multiply: 1.07² ÷ 0.9 = ${(1.07**2/0.9).toFixed(3)}. Adding 14% and 10% gives the tempting 24%.`],
-['Which latitude hands a storm more spin to concentrate: 10° or 25°?',['10°','About the same','25°'],2,`<b>25°,</b> about ${(Math.sin(25*Math.PI/180)/Math.sin(10*Math.PI/180)).toFixed(1)} times as much, because f grows with the sine of latitude. Storms still favor the deep tropics, where the water is warmest.`]];
-$('pq').innerHTML=prac.map(([q,o,k,a],i)=>`<div class="card pq" data-i="${i}"><p style="margin:0 0 4px;font-weight:500">${q}</p><div class="opts">${o.map((t,j)=>`<button data-j="${j}">${t}</button>`).join('')}</div><div class="ans" hidden>${a}</div></div>`).join('');
-$('pq').insertAdjacentHTML('beforeend',`<div class="card" id="pgS"><p style="margin:0 0 4px;font-weight:500">A 120 mph storm with a 950 hPa center comes ashore over a shelf <b id="pgW" class="mono"></b> wide. Guess the surge at the coast, then reveal.</p><div class="gs"><input type="range" id="pgG" min="0" max="30" step="1" value="10" aria-label="Your surge guess in feet"><output id="pgGO"></output></div><div class="pre"><button id="pgR">Reveal</button><button id="pgN">Try another shelf</button></div><div class="ans" id="pgA" hidden style="font-size:15.5px;border-top:1px solid var(--line);padding-top:10px"></div></div>
-<div class="card" id="pgC"><p style="margin:0 0 4px;font-weight:500">Here is the 48-hour cone circle. Where will the storm's center actually be? Guess, then see where it lands.</p><div class="fig" style="min-height:200px"><svg id="pgCs" aria-label="Cone circle with the storm's actual position"></svg></div><div class="pre"><button id="pgIn">Inside the cone</button><button id="pgOut">Outside the cone</button></div><p class="ans" id="pgCA" style="font-size:15.5px;border-top:1px solid var(--line);padding-top:10px;margin:0">Make a guess for the next storm.</p></div>`);
+/* 8. practice (rendered statically in HTML; wire interactive handlers) */
 {const widths=[60,15,150,30,100];let wi=0;
  const showW=()=>{$('pgW').textContent=widths[wi]+' km';$('pgGO').textContent=$('pgG').value+' ft';$('pgA').hidden=true};
  $('pgG').addEventListener('input',()=>{$('pgGO').textContent=$('pgG').value+' ft'});
@@ -904,46 +969,7 @@ $('pq').insertAdjacentHTML('beforeend',`<div class="card" id="pgS"><p style="mar
  const pgRO=new ResizeObserver(draw);pgRO.observe(svg);
  const go=g=>{const r=sig*Math.sqrt(-2*Math.log(1-Math.random())),a=Math.random()*2*Math.PI;pos=[r*Math.cos(a),r*Math.sin(a)];const ins=r<=R;n++;if(ins)inn++;if(ins===g)right++;draw();$('pgCA').innerHTML=`<b style="color:${ins===g?'var(--teal-t)':'var(--terra-t)'}">${ins?'Inside':'Outside'}, ${fmt(r*1.15)} miles from the forecast point.</b> After ${n} storm${n>1?'s':''}, the center has landed inside ${inn} time${inn===1?'':'s'} (${fmt(inn/n*100)}%), and you have called ${right} correctly. NHC sizes the circle so the long-run share is about 67%, so "inside" is the better bet but far from a sure one.`};
  $('pgIn').addEventListener('click',()=>go(true));$('pgOut').addEventListener('click',()=>go(false));}
-document.querySelectorAll('.pq').forEach(card=>{const k=prac[+card.dataset.i][2];card.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{card.querySelectorAll('button').forEach(x=>{x.classList.remove('ok','no');if(+x.dataset.j===k)x.classList.add('ok')});if(+b.dataset.j!==k)b.classList.add('no');card.querySelector('.ans').hidden=false}))});
-
-/* 9. ledger */
-const obs=[
-['md','Share of major hurricanes is rising','The fraction of Category 3 to 5 storms has likely climbed over the past four decades, though researchers have not yet pinned that rise squarely on human warming.'],
-['md','Rapid intensification is more likely','Bursts of rapid strengthening have become more common in the Atlantic since 1982, though separating human warming from natural ocean swings remains tricky.'],
-['md','Peak intensity is moving poleward','Western North Pacific storms now hit their top strength farther north than in past decades.'],
-['hi','Surge starts from a higher sea','Global sea level rise, mostly human-driven since at least 1971, lifts the starting line beneath every storm surge.'],
-['lo','Storms are moving more slowly','Kossin reported a 10% global slowdown from 1949 to 2016. Critics note abrupt jumps in the historical data that could be natural or measurement artifacts, leaving the climate link unresolved.']];
-const proj=[
-['mh','Rain rates go up','Warmer air carries more moisture straight from basic physics, and attribution studies already detect heavier rain in individual storms like Harvey.'],
-['mh','Average intensity rises','Expect roughly 1 to 10% stronger winds at 2 °C of global warming. Because wind power climbs with speed cubed, destructive power per storm rises much faster than wind speed alone.'],
-['mh','More storms reach Category 4 and 5','Confidence is medium to high that their share of all storms will grow, and lower for their raw annual count.'],
-['lo','Total number of storms','Most climate models project fewer tropical cyclones overall, or roughly the same annual count, and scientists still debate why.'],
-['lo','Storm size','Still uncertain, with models pointing in different directions.']];
-const cl={hi:['c-hi','High confidence'],mh:['c-md','Medium to high confidence'],md:['c-md','Medium confidence'],lo:['c-lo','Low or contested']};
-const card=([k,h,p])=>`<div class="card"><span class="conf ${cl[k][0]}">${cl[k][1]}</span><h3>${h}</h3><p>${p}</p></div>`;
-$('ledObs').innerHTML=obs.map(card).join('');$('ledProj').innerHTML=proj.map(card).join('');
-
-/* 10. timeline */
-const tl=[
-['2005','Katrina, Rita, Wilma','Wilma plunges to 882 hPa, still the lowest central pressure recorded in an Atlantic hurricane, just weeks after Emanuel links rising sea temperatures to storm destructiveness.'],
-['2015','Patricia','Peak winds hit an estimated 185 knots (about 215 mph) off Mexico in the eastern Pacific, the strongest hurricane ever measured in the Western Hemisphere.'],
-['2017','Harvey stalls','More than 50 inches of rain swamp parts of southeast Texas, and two independent teams estimate human warming made the deluge heavier by 15% and by 38%.'],
-['2018','Storms are slowing','Kossin reports a 10% global drop in forward speed since 1949, and 19 to 30% over some land areas. A 2019 critique challenges whether the trend is smooth or real.'],
-['2021','IPCC Sixth Assessment Report (AR6)','Concludes that the share of major hurricanes has likely risen over four decades and that western Pacific peaks are creeping farther north.'],
-['2024','Category 6 proposed','Wehner and Kossin count five storms since 2013 exceeding 192 mph. The same year, NHC sets track accuracy records at every forecast lead time.'],
-['2025','Melissa, and AI at the hurricane center','Melissa jumps roughly 65 mph in a single day and strikes Jamaica as a Category 5. DeepMind\'s model aids the forecast, and a post-season reanalysis ties Melissa with Allen (1980) for the strongest Atlantic winds.'],
-['2026','A quiet test','A strong El Niño (warm Pacific waters that crank up Atlantic wind shear) keeps the Atlantic quiet until October. Google DeepMind publishes and open-sources WeatherNext Cyclones.']];
-$('tl').innerHTML=tl.map(([y,h,p])=>`<li><b>${y}</b><p><strong>${h}</strong>${p}</p></li>`).join('');
-
-/* 11. open questions */
-const qa=[
-['Can we predict rapid intensification?','Rapid intensification (gaining at least 30 knots, or 35 mph, in 24 hours) remains forecasting\'s hardest problem. Part of the fuel hides below the surface: Melissa exploded over deep reservoirs of warm water with high ocean heat content. Roughly 32 ocean gliders were scheduled for 2026 hurricane missions to measure those warm layers directly.'],
-['Can AI forecast a storm it has never seen?','Machine-learning models train on historical storms, yet record-breakers are rare by definition. DeepMind now generates 1,000 ensemble scenarios per cyclone, and the real stress test arrives with the next storm that pushes beyond past records.'],
-['Why fewer storms, but stronger ones?','Climate models broadly agree that top storms will grow fiercer, yet disagree on why annual storm counts should shrink or stay flat. Genesis, the fragile moment a ripple organizes into a spinning cyclone, remains the least understood chapter of a hurricane\'s life.'],
-['Is the record long enough?','Consistent satellite monitoring of the Atlantic reaches back only to the 1960s, and instruments measuring wind speed have grown sharper ever since. Over a short, evolving record, long-term shifts are hard to separate from natural noise, which keeps attribution cautious.'],
-['Should the scale change?','Saffir-Simpson grades wind alone and tops out at Category 5 with no upper cap. Adding a Category 6 is one idea; many coastal experts would rather overhaul the scale to highlight surge and rainfall, since water causes most deaths.'],
-['How big will storms get?','A hurricane\'s physical width controls both storm surge and how much coastline takes a hit, yet climate models disagree on future storm size. It remains one of the biggest blind spots in hurricane projections.']];
-$('qs').innerHTML=qa.map(([h,p])=>`<div class="card"><h3>${h}</h3><p>${p}</p></div>`).join('');
+document.querySelectorAll('.pq').forEach(card=>{const k=+card.dataset.k;card.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{card.querySelectorAll('button').forEach(x=>{x.classList.remove('ok','no');if(+x.dataset.j===k)x.classList.add('ok')});if(+b.dataset.j!==k)b.classList.add('no');card.querySelector('.ans').hidden=false}))});
 
 /* wiring */
 ['sst','tout','rh'].forEach(i=>$(i).addEventListener('input',drawPI));
@@ -961,6 +987,7 @@ const piRO=new ResizeObserver(drawPI);piRO.observe(piSvg);
 const spRO=new ResizeObserver(drawSP);spRO.observe(spSvg);
 const prRO=new ResizeObserver(drawPR);prRO.observe(prSvg);
 const shRO=new ResizeObserver(drawSH);shRO.observe(shSvg);
+const rnRO=new ResizeObserver(drawRN);rnRO.observe(rnSvg);
 const suRO=new ResizeObserver(drawSU);suRO.observe(suSvg);
 const coRO=new ResizeObserver(drawCO);coRO.observe(coSvg);
 /* storm file loader */
@@ -974,17 +1001,18 @@ const load=key=>{
   const S=cur;
   const fwUsed=S.fw!=null?S.fw:DEF.fw;
   const vmStill=Math.max(75,S.vm-fwUsed);
-  setV('lat',S.lat);setV('vm',vmStill);if(S.rm)setV('rm',S.rm);if(S.fw!=null)setV('fw',S.fw);setV('wd',S.wd);setV('sw',S.sw);setV('sp',S.sp);setV('sk',S.sk);if(S.cw)setV('cw',S.cw);
+  if(S.sst!=null)setV('sst',S.sst);
+  setV('lat',S.lat);setV('vm',vmStill);if(S.rm)setV('rm',S.rm);if(S.fw!=null)setV('fw',S.fw);setV('wd',S.wd);if(S.rainSl!=null)setV('sl',S.rainSl);setV('sw',S.sw);setV('sp',S.sp);setV('sk',S.sk);if(S.cw)setV('cw',S.cw);
   const r=surge(S.sw,S.sp,S.sk),toy=(r.w+r.pr)*FT;
-  $('lf-pi').textContent=`Storm file: ${S.short}'s landfall wind, ${S.wd} mph, is marked on the chart. Sea and cloud-top temperatures stay at toy values.`;
-  $('lf-sp').textContent=`Storm file: latitude set to ${S.lat}°, where ${S.short} came ashore.`;
-  $('lf-pr').textContent=`Storm file: ${S.vm} mph total peak at landfall (modeled as ${vmStill} mph still wind plus ${fwUsed} mph forward speed). R${'ₘₐₓ'} ${S.rm?S.rm+' km from NOAA\'s HURDAT hurricane archive':'was not loaded, keeping the toy default'}. Forward speed ${S.fw!=null?S.fw+' mph from NHC advisories':'was not recorded, keeping the toy default'}.`;
-  $('lf-sh').textContent=`Storm file: the record holds no single shear value for ${S.short}, so the tool keeps its toy setting.`;
-  $('lf-wd').textContent=`Storm file: ${S.wd} mph at landfall.`;
-  $('lf-rn').textContent=key==='harvey'?'Storm file: Harvey drifted at only a few miles per hour for days and dropped 60.58 inches at Nederland, Texas, the US record. This tool models warming, so it keeps its toy settings.':'Storm file: this tool models warming, so it keeps its toy settings.';
-  $('lf-su').textContent=`Storm file: ${S.sw} mph and ${S.sp} hPa at landfall on a ${shelfName[S.sk]} (shelf width approximate). Toy model ${fmt(toy,1)} ft; recorded ${S.obs}.`;
-  $('lf-co').textContent=S.cw?`Storm file: tropical-storm-force winds reached ${S.cw} nautical miles from ${S.short}'s center.`:`Storm file: no wind radius loaded for ${S.short}, so the toy default stays.`;
-  $('sf').innerHTML=`<h3>${S.name}</h3><p>${S.story}</p><div class="ms">${S.facts.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>`;
+  $('lf-pi').textContent=S.sst!=null?`Historical data: sea surface set to ${S.sst.toFixed(1)} °C (${S.sstNote}), with ${S.short}'s ${S.wd} mph landfall marked. Outflow and RH stay at modeled defaults.`:`Historical data: ${S.short}'s landfall wind (${S.wd} mph) is marked on the chart. Sea and cloud-top temperatures stay at modeled defaults.`;
+  $('lf-sp').textContent=`Historical data: latitude set to ${S.lat}°, where ${S.short} came ashore.`;
+  $('lf-pr').textContent=`Historical data: ${S.vm} mph total peak at landfall (modeled as ${vmStill} mph still wind plus ${fwUsed} mph forward speed). R${'ₘₐₓ'} ${S.rm} km from NOAA's HURDAT2 archive; approach speed ~${fwUsed} mph.`;
+  $('lf-sh').textContent=`Modeled default: the historical archive holds no single deep-layer shear number for ${S.short}, so this schematic keeps its default.`;
+  $('lf-wd').textContent=`Historical data: ${S.wd} mph sustained wind at landfall.`;
+  $('lf-rn').textContent=key==='harvey'?'Historical context: Harvey stalled near the Texas coast and dropped 60.58 in at Nederland. Slowdown slider set to 30% max to illustrate a stalled passage; warming stays at modeled default.':'Modeled default: this tool models warming and slowdown relative to a 20 in baseline storm.';
+  $('lf-su').textContent=`Historical data: ${S.sw} mph and ${S.sp} hPa at landfall on a ${shelfName[S.sk]} (shelf width approximate). Toy model ${fmt(toy,1)} ft; recorded ${S.obs}.`;
+  $('lf-co').textContent=S.cw?`Historical data: tropical-storm-force winds reached ${S.cw} nautical miles from ${S.short}'s center at landfall.`:`Modeled default: no 1900 wind-radius archive exists for ${S.short}, so this slider keeps its default.`;
+  $('sf').innerHTML=`<h3>${S.name}</h3><p>${S.story}</p><p style="font-size:13.5px;color:var(--muted);margin:0 0 8px"><b style="color:var(--ink)">Historical data loaded:</b> ${S.loaded}. <b style="color:var(--ink)">Modeled defaults:</b> ${S.defaults}.</p><div class="ms">${S.facts.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>`;
   all();
 };
 const all=()=>{drawPI();drawSP();drawPR();drawSH();drawWD();drawRN();drawSU();drawCO()};

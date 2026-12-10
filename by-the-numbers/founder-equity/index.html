@@ -53,7 +53,8 @@ nav.top{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1
 nav.top .in{max-width:1200px;margin:0 auto;display:flex;gap:2px;overflow-x:auto;padding:6px max(4vw,12px);scrollbar-width:none}
 nav.top .in::-webkit-scrollbar{display:none}
 nav.top a{flex:none;font-size:14px;font-weight:500;color:var(--muted);text-decoration:none;padding:8px 10px;border-radius:6px;white-space:nowrap}
-nav.top a:hover{color:var(--ink);background:var(--card)}
+nav.top a:hover,nav.top a.on{color:var(--ink);background:var(--card)}
+nav.top a.on{box-shadow:inset 0 -2px 0 var(--indigo)}
 
 
 .hero{background:var(--night);color:#e8ebf3;padding:clamp(28px,5vw,64px) max(4vw,16px) clamp(28px,4vw,48px)}
@@ -362,7 +363,7 @@ aside.sidebar p:last-child{margin-bottom:0}
  <div class="bars" id="t2after"></div>
  <dl class="read" id="t2read"></dl>
  <p class="warn" id="t2warn"></p>
- <p class="toy">Toy assumptions: Founders start with 9M shares alongside a 1M-share option pool before any SAFE. All caps are post-money, and list order is issue order. An MFN SAFE adopts the lowest cap among its own cap (if any) and non-MFN SAFEs listed below it. The Series A pool top-up sits in the pre-money and stays outside SAFE conversion math. Discounts, convertible notes, and pro rata rights (the right to invest in later rounds to maintain an ownership percentage) are left out.</p>
+ <p class="toy">Toy assumptions: Founders start with 9M shares alongside a 1M-share option pool before any SAFE. All caps are post-money, and list order is issue order. An MFN SAFE adopts the lowest cap among its own cap (if any) and capped SAFEs listed below it. The Series A pool top-up sits in the pre-money and stays outside SAFE conversion math. Discounts, convertible notes, and pro rata rights (the right to invest in later rounds to maintain an ownership percentage) are left out.</p>
 </div>
 </div></section>
 
@@ -460,14 +461,14 @@ aside.sidebar p:last-child{margin-bottom:0}
   <div class="ctl"><label for="t4ac">Acceleration</label><select id="t4ac"><option value="none">None</option><option value="single">Single trigger</option><option value="double" selected>Double trigger</option></select></div>
   <div class="ctl"><label for="t4ap">Share of unvested that accelerates (%)</label><input type="number" id="t4ap" value="100" min="0" max="100" step="5"></div>
   <div class="ctl"><label for="t4win">Double-trigger window (months)</label><input type="number" id="t4win" value="12" min="0" max="36" step="1"></div>
-  <div class="ctl"><label for="t4cause">Departure type</label><select id="t4cause"><option value="term">Terminated without cause</option><option value="quit">Resigns</option></select></div>
+  <div class="ctl"><label for="t4cause">Departure type</label><select id="t4cause"><option value="term">Terminated without cause</option><option value="good">Resigns for good reason</option><option value="quit">Resigns</option></select></div>
  </div>
  <div class="cols2">
   <label class="lbl" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="t4rf" checked>Refresh grant</label>
   <div class="ctl"><label for="t4rsh">Refresh shares, granted at month</label><div class="cols2"><input type="number" id="t4rsh" value="300000" min="0" step="10000" aria-label="Refresh shares"><input type="number" id="t4rm" value="24" min="0" max="60" step="1" aria-label="Refresh grant month"></div></div>
  </div>
  <dl class="read" id="t4read"></dl>
- <p class="toy">Toy assumptions: Shares vest monthly after the cliff. The refresh grant uses the same schedule and acceleration rules, with no back-dating. Partial single-trigger acceleration spreads the remaining unvested shares evenly across the rest of the schedule. Double trigger fires only on termination without cause inside the window, and unvested shares are forfeited or bought back at cost on departure. Real contracts define "cause," "good reason," and the window in their own terms.</p>
+ <p class="toy">Toy assumptions: Shares vest monthly after the cliff. The refresh grant uses the same schedule and acceleration rules, with no back-dating. Partial single-trigger acceleration spreads the remaining unvested shares evenly across the rest of the schedule. Double trigger fires on termination without cause or resignation for good reason inside the window, and unvested shares are forfeited or bought back at cost on departure. Real contracts define "cause," "good reason," and the window in their own terms.</p>
 </div>
 </div></section>
 
@@ -543,6 +544,8 @@ aside.sidebar p:last-child{margin-bottom:0}
    <div><div class="hero-num" id="b_no">-</div><p class="note">federal income tax over 4 years without the election</p></div>
    <div><div class="hero-num" id="b_yes" style="color:var(--teal-t)">-</div><p class="note">federal income tax at transfer with the election</p></div>
   </div>
+  <div class="fig" style="height:185px;margin-top:12px"><svg id="b_svg" role="img" aria-label="Tax owed at transfer with an 83(b) election versus vesting-date tax over four years without one"></svg></div>
+  <div class="legend" style="margin-top:6px"><span><i style="background:var(--c2)"></i>Tax without 83(b) (per year)</span><span><i style="background:var(--c3)"></i>Tax with 83(b) (at transfer)</span></div>
   <dl class="read" id="b_read" style="margin-top:12px"></dl>
  </div>
  <div class="pane" id="piso" hidden>
@@ -550,9 +553,11 @@ aside.sidebar p:last-child{margin-bottom:0}
    <div class="ctl"><label for="i_n">Options granted</label><input type="number" id="i_n" value="400000" min="0" step="10000"></div>
    <div class="ctl"><label for="i_k">Strike = fair value at grant ($)</label><input type="number" id="i_k" value="1.00" min="0" step="0.05"></div>
    <div class="ctl"><label for="i_y">Vesting years</label><input type="number" id="i_y" value="4" min="1" max="8" step="1"></div>
+   <label class="lbl" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="i_cliff" checked>1-year cliff (July 1 grant)</label>
    <label class="lbl" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="i_early">Exercisable early (all at grant)</label>
   </div>
   <div class="bars" id="i_bars" style="margin-top:12px"></div>
+  <div class="legend" style="margin-top:6px"><span><i style="background:var(--c1)"></i>Within $100k ISO limit</span><span><i style="background:var(--c2)"></i>Over $100k (overflow becomes NSO)</span></div>
   <dl class="read" id="i_read" style="margin-top:12px"></dl>
  </div>
  <div class="pane" id="pamt" hidden>
@@ -566,6 +571,8 @@ aside.sidebar p:last-child{margin-bottom:0}
    <div><div class="hero-num" id="a_amt">-</div><p class="note">estimated AMT on top of regular tax</p></div>
    <div><div class="hero-num" id="a_room" style="color:var(--teal-t)">-</div><p class="note">spread you could exercise before AMT starts</p></div>
   </div>
+  <div class="fig" style="height:200px;margin-top:12px"><svg id="a_svg" role="img" aria-label="Regular tax versus Tentative Minimum Tax across ISO spread, showing the crossover and exemption phaseout zone"></svg></div>
+  <div class="legend" style="margin-top:6px"><span><i style="background:var(--c2)"></i>Tentative Minimum Tax</span><span><i style="background:var(--c1)"></i>Regular tax on wages</span><span><i style="background:var(--c4);opacity:.35"></i>Exemption phaseout ($500k to $680k AMTI)</span></div>
   <dl class="read" id="a_read" style="margin-top:12px"></dl>
  </div>
  <div class="pane" id="pqs" hidden>
@@ -580,6 +587,8 @@ aside.sidebar p:last-child{margin-bottom:0}
    <div><div class="hero-num" id="q_ex">-</div><p class="note">gain excluded</p></div>
    <div><div class="hero-num" id="q_tax" style="color:var(--terra-t)">-</div><p class="note">rough federal tax on the rest</p></div>
   </div>
+  <div class="fig" style="height:190px;margin-top:12px"><svg id="q_svg" role="img" aria-label="QSBS exclusion percentage across holding years, comparing post-July 2025 tiers against the pre-July 2025 5-year cliff"></svg></div>
+  <div class="legend" style="margin-top:6px"><span><i style="background:var(--c3)"></i>Selected rule</span><span><i style="background:var(--muted)"></i>Comparison rule</span><span><i style="background:var(--c2)"></i>Selected holding period</span></div>
   <dl class="read" id="q_read" style="margin-top:12px"></dl>
  </div>
  <p class="toy" id="t5toy">Toy assumptions: annual vesting in four equal slices; no other income or deductions.</p>
@@ -650,8 +659,8 @@ aside.sidebar p:last-child{margin-bottom:0}
   <h3 class="ttl">2. Common at a $60M exit</h3>
   <p style="margin:0">Use the same cap table as the preferences tool: $55M of preferred on 9M shares, 10M common shares, pari passu. The company sells for $60M. How many dollars go to common in total?</p>
   <div class="cols2">
-   <div class="ctl"><label for="pq2a">Non-participating ($M)</label><input type="number" id="pq2a" value="30" min="0" step="0.5"></div>
-   <div class="ctl"><label for="pq2b">Participating ($M)</label><input type="number" id="pq2b" value="15" min="0" step="0.5"></div>
+   <div class="ctl"><label for="pq2a">Non-participating ($M)</label><input type="number" id="pq2a" placeholder="e.g. 30" min="0" step="0.5"></div>
+   <div class="ctl"><label for="pq2b">Participating ($M)</label><input type="number" id="pq2b" placeholder="e.g. 15" min="0" step="0.5"></div>
   </div>
   <button type="button" class="pri" id="pq2btn">Reveal</button>
   <div class="reveal" id="pq2r" hidden></div>
@@ -678,7 +687,10 @@ aside.sidebar p:last-child{margin-bottom:0}
  <p><b>Will harsh preferences make a comeback?</b> The math never changed. Participating preferred and stacked seniority tend to vanish in founder-friendly markets and reappear whenever capital gets tight.</p>
  <h3>Further reading</h3>
  <p><b>The Holloway Guide to Equity Compensation</b> (<a href="https://www.holloway.com/g/equity-compensation">holloway.com</a>) walks through stock options, restricted stock units (RSUs), startup job offers, and taxes. A free preview is online and the full guide is paid.</p>
- <p><b>YC's Post-Money Safe User Guide</b> is the primary reference for SAFE conversion mechanics, complete with worked examples, and it is refreshingly short.</p>
+ <p><b>YC's Post-Money Safe User Guide</b> (<a href="https://www.ycombinator.com/safe/">ycombinator.com/safe</a>) is the primary reference for SAFE conversion mechanics, complete with worked examples, and it is refreshingly short.</p>
+ <p><b>Brad Feld and Jason Mendelson, <i>Venture Deals</i> (Wiley, 4th ed.).</b> The standard plain-English walkthrough of term sheets, liquidation preferences, board seats, and protective provisions from two longtime investors.</p>
+ <p><b>Carta Data Desk</b> (<a href="https://carta.com/data/">carta.com/data</a>) publishes quarterly private-market benchmarks on seed and Series A dilution, option pool sizes, and valuations across tens of thousands of U.S. startup cap tables.</p>
+ <p><b><a href="/by-the-numbers/venture-math/">Venture Math by the Numbers</a></b> sits on the other side of the exact same negotiating table, explaining why a 10-year fund's 3× net hurdle drives ownership targets, liquidation preferences, and valuation math.</p>
 </div></section>
 
 <section class="band" id="sources"><div class="wrap single">
@@ -698,7 +710,7 @@ aside.sidebar p:last-child{margin-bottom:0}
   <li>TechCrunch, <a href="https://techcrunch.com/2015/09/04/a-few-thoughts-on-the-blackberry-good-technology-deal">A Few Thoughts On The BlackBerry-Good Technology Deal</a>; Yahoo Finance, <a href="https://finance.yahoo.com/news/employees-were-angry-goods-sale-170031495.html">Business Insider on the Good Technology sale, citing The New York Times</a>; Slate, <a href="https://slate.com/business/2015/12/good-technology-workers-thought-their-stock-would-make-them-rich-nope.html">Good Technology workers thought their stock would make them rich</a> (Dec 2015).</li>
   <li>Venture Hacks, <a href="https://venturehacks.com/option-pool-shuffle">The Option Pool Shuffle</a>.</li>
  </ol>
- <p class="note" style="margin-top:16px">Last verified: November 29, 2026.</p>
+ <p class="note" style="margin-top:16px">Last verified: December 9, 2026.</p>
 </div></section>
 </main>
 
@@ -781,7 +793,7 @@ function drawT1(path){
  });
  t1svg.innerHTML=s;
 }
-$('t1').addEventListener('input',t1);
+$('t1').addEventListener('input',()=>{ $('t1pre').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false')); t1(); });
 $('t1pre').addEventListener('click',e=>{const k=e.target.dataset.p;if(!k)return;t1Presets[k].forEach((v,i)=>$('t1r'+i).value=v);$('t1pre').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p==k));t1()});
 const roT1=observe(t1svg,t1);
 
@@ -790,23 +802,25 @@ const COMMON=9e6,POOL0=1e6;
 let safes=[{name:'YC 7% SAFE',amt:125,cap:125000/0.07/1e6,mfn:false},{name:'YC MFN SAFE',amt:375,cap:0,mfn:true},{name:'Angels',amt:1500,cap:15,mfn:false},{name:'Seed fund',amt:2000,cap:20,mfn:false}];
 function effCapFor(list,i){
  const s=list[i];let cap=s.cap>0?s.cap:0;
- if(s.mfn){const cands=list.slice(i+1).filter(t=>!t.mfn&&t.cap>0).map(t=>t.cap);if(cap>0)cands.push(cap);cap=cands.length?Math.min(...cands):0}
+ if(s.mfn){const cands=list.slice(i+1).filter(t=>t.cap>0).map(t=>t.cap);if(cap>0)cands.push(cap);cap=cands.length?Math.min(...cands):0}
  return cap;
 }
 function convert(common,pool0,list,pre,raise,poolT){
  const eff=list.map((s,i)=>({...s,effCap:effCapFor(list,i)}));
  const post=pre+raise,r=post>0?raise/post:0;
- let S=eff.map(()=>0),P=1,T=1,N=0;
+ let S=eff.map(()=>0),P=1,T=1,N=0,converged=false;
  for(let it=0;it<500;it++){
   const sumS=S.reduce((a,b)=>a+b,0),capTot=common+pool0+sumS;
   T=(common+sumS)/(1-poolT-r);N=poolT*T-pool0;
   if(N<0){N=0;T=(common+pool0+sumS)/(1-r)}
   P=post/T;
+  if(!Number.isFinite(P)||P<=0||!Number.isFinite(T)||T>1e15)break;
   const nS=eff.map(s=>{const sp=s.effCap>0?s.effCap/capTot:Infinity;return s.amt/Math.min(sp,P)});
-  const diff=nS.reduce((a,v,i)=>a+Math.abs(v-S[i]),0);S=nS;if(diff<1e-6)break;
+  const diff=nS.reduce((a,v,i)=>a+Math.abs(v-S[i]),0);S=nS;if(diff<1e-6){converged=true;break;}
  }
- const A=raise/P;T=common+pool0+N+S.reduce((a,b)=>a+b,0)+A;
- return{eff,S,P,T,N,A,pool:pool0+N};
+ const A=P>0?raise/P:0;T=common+pool0+N+S.reduce((a,b)=>a+b,0)+A;
+ converged=converged&&Number.isFinite(T)&&T>0&&Number.isFinite(P)&&P>0&&(common/T>0.001);
+ return{eff,S,P,T,N,A,pool:pool0+N,converged};
 }
 function renderSafes(){
  $('t2safes').innerHTML=safes.map((s,i)=>`<div class="safe-row" data-i="${i}">
@@ -819,9 +833,13 @@ function renderSafes(){
 function t2(){
  const pre=num('t2pre',40)*1e6,raise=num('t2raise',10)*1e6,poolT=num('t2pool',10)/100;
  const list=safes.map(s=>({...s,amt:s.amt*1e3,cap:s.cap*1e6}));
+ const post=pre+raise;
  const fixedPct=list.reduce((a,s,i)=>{const cap=effCapFor(list,i);return a+(cap>0?s.amt/cap:0)},0);
- if(pre<=0||pre+raise<=0||fixedPct>=0.95||poolT+raise/(pre+raise)>=0.95){$('t2warn').textContent=(pre<=0||pre+raise<=0)?'Enter a positive Series A pre-money valuation.':'These terms would hand out (nearly) the whole company. Lower the SAFE amounts or raise the caps.';$('t2before').innerHTML=$('t2after').innerHTML=$('t2read').innerHTML='';$('t2big').innerHTML='-<small>founders after the priced round</small>';return}
+ const uncappedPct=post>0?list.reduce((a,s,i)=>{const cap=effCapFor(list,i);return a+(cap===0?s.amt/post:0)},0):0;
+ const badInputs=pre<=0||post<=0||fixedPct>=0.95||fixedPct+uncappedPct>=0.95||poolT+raise/post+uncappedPct>=0.95;
+ if(badInputs){$('t2warn').textContent=(pre<=0||post<=0)?'Enter a positive Series A pre-money valuation.':'These terms would hand out (nearly) the whole company. Lower the SAFE amounts or raise the caps.';$('t2before').innerHTML=$('t2after').innerHTML=$('t2read').innerHTML='';$('t2big').innerHTML='-<small>founders after the priced round</small>';return}
  const c=convert(COMMON,POOL0,list,pre,raise,poolT);
+ if(!c.converged){$('t2warn').textContent='These terms would hand out (nearly) the whole company. Lower the SAFE amounts or raise the caps.';$('t2before').innerHTML=$('t2after').innerHTML=$('t2read').innerHTML='';$('t2big').innerHTML='-<small>founders after the priced round</small>';return}
  const cols=[css('--c2'),css('--c3'),css('--c4'),css('--c5'),css('--c6'),css('--c2')];
  // before
  let before=[];const fFrac=COMMON/(COMMON+POOL0)*(1-fixedPct),pFrac=POOL0/(COMMON+POOL0)*(1-fixedPct);
@@ -877,18 +895,22 @@ const t4svg=$('t4svg');
 function vestCurve(sh,vm,cl,off,grantAt,acq,lv,ac,ap,win,cause){
  // returns f(m) vested shares at month m (months after original grant)
  const base=m=>{const t=m-grantAt+off;if(m<grantAt||t<cl)return 0;return Math.min(1,Math.floor(t)/vm)*sh};
+ const qualCause=cause=='term'||cause=='good';
  let accelAt=null;
- if(acq>0&&acq>=grantAt){if(ac=='single'&&acq<=lv)accelAt=acq;if(ac=='double'&&cause=='term'&&lv>=acq&&lv<=acq+win)accelAt=lv}
+ if(acq>0&&acq>=grantAt){if(ac=='single'&&acq<=lv)accelAt=acq;if(ac=='double'&&qualCause&&lv>=acq&&lv<=acq+win)accelAt=lv}
  return m=>{const mm=Math.min(m,lv);let v=base(mm);if(accelAt!==null&&mm>=accelAt&&ap>0){const b=base(accelAt);v=b+ap*(sh-b)+(1-ap)*(v-b)}return v};
 }
 function t4(){
  const sh=num('t4sh'),off=num('t4off'),vm=Math.max(1,num('t4vm',48)),cl=num('t4cl',12),acq=num('t4acq'),lv=num('t4lv'),ac=$('t4ac').value,ap=Math.max(0,Math.min(1,num('t4ap',100)/100)),win=num('t4win',12),cause=$('t4cause').value,rf=$('t4rf').checked,rsh=num('t4rsh'),rm=num('t4rm',24);
  $('t4acqo').textContent=acq?acq+' mo':'none';$('t4lvo').textContent=lv+' mo';
  const g1=vestCurve(sh,vm,cl,off,0,acq,lv,ac,ap,win,cause),g2=rf&&rm<=lv?vestCurve(rsh,vm,cl,0,rm,acq,lv,ac,ap,win,cause):()=>0;
- const granted=sh+(rf&&rm<=lv?rsh:0),atLeave=g1(lv)+g2(lv);
+ const g1Base=vestCurve(sh,vm,cl,off,0,0,lv,'none',0,win,cause),g2Base=rf&&rm<=lv?vestCurve(rsh,vm,cl,0,rm,0,lv,'none',0,win,cause):()=>0;
+ const granted=sh+(rf&&rm<=lv?rsh:0),atLeave=g1(lv)+g2(lv),baseAtLeave=g1Base(lv)+g2Base(lv),gained=Math.max(0,atLeave-baseAtLeave);
  $('t4big').innerHTML=`${ints(atLeave)}<small>shares vested when the person leaves, of ${ints(granted)} granted (${pct(granted?atLeave/granted:0)})</small>`;
- const fired=acq>0&&ap>0&&(ac=='single'&&acq<=lv||ac=='double'&&cause=='term'&&lv>=acq&&lv<=acq+win);
- $('t4read').innerHTML=`<div><dt>Original grant vested</dt><dd>${ints(g1(lv))} of ${ints(sh)}</dd></div><div><dt>Refresh vested</dt><dd>${rf?(rm>lv?'not granted before departure':ints(g2(lv))+' of '+ints(rsh)):'none'}</dd></div><div><dt>Acceleration fired</dt><dd>${acq?(fired?'yes':'no'):'no sale'}</dd></div><div><dt>Forfeited or repurchased</dt><dd>${ints(Math.max(0,granted-atLeave))}</dd></div>`;
+ const qualCause=cause=='term'||cause=='good';
+ const condFired=acq>0&&ap>0&&(ac=='single'&&acq<=lv||ac=='double'&&qualCause&&lv>=acq&&lv<=acq+win);
+ const accTxt=!acq?'no sale':(granted>0&&baseAtLeave>=granted-0.5?'no (already 100% vested)':(condFired&&gained>0.5?'yes (+'+ints(gained)+' shares)':'no'));
+ $('t4read').innerHTML=`<div><dt>Original grant vested</dt><dd>${ints(g1(lv))} of ${ints(sh)}</dd></div><div><dt>Refresh vested</dt><dd>${rf?(rm>lv?'not granted before departure':ints(g2(lv))+' of '+ints(rsh)):'none'}</dd></div><div><dt>Acceleration fired</dt><dd>${accTxt}</dd></div><div><dt>Forfeited or repurchased</dt><dd>${ints(Math.max(0,granted-atLeave))}</dd></div>`;
  drawT4(g1,g2,acq,lv,off,cl,granted);
 }
 function drawT4(g1,g2,acq,lv,off,cl,maxY){
@@ -899,50 +921,168 @@ function drawT4(g1,g2,acq,lv,off,cl,maxY){
  let s='';
  [0,.5,1].forEach(f=>{s+=`<line x1="${l}" x2="${W-r}" y1="${y(f*maxY)}" y2="${y(f*maxY)}" stroke="${line}"/><text x="${l-6}" y="${y(f*maxY)+4}" text-anchor="end" font-size="11" fill="${muted}" font-family="JetBrains Mono,monospace">${f*maxY>=1e6?(f*maxY/1e6).toFixed(1)+'M':Math.round(f*maxY/1e3)+'k'}</text>`});
  const step=W<420?12:6;for(let m=Math.ceil(m0/step)*step;m<=m1;m+=step)s+=`<text x="${x(m)}" y="${H-8}" text-anchor="middle" font-size="11" fill="${muted}" font-family="JetBrains Mono,monospace">${m}m</text>`;
- let p1='',p2='';for(let m=m0;m<=m1;m++){const a=g1(m),bb=a+g2(m);p1+=`${m==m0?'M':'L'}${x(m)},${y(a)}`;p2+=`${m==m0?'M':'L'}${x(m)},${y(bb)}`}
+ let p1='',p2='',prevA=0,prevB=0;
+ for(let m=m0;m<=m1;m++){
+  const a=g1(m),bb=a+g2(m),xm=x(m).toFixed(1);
+  if(m==m0){p1=`M${xm},${y(a).toFixed(1)}`;p2=`M${xm},${y(bb).toFixed(1)}`}
+  else{
+   if(a!==prevA)p1+=`L${xm},${y(prevA).toFixed(1)}`;
+   p1+=`L${xm},${y(a).toFixed(1)}`;
+   if(bb!==prevB)p2+=`L${xm},${y(prevB).toFixed(1)}`;
+   p2+=`L${xm},${y(bb).toFixed(1)}`;
+  }
+  prevA=a;prevB=bb;
+ }
  s+=`<path d="${p2}L${x(m1)},${y(0)}L${x(m0)},${y(0)}Z" fill="${c3}" opacity=".35"/><path d="${p1}L${x(m1)},${y(0)}L${x(m0)},${y(0)}Z" fill="${c1}" opacity=".5"/><path d="${p1}" fill="none" stroke="${c1}" stroke-width="2"/><path d="${p2}" fill="none" stroke="${c3}" stroke-width="1.5"/>`;
  const ev=[[0,'grant'],[lv,'leaves']];if(off>0)ev.unshift([-off,'vest start']);if(acq)ev.push([acq,'sale']);
  ev.forEach(([m,n],i)=>{s+=`<line x1="${x(m)}" x2="${x(m)}" y1="${t}" y2="${H-b}" stroke="${c2}" stroke-dasharray="3 3"/><text x="${x(m)+3}" y="${t+10+i*13}" font-size="11" fill="${c2}" font-family="Inter,sans-serif">${n}</text>`});
  t4svg.innerHTML=s;
 }
-$('t4').addEventListener('input',t4);$('t4').addEventListener('change',t4);
+const clearT4Pre=()=>$('t4pre').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));
+$('t4').addEventListener('input',()=>{clearT4Pre();t4()});$('t4').addEventListener('change',()=>{clearT4Pre();t4()});
 $('t4pre').addEventListener('click',e=>{const k=e.target.dataset.p;if(!k)return;const p=t4Presets[k];$('t4off').value=p.off;$('t4acq').value=p.acq;$('t4lv').value=p.lv;$('t4ac').value=p.ac;$('t4rf').checked=p.rf;$('t4cause').value='term';$('t4pre').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p==k));t4()});
 const roT4=observe(t4svg,t4);
 
 /* ---------- 5 taxes ---------- */
 const toys={p83:'Toy assumptions: Four equal annual vesting slices. Raise fair value above price paid to model an upfront 83(b) spread tax. Uses one flat federal rate and leaves out state and payroll taxes. The date shown is the raw 30th calendar day: Internal Revenue Code § 7503 can push a weekend or holiday deadline to the next business day, and narrow disaster or combat-zone relief may also apply. Once filed, an 83(b) generally cannot be revoked without IRS consent, and forfeiting the shares later does not refund tax paid.',
- piso:'Toy assumptions: Granted January 1, so each vesting year aligns with a calendar year. Equal annual tranches with no cliff effects, and strike equals fair market value at grant. Early-exercisable grants count in full in the grant year. Assumes no other employer-group ISOs or accelerated vesting eat into the annual $100,000 limit.',
+ piso:'Toy assumptions: With the 1-year cliff checked, models a July 1 grant where Year 1 vests 0%, Year 2 vests the 12-month cliff plus 5 monthly slices (17/48 = 35.4% on a 4-year schedule), creating the classic Year-2 NSO overflow. Uncheck it for Jan 1 equal annual tranches. Early-exercisable grants count in full in the grant year. Assumes strike equals fair market value at grant and no other employer-group ISOs or accelerated vesting eat into the annual $100,000 limit.',
  pamt:'Toy assumptions: Tax year 2026, single filer, wages only, standard deduction, no state tax, no prior AMT credit, and ISO shares held past year-end. Uses the $90,100 exemption (phasing out at 50% above $500,000), taxed at 26% up to $244,500 of AMT base and 28% above. Rough estimate only, not a tax return.',
  pqs:'Toy assumptions: Assumes the stock meets every QSBS rule and the per-issuer cap is unused. Stock acquired after July 4, 2025 cannot reach 3 years until July 2028, and caps for 2028 onward are not yet published, so the dollar cap is a stand-in. Rough federal tax uses 28% plus the 3.8% Net Investment Income Tax on the non-excluded part of capped gain, and 23.8% above the cap, ignoring AMT and state tax. The pre-July 2025 option covers only stock acquired after September 27, 2010 through July 4, 2025 (skipping older 50% and 75% tiers). Pre-July 2025 stock needs strictly more than 5 years; post-July 2025 stock qualifies at 3, 4, or 5+ years for 50%, 75%, or 100%.'};
-document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>{x.setAttribute('aria-pressed',x==b);$(x.dataset.tab).hidden=x!=b});$('t5toy').textContent=toys[b.dataset.tab]}));
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>{x.setAttribute('aria-pressed',x==b);$(x.dataset.tab).hidden=x!=b});$('t5toy').textContent=toys[b.dataset.tab];if(b.dataset.tab=='p83')t83();else if(b.dataset.tab=='piso')tIso();else if(b.dataset.tab=='pamt')tAmt();else if(b.dataset.tab=='pqs')tQ()}));
 $('t5toy').textContent=toys.p83;
+const bSvg=$('b_svg'),aSvg=$('a_svg'),qSvg=$('q_svg');
+function draw83(upfrontTax,yrTaxes){
+ const W=bSvg.clientWidth,H=bSvg.clientHeight;if(!W)return;
+ const muted=css('--muted'),line=css('--line'),c2=css('--c2'),c3=css('--c3'),ink=css('--ink');
+ const cum=[0];yrTaxes.forEach(t=>cum.push(cum[cum.length-1]+t));
+ const maxY=Math.max(100,upfrontTax,cum[4])*1.18;
+ const l=52,r=12,t=14,b=24,step=(W-l-r)/5,bw=step*0.48;
+ const x=i=>l+i*step+step/2,y=v=>t+(1-v/maxY)*(H-t-b);
+ let s='';
+ [0,0.5,1].forEach(f=>{const v=f*maxY;s+=`<line x1="${l}" x2="${W-r}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="${line}"/><text x="${l-6}" y="${(y(v)+4).toFixed(1)}" text-anchor="end" font-size="11" fill="${muted}" font-family="JetBrains Mono,monospace">${usd(v)}</text>`});
+ const labs=['Transfer','Yr 1','Yr 2','Yr 3','Yr 4'];
+ // bar at transfer for 83(b), bars at Yr 1-4 for per-year tax without 83(b)
+ const h0=Math.max(0,y(0)-y(upfrontTax));
+ s+=`<rect x="${(x(0)-bw/2).toFixed(1)}" y="${y(upfrontTax).toFixed(1)}" width="${bw.toFixed(1)}" height="${h0.toFixed(1)}" fill="${c3}" rx="2"/>`;
+ for(let i=1;i<=4;i++){const h=Math.max(0,y(0)-y(yrTaxes[i-1]));s+=`<rect x="${(x(i)-bw/2).toFixed(1)}" y="${y(yrTaxes[i-1]).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" fill="${c2}" opacity=".55" rx="2"/>`}
+ // cumulative lines
+ s+=`<line x1="${x(0).toFixed(1)}" x2="${x(4).toFixed(1)}" y1="${y(upfrontTax).toFixed(1)}" y2="${y(upfrontTax).toFixed(1)}" stroke="${c3}" stroke-width="2" stroke-dasharray="5 4"/>`;
+ let d='';cum.forEach((v,i)=>d+=`${i?'L':'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`);
+ s+=`<path d="${d}" fill="none" stroke="${c2}" stroke-width="2.5"/>`;
+ cum.forEach((v,i)=>{if(i>0)s+=`<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="3.5" fill="${c2}"/>`});
+ s+=`<text x="${(x(4)-4).toFixed(1)}" y="${Math.max(t+10,y(cum[4])-7).toFixed(1)}" text-anchor="end" font-size="11" font-weight="600" fill="${c2}" font-family="JetBrains Mono,monospace">cumul. ${usd(cum[4])}</text>`;
+ s+=`<text x="${(x(0)+4).toFixed(1)}" y="${Math.max(t+10,y(upfrontTax)-6).toFixed(1)}" font-size="11" font-weight="600" fill="${c3}" font-family="JetBrains Mono,monospace">83(b): ${usd(upfrontTax)}</text>`;
+ labs.forEach((lb,i)=>s+=`<text x="${x(i).toFixed(1)}" y="${H-6}" text-anchor="middle" font-size="11" fill="${muted}" font-family="Inter,sans-serif">${lb}</text>`);
+ bSvg.innerHTML=s;
+}
 function t83(){
  const n=num('b_sh'),p0=num('b_p0'),fmv=num('b_fmv',p0),rate=num('b_rate',37)/100,ys=['b_y1','b_y2','b_y3','b_y4'].map(id=>num(id));
  const inc=ys.map(v=>n/4*Math.max(0,v-p0)),tot=inc.reduce((a,b)=>a+b,0),upfront=n*Math.max(0,fmv-p0);
  $('b_no').textContent=usd(tot*rate);$('b_yes').textContent=usd(upfront*rate);
  const d=new Date($('b_dt').value+'T12:00:00');let dl='-';if(!isNaN(d)){d.setDate(d.getDate()+30);dl=d.toLocaleDateString('en-US',{weekday:'short',year:'numeric',month:'short',day:'numeric'})}
  $('b_read').innerHTML=`<div><dt>Paid for the shares</dt><dd>${usd(n*p0)}</dd></div><div><dt>Upfront spread taxed</dt><dd>${usd(upfront)}</dd></div><div><dt>Income without election</dt><dd>${inc.map(usd).join(' · ')}</dd></div><div><dt>30th calendar day after transfer</dt><dd>${dl}</dd></div><div><dt>Capital gain clock starts</dt><dd>at transfer with the election; at each vest without</dd></div>`;
+ draw83(upfront*rate,inc.map(v=>v*rate));
 }
-['b_sh','b_p0','b_fmv','b_y1','b_y2','b_y3','b_y4','b_rate','b_dt'].forEach(id=>$(id).addEventListener('input',t83));t83();
+['b_sh','b_p0','b_fmv','b_y1','b_y2','b_y3','b_y4','b_rate','b_dt'].forEach(id=>$(id).addEventListener('input',t83));
+const roB=observe(bSvg,t83);t83();
 function tIso(){
- const n=num('i_n'),k=num('i_k'),y=Math.max(1,Math.round(num('i_y',4))),early=$('i_early').checked;
- const years=early?[n]:Array.from({length:y},()=>n/y);
- let iso=0,nso=0;const rows=years.map((sh,i)=>{const val=sh*k,isoSh=k>0?Math.min(sh,1e5/k):sh;iso+=isoSh;nso+=sh-isoSh;return barRow((early?'Grant year':'Year '+(i+1))+' value',Math.min(1,val/Math.max(1e5,...years.map(s=>s*k))),val>1e5?css('--c2'):css('--c1'),usd(val))});
+ const n=num('i_n'),k=num('i_k'),y=Math.max(1,Math.round(num('i_y',4))),early=$('i_early').checked,cliff=$('i_cliff').checked;
+ $('i_cliff').disabled=early;
+ let tranches=[];
+ if(early){tranches=[{lbl:'Grant year',sh:n}]}
+ else if(cliff){
+  const M=y*12;tranches.push({lbl:'Year 1 (cliff)',sh:0});
+  let rem=M,yr=2;
+  const yr2m=Math.min(rem,y===1?12:17);tranches.push({lbl:'Year 2 (cliff+5m)',sh:n*yr2m/M});rem-=yr2m;yr++;
+  while(rem>0){const m=Math.min(12,rem);tranches.push({lbl:`Year ${yr}${m<12?' ('+m+'m)':''}`,sh:n*m/M});rem-=m;yr++}
+ }else{tranches=Array.from({length:y},(_,i)=>({lbl:'Year '+(i+1),sh:n/y}))}
+ let iso=0,nso=0;const maxVal=Math.max(1e5,...tranches.map(tr=>tr.sh*k));
+ const rows=tranches.map(tr=>{
+  const val=tr.sh*k,isoSh=k>0?Math.min(tr.sh,1e5/k):tr.sh;iso+=isoSh;nso+=tr.sh-isoSh;
+  const isoPct=Math.min(val,1e5)/maxVal*100,nsoPct=Math.max(0,val-1e5)/maxVal*100;
+  return `<div class="bar"><span class="nm" title="${esc(tr.lbl)}">${esc(tr.lbl)}</span><span class="tr" style="display:flex"><span class="fl" style="width:${isoPct.toFixed(2)}%;background:${css('--c1')};border-radius:${nsoPct>0?'3px 0 0 3px':'3px'}"></span>${nsoPct>0?`<span class="fl" style="width:${nsoPct.toFixed(2)}%;background:${css('--c2')};border-radius:0 3px 3px 0"></span>`:''}</span><span class="v">${usd(val)}</span></div>`;
+ });
  $('i_bars').innerHTML=rows.join('');
  $('i_read').innerHTML=`<div><dt>ISO shares</dt><dd>${ints(iso)}</dd></div><div><dt>Treated as NSO</dt><dd>${ints(nso)} (${pct(n?nso/n:0)})</dd></div><div><dt>Annual ISO room at this strike</dt><dd>${k>0?ints(1e5/k)+' shares':'unlimited'}</dd></div><div><dt>Grant value at strike</dt><dd>${usd(n*k)}</dd></div>`;
 }
-['i_n','i_k','i_y','i_early'].forEach(id=>$(id).addEventListener('input',tIso));tIso();
+['i_n','i_k','i_y','i_early','i_cliff'].forEach(id=>$(id).addEventListener('input',tIso));tIso();
 const BR=[[12400,.10],[50400,.12],[105700,.22],[201775,.24],[256225,.32],[640600,.35],[Infinity,.37]];
 const regTax=ti=>{let t=0,lo=0;for(const[hi,r]of BR){if(ti>lo)t+=(Math.min(ti,hi)-lo)*r;lo=hi}return t};
 const amtCalc=(w,spread)=>{const reg=regTax(Math.max(0,w-16100));const amti=w+spread;const ex=Math.max(0,90100-0.5*Math.max(0,amti-500000));const base=Math.max(0,amti-ex);const tmt=base<=244500?base*.26:244500*.26+(base-244500)*.28;return{reg,amti,ex,tmt,amt:Math.max(0,tmt-reg)}};
+function drawAmt(w,spread,lo,cur){
+ const W=aSvg.clientWidth,H=aSvg.clientHeight;if(!W)return;
+ const muted=css('--muted'),line=css('--line'),c1=css('--c1'),c2=css('--c2'),c3=css('--c3'),c4=css('--c4'),ink=css('--ink');
+ const xMax=Math.max(300000,spread*1.35,lo*1.8);
+ const yMax=Math.max(50000,amtCalc(w,xMax).tmt,cur.reg)*1.12;
+ const l=52,r=12,t=14,b=26;
+ const x=v=>l+Math.max(0,Math.min(1,v/xMax))*(W-l-r),y=v=>t+(1-Math.max(0,Math.min(1,v/yMax)))*(H-t-b);
+ let s='';
+ [0,0.5,1].forEach(f=>{const v=f*yMax;s+=`<line x1="${l}" x2="${W-r}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="${line}"/><text x="${l-6}" y="${(y(v)+4).toFixed(1)}" text-anchor="end" font-size="11" fill="${muted}" font-family="JetBrains Mono,monospace">${usd(v)}</text>`});
+ [0,0.25,0.5,0.75,1].forEach((f,i)=>{if(W<360&&i%2===1)return;const v=f*xMax;s+=`<text x="${x(v).toFixed(1)}" y="${H-6}" text-anchor="${i===0?'start':i===4?'end':'middle'}" font-size="11" fill="${muted}" font-family="JetBrains Mono,monospace">${usd(v)}</text>`});
+ // phaseout zone: AMTI 500k to 680.2k
+ const po0=Math.max(0,500000-w),po1=Math.max(0,680200-w);
+ if(po1>0&&po0<xMax){
+  const rx0=x(po0),rx1=x(Math.min(xMax,po1));
+  s+=`<rect x="${rx0.toFixed(1)}" y="${t}" width="${Math.max(1,rx1-rx0).toFixed(1)}" height="${(H-t-b).toFixed(1)}" fill="${c4}" opacity=".16"/>`;
+  if(rx1-rx0>34)s+=`<text x="${((rx0+rx1)/2).toFixed(1)}" y="${t+11}" text-anchor="middle" font-size="10" fill="${muted}" font-family="Inter,sans-serif">phaseout</text>`;
+ }
+ const N=80,pts=[];for(let i=0;i<=N;i++){const sp=xMax*i/N;pts.push([sp,amtCalc(w,sp).tmt])}
+ // shade AMT wedge where TMT > reg
+ let wPath='';let started=false;
+ for(let i=0;i<=N;i++){const[sp,tm]=pts[i];if(tm>=cur.reg){if(!started){wPath=`M${x(Math.min(xMax,lo)).toFixed(1)},${y(cur.reg).toFixed(1)}`;started=true}wPath+=`L${x(sp).toFixed(1)},${y(tm).toFixed(1)}`}}
+ if(started)s+=`<path d="${wPath}L${x(xMax).toFixed(1)},${y(cur.reg).toFixed(1)}Z" fill="${c2}" opacity=".12"/>`;
+ // regular tax horizontal line
+ s+=`<line x1="${l}" x2="${W-r}" y1="${y(cur.reg).toFixed(1)}" y2="${y(cur.reg).toFixed(1)}" stroke="${c1}" stroke-width="2" stroke-dasharray="5 4"/>`;
+ // TMT curve
+ const tmtD=pts.map(([sp,tm],i)=>(i?'L':'M')+x(sp).toFixed(1)+','+y(tm).toFixed(1)).join('');
+ s+=`<path d="${tmtD}" fill="none" stroke="${c2}" stroke-width="2.5"/>`;
+ // headroom crossover dot
+ if(lo>0&&lo<=xMax){
+  s+=`<circle cx="${x(lo).toFixed(1)}" cy="${y(cur.reg).toFixed(1)}" r="4.5" fill="${c3}" stroke="#fff" stroke-width="1.5"/>`;
+  s+=`<text x="${x(lo).toFixed(1)}" y="${Math.min(H-b-4,y(cur.reg)+15).toFixed(1)}" text-anchor="${x(lo)>W-80?'end':'middle'}" font-size="10.5" font-weight="600" fill="${c3}" font-family="JetBrains Mono,monospace">room ${usd(lo)}</text>`;
+ }
+ // current spread marker
+ const sx=x(spread),sy=y(cur.tmt);
+ if(cur.amt>0)s+=`<line x1="${sx.toFixed(1)}" x2="${sx.toFixed(1)}" y1="${y(cur.reg).toFixed(1)}" y2="${sy.toFixed(1)}" stroke="${c2}" stroke-width="2.5"/>`;
+ s+=`<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="5" fill="${c2}" stroke="#fff" stroke-width="1.5"/>`;
+ const flip=sx>W-96;
+ s+=`<text x="${(flip?sx-8:sx+8).toFixed(1)}" y="${Math.max(t+12,sy-6).toFixed(1)}" text-anchor="${flip?'end':'start'}" font-size="11" font-weight="600" fill="${ink}" font-family="JetBrains Mono,monospace">${cur.amt>0?'+'+usd(cur.amt)+' AMT':'$0 AMT'}</text>`;
+ aSvg.innerHTML=s;
+}
 function tAmt(){
  const w=num('a_w'),n=num('a_n'),k=num('a_k'),f=num('a_f'),spread=Math.max(0,f-k)*n;
  const c=amtCalc(w,spread);
  let lo=0,hi=5e7;if(amtCalc(w,0).amt>0)hi=0;else for(let i=0;i<60;i++){const mid=(lo+hi)/2;if(amtCalc(w,mid).amt>0)hi=mid;else lo=mid}
  $('a_amt').textContent=usd(c.amt);$('a_room').textContent=usd(lo);
  $('a_read').innerHTML=`<div><dt>ISO spread (AMT income)</dt><dd>${usd(spread)}</dd></div><div><dt>Regular tax on wages</dt><dd>${usd(c.reg)}</dd></div><div><dt>Tentative minimum tax</dt><dd>${usd(c.tmt)}</dd></div><div><dt>Exemption left</dt><dd>${usd(c.ex)}</dd></div><div><dt>Headroom in shares</dt><dd>${f>k?ints(lo/(f-k)):'-'}</dd></div><div><dt>NSO comparison</dt><dd>${usd(regTax(Math.max(0,w+spread-16100))-c.reg)} regular tax</dd></div>`;
+ drawAmt(w,spread,lo,c);
 }
-['a_w','a_n','a_k','a_f'].forEach(id=>$(id).addEventListener('input',tAmt));tAmt();
+['a_w','a_n','a_k','a_f'].forEach(id=>$(id).addEventListener('input',tAmt));
+const roA=observe(aSvg,tAmt);tAmt();
+function drawQ(isPre,h,pctEx,ex){
+ const W=qSvg.clientWidth,H=qSvg.clientHeight;if(!W)return;
+ const muted=css('--muted'),line=css('--line'),c2=css('--c2'),c3=css('--c3'),ink=css('--ink');
+ const l=42,r=14,t=16,b=26,xMax=6.5;
+ const x=v=>l+(v/xMax)*(W-l-r),y=v=>t+(1-v/100)*(H-t-b);
+ let s='';
+ [0,50,75,100].forEach(v=>{s+=`<line x1="${l}" x2="${W-r}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="${line}"/><text x="${l-6}" y="${(y(v)+4).toFixed(1)}" text-anchor="end" font-size="11" fill="${muted}" font-family="JetBrains Mono,monospace">${v}%</text>`});
+ [0,1,2,3,4,5,6].forEach(v=>s+=`<text x="${x(v).toFixed(1)}" y="${H-6}" text-anchor="middle" font-size="11" fill="${muted}" font-family="JetBrains Mono,monospace">${v===6?'6+y':v+'y'}</text>`);
+ const postPts=[[0,0],[3,0],[3,50],[4,50],[4,75],[5,75],[5,100],[6.5,100]];
+ const prePts=[[0,0],[5.06,0],[5.06,100],[6.5,100]];
+ const pathP=pts=>pts.map(([a,b2],i)=>(i?'L':'M')+x(a).toFixed(1)+','+y(b2).toFixed(1)).join('');
+ const selPts=isPre?prePts:postPts,cmpPts=isPre?postPts:prePts;
+ s+=`<path d="${pathP(selPts)}L${x(6.5).toFixed(1)},${y(0).toFixed(1)}L${x(0).toFixed(1)},${y(0).toFixed(1)}Z" fill="${c3}" opacity=".14"/>`;
+ s+=`<path d="${pathP(cmpPts)}" fill="none" stroke="${muted}" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+ s+=`<path d="${pathP(selPts)}" fill="none" stroke="${c3}" stroke-width="2.5"/>`;
+ const hx=h===2?2.0:h===3?3.5:h===4?4.5:h===5?5.0:5.8;
+ const py=pctEx*100;
+ s+=`<line x1="${x(hx).toFixed(1)}" x2="${x(hx).toFixed(1)}" y1="${t}" y2="${H-b}" stroke="${c2}" stroke-dasharray="3 3"/>`;
+ s+=`<circle cx="${x(hx).toFixed(1)}" cy="${y(py).toFixed(1)}" r="5.5" fill="${c2}" stroke="#fff" stroke-width="1.5"/>`;
+ const flip=x(hx)>W-110;
+ const tag=isPre&&h===5?'0% (needs >5y)':`${Math.round(py)}% (${usd(ex)})`;
+ s+=`<text x="${(flip?x(hx)-9:x(hx)+9).toFixed(1)}" y="${Math.max(t+11,y(py)-8).toFixed(1)}" text-anchor="${flip?'end':'start'}" font-size="11" font-weight="600" fill="${ink}" font-family="JetBrains Mono,monospace">${tag}</text>`;
+ qSvg.innerHTML=s;
+}
 function tQ(){
  const g=num('q_g')*1e6,b=num('q_b')*1e6,acq=$('q_acq').value,h=+$('q_h').value,yr=+$('q_yr').value;
  const isPre=acq=='pre';
@@ -954,8 +1094,10 @@ function tQ(){
  const tax=inc1202*(.28+.038)+rest*.238,none=g*.238;
  $('q_ex').textContent=usd(ex);$('q_tax').textContent=usd(tax);
  $('q_read').innerHTML=`<div><dt>Per-issuer cap that applies</dt><dd>${usd(cap)}${cap>capD?' (10× basis)':''}</dd></div><div><dt>Exclusion rate</dt><dd>${pct(pctEx,0)}</dd></div><div><dt>Tax with no QSBS</dt><dd>${usd(none)}</dd></div><div><dt>Saved, roughly</dt><dd>${usd(none-tax)}</dd></div>`;
+ drawQ(isPre,h,pctEx,ex);
 }
-['q_g','q_b','q_acq','q_h','q_yr'].forEach(id=>{$(id).addEventListener('input',tQ);$(id).addEventListener('change',tQ)});tQ();
+['q_g','q_b','q_acq','q_h','q_yr'].forEach(id=>{$(id).addEventListener('input',tQ);$(id).addEventListener('change',tQ)});
+const roQ=observe(qSvg,tQ);tQ();
 
 /* ---------- 6 preferences ---------- */
 const PREF=[{n:'Seed',inv:3e6,sh:2e6},{n:'Series A',inv:12e6,sh:3e6},{n:'Series B',inv:40e6,sh:4e6}],COMMONSH=10e6;
@@ -1006,9 +1148,6 @@ function drawT6(X,mode,sen){
 ['t6x','t6m','t6s'].forEach(id=>$(id).addEventListener('input',t6));
 const roT6=observe(t6svg,t6);
 
-const redraw=()=>{t1();t2();t3();t4();tIso();t6()};
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redraw);
-const moTheme=new MutationObserver(redraw);moTheme.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 /* ---------- practice ---------- */
 $('pq1g').addEventListener('input',()=>$('pq1go').textContent=$('pq1g').value+'%');
 $('pq1b').addEventListener('click',()=>{
@@ -1017,11 +1156,18 @@ $('pq1b').addEventListener('click',()=>{
  $('pq1r').innerHTML=`<p style="margin:0 0 8px"><span class="${err<0.03?'ok':'no'}">${pct(ans)}</span>, so you were ${(err*100).toFixed(1)} points ${g>ans?'high':'low'}.</p><p class="big" style="margin:0 0 8px">0.93 × (1 − 0.20 − 0.10) × (1 − 0.22) = ${ans.toFixed(3)}</p><p class="note">Because the seed option pool sits in the pre-money, pre-seed holders (founders plus YC) keep 70% of the post-seed company rather than 80%. Multiplying 0.93 × 0.80 × 0.90 × 0.78 = 52.2% puts the 10% pool after the seed instead of inside its pre-money (giving 0.72 instead of 0.70). Subtracting the headline numbers, 100 − 7 − 20 − 10 − 22, lands at 41%, which is too pessimistic because each round only trims what is left.</p>`;
 });
 $('pq2btn').addEventListener('click',()=>{
- const a=num('pq2a')*1e6,b=num('pq2b')*1e6,np=payout(60e6,'np','pp').common,pp=payout(60e6,'p','pp').common;
+ const rawA=parseFloat($('pq2a').value),rawB=parseFloat($('pq2b').value);
+ const hasA=Number.isFinite(rawA),hasB=Number.isFinite(rawB);
+ const a=rawA*1e6,b=rawB*1e6,np=payout(60e6,'np','pp').common,pp=payout(60e6,'p','pp').common;
  const rng=(g,v)=>Math.abs(g-v)<=Math.max(1e6,0.1*v);
  $('pq2r').hidden=false;
- $('pq2r').innerHTML=`<p style="margin:0 0 6px">Non-participating: <span class="${rng(a,np)?'ok':'no'}">${usd(np)}</span> (you said ${usd(a)}). Participating: <span class="${rng(b,pp)?'ok':'no'}">${usd(pp)}</span> (you said ${usd(b)}).</p><p class="note">At a $60M sale, every preferred round takes its cash back rather than converting, because converting would mean giving up priority to share leftovers that pay less. Preferred collects $55M and common gets the remaining $5M. With participating preferred, that $5M gets split again across all 19M shares, leaving common with 10/19 of it. Against the $190M headline valuation, common's ${'$'+(np/COMMONSH).toFixed(2)} a share is ${Math.round(np/COMMONSH/10*100)}% of the Series B price.</p>`;
+ $('pq2r').innerHTML=`<p style="margin:0 0 6px">Non-participating: <span class="${hasA?(rng(a,np)?'ok':'no'):'ok'}">${usd(np)}</span>${hasA?` (you said ${usd(a)})`:''}. Participating: <span class="${hasB?(rng(b,pp)?'ok':'no'):'ok'}">${usd(pp)}</span>${hasB?` (you said ${usd(b)})`:''}.</p><p class="note">At a $60M sale, every preferred round takes its cash back rather than converting, because converting would mean giving up priority to share leftovers that pay less. Preferred collects $55M and common gets the remaining $5M. With participating preferred, that $5M gets split again across all 19M shares, leaving common with 10/19 of it. Against the $190M headline valuation, common's ${'$'+(np/COMMONSH).toFixed(2)} a share is ${Math.round(np/COMMONSH/10*100)}% of the Series B price.</p>`;
 });
+
+/* ---------- nav scroll-spy ---------- */
+const navLinks=[...document.querySelectorAll('nav.top a')],navSecs=navLinks.map(a=>document.querySelector(a.getAttribute('href')));
+const navIo=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const i=navSecs.indexOf(e.target);navLinks.forEach((a,j)=>a.classList.toggle('on',j===i))}},{rootMargin:'-35% 0px -60% 0px'});
+navSecs.forEach(s=>s&&navIo.observe(s));
 }
 </script>
 

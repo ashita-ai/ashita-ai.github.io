@@ -107,7 +107,7 @@ button[aria-pressed=true]{border-color:var(--indigo);background:color-mix(in srg
 .fig.tall{min-height:290px}
 .fig.short{min-height:190px}
 .fig.xs{min-height:92px}
-.fig.plane{min-height:300px;touch-action:none}
+.fig.plane{min-height:0;aspect-ratio:440/300;max-width:100%;touch-action:none}
 .fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 svg text{font:12px Inter,sans-serif;fill:var(--muted)}
 svg text.n{font-family:var(--font-mono);font-size:11.5px}
@@ -292,7 +292,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <button type="button" data-p1="bos">Battle of the Sexes</button>
 <button type="button" data-p1="mp">Matching Pennies</button>
 </div>
-<table class="mat-tbl" aria-label="2 by 2 payoff matrix editor">
+<div style="overflow-x:auto"><table class="mat-tbl" aria-label="2 by 2 payoff matrix editor">
 <thead><tr><th></th><th id="p1C0">Col: Cooperate (q)</th><th id="p1C1">Col: Defect (1−q)</th></tr></thead>
 <tbody>
 <tr><th id="p1R0">Row: Cooperate (p)</th>
@@ -302,7 +302,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <td><div class="mat-pair"><input class="mat-in r" type="number" step="0.5" id="r10" value="5" aria-label="Row Bottom Left"><span>,</span><input class="mat-in c" type="number" step="0.5" id="c10" value="0" aria-label="Col Bottom Left"></div></td>
 <td><div class="mat-pair"><input class="mat-in r" type="number" step="0.5" id="r11" value="1" aria-label="Row Bottom Right"><span>,</span><input class="mat-in c" type="number" step="0.5" id="c11" value="1" aria-label="Col Bottom Right"></div></td></tr>
 </tbody>
-</table>
+</table></div>
 <div class="ms" id="p1Ms"></div>
 <div class="split2">
 <div>
@@ -773,7 +773,8 @@ aside.sidebar p:last-child{margin-bottom:0}
 <h3>Learning, markets and real players</h3>
 <p>The biggest practical surprise came from learning. Players who simply avoid regret (making sure that, looking back, no fixed strategy would have done much better) drive the long-run frequency of play toward a <b>coarse correlated equilibrium</b>, where each player does at least as well as any single fixed strategy chosen upfront even if they ignore signals. Sergiu Hart and Andreu Mas-Colell showed in 2000 that a slightly stronger rule, regret matching, reaches correlated equilibrium, and in two-player zero-sum games the average of no-regret play converges to the minimax solution.</p>
 <p>Martin Zinkevich and colleagues extended regret minimization to poker's hidden cards in 2007 as counterfactual regret minimization. That line led to Libratus, which beat four top professionals over 120,000 hands of heads-up no-limit Hold'em in January 2017, and Pluribus, which beat elite players at six-player Hold'em in 2019. Pluribus has no equilibrium guarantee, since six-player poker is not zero-sum between two sides, and it won anyway.</p>
-<p>Game theory also started building institutions. Stable matching grew from Gale and Shapley's 1962 deferred-acceptance algorithm to Alvin Roth's redesigns of medical residency matching, school choice in New York and Boston, and kidney exchange. Paul Milgrom and Robert Wilson developed auction theory and invented new auction formats, used among other things to sell radio spectrum. Mechanism design turns dominant-strategy logic into an engineering tool: in a Vickrey second-price auction (where the winner pays the second-highest bid), bidding your true valuation dominates shading or bluffing, which is why variants of it power online ad auctions and cloud spot markets.</p>
+<p>Game theory also started building institutions. Stable matching grew from Gale and Shapley's 1962 deferred-acceptance algorithm to Alvin Roth's redesigns of medical residency matching, school choice in New York and Boston, and kidney exchange. Paul Milgrom and Robert Wilson developed auction theory and invented new auction formats, used among other things to sell radio spectrum.</p>
+<p>Mechanism design turns dominant-strategy logic into an engineering tool, and William Vickrey's 1961 second-price auction shows the arithmetic in miniature. Suppose an item is worth $100 to you and the highest competing bid is $80. In a standard first-price sealed auction, bidding your true $100 wins but leaves $0 surplus, so you are forced to guess rivals' bids and shade down (say to $85, netting $15 if you still win). In a Vickrey second-price auction, where the highest bidder wins and pays the second-highest bid, bidding your true $100 wins and pays $80 ($20 surplus). Underbidding to $75 loses a profitable $20 trade, while overbidding to $120 only changes the outcome if a rival bids above $100 (say $110), forcing you to pay $110 for a $100 item (a $10 loss). Truthful bidding weakly dominates every lie regardless of what anyone else bids, which is why generalized variants power online ad auctions and cloud spot markets.</p>
 <p>And economists kept checking theory against people. In the <b>ultimatum game</b>, first run by Werner Güth and colleagues in 1982, one player proposes a split and the other accepts or both get nothing. Theory says offer the minimum, but student proposers typically offer 40 to 50%, and in Joseph Henrich's study of 15 small-scale societies even the stingiest group's average offer was above a quarter of the pie.</p>
 <p>In Rosemarie Nagel's 1995 "guess two-thirds of the average" experiments, guesses cluster where one or two steps of reasoning would put them, far from the equilibrium of zero, which inspired <b>level-k</b> and cognitive-hierarchy models. Richard McKelvey and Thomas Palfrey's <b>quantal response equilibrium</b> (1995) keeps the equilibrium logic but lets players choose better options more often rather than always.</p>
 <aside class="sidebar" aria-label="Key terms">
@@ -932,7 +933,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <li><a href="https://collections.lib.utah.edu/dl_files/ca/98/ca984df92c572134e7bc40ed50392adc4a2c28db.pdf">Henrich et al. (2001), In Search of Homo Economicus, AER 91(2):73-78</a></li>
 <li>Nagel (1995), Unraveling in Guessing Games, AER 85:1313-1326; McKelvey and Palfrey (1995), Quantal Response Equilibria for Normal Form Games, GEB 10:6-38</li>
 </ol>
-<p class="verified">Last verified: December 4, 2026. Every tool runs in your browser with a fixed random seed, so the same settings give the same results, and the math behind each one was checked in code before publishing: the 2×2 equilibria against hand-solved games, the LP solver against known game values, the replicator dynamics against V/C, the zero-determinant lines against hundreds of random opponents, and the tournaments for reproducibility. Interpretive or contested claims carry a flag.</p>
+<p class="verified">Last verified: December 9, 2026. Every tool runs in your browser with a fixed random seed, so the same settings give the same results, and the math behind each one was checked in code before publishing: the 2×2 equilibria against hand-solved games, the LP solver against known game values, the replicator dynamics against V/C, the zero-determinant lines against hundreds of random opponents, and the tournaments for reproducibility. Interpretive or contested claims carry a flag.</p>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -1030,37 +1031,44 @@ function drawHero(){
   const hist=simHeroPop(S,T,1950);
   const fin=hist[hist.length-1];
 
-  // Left: (S, T) map
+  // Left: (S, T) map (build static background once and move #hDot in place so keyboard focus persists)
   const W=320, H=256, L=38, R=14, TP=14, BT=30;
   const xOf=v=>L+(v+1)/2*(W-L-R), yOf=v=>H-BT-(v/2)*(H-TP-BT);
   const x0=xOf(0), y1=yOf(1), px=xOf(S), py=yOf(T);
-  $('hMap').setAttribute('viewBox',`0 0 ${W} ${H}`);
-  $('hMap').innerHTML=`
-    <rect x="${L}" y="${TP}" width="${x0-L}" height="${y1-TP}" fill="${C.c2}" fill-opacity="0.14"/>
-    <rect x="${x0}" y="${TP}" width="${W-R-x0}" height="${y1-TP}" fill="${C.c4}" fill-opacity="0.16"/>
-    <rect x="${L}" y="${y1}" width="${x0-L}" height="${H-BT-y1}" fill="${C.c5}" fill-opacity="0.11"/>
-    <rect x="${x0}" y="${y1}" width="${W-R-x0}" height="${H-BT-y1}" fill="${C.c3}" fill-opacity="0.15"/>
-    <line x1="${x0}" y1="${TP}" x2="${x0}" y2="${H-BT}" stroke="${C.ink}" stroke-width="1.2" opacity="0.45"/>
-    <line x1="${L}" y1="${y1}" x2="${W-R}" y2="${y1}" stroke="${C.ink}" stroke-width="1.2" opacity="0.45"/>
-    <line x1="${xOf(0)}" y1="${yOf(2)}" x2="${xOf(1)}" y2="${yOf(1)}" stroke="${C.indigo}" stroke-width="1.5" stroke-dasharray="4 3"/>
-    <line x1="${xOf(-1)}" y1="${yOf(0)}" x2="${xOf(0)}" y2="${yOf(1)}" stroke="${C.ink}" stroke-width="1.2" stroke-dasharray="2 3" opacity="0.6"/>
-    <rect x="${L}" y="${TP}" width="${W-L-R}" height="${H-TP-BT}" fill="none" stroke="${C.line}"/>
-    <text x="${(L+x0)/2}" y="${TP+20}" text-anchor="middle" class="k" style="font-size:11.5px;fill:${C.terra}">Prisoner's</text>
-    <text x="${(L+x0)/2}" y="${TP+33}" text-anchor="middle" class="k" style="font-size:11.5px;fill:${C.terra}">Dilemma</text>
-    <text x="${(x0+W-R)/2}" y="${TP+20}" text-anchor="middle" class="k" style="font-size:11.5px;fill:${C.ochre}">Snowdrift /</text>
-    <text x="${(x0+W-R)/2}" y="${TP+33}" text-anchor="middle" class="k" style="font-size:11.5px;fill:${C.ochre}">Hawk-Dove</text>
-    <text x="${(L+x0)/2}" y="${H-BT-16}" text-anchor="middle" class="k" style="font-size:11.5px;fill:#7b2b65">Stag Hunt</text>
-    <text x="${(x0+W-R)/2}" y="${H-BT-16}" text-anchor="middle" class="k" style="font-size:11.5px;fill:${C.teal}">Harmony</text>
-    <text x="${L}" y="${H-BT+14}" text-anchor="middle" class="n">−1</text>
-    <text x="${x0}" y="${H-BT+14}" text-anchor="middle" class="n">0</text>
-    <text x="${W-R}" y="${H-BT+14}" text-anchor="middle" class="n">+1</text>
-    <text x="${(L+W-R)/2}" y="${H-4}" text-anchor="middle" style="font-size:11.5px">S (sucker's payoff)</text>
-    <text x="${L-6}" y="${yOf(0)+4}" text-anchor="end" class="n">0</text>
-    <text x="${L-6}" y="${y1+4}" text-anchor="end" class="n">1</text>
-    <text x="${L-6}" y="${yOf(2)+4}" text-anchor="end" class="n">2</text>
-    <text x="12" y="${(TP+H-BT)/2}" text-anchor="middle" transform="rotate(-90 12 ${(TP+H-BT)/2})" style="font-size:11.5px">T (temptation)</text>
-    <circle id="hDot" class="drag-dot" tabindex="0" role="slider" aria-label="Game point on S-T plane" cx="${px}" cy="${py}" r="8" fill="${C.indigo}" stroke="#fff" stroke-width="2.5"/>
-  `;
+  const hMap=$('hMap');
+  if(!$('hDot')){
+    hMap.setAttribute('viewBox',`0 0 ${W} ${H}`);
+    hMap.innerHTML=`
+      <rect x="${L}" y="${TP}" width="${x0-L}" height="${y1-TP}" fill="${C.c2}" fill-opacity="0.14"/>
+      <rect x="${x0}" y="${TP}" width="${W-R-x0}" height="${y1-TP}" fill="${C.c4}" fill-opacity="0.16"/>
+      <rect x="${L}" y="${y1}" width="${x0-L}" height="${H-BT-y1}" fill="${C.c5}" fill-opacity="0.11"/>
+      <rect x="${x0}" y="${y1}" width="${W-R-x0}" height="${H-BT-y1}" fill="${C.c3}" fill-opacity="0.15"/>
+      <line x1="${x0}" y1="${TP}" x2="${x0}" y2="${H-BT}" stroke="${C.ink}" stroke-width="1.2" opacity="0.45"/>
+      <line x1="${L}" y1="${y1}" x2="${W-R}" y2="${y1}" stroke="${C.ink}" stroke-width="1.2" opacity="0.45"/>
+      <line x1="${xOf(0)}" y1="${yOf(2)}" x2="${xOf(1)}" y2="${yOf(1)}" stroke="${C.indigo}" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <line x1="${xOf(-1)}" y1="${yOf(0)}" x2="${xOf(0)}" y2="${yOf(1)}" stroke="${C.ink}" stroke-width="1.2" stroke-dasharray="2 3" opacity="0.6"/>
+      <rect x="${L}" y="${TP}" width="${W-L-R}" height="${H-TP-BT}" fill="none" stroke="${C.line}"/>
+      <text x="${(L+x0)/2}" y="${TP+20}" text-anchor="middle" class="k" style="font-size:11.5px;fill:${C.terra}">Prisoner's</text>
+      <text x="${(L+x0)/2}" y="${TP+33}" text-anchor="middle" class="k" style="font-size:11.5px;fill:${C.terra}">Dilemma</text>
+      <text x="${(x0+W-R)/2}" y="${TP+20}" text-anchor="middle" class="k" style="font-size:11.5px;fill:${C.ochre}">Snowdrift /</text>
+      <text x="${(x0+W-R)/2}" y="${TP+33}" text-anchor="middle" class="k" style="font-size:11.5px;fill:${C.ochre}">Hawk-Dove</text>
+      <text x="${(L+x0)/2}" y="${H-BT-16}" text-anchor="middle" class="k" style="font-size:11.5px;fill:#7b2b65">Stag Hunt</text>
+      <text x="${(x0+W-R)/2}" y="${H-BT-16}" text-anchor="middle" class="k" style="font-size:11.5px;fill:${C.teal}">Harmony</text>
+      <text x="${L}" y="${H-BT+14}" text-anchor="middle" class="n">−1</text>
+      <text x="${x0}" y="${H-BT+14}" text-anchor="middle" class="n">0</text>
+      <text x="${W-R}" y="${H-BT+14}" text-anchor="middle" class="n">+1</text>
+      <text x="${(L+W-R)/2}" y="${H-4}" text-anchor="middle" style="font-size:11.5px">S (sucker's payoff)</text>
+      <text x="${L-6}" y="${yOf(0)+4}" text-anchor="end" class="n">0</text>
+      <text x="${L-6}" y="${y1+4}" text-anchor="end" class="n">1</text>
+      <text x="${L-6}" y="${yOf(2)+4}" text-anchor="end" class="n">2</text>
+      <text x="12" y="${(TP+H-BT)/2}" text-anchor="middle" transform="rotate(-90 12 ${(TP+H-BT)/2})" style="font-size:11.5px">T (temptation)</text>
+      <circle id="hDot" class="drag-dot" tabindex="0" role="slider" aria-label="Game point on S-T plane" cx="${px}" cy="${py}" r="8" fill="${C.indigo}" stroke="#fff" stroke-width="2.5"/>
+    `;
+  }
+  const hDot=$('hDot');
+  hDot.setAttribute('cx',px.toFixed(2));
+  hDot.setAttribute('cy',py.toFixed(2));
+  hDot.setAttribute('aria-valuetext',`${name}, S = ${S.toFixed(2)}, T = ${T.toFixed(2)}`);
 
   // Right: 160-player trajectory
   const SW=520, SH=256, SL=44, SR=16, ST=24, SB=32;
@@ -1093,10 +1101,21 @@ function wirePlaneDrag(svgId, bounds, onChange){
   const svg=$(svgId);
   let dragging=false;
   function pt(e){
-    const rect=svg.getBoundingClientRect();
-    const vb=svg.viewBox.baseVal;
-    const x=(e.clientX-rect.left)/rect.width*vb.width;
-    const y=(e.clientY-rect.top)/rect.height*vb.height;
+    const ctm=svg.getScreenCTM();
+    let x, y;
+    if(ctm){
+      const p=svg.createSVGPoint();
+      p.x=e.clientX; p.y=e.clientY;
+      const loc=p.matrixTransform(ctm.inverse());
+      x=loc.x; y=loc.y;
+    } else {
+      const rect=svg.getBoundingClientRect();
+      const vb=svg.viewBox.baseVal;
+      const sc=Math.min(rect.width/vb.width, rect.height/vb.height);
+      const ox=(rect.width-vb.width*sc)/2, oy=(rect.height-vb.height*sc)/2;
+      x=(e.clientX-rect.left-ox)/sc;
+      y=(e.clientY-rect.top-oy)/sc;
+    }
     const S=clamp(-1+2*(x-bounds.L)/(bounds.W-bounds.L-bounds.R),-1,1);
     const T=clamp(2*(1-(y-bounds.TP)/(bounds.H-bounds.TP-bounds.BT)),0,2);
     onChange(Math.round(S*50)/50, Math.round(T*50)/50);
@@ -1142,15 +1161,17 @@ const P1_LABELS={
   bos:['Opera','Football'],
   mp:['Heads','Tails']
 };
+let p1RowNames=['Cooperate','Defect'], p1ColNames=['Cooperate','Defect'];
 function setP1Headers(pair){
-  const [a,b]=pair||['Top','Bottom'];
-  const [c,d]=pair||['Left','Right'];
-  $('p1R0').textContent=`Row: ${a} (p)`;
-  $('p1R1').textContent=`Row: ${b} (1−p)`;
-  $('p1C0').textContent=`Col: ${c} (q)`;
-  $('p1C1').textContent=`Col: ${d} (1−q)`;
+  const r=pair||['Top','Bottom'];
+  const c=pair||['Left','Right'];
+  p1RowNames=r.slice(); p1ColNames=c.slice();
+  $('p1R0').textContent=`Row: ${r[0]} (p)`;
+  $('p1R1').textContent=`Row: ${r[1]} (1−p)`;
+  $('p1C0').textContent=`Col: ${c[0]} (q)`;
+  $('p1C1').textContent=`Col: ${c[1]} (1−q)`;
 }
-function analyze2x2(r00,r01,r10,r11,c00,c01,c10,c11){
+function analyze2x2(r00,r01,r10,r11,c00,c01,c10,c11,rNames=['Top','Bottom'],cNames=['Left','Right']){
   const R=[[r00,r01],[r10,r11]], Co=[[c00,c01],[c10,c11]];
   const pure=[];
   for(let i=0;i<2;i++) for(let j=0;j<2;j++){
@@ -1159,14 +1180,14 @@ function analyze2x2(r00,r01,r10,r11,c00,c01,c10,c11){
   const ties=(r00===r10)||(r01===r11)||(c00===c01)||(c10===c11);
   // Dominance
   let domR='None', domC='None';
-  if(r00>r10 && r01>r11) domR='Top (strict)';
-  else if(r10>r00 && r11>r01) domR='Bottom (strict)';
-  else if(r00>=r10 && r01>=r11 && (r00>r10||r01>r11)) domR='Top (weak)';
-  else if(r10>=r00 && r11>=r01 && (r10>r00||r11>r01)) domR='Bottom (weak)';
-  if(c00>c01 && c10>c11) domC='Left (strict)';
-  else if(c01>c00 && c11>c10) domC='Right (strict)';
-  else if(c00>=c01 && c10>=c11 && (c00>c01||c10>c11)) domC='Left (weak)';
-  else if(c01>=c00 && c11>=c10 && (c01>c00||c11>c10)) domC='Right (weak)';
+  if(r00>r10 && r01>r11) domR=`${rNames[0]} (strict)`;
+  else if(r10>r00 && r11>r01) domR=`${rNames[1]} (strict)`;
+  else if(r00>=r10 && r01>=r11 && (r00>r10||r01>r11)) domR=`${rNames[0]} (weak)`;
+  else if(r10>=r00 && r11>=r01 && (r10>r00||r11>r01)) domR=`${rNames[1]} (weak)`;
+  if(c00>c01 && c10>c11) domC=`${cNames[0]} (strict)`;
+  else if(c01>c00 && c11>c10) domC=`${cNames[1]} (strict)`;
+  else if(c00>=c01 && c10>=c11 && (c00>c01||c10>c11)) domC=`${cNames[0]} (weak)`;
+  else if(c01>=c00 && c11>=c10 && (c01>c00||c11>c10)) domC=`${cNames[1]} (weak)`;
   // Mixed NE
   const dR=(r00-r01-r10+r11), dC=(c00-c01-c10+c11);
   const q=Math.abs(dR)>1e-12 ? (r11-r01)/dR : NaN;
@@ -1177,29 +1198,29 @@ function analyze2x2(r00,r01,r10,r11,c00,c01,c10,c11){
 
 function drawP1(){
   const vals=['r00','r01','r10','r11','c00','c01','c10','c11'].map(id=>parseFloat($(id).value)||0);
-  const res=analyze2x2(...vals);
-  const rNames=['Top','Bottom'], cNames=['Left','Right'];
+  const rNames=p1RowNames, cNames=p1ColNames;
+  const res=analyze2x2(...vals,rNames,cNames);
   const pureTxt=res.pure.length ? res.pure.map(([i,j])=>`(${rNames[i]}, ${cNames[j]})`).join(', ') : 'None';
   const mixTxt=res.hasMixed ? `p=${fmt(res.p*100,1)}%, q=${fmt(res.q*100,1)}%` : (res.ties ? 'Ties (continuum possible)' : 'None');
   ms('p1Ms',[
     [pureTxt,'Pure Nash equilibria'],
-    [mixTxt,'Mixed Nash: p = P(Top), q = P(Left)'],
+    [mixTxt,`Mixed Nash: p = P(${rNames[0]}), q = P(${cNames[0]})`],
     [res.domR,'Row dominance'],
     [res.domC,'Col dominance']
   ]);
 
   // SVG 1: Best-response arrows
-  const W=260, H=200, X=[72,188], Y=[62,148];
+  const W=280, H=200, X=[104,216], Y=[62,148];
   const isPure=(i,j)=>res.pure.some(([a,b])=>a===i&&b===j);
   let out=`<defs>
     <marker id="arR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L9 5L0 9Z" fill="${C.c1}"/></marker>
     <marker id="arC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L9 5L0 9Z" fill="${C.c2}"/></marker>
   </defs>`;
-  out+=`<text x="${X[0]}" y="18" text-anchor="middle" class="n">Left</text><text x="${X[1]}" y="18" text-anchor="middle" class="n">Right</text>`;
-  out+=`<text x="14" y="${Y[0]+4}" text-anchor="middle" class="n">T</text><text x="14" y="${Y[1]+4}" text-anchor="middle" class="n">B</text>`;
+  out+=`<text x="${X[0]}" y="18" text-anchor="middle" class="n" style="font-size:10.5px">${cNames[0]}</text><text x="${X[1]}" y="18" text-anchor="middle" class="n" style="font-size:10.5px">${cNames[1]}</text>`;
+  out+=`<text x="56" y="${Y[0]+4}" text-anchor="end" class="n" style="font-size:10.5px">${rNames[0]}</text><text x="56" y="${Y[1]+4}" text-anchor="end" class="n" style="font-size:10.5px">${rNames[1]}</text>`;
   for(let i=0;i<2;i++) for(let j=0;j<2;j++){
     const cx=X[j], cy=Y[i], ring=isPure(i,j);
-    out+=`<rect x="${cx-44}" y="${cy-26}" width="88" height="52" rx="10" fill="${ring?'#eef7f7':C.paper}" stroke="${ring?C.teal:C.line}" stroke-width="${ring?2.6:1}"/>`;
+    out+=`<rect x="${cx-42}" y="${cy-26}" width="84" height="52" rx="10" fill="${ring?'#eef7f7':C.paper}" stroke="${ring?C.teal:C.line}" stroke-width="${ring?2.6:1}"/>`;
     out+=`<text x="${cx}" y="${cy+5}" text-anchor="middle" class="n" style="font-size:14px"><tspan fill="${C.c1}" font-weight="700">${res.R[i][j]}</tspan><tspan fill="${C.muted}"> , </tspan><tspan fill="${C.c2}" font-weight="700">${res.Co[i][j]}</tspan></text>`;
   }
   // Vertical arrows (row best response per col j)
@@ -1212,8 +1233,8 @@ function drawP1(){
   // Horizontal arrows (col best response per row i)
   for(let i=0;i<2;i++){
     const y=Y[i];
-    if(res.Co[i][0]>res.Co[i][1]) out+=`<line x1="${X[1]-46}" y1="${y}" x2="${X[0]+48}" y2="${y}" stroke="${C.c2}" stroke-width="2.2" marker-end="url(#arC)"/>`;
-    else if(res.Co[i][1]>res.Co[i][0]) out+=`<line x1="${X[0]+46}" y1="${y}" x2="${X[1]-48}" y2="${y}" stroke="${C.c2}" stroke-width="2.2" marker-end="url(#arC)"/>`;
+    if(res.Co[i][0]>res.Co[i][1]) out+=`<line x1="${X[1]-44}" y1="${y}" x2="${X[0]+46}" y2="${y}" stroke="${C.c2}" stroke-width="2.2" marker-end="url(#arC)"/>`;
+    else if(res.Co[i][1]>res.Co[i][0]) out+=`<line x1="${X[0]+44}" y1="${y}" x2="${X[1]-46}" y2="${y}" stroke="${C.c2}" stroke-width="2.2" marker-end="url(#arC)"/>`;
     else out+=`<text x="${(X[0]+X[1])/2}" y="${y+4}" text-anchor="middle" class="n" style="fill:${C.c2}">tie</text>`;
   }
   $('p1Arr').setAttribute('viewBox',`0 0 ${W} ${H}`);
@@ -1274,10 +1295,10 @@ function drawP1(){
     ${brPathRow()}${brPathCol()}${dots}
     <text x="${BL}" y="${BH-BB+14}" text-anchor="middle" class="n">0</text>
     <text x="${BW-BR}" y="${BH-BB+14}" text-anchor="middle" class="n">1</text>
-    <text x="${(BL+BW-BR)/2}" y="${BH-6}" text-anchor="middle" style="font-size:11px">q = P(Col plays Left)</text>
+    <text x="${(BL+BW-BR)/2}" y="${BH-6}" text-anchor="middle" style="font-size:11px">q = P(Col plays ${cNames[0]})</text>
     <text x="${BL-6}" y="${by(0)+4}" text-anchor="end" class="n">0</text>
     <text x="${BL-6}" y="${by(1)+4}" text-anchor="end" class="n">1</text>
-    <text x="12" y="${(BT+BH-BB)/2}" text-anchor="middle" transform="rotate(-90 12 ${(BT+BH-BB)/2})" style="font-size:11px">p = P(Top)</text>
+    <text x="12" y="${(BT+BH-BB)/2}" text-anchor="middle" transform="rotate(-90 12 ${(BT+BH-BB)/2})" style="font-size:11px">p = P(${rNames[0]})</text>
   `;
 }
 
@@ -1345,27 +1366,34 @@ function drawP2(){
   const W=440, H=300, L=44, R=18, TP=16, BT=34;
   const xOf=v=>L+(v+1)/2*(W-L-R), yOf=v=>H-BT-(v/2)*(H-TP-BT);
   const x0=xOf(0), y1=yOf(1);
-  $('p2Svg').setAttribute('viewBox',`0 0 ${W} ${H}`);
-  $('p2Svg').innerHTML=`
-    <rect x="${L}" y="${TP}" width="${W-L-R}" height="${H-TP-BT}" fill="none" stroke="${C.line}"/>
-    <line x1="${x0}" y1="${TP}" x2="${x0}" y2="${H-BT}" stroke="${C.ink}" stroke-width="1.3" opacity="0.5"/>
-    <line x1="${L}" y1="${y1}" x2="${W-R}" y2="${y1}" stroke="${C.ink}" stroke-width="1.3" opacity="0.5"/>
-    <line x1="${xOf(0)}" y1="${yOf(2)}" x2="${xOf(1)}" y2="${yOf(1)}" stroke="${C.indigo}" stroke-width="2" stroke-dasharray="6 4"/>
-    <line x1="${xOf(-1)}" y1="${yOf(0)}" x2="${xOf(0)}" y2="${yOf(1)}" stroke="${C.ink}" stroke-width="1.7" stroke-dasharray="3 4"/>
-    <text x="${(L+x0)/2}" y="${TP+24}" text-anchor="middle" class="k" style="fill:${C.terra}">Prisoner's Dilemma</text>
-    <text x="${(x0+W-R)/2}" y="${TP+24}" text-anchor="middle" class="k" style="fill:${C.ochre}">Snowdrift / Hawk-Dove</text>
-    <text x="${(L+x0)/2}" y="${H-BT-16}" text-anchor="middle" class="k">Stag Hunt</text>
-    <text x="${(x0+W-R)/2}" y="${H-BT-16}" text-anchor="middle" class="k" style="fill:${C.teal}">Harmony</text>
-    <text x="${L}" y="${H-BT+15}" text-anchor="middle" class="n">−1</text>
-    <text x="${x0}" y="${H-BT+15}" text-anchor="middle" class="n">0</text>
-    <text x="${W-R}" y="${H-BT+15}" text-anchor="middle" class="n">+1</text>
-    <text x="${(L+W-R)/2}" y="${H-4}" text-anchor="middle">S (sucker's payoff)</text>
-    <text x="${L-7}" y="${yOf(0)+4}" text-anchor="end" class="n">0</text>
-    <text x="${L-7}" y="${y1+4}" text-anchor="end" class="n">1</text>
-    <text x="${L-7}" y="${yOf(2)+4}" text-anchor="end" class="n">2</text>
-    <text x="13" y="${(TP+H-BT)/2}" text-anchor="middle" transform="rotate(-90 13 ${(TP+H-BT)/2})">T (temptation)</text>
-    <circle class="drag-dot" tabindex="0" role="slider" aria-label="Point on S-T game map" cx="${xOf(S)}" cy="${yOf(T)}" r="8.5" fill="${C.indigo}" stroke="#fff" stroke-width="2.5"/>
-  `;
+  const p2Svg=$('p2Svg');
+  if(!$('p2Dot')){
+    p2Svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+    p2Svg.innerHTML=`
+      <rect x="${L}" y="${TP}" width="${W-L-R}" height="${H-TP-BT}" fill="none" stroke="${C.line}"/>
+      <line x1="${x0}" y1="${TP}" x2="${x0}" y2="${H-BT}" stroke="${C.ink}" stroke-width="1.3" opacity="0.5"/>
+      <line x1="${L}" y1="${y1}" x2="${W-R}" y2="${y1}" stroke="${C.ink}" stroke-width="1.3" opacity="0.5"/>
+      <line x1="${xOf(0)}" y1="${yOf(2)}" x2="${xOf(1)}" y2="${yOf(1)}" stroke="${C.indigo}" stroke-width="2" stroke-dasharray="6 4"/>
+      <line x1="${xOf(-1)}" y1="${yOf(0)}" x2="${xOf(0)}" y2="${yOf(1)}" stroke="${C.ink}" stroke-width="1.7" stroke-dasharray="3 4"/>
+      <text x="${(L+x0)/2}" y="${TP+24}" text-anchor="middle" class="k" style="fill:${C.terra}">Prisoner's Dilemma</text>
+      <text x="${(x0+W-R)/2}" y="${TP+24}" text-anchor="middle" class="k" style="fill:${C.ochre}">Snowdrift / Hawk-Dove</text>
+      <text x="${(L+x0)/2}" y="${H-BT-16}" text-anchor="middle" class="k">Stag Hunt</text>
+      <text x="${(x0+W-R)/2}" y="${H-BT-16}" text-anchor="middle" class="k" style="fill:${C.teal}">Harmony</text>
+      <text x="${L}" y="${H-BT+15}" text-anchor="middle" class="n">−1</text>
+      <text x="${x0}" y="${H-BT+15}" text-anchor="middle" class="n">0</text>
+      <text x="${W-R}" y="${H-BT+15}" text-anchor="middle" class="n">+1</text>
+      <text x="${(L+W-R)/2}" y="${H-4}" text-anchor="middle">S (sucker's payoff)</text>
+      <text x="${L-7}" y="${yOf(0)+4}" text-anchor="end" class="n">0</text>
+      <text x="${L-7}" y="${y1+4}" text-anchor="end" class="n">1</text>
+      <text x="${L-7}" y="${yOf(2)+4}" text-anchor="end" class="n">2</text>
+      <text x="13" y="${(TP+H-BT)/2}" text-anchor="middle" transform="rotate(-90 13 ${(TP+H-BT)/2})">T (temptation)</text>
+      <circle id="p2Dot" class="drag-dot" tabindex="0" role="slider" aria-label="Point on S-T game map" cx="${xOf(S)}" cy="${yOf(T)}" r="8.5" fill="${C.indigo}" stroke="#fff" stroke-width="2.5"/>
+    `;
+  }
+  const p2Dot=$('p2Dot');
+  p2Dot.setAttribute('cx',xOf(S).toFixed(2));
+  p2Dot.setAttribute('cy',yOf(T).toFixed(2));
+  p2Dot.setAttribute('aria-valuetext',`${name}, S = ${S.toFixed(2)}, T = ${T.toFixed(2)}`);
 
   // 1D phase line
   const PW=440, PH=92, PL=32, PR=32, py=46;
@@ -2327,7 +2355,14 @@ function drawP11(){
   $('p11GO').textContent=g.toFixed(2);
   $('p11Big').textContent=`γ = ${g.toFixed(2)}`;
   const g1=Math.asin(Math.sqrt(1/5)), g2=Math.asin(Math.sqrt(2/5));
-  $('p11Tag').textContent=g<0.02?'classical game (no entanglement)':(g>1.55?'maximal entanglement':(g<g1?'(D, D) equilibrium regime':(g<g2?'transition: neither (D, D) nor (Q, Q)':'(Q, Q) equilibrium in restricted set')));
+  let p11TagTxt;
+  if(g<0.02) p11TagTxt='classical game (no entanglement)';
+  else if(p11FullMode) p11TagTxt=g>1.55?'maximal entanglement: no pure equilibrium in full SU(2)':'full SU(2): neither (D, D) nor (Q, Q) holds';
+  else if(g>1.55) p11TagTxt='maximal entanglement: (Q, Q) equilibrium in restricted set';
+  else if(g<g1) p11TagTxt='(D, D) equilibrium regime';
+  else if(g<g2) p11TagTxt='transition: neither (D, D) nor (Q, Q)';
+  else p11TagTxt='(Q, Q) equilibrium in restricted set';
+  $('p11Tag').textContent=p11TagTxt;
 
   // Exact best replies at current g
   const brQr=Math.max(3, 5*Math.cos(g)*Math.cos(g));

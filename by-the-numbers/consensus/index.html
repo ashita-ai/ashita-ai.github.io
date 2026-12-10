@@ -106,6 +106,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--indigo);cursor:point
 button,select{font:500 14px Inter,sans-serif;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
 button:hover{border-color:var(--indigo)}
 button[aria-pressed=true]{border-color:var(--indigo);background:color-mix(in srgb,var(--indigo) 10%,var(--paper));box-shadow:inset 0 0 0 1px var(--indigo);color:var(--ink);font-weight:600}
+button:disabled{opacity:.45;cursor:not-allowed}
 .chk{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);margin:6px 0;cursor:pointer}
 .chk input{width:17px;height:17px;accent-color:var(--terra-t);cursor:pointer}
 .fig{position:relative;min-height:230px;margin-top:10px}
@@ -548,7 +549,7 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
 </div></details>
 
 <details class="aside"><summary>Practitioner note: why linearizable reads are not free</summary><div>
-<p>Reading from a leader's local memory is unsafe by default: a partitioned leader (like S5 on the minority side in the simulator) does not yet know a new majority deposed it and will serve stale state. Production Raft stores pay one of two prices for linearizable reads. First, <b>ReadIndex</b> (the etcd default): the leader records its commit index and confirms via one heartbeat round trip to a majority that it still holds office, costing a network RTT but no disk log write. Second, <b>leader leases</b> (CockroachDB, Spanner, Chubby): followers promise not to elect a rival for a fixed lease window so the leader can read locally at zero network RTT, trading a bounded clock-drift assumption for read speed. Reading directly from a follower or Postgres read replica skips both checks and returns sub-millisecond reads that may lag the latest commit.</p>
+<p>Reading from a leader's local memory is unsafe by default: a partitioned leader (like the isolated leader on the minority side in the simulator) does not yet know a new majority deposed it and will serve stale state. Production Raft stores pay one of two prices for linearizable reads. First, <b>ReadIndex</b> (the etcd default): the leader records its commit index and confirms via one heartbeat round trip to a majority that it still holds office, costing a network RTT but no disk log write. Second, <b>leader leases</b> (CockroachDB, Spanner, Chubby): followers promise not to elect a rival for a fixed lease window so the leader can read locally at zero network RTT, trading a bounded clock-drift assumption for read speed. Reading directly from a follower or Postgres read replica skips both checks and returns sub-millisecond reads that may lag the latest commit.</p>
 </div></details>
 
 <details class="aside"><summary>Aside: where 1 &minus; (1 &minus; d/w)<sup>m</sup> comes from</summary><div>
@@ -643,7 +644,7 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
 <p class="part">Part 8</p>
 <h2>When nodes lie: one traitor costs a fourth machine</h2>
 <p>While designing fault-tolerant flight computers for SRI's SIFT aircraft project, Lamport, Robert Shostak and Marshall Pease formulated agreement in the presence of arbitrary, even adversarial faults in their 1982 paper "The Byzantine Generals Problem." Unlike crash-stop machines that merely go silent, a Byzantine node can send conflicting values to different peers at the same time.</p>
-<p>Its central result is that with only spoken messages, agreement is possible if and only if more than two-thirds of the generals are loyal. With three generals and one traitor there is no solution. A loyal lieutenant who hears "attack" from the commander and "the commander told me retreat" from the other lieutenant cannot tell which of the two is lying, and the traitor can arrange things so the two loyal generals act differently. Each extra traitor needs three more generals to outvote, which gives 3f + 1. The paper also showed that unforgeable signatures change the picture completely, allowing a solution with any number of traitors, which is why so much modern Byzantine work leans on cryptography.</p>
+<p>Its central result is that with only spoken messages, agreement is possible if and only if more than two-thirds of the generals are loyal. With three generals and one traitor there is no solution. A loyal lieutenant who hears "attack" from the commander and "the commander told me retreat" from the other lieutenant cannot tell which of the two is lying, and the traitor can arrange things so the two loyal generals act differently. Each extra traitor needs three more generals to outvote, which gives 3f + 1. The paper also showed that unforgeable signatures allow a solution with any number of traitors, provided the network is synchronous with a known upper bound on message delay so silence can be detected as a fault. Under partial synchrony or asynchrony, signatures prevent forgery and equivocation without escaping the 3f + 1 bound, which is why systems like PBFT, Tendermint and HotStuff still require 3f + 1 replicas.</p>
 <p>For seventeen years Byzantine tolerance looked too slow to use. Then Miguel Castro and Barbara Liskov presented Practical Byzantine Fault Tolerance at OSDI in 1999. PBFT runs with 3f + 1 replicas, works in an asynchronous network for safety, and orders each request in three phases where replicas broadcast to each other, roughly 2n<sup>2</sup> messages per decision against about 2n for Raft. Their replicated NFS server ran only 3% slower than an unreplicated one. The quadratic messaging is the reason PBFT-style systems stay small. The adversary in these protocols is a player choosing the worst possible move, which is the game-theoretic way of seeing the problem in <a href="/by-the-numbers/game-theory/">Game Theory by the Numbers</a>.</p>
 <p>In October 2008 a paper signed Satoshi Nakamoto replaced voting by identity with voting by computation. Anyone can join; the chain with the most accumulated proof-of-work wins; and agreement becomes a matter of probability rather than certainty. The paper's section 11 computes the chance that an attacker holding a share q of the hashing power, starting z blocks behind, ever catches up. The answer falls off exponentially in z, like a gambler with a losing edge trying to win back a deficit.</p>
 <p>The same arithmetic is behind the habit of waiting for six confirmations. At q = 0.1, Nakamoto's table gives 0.024% after six blocks. In 2017 Cyril Grunspan and Ricardo P&eacute;rez-Marco showed that his model was slightly optimistic, because it treats the honest miners' progress as exactly its average, and derived an exact formula that gives 0.059%, about 2.4 times higher. Under his own model five blocks push the risk below 0.1% at q = 0.1; the exact version needs six. Who first settled on six as the convention is folklore. <span class="flag">origin unclear</span></p>
@@ -807,20 +808,20 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
 <h2>Sources</h2>
 <ol class="src">
 <li><a href="https://lamport.azurewebsites.net/pubs/pubs.html">Leslie Lamport, The Writings of Leslie Lamport</a></li>
-<li>Lamport (1978), Time, Clocks, and the Ordering of Events in a Distributed System, <i>CACM</i> 21(7)</li>
+<li><a href="https://doi.org/10.1145/359545.359563">Lamport (1978), Time, Clocks, and the Ordering of Events in a Distributed System, <i>CACM</i> 21(7)</a></li>
 <li><a href="https://doi.org/10.1145/98163.98167">Schneider (1990), Implementing Fault-Tolerant Services Using the State Machine Approach: A Tutorial, <i>ACM Computing Surveys</i> 22(4):299-319</a></li>
 <li><a href="https://www.eecis.udel.edu/~mills/database/papers/ptti.pdf">Mills, precision synchronization papers</a> and <a href="https://ntp.org/ntpfaq/NTP-s-sw-clocks-quality">NTP FAQ on clock quality</a>; 78 ppm median from Mills, <i>Computer Network Time Synchronization</i> (CRC Press)</li>
 <li><a href="https://classpages.cselabs.umn.edu/Spring-2018/csci8980/Papers/Foundations/fidge.pdf">Fidge (1988), Timestamps in Message-Passing Systems That Preserve the Partial Ordering</a>; <a href="https://pages.cs.wisc.edu/~remzi/Classes/739/Fall2018/Papers/mattern89.pdf">Mattern (1988/1989), Virtual Time and Global States of Distributed Systems</a></li>
 <li><a href="https://web.eecs.umich.edu/~manosk/assets/papers/spanner.pdf">Corbett et al. (2012), Spanner: Google's Globally-Distributed Database, OSDI</a></li>
 <li><a href="https://blog.cloudflare.com/how-and-why-the-leap-second-affected-cloudflare-dns/">Cloudflare (2017), How and why the leap second affected Cloudflare DNS</a>; <a href="https://developers.google.com/time/smear">Google, Leap Smear</a></li>
 <li><a href="https://www.bipm.org/en/cgpm-2026">BIPM, 28th CGPM (2026), Resolution 5 on the continuity of UTC</a>; <a href="https://www.bipm.org/en/cgpm-2026/resolution-5">BIPM Resolution 5 (2026)</a></li>
-<li><a href="https://dsg.tuwien.ac.at/linksites/teaching/courses/AdvancedDistributedSystems/download/1975_Akkoyunlu,%20Ekanadham,%20Huber_Some%20constraints%20and%20tradeoffs%20in%20the%20design%20of%20network%20communications.pdf">Akkoyunlu, Ekanadham and Huber (1975), Some Constraints and Tradeoffs in the Design of Network Communications, SOSP</a>; Gray (1978), Notes on Data Base Operating Systems, LNCS 60</li>
+<li><a href="https://dsg.tuwien.ac.at/linksites/teaching/courses/AdvancedDistributedSystems/download/1975_Akkoyunlu,%20Ekanadham,%20Huber_Some%20constraints%20and%20tradeoffs%20in%20the%20design%20of%20network%20communications.pdf">Akkoyunlu, Ekanadham and Huber (1975), Some Constraints and Tradeoffs in the Design of Network Communications, SOSP</a>; <a href="https://doi.org/10.1007/3-540-08755-9_9">Gray (1978), Notes on Data Base Operating Systems, LNCS 60</a></li>
 <li><a href="https://groups.csail.mit.edu/tds/papers/Lynch/jacm85.pdf">Fischer, Lynch and Paterson (1985), Impossibility of Distributed Consensus with One Faulty Process, <i>JACM</i> 32(2):374-382</a></li>
 <li><a href="https://www.comp.nus.edu.sg/~gilbert/pubs/BrewersConjecture-SigAct.pdf">Gilbert and Lynch (2002), Brewer's Conjecture and the Feasibility of Consistent, Available, Partition-Tolerant Web Services, <i>SIGACT News</i> 33(2)</a></li>
 <li><a href="https://cs.umd.edu/~abadi/papers/abadi-pacelc.pdf">Abadi (2012), Consistency Tradeoffs in Modern Distributed Database System Design, <i>IEEE Computer</i> 45(2)</a></li>
 <li><a href="https://www.usenix.org/legacy/event/osdi06/tech/full_papers/burrows/burrows_html/">Burrows (2006), The Chubby Lock Service for Loosely-Coupled Distributed Systems, OSDI</a></li>
 <li><a href="https://research.google.com/archive/paxos_made_live.html">Chandra, Griesemer and Redstone (2007), Paxos Made Live, PODC</a></li>
-<li>Lamport (1998), The Part-Time Parliament, <i>ACM TOCS</i> 16(2):133-169; Lamport (2001), Paxos Made Simple, <i>ACM SIGACT News</i> 32(4):51-58</li>
+<li><a href="https://doi.org/10.1145/279227.279229">Lamport (1998), The Part-Time Parliament, <i>ACM TOCS</i> 16(2):133-169</a>; <a href="https://lamport.azurewebsites.net/pubs/paxos-simple.pdf">Lamport (2001), Paxos Made Simple, <i>ACM SIGACT News</i> 32(4):51-58</a></li>
 <li><a href="https://arxiv.org/abs/1608.06696">Howard, Malkhi and Spiegelman (2016), Flexible Paxos: Quorum Intersection Revisited, OPODIS</a></li>
 <li><a href="https://raft.github.io/raft.pdf">Ongaro and Ousterhout (2014), In Search of an Understandable Consensus Algorithm (extended version)</a>; <a href="https://raft.github.io/">raft.github.io</a></li>
 <li><a href="https://developer.hashicorp.com/consul/docs/v1.20.x/concept/consensus">Consul consensus documentation</a>; <a href="https://www.cockroachlabs.com/blog/scaling-raft/">Cockroach Labs, Scaling Raft</a>; <a href="https://www.pingcap.com/?p=751">PingCAP on TiKV's Raft</a></li>
@@ -831,14 +832,14 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
 <li><a href="https://bitcoin.org/bitcoin.pdf">Nakamoto (2008), Bitcoin: A Peer-to-Peer Electronic Cash System</a>, section 11</li>
 <li><a href="https://arxiv.org/abs/1702.02867">Grunspan and P&eacute;rez-Marco (2018), Double Spend Races, <i>IJTAF</i> 21(8)</a></li>
 <li><a href="https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html">Kleppmann (2016), How to do distributed locking</a></li>
-<li><a href="https://www.cs.columbia.edu/~wing/publications/HerlihyWing90.pdf">Herlihy and Wing (1990), Linearizability, <i>ACM TOPLAS</i> 12(3)</a>; Papadimitriou (1979), The Serializability of Concurrent Database Updates, <i>JACM</i> 26(4)</li>
+<li><a href="https://www.cs.columbia.edu/~wing/publications/HerlihyWing90.pdf">Herlihy and Wing (1990), Linearizability, <i>ACM TOPLAS</i> 12(3)</a>; <a href="https://doi.org/10.1145/322154.322158">Papadimitriou (1979), The Serializability of Concurrent Database Updates, <i>JACM</i> 26(4)</a></li>
 <li>Jepsen: <a href="https://jepsen.io/analyses/etcd-3.4.3">etcd 3.4.3 (2020)</a>, <a href="https://jepsen.io/analyses/postgresql-12.3">PostgreSQL 12.3 (2020)</a>, <a href="https://jepsen.io/analyses/redis-raft-1b3fbf6">Redis-Raft (2020)</a></li>
 <li><a href="https://www.cs.tufts.edu/~nr/cs257/archive/marc-shapiro/CRDTs_SSS-2011.pdf">Shapiro, Pregui&ccedil;a, Baquero and Zawirski (2011), Conflict-free Replicated Data Types, SSS</a></li>
 <li>PostgreSQL documentation: <a href="https://www.postgresql.org/docs/current/runtime-config-replication.html">replication settings</a> and <a href="https://www.postgresql.org/docs/current/warm-standby.html">synchronous replication</a>; <a href="https://www.postgresql.org/about/news/1786/">PostgreSQL 10 release announcement</a></li>
-<li>Ben-Or (1983), Another Advantage of Free Choice, PODC; Moraru, Andersen and Kaminsky (2013), There Is More Consensus in Egalitarian Parliaments, SOSP; Newcombe et al. (2015), How Amazon Web Services Uses Formal Methods, <i>CACM</i> 58(4); Wilcox et al. (2015), Verdi, PLDI; Hawblitzel et al. (2015), IronFleet, SOSP</li>
+<li><a href="https://doi.org/10.1145/800221.806707">Ben-Or (1983), Another Advantage of Free Choice, PODC</a>; <a href="https://doi.org/10.1145/2517349.2517350">Moraru, Andersen and Kaminsky (2013), There Is More Consensus in Egalitarian Parliaments, SOSP</a>; <a href="https://doi.org/10.1145/2699417">Newcombe et al. (2015), How Amazon Web Services Uses Formal Methods, <i>CACM</i> 58(4)</a>; <a href="https://doi.org/10.1145/2737924.2737958">Wilcox et al. (2015), Verdi, PLDI</a>; <a href="https://doi.org/10.1145/2815400.2815428">Hawblitzel et al. (2015), IronFleet, SOSP</a></li>
 <li><a href="https://www.oreilly.com/library/view/designing-data-intensive/9781098119058/">Kleppmann and Riccomini (2026), Designing Data-Intensive Applications, 2nd edition</a></li>
 </ol>
-<p class="verified">Last verified: December 5, 2026. Every tool runs in your browser from a fixed random seed, so the same settings give the same results. The math was checked in code before publishing: Nakamoto's formula against his published tables, the exact Grunspan&ndash;P&eacute;rez-Marco formula against the paper, availability against exact zone-failure sums, the split-vote formula against simulation, the single-decree Paxos core against thousands of random schedules with drops and restarts (never two values chosen), and the Raft core against randomized runs with crashes, restarts, partitions and message loss (zero safety violations). Contested or uncertain claims carry a flag.</p>
+<p class="verified">Last verified: December 9, 2026. Every tool runs in your browser from a fixed random seed, so the same settings give the same results. The math was checked in code before publishing: Nakamoto's formula against his published tables, the exact Grunspan&ndash;P&eacute;rez-Marco formula against the paper, availability against exact zone-failure sums, the split-vote formula against simulation, the single-decree Paxos core against thousands of random schedules with drops and restarts (never two values chosen), and the Raft core against randomized runs with crashes, restarts, partitions and message loss (zero safety violations). Contested or uncertain claims carry a flag.</p>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -946,7 +947,8 @@ function createRaft(opts){
     autoWriteMs:opts.autoWriteMs||0
   };
   let now=0, msgId=0, cmdSeq=0, nextWrite=cfg.autoWriteMs||1e12;
-  let partitioned=false;
+  let partitioned=false, partMinorityStart=3;
+  const minority=new Set();
   const leadersByTerm={};
   const committedHistory={};
   const safety={election:true,committed:true,matching:true};
@@ -954,13 +956,15 @@ function createRaft(opts){
 
   function randTimeout(){return cfg.tMin+rng()*cfg.tRange;}
   function randDelay(){return Math.max(1,cfg.delay*(1-cfg.jitter+2*cfg.jitter*rng()));}
-  function sameSide(a,b){return !partitioned || ((a<3)===(b<3));}
+  function sameSide(a,b){return !partitioned || (minority.has(a)===minority.has(b));}
 
   function reset(seed){
     rng=mkRng(seed||opts.seed||42);
     now=0; msgId=0; cmdSeq=0;
     nextWrite=cfg.autoWriteMs?cfg.autoWriteMs:1e12;
     partitioned=false;
+    minority.clear();
+    partMinorityStart=3;
     for(const k in leadersByTerm) delete leadersByTerm[k];
     for(const k in committedHistory) delete committedHistory[k];
     safety.election=true; safety.committed=true; safety.matching=true;
@@ -1026,7 +1030,7 @@ function createRaft(opts){
     leadersByTerm[nd.term]=nd.id;
     nd.log.push({term:nd.term,cmd:'\u2205',noop:true});
     for(let j=0;j<N;j++){
-      nd.nextIndex[j]=nd.log.length;
+      nd.nextIndex[j]=nd.log.length-1;
       nd.matchIndex[j]=0;
     }
     nd.matchIndex[nd.id]=nd.log.length-1;
@@ -1088,7 +1092,7 @@ function createRaft(opts){
         idx++;
       }
       if(leaderCommit>nd.commitIndex){
-        nd.commitIndex=Math.min(leaderCommit,nd.log.length-1);
+        nd.commitIndex=Math.min(leaderCommit,prevIdx+entries.length);
       }
       send(nd.id,m.from,'AER',nd.term,{ok:true,matchIdx:prevIdx+entries.length});
     } else if(m.type==='AER'){
@@ -1133,7 +1137,7 @@ function createRaft(opts){
 
   function clientWrite(side){
     let targets=nodes.filter(n=>n.state==='leader');
-    if(side!==undefined) targets=targets.filter(n=>side===0?n.id<3:n.id>=3);
+    if(side!==undefined) targets=targets.filter(n=>side===0?minority.has(n.id):!minority.has(n.id));
     if(!targets.length) return false;
     for(const ldr of targets){
       cmdSeq++;
@@ -1157,7 +1161,16 @@ function createRaft(opts){
     }
   }
 
-  function setPartition(p){partitioned=!!p;}
+  function setPartition(p){
+    partitioned=!!p;
+    minority.clear();
+    if(partitioned){
+      const ldr=nodes.find(n=>n.state==='leader');
+      partMinorityStart=ldr?ldr.id:3;
+      minority.add(partMinorityStart);
+      minority.add((partMinorityStart+1)%N);
+    }
+  }
 
   function step(dt){
     now+=dt;
@@ -1191,6 +1204,8 @@ function createRaft(opts){
     get nodes(){return nodes;},
     get msgs(){return msgs;},
     get partitioned(){return partitioned;},
+    get minority(){return minority;},
+    get partMinorityStart(){return partMinorityStart;},
     get safety(){return safety;},
     cfg, reset, step, clientWrite, toggleCrash, setPartition
   };
@@ -1204,15 +1219,32 @@ function renderRaftCluster(svgEl,logsEl,sim,W,H){
   });
   let s='';
   if(sim.partitioned){
-    // Separate {0,1,2} from {3,4} with a clear dashed wall that misses every node & halo
-    const xTop=(cx-R*0.55).toFixed(1), xBot=(cx-R*0.05).toFixed(1);
-    s+=`<line x1="${xTop}" y1="14" x2="${xBot}" y2="${H-14}" stroke="${C.terra}" stroke-width="2" stroke-dasharray="6 4"/>`;
-    s+=`<text x="14" y="22" text-anchor="start" class="n" fill="${C.terra}">minority (2)</text>`;
-    s+=`<text x="${W-14}" y="22" text-anchor="end" class="n" fill="${C.teal}">majority (3)</text>`;
+    // Draw a chord cleanly separating the 2-node minority {m0, (m0+1)%5} from the 3-node majority
+    const theta=-Math.PI/2 + (sim.partMinorityStart+0.5)*2*Math.PI/5;
+    const ux=Math.cos(theta), uy=Math.sin(theta);
+    const tx=-uy, ty=ux;
+    const px=cx+0.25*R*ux, py=cy+0.25*R*uy;
+    let sMin=-1e9, sMax=1e9;
+    const clip=(p,d,lo,hi)=>{
+      if(Math.abs(d)<1e-9) return;
+      let a=(lo-p)/d, b=(hi-p)/d;
+      if(a>b){const t=a;a=b;b=t;}
+      if(a>sMin) sMin=a;
+      if(b<sMax) sMax=b;
+    };
+    clip(px,tx,14,W-14);
+    clip(py,ty,14,H-14);
+    const x1=(px+sMin*tx).toFixed(1), y1=(py+sMin*ty).toFixed(1);
+    const x2=(px+sMax*tx).toFixed(1), y2=(py+sMax*ty).toFixed(1);
+    const minNames=sim.nodes.filter(n=>sim.minority.has(n.id)).map(n=>n.name).join(', ');
+    const majNames=sim.nodes.filter(n=>!sim.minority.has(n.id)).map(n=>n.name).join(', ');
+    s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${C.terra}" stroke-width="2" stroke-dasharray="6 4"/>`;
+    s+=`<text x="14" y="20" text-anchor="start" class="n" fill="${C.terra}">minority (2): ${minNames}</text>`;
+    s+=`<text x="${W-14}" y="20" text-anchor="end" class="n" fill="${C.teal}">majority (3): ${majNames}</text>`;
   }
   for(let i=0;i<5;i++){
     for(let j=i+1;j<5;j++){
-      const blocked=sim.partitioned && ((i<3)!==(j<3));
+      const blocked=sim.partitioned && (sim.minority.has(i)!==sim.minority.has(j));
       s+=`<line x1="${pos[i][0].toFixed(1)}" y1="${pos[i][1].toFixed(1)}" x2="${pos[j][0].toFixed(1)}" y2="${pos[j][1].toFixed(1)}" stroke="${blocked?'rgba(167,57,30,0.18)':C.line}" stroke-width="1.2" ${blocked?'stroke-dasharray="3 4"':''}/>`;
     }
   }
@@ -1258,7 +1290,7 @@ function renderRaftCluster(svgEl,logsEl,sim,W,H){
   const sim=createRaft({seed:2026,delay:10,jitter:0.5,tMin:150,tRange:150,hb:50,autoWriteMs:500});
   // Warm up slightly so an initial election is underway
   for(let i=0;i<18;i++) sim.step(10);
-  let playing=!RM, lastT=0;
+  let playing=!RM, visible=true, rafId=0, lastT=0;
   const svg=$('hSvg'), logs=$('hLogs'), playBtn=$('hPlay');
 
   function drawHero(){
@@ -1272,6 +1304,24 @@ function renderRaftCluster(svgEl,logsEl,sim,W,H){
     $('hRead').innerHTML=`<b>${alive}/5</b> servers online &middot; <b>${maxCm}</b> log entries committed &middot; sim time <b>${fmt(Math.round(sim.now))} ms</b>`;
   }
 
+  function loop(ts){
+    if(!playing || !visible || document.hidden){rafId=0;return;}
+    if(!lastT) lastT=ts;
+    const dt=Math.min(50,ts-lastT);
+    lastT=ts;
+    sim.step(dt/3);
+    drawHero();
+    rafId=requestAnimationFrame(loop);
+  }
+  function syncLoop(){
+    if(playing && visible && !document.hidden){
+      if(!rafId){lastT=0;rafId=requestAnimationFrame(loop);}
+    } else if(rafId){
+      cancelAnimationFrame(rafId);
+      rafId=0;
+    }
+  }
+
   svg.addEventListener('click',e=>{
     const g=e.target.closest('[data-nid]');
     if(!g) return;
@@ -1282,23 +1332,18 @@ function renderRaftCluster(svgEl,logsEl,sim,W,H){
     playing=!playing;
     playBtn.textContent=playing?'Pause':'Play';
     playBtn.setAttribute('aria-pressed',playing);
+    syncLoop();
   };
   $('hWrite').onclick=()=>{sim.clientWrite();drawHero();};
   $('hReset').onclick=()=>{sim.reset(2026);for(let i=0;i<18;i++) sim.step(10);drawHero();};
   if(RM){playBtn.textContent='Play';playBtn.setAttribute('aria-pressed','false');}
-
-  function loop(ts){
-    if(!lastT) lastT=ts;
-    const dt=Math.min(50,ts-lastT);
-    lastT=ts;
-    if(playing){
-      sim.step(dt/3);
-      drawHero();
-    }
-    requestAnimationFrame(loop);
+  if('IntersectionObserver' in window){
+    const io=new IntersectionObserver(es=>{visible=es[0].isIntersecting;syncLoop();},{threshold:0.01});
+    io.observe(svg.closest('.herofig')||svg);
   }
+  document.addEventListener('visibilitychange',syncLoop);
   drawHero();
-  requestAnimationFrame(loop);
+  syncLoop();
 }
 
 /* ===== PART 1: SMR ===== */
@@ -1488,6 +1533,7 @@ function renderRaftCluster(svgEl,logsEl,sim,W,H){
     $('tgPO').textContent=Math.round(p*100)+'%';
     const depth=chain.filter(c=>c.ok).length;
     $('tgBig').textContent='depth '+depth;
+    $('tgSend').disabled=lost;
     if(chain.length===0){
       $('tgTag').textContent='nobody has sent anything';
       $('tgTag').className='tag';
@@ -1779,6 +1825,7 @@ function renderRaftCluster(svgEl,logsEl,sim,W,H){
     $('pxTag').textContent=chosen?('at ballot '+chosenBallot):(queue.length?queue.length+' messages in flight':'no messages in flight');
     $('pxTag').className='tag '+(chosen?'ok':'');
     $('pxLog').textContent=lastNote;
+    $('pxCrash').textContent=accs[2].crashed?'Restart A3':'Crash A3';
 
     let s='';
     const py=[68,162], ay=[44,115,186];
@@ -1873,7 +1920,7 @@ function renderRaftCluster(svgEl,logsEl,sim,W,H){
 {
   const sim=createRaft({seed:9001,delay:15,jitter:0.25,tMin:150,tRange:150,hb:50,autoWriteMs:0});
   for(let i=0;i<22;i++) sim.step(10);
-  let playing=!RM, lastT=0;
+  let playing=!RM, visible=false, rafId=0, lastT=0;
   const svg=$('rfSvg'), logs=$('rfLogs'), playBtn=$('rfPlay'), partBtn=$('rfPart');
 
   function syncSliders(){
@@ -1897,6 +1944,24 @@ function renderRaftCluster(svgEl,logsEl,sim,W,H){
       +`<span>log matching: <b class="${sv.matching?'pass':'fail'}">${sv.matching?'PASS':'FAIL'}</b></span>`;
   }
 
+  function loop(ts){
+    if(!playing || !visible || document.hidden){rafId=0;return;}
+    if(!lastT) lastT=ts;
+    const dt=Math.min(50,ts-lastT);
+    lastT=ts;
+    sim.step(dt/3);
+    draw();
+    rafId=requestAnimationFrame(loop);
+  }
+  function syncLoop(){
+    if(playing && visible && !document.hidden){
+      if(!rafId){lastT=0;rafId=requestAnimationFrame(loop);}
+    } else if(rafId){
+      cancelAnimationFrame(rafId);
+      rafId=0;
+    }
+  }
+
   svg.addEventListener('click',e=>{
     const g=e.target.closest('[data-nid]');
     if(!g) return;
@@ -1907,6 +1972,7 @@ function renderRaftCluster(svgEl,logsEl,sim,W,H){
     playing=!playing;
     playBtn.textContent=playing?'Pause':'Play';
     playBtn.setAttribute('aria-pressed',playing);
+    syncLoop();
   };
   partBtn.onclick=()=>{
     const next=!sim.partitioned;
@@ -1934,16 +2000,15 @@ function renderRaftCluster(svgEl,logsEl,sim,W,H){
   };
   ['rfD','rfMin','rfRng'].forEach(id=>$(id).oninput=()=>{syncSliders();});
   if(RM){playBtn.textContent='Play';playBtn.setAttribute('aria-pressed','false');}
-
-  function loop(ts){
-    if(!lastT) lastT=ts;
-    const dt=Math.min(50,ts-lastT);
-    lastT=ts;
-    if(playing){sim.step(dt/3);draw();}
-    requestAnimationFrame(loop);
+  if('IntersectionObserver' in window){
+    const io=new IntersectionObserver(es=>{visible=es[0].isIntersecting;syncLoop();},{threshold:0.01});
+    io.observe(svg.closest('.tool')||svg);
+  } else {
+    visible=true;
   }
+  document.addEventListener('visibilitychange',syncLoop);
   syncSliders(); draw();
-  requestAnimationFrame(loop);
+  syncLoop();
 }
 
 /* ===== PART 6b: CONTESTED ELECTIONS ===== */
@@ -1990,14 +2055,15 @@ function renderRaftCluster(svgEl,logsEl,sim,W,H){
     return {contested:contested/trials,noLeader:noLeader/trials};
   }
 
-  function draw(){
+  let refineTimer=0;
+  function draw(trials=4000){
     const w=+$('ceW').value, d=+$('ceD').value, m=+$('ceM').value;
     $('ceWO').textContent=w+' ms';
     $('ceDO').textContent=d+' ms';
     $('ceMO').textContent=m+' followers';
 
     const fNow=contestedFormula(m,d,w);
-    const sNow=simElections(m,d,w,4000);
+    const sNow=simElections(m,d,w,trials);
     $('ceBig').textContent=Math.round(fNow*100)+'%';
 
     const L=46, R=518, T=16, B=196;
@@ -2023,7 +2089,7 @@ function renderRaftCluster(svgEl,logsEl,sim,W,H){
     // Simulated dots at sample widths
     const sampleW=[30,60,100,150,200,250,300];
     for(const sw of sampleW){
-      const res=sw===w?sNow:simElections(m,d,sw,4000);
+      const res=sw===w?sNow:simElections(m,d,sw,trials);
       const px=xOf(sw);
       s+=`<circle cx="${px.toFixed(1)}" cy="${yOf(res.contested).toFixed(1)}" r="4" fill="${C.c1}"/>`;
       s+=`<circle cx="${px.toFixed(1)}" cy="${yOf(res.noLeader).toFixed(1)}" r="4" fill="${C.c2}"/>`;
@@ -2034,14 +2100,25 @@ function renderRaftCluster(svgEl,logsEl,sim,W,H){
     s+=`<circle cx="${cx.toFixed(1)}" cy="${yOf(fNow).toFixed(1)}" r="5.5" fill="${C.card}" stroke="${C.c1}" stroke-width="2.5"/>`;
     $('ceSvg').innerHTML=s;
 
+    const kTag=trials>=1000?(trials/1000)+'k':trials;
     ms('ceMs',[
       [(fNow*100).toFixed(1)+'%','formula contested'],
-      [(sNow.contested*100).toFixed(1)+'%','simulated contested (4k)'],
-      [(sNow.noLeader*100).toFixed(1)+'%','simulated no leader (4k)']
+      [(sNow.contested*100).toFixed(1)+'%',`simulated contested (${kTag})`],
+      [(sNow.noLeader*100).toFixed(1)+'%',`simulated no leader (${kTag})`]
     ]);
   }
-  ['ceW','ceD','ceM'].forEach(id=>$(id).oninput=draw);
-  draw();
+  ['ceW','ceD','ceM'].forEach(id=>{
+    $(id).oninput=()=>{
+      draw(400);
+      clearTimeout(refineTimer);
+      refineTimer=setTimeout(()=>draw(4000),180);
+    };
+    $(id).onchange=()=>{
+      clearTimeout(refineTimer);
+      draw(4000);
+    };
+  });
+  draw(4000);
 }
 
 /* ===== PART 7a: GLOBAL FIBER MAP ===== */

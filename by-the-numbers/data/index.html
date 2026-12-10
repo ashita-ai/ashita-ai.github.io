@@ -163,6 +163,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
 /* bars */
 .rows{display:grid;gap:8px}
 .row{display:grid;grid-template-columns:minmax(0,11.5em) minmax(0,1fr) 6.6em;gap:10px;align-items:center;font-size:13.5px}
+#gRows .row{grid-template-columns:minmax(0,11.5em) minmax(0,1fr) 9.8em}
 .row span{color:var(--muted);line-height:1.25}
 .row.hi span{color:var(--ink);font-weight:600}
 .bar{height:12px;background:var(--line);border-radius:999px;overflow:hidden}
@@ -175,13 +176,18 @@ table.t th{font-weight:600;color:var(--muted);font-size:12px}
 table.t td.n{text-align:right;white-space:nowrap}
 /* practice, timeline, cards, sources */
 .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
-details.pq{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px}
-.alt details.pq{background:var(--paper)}
-details.pq summary{cursor:pointer;font-weight:600;list-style:none;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:15.5px}
-details.pq summary::-webkit-details-marker{display:none}
-details.pq summary::after{content:"Show";font:500 13px var(--mono);color:var(--accent);flex:none}
-details.pq[open] summary::after{content:"Hide"}
-details.pq p{margin:10px 0 0;font-size:15px;border-top:1px solid var(--line);padding-top:10px;max-width:none}
+.pq-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:grid;gap:10px;align-content:start}
+.alt .pq-card{background:var(--paper)}
+.pq-card h3{margin:0;font-size:15.5px;line-height:1.4;font-family:var(--body);font-weight:600;letter-spacing:0}
+.pq-opts{display:grid;gap:7px}
+.pq-opts button{text-align:left;justify-content:flex-start;min-height:40px;padding:8px 12px;font-size:14px;line-height:1.35}
+.pq-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pq-check{background:var(--navy);color:#fff;border-color:var(--navy);font-weight:600}
+.pq-check:hover{background:var(--accent);border-color:var(--accent)}
+.pq-check:disabled{opacity:.45;cursor:not-allowed}
+.pq-fb{border-top:1px solid var(--line);padding-top:10px;font-size:14.5px;line-height:1.5;margin:0}
+.pq-fb strong.ok{color:var(--emerald-t)}
+.pq-fb strong.bad{color:var(--crimson-t)}
 .tl{list-style:none;padding:0;margin:0;display:grid;gap:14px;max-width:74ch}
 .tl li{display:grid;grid-template-columns:86px minmax(0,1fr);gap:14px;padding-top:14px;border-top:1px solid var(--line)}
 .tl li:first-child{border-top:0;padding-top:0}
@@ -206,7 +212,7 @@ details.pq p{margin:10px 0 0;font-size:15px;border-top:1px solid var(--line);pad
 .site-foot p{margin:0;max-width:none}
 .site-foot a{color:var(--accent)}
 @media(max-width:1000px){.htop,.two,.bus-hero .wrap{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:560px){.stats{grid-template-columns:minmax(0,1fr)}.ctl{grid-template-columns:minmax(0,1fr) 5.8em;gap:0 8px}.ctl label{grid-column:1/-1}.row{grid-template-columns:minmax(0,1fr) auto}.row span{grid-column:1/-1}.tl li{grid-template-columns:minmax(0,1fr);gap:2px}.big{font-size:clamp(25px,7.5vw,34px)}}
+@media(max-width:560px){.stats{grid-template-columns:minmax(0,1fr)}.ctl{grid-template-columns:minmax(0,1fr) 5.8em;gap:0 8px}.ctl label{grid-column:1/-1}.row,#gRows .row{grid-template-columns:minmax(0,1fr) auto}.row span{grid-column:1/-1}.tl li{grid-template-columns:minmax(0,1fr);gap:2px}.big{font-size:clamp(25px,7.5vw,34px)}}
 @media print{.toc{display:none}.band{break-inside:auto;padding-block:16px}.tool,.card{break-inside:avoid}}
 </style>
 </head>
@@ -227,7 +233,7 @@ details.pq p{margin:10px 0 0;font-size:15px;border-top:1px solid var(--line);pad
   <div class="htop">
     <div>
       <h1>Data by the Numbers</h1>
-      <p class="deck">Every data architecture is a negotiation with physical constants: an eight-order-of-magnitude latency ladder, columnar byte pruning, in-column bit-packing, lakehouse file-open taxes, single-node NVMe speed, distributed shuffle networks, a 100,000&times; storage-tier cost span, the memory-bandwidth Roofline, and a ~300-trillion-token estimate for public human web text.</p>
+      <p class="deck">One physical constraint shapes every modern data system: moving bytes costs orders of magnitude more time and money than processing them. That single tax governs the whole stack, from an L1 cache hit and a Parquet scan on S3 to H100 HBM bandwidth and the finite web corpus left to train frontier models.</p>
       <p class="disc">Every interactive tool below turns hardware specifications, Parquet and Iceberg formats, cloud pricing tables, warehouse telemetry, and AI scaling papers into transparent calculators with explicit assumptions. Toy models and upper bounds show where scaling regimes flip; benchmark production queries before sizing clusters.</p>
     </div>
     <div class="stats">
@@ -310,7 +316,8 @@ details.pq p{margin:10px 0 0;font-size:15px;border-top:1px solid var(--line);pad
   <h3 class="ttl">Petabyte transport: fiber vs. shipping drives</h3>
   <div class="res"><span class="big" id="gBig">9.26 days</span><span class="tag" id="gTag">over fiber (vs. 1.0 day FedEx)</span></div>
   <p class="sub" id="gSub">Moving 1.0 PB over a 10 Gbps link at 100% utilization takes 9.26 days; overnight shipping of 50 drives (20 TB each) delivers an effective 93 Gbps.</p>
-  <div class="fig s"><svg id="gSvg" role="img" aria-label="Visual contrast between 218.4 ZB annual global data flow and 13 ZB installed storage capacity snapshot"></svg></div>
+  <div class="fig m"><svg id="gSvg" role="img" aria-label="Log-log transfer-time crossover chart comparing fiber link duration against overnight 20 TB HDD shipping and AWS Snowball Edge across link bandwidths from 1 to 200 Gbps"></svg></div>
+  <div class="leg"><span><i style="background:var(--c1)"></i>Fiber link</span><span><i style="background:var(--c3)"></i>Overnight HDD box (1.0 d)</span><span><i style="background:var(--c5)"></i>Snowball Edge (210 TB)</span></div>
   <div class="rows" id="gRows"></div>
   <div class="ctl"><label for="gPb">Dataset size (PB)</label><input id="gPb" type="range" min="0.1" max="5.0" step="0.1" value="1.0"><output id="gPbO">1.0 PB</output></div>
   <div class="ctl"><label for="gGbps">Network link (Gbps)</label><input id="gGbps" type="range" min="1" max="200" step="1" value="10"><output id="gGbpsO">10 Gbps</output></div>
@@ -421,7 +428,7 @@ details.pq p{margin:10px 0 0;font-size:15px;border-top:1px solid var(--line);pad
   <div class="rows" id="eRows"></div>
   <pre class="codebox" id="ePreview"></pre>
   <dl class="kv" id="eKv"></dl>
-  <p class="note"><b>Toy assumptions:</b> Exact byte counts computed live in JavaScript on 1,024 deterministic rows (8 miniblocks of 128 values) using Parquet <code>PLAIN</code> (4 B length prefix for strings, 8 B for INT64), <code>RLE_DICTIONARY</code>, <code>DELTA_BINARY_PACKED</code> (block min-delta + miniblock bit-width), and Parquet RLE/bit-pack hybrid headers. The final Zstd bar is an empirical entropy/repeat estimate on top of the best lightweight encoding. <b>Check:</b> Toggle Sort ON for HTTP statuses and watch RLE collapse 1,024 rows into 6 runs.</p>
+  <p class="note"><b>Toy assumptions:</b> Exact byte counts computed live in JavaScript on 1,024 deterministic rows (8 miniblocks of 128 values) using Parquet <code>PLAIN</code> (4 B length prefix for strings, 8 B for INT64), <code>RLE_DICTIONARY</code>, <code>DELTA_BINARY_PACKED</code> (block min-delta + miniblock bit-width), and Parquet RLE/bit-pack hybrid headers. The final Zstd bar combines an exact Shannon byte-entropy calculation on string/dictionary bytes with an empirical bit-packed outer-codec factor plus an 18 B Zstd frame header. <b>Check:</b> Toggle Sort ON for HTTP statuses and watch RLE collapse 1,024 rows into 6 runs.</p>
 </div>
 </div></section>
 
@@ -472,7 +479,7 @@ details.pq p{margin:10px 0 0;font-size:15px;border-top:1px solid var(--line);pad
     <button type="button" data-l="100,5.25,500,64">Large table (178 MB)</button>
   </div>
   <dl class="kv" id="lKv"></dl>
-  <p class="note"><b>Toy assumptions:</b> AWS S3 Standard us-east-1 pricing ($0.023/GB-mo storage, $0.0004/1,000 GETs, $0.005/1,000 PUTs). Files &le; 512 KB fetch in 1 GET; larger files use 2 GETs (Parquet footer + column-chunk range read) plus Iceberg manifest reads (1 manifest per 5,000 files). Each worker pipelines 4 concurrent GETs at 100 ms TTFB (40 GET/s/worker, capped at AWS&rsquo;s 5,500 GET/s per prefix), with 2.5 GB/s aggregate transfer. <b>Check:</b> Click &ldquo;Compacted target (100 MB)&rdquo; to watch monthly GET spend fall from $240.05 to $0.49 and query time drop 37&times;.</p>
+  <p class="note"><b>Toy assumptions:</b> AWS S3 Standard us-east-1 pricing ($0.023/GB-mo storage, $0.0004/1,000 GETs, $0.005/1,000 PUTs). Files &le; 512 KB fetch in 1 GET; larger files use 2 GETs (Parquet footer + column-chunk range read) plus Iceberg manifest reads (1 manifest per 5,000 files). Each worker pipelines 4 concurrent GETs at 100 ms TTFB (40 GET/s/worker, capped at AWS&rsquo;s 5,500 GET/s per prefix), with 2.5 GB/s aggregate transfer across active workers. Above 256 MB per file, oversized monoliths lose worker fanout when file count drops below active slots and incur a coarse-pruning / tail-straggler penalty that bends scan time back up on the right of the 64&ndash;256 MB sweet spot. <b>Check:</b> Click &ldquo;Compacted target (100 MB)&rdquo; to watch monthly GET spend fall from $240.05 to $0.49 and query time drop 37&times;.</p>
 </div>
 </div></section>
 
@@ -502,7 +509,7 @@ details.pq p{margin:10px 0 0;font-size:15px;border-top:1px solid var(--line);pad
 </div>
 <div class="tool">
   <h3 class="ttl">Single NVMe node vs. distributed cluster</h3>
-  <div class="res"><span class="big" id="sBig">2.8 s vs 10.0 s</span><span class="tag" id="sTag">model crossover at 17 GB</span></div>
+  <div class="res"><span class="big" id="sBig">2.8 s</span><span class="tag" id="sTag">16-node cluster wins (vs. 10.0 s single node; crossover 17 GB)</span></div>
   <p class="sub" id="sSub">At 100 GB scanned, a 16-node cluster (2.8 s) beats one 10 GB/s node (10.0 s). Below 17 GB, one box wins.</p>
   <div class="fig"><svg id="sSvg" role="img" aria-label="Log-log runtime crossover chart comparing a single NVMe node against a distributed cluster across dataset sizes"></svg></div>
   <div class="leg"><span><i style="background:var(--c3)"></i>Single NVMe node (10 GB/s)</span><span><i style="background:var(--c1)"></i>Distributed cluster</span></div>
@@ -559,13 +566,14 @@ details.pq p{margin:10px 0 0;font-size:15px;border-top:1px solid var(--line);pad
   <div class="fig m"><svg id="jSvg" role="img" aria-label="Horizontal stacked runtime breakdown comparing Single-node NVMe local join, Cluster Broadcast join, and Cluster Hash Shuffle join across startup, read, network shuffle, and join phases"></svg></div>
   <div class="leg"><span><i style="background:#8c91a6"></i>Startup</span><span><i style="background:var(--c3)"></i>Local read</span><span><i style="background:var(--c2)"></i>Network shuffle / broadcast</span><span><i style="background:var(--c1)"></i>Hash build / probe / spill</span></div>
   <div class="ctl"><label for="jR">Probe table R (GB)</label><input id="jR" type="range" min="5" max="500" step="5" value="100"><output id="jRO">100 GB</output></div>
-  <div class="ctl"><label for="jS">Build table S (GB)</label><input id="jS" type="range" min="0.2" max="50" step="0.1" value="2.0"><output id="jSO">2.0 GB</output></div>
+  <div class="ctl"><label for="jS">Build table S (GB)</label><input id="jS" type="range" min="0.2" max="100" step="0.1" value="2.0"><output id="jSO">2.0 GB</output></div>
   <div class="ctl"><label for="jN">Cluster nodes (N)</label><input id="jN" type="range" min="4" max="64" step="4" value="16"><output id="jNO">16 nodes</output></div>
   <div class="ctl"><label for="jNic">Per-node NIC (Gbps)</label><input id="jNic" type="range" min="10" max="100" step="5" value="25"><output id="jNicO">25 Gbps</output></div>
   <div class="ctl"><label for="jSkew">Hot-key skew (straggler)</label><input id="jSkew" type="range" min="1" max="10" step="0.5" value="1"><output id="jSkewO">1.0&times;</output></div>
   <div class="pre">
     <button type="button" data-j="100,0.5,16,25,1">Star-schema dim (0.5G)</button>
     <button type="button" data-j="200,50,16,25,1">Fact-to-fact (200G &times; 50G)</button>
+    <button type="button" data-j="200,80,16,25,1">Single-node spill (200G &times; 80G)</button>
     <button type="button" data-j="100,2.0,16,25,8">Skewed hot key (8&times;)</button>
     <button type="button" data-j="10,1.0,16,10,1">Small join (10G &times; 1G)</button>
   </div>
@@ -608,7 +616,8 @@ details.pq p{margin:10px 0 0;font-size:15px;border-top:1px solid var(--line);pad
   <h3 class="ttl">Storage-tier Pareto frontier &amp; 90/10 egress TCO</h3>
   <div class="res"><span class="big" id="tBig">$394/mo</span><span class="tag ok" id="tTag">83% cheaper than all-S3 Standard ($2,300/mo)</span></div>
   <p class="sub" id="tSub">100 TB tiered (10% S3 Standard + 90% Glacier Deep Archive) costs $394/mo incl. restores, while 5% monthly internet egress alone adds $441/mo.</p>
-  <div class="fig t"><svg id="tSvg" role="img" aria-label="Log-log Pareto frontier plotting access latency versus monthly cost per gigabyte across eight real storage tiers from HBM3e and DDR5 down to Glacier Deep Archive and LTO-9 tape"></svg></div>
+  <div class="fig t"><svg id="tSvg" role="img" aria-label="Interactive log-log storage-tier Pareto frontier showing eight hardware and cloud tiers, the S3 Standard break-even boundary, your live tiered mix, restore-adjusted Glacier Deep Archive cost, and monthly internet egress TCO"></svg></div>
+  <div class="leg"><span><i style="background:var(--c3)"></i>Your tiered mix</span><span><i style="background:var(--c6)"></i>+ Egress TCO / over-read shift</span><span><i style="background:var(--c2)"></i>S3 Std break-even ($0.023)</span></div>
   <div class="ctl"><label for="tTb">Total corpus (TB)</label><input id="tTb" type="range" min="10" max="1000" step="10" value="100"><output id="tTbO">100 TB</output></div>
   <div class="ctl"><label for="tHot">Hot S3 Standard (%)</label><input id="tHot" type="range" min="1" max="100" step="1" value="10"><output id="tHotO">10%</output></div>
   <div class="ctl"><label for="tReads">Cold full restores / yr</label><input id="tReads" type="range" min="0" max="18" step="0.5" value="0.5"><output id="tReadsO">0.5 /yr</output></div>
@@ -629,11 +638,12 @@ details.pq p{margin:10px 0 0;font-size:15px;border-top:1px solid var(--line);pad
 <section class="band" id="roofline"><div class="wrap two">
 <div>
   <p class="part">Part 8 &middot; The memory wall</p>
-  <h2>The Roofline upper bound: when memory bandwidth caps peak compute</h2>
+  <h2>The Roofline: why GPUs wait for bytes</h2>
+  <p>Everything in Parts 1 through 7 obeys one bottleneck: network pipes, NVMe lanes, and S3 prefixes choke long before CPUs run out of instructions. Step inside a single AI accelerator and the exact same byte-movement wall reappears at a thousand times the speed. A flagship GPU can execute nearly a quadrillion floating-point operations per second, yet spend over 99% of its cycles waiting on HBM memory bytes. Once you widen that memory bus, the next byte-supply wall is the finite stock of human text on the public web (Part 9).</p>
   <p>Over the past three decades, raw floating-point arithmetic on CPUs and GPUs expanded orders of magnitude faster than off-chip memory bandwidth and DRAM latency. William Wulf and Sally McKee named this widening chasm the <b>Memory Wall</b> in 1995: silicon can multiply numbers far faster than wires can feed operands to the execution units.</p>
   <p>In 2009, Samuel Williams, Andrew Waterman, and David Patterson introduced the <b>Roofline Model</b> (CACM) to compress a processor&rsquo;s <b>theoretical performance upper bound</b> onto one log-log chart. Every floating-point kernel has an <b>Operational Intensity (I)</b>: how many FLOPs it executes per byte moved from main memory (DRAM or HBM).</p>
   <ul>
-    <li><b>Left of the ridge point (slanted bandwidth wall):</b> Even a perfectly scheduled kernel cannot exceed <code>Bandwidth &times; Operational Intensity</code>. Elementwise operators (vector adds, LayerNorm, ReLU at ~0.25 FLOP/B) and single-user LLM token decoding (streaming every model weight from HBM once per generated token at ~1&ndash;2 FLOP/B in FP16) sit trapped on this slope, idling over 99% of an H100&rsquo;s tensor cores.</li>
+    <li><b>Left of the ridge point (slanted bandwidth wall):</b> Even a perfectly scheduled kernel cannot exceed <code>Bandwidth &times; Operational Intensity</code>. Elementwise operators (vector adds, LayerNorm, ReLU at ~0.25 FLOP/B) and single-user FP16 LLM token decoding (streaming 2 bytes per model weight from HBM for 2 FLOPs per generated token, or ~1.0 FLOP/B in FP16) sit trapped on this slope, idling over 99% of an H100&rsquo;s tensor cores.</li>
     <li><b>Right of the ridge point (flat compute roof):</b> High data reuse inside on-chip SRAM and registers pushes dense matrix multiplication (AI pretraining and large-batch prefill at ~300&ndash;500+ FLOP/B) up onto the flat peak-TFLOPS ceiling.</li>
   </ul>
   <p>Hardware datasheets show the ridge point staying stubbornly high across generations. An <b>NVIDIA H100 SXM5</b> pairs <b>3,350 GB/s</b> of HBM3 with <b>989 TFLOPS</b> of dense FP16/BF16 Tensor Core compute (excluding 2:4 sparsity), setting a ridge point of <b>295 FLOP/B</b>. An <b>NVIDIA B200</b> jumps to <b>8,000 GB/s</b> of HBM3e and <b>2,250 TFLOPS</b> dense FP16/BF16, keeping the ridge point almost unchanged at <b>281 FLOP/B</b>.</p>
@@ -656,20 +666,20 @@ details.pq p{margin:10px 0 0;font-size:15px;border-top:1px solid var(--line);pad
 <div class="tool">
   <h3 class="ttl">Interactive Roofline upper bound</h3>
   <div class="res"><span class="big" id="rBig">295 FLOP/B</span><span class="tag" id="rTag">ridge point (bandwidth &rarr; compute)</span></div>
-  <p class="sub" id="rSub">At 3,350 GB/s memory and 989 TFLOPS peak, the hardware upper bound caps your 2.0 FLOP/B kernel at 6.7 TF (0.7% of peak compute).</p>
+  <p class="sub" id="rSub">At 3,350 GB/s memory and 989 TFLOPS dense FP16 peak, the hardware upper bound caps your 1.0 FLOP/B kernel at 3.4 TF (0.3% of peak compute).</p>
   <div class="fig t"><svg id="rSvg" role="img" aria-label="Log-log Roofline upper bound plotting memory bandwidth wall, peak compute ceiling, reference floating-point kernels, and an interactive custom kernel marker"></svg></div>
   <div class="ctl"><label for="rBw">Memory bandwidth</label><input id="rBw" type="range" min="100" max="8000" step="50" value="3350"><output id="rBwO">3,350 GB/s</output></div>
   <div class="ctl"><label for="rPeak">Peak compute (TFLOPS)</label><input id="rPeak" type="range" min="20" max="2500" step="1" value="989"><output id="rPeakO">989 TF</output></div>
-  <div class="ctl"><label for="rOi">Your kernel intensity (log)</label><input id="rOi" type="range" min="-0.6" max="3.0" step="0.05" value="0.30"><output id="rOiO">2.0 FLOP/B</output></div>
+  <div class="ctl"><label for="rOi">Your kernel intensity (log)</label><input id="rOi" type="range" min="-0.6" max="3.0" step="0.05" value="0.00"><output id="rOiO">1.0 FLOP/B</output></div>
   <div class="pre">
-    <button type="button" data-r="400,20,0.30">Server CPU (FP32)</button>
-    <button type="button" data-r="3350,989,0.30">NVIDIA H100 (FP16)</button>
-    <button type="button" data-r="8000,2250,0.30">NVIDIA B200 (FP16)</button>
+    <button type="button" data-r="400,20,0.00">Server CPU (FP32)</button>
+    <button type="button" data-r="3350,989,0.00">NVIDIA H100 (FP16)</button>
+    <button type="button" data-r="8000,2250,0.00">NVIDIA B200 (FP16)</button>
     <button type="button" data-r="3350,989,1.80">H100 batch=64 decode</button>
     <button type="button" data-r="3350,989,2.60">H100 dense GEMM</button>
   </div>
   <dl class="kv" id="rKv"></dl>
-  <p class="note"><b>Toy assumptions:</b> Ideal hardware upper-bound ceilings for matched floating-point kernels using dense (non-sparse) Tensor Core specs. Fixed reference markers: Vector add / LayerNorm (0.25 FLOP/B), batch=1 decode (2 FLOP/B), Dense GEMM training (400 FLOP/B), plus your movable purple kernel marker. <b>Check:</b> On H100 (3,350 GB/s, 989 TF), ridge = <code>989,000 / 3,350 = 295.2 FLOP/B</code>; a 2 FLOP/B kernel caps at <code>3.35 &times; 2 = 6.7 TF</code> (0.68% of peak).</p>
+  <p class="note"><b>Toy assumptions:</b> Ideal hardware upper-bound ceilings for matched FP16 dense (non-sparse) Tensor Core specs. Fixed reference markers: Vector add / LayerNorm (0.25 FLOP/B), FP16 batch=1 decode (1.0 FLOP/B; FP8 weights double intensity to 2.0 FLOP/B alongside a 2&times; higher FP8 compute ceiling), Dense GEMM training (400 FLOP/B), plus your movable purple kernel marker. <b>Check:</b> On H100 (3,350 GB/s, 989 TF FP16 dense), ridge = <code>989,000 / 3,350 = 295.2 FLOP/B</code>; a 1.0 FLOP/B FP16 decode kernel caps at <code>3.35 &times; 1.0 = 3.35 TF</code> (0.34% of peak).</p>
 </div>
 </div></section>
 
@@ -680,7 +690,7 @@ details.pq p{margin:10px 0 0;font-size:15px;border-top:1px solid var(--line);pad
   <h2>The 300-trillion-token estimate, Chinchilla overtraining, and the synthetic data race</h2>
   <p>For the first decade of deep learning, compute was the binding constraint. Since DeepMind&rsquo;s <b>Chinchilla</b> scaling paper (Hoffmann et al., 2022) showed that compute-optimal training scales tokens roughly linearly with parameters (<code>D &asymp; 20 N</code>), frontier labs pushed far beyond Chinchilla into <b>inference-optimal overtraining</b>: feeding smaller, cheaper-to-serve models vastly more tokens. Meta trained Llama 3 (including its 8B model) on <b>15 trillion tokens</b> (~1,875 tokens per parameter for 8B, nearly 94&times; Chinchilla-optimal), and DeepSeek-V3 trained on <b>14.8 trillion tokens</b>.</p>
   <p>That appetite collides with a finite planet of public human writing. In 2024, researchers at <b>Epoch AI</b> (Villalobos et al., ICML 2024) audited indexed web pages, books, code, and papers, estimating humanity&rsquo;s effective public human text pool at roughly <b>300 trillion tokens</b> <span class="flag">90% CI: 100T&ndash;1,000T</span> after accounting for quality filtering and moderate multi-epoch reuse. Conditional on historical dataset growth continuing (~2.5&times;&ndash;3&times; per year), Epoch AI projects frontier pretraining runs exhaust public human text between <b>2026 and 2032</b> (median ~2028).</p>
-  <p>Repeating the same corpus buys limited headroom. Muennighoff et al. (NeurIPS 2023) measured multi-epoch decay and found that up to <b>~4 epochs</b> matches fresh tokens closely, while repeating past ~16 passes hits steep diminishing returns (roughly 4&times; maximum effective data multiplier as epochs grow large). That leaves labs facing two distinct questions around <b>synthetic data</b>:</p>
+  <p>Repeating the same corpus buys limited headroom. Muennighoff et al. (NeurIPS 2023) measured multi-epoch decay and found that up to <b>~4 epochs</b> matches fresh tokens closely, while their fitted exponential-decay scaling law implies an asymptotic repetition constant of <code>R<sub>D</sub>* &asymp; 15</code> (an upper ceiling near ~16&times; unique tokens under infinite passes, with steeply diminishing marginal value per pass). The interactive model below uses a tighter saturation constant of <code>3</code> (capping effective reuse at 4&times;, or 2.90&times; at 4 epochs) so 100T core unique tokens align with Epoch AI&rsquo;s ~300T quality- and repetition-adjusted stock. That leaves labs facing two distinct questions around <b>synthetic data</b>:</p>
   <ul>
     <li><b>Quality (Model Collapse vs. External Verifiers):</b> Shumailov et al. (<i>Nature</i>, 2024) proved that training recursively on uncurated model outputs clips low-probability tails at every generation until distribution variance collapses. In domains equipped with an <b>external ground-truth verifier</b> (compilers, unit tests, formal proof checkers, physics simulators), discarding failed traces lets synthetic trajectories inject genuine new signal.</li>
     <li><b>Growth rate:</b> Even verified synthetic data only prevents a data wall if verified token generation compounds at least as fast as training demand (<code>g<sub>synth</sub> &ge; g<sub>demand</sub></code>). Click the <b>Overtraining (3.2&times;) + synth</b> preset below to watch 3.2&times;/yr demand still overtake a 2.4&times;/yr synthetic supply around 2028 (reaching <b>5,033T demand vs. 3,475T supply by 2029</b>).</li>
@@ -724,12 +734,63 @@ details.pq p{margin:10px 0 0;font-size:15px;border-top:1px solid var(--line);pad
 <section class="band" id="practice"><div class="wrap">
   <p class="part">Part 10 &middot; Practice</p>
   <h2>Five quick estimates</h2>
-  <div class="grid3">
-    <details class="pq"><summary>1. Scale 1 nanosecond (L1 cache hit) up to 1 human second. Roughly how long does a 100 ms S3 Standard first-byte read take?</summary><p>100 milliseconds is 100,000,000 nanoseconds. Divide 100,000,000 seconds by 31,557,600 seconds/year and you get <b>~3.17 years</b> (compared to ~46 days on 4 ms S3 Express One Zone, or 13.9 hours on 50 &mu;s NVMe). That gap explains why chatty loops issuing tiny sequential object-store calls collapse immediately.</p></details>
-    <details class="pq"><summary>2. You query 3 equal-width columns from a 100-column, 1 TB sorted Parquet table. Compression averages 6&times; and min/max zone maps skip 90% of row groups. How many bytes come off disk?</summary><p>Column pruning cuts 1,000 GB to <b>30 GB</b> (3/100). Zone-map skipping removes 90% of row groups, leaving <b>3.0 GB</b> raw. Six-fold columnar compression shrinks that to <b>0.50 GB</b> on disk: a <b>2,000&times; reduction in bytes read</b> (wall-clock runtime still pays for decoding and aggregation CPU work).</p></details>
-    <details class="pq"><summary>3. A 10 GB partition sits in 100,000 tiny 100 KB S3 Standard files and is scanned 200 times/day. Compare the monthly storage bill to the monthly S3 GET bill.</summary><p>Storage is <code>10 GB &times; $0.023 = $0.23/month</code>. Scanning 100,000 files 6,000 times/month triggers <b>600 million GETs</b> (ignoring a few dozen manifests). At $0.0004 per 1,000 GETs, the API bill is <b>$240/month</b>: over <b>1,040&times; higher than the storage bill</b>. Compacting to 100 MB files cuts GET spend below $0.50/month.</p></details>
-    <details class="pq"><summary>4. On a 16-node cluster joining a 100 GB fact table R against dimension table S, what is the largest S where Broadcast moves fewer total network bytes than Hash Shuffle?</summary><p>Broadcast sends <code>(N &minus; 1) &times; S</code> bytes; Hash Shuffle sends <code>((N &minus; 1)/N) &times; (R + S)</code> bytes. Setting them equal yields <code>S = R / (N &minus; 1) = 100 / 15 = 6.67 GB</code>. Above 6.67 GB, hash shuffle moves less total cluster bandwidth even before worker memory limits force a spill.</p></details>
-    <details class="pq"><summary>5. Why does batch=1 FP16 LLM decoding sit below 1% of an H100&rsquo;s 989 TFLOPS peak, and why do external verifiers separate productive synthetic data from model collapse?</summary><p>First, batch=1 FP16 decode reads 2 bytes per parameter for 2 FLOPs (~1&ndash;2 FLOP/B), far left of H100&rsquo;s 295 FLOP/B ridge point; at 3,350 GB/s HBM3, 2 FLOP/B caps out at <b>6.7 TFLOPS (0.68% of peak)</b>. Second, uncurated recursive generation erodes rare tail information every generation (Shumailov et al., 2024), whereas compilers, unit tests, and proof checkers reject wrong traces and inject genuine ground-truth signal.</p></details>
+  <p class="sub" style="margin-bottom:14px">Commit to an estimate first, then check your reasoning against the physical constants above.</p>
+  <div class="grid3" id="pqGrid">
+    <div class="pq-card" data-ans="2">
+      <h3>1. Scale 1 nanosecond (L1 cache hit) up to 1 human second. Roughly how long does a 100 ms S3 Standard first-byte read take?</h3>
+      <div class="pq-opts">
+        <button type="button" data-opt="0" aria-pressed="false">13.9 hours</button>
+        <button type="button" data-opt="1" aria-pressed="false">46.3 days</button>
+        <button type="button" data-opt="2" aria-pressed="false">3.17 years</button>
+        <button type="button" data-opt="3" aria-pressed="false">31.7 years</button>
+      </div>
+      <div class="pq-actions"><button type="button" class="pq-check" disabled>Check answer</button></div>
+      <p class="pq-fb" hidden><strong class="verdict"></strong> 100 milliseconds is 100,000,000 nanoseconds. Divide 100,000,000 seconds by 31,557,600 seconds/year and you get <b>~3.17 years</b> (compared to ~46 days on 4 ms S3 Express One Zone, or 13.9 hours on 50 &mu;s NVMe). That gap explains why chatty loops issuing tiny sequential object-store calls collapse immediately.</p>
+    </div>
+    <div class="pq-card" data-ans="1">
+      <h3>2. You query 3 equal-width columns from a 100-column, 1 TB sorted Parquet table. Compression averages 6&times; and min/max zone maps skip 90% of row groups. How much data comes off disk?</h3>
+      <div class="pq-opts">
+        <button type="button" data-opt="0" aria-pressed="false">5.0 GB (200&times; less)</button>
+        <button type="button" data-opt="1" aria-pressed="false">0.50 GB (2,000&times; less)</button>
+        <button type="button" data-opt="2" aria-pressed="false">3.0 GB (333&times; less)</button>
+        <button type="button" data-opt="3" aria-pressed="false">0.05 GB (20,000&times; less)</button>
+      </div>
+      <div class="pq-actions"><button type="button" class="pq-check" disabled>Check answer</button></div>
+      <p class="pq-fb" hidden><strong class="verdict"></strong> Column pruning cuts 1,000 GB to <b>30 GB</b> (3/100). Zone-map skipping removes 90% of row groups, leaving <b>3.0 GB</b> raw. Six-fold columnar compression shrinks that to <b>0.50 GB</b> on disk: a <b>2,000&times; reduction in bytes read</b> (wall-clock runtime still pays for decoding and aggregation CPU work).</p>
+    </div>
+    <div class="pq-card" data-ans="3">
+      <h3>3. A 10 GB partition sits in 100,000 tiny 100 KB S3 Standard files and is scanned 200 times/day. Roughly how does the monthly S3 GET bill compare to the $0.23/mo storage bill?</h3>
+      <div class="pq-opts">
+        <button type="button" data-opt="0" aria-pressed="false">~$0.49/mo (~2&times; storage)</button>
+        <button type="button" data-opt="1" aria-pressed="false">~$2.40/mo (~10&times; storage)</button>
+        <button type="button" data-opt="2" aria-pressed="false">~$24/mo (~104&times; storage)</button>
+        <button type="button" data-opt="3" aria-pressed="false">~$240/mo (~1,044&times; storage)</button>
+      </div>
+      <div class="pq-actions"><button type="button" class="pq-check" disabled>Check answer</button></div>
+      <p class="pq-fb" hidden><strong class="verdict"></strong> Storage is <code>10 GB &times; $0.023 = $0.23/month</code>. Scanning 100,000 files 6,000 times/month triggers <b>600 million GETs</b> (ignoring a few dozen manifests). At $0.0004 per 1,000 GETs, the API bill is <b>$240/month</b>: over <b>1,040&times; higher than the storage bill</b>. Compacting to 100 MB files cuts GET spend below $0.50/month.</p>
+    </div>
+    <div class="pq-card" data-ans="1">
+      <h3>4. On a 16-node cluster joining a 100 GB fact table R against dimension table S, what is the largest S where Broadcast moves fewer total network bytes than Hash Shuffle?</h3>
+      <div class="pq-opts">
+        <button type="button" data-opt="0" aria-pressed="false">4.0 GB (worker RAM cap)</button>
+        <button type="button" data-opt="1" aria-pressed="false">6.67 GB (R / (N &minus; 1))</button>
+        <button type="button" data-opt="2" aria-pressed="false">12.5 GB (R / 8)</button>
+        <button type="button" data-opt="3" aria-pressed="false">50.0 GB (R / 2)</button>
+      </div>
+      <div class="pq-actions"><button type="button" class="pq-check" disabled>Check answer</button></div>
+      <p class="pq-fb" hidden><strong class="verdict"></strong> Broadcast sends <code>(N &minus; 1) &times; S</code> bytes; Hash Shuffle sends <code>((N &minus; 1)/N) &times; (R + S)</code> bytes. Setting them equal yields <code>S = R / (N &minus; 1) = 100 / 15 = 6.67 GB</code>. Above 6.67 GB, hash shuffle moves less total cluster bandwidth even before worker memory limits force a spill.</p>
+    </div>
+    <div class="pq-card" data-ans="0">
+      <h3>5. On an H100 (3,350 GB/s HBM3, 989 TFLOPS dense FP16), where does batch=1 FP16 LLM decode (~1.0 FLOP/B) cap out on the Roofline?</h3>
+      <div class="pq-opts">
+        <button type="button" data-opt="0" aria-pressed="false">~3.35 TFLOPS (0.34% of peak)</button>
+        <button type="button" data-opt="1" aria-pressed="false">~33.5 TFLOPS (3.4% of peak)</button>
+        <button type="button" data-opt="2" aria-pressed="false">~295 TFLOPS (30% of peak)</button>
+        <button type="button" data-opt="3" aria-pressed="false">~989 TFLOPS (100% of peak)</button>
+      </div>
+      <div class="pq-actions"><button type="button" class="pq-check" disabled>Check answer</button></div>
+      <p class="pq-fb" hidden><strong class="verdict"></strong> Batch=1 FP16 decode reads 2 bytes per weight to perform 2 FLOPs (~1.0 FLOP/B), far left of H100&rsquo;s 295 FLOP/B ridge point. At 3,350 GB/s HBM3, 1.0 FLOP/B caps out at <b>3.35 TFLOPS (0.34% of peak)</b>. Raising batch size or quantizing weights (e.g., FP16 &rarr; INT4) climbs the slanted bandwidth wall directly.</p>
+    </div>
   </div>
 </div></section>
 
@@ -961,13 +1022,14 @@ function drawGrowth(){
   const snowDays=2.0+snowLoadDays;
   const snowGbps=(pb*8000000)/(snowDays*86400);
   const fmtD=d=>d<1?(d*24).toFixed(1)+' hrs':d.toFixed(2)+' days';
+  const fmtG=g=>g<10?g.toFixed(1)+' Gbps':fmt(g)+' Gbps';
   $('gBig').textContent=fmtD(fiberDays);
   $('gTag').textContent=fiberDays>1?'over fiber (vs. 1.0 day FedEx)':'over fiber (beats 24 h FedEx)';
-  $('gSub').textContent=`Moving ${pb.toFixed(1)} PB over a ${gbps} Gbps link at ${util}% goodput (${effGbps.toFixed(1)} Gbps net) takes ${fmtD(fiberDays)}. Overnight shipping of ${drives} drives (20 TB each) equals ${fmt(fedexGbps)} Gbps; ${snowballs} Snowball Edge 210 TB appliances take ${snowDays.toFixed(2)} days.`;
+  $('gSub').textContent=`Moving ${pb.toFixed(1)} PB over a ${gbps} Gbps link at ${util}% goodput (${effGbps.toFixed(1)} Gbps net) takes ${fmtD(fiberDays)}. Overnight shipping of ${drives} drives (20 TB each) takes 1.00 day (${fmt(fedexGbps)} Gbps eff.); ${snowballs} Snowball Edge 210 TB appliances take ${snowDays.toFixed(2)} days (${fmt(snowGbps)} Gbps eff.).`;
   const items=[
-    ['Overnight 20 TB HDD box',1.0,'var(--c3)',fmt(fedexGbps)+' Gbps'],
-    [`${snowballs}x Snowball Edge (210 TB)`,snowDays,'var(--c5)',snowDays.toFixed(2)+' d'],
-    [`${gbps} Gbps fiber (${util}%)`,fiberDays,'var(--c1)',fiberDays<1?(fiberDays*24).toFixed(1)+' h':fiberDays.toFixed(2)+' d']
+    ['Overnight 20 TB HDD box',1.0,'var(--c3)',`1.00 d (${fmtG(fedexGbps)})`],
+    [`${snowballs}x Snowball Edge (210 TB)`,snowDays,'var(--c5)',`${snowDays.toFixed(2)} d (${fmtG(snowGbps)})`],
+    [`${gbps} Gbps fiber (${util}%)`,fiberDays,'var(--c1)',`${fiberDays.toFixed(2)} d (${fmtG(effGbps)})`]
   ];
   const mx=Math.max(10,fiberDays,snowDays,1.5);
   $('gRows').innerHTML=items.map(([l,v,col,tag])=>`<div class="row"><span>${l}</span><div class="bar"><i style="width:${Math.min(100,v/mx*100).toFixed(1)}%;background:${col}"></i></div><em>${tag}</em></div>`).join('');
@@ -977,22 +1039,56 @@ function drawGrowth(){
     ['Snowball Edge (210 TB)',snowballs+' boxes ('+snowDays.toFixed(2)+' d)'],
     ['Fastest channel',fiberDays<=1?'Fiber link':'FedEx box ('+fmt(snowGbps)+'G Snowball)']
   ]);
-  const W=gSvg.clientWidth||460,narrow=W<440;
-  const storW=W*(13/218.4);
-  const fs=narrow?'font-size:11px':'';
-  let s='';
-  s+=`<text x="0" y="18" class="k" style="${fs}">${narrow?'Annual flow (2025): ~218.4 ZB created/copied':'Annual flow (2025): ~218.4 ZB generated, copied &amp; consumed'}</text>`;
-  s+=`<rect x="0" y="26" width="${W.toFixed(1)}" height="32" rx="5" fill="var(--c2)" opacity=".84"/>`;
-  s+=`<text x="${narrow?8:10}" y="47" style="fill:#fff;stroke:none;font:600 ${narrow?10.5:12}px JetBrains Mono,monospace">${narrow?'218.4 ZB/yr (IDC DataSphere, 2026)':'218.4 ZB / yr (IDC DataSphere, June 2026 forecast)'}</text>`;
-  s+=`<text x="0" y="84" class="k" style="fill:var(--cobalt);${fs}">${narrow?'Installed capacity: ~13 ZB HDD + flash + tape':'Installed capacity snapshot: ~13 ZB global HDD + flash + tape'}</text>`;
-  s+=`<rect x="0" y="92" width="${Math.max(24,storW).toFixed(1)}" height="32" rx="5" fill="var(--c1)"/>`;
-  s+=`<text x="${(Math.max(24,storW)+(narrow?8:10)).toFixed(1)}" y="113" class="k" style="fill:var(--cobalt);${fs}">${narrow?'~13 ZB stock (archives + free space)':'~13 ZB stock (IDC StorageSphere: older archives + free space)'}</text>`;
-  if(narrow){
-    s+=`<text x="0" y="144" style="font-size:10.5px">Flow vs. stock: do not divide capacity by annual</text>`;
-    s+=`<text x="0" y="159" style="font-size:10.5px">flow to compute a retention percentage.</text>`;
-  }else{
-    s+=`<text x="0" y="148" style="font-size:11.5px">Flow vs. stock: do not divide capacity by annual flow to compute a retention percentage.</text>`;
+
+  const x1=Math.log10(200),y0=-1.1,y1=2.35;
+  const c=chart(gSvg,{
+    x0:0,x1,y0,y1,
+    xt:[0,1,Math.log10(50),x1],xl:v=>v===0?'1G':v===1?'10G':v<2?'50G':'200G',
+    yt:[-1,0,1,2],yl:v=>v===-1?'0.1d':v===0?'1d':v===1?'10d':'100d',
+    ml:44,mr:16,mt:22,mb:26
+  });
+  if(!c)return;
+  const narrow=c.W<400;
+  let s=c.s;
+  // Overnight HDD horizontal line (1.0 day -> log10=0)
+  const yFed=c.Y(0);
+  s+=`<line x1="${c.m.l}" x2="${c.W-c.m.r}" y1="${yFed.toFixed(1)}" y2="${yFed.toFixed(1)}" stroke="var(--c3)" stroke-width="2" stroke-dasharray="6 3"/>`;
+  s+=`<text x="${c.m.l+4}" y="${(yFed+13).toFixed(1)}" class="k" style="fill:var(--emerald-t);font-size:10.5px">FedEx HDD: 1.0 d</text>`;
+  // Snowball Edge horizontal line
+  const ySnow=c.Y(Math.max(y0,Math.min(y1,Math.log10(snowDays))));
+  s+=`<line x1="${c.m.l}" x2="${c.W-c.m.r}" y1="${ySnow.toFixed(1)}" y2="${ySnow.toFixed(1)}" stroke="var(--c5)" stroke-width="1.8" stroke-dasharray="3 3"/>`;
+  s+=`<text x="${c.m.l+4}" y="${(ySnow-5).toFixed(1)}" class="k" style="fill:var(--c5);font-size:10.5px">Snowball: ${snowDays.toFixed(1)} d</text>`;
+  // Fiber curve across 1..200 Gbps
+  const fPts=[];
+  for(let lx=0;lx<=x1+0.001;lx+=0.05){
+    const bw=Math.pow(10,Math.min(x1,lx));
+    const d=(pb*8000000)/(bw*(util/100)*86400);
+    const ly=Math.log10(Math.max(0.05,d));
+    if(ly>=y0&&ly<=y1)fPts.push([Math.min(x1,lx),ly]);
   }
+  if(fPts.length>1){
+    s+=`<path d="${pth(fPts,c.X,c.Y)}" fill="none" stroke="var(--c1)" stroke-width="2.8"/>`;
+  }
+  // Crossover link speed where fiber beats 1.0-day FedEx
+  const crossLink=fedexGbps/(util/100);
+  if(crossLink>=1&&crossLink<=200){
+    const xCr=c.X(Math.log10(crossLink));
+    s+=`<line x1="${xCr.toFixed(1)}" x2="${xCr.toFixed(1)}" y1="${c.m.t}" y2="${c.Y(y0)}" stroke="var(--c3)" stroke-dasharray="3 3" opacity=".85"/>`;
+    s+=`<circle cx="${xCr.toFixed(1)}" cy="${yFed.toFixed(1)}" r="4.5" fill="var(--c3)" stroke="#fff" stroke-width="1.5"/>`;
+    const crRight=xCr<c.W-115;
+    s+=`<text x="${(xCr+(crRight?6:-6)).toFixed(1)}" y="${(c.m.t+11).toFixed(1)}" text-anchor="${crRight?'start':'end'}" class="k" style="fill:var(--emerald-t);font-size:10.5px">${narrow?`> ${fmt(crossLink)}G beats HDD`:`Beats HDD > ${fmt(crossLink)} Gbps`}</text>`;
+  }else if(crossLink>200){
+    s+=`<text x="${c.W-c.m.r}" y="${(c.m.t+11).toFixed(1)}" text-anchor="end" class="k" style="fill:var(--amber-t);font-size:10.5px">Beats HDD at ${fmt(crossLink)} Gbps (&gt;200G)</text>`;
+  }
+  // Active operating point
+  const curLx=Math.log10(gbps),curLy=Math.max(y0,Math.min(y1,Math.log10(Math.max(0.05,fiberDays))));
+  const cx=c.X(curLx),cy=c.Y(curLy);
+  s+=`<line x1="${cx.toFixed(1)}" x2="${cx.toFixed(1)}" y1="${c.m.t}" y2="${c.Y(y0)}" stroke="var(--c2)" stroke-width="1.4" stroke-dasharray="2 3"/>`;
+  s+=`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="6" fill="var(--c2)" stroke="#fff" stroke-width="2"/>`;
+  const dotRight=cx<c.W-110;
+  const dotDy=cy<c.m.t+26?16:-9;
+  s+=`<text x="${(cx+(dotRight?8:-8)).toFixed(1)}" y="${(cy+dotDy).toFixed(1)}" text-anchor="${dotRight?'start':'end'}" class="k" style="fill:var(--amber-t);font-size:11px">${gbps}G: ${fiberDays<1?(fiberDays*24).toFixed(0)+' h':fiberDays.toFixed(1)+' d'}</text>`;
+  s+=`<text x="${c.m.l}" y="12" style="font-size:10.5px">${narrow?'Y: days (log) vs. X: link Gbps':'Y: transfer days (log) vs. X: link speed (log) for '+pb.toFixed(1)+' PB'}</text>`;
   gSvg.innerHTML=s;
 }
 ['gPb','gGbps','gUtil'].forEach(id=>$(id).addEventListener('input',drawGrowth));
@@ -1004,7 +1100,9 @@ observe(gSvg,drawGrowth);drawGrowth();
 /* ---------- 2. ROW VS. COLUMNAR PARQUET + ZONE MAPS ---------- */
 const cSvg=$('cSvg');
 function drawCol(){
-  const tot=+$('cTot').value,need=Math.min(tot,+$('cNeed').value),comp=+$('cComp').value,zone=+$('cZone').value;
+  const tot=+$('cTot').value;
+  if(+$('cNeed').value>tot)$('cNeed').value=tot;
+  const need=Math.min(tot,+$('cNeed').value),comp=+$('cComp').value,zone=+$('cZone').value;
   $('cTotO').textContent=tot+' cols';
   $('cNeedO').textContent=need+' cols';
   $('cCompO').textContent=comp+'\u00d7';
@@ -1074,10 +1172,10 @@ observe(cSvg,drawCol);drawCol();
       let cur=1765238400000;
       for(let i=0;i<N;i++){
         cur+=15+Math.floor(rng()*220);
-        // slight out-of-order ingestion jitter when unsorted
-        vals.push(cur+(sorted?0:Math.floor((rng()-0.5)*160)));
+        // Generate exact same unsorted ingestion-jittered timestamps (+/-800 ms) first
+        vals.push(cur+Math.floor((rng()-0.5)*1600));
       }
-      if(sorted)vals.sort((a,b)=>a-b);
+      if(sorted)vals=[...vals].sort((a,b)=>a-b);
     }else if(kind==='ids'){
       type='int64';
       let cur=1000000000;
@@ -1201,15 +1299,29 @@ observe(cSvg,drawCol);drawCol();
     candidates.sort((a,b)=>a[1]-b[1]);
     const [bestName,bestBytes]=candidates[0];
 
-    // Empirical Zstd outer-page estimate based on actual Shannon byte entropy of representative stream
+    // Zstd outer-page estimate: exact Shannon byte entropy on string/dictionary bytes + empirical bit-packed factor + 18 B frame header
+    const shannonStrBytes=arr=>{
+      const freq=new Uint32Array(256);
+      let tot=0;
+      for(const st of arr){
+        const len=st.length;
+        freq[len&255]++;freq[(len>>>8)&255]++;freq[0]+=2;tot+=4;
+        for(let c=0;c<len;c++){freq[st.charCodeAt(c)&255]++;tot++;}
+      }
+      let h=0;
+      for(let b=0;b<256;b++){if(freq[b]){const p=freq[b]/tot;h-=p*Math.log2(p);}}
+      return Math.ceil((tot*h)/8);
+    };
     let zstdBytes;
     if(bestName==='PLAIN'&&type==='str'){
-      // e.g. ASCII hex UUIDs: 4-bit hex entropy + fixed hyphens -> ~48% of ASCII bytes
-      zstdBytes=Math.round(bestBytes*0.49);
-    }else if(bestName==='RLE_DICTIONARY Hybrid'&&runCount<=20){
-      zstdBytes=Math.round(bestBytes*0.86+18); // tiny streams pay Zstd frame header (~18 B)
+      zstdBytes=Math.round(shannonStrBytes(vals)*1.05)+18;
+    }else if(bestName==='RLE_DICTIONARY Hybrid'||bestName==='Dictionary + Bit-Pack'){
+      const dictEst=type==='str'?Math.round(shannonStrBytes([...map.keys()])*1.05):Math.round(dictPageBytes*0.75);
+      const dataPart=bestBytes-dictPageBytes;
+      const dataFactor=(bestName==='RLE_DICTIONARY Hybrid'&&runCount<=20)?0.90:0.72;
+      zstdBytes=dictEst+Math.round(dataPart*dataFactor)+18;
     }else{
-      zstdBytes=Math.round(bestBytes*0.64+18);
+      zstdBytes=Math.round(bestBytes*0.76)+18;
     }
     return {plainBytes,dictTotal,dictFallback,dictBw,unique,rleTotal,rleFallback,runCount,deltaBytes,deltaAvgBw,sampleDeltas,bestName,bestBytes,zstdBytes};
   }
@@ -1287,12 +1399,14 @@ function lakeMetrics(gb,fileKb,qpd,workers){
   const putCostOnce=(files/1000)*0.005;
   const reqRate=Math.min(workers*40,5500); // 4 concurrent GETs/worker @ 100ms = 40 req/s/worker, capped at 5,500/prefix
   const openSec=getsPerQuery/reqRate;
-  // Transfer parallelism: bounded by workers or file/row-group chunks (~128 MB split), capped at 2.5 GB/s aggregate prefix
-  const chunks=Math.max(files,Math.ceil(gb*1000/128));
-  const effBw=Math.min(2.5,Math.min(workers,chunks)*0.25);
-  const xferSec=gb/effBw;
+  // Transfer parallelism: bounded by active workers and available files; monoliths > 256 MB suffer coarse-pruning / tail-straggler penalty
+  const activeWorkers=Math.min(workers,files);
+  const perWorkerBw=2.5/Math.min(workers,10);
+  const effBw=Math.min(2.5,activeWorkers*perWorkerBw);
+  const monolithPenalty=fileKb>256000?1+0.85*Math.pow(fileKb/256000-1,0.85):1;
+  const xferSec=(gb/effBw)*monolithPenalty;
   const totalSec=openSec+xferSec;
-  return {files,getsPerQuery,monthlyGets,getCostMo,storCostMo,putCostOnce,openSec,xferSec,totalSec};
+  return {files,getsPerQuery,monthlyGets,getCostMo,storCostMo,putCostOnce,openSec,xferSec,totalSec,monolithPenalty};
 }
 function fmtFileKb(kb){
   if(kb<1000)return fmt(kb)+' KB';
@@ -1312,6 +1426,9 @@ function drawLake(){
   $('lBig').textContent='$'+(m.getCostMo<1000?m.getCostMo.toFixed(2):fmt(m.getCostMo,0))+'/mo';
   if(apiRatio>5){
     $('lTag').textContent=`${fmt(apiRatio)}\u00d7 more in S3 GETs than storage`;
+    $('lTag').className='tag warn';
+  }else if(fileKb>256000&&m.totalSec>target.totalSec*1.3){
+    $('lTag').textContent=`monolith penalty (${(m.totalSec/target.totalSec).toFixed(1)}\u00d7 slower than 100 MB)`;
     $('lTag').className='tag warn';
   }else{
     $('lTag').textContent=`healthy API-to-storage ratio (${apiRatio.toFixed(1)}\u00d7)`;
@@ -1383,8 +1500,11 @@ function drawSingle(){
   const tCluster=coord+gb/bwCluster;
   const crossGb=(coord-0.005)/(1/bwSingle-1/bwCluster);
   const singleWins=tSingle<=tCluster;
-  $('sBig').textContent=singleWins?`${fmtSec(tSingle)} vs ${fmtSec(tCluster)}`:`${fmtSec(tCluster)} vs ${fmtSec(tSingle)}`;
-  $('sTag').textContent=`model crossover at ${fmtSizeGb(crossGb)}`;
+  $('sBig').textContent=singleWins?fmtSec(tSingle):fmtSec(tCluster);
+  $('sTag').textContent=singleWins
+    ?`Single node wins (vs. ${fmtSec(tCluster)} cluster; crossover ${fmtSizeGb(crossGb)})`
+    :`${nodes}-node cluster wins (vs. ${fmtSec(tSingle)} single node; crossover ${fmtSizeGb(crossGb)})`;
+  $('sTag').className='tag '+(singleWins?'ok':'');
   $('sSub').textContent=singleWins
     ?`At ${fmtSizeGb(gb)} scanned, one 10 GB/s NVMe node (${fmtSec(tSingle)}) beats a ${nodes}-node cluster (${fmtSec(tCluster)}). Cluster only wins above ${fmtSizeGb(crossGb)}.`
     :`At ${fmtSizeGb(gb)} scanned, a ${nodes}-node cluster (${fmtSec(tCluster)}) beats one 10 GB/s node (${fmtSec(tSingle)}). Below ${fmtSizeGb(crossGb)}, one box wins.`;
@@ -1433,9 +1553,10 @@ function drawJoin(){
 
   const nicEff=(nic/8)*0.8; // GB/s TCP goodput
   // 1. Single-node NVMe local hash join (zero network)
+  const locSpill=S>64;
   const locStart=0.005;
   const locRead=(R+S)/10;
-  const locJoin=(R+S)/15+(S>64?(R+S)/10:0); // pipelined build+probe (1/10 + 1/15 = 1/6 GB/s total)
+  const locJoin=(R+S)/15+(locSpill?(R+S)/10:0); // pipelined build+probe (1/10 + 1/15 = 1/6 GB/s total) + NVMe spill when S > 64 GB
   const locTot=locStart+locRead+locJoin;
 
   // 2. Broadcast join
@@ -1464,11 +1585,11 @@ function drawJoin(){
   const [winName,winSec]=valid[0];
 
   $('jBig').textContent=fmtSec(winSec);
-  $('jTag').textContent=`${winName} wins`+(bOom?' (Broadcast OOMs > 4 GB)':'');
+  $('jTag').textContent=`${winName} wins`+(locSpill?' (Single-node spills to NVMe > 64 GB)':bOom?' (Broadcast OOMs > 4 GB)':'');
   $('jTag').className='tag '+(winName==='Single-node NVMe'?'warn':'ok');
-  $('jSub').textContent=`Joining ${fmt(R)} GB R with ${S.toFixed(1)} GB S across ${N} nodes (${nic} Gbps NIC, ${skew.toFixed(1)}\u00d7 skew): Hash Shuffle moves ${fmt(shufBytes,1)} GB over the wire (straggler receives ${fmt(maxRecv,1)} GB).`;
+  $('jSub').textContent=`Joining ${fmt(R)} GB R with ${S.toFixed(1)} GB S across ${N} nodes (${nic} Gbps NIC, ${skew.toFixed(1)}\u00d7 skew): Hash Shuffle moves ${fmt(shufBytes,1)} GB over the wire (straggler receives ${fmt(maxRecv,1)} GB).${locSpill?' Build table exceeds 64 GB RAM, so Single-node spills partitions to local NVMe.':''}`;
   kv($('jKv'),[
-    ['Single-node NVMe',fmtSec(locTot)+' (0 GB net)'],
+    ['Single-node NVMe',fmtSec(locTot)+(locSpill?' (NVMe spill)':' (0 GB net)')],
     ['Broadcast join',bOom?'OOM (>4 GB cap)':fmtSec(bTot)+' ('+fmt(bBytes,1)+' GB net)'],
     ['Hash shuffle join',fmtSec(shufTot)+' ('+fmt(shufBytes,1)+' GB net)'],
     ['Broadcast byte limit','S < '+bCross.toFixed(1)+' GB']
@@ -1585,14 +1706,46 @@ function drawTiers(){
   s+=`<path d="${pth(pLine,c.X,c.Y)}" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 4" opacity=".6"/>`;
   // Cloud object line connecting S3 Express -> S3 Standard -> Glacier Instant -> Glacier Deep
   const cLine=[[Math.log10(4e-3),Math.log10(0.11)],[Math.log10(0.1),Math.log10(0.023)],[Math.log10(0.1),Math.log10(0.004)],[Math.log10(43200),Math.log10(0.00099)]];
-  s+=`<path d="${pth(cLine,c.X,c.Y)}" fill="none" stroke="var(--c2)" stroke-width="2" opacity=".7"/>`;
+  s+=`<path d="${pth(cLine,c.X,c.Y)}" fill="none" stroke="var(--c2)" stroke-width="2" opacity=".6"/>`;
+  // S3 Standard break-even horizontal boundary ($0.023/GB-mo)
+  const yBreak=c.Y(Math.log10(0.023));
+  s+=`<line x1="${c.X(-1.3).toFixed(1)}" x2="${c.W-c.m.r}" y1="${yBreak.toFixed(1)}" y2="${yBreak.toFixed(1)}" stroke="var(--c2)" stroke-width="1.4" stroke-dasharray="5 3" opacity=".85"/>`;
+  s+=`<text x="${(c.W-c.m.r).toFixed(1)}" y="${(yBreak-5).toFixed(1)}" text-anchor="end" style="fill:var(--amber-t);font-size:10px;font-weight:600">S3 Std break-even ($0.023)</text>`;
   PARETO_TIERS.forEach(([nm,lat,cost,col,dx,dy,anc,shortNm])=>{
     const x=c.X(Math.log10(lat)),y=c.Y(Math.log10(cost));
     const highlight=(nm==='S3 Standard'||nm==='Glacier Deep');
     const lbl=narrow&&shortNm?shortNm:nm;
-    s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${highlight?6.5:5}" fill="${col}" stroke="#fff" stroke-width="1.5"/>`;
-    s+=`<text x="${(x+dx).toFixed(1)}" y="${(y+dy).toFixed(1)}" text-anchor="${anc}" class="${highlight?'k':''}" style="fill:${highlight?col:'var(--ink)'};font-size:${narrow?10.5:11}px">${lbl}</text>`;
+    s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${highlight?5.5:4.2}" fill="${col}" stroke="#fff" stroke-width="1.5" opacity="${highlight?'.95':'.72'}"/>`;
+    s+=`<text x="${(x+dx).toFixed(1)}" y="${(y+dy).toFixed(1)}" text-anchor="${anc}" class="${highlight?'k':''}" style="fill:${highlight?col:'var(--muted)'};font-size:${narrow?10:10.5}px">${lbl}</text>`;
   });
+  // Dynamic Glacier Deep Archive restore-adjusted shift (crosses S3 Std at 13.2 restores/yr)
+  const deepEff=0.00099+(readsYr/12)*0.02;
+  const xDeep=c.X(Math.log10(43200)),yDeepBase=c.Y(Math.log10(0.00099)),yDeepEff=c.Y(Math.log10(Math.min(30,deepEff)));
+  if(readsYr>0){
+    const overStd=deepEff>0.023;
+    s+=`<line x1="${xDeep.toFixed(1)}" x2="${xDeep.toFixed(1)}" y1="${yDeepBase.toFixed(1)}" y2="${yDeepEff.toFixed(1)}" stroke="${overStd?'var(--c6)':'var(--c2)'}" stroke-width="2" stroke-dasharray="3 2"/>`;
+    s+=`<circle cx="${xDeep.toFixed(1)}" cy="${yDeepEff.toFixed(1)}" r="4.5" fill="${overStd?'var(--c6)':'var(--c2)'}" stroke="#fff" stroke-width="1.4"/>`;
+    if(overStd){
+      s+=`<text x="${(xDeep-7).toFixed(1)}" y="${(yDeepEff-6).toFixed(1)}" text-anchor="end" class="k" style="fill:var(--crimson-t);font-size:10px">Deep @ ${readsYr.toFixed(0)}/yr ($${deepEff.toFixed(3)})</text>`;
+    }
+  }
+  // Active blended workload operating point (weighted log-latency between S3 Std & Glacier Deep)
+  const mixCost=tieredMo/totalGb;
+  const tcoCost=(tieredMo+egressMo)/totalGb;
+  const mixLogLat=(hotPct/100)*Math.log10(0.1)+(1-hotPct/100)*Math.log10(43200);
+  const mxX=c.X(mixLogLat),mxY=c.Y(Math.max(-4.3,Math.min(1.5,Math.log10(Math.max(0.0001,mixCost)))));
+  const mixCol=mixCost>0.023?'var(--c6)':'var(--c3)';
+  if(egressPct>0){
+    const tcoY=c.Y(Math.max(-4.3,Math.min(1.5,Math.log10(Math.max(0.0001,tcoCost)))));
+    s+=`<line x1="${mxX.toFixed(1)}" x2="${mxX.toFixed(1)}" y1="${mxY.toFixed(1)}" y2="${tcoY.toFixed(1)}" stroke="var(--c6)" stroke-width="2.4"/>`;
+    s+=`<polygon points="${mxX.toFixed(1)},${(tcoY-6).toFixed(1)} ${(mxX+6).toFixed(1)},${tcoY.toFixed(1)} ${mxX.toFixed(1)},${(tcoY+6).toFixed(1)} ${(mxX-6).toFixed(1)},${tcoY.toFixed(1)}" fill="var(--c6)" stroke="#fff" stroke-width="1.4"/>`;
+    const eAnc=mixLogLat>2.6?'end':'start',eDx=eAnc==='end'?-9:9;
+    s+=`<text x="${(mxX+eDx).toFixed(1)}" y="${(tcoY-5).toFixed(1)}" text-anchor="${eAnc}" class="k" style="fill:var(--crimson-t);font-size:10.5px">+egress $${tcoCost<0.01?tcoCost.toFixed(4):tcoCost.toFixed(3)}</text>`;
+  }
+  s+=`<circle cx="${mxX.toFixed(1)}" cy="${mxY.toFixed(1)}" r="8" fill="none" stroke="${mixCol}" stroke-width="2.2"/>`;
+  s+=`<circle cx="${mxX.toFixed(1)}" cy="${mxY.toFixed(1)}" r="4" fill="${mixCol}" stroke="#fff" stroke-width="1.2"/>`;
+  const mAnc=mixLogLat>2.2?'end':'start',mDx=mAnc==='end'?-11:11,mDy=egressPct>0?12:4;
+  s+=`<text x="${(mxX+mDx).toFixed(1)}" y="${(mxY+mDy).toFixed(1)}" text-anchor="${mAnc}" class="k" style="fill:${mixCol==='var(--c6)'?'var(--crimson-t)':'var(--emerald-t)'};font-size:10.5px">Mix $${mixCost<0.01?mixCost.toFixed(4):mixCost.toFixed(3)}</text>`;
   s+=`<text x="${c.m.l}" y="12" style="font-size:10.5px">${narrow?'Y: $/GB-mo (log) vs. X: latency':'Y: $/GB-mo (log) vs. X: access latency (log)'}</text>`;
   tSvg.innerHTML=s;
 }
@@ -1606,7 +1759,7 @@ observe(tSvg,drawTiers);drawTiers();
 const rSvg=$('rSvg');
 const KERNELS=[
   ['Vector add / Norm',0.25,'var(--c2)'],
-  ['LLM decode (b=1)',2.0,'var(--c5)'],
+  ['LLM decode (b=1, FP16)',1.0,'var(--c5)'],
   ['Dense GEMM',400,'var(--c3)']
 ];
 function drawRoof(){
@@ -1617,7 +1770,7 @@ function drawRoof(){
   $('rOiO').textContent=(oi<10?oi.toFixed(1):fmt(oi))+' FLOP/B';
   const ridge=(peak*1000)/bw;
   const curTf=Math.min(peak,(bw*oi)/1000),curPct=(curTf/peak)*100;
-  const decTf=Math.min(peak,(bw*2)/1000),decPct=(decTf/peak)*100;
+  const decTf=Math.min(peak,(bw*1.0)/1000),decPct=(decTf/peak)*100;
   const gemmTf=Math.min(peak,(bw*400)/1000),gemmPct=(gemmTf/peak)*100;
   $('rBig').textContent=fmt(ridge)+' FLOP/B';
   $('rTag').textContent=oi<ridge?'your kernel is bandwidth-bound':'your kernel hits compute roof';
@@ -1625,7 +1778,7 @@ function drawRoof(){
   kv($('rKv'),[
     ['Ridge point',fmt(ridge)+' FLOP/B'],
     ['Your kernel',`${curTf<10?curTf.toFixed(1):fmt(curTf)} TF (${curPct.toFixed(1)}%)`],
-    ['Decode (2 FLOP/B)',`${decTf.toFixed(1)} TF (${decPct.toFixed(1)}%)`],
+    ['Decode (b=1, FP16)',`${decTf.toFixed(2)} TF (${decPct.toFixed(2)}%)`],
     ['Dense GEMM (400)',`${gemmTf.toFixed(0)} TF (${gemmPct.toFixed(0)}%)`]
   ]);
   const c=chart(rSvg,{
@@ -1656,7 +1809,7 @@ function drawRoof(){
     const x=c.X(Math.log10(kOi)),y=c.Y(Math.log10(Math.max(0.32,tf)));
     s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.5" fill="${col}" stroke="#fff" stroke-width="1.5"/>`;
     const lblNm=narrow&&idx===0?'Vec add':nm;
-    let anchor=kOi>100?'end':'start',tx=kOi>100?Math.min(c.W-4,x+10):x+10,dy=idx===1?16:-9;
+    let anchor=kOi>100?'end':'start',tx=kOi>100?Math.min(c.W-4,x+10):x+10,dy=idx===0?-10:idx===1?20:-10;
     s+=`<text x="${tx.toFixed(1)}" y="${(y+dy).toFixed(1)}" text-anchor="${anchor}" class="k" style="fill:${col};font-size:${narrow?10.5:11}px">${lblNm} (${tf<10?tf.toFixed(1):fmt(tf)} TF)</text>`;
   });
   // Movable user kernel dot
@@ -1746,6 +1899,29 @@ document.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>
   drawCorpus();
 }));
 observe(aSvg,drawCorpus);drawCorpus();
+
+/* ---------- 10. PRACTICE COMMIT-BEFORE-CHECKING QUIZ ---------- */
+document.querySelectorAll('#pqGrid .pq-card').forEach(card=>{
+  const ans=+card.dataset.ans;
+  const opts=[...card.querySelectorAll('[data-opt]')];
+  const checkBtn=card.querySelector('.pq-check');
+  const fb=card.querySelector('.pq-fb');
+  const verdict=card.querySelector('.verdict');
+  let chosen=null;
+  opts.forEach(btn=>btn.addEventListener('click',()=>{
+    chosen=+btn.dataset.opt;
+    opts.forEach(x=>x.setAttribute('aria-pressed',x===btn?'true':'false'));
+    checkBtn.disabled=false;
+    fb.hidden=true;
+  }));
+  checkBtn.addEventListener('click',()=>{
+    if(chosen===null)return;
+    const ok=chosen===ans;
+    verdict.textContent=ok?'Correct.':'Not quite.';
+    verdict.className='verdict '+(ok?'ok':'bad');
+    fb.hidden=false;
+  });
+});
 
 /* ---------- NAV HIGHLIGHT ---------- */
 const links=[...document.querySelectorAll('nav.toc a')];

@@ -126,7 +126,13 @@ details.aside p{font-size:15.5px}
 .key i.dot{width:10px;height:10px;border-radius:50%}
 .key i.box{width:11px;height:11px;border-radius:2px}
 .rows{display:grid;gap:7px;margin-top:10px}
+.rows.two-col{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px}
+.rows.two-col .row{grid-template-columns:2.4em minmax(0,1fr) 3.8em;gap:6px}
 .row{display:grid;grid-template-columns:9.2em minmax(0,1fr) 5.8em;gap:10px;align-items:center;font-size:13.5px}
+.row.pick{cursor:pointer;padding:3px 6px;margin:0 -6px;border-radius:6px;transition:background .12s}
+.row.pick:hover{background:color-mix(in srgb,var(--indigo) 8%,transparent)}
+.row.pick.sel{background:color-mix(in srgb,var(--c3) 13%,var(--paper));font-weight:600}
+.row.pick.sel .bar i{background:var(--c3)}
 .bar{height:15px;background:var(--line);border-radius:4px;position:relative;overflow:hidden}
 .bar i{position:absolute;inset:0 auto 0 0;background:var(--c1);border-radius:4px}
 .row.me .bar i{background:var(--c2)}
@@ -236,7 +242,7 @@ table.cayley td.cur{outline:2px solid var(--ink);outline-offset:-2px}
 .pq-thumb canvas{width:100%;height:100%;display:block}
 @media(max-width:900px){.two,.hero .top,.split2{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.quiz-row,.pir-row{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:480px){.ctl{grid-template-columns:minmax(0,1fr) 6.4em}.ctl input{grid-column:1/-1;grid-row:2}.row{grid-template-columns:7.4em minmax(0,1fr) 5em}.stats b{font-size:22px}.deck{font-size:17px}body{font-size:16px}.tl li{grid-template-columns:3.8em minmax(0,1fr);gap:12px}.tl b{font-size:17px}.ms b{white-space:normal}}
+@media(max-width:480px){.ctl{grid-template-columns:minmax(0,1fr) 6.4em}.ctl input{grid-column:1/-1;grid-row:2}.row{grid-template-columns:7.4em minmax(0,1fr) 5em}.rows.two-col{grid-template-columns:minmax(0,1fr)}.stats b{font-size:22px}.deck{font-size:17px}body{font-size:16px}.tl li{grid-template-columns:3.8em minmax(0,1fr);gap:12px}.tl b{font-size:17px}.ms b{white-space:normal}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 @media print{.toc{display:none}.band{break-inside:auto;padding-block:16px}.tool,.card{break-inside:avoid}}
 </style>
@@ -386,6 +392,7 @@ table.cayley td.cur{outline:2px solid var(--ink);outline-offset:-2px}
     <div class="res"><span class="big" id="p2Name">C</span><span class="tag mono" id="p2Pc">{0, 4, 7}</span></div>
     <div class="fig sq"><svg id="p2Clock" role="img" aria-label="12-note pitch clock; click notes to toggle them"></svg></div>
     <div class="pre">
+      <button type="button" class="sm" id="p2Play">Play chord</button>
       <button type="button" class="sm act-i" id="p2T1">T<sub>1</sub> (+1)</button>
       <button type="button" class="sm act-t" id="p2Inv">I (mirror)</button>
       <button type="button" class="sm act-g" id="p2P">P</button>
@@ -401,7 +408,7 @@ table.cayley td.cur{outline:2px solid var(--ink);outline-offset:-2px}
     <div class="fig short" style="min-height:175px;margin-top:0"><svg id="p2Tonnetz" role="img" aria-label="Euler's Tonnetz grid showing the active triad and its P, L and R neighbors"></svg></div>
   </div>
 </div>
-<p class="note"><b>How to use it:</b> tap notes on the clock to build any set, or pick a preset. T<sub>1</sub> rotates the clock (indigo, a turn); I mirrors it across the C to F&#x266f; line (terracotta, a flip); combine them to reach all 24 moves. P, L and R only apply to major and minor triads. <b>Toy assumptions:</b> equal temperament, so A&#x266d; = G&#x266f;; colors for the chord follow <a href="/by-the-numbers/chords/">Chords by the Numbers</a>.</p>
+<p class="note"><b>How to use it:</b> tap notes on the clock to build any set, or pick a preset; clicking a preset, move, or Tonnetz triangle plays the chord so you can hear single-voice P, L, and R shifts live. T<sub>1</sub> rotates the clock (indigo, a turn); I mirrors it across the C to F&#x266f; line (terracotta, a flip); combine them to reach all 24 moves. P, L and R only apply to major and minor triads. <b>Toy assumptions:</b> equal temperament, so A&#x266d; = G&#x266f;; colors for the chord follow <a href="/by-the-numbers/chords/">Chords by the Numbers</a>.</p>
 </div>
 </div></section>
 
@@ -438,7 +445,7 @@ table.cayley td.cur{outline:2px solid var(--ink);outline-offset:-2px}
 </div>
 <div class="res" style="margin-top:8px"><span class="big" id="p3Big">352</span><span class="tag">distinct families</span></div>
 <div class="ms" id="p3Ms"></div>
-<p class="sub" style="margin:10px 0 4px;font-size:13px">Arrangements each move leaves unchanged:</p>
+<p class="sub" id="p3BarsLbl" style="margin:10px 0 4px;font-size:13px">Arrangements each move leaves unchanged:</p>
 <div class="rows" id="p3Bars" style="gap:4px"></div>
 <p class="sub" style="margin:12px 0 4px;font-size:13px">Some families, with how many members each has (colored dots mark active notes, hits, or beads; &times;N is how many arrangements share that family):</p>
 <div class="sample-grid" id="p3Samples"></div>
@@ -575,15 +582,14 @@ table.cayley td.cur{outline:2px solid var(--ink);outline-offset:-2px}
 </aside>
 </div>
 <div class="tool" aria-live="polite">
-<h3>Build the count, one factor at a time</h3>
+<h3>Toggle the three conservation laws</h3>
+<p class="sub mono" id="p6Formula" style="font-size:13px;margin-bottom:6px">8! &times; 3<sup>8</sup> &times; 12! &times; 2<sup>12</sup> &divide; 3 &divide; 2 &divide; 2</p>
 <div class="factors" id="p6Factors">
-  <button type="button" data-f="cperm" aria-pressed="true">8! corners</button>
-  <button type="button" data-f="cori" aria-pressed="true">3<sup>7</sup> twists</button>
-  <button type="button" data-f="eperm" aria-pressed="true">12! edges</button>
-  <button type="button" data-f="eori" aria-pressed="true">2<sup>11</sup> flips</button>
-  <button type="button" data-f="par" aria-pressed="true">&divide; 2 parity</button>
+  <button type="button" data-f="ctwist" aria-pressed="true">&divide; 3 corner twist</button>
+  <button type="button" data-f="eflip" aria-pressed="true">&divide; 2 edge flip</button>
+  <button type="button" data-f="par" aria-pressed="true">&divide; 2 swap parity</button>
 </div>
-<p class="sub" id="p6Why" style="font-size:13.5px;margin-bottom:4px">All five constraints active: exact reachable positions.</p>
+<p class="sub" id="p6Why" style="font-size:13.5px;margin-bottom:4px">All three conservation laws active (&divide; 12): exact reachable positions.</p>
 <div class="big-exact" id="p6Exact">43,252,003,274,489,856,000</div>
 <div class="ms" id="p6Ms"></div>
 <h3 style="margin-top:16px">How far from solved? Positions at each distance (half-turn moves)</h3>
@@ -688,7 +694,7 @@ table.cayley td.cur{outline:2px solid var(--ink);outline-offset:-2px}
   <button type="button" class="sm" id="p8Reset">Reset counts</button>
 </div>
 <div class="ms" id="p8Ms"></div>
-<p class="note"><b>Toy assumptions:</b> the hill is V(<i>x</i>) = <i>x</i><sup>4</sup>/4 &minus; <i>a</i>&middot;<i>x</i><sup>2</sup>/2, where <i>a</i> is the cooling setting; above zero the top becomes a peak between two valleys. Friction is constant and each nudge is random in sign and about a millionth of a unit. One ball always ends up on one side; many balls split evenly, so the symmetry survives in the statistics.</p>
+<p class="note"><b>Toy assumptions:</b> the hill is V(<i>x</i>) = <i>x</i><sup>4</sup>/4 &minus; <i>a</i>&middot;<i>x</i><sup>2</sup>/2, where <i>a</i> is the cooling setting; above zero the top becomes a peak between two valleys. Friction is constant and each ball starts with a tiny random nudge (a few thousandths of a unit). One ball always rolls into one valley; many balls split evenly, so the symmetry survives in the statistics.</p>
 </div>
 </div></section>
 
@@ -702,6 +708,7 @@ table.cayley td.cur{outline:2px solid var(--ink);outline-offset:-2px}
 <p>The largest sporadic group is the <b>Monster</b>. Bernd Fischer and Robert Griess independently predicted it around 1973, and Griess built it by hand, publishing in 1982, as the symmetries of a strange algebra. It has about 8 &times; 10<sup>53</sup> elements, and its smallest faithful <i>representation</i> as matrices (the matrix picture from Part 1's aside) needs 196,883 rows and columns.</p>
 <p>In 1978 John McKay was reading about the <i>j</i>-function, a central object in number theory with nothing apparent to do with groups. Its first interesting coefficient is 196,884, and McKay noticed it equals 1 + 196,883: the size of the Monster's trivial 1 &times; 1 identity matrix plus its smallest non-trivial matrix picture (the next coefficient splits into 1 + 196,883 + 21,296,876, shown in the tool). John Conway and Simon Norton found more coincidences of the same kind and in 1979 called the whole thing "monstrous moonshine", moonshine in the sense of crazy talk. Richard Borcherds proved the moonshine conjectures in 1992, using ideas borrowed from string theory.</p>
 <p>How big is 8 &times; 10<sup>53</sup>? The Earth contains roughly 1.36 &times; 10<sup>50</sup> atoms, so the Monster has about as many elements as 5,900 Earths have atoms. Counting them at a billion per second for the whole age of the universe would get you through about 4 &times; 10<sup>26</sup>, roughly one part in two billion billion billion of the way.</p>
+<p>Step back across the whole page and two halves of one subject come into view. Discrete groups count what can be built and forbid what cannot: 17 wallpapers, 230 crystals, 224 chord shapes, 26 sporadic exceptions topped by the Monster. Continuous symmetries (the smooth Lie groups behind Noether's theorem) govern what stays constant as matter moves, while breaking those symmetries gives ice its crystal axes and particles their mass. From an Alhambra tile to a spinning galaxy, asking which moves change nothing turns out to be the sharpest question in mathematics and physics.</p>
 <aside class="sidebar" aria-label="Key terms">
 <div class="sb-k">Classification terms</div>
 <dl>
@@ -713,17 +720,22 @@ table.cayley td.cur{outline:2px solid var(--ink);outline-offset:-2px}
 </div>
 <div class="tool" aria-live="polite">
 <h3>From a square to the Monster, on a log ladder</h3>
+<p class="sub" style="font-size:13px;margin-bottom:4px">Click any rung or choose a divisor below to compare the Monster against it.</p>
 <div class="rows" id="p9Ladder"></div>
 <div class="pre" style="align-items:center;margin-top:12px">
   <span class="mono" style="font-size:13.5px">Monster &divide;</span>
   <select id="p9Div" aria-label="Divide Monster order by reference quantity">
-    <option value="earth">Earth atoms (~1.36 &times; 10⁵⁰)</option>
-    <option value="cube">Rubik's Cube positions (4.33 &times; 10¹⁹)</option>
+    <option value="d4">Square D4 (8)</option>
+    <option value="cubeRot">Cube rotations (24)</option>
+    <option value="icoRot">Icosahedron rotations (60)</option>
     <option value="univ">Seconds in universe (4.35 &times; 10¹⁷)</option>
+    <option value="cube">Rubik's Cube positions (4.33 &times; 10¹⁹)</option>
+    <option value="earth" selected>Earth atoms (~1.36 &times; 10⁵⁰)</option>
     <option value="sun">Sun atoms (~1.19 &times; 10⁵⁷)</option>
   </select>
 </div>
 <div class="res" style="margin-top:4px"><span class="big" id="p9Ratio">5,900</span><span class="tag" id="p9RatioTag">Earths' worth of atoms</span></div>
+<p class="sub mono" id="p9Gap" style="font-size:12.5px;margin:0 0 4px"></p>
 <h3 style="margin-top:14px">The Monster's size, exactly</h3>
 <div class="monster-exact" id="p9Exact"></div>
 <p class="sub mono" style="font-size:12px;margin:0" id="p9Primes"></p>
@@ -812,7 +824,7 @@ table.cayley td.cur{outline:2px solid var(--ink);outline-offset:-2px}
 <li>Machine learning: <a href="https://arxiv.org/abs/2104.13478">Bronstein, Bruna, Cohen and Veli&#x10d;kovi&#x107;, <i>Geometric Deep Learning</i> (2021)</a>.</li>
 <li>Earth and Sun masses for the atom estimates: <a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html">NASA Earth fact sheet</a>; <a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html">NASA Sun fact sheet</a>.</li>
 </ol>
-<p class="verified">Last verified: December 4, 2026. Every count on the page is computed in the page's own code or taken from the sources above, and the chord classes, necklaces, cube count, wallpaper symmetries, solid rotation groups and Noether tolerances were rechecked by brute force before publishing. Unpinned or disputed historical claims carry a flag.</p>
+<p class="verified">Last verified: December 9, 2026. Every count on the page is computed in the page's own code or taken from the sources above, and the chord classes, necklaces, cube count, wallpaper symmetries, solid rotation groups and Noether tolerances were rechecked by brute force before publishing. Unpinned or disputed historical claims carry a flag.</p>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -917,12 +929,14 @@ const WP={
     ops:[(u,v)=>[u,v],(u,v)=>[-v,u-v],(u,v)=>[v-u,-u],
          (u,v)=>[-v,-u],(u,v)=>[v-u,v],(u,v)=>[u,u-v]],
     rots:[[0,0,3],[1/3,2/3,3],[2/3,1/3,3]],
-    mirs:[[[0,1],[1,0]],[[0,0],[1,2]],[[0,0],[2,1]]],glds:[]},
+    mirs:[[[0,1],[1,0]],[[0,0],[1,2]],[[0,0],[2,1]]],
+    glds:[[[0,.5],[1,-.5]],[[0,.5],[1,2.5]],[[.5,0],[2.5,1]]]},
   p31m:{lat:'hex',desc:'120\u00b0 turns with mirrors missing two of the three 3-fold centers.',
     ops:[(u,v)=>[u,v],(u,v)=>[-v,u-v],(u,v)=>[v-u,-u],
          (u,v)=>[v,u],(u,v)=>[u-v,-v],(u,v)=>[-u,v-u]],
     rots:[[0,0,3],[1/3,2/3,3],[2/3,1/3,3]],
-    mirs:[[[0,0],[1,1]],[[0,0],[1,0]],[[0,0],[0,1]]],glds:[]},
+    mirs:[[[0,0],[1,1]],[[0,0],[1,0]],[[0,0],[0,1]]],
+    glds:[[[0,.5],[1,1.5]],[[0,.5],[1,.5]],[[.5,0],[.5,1]]]},
   p6:{lat:'hex',desc:'60\u00b0 six-fold, 120\u00b0 three-fold and 180\u00b0 two-fold turns; no mirrors.',
     ops:[(u,v)=>[u,v],(u,v)=>[u-v,u],(u,v)=>[-v,u-v],(u,v)=>[-u,-v],(u,v)=>[v-u,-u],(u,v)=>[v,v-u]],
     rots:[[0,0,6],[1/3,2/3,3],[2/3,1/3,3],[.5,0,2],[0,.5,2],[.5,.5,2]],mirs:[],glds:[]},
@@ -930,7 +944,8 @@ const WP={
     ops:[(u,v)=>[u,v],(u,v)=>[u-v,u],(u,v)=>[-v,u-v],(u,v)=>[-u,-v],(u,v)=>[v-u,-u],(u,v)=>[v,v-u],
          (u,v)=>[v,u],(u,v)=>[u,u-v],(u,v)=>[u-v,-v],(u,v)=>[-v,-u],(u,v)=>[-u,v-u],(u,v)=>[v-u,v]],
     rots:[[0,0,6],[1/3,2/3,3],[2/3,1/3,3],[.5,0,2],[0,.5,2],[.5,.5,2]],
-    mirs:[[[0,0],[1,1]],[[0,0],[1,0]],[[0,0],[0,1]],[[0,1],[1,0]],[[0,0],[1,2]],[[0,0],[2,1]]],glds:[]}
+    mirs:[[[0,0],[1,1]],[[0,0],[1,0]],[[0,0],[0,1]],[[0,1],[1,0]],[[0,0],[1,2]],[[0,0],[2,1]]],
+    glds:[[[0,.5],[1,1.5]],[[0,.5],[1,.5]],[[.5,0],[.5,1]],[[0,.5],[1,-.5]],[[0,.5],[1,2.5]],[[.5,0],[2.5,1]]]}
 };
 
 function uvToXY(lat,u,v,ox,oy,sc){
@@ -1204,9 +1219,78 @@ function renderWallpaper(cv,gname,strokes,opts={}){
   const NOTES=['C','C\u266f','D','E\u266d','E','F','F\u266f','G','A\u266d','A','B\u266d','B'];
   const COLORS=[C.c1,C.c2,C.c3,C.c4,C.c5,C.c6,C.c1,C.c2,C.c3,C.c4,C.c5,C.c6];
   let pcs=new Set([0,4,7]);
+  let actx=null, lastMidi=[60,64,67];
   const keyOf=s=>[...s].sort((a,b)=>a-b).join(',');
   const trans=(s,k)=>new Set([...s].map(x=>(x+k+12)%12));
   const inv=(s,k=0)=>new Set([...s].map(x=>((k-x)%12+12)%12));
+  function clearPresetPress(){
+    $('p2Presets').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));
+  }
+  function voiceChord(s,resetVoicing){
+    const arr=[...s].sort((a,b)=>a-b);
+    if(!arr.length) return [];
+    if(resetVoicing||!lastMidi.length||lastMidi.length!==arr.length){
+      lastMidi=arr.map(pc=>60+pc);
+      return lastMidi;
+    }
+    // Keep common tones at the same octave and move changing voices by the shortest step
+    const prevByPc=new Map();
+    lastMidi.forEach(m=>prevByPc.set(((m%12)+12)%12,m));
+    const next=[];
+    const usedPrev=new Set();
+    const unplaced=[];
+    for(const pc of arr){
+      if(prevByPc.has(pc)){
+        const m=prevByPc.get(pc);
+        next.push(m); usedPrev.add(m);
+      }else unplaced.push(pc);
+    }
+    const freePrev=lastMidi.filter(m=>!usedPrev.has(m));
+    for(let i=0;i<unplaced.length;i++){
+      const pc=unplaced[i];
+      const ref=freePrev[i]??66;
+      let best=60+pc, bestD=999;
+      for(let oct=48;oct<=72;oct+=12){
+        const cand=oct+pc, d=Math.abs(cand-ref);
+        if(d<bestD){bestD=d;best=cand}
+      }
+      next.push(best);
+    }
+    next.sort((a,b)=>a-b);
+    const mean=next.reduce((a,b)=>a+b,0)/next.length;
+    if(mean<55) for(let i=0;i<next.length;i++) next[i]+=12;
+    else if(mean>73) for(let i=0;i<next.length;i++) next[i]-=12;
+    lastMidi=next;
+    return next;
+  }
+  function playChord(resetVoicing=false){
+    if(!pcs.size) return;
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC) return;
+    if(!actx) actx=new AC();
+    if(actx.state==='suspended') actx.resume();
+    const midis=voiceChord(pcs,resetVoicing);
+    const now=actx.currentTime;
+    const dur=0.95;
+    const master=actx.createGain();
+    const filt=actx.createBiquadFilter();
+    filt.type='lowpass'; filt.frequency.setValueAtTime(2200,now);
+    filt.frequency.exponentialRampToValueAtTime(900,now+dur);
+    master.gain.setValueAtTime(0.0001,now);
+    master.gain.linearRampToValueAtTime(0.22/Math.sqrt(midis.length),now+0.025);
+    master.gain.exponentialRampToValueAtTime(0.0001,now+dur);
+    filt.connect(master); master.connect(actx.destination);
+    midis.forEach(m=>{
+      const f=440*Math.pow(2,(m-69)/12);
+      const o1=actx.createOscillator(), o2=actx.createOscillator(), g2=actx.createGain();
+      o1.type='triangle'; o1.frequency.setValueAtTime(f,now);
+      o2.type='sine'; o2.frequency.setValueAtTime(f*2,now);
+      g2.gain.setValueAtTime(0.18,now);
+      o1.connect(filt); o2.connect(g2); g2.connect(filt);
+      o1.start(now); o2.start(now);
+      o1.stop(now+dur+0.03); o2.stop(now+dur+0.03);
+    });
+  }
 
   function identifyTriad(s){
     if(s.size!==3) return null;
@@ -1273,7 +1357,9 @@ function renderWallpaper(cv,gname,strokes,opts={}){
     $('p2Clock').querySelectorAll('g[data-pc]').forEach(g=>g.onclick=()=>{
       const p=+g.dataset.pc;
       if(pcs.has(p)) pcs.delete(p); else pcs.add(p);
+      clearPresetPress();
       render();
+      playChord(true);
     });
   }
   function drawTonnetz(){
@@ -1333,7 +1419,9 @@ function renderWallpaper(cv,gname,strokes,opts={}){
     $('p2Tonnetz').outerHTML=out;
     $('p2Tonnetz').querySelectorAll('polygon[data-tri]').forEach(el=>el.onclick=()=>{
       pcs=new Set(el.dataset.tri.split(',').map(Number));
+      clearPresetPress();
       render();
+      playChord(false);
     });
   }
   function render(){
@@ -1361,12 +1449,14 @@ function renderWallpaper(cv,gname,strokes,opts={}){
     pcs=new Set(b.dataset.set.split(',').map(Number));
     $('p2Presets').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
     render();
+    playChord(true);
   });
-  $('p2T1').onclick=()=>{pcs=trans(pcs,1);render()};
-  $('p2Inv').onclick=()=>{pcs=inv(pcs,0);render()};
-  $('p2P').onclick=()=>{const t=identifyTriad(pcs);if(t){pcs=plr(t,'P');render()}};
-  $('p2L').onclick=()=>{const t=identifyTriad(pcs);if(t){pcs=plr(t,'L');render()}};
-  $('p2R').onclick=()=>{const t=identifyTriad(pcs);if(t){pcs=plr(t,'R');render()}};
+  $('p2Play').onclick=()=>playChord(false);
+  $('p2T1').onclick=()=>{pcs=trans(pcs,1);clearPresetPress();render();playChord(true)};
+  $('p2Inv').onclick=()=>{pcs=inv(pcs,0);clearPresetPress();render();playChord(true)};
+  $('p2P').onclick=()=>{const t=identifyTriad(pcs);if(t){pcs=plr(t,'P');clearPresetPress();render();playChord(false)}};
+  $('p2L').onclick=()=>{const t=identifyTriad(pcs);if(t){pcs=plr(t,'L');clearPresetPress();render();playChord(false)}};
+  $('p2R').onclick=()=>{const t=identifyTriad(pcs);if(t){pcs=plr(t,'R');clearPresetPress();render();playChord(false)}};
   render();
 }
 
@@ -1492,12 +1582,15 @@ function renderWallpaper(cv,gname,strokes,opts={}){
       [`${fmt(sum)} \u00f7 ${G}`,'Cauchy-Frobenius average'],
       [bf?fmt(bf.size):'skipped (>70k)','brute-force check']
     ]);
-    // Bar chart (show both rotations and flips when flips are enabled)
+    // Bar chart: show every non-zero move cleanly (use compact 2-column layout when > 12)
     const maxF=Math.max(1,...moves.map(m=>m.f));
     const nz=moves.filter(m=>m.f>0);
-    const rots=nz.filter(m=>!m.isFlip), flips=nz.filter(m=>m.isFlip);
-    const shown=flips.length&&nz.length>12?[...rots.slice(0,6),...flips.slice(0,6)]:nz.slice(0,12);
-    $('p3Bars').innerHTML=shown.map(m=>{
+    const barsEl=$('p3Bars');
+    barsEl.classList.toggle('two-col',nz.length>12);
+    $('p3BarsLbl').textContent=nz.length===G
+      ? `Arrangements each move leaves unchanged (all ${G} moves shown):`
+      : `Arrangements each move leaves unchanged (${nz.length} of ${G} moves fix at least one; ${G-nz.length} fix 0):`;
+    barsEl.innerHTML=nz.map(m=>{
       const pct=m.f>0?Math.max(2,Math.log10(m.f+1)/Math.log10(maxF+1)*100):0;
       return `<div class="row${m.isFlip?' me':''}"><span class="mono">${m.lbl}</span><div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div><em>${fmt(m.f)}</em></div>`;
     }).join('');
@@ -1757,9 +1850,9 @@ function renderWallpaper(cv,gname,strokes,opts={}){
     const {ctx,w,h}=fitCanvas(cv);
     ctx.fillStyle=C.paper; ctx.fillRect(0,0,w,h);
     const S=SOLIDS[curKey];
-    const R=Math.min(w,h)*0.36;
+    const R=Math.min(w,h)*0.31;
     const cx=w/2, cy=h/2;
-    const persp=v=>{const z=v[2]+3.6; const k=3.6/z; return [cx+v[0]*R*k, cy-v[1]*R*k, v[2]]};
+    const persp=v=>{const z=3.6-v[2]; const k=3.6/z; return [cx+v[0]*R*k, cy-v[1]*R*k, v[2]]};
     const tv=S.verts.map(v=>appM(rotM,v));
     const pv=tv.map(persp);
     // Optional back half of active axis
@@ -1857,22 +1950,22 @@ function renderWallpaper(cv,gname,strokes,opts={}){
    PART 6: RUBIK'S CUBE FACTOR BUILDER + GOD'S NUMBER + 3x3 TORUS COMMUTATOR
    ========================================================================== */
 {
-  const FAC={
-    cperm:{val:40320n,why:'8! = 40,320 ways to place the 8 corners.'},
-    cori:{val:2187n,why:'3\u2077 = 2,187 legal corner twists (8th corner is forced).'},
-    eperm:{val:479001600n,why:'12! = 479,001,600 ways to place the 12 edges.'},
-    eori:{val:2048n,why:'2\u00b9\u00b9 = 2,048 legal edge flips (12th edge is forced).'},
-    par:{div:2n,why:'\u00f7 2 because corner and edge permutations share parity.'}
+  const RAW_CUBE=40320n*6561n*479001600n*4096n; // 8! * 3^8 * 12! * 2^12 = 519,024,039,293,878,272,000
+  const LAWS={
+    ctwist:{div:3n,on:'total corner twist stays a multiple of 3 (8th corner forced, \u00f7 3).',off:'allows twisting a single corner in place (3\u00d7 more states).'},
+    eflip:{div:2n,on:'total edge flip stays even (12th edge forced, \u00f7 2).',off:'allows flipping a single edge in place (2\u00d7 more states).'},
+    par:{div:2n,on:'corner and edge swaps share parity (\u00f7 2).',off:'allows swapping two pieces alone without moving anything else (2\u00d7 more states).'}
   };
-  const on={cperm:true,cori:true,eperm:true,eori:true,par:true};
-  let lastTouched='All five constraints active: exact reachable positions.';
+  const on={ctwist:true,eflip:true,par:true};
+  let lastTouched='All three conservation laws active (\u00f7 12): exact reachable positions.';
   function renderFac(){
-    let prod=1n;
-    if(on.cperm) prod*=FAC.cperm.val;
-    if(on.cori) prod*=FAC.cori.val;
-    if(on.eperm) prod*=FAC.eperm.val;
-    if(on.eori) prod*=FAC.eori.val;
-    if(on.par&&prod%2n===0n) prod/=2n;
+    let div=1n;
+    if(on.ctwist) div*=LAWS.ctwist.div;
+    if(on.eflip) div*=LAWS.eflip.div;
+    if(on.par) div*=LAWS.par.div;
+    const prod=RAW_CUBE/div;
+    const mult=Number(12n/div);
+    $('p6Formula').innerHTML=`8! &times; 3<sup>${on.ctwist?7:8}</sup> &times; 12! &times; 2<sup>${on.eflip?11:12}</sup>${on.par?' &divide; 2':''}`;
     $('p6Exact').textContent=fmtBig(prod);
     $('p6Why').textContent=lastTouched;
     const num=Number(prod);
@@ -1881,15 +1974,16 @@ function renderWallpaper(cv,gname,strokes,opts={}){
     const univ=num/4.35e17;
     const fmtSci=v=>v>=1e6?`${(v/Math.pow(10,Math.floor(Math.log10(v)))).toFixed(2)} \u00d7 10${toSup(Math.floor(Math.log10(v)))}`:(v>=10?fmt(v,0):v.toFixed(2));
     ms('p6Ms',[
+      [mult===1?'1\u00d7 (legal)':`${mult}\u00d7 legal`,mult===12?'all raw assemblies':'vs. solvable positions'],
       [fmtSci(yrs),'years at 1 position/sec'],
-      [univ>=1?`\u2248 ${fmtSci(univ)}\u00d7`:`${(univ*100).toExponential(1)}%`,'age of the universe (4.35 \u00d7 10\u00b9\u2077 s)']
+      [`\u2248 ${fmtSci(univ)}\u00d7`,'age of the universe (4.35 \u00d7 10\u00b9\u2077 s)']
     ]);
   }
   $('p6Factors').querySelectorAll('button').forEach(b=>b.onclick=()=>{
     const k=b.dataset.f;
     on[k]=!on[k];
     b.setAttribute('aria-pressed',on[k]);
-    lastTouched=(on[k]?'Included: ':'Removed: ')+FAC[k].why;
+    lastTouched=(on[k]?'Law enforced: ':'Law lifted: ')+(on[k]?LAWS[k].on:LAWS[k].off);
     renderFac();
   });
   renderFac();
@@ -2138,12 +2232,23 @@ function renderWallpaper(cv,gname,strokes,opts={}){
    PART 8: BROKEN SYMMETRY: DOUBLE-WELL POTENTIAL
    ========================================================================== */
 {
-  let a=1.2, leftCnt=0, rightCnt=0, balls=[];
+  let a=1.2, leftCnt=0, rightCnt=0, balls=[], rafId=null, inView=true;
   const V=(x,A)=>0.25*x*x*x*x - 0.5*A*x*x;
   const dV=(x,A)=>x*x*x - A*x;
+  function startLoop(){
+    if(rafId===null&&inView&&!document.hidden&&balls.some(b=>!b.done)){
+      rafId=requestAnimationFrame(stepBalls);
+    }
+  }
+  function stopLoop(){
+    if(rafId!==null){cancelAnimationFrame(rafId);rafId=null}
+  }
   function dropBall(){
-    const eps=(Math.random()<0.5?-1:1)*(0.5e-6+Math.random()*1e-6);
+    const eps=(Math.random()<0.5?-1:1)*(0.002+Math.random()*0.003);
     balls.push({x:eps,v:0,done:false,side:0});
+    if(balls.length>30) balls=balls.slice(-30);
+    drawWell();
+    startLoop();
   }
   function updateCounts(){
     const tot=leftCnt+rightCnt;
@@ -2178,13 +2283,16 @@ function renderWallpaper(cv,gname,strokes,opts={}){
     // Balls
     for(const b of balls){
       const px=tx(b.x), py=ty(V(b.x,a))-7;
-      ctx.fillStyle=b.done?(b.side<0?C.c1:C.c2):C.c3;
+      ctx.fillStyle=b.done?(b.side<0?C.c1:b.side>0?C.c2:C.muted):C.c3;
       ctx.beginPath(); ctx.arc(px,py,6.5,0,Math.PI*2); ctx.fill();
       ctx.strokeStyle='#fff'; ctx.lineWidth=1.4; ctx.stroke();
     }
   }
   function stepBalls(){
+    rafId=null;
+    if(!inView||document.hidden) return;
     const dt=0.025, damp=1.15;
+    let moving=false;
     for(const b of balls){
       if(b.done) continue;
       for(let k=0;k<4;k++){
@@ -2192,32 +2300,47 @@ function renderWallpaper(cv,gname,strokes,opts={}){
         b.v+=acc*dt;
         b.x+=b.v*dt;
       }
-      if(Math.abs(b.v)<0.004&&Math.abs(dV(b.x,a))<0.02){
+      const curv=3*b.x*b.x-a;
+      const settled=a>0.02
+        ? (curv>0.5*a&&Math.abs(b.x)>0.25*Math.sqrt(a)&&Math.abs(b.v)<0.008&&Math.abs(dV(b.x,a))<0.02)
+        : (Math.abs(b.v)<0.006&&Math.abs(dV(b.x,a))<0.02&&Math.abs(b.x)<0.2);
+      if(settled){
         b.done=true;
+        b.v=0;
         if(a>0.02){
           if(b.x<0){b.side=-1;leftCnt++}else{b.side=1;rightCnt++}
           updateCounts();
         }
+      }else{
+        moving=true;
       }
     }
-    if(balls.length>30) balls=balls.slice(-30);
     drawWell();
-    requestAnimationFrame(stepBalls);
+    if(moving) rafId=requestAnimationFrame(stepBalls);
   }
+  const wellSec=$('broken');
+  if(wellSec&&'IntersectionObserver' in window){
+    new IntersectionObserver(es=>{
+      inView=es[0].isIntersecting;
+      if(inView) startLoop(); else stopLoop();
+    },{threshold:0.05}).observe(wellSec);
+  }
+  document.addEventListener('visibilitychange',()=>{if(document.hidden) stopLoop(); else startLoop()});
   $('p8A').oninput=e=>{
     a=+e.target.value;
     const tag=a>0.1?'cold':a<-0.1?'hot':'critical';
     $('p8AO').textContent=`${tag} (${a>=0?'+':''}${a.toFixed(2)})`;
     balls=[];
+    stopLoop();
     updateCounts(); drawWell();
   };
   $('p8Drop1').onclick=()=>{dropBall()};
   $('p8Drop20').onclick=()=>{
     for(let i=0;i<20;i++) setTimeout(dropBall,RM?0:i*45);
   };
-  $('p8Reset').onclick=()=>{leftCnt=0;rightCnt=0;balls=[];updateCounts();drawWell()};
+  $('p8Reset').onclick=()=>{leftCnt=0;rightCnt=0;balls=[];stopLoop();updateCounts();drawWell()};
+  window.addEventListener('resize',drawWell);
   updateCounts(); drawWell();
-  requestAnimationFrame(stepBalls);
 }
 
 /* ==========================================================================
@@ -2229,35 +2352,48 @@ function renderWallpaper(cv,gname,strokes,opts={}){
     17n*19n*23n*29n*31n*41n*47n*59n*71n;
   const MONSTER_F=Number(MONSTER_ORDER); // ~8.080174247945129e53
   const LADDER=[
-    {name:'Square (D4)',val:8,lbl:'8'},
-    {name:'Cube rotations',val:24,lbl:'24'},
-    {name:'Icosahedron rot.',val:60,lbl:'60'},
-    {name:'Seconds in universe',val:4.35e17,lbl:'4.35 \u00d7 10\u00b9\u2077'},
-    {name:'Rubik\u2019s Cube',val:4.3252e19,lbl:'4.33 \u00d7 10\u00b9\u2079'},
-    {name:'Earth atoms',val:1.36e50,lbl:'~1.36 \u00d7 10\u2075\u2070'},
-    {name:'The Monster',val:MONSTER_F,lbl:'8.08 \u00d7 10\u2075\u00b3',me:true},
-    {name:'Sun atoms',val:1.19e57,lbl:'~1.19 \u00d7 10\u2075\u2077'}
+    {id:'d4',name:'Square (D4)',val:8,lbl:'8',tag:'square symmetry groups (D4)'},
+    {id:'cubeRot',name:'Cube rotations',val:24,lbl:'24',tag:'cube rotation groups'},
+    {id:'icoRot',name:'Icosahedron rot.',val:60,lbl:'60',tag:'icosahedron rotation groups'},
+    {id:'univ',name:'Seconds in universe',val:4.35e17,lbl:'4.35 \u00d7 10\u00b9\u2077',tag:'universe lifetimes at 1 move/sec'},
+    {id:'cube',name:'Rubik\u2019s Cube',val:4.3252003274489856e19,lbl:'4.33 \u00d7 10\u00b9\u2079',tag:'full Rubik\u2019s Cube universes'},
+    {id:'earth',name:'Earth atoms',val:1.36e50,lbl:'~1.36 \u00d7 10\u2075\u2070',tag:'Earths\u2019 worth of atoms'},
+    {id:'monster',name:'The Monster',val:MONSTER_F,lbl:'8.08 \u00d7 10\u2075\u00b3',me:true},
+    {id:'sun',name:'Sun atoms',val:1.19e57,lbl:'~1.19 \u00d7 10\u2075\u2077',tag:'of the atoms in the Sun'}
   ];
+  const BY_ID=Object.fromEntries(LADDER.map(x=>[x.id,x]));
   const maxLog=Math.log10(1.2e57);
-  $('p9Ladder').innerHTML=LADDER.map(item=>{
-    const pct=Math.max(2,Math.log10(item.val)/maxLog*100);
-    return `<div class="row${item.me?' me':''}"><span>${item.name}</span><div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div><em>${item.lbl}</em></div>`;
-  }).join('');
-  const DIVS={
-    earth:{val:1.36e50,tag:'Earths\u2019 worth of atoms'},
-    cube:{val:4.3252003274489856e19,tag:'full Rubik\u2019s Cube universes'},
-    univ:{val:4.35e17,tag:'universe lifetimes at 1 move/sec'},
-    sun:{val:1.19e57,tag:'of the atoms in the Sun'}
-  };
+  let selId='earth';
+  function renderLadder(){
+    $('p9Ladder').innerHTML=LADDER.map(item=>{
+      const pct=Math.max(2,Math.log10(item.val)/maxLog*100);
+      const isSel=item.id===selId;
+      const cls=['row'];
+      if(item.me) cls.push('me');
+      else cls.push('pick');
+      if(isSel) cls.push('sel');
+      const attr=item.me?'':` data-lid="${item.id}" role="button" tabindex="0" aria-pressed="${isSel}"`;
+      return `<div class="${cls.join(' ')}"${attr}><span>${item.name}</span><div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div><em>${item.lbl}</em></div>`;
+    }).join('');
+    $('p9Ladder').querySelectorAll('.row.pick').forEach(el=>{
+      const pick=()=>{selId=el.dataset.lid;$('p9Div').value=selId;updateDiv()};
+      el.onclick=pick;
+      el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}};
+    });
+  }
   function updateDiv(){
-    const d=DIVS[$('p9Div').value];
+    selId=$('p9Div').value;
+    const d=BY_ID[selId]||BY_ID.earth;
     const r=MONSTER_F/d.val;
     let txt;
     if(r>=1e6){const e=Math.floor(Math.log10(r));txt=`${(r/Math.pow(10,e)).toFixed(2)} \u00d7 10${toSup(e)}`}
     else if(r>=10) txt=fmt(Math.round(r/100)*100);
     else txt=r.toExponential(2);
+    const gap=Math.log10(MONSTER_F)-Math.log10(d.val);
     $('p9Ratio').textContent=txt;
     $('p9RatioTag').textContent=d.tag;
+    $('p9Gap').textContent=`Log-ladder gap: ${gap>=0?'+':''}${gap.toFixed(1)} orders of magnitude (${gap>=0?'Monster larger':'Sun larger'})`;
+    renderLadder();
   }
   $('p9Div').onchange=updateDiv;
   updateDiv();

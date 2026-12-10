@@ -212,12 +212,6 @@ aside.sidebar dt::after{content:": ";color:var(--muted,#555);font-weight:400}
 aside.sidebar dd{display:inline;margin:0;color:var(--muted,#555)}
 aside.sidebar p{margin:0 0 .55em;font-size:14.5px;max-width:none;color:var(--muted,#555)}
 aside.sidebar p:last-child{margin-bottom:0}
-.fx-scroll{overflow-x:auto;margin:12px 0 18px}
-table.fx-tbl{border-collapse:collapse;font-size:14.5px;min-width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px}
-table.fx-tbl th,table.fx-tbl td{text-align:left;padding:9px 14px 9px 12px;border-bottom:1px solid var(--line);vertical-align:top;min-width:150px}
-table.fx-tbl td:first-child{min-width:140px;font-weight:600;color:var(--ink)}
-table.fx-tbl th{font-family:var(--font-mono);font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--paper)}
-table.fx-tbl tr:last-child td{border-bottom:0}
 .fx-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0 10px}
 .fx-field{display:grid;gap:4px}
 .fx-field label,.fx-field .fx-lbl{font-family:var(--font-mono);font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
@@ -570,22 +564,21 @@ table.fx-tbl tr:last-child td{border-bottom:0}
 <div class="wrap two">
 <div>
 <h2>Effects: what they do to the sound</h2>
-<p>Once an oscillator leaves the synth, studio effects keep editing the exact same recipe of frequencies and time. Every audio effect boils down to one of five moves: removing frequencies (filters and EQ), inventing new frequencies (saturation, overdrive, bitcrushing, ring modulation), stretching time (delay and reverb), adding motion (chorus, flanger, phaser, auto-wah), or squeezing volume (compression, limiting, sidechain ducking).</p>
-<p>Most of these tools reuse the mechanics you just explored: saturation bends peaks along a smooth curve like the Moog ladder's tanh, a bitcrusher folds upper harmonics into aliases just like the digital saw above, and chorus detunes delayed copies into beating like unison voices.</p>
-<aside class="sidebar" aria-label="Studio shorthand for effects and mixing">
-<div class="sb-k">Studio shorthand</div>
-<dl>
-<div class="sb-row"><dt>EQ (equalizer) and cutoff</dt><dd>A set of volume controls for different frequency ranges. A low cut (high-pass) turns down frequencies below a cutoff point; a high cut (low-pass) turns down everything above it; a shelf tilts an entire high or low end evenly.</dd></div>
-<div class="sb-row"><dt>dB (decibel) and slope</dt><dd>The unit audio engineers use for loudness changes. A 12 dB/octave filter slope drops volume by 12 dB each time frequency doubles past the cutoff.</dd></div>
-<div class="sb-row"><dt>Spectrum and notches</dt><dd>The spectrum is the complete readout of all frequencies inside a sound. A notch is a narrow V-shaped dip carved out of one spot in that spectrum.</dd></div>
-<div class="sb-row"><dt>Kick, pad, and tail</dt><dd>A kick is the bass drum; a pad is a sustained, pillowy synth chord; a tail is the fading trail left after a note, echo, or reverb.</dd></div>
-<div class="sb-row"><dt>Sample rate and bit depth</dt><dd>Digital audio snapshots a sound wave thousands of times per second (sample rate, in Hz) and stores each snapshot's loudness using a fixed number of discrete levels (bits).</dd></div>
-<div class="sb-row"><dt>Carrier, sidebands, and bleed</dt><dd>A carrier is a separate oscillator wave multiplied with your sound, generating new tones above and below each note called sidebands. Bleed is stray sound from neighboring instruments leaking into a microphone.</dd></div>
-</dl>
-</aside>
+<p>Once an oscillator leaves the synth, studio effects keep editing the exact same recipe of frequencies and time. Most reuse the DSP mechanics from Parts 1 through 6, governed by five compact rules:</p>
+<ul>
+<li><b>Filters and EQ:</b> attenuate existing partials past a cutoff at 12 or 24 dB/octave without inventing new frequencies (Part 2).</li>
+<li><b>Comb delay and flanging:</b> mixing a copy delayed by τ = 1 to 10 ms cancels every frequency where dry and wet land half a cycle apart, carving evenly spaced comb notches at <span class="m">(2k + 1)/(2τ)</span>. At τ = 5 ms, notches land at 100, 300, and 500 Hz, spaced 200 Hz apart; feedback sharpens the peaks between them.</li>
+<li><b>Chorus:</b> delays copies by 15 to 30 ms and drifts that delay with a slow 0.3 to 1 Hz LFO. The changing delay time Doppler-shifts each copy by roughly ±5 to ±20 cents, producing the same beating ensemble as Part 6's unison detune.</li>
+<li><b>Waveshaping, bitcrushing, and ring modulation:</b> symmetric clipping adds odd harmonics (3×, 5×, 7×) plus intermodulation sum/difference tones (<span class="m">f₁ ± f₂</span>), while asymmetric saturation adds even harmonics (2×, 4×). Bitcrushing folds harmonics above half the reduced rate as aliases (Part 5). Ring modulation multiplies by a carrier <span class="m">f<sub>c</sub></span>, replacing every partial <span class="m">f</span> with two sidebands at <span class="m">|f ± f<sub>c</sub>|</span>.</li>
+<li><b>Compression and reverb (RT60):</b> above a threshold <span class="m">T</span> in dB, a compressor with ratio <span class="m">R</span> squeezes overshoot by <span class="m">1/R</span>; at 8:1, a 16 dB peak above threshold shrinks to 2 dB (14 dB of gain reduction). Reverb stacks dense reflections characterized by RT60, the time for energy to fall 60 dB (amplitude × 10⁻³, or 6.91 exponential time constants τ, matching Part 3's release math).</li>
+</ul>
+<details class="fold" aria-label="Effect equations">
+<summary>Under the hood: comb notches, compression gain, and RT60</summary>
+<div class="eq">comb notches:  fₖ = (2k + 1) / (2τ),   spacing Δf = 1 / τ<br>compressor:    out = T + (in − T) / R  (dB above threshold T)<br>reverb tail:   RT60 = ln(1000)·τ ≈ 6.91·τ  (−60 dB = 10⁻³ amplitude)</div>
+<p>A 4-stage all-pass phaser keeps every frequency at unity gain while shifting phase unevenly across frequency, so summing with the dry signal carves four unevenly spaced notches instead of a flanger's uniform comb.</p>
+</details>
 <h3>Hear it, and see it</h3>
-<p>Pick any effect in the lab opposite and press Play. The graph plots frequency from left to right and loudness from bottom to top.</p>
-<p>The faint dashed line shows the dry (untreated) chord, while the solid filled curve shows the sound after the effect. For effects that add or carve steady frequencies, the readout names the loudest measured peaks live; for volume and time effects, it explains what moves instead.</p>
+<p>Pick an effect and drag Amount in the lab opposite to preview its spectral footprint, then press Play to measure it live. The faint dashed line shows the dry chord while the solid curve shows the wet output, with measured peaks or dynamic-range changes reported underneath.</p>
 </div>
 <div>
 <div class="tool" id="fxTool">
@@ -610,45 +603,6 @@ table.fx-tbl tr:last-child td{border-bottom:0}
 <p class="note"><b>Toy assumptions.</b> Drives a dry triangle-wave chord through Web Audio filter, waveshaper, delay, convolver, and dynamics nodes (and a custom sample-and-hold buffer for bitcrushing) into a 16,384-point live analyser. Sidechain ducking schedules gain dips on the beat because Web Audio's built-in compressor has no external sidechain input.</p>
 </div>
 </div>
-</div>
-<div class="wrap" style="margin-top:28px">
-<h3>Field guide to common studio effects</h3>
-<div class="fx-scroll"><table class="fx-tbl">
-<thead><tr><th>Effect</th><th>What it does</th><th>Frequencies</th><th>Examples</th></tr></thead>
-<tbody>
-<tr><td>EQ and filters</td><td>Turns frequency bands up or down. A low cut attenuates (turns down) frequencies below a cutoff, and a high cut attenuates frequencies above it. Real filters roll off on a gradual slope rather than slicing like a brick wall.</td><td>Adds nothing new; simply rebalances what is already there.</td><td>Ableton EQ Eight, any parametric EQ plugin.</td></tr>
-<tr><td>Compressor</td><td>Automatically turns down loud peaks above a threshold at a chosen ratio (such as 8:1), bringing quieter details like breath, room sound, and note tails closer in level.</td><td>Adds nothing on its own.</td><td>Ableton Compressor, any compressor plugin.</td></tr>
-<tr><td>Sidechain compression</td><td>A compressor controlled by a second track. Each kick drum ducks the synth pad for a fraction of a second, and the pad swells back before the next kick hits.</td><td>Adds nothing new. It clears low-end room for the kick and creates the pumping feel heard across dance music.</td><td>Ableton Compressor with its Sidechain section on.</td></tr>
-<tr><td>Limiter</td><td>A hard ceiling on loudness, letting you raise a whole track's volume without peaks clipping over the top.</td><td>Adds nothing when gentle. Push it hard and it distorts, creating new harmonics.</td><td>Any limiter plugin.</td></tr>
-<tr><td>Saturation, tape, tube</td><td>Gently rounds off the peaks of the sound wave. Soft rounding adds warmth; heavy rounding turns fuzzy.</td><td><strong>Adds harmonics</strong>: copies of each note at 2×, 3×, 4× its frequency. Lopsided rounding creates even harmonics (2×, 4×), while symmetric rounding creates odd ones (3×, 5×).</td><td>Tape emulations, tube amp simulators.</td></tr>
-<tr><td>Overdrive, distortion, fuzz</td><td>Flattens the top and bottom of the wave. Push the drive harder and the wave approaches a square.</td><td><strong>Adds harmonics</strong>, mostly odd ones (3×, 5×, 7×), from symmetric clipping. On a chord it also invents <strong>new pitches</strong>: notes clip against each other, and their sums and differences pile up in the low mids. That is one reason heavy guitar sticks to two-note power chords (root and fifth).</td><td>Ableton Overdrive, an overdrive pedal, a fuzz pedal.</td></tr>
-<tr><td>Bitcrusher</td><td>Strips away digital detail. Lower bit depth forces volume into chunky steps; a lower sample rate turns the smooth wave into a staircase in time.</td><td><strong>Adds non-harmonic pitches.</strong> Coarse rounding adds gritty hiss. A low sample rate folds high harmonics back down as aliasing (phantom lower pitches created when the sample rate is too slow to capture the highs).</td><td>Ableton Redux, any bit-crusher plugin, an old 8-bit sampler.</td></tr>
-<tr><td>Delay and echo</td><td>Plays copies of the sound later in time. Very short delays blur into a hollow, metallic comb tone.</td><td>Adds no new pitches, just repeats the existing ones. Short delays carve an evenly spaced row of notches into the spectrum.</td><td>Ableton Echo, tape echo emulations.</td></tr>
-<tr><td>Reverb</td><td>Wraps the sound in dense reflections so it seems to sit in a real room, smearing the tail of each note into the next.</td><td>Adds no new pitches, filling the silence with a wash of mostly mids and highs. Too much bass in a reverb tail quickly turns muddy.</td><td>Ableton Reverb, plate and hall reverbs.</td></tr>
-<tr><td>Pan and tremolo</td><td>Sweeps a sound between left and right speakers (pan), or pulses its volume up and down (tremolo).</td><td>Pulsing volume creates sidebands above and below each note, spaced by the pulse speed. Below about 20 pulses a second you hear motion; faster pulses turn rough or split into distinct extra tones.</td><td>An auto-pan, a tremolo pedal or plugin.</td></tr>
-<tr><td>Chorus</td><td>Blends the sound with one or more copies delayed roughly 15 to 30 ms while the delay drifts slowly, detuning each copy slightly flat and sharp so one voice sounds like an ensemble.</td><td>Adds no new pitches, carving gentle moving notches into the spectrum.</td><td>Ableton Chorus-Ensemble, Roland Juno chorus.</td></tr>
-<tr><td>Flanger and phaser</td><td>Blends the sound with a copy whose delay (flanger) or phase (phaser) sweeps back and forth. A flanger delays by a few milliseconds; a phaser uses all-pass filters that delay each frequency by a different amount.</td><td>Adds no new pitches, carving moving notches into the spectrum. A flanger makes many evenly spaced notches whose feedback rings like a jet plane; a phaser makes fewer, unevenly spaced notches.</td><td>Ableton Phaser-Flanger, an MXR Phase 90 pedal.</td></tr>
-<tr><td>Auto-filter and wah</td><td>Sweeps a filter's cutoff up and down, driven by a slow wave or by how hard you play.</td><td>Adds no new pitches. A resonant peak (a sharp volume boost right at the cutoff frequency) spotlights one harmonic after another as it glides across the chord.</td><td>Ableton Auto Filter, a wah pedal.</td></tr>
-<tr><td>Ring modulation</td><td>Multiplies the audio wave by a sine-wave carrier, taking tremolo to its logical extreme.</td><td><strong>Replaces each tone with two</strong>: tone plus carrier, and tone minus carrier, erasing the original pitches. Each harmonic splits the same way. Unless the carrier matches the chord, the resulting tones fall outside any scale, producing the clang of a bell or a sci-fi robot.</td><td>Ableton Shifter in Ring mode, the Moog MF-102 Ring Modulator.</td></tr>
-<tr><td>Gate</td><td>Silences a track whenever its volume drops below a threshold, cleaning out background hiss, mic bleed, and stray tails between notes.</td><td>Removes whatever falls below the threshold across all frequencies at once.</td><td>Ableton Gate, any noise gate.</td></tr>
-</tbody>
-</table></div>
-<p class="sub">The examples list real devices of each family to anchor the concepts, not recipes for dialing in any one plugin.</p>
-
-<h3>Where the problems live</h3>
-<p>When a mix sounds off, the culprit usually lives in one frequency band (note that 1 kHz = 1,000 Hz). Here is the rough studio map (common rules of thumb; engineers draw band edges in slightly different places):</p>
-<div class="fx-scroll"><table class="fx-tbl">
-<thead><tr><th>Band</th><th>Sounds like</th><th>Too much sounds like</th><th>Usual fix</th></tr></thead>
-<tbody>
-<tr><td>20 to 60 Hz</td><td>Sub. You feel it in your chest more than hear it.</td><td>Boom, speaker rattle, a mix that feels strangely quiet.</td><td>Low cut on everything except the bass.</td></tr>
-<tr><td>60 to 250 Hz</td><td>Bass and warmth. The weight of a piano's left hand.</td><td>Thump, a heavy or crowded mix.</td><td>EQ cut, or a sidechain duck on the pad.</td></tr>
-<tr><td>250 to 500 Hz</td><td>Low mids. Body and fullness.</td><td>Mud, a boxy cardboard sound.</td><td>Small EQ cut on pads and reverb tails.</td></tr>
-<tr><td>500 Hz to 2 kHz</td><td>Mids. Where voices and piano melodies sit.</td><td>Honk, a nasal or megaphone tone.</td><td>EQ cut, or simply turn the loud track down.</td></tr>
-<tr><td>2 to 5 kHz</td><td>Presence. The crisp edge of a voice or guitar pluck.</td><td>Harsh, tiring, quick ear fatigue.</td><td>EQ cut, or a gentler saturator.</td></tr>
-<tr><td>5 to 10 kHz</td><td>Brightness. Cymbals, breath, and sibilance (sharp "s" and "sh" vocal sounds).</td><td>Hiss, a piercing "sss".</td><td>High shelf cut, a de-esser (a compressor tuned to harsh "s" frequencies), or a high cut.</td></tr>
-<tr><td>10 kHz and up</td><td>Air and shimmer.</td><td>Fizz, brittle tape hiss.</td><td>High cut on noisy tracks.</td></tr>
-</tbody>
-</table></div>
 </div>
 </section>
 
@@ -685,12 +639,37 @@ table.fx-tbl tr:last-child td{border-bottom:0}
 <h2>What changed</h2>
 <p>Analog circuits ruled early commercial synthesizers, though pioneering digital systems like the Synclavier and the 1979 Fairlight CMI arrived before Yamaha's DX7. The DX7 took digital synthesis mainstream, selling by the hundred thousand. Much of the forty years since has gone into coaxing that clean arithmetic to behave like old analog hardware: taming aliasing, closing filter feedback loops without a sample of lag, and more recently, training neural networks on circuits straight from audio recordings.</p>
 </div>
-<ol class="tl" id="tl"></ol>
+<ol class="tl" id="tl">
+<li><b>1964</b><p><strong>Moog and Deutsch</strong>Moog builds his first modular circuits with Herb Deutsch in Trumansburg, New York.</p></li>
+<li><b>1965</b><p><strong>Four stages</strong>After talks with Ussachevsky, Moog designs an envelope with stages T1, T2, Esus, and T3 (later renamed ADSR by ARP). Buchla assembles his modules into the Series 100 system the same year.</p></li>
+<li><b>1966</b><p><strong>Moog files the ladder</strong>Patent 3,475,623, filed Oct 10, 1966 and issued Oct 28, 1969. British maker EMS later builds a diode ladder to sidestep the patent.</p></li>
+<li><b>1967</b><p><strong>Chowning hears FM</strong>On the mainframe in Stanford's AI Lab, vibrato pushed past audio speed fuses into a brand-new tone colour. <span class="unc">Sources give different years</span></p></li>
+<li><b>1970</b><p><strong>Minimoog Model D</strong>A ladder filter and three VCOs packed into a portable keyboard sold in regular music stores. Over 12,000 are built through 1981.</p></li>
+<li><b>1973</b><p><strong>The FM paper</strong>"The Synthesis of Complex Audio Spectra by Means of Frequency Modulation", published in JAES 21(7).</p></li>
+<li><b>1975</b><p><strong>Stanford licenses FM to Yamaha</strong>Stanford's archive holds a license agreement dated 19 Mar 1975, though other accounts say 1973 or 1974. <span class="unc">Sources disagree</span> The patent, US 4,018,121, issues Apr 19, 1977.</p></li>
+<li><b>1978</b><p><strong>Audio on videotape</strong>Sony's PCM-1600 launches, storing digital audio inside video frames. The 44.1 kHz rate of these video-based recorders becomes the CD standard. <span class="unc">Sources disagree: 1978 or 1979</span></p></li>
+<li><b>1983</b><p><strong>DX7</strong>May 1983, $1,995: six operators, 32 algorithms, 16 voices, and the first synthesizer to top 100,000 units sold.</p></li>
+<li><b>1994</b><p><strong>Physical modeling</strong>Yamaha unveils the VL1 in the US at NAMM, built on Stanford's waveguide synthesis (simulating vibrating tubes and strings with delay lines).</p></li>
+<li><b>1995</b><p><strong>"Virtual analog"</strong>Clavia's Nord Lead coins the phrase: classic analog subtractive synthesis computed on digital signal processors (DSPs).</p></li>
+<li><b>1996</b><p><strong>Analysis meets DSP</strong>Stilson and Smith publish a digital analysis of the Moog voltage-controlled filter (VCF) alongside a method for alias-free classic waveforms.</p></li>
+<li><b>1997</b><p><strong>Supersaw</strong>Roland JP-8000 packs seven detuned saw waves into a single oscillator.</p></li>
+<li><b>2001</b><p><strong>BLEP</strong>Brandt introduces band-limited steps, enabling hard sync (forcing one oscillator to restart whenever another cycles) without harsh aliasing.</p></li>
+<li><b>2004</b><p><strong>Nonlinear ladder</strong>Huovilainen models the tanh saturation inside every stage of the ladder.</p></li>
+<li><b>2007</b><p><strong>polyBLEP</strong>Välimäki and Huovilainen replace the BLEP lookup table with a compact polynomial correction.</p></li>
+<li><b>2018</b><p><strong>Digitone</strong>Elektron pairs four-operator FM (eight algorithms) with a subtractive filter. Digitone II arrives in 2024.</p></li>
+<li><b>2020</b><p><strong>Zero-delay feedback</strong>Zavalishin's <i>The Art of VA Filter Design</i> (rev. 2.1.2, February 2020) codifies delay-free digital filter loops.</p></li>
+<li><b>2020</b><p><strong>DDSP</strong>Engel and colleagues introduce Differentiable Digital Signal Processing (DDSP), making oscillators and filters differentiable so neural networks can steer classic DSP blocks.</p></li>
+</ol>
 </div></section>
 
 <section class="band" id="open"><div class="wrap">
 <h2>Open questions</h2>
-<div class="q" id="qs"></div>
+<div class="q" id="qs">
+<div class="card"><h3>Zero-delay feedback, at what cost?</h3><p>A one-sample lag in a basic digital feedback loop is why this page's ladder starts singing early. Zero-delay-feedback filters solve the loop cleanly at every sample. For a pure linear filter, that takes cheap algebra. Drop tanh saturation inside the loop, though, and each sample requires solving a nonlinear equation repeatedly (often with Newton's method, an iterative solver), whose workload changes with the signal. Deciding how much CPU per voice to spend on accuracy remains an open trade-off for every synth designer.</p></div>
+<div class="card"><h3>Can a neural network learn a circuit?</h3><p>One camp trains a network straight on audio recordings, treating the circuit as a black box. Another, DDSP, keeps real oscillators and filters and lets the network learn how to turn the knobs. Both approaches still wrestle with aliasing inside learned layers, unfamiliar knob combinations never seen in training, and strict real-time latency budgets. A 2026 Digital Audio Effects (DAFx) paper notes that digital ladder filters are still judged mostly by their linear curves, overlooking the nonlinear saturation that gives real ladders their character.</p></div>
+<div class="card"><h3>What do people actually hear as "analog"?</h3><p>The usual suspects are free-running oscillators that begin each note at a random phase, slow thermal drift, subtle voice-to-voice mismatches, filter saturation, and circuit noise. Large, peer-reviewed blind tests are hard to find. The published evidence here is thin: an undergraduate A/B listening test where listeners could not reliably spot the analog synth, alongside informal magazine polls. <span class="unc">Thin evidence</span></p></div>
+<div class="card"><h3>Is aliasing sometimes the point?</h3><p>Szabo found that the JP-8000's celebrated supersaw was not band-limited at all. Part of what players love about classic digital synths may be the exact grit modern, cleaner oscillators scrub away. When imperfection is the signature, chasing mathematical purity becomes a curious target.</p></div>
+</div>
 </div></section>
 
 <section class="band alt" id="reading"><div class="wrap">
@@ -744,9 +723,9 @@ table.fx-tbl tr:last-child td{border-bottom:0}
 <li><a href="https://en.wikipedia.org/wiki/44,100_Hz">44,100 Hz</a>, videotape origin of the CD rate</li>
 <li><a href="https://www.sony.co.jp/en/Products/proaudio/en/story/story02.html">Sony, PCM-1600 released 1978</a></li>
 <li><a href="https://hub.yamaha.com/keyboards/synthesizers/history-of-the-synthesizer-part-2/">Yamaha, history of the synthesizer</a>; <a href="https://ccrma.stanford.edu/~aj/archives/docs/all/169.pdf">Synclavier history</a>; <a href="https://collection.powerhouse.com.au/object/66226">Powerhouse, Fairlight CMI (1985 example; first series 1979)</a></li>
-<li><a href="https://www.ableton.com/en/live-manual/12/live-audio-effect-reference/">Ableton Live manual</a> (audio effect names); <a href="https://en.wikipedia.org/wiki/MXR_Phase_90">MXR Phase 90</a> and <a href="https://en.wikipedia.org/wiki/Moogerfooger">Moogerfooger</a> (Wikipedia); <a href="https://www.w3.org/TR/webaudio/">Web Audio specification</a> (filter and compressor behavior); <a href="https://en.wikipedia.org/wiki/Power_chord">Power chord (Wikipedia)</a> (distortion and thirds)</li>
+<li><a href="https://www.w3.org/TR/webaudio/">Web Audio specification</a> (filter, waveshaper, delay, convolver, and compressor behavior)</li>
 </ul>
-<p class="verified">Last verified: 30 November 2026</p>
+<p class="verified">Last verified: December 9, 2026</p>
 </div></section>
 <section class="band"><div class="wrap">
 <p class="note">Every tool is a deliberately small model, labelled with its assumptions. Claims where sources disagree are marked.</p>
@@ -1062,7 +1041,7 @@ SRC.env={init(){this.ph=0;this.lp=0;this.v=0;this.st=0;this.gate=false;this.rv=0
   this.lp+=ENV.lfo/sr;if(this.lp>=1)this.lp-=1;const f=220*Math.pow(2,ENV.dep*Math.sin(TAU*this.lp)/1200),dt=f/sr;
   this.ph+=dt;if(this.ph>=1)this.ph-=1;return 0.4*this.v*(2*this.ph-1-blep(this.ph,dt))}};
 const gateBtn=$('envGate');
-function gate(on){if(on){if(AU.id!=='env'){const a=audio();if(!a)return;SRC.env.init();AU.src=SRC.env;AU.id='env';try{AU.proc.connect(AU.gain)}catch(e){}syncPlay()}SRC.env.st=0;SRC.env.gate=true;gateBtn.setAttribute('aria-pressed','true')}
+function gate(on){if(on){if(typeof fxStop==='function'&&fx.on)fxStop();if(AU.id!=='env'){const a=audio();if(!a)return;SRC.env.init();AU.src=SRC.env;AU.id='env';try{AU.proc.connect(AU.gain)}catch(e){}syncPlay()}SRC.env.st=0;SRC.env.gate=true;gateBtn.setAttribute('aria-pressed','true')}
   else{SRC.env.gate=false;gateBtn.setAttribute('aria-pressed','false')}}
 gateBtn.addEventListener('pointerdown',e=>{e.preventDefault();try{gateBtn.setPointerCapture(e.pointerId)}catch(x){}gate(true)});
 ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>gateBtn.addEventListener(ev,()=>gate(false)));
@@ -1181,7 +1160,7 @@ SRC.drift={init(){this.a=0;this.b=0.37},tick(){const sr=AU.sr,f1=440,f2=driftFre
 
 /* ======================= 6. UNISON ======================= */
 const SZ=[0.88997686,0.93711560,0.98047643,1.0,1.01991221,1.06216538,1.10745242];
-const UNI={N:7,spread:30,mix:0.7,f0:220,mode:'szabo'};
+const UNI={N:7,spread:30,mix:0.7,f0:220,mode:'szabo',ratios:[1],gains:[1],invNorm:1};
 function uniRatios(){
   const N=UNI.N;if(N===1)return [1];
   if(UNI.mode==='even'){const r=[];for(let i=0;i<N;i++){const c=UNI.spread*(i-(N-1)/2)/((N-1)/2);r.push(Math.pow(2,c/1200))}return r}
@@ -1190,8 +1169,14 @@ function uniRatios(){
 const uniSvg=$('uniSvg');let uniPh=null;
 function seeded(n){let s=12345;return Array.from({length:n},()=>(s=s*16807%2147483647)/2147483647)}
 function voiceGain(ratio,mix){return Math.abs(ratio-1)<1e-9?1:mix}
+function updateUniCache(){
+  const r=uniRatios(),g=r.map(x=>voiceGain(x,UNI.mix));
+  let gs=0;for(let i=0;i<g.length;i++)gs+=g[i]*g[i];
+  UNI.ratios=r;UNI.gains=g;UNI.invNorm=1/Math.sqrt(Math.max(gs,1e-9));
+}
 function drawUni(){
-  const r=uniRatios(),f0=UNI.f0,N=r.length,gains=r.map(x=>voiceGain(x,UNI.mix));
+  updateUniCache();
+  const r=UNI.ratios,f0=UNI.f0,N=r.length,gains=UNI.gains;
   const sumPower=gains.reduce((sum,g)=>sum+g*g,0),levelDb=10*Math.log10(sumPower);
   const sorted=[...r].sort((a,b)=>a-b),outer=f0*(sorted[N-1]-sorted[0]);let adj=Infinity;for(let i=1;i<N;i++)adj=Math.min(adj,f0*(sorted[i]-sorted[i-1]));
   $('uniBig').textContent=N>1?fmt(outer,outer<10?2:1)+' Hz':'0 Hz';
@@ -1207,16 +1192,17 @@ function drawUni(){
   const c=frame(uniSvg,{x0:0,x1:2,y0:0,y1:1.05,yt:[0,0.5,1],yl:v=>v,xt:[0,0.5,1,1.5,2],xl:v=>v+' s',m:{l:34}});
   if(c){let s=c.s;const pts=w.map(p=>[p[0],p[1]/mxv]);s+=`<path d="${pth(pts,c.X,c.Y)}" fill="none" style="stroke:var(--c2)" stroke-width="2"/>`;uniSvg.innerHTML=s}
 }
-let uniT=0;const uniLater=()=>{clearTimeout(uniT);uniT=setTimeout(drawUni,40)};
+let uniT=0;const uniLater=()=>{updateUniCache();clearTimeout(uniT);uniT=setTimeout(drawUni,40)};
 const uN=slider('uniN',{native:true,val:7,f:v=>v,on:v=>{UNI.N=v;uniLater()}});
 const uD=slider('uniD',{min:0,max:200,val:30,q:v=>Math.round(v*2)/2,f:v=>fmt(v,v%1?1:0)+'¢',on:v=>{UNI.spread=v;uniLater()}});
 const uM=slider('uniM',{min:0,max:1,val:0.7,f:v=>fmt(v*100,0)+'%',on:v=>{UNI.mix=v;uniLater()}});
 const uF=slider('uniF',{min:55,max:880,log:true,val:220,q:v=>Math.round(v),f:v=>v+' Hz',on:v=>{UNI.f0=v;uniLater()}});
 chips('[data-spread]','spread',v=>{UNI.mode=v;uniLater()});
 document.querySelectorAll('[data-upre]').forEach(b=>b.addEventListener('click',()=>{const q=b.dataset.upre.split(','),[n,d,m,f]=q.map(Number);Object.assign(UNI,{N:n,spread:d,mix:m/100,f0:f,mode:q[4]});document.querySelectorAll('[data-spread]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.spread===q[4])));uN.set(n);uD.set(d);uM.set(m/100);uF.set(f);drawUni()}));
-SRC.uni={init(){this.ph=seeded(7).map(x=>x)},tick(){const r=uniRatios(),sr=AU.sr;let s=0,gs=0;
-  for(let v=0;v<r.length;v++){const dt=UNI.f0*r[v]/sr;let p=this.ph[v]+dt;if(p>=1)p-=1;this.ph[v]=p;const g=voiceGain(r[v],UNI.mix);s+=g*(2*p-1-blep(p,dt));gs+=g*g}
-  return 0.3*s/Math.sqrt(Math.max(gs,1e-9))}};
+SRC.uni={init(){this.ph=seeded(7).map(x=>x);updateUniCache()},tick(){const r=UNI.ratios,g=UNI.gains,n=r.length,f0sr=UNI.f0/AU.sr;let s=0;
+  for(let v=0;v<n;v++){const dt=f0sr*r[v];let p=this.ph[v]+dt;if(p>=1)p-=1;this.ph[v]=p;s+=g[v]*(2*p-1-blep(p,dt))}
+  return 0.3*s*UNI.invNorm}};
+updateUniCache();
 observe(uniSvg,drawUni);
 
 /* ======================= 6B. EFFECTS LAB ======================= */
@@ -1272,12 +1258,12 @@ const FX=[
   {id:'echo',label:'Echo',spectral:false,amt:a=>'feedback '+Math.round(a*85)+'%',what:'Repeats the chord later, quieter each time. It adds no new frequencies. It repeats the same notes.'},
   {id:'verb',label:'Reverb',spectral:false,amt:a=>'tail '+(0.6+a*3.4).toFixed(1)+' s',add:'No new pitches. Dense reflections fill in the silent gaps between notes.',what:'Adds a tail made of the same notes, smeared and noisy. The graph fills in between the peaks because the tail is a wash, not new pitches.'}
 ];
-const fx={root:2,type:1,i:0,amt:0.6,on:false,nodes:[],timer:0,timer2:0,raf:0,dry:null,wet:null,last:0};
+const fx={root:2,type:1,i:0,amt:0.6,on:false,nodes:[],timer:0,timer2:0,verbTimer:0,raf:0,dry:null,wet:null,last:0,live:null};
 const fxChordHz=()=>FX_TYPES[fx.type].iv.map(v=>fxHzm(48+fx.root+v));
 const fxChipsEl=$('fxChips');
 const fxBtns=FX.map((f,i)=>{
   const b=document.createElement('button');b.type='button';b.textContent=f.label;b.setAttribute('aria-pressed',String(i===0));
-  b.addEventListener('click',()=>{fx.i=i;fxLabel();if(fx.on){fxStop();fxStart()}else fxIdleDraw()});
+  b.addEventListener('click',()=>{fx.i=i;if(fx.on){fxStop();fxLabel();fxStart()}else{fxLabel();fxIdleDraw()}});
   fxChipsEl.appendChild(b);return b;
 });
 function fxLabel(){
@@ -1287,11 +1273,13 @@ function fxLabel(){
   $('fxAmtV').textContent=f.amt?f.amt(fx.amt):'n/a';
   $('fxAmt').disabled=!f.amt;
   $('fxWhat').textContent=f.what;
-  $('fxAdd').textContent=f.spectral?'Press Play.':(f.add||'No new pitches. It repeats the same notes.');
-  $('fxCut').textContent=f.spectral?'Press Play.':(f.cut||'None.');
+  if(!fx.on){
+    $('fxAdd').textContent=f.spectral?'Press Play.':(f.add||'No new pitches. It repeats the same notes.');
+    $('fxCut').textContent=f.spectral?'Press Play.':(f.cut||'None.');
+    $('fxMeas').textContent=f.level?'Press Play.':'';
+  }
   $('fxLv').hidden=!f.level;$('fxLvKey').hidden=!f.level;
   $('fxLvKey').textContent=f.key||'';$('fxMeasRow').hidden=!f.level;
-  $('fxMeas').textContent=f.level?'Press Play.':'';
 }
 function fxImpulse(a,sec){
   const n=Math.floor(a.sampleRate*sec),b=a.createBuffer(2,n,a.sampleRate);
@@ -1334,39 +1322,39 @@ function fxStart(){
   const anW=mk(a.createAnalyser()),anD=mk(a.createAnalyser());
   anW.fftSize=anD.fftSize=16384;anW.smoothingTimeConstant=anD.smoothingTimeConstant=0.82;anW.minDecibels=anD.minDecibels=-110;anW.maxDecibels=anD.maxDecibels=-10;
   const bus=mk(a.createGain());
-  let out=bus;
-  if(f.id==='lp'||f.id==='hp'){const b=mk(a.createBiquadFilter());b.type=f.id==='lp'?'lowpass':'highpass';b.Q.value=0.7;b.frequency.value=f.id==='lp'?lpFreq(am):hpFreq(am);bus.connect(b);out=b}
-  else if(f.id==='sat'){const w=mk(a.createWaveShaper());w.curve=fxSatCurve(1+am*9,0.25);w.oversample='4x';bus.connect(w);out=w}
-  else if(f.id==='trem'){const g=mk(a.createGain());g.gain.value=0.5;const l=mk(a.createOscillator());l.frequency.value=tremRate(am);const d=mk(a.createGain());d.gain.value=0.5;l.connect(d);d.connect(g.gain);l.start();bus.connect(g);out=g}
-  else if(f.id==='comb'){const dl=mk(a.createDelay(0.05));dl.delayTime.value=combMs(am)/1000;const sum=mk(a.createGain());sum.gain.value=0.6;bus.connect(sum);bus.connect(dl);dl.connect(sum);out=sum}
-  else if(f.id==='comp'){const c=mk(a.createDynamicsCompressor());c.threshold.value=-(10+am*40);c.ratio.value=8;c.knee.value=6;c.attack.value=0.003;c.release.value=0.25;const mu=mk(a.createGain());mu.gain.value=Math.pow(10,(10+am*40)*0.5/20);bus.connect(c);c.connect(mu);out=mu}
+  let out=bus;fx.live={type:f.id};
+  if(f.id==='lp'||f.id==='hp'){const b=mk(a.createBiquadFilter());b.type=f.id==='lp'?'lowpass':'highpass';b.Q.value=0.7;b.frequency.value=f.id==='lp'?lpFreq(am):hpFreq(am);bus.connect(b);out=b;fx.live.filter=b}
+  else if(f.id==='sat'){const w=mk(a.createWaveShaper());w.curve=fxSatCurve(1+am*9,0.25);w.oversample='4x';bus.connect(w);out=w;fx.live.shaper=w}
+  else if(f.id==='trem'){const g=mk(a.createGain());g.gain.value=0.5;const l=mk(a.createOscillator());l.frequency.value=tremRate(am);const d=mk(a.createGain());d.gain.value=0.5;l.connect(d);d.connect(g.gain);l.start();bus.connect(g);out=g;fx.live.lfo=l}
+  else if(f.id==='comb'){const dl=mk(a.createDelay(0.05));dl.delayTime.value=combMs(am)/1000;const sum=mk(a.createGain());sum.gain.value=0.6;bus.connect(sum);bus.connect(dl);dl.connect(sum);out=sum;fx.live.delay=dl}
+  else if(f.id==='comp'){const c=mk(a.createDynamicsCompressor());c.threshold.value=-(10+am*40);c.ratio.value=8;c.knee.value=6;c.attack.value=0.003;c.release.value=0.25;const mu=mk(a.createGain());mu.gain.value=Math.pow(10,(10+am*40)*0.5/20);bus.connect(c);c.connect(mu);out=mu;fx.live.comp=c;fx.live.makeup=mu}
   else if(f.id==='chorus'){
-    const sum=mk(a.createGain());sum.gain.value=0.6;bus.connect(sum);
+    const sum=mk(a.createGain());sum.gain.value=0.6;bus.connect(sum);const depths=[];
     [[0.017,0.5],[0.023,0.37]].forEach(([base,rate],idx)=>{
       const dl=mk(a.createDelay(0.05));dl.delayTime.value=base;const l=mk(a.createOscillator());l.frequency.value=rate;
       if(idx===1)l.setPeriodicWave(a.createPeriodicWave(new Float32Array([0,1]),new Float32Array([0,0])));
-      const d=mk(a.createGain());d.gain.value=(1+am*5)/1000;
+      const d=mk(a.createGain());d.gain.value=(1+am*5)/1000;depths.push(d);
       l.connect(d);d.connect(dl.delayTime);l.start();bus.connect(dl);dl.connect(sum);
     });
-    out=sum;
+    fx.live.depths=depths;out=sum;
   }
-  else if(f.id==='pan'){const pn=mk(a.createStereoPanner());const l=mk(a.createOscillator());l.frequency.value=0.15+am*1.35;const d=mk(a.createGain());d.gain.value=0.9;l.connect(d);d.connect(pn.pan);l.start();bus.connect(pn);out=pn}
-  else if(f.id==='echo'){const dl=mk(a.createDelay(1));dl.delayTime.value=0.34;const fb=mk(a.createGain());fb.gain.value=am*0.85;const sum=mk(a.createGain());bus.connect(sum);bus.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(sum);out=sum}
-  else if(f.id==='verb'){const cv=mk(a.createConvolver());cv.buffer=fxImpulse(a,0.6+am*3.4);const wet=mk(a.createGain());wet.gain.value=0.9;const dry=mk(a.createGain());dry.gain.value=0.5;const sum=mk(a.createGain());bus.connect(dry);dry.connect(sum);bus.connect(cv);cv.connect(wet);wet.connect(sum);out=sum}
-  else if(f.id==='od'){const w=mk(a.createWaveShaper());w.curve=fxSatCurve(odK(am),0);w.oversample='4x';const pg=mk(a.createGain());pg.gain.value=0.5;bus.connect(w);w.connect(pg);out=pg}
+  else if(f.id==='pan'){const pn=mk(a.createStereoPanner());const l=mk(a.createOscillator());l.frequency.value=0.15+am*1.35;const d=mk(a.createGain());d.gain.value=0.9;l.connect(d);d.connect(pn.pan);l.start();bus.connect(pn);out=pn;fx.live.lfo=l}
+  else if(f.id==='echo'){const dl=mk(a.createDelay(1));dl.delayTime.value=0.34;const fb=mk(a.createGain());fb.gain.value=am*0.85;const sum=mk(a.createGain());bus.connect(sum);bus.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(sum);out=sum;fx.live.fb=fb}
+  else if(f.id==='verb'){const cv=mk(a.createConvolver());cv.buffer=fxImpulse(a,0.6+am*3.4);const wet=mk(a.createGain());wet.gain.value=0.45+am*0.55;const dry=mk(a.createGain());dry.gain.value=0.5;const sum=mk(a.createGain());bus.connect(dry);dry.connect(sum);bus.connect(cv);cv.connect(wet);wet.connect(sum);out=sum;fx.live.conv=cv;fx.live.wet=wet}
+  else if(f.id==='od'){const w=mk(a.createWaveShaper());w.curve=fxSatCurve(odK(am),0);w.oversample='4x';const pg=mk(a.createGain());pg.gain.value=0.5;bus.connect(w);w.connect(pg);out=pg;fx.live.shaper=w}
   else if(f.id==='duck'){const dg=mk(a.createGain());dg.gain.value=1;bus.connect(dg);fx.duck=dg;out=dg}
   else if(f.id==='flange'){
     const sum=mk(a.createGain()),dl=mk(a.createDelay(0.05)),l=mk(a.createOscillator()),d=mk(a.createGain()),fb=mk(a.createGain());
     sum.gain.value=0.5;dl.delayTime.value=0.006;l.frequency.value=0.3;d.gain.value=0.003;fb.gain.value=flFb(am);
-    l.connect(d);d.connect(dl.delayTime);l.start();bus.connect(sum);bus.connect(dl);dl.connect(sum);dl.connect(fb);fb.connect(dl);out=sum;
+    l.connect(d);d.connect(dl.delayTime);l.start();bus.connect(sum);bus.connect(dl);dl.connect(sum);dl.connect(fb);fb.connect(dl);out=sum;fx.live.fb=fb;
   }
   else if(f.id==='phase'){
     const sum=mk(a.createGain());sum.gain.value=0.6;const l=mk(a.createOscillator()),d=mk(a.createGain());l.frequency.value=0.3;d.gain.value=phCents(am);l.connect(d);l.start();
     let node=bus;[350,700,1400,2800].forEach(fq=>{const ap=mk(a.createBiquadFilter());ap.type='allpass';ap.frequency.value=fq;ap.Q.value=0.7;d.connect(ap.detune);node.connect(ap);node=ap});
-    bus.connect(sum);node.connect(sum);out=sum;
+    bus.connect(sum);node.connect(sum);out=sum;fx.live.depth=d;
   }
-  else if(f.id==='wah'){const w=mk(a.createBiquadFilter());w.type='lowpass';w.Q.value=14;w.frequency.value=900;const l=mk(a.createOscillator()),d=mk(a.createGain());l.frequency.value=wahRate(am);d.gain.value=1800;l.connect(d);d.connect(w.detune);l.start();bus.connect(w);out=w}
-  else if(f.id==='ring'){const g=mk(a.createGain());g.gain.value=0;const l=mk(a.createOscillator());l.frequency.value=ringHz(am);l.connect(g.gain);l.start();const mu=mk(a.createGain());mu.gain.value=1.8;bus.connect(g);g.connect(mu);out=mu}
+  else if(f.id==='wah'){const w=mk(a.createBiquadFilter());w.type='lowpass';w.Q.value=14;w.frequency.value=900;const l=mk(a.createOscillator()),d=mk(a.createGain());l.frequency.value=wahRate(am);d.gain.value=1800;l.connect(d);d.connect(w.detune);l.start();bus.connect(w);out=w;fx.live.lfo=l}
+  else if(f.id==='ring'){const g=mk(a.createGain());g.gain.value=0;const l=mk(a.createOscillator());l.frequency.value=ringHz(am);l.connect(g.gain);l.start();const mu=mk(a.createGain());mu.gain.value=1.8;bus.connect(g);g.connect(mu);out=mu;fx.live.lfo=l}
   out.connect(anW);out.connect(mix);mix.connect(AU.gain);fx.mix=mix;
   const dryBus=mk(a.createGain());dryBus.connect(anD);fx.dryBus=dryBus;
   fx.lv=null;fx.hist=[];
@@ -1397,11 +1385,35 @@ function fxStart(){
   fx.on=true;$('fxPlay').textContent='Stop';$('fxPlay').setAttribute('aria-pressed','true');$('fxState').textContent='Playing';
   fx.last=0;fxDraw();
 }
+function fxUpdateParam(){
+  if(!fx.on||!AU.ac||!fx.live)return;
+  const t=AU.ac.currentTime,am=fx.amt,L=fx.live;
+  if(L.type==='lp')L.filter.frequency.setTargetAtTime(lpFreq(am),t,0.02);
+  else if(L.type==='hp')L.filter.frequency.setTargetAtTime(hpFreq(am),t,0.02);
+  else if(L.type==='sat')L.shaper.curve=fxSatCurve(1+am*9,0.25);
+  else if(L.type==='od')L.shaper.curve=fxSatCurve(odK(am),0);
+  else if(L.type==='trem')L.lfo.frequency.setTargetAtTime(tremRate(am),t,0.02);
+  else if(L.type==='comb')L.delay.delayTime.setTargetAtTime(combMs(am)/1000,t,0.02);
+  else if(L.type==='comp'){L.comp.threshold.setTargetAtTime(-(10+am*40),t,0.02);L.makeup.gain.setTargetAtTime(Math.pow(10,(10+am*40)*0.5/20),t,0.02)}
+  else if(L.type==='chorus')L.depths.forEach(d=>d.gain.setTargetAtTime((1+am*5)/1000,t,0.02));
+  else if(L.type==='pan')L.lfo.frequency.setTargetAtTime(0.15+am*1.35,t,0.02);
+  else if(L.type==='echo')L.fb.gain.setTargetAtTime(am*0.85,t,0.02);
+  else if(L.type==='flange')L.fb.gain.setTargetAtTime(flFb(am),t,0.02);
+  else if(L.type==='phase')L.depth.gain.setTargetAtTime(phCents(am),t,0.02);
+  else if(L.type==='wah')L.lfo.frequency.setTargetAtTime(wahRate(am),t,0.02);
+  else if(L.type==='ring')L.lfo.frequency.setTargetAtTime(ringHz(am),t,0.02);
+  else if(L.type==='verb'){
+    L.wet.gain.setTargetAtTime(0.45+am*0.55,t,0.03);
+    clearTimeout(fx.verbTimer);
+    fx.verbTimer=setTimeout(()=>{if(fx.on&&AU.ac&&fx.live&&fx.live.conv){try{fx.live.conv.buffer=fxImpulse(AU.ac,0.6+fx.amt*3.4)}catch(e){}}},180);
+  }
+}
 function fxStop(){
-  clearInterval(fx.timer);clearInterval(fx.timer2);cancelAnimationFrame(fx.raf);
+  clearInterval(fx.timer);clearInterval(fx.timer2);clearTimeout(fx.verbTimer);cancelAnimationFrame(fx.raf);
   fx.nodes.forEach(n=>{try{if(n.stop)n.stop()}catch(e){}try{n.disconnect()}catch(e){}});
-  fx.nodes=[];fx.on=false;
+  fx.nodes=[];fx.live=null;fx.on=false;
   $('fxPlay').textContent='Play';$('fxPlay').setAttribute('aria-pressed','false');$('fxState').textContent='';
+  fxIdleDraw();
 }
 const FXLO=40,FXHI=8000;
 function fxDraw(){
@@ -1478,54 +1490,71 @@ function fxIdleDraw(){
   const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
   const css=getComputedStyle(document.documentElement),col=n=>css.getPropertyValue(n).trim();
   const px=f=>Math.log(f/FXLO)/Math.log(FXHI/FXLO)*(W-8)+4,py=d=>H-14-(Math.min(-10,Math.max(-100,d))+100)/90*(H-24);
+  const fObj=FX[fx.i],id=fObj.id,am=fx.amt,chz=fxChordHz();
   x.font='11px '+col('--font-mono');x.fillStyle=col('--muted');x.strokeStyle=col('--line');x.lineWidth=1;
   [-20,-40,-60,-80].forEach(d=>{const Y=py(d);x.beginPath();x.moveTo(4,Y);x.lineTo(W-4,Y);x.stroke();x.fillText(d+' dB',6,Y-2)});
   [50,100,200,500,1000,2000,5000].forEach(f=>{const X=px(f);x.beginPath();x.moveTo(X,4);x.lineTo(X,H-14);x.stroke();x.fillText(f>=1000?(f/1000)+'k':String(f),X+2,H-2)});
-  fxChordHz().forEach(h=>{
-    [1,3,5].forEach(k=>{const f=h*k;if(f<FXLO||f>FXHI)return;const X=px(f),Y=py(k===1?-26:k===3?-46:-58);x.beginPath();x.moveTo(X,H-14);x.lineTo(X,Y);x.strokeStyle=col('--accent');x.globalAlpha=k===1?0.75:0.35;x.lineWidth=k===1?2.5:1.5;x.stroke()});
+  const filtDb=f=>{
+    if(id==='lp'){const r=f/lpFreq(am);return -10*Math.log10(1+r*r*r*r)}
+    if(id==='hp'){const r=hpFreq(am)/f;return -10*Math.log10(1+r*r*r*r)}
+    return 0;
+  };
+  if(id==='lp'||id==='hp'){
+    const fc=id==='lp'?lpFreq(am):hpFreq(am);
+    x.beginPath();for(let i=0;i<=180;i++){const fq=FXLO*Math.pow(FXHI/FXLO,i/180),Y=py(-22+filtDb(fq));if(i)x.lineTo(px(fq),Y);else x.moveTo(px(fq),Y)}
+    x.strokeStyle=col('--c2');x.lineWidth=1.8;x.stroke();
+    if(fc>=FXLO&&fc<=FXHI){const cx=px(fc);x.beginPath();x.setLineDash([4,3]);x.moveTo(cx,4);x.lineTo(cx,H-14);x.strokeStyle=col('--c2');x.stroke();x.setLineDash([])}
+  }else if(id==='comb'||id==='flange'){
+    const tau=id==='comb'?combMs(am)/1000:0.006,g=id==='flange'?flFb(am):0.65;
+    x.beginPath();for(let i=0;i<=260;i++){const fq=FXLO*Math.pow(FXHI/FXLO,i/260),mag=id==='flange'?1/Math.hypot(1-g*Math.cos(TAU*fq*tau),g*Math.sin(TAU*fq*tau))*0.6:0.5*Math.hypot(1+Math.cos(TAU*fq*tau),Math.sin(TAU*fq*tau));
+      const dB=Math.max(-92,-24+20*Math.log10(Math.max(mag,1e-4)));if(i)x.lineTo(px(fq),py(dB));else x.moveTo(px(fq),py(dB))}
+    x.strokeStyle=col('--c2');x.lineWidth=1.5;x.stroke();
+  }else if(id==='phase'){
+    const sh=Math.pow(2,phCents(am)/1200);
+    [350,700,1400,2800].forEach(fq=>{const lo=Math.max(FXLO,fq/sh),hi=Math.min(FXHI,fq*sh);x.fillStyle=col('--c2');x.globalAlpha=0.14;x.fillRect(px(lo),16,px(hi)-px(lo),H-30);x.globalAlpha=1;if(fq<=FXHI){x.beginPath();x.setLineDash([3,3]);x.moveTo(px(fq),16);x.lineTo(px(fq),H-14);x.strokeStyle=col('--c2');x.stroke();x.setLineDash([])}});
+  }else if(id==='wah'){
+    const lo=Math.max(FXLO,900/Math.pow(2,1.5)),hi=Math.min(FXHI,900*Math.pow(2,1.5));
+    x.fillStyle=col('--c2');x.globalAlpha=0.14;x.fillRect(px(lo),16,px(hi)-px(lo),H-30);x.globalAlpha=1;
+  }else if(id==='comp'||id==='duck'){
+    const yL=py(id==='comp'?-(10+am*40):-26-duckDb(am));
+    x.beginPath();x.setLineDash([4,3]);x.moveTo(4,yL);x.lineTo(W-4,yL);x.strokeStyle=col('--c2');x.lineWidth=1.6;x.stroke();x.setLineDash([]);
+  }else if(id==='verb'||id==='echo'||id==='chorus'){
+    x.fillStyle=col('--accent');x.globalAlpha=0.06+am*0.14;x.fillRect(px(chz[0]*0.85),py(-42+am*12),px(Math.min(FXHI,chz[chz.length-1]*5))-px(chz[0]*0.85),H-14-py(-42+am*12));x.globalAlpha=1;
+  }else if(id==='crush'){
+    const nyq=crushHz(am)/2;
+    if(nyq>=FXLO&&nyq<=FXHI){const nx=px(nyq);x.beginPath();x.setLineDash([4,3]);x.moveTo(nx,4);x.lineTo(nx,H-14);x.strokeStyle=col('--c2');x.lineWidth=1.6;x.stroke();x.setLineDash([])}
+    chz.forEach(h=>{[3,5,7].forEach(k=>{const f=h*k;if(f>nyq){const fo=Math.abs(f-crushHz(am)*Math.round(f/crushHz(am)));if(fo>=FXLO&&fo<=FXHI){const X=px(fo),Y=py(-52+am*14);x.beginPath();x.moveTo(X,H-14);x.lineTo(X,Y);x.strokeStyle=col('--c2');x.lineWidth=1.8;x.stroke()}}})});
+  }
+  chz.forEach(h=>{
+    [1,3,5].forEach(k=>{
+      const f=h*k;if(f<FXLO||f>FXHI)return;
+      const baseDb=k===1?-26:k===3?-46:-58,wetDb=baseDb+filtDb(f);
+      const X=px(f),Y=py(wetDb);
+      x.beginPath();x.moveTo(X,H-14);x.lineTo(X,Y);
+      x.strokeStyle=col('--accent');x.globalAlpha=id==='ring'?0.22:(k===1?0.78:0.35);x.lineWidth=k===1?2.5:1.5;x.stroke();
+    });
+    if(id==='sat'||id==='od'){
+      const mults=id==='sat'?[2,3,4,5]:[3,5,7];
+      mults.forEach(k=>{const f=h*k;if(f<FXLO||f>FXHI)return;const X=px(f),Y=py(-64+am*32-k*2.5);x.beginPath();x.moveTo(X,H-14);x.lineTo(X,Y);x.strokeStyle=col('--c2');x.globalAlpha=0.65;x.lineWidth=1.8;x.stroke()});
+    }else if(id==='trem'||id==='ring'){
+      const sh=id==='trem'?tremRate(am):ringHz(am);
+      [Math.abs(h-sh),h+sh].forEach(f=>{if(f<FXLO||f>FXHI)return;const X=px(f),Y=py(id==='ring'?-28:-42+am*10);x.beginPath();x.moveTo(X,H-14);x.lineTo(X,Y);x.strokeStyle=col('--c2');x.globalAlpha=0.75;x.lineWidth=2;x.stroke()});
+    }
   });
-  x.globalAlpha=1;x.fillStyle=col('--muted');x.fillText('Dry chord preview (press Play for live spectrum)',58,18);
+  x.globalAlpha=1;x.fillStyle=col('--muted');
+  const tag=fObj.amt?fObj.label+' ('+fObj.amt(am)+')':fObj.label;
+  x.fillText('Preview: '+tag+' · press Play for live spectrum',58,18);
 }
 FX_PLAIN.forEach((p,i)=>{const o=document.createElement('option');o.value=i;o.textContent=p;if(i===fx.root)o.selected=true;$('fxRoot').appendChild(o)});
 FX_TYPES.forEach((t,i)=>{const o=document.createElement('option');o.value=i;o.textContent=t.name;if(i===fx.type)o.selected=true;$('fxType').appendChild(o)});
 const fxPick=()=>{fx.root=+$('fxRoot').value;fx.type=+$('fxType').value;fxLabel();if(fx.on){fxStop();fxStart()}else fxIdleDraw()};
 $('fxRoot').addEventListener('change',fxPick);
 $('fxType').addEventListener('change',fxPick);
-$('fxAmt').addEventListener('input',e=>{fx.amt=e.target.value/100;fxLabel();if(fx.on){fxStop();fxStart()}});
+$('fxAmt').addEventListener('input',e=>{fx.amt=e.target.value/100;fxLabel();if(fx.on)fxUpdateParam();else fxIdleDraw()});
 $('fxPlay').addEventListener('click',()=>{if(fx.on)fxStop();else fxStart()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&fx.on)fxStop()});
 observe($('fxCv'),fxIdleDraw);
 fxLabel();fxIdleDraw();
-
-/* ======================= 7. HISTORY + OPEN QUESTIONS ======================= */
-const TL=[
-['1964','Moog and Deutsch','Moog builds his first modular circuits with Herb Deutsch in Trumansburg, New York.'],
-['1965','Four stages','After talks with Ussachevsky, Moog designs an envelope with stages T1, T2, Esus, and T3 (later renamed ADSR by ARP). Buchla assembles his modules into the Series 100 system the same year.'],
-['1966','Moog files the ladder','Patent 3,475,623, filed Oct 10, 1966 and issued Oct 28, 1969. British maker EMS later builds a diode ladder to sidestep the patent.'],
-['1967','Chowning hears FM','On the mainframe in Stanford\'s AI Lab, vibrato pushed past audio speed fuses into a brand-new tone colour. <span class="unc">Sources give different years</span>'],
-['1970','Minimoog Model D','A ladder filter and three VCOs packed into a portable keyboard sold in regular music stores. Over 12,000 are built through 1981.'],
-['1973','The FM paper','"The Synthesis of Complex Audio Spectra by Means of Frequency Modulation", published in JAES 21(7).'],
-['1975','Stanford licenses FM to Yamaha','Stanford\'s archive holds a license agreement dated 19 Mar 1975, though other accounts say 1973 or 1974. <span class="unc">Sources disagree</span> The patent, US 4,018,121, issues Apr 19, 1977.'],
-['1978','Audio on videotape','Sony\'s PCM-1600 launches, storing digital audio inside video frames. The 44.1 kHz rate of these video-based recorders becomes the CD standard. <span class="unc">Sources disagree: 1978 or 1979</span>'],
-['1983','DX7','May 1983, $1,995: six operators, 32 algorithms, 16 voices, and the first synthesizer to top 100,000 units sold.'],
-['1994','Physical modeling','Yamaha unveils the VL1 in the US at NAMM, built on Stanford\'s waveguide synthesis (simulating vibrating tubes and strings with delay lines).'],
-['1995','"Virtual analog"','Clavia\'s Nord Lead coins the phrase: classic analog subtractive synthesis computed on digital signal processors (DSPs).'],
-['1996','Analysis meets DSP','Stilson and Smith publish a digital analysis of the Moog voltage-controlled filter (VCF) alongside a method for alias-free classic waveforms.'],
-['1997','Supersaw','Roland JP-8000 packs seven detuned saw waves into a single oscillator.'],
-['2001','BLEP','Brandt introduces band-limited steps, enabling hard sync (forcing one oscillator to restart whenever another cycles) without harsh aliasing.'],
-['2004','Nonlinear ladder','Huovilainen models the tanh saturation inside every stage of the ladder.'],
-['2007','polyBLEP','Välimäki and Huovilainen replace the BLEP lookup table with a compact polynomial correction.'],
-['2018','Digitone','Elektron pairs four-operator FM (eight algorithms) with a subtractive filter. Digitone II arrives in 2024.'],
-['2020','Zero-delay feedback','Zavalishin\'s <i>The Art of VA Filter Design</i> (rev. 2.1.2, February 2020) codifies delay-free digital filter loops.'],
-['2020','DDSP','Engel and colleagues introduce Differentiable Digital Signal Processing (DDSP), making oscillators and filters differentiable so neural networks can steer classic DSP blocks.']];
-$('tl').innerHTML=TL.map(([y,h,p])=>`<li><b>${y}</b><p><strong>${h}</strong>${p}</p></li>`).join('');
-const QS=[
-['Zero-delay feedback, at what cost?','A one-sample lag in a basic digital feedback loop is why this page\'s ladder starts singing early. Zero-delay-feedback filters solve the loop cleanly at every sample. For a pure linear filter, that takes cheap algebra. Drop tanh saturation inside the loop, though, and each sample requires solving a nonlinear equation repeatedly (often with Newton\'s method, an iterative solver), whose workload changes with the signal. Deciding how much CPU per voice to spend on accuracy remains an open trade-off for every synth designer.'],
-['Can a neural network learn a circuit?','One camp trains a network straight on audio recordings, treating the circuit as a black box. Another, DDSP, keeps real oscillators and filters and lets the network learn how to turn the knobs. Both approaches still wrestle with aliasing inside learned layers, unfamiliar knob combinations never seen in training, and strict real-time latency budgets. A 2026 Digital Audio Effects (DAFx) paper notes that digital ladder filters are still judged mostly by their linear curves, overlooking the nonlinear saturation that gives real ladders their character.'],
-['What do people actually hear as "analog"?','The usual suspects are free-running oscillators that begin each note at a random phase, slow thermal drift, subtle voice-to-voice mismatches, filter saturation, and circuit noise. Large, peer-reviewed blind tests are hard to find. The published evidence here is thin: an undergraduate A/B listening test where listeners could not reliably spot the analog synth, alongside informal magazine polls. <span class="unc">Thin evidence</span>'],
-['Is aliasing sometimes the point?','Szabo found that the JP-8000\'s celebrated supersaw was not band-limited at all. Part of what players love about classic digital synths may be the exact grit modern, cleaner oscillators scrub away. When imperfection is the signature, chasing mathematical purity becomes a curious target.']];
-$('qs').innerHTML=QS.map(([h,p])=>`<div class="card"><h3>${h}</h3><p>${p}</p></div>`).join('');
-
 
 /* ======================= PRACTICE ======================= */
 const PFM={c:220,m:1,h:true,score:[0,0]};

@@ -215,7 +215,8 @@ details.pq p{margin:10px 0 0;font-size:15px;border-top:1px solid var(--line);pad
   <div class="htop">
     <div>
       <h1>Healthcare Spending by the Numbers</h1>
-      <p class="deck">United States healthcare reached $5.3 trillion in 2024: $15,474 per person and 18.0% of GDP. That headline is governed by nine interlocking mathematical mechanisms: power-law risk concentration, national payer-service accounting, deductible-tail insurance math, Price &times; Quantity unit-price gaps, commercial hospital multipliers, gross-to-net pharmaceutical rebates, adverse selection death spirals, multi-payer billing friction, and Baumol&rsquo;s cost disease.</p>
+      <p class="deck">In 2024, the United States spent $5.3 trillion on healthcare: $15,474 for every resident and 18.0% of GDP, nearly double the wealthy-nation average. Yet walk into a room of 100 typical Americans and half of them spent under $2,000 all year while five patients generated almost half the entire bill.</p>
+      <p class="deck">That lopsided geometry breaks normal retail intuition. Healthcare behaves like no ordinary market because four quantitative forces lock together: an extreme power-law risk tail that concentrates spending far above any household deductible, third-party payers negotiating opaque hospital and drug prices at 2&times; to 3&times; peer rates, fragmented billing across hundreds of plans, and Baumol&rsquo;s labor math, which lifts care&rsquo;s share of GDP even when zero dollars are wasted.</p>
       <p class="disc">This guide models the actuarial, accounting, and industrial-organization mechanics of healthcare spending using federal CMS, AHRQ MEPS, RAND, OECD, FTC, FDA, and KFF datasets. Every calculator runs locally in your browser with printed assumptions and compares mechanisms rather than advocating a single policy system.</p>
     </div>
     <div class="stats">
@@ -263,6 +264,7 @@ details.pq p{margin:10px 0 0;font-size:15px;border-top:1px solid var(--line);pad
   <a href="#practice">Practice</a>
   <a href="#changed">Timeline</a>
   <a href="#open">Open questions</a>
+  <a href="#reading">Reading</a>
   <a href="#sources">Sources</a>
 </div></nav>
 
@@ -302,10 +304,10 @@ details.pq p{margin:10px 0 0;font-size:15px;border-top:1px solid var(--line);pad
   <h3 class="ttl">Lorenz curve &amp; 50/5 concentration explorer</h3>
   <div class="res"><span class="big" id="zBig">49.0%</span><span class="tag" id="zTag">of all health dollars spent by the top 5%</span></div>
   <p class="sub" id="zSub">Gini 0.78: the healthiest 50% spend 3.0% of total dollars, while the top 1% spends 23.0%. In Year 2, only ~28% of the top 1% stays in the top 1%.</p>
-  <div class="fig t"><svg id="zSvg" role="img" aria-label="Lorenz curve plotting cumulative share of population against cumulative share of healthcare spending with shaded Gini area"></svg></div>
-  <div class="leg"><span><i style="background:var(--c2)"></i>Healthcare Lorenz curve</span><span><i style="background:var(--muted)"></i>Equal spending (45&deg;)</span><span><i class="sq" style="background:var(--c2);opacity:.18"></i>Gini inequality area</span></div>
+  <div class="fig t"><svg id="zSvg" role="img" aria-label="Lorenz curve plotting cumulative share of population against cumulative share of healthcare spending with shaded Gini area and an embedded Year-1 versus Year-2 top-1 percent regression-to-the-mean bar chart"></svg></div>
+  <div class="leg"><span><i style="background:var(--c2)"></i>Healthcare Lorenz curve</span><span><i style="background:var(--muted)"></i>Equal spending (45&deg;)</span><span><i class="sq" style="background:var(--c2);opacity:.18"></i>Gini inequality area</span><span><i class="sq" style="background:var(--c5)"></i>Yr-2 reverted cohort</span></div>
   <div class="ctl"><label for="zTop">Top spender slice (k%)</label><input id="zTop" type="range" min="1" max="50" step="1" value="5"><output id="zTopO">Top 5%</output></div>
-  <div class="ctl"><label for="zSkew">Tail concentration (&lambda;)</label><input id="zSkew" type="range" min="0.20" max="1.25" step="0.01" value="1.00"><output id="zSkewO">1.00&times; MEPS</output></div>
+  <div class="ctl"><label for="zSkew">Tail concentration (&lambda;)</label><input id="zSkew" type="range" min="0.00" max="1.25" step="0.01" value="1.00"><output id="zSkewO">1.00&times; MEPS</output></div>
   <div class="ctl"><label for="zPers">Year-2 top-1% retention</label><input id="zPers" type="range" min="10" max="80" step="1" value="28"><output id="zPersO">28%</output></div>
   <div class="pre">
     <button type="button" data-z="5,1.00,28" aria-pressed="true">MEPS 2022 actual</button>
@@ -314,8 +316,8 @@ details.pq p{margin:10px 0 0;font-size:15px;border-top:1px solid var(--line);pad
     <button type="button" data-z="5,0.25,20" aria-pressed="false">Near-flat retail good</button>
   </div>
   <dl class="kv" id="zKv"></dl>
-  <p class="note"><b>Toy assumptions:</b> Interpolates smoothly between the empirical 100-person MEPS distribution (&lambda; = 1.00) and a uniform baseline (&lambda; = 0) via power-transformed shares normalized to the $15,474 per-capita NHE mean. Year-2 regression assumes non-retaining top-1% patients revert to the 90th-percentile chronic average.</p>
-  <p class="chk"><b>Check:</b> At &lambda; = 1.00 and k = 5%, the model reproduces the MEPS 50/5 benchmark (top 5% = 49.0%, top 1% = 23.0%, bottom 50% = 3.0%, Gini = 0.78). Lowering &lambda; toward 0.25 collapses the top-5% share below 14%.</p>
+  <p class="note"><b>Toy assumptions:</b> Interpolates smoothly between the empirical 100-person MEPS distribution (&lambda; = 1.00) and a uniform baseline (&lambda; = 0) via power-transformed shares normalized to the $15,474 per-capita NHE mean. Year-2 regression assumes non-retaining top-1% patients revert to the 90th-to-99th percentile average of the active distribution at &lambda;, so flatter distributions show smaller regression drops (0% at &lambda; = 0.00).</p>
+  <p class="chk"><b>Check:</b> At &lambda; = 1.00 and k = 5%, the model reproduces the MEPS 50/5 benchmark (top 5% = 49.0%, top 1% = 23.0%, bottom 50% = 3.0%, Gini = 0.78) and a 58% Year-2 drop for the top-1% cohort at 28% retention. Lowering &lambda; to 0.25 collapses the top-5% share to 11.5% and cuts the Year-2 drop to 28% (0% at &lambda; = 0.00).</p>
 </div>
 </div></section>
 
@@ -408,7 +410,7 @@ details.pq p{margin:10px 0 0;font-size:15px;border-top:1px solid var(--line);pad
   <h3 class="ttl">Deductible, coinsurance &amp; catastrophic tail simulator</h3>
   <div class="res"><span class="big" id="cBig">83.7%</span><span class="tag">plan Actuarial Value (insurer share of spend)</span></div>
   <p class="sub" id="cSub">Under a $1,886 deductible, 20% coinsurance, and $6,000 OOP max, 91% of all dollars sit past the deductible and 55% sit past the $22,456 OOP-max trigger ($0 marginal price).</p>
-  <div class="fig t"><svg id="cSvg" role="img" aria-label="Piecewise patient out-of-pocket cost curve against total annual medical bill showing deductible, coinsurance, and out-of-pocket maximum zones"></svg></div>
+  <div class="fig t"><svg id="cSvg" role="img" aria-label="Piecewise patient out-of-pocket cost curve and insurer payout curve against total annual medical bill showing deductible, coinsurance, and out-of-pocket maximum zones"></svg></div>
   <div class="leg"><span><i style="background:var(--c2)"></i>Patient OOP bill</span><span><i style="background:var(--c1)"></i>Insurer payout</span><span><i class="sq" style="background:var(--c4);opacity:.16"></i>Price-sensitive zone</span></div>
   <div class="ctl"><label for="cDed">Annual deductible (D)</label><input id="cDed" type="range" min="0" max="9200" step="1" value="1886"><output id="cDedO">$1,886</output></div>
   <div class="ctl"><label for="cCoin">Coinsurance rate (c)</label><input id="cCoin" type="range" min="0" max="50" step="5" value="20"><output id="cCoinO">20%</output></div>
@@ -422,7 +424,7 @@ details.pq p{margin:10px 0 0;font-size:15px;border-top:1px solid var(--line);pad
     <button type="button" data-c="0,0,1500,-0.20">RAND Free Care</button>
   </div>
   <dl class="kv" id="cKv"></dl>
-  <p class="note"><b>Toy assumptions:</b> Evaluates OOP(x) across the calibrated 100-person NHE-scaled MEPS pool ($15,474 mean; note that ACA statutory metal-tier AVs of 60%/70%/80% are measured on the lower-mean under-65 commercial pool, so the same deductibles yield higher AVs here). Enforces M &ge; D. The RAND moral-hazard spend reduction applies the selected arc elasticity only to dollars below each patient&rsquo;s OOP-max trigger, assuming zero response on catastrophic dollars above M.</p>
+  <p class="note"><b>Toy assumptions:</b> Evaluates OOP(x) and Insurer(x) = x &minus; OOP(x) across the calibrated 100-person NHE-scaled MEPS pool ($15,474 mean; note that ACA statutory metal-tier AVs of 60%/70%/80% are measured on the lower-mean under-65 commercial pool, so the same deductibles yield higher AVs here). Enforces M &ge; D. The RAND moral-hazard spend reduction applies the selected arc elasticity to price-sensitive dollars (below each patient&rsquo;s OOP-max trigger) via effective coinsurance scaled by a 1.45 free-care-to-cost-sharing arc conversion factor (capped at 45%), assuming zero response on catastrophic dollars above M.</p>
   <p class="chk"><b>Check:</b> Under RAND Free Care ($0 deductible, 0% coinsurance), AV = 100.0% and moral-hazard reduction = 0.0%. Under KFF 2025 ($1,886 ded / 20% / $6,000 max), a patient hits the $6,000 OOP max at $1,886 + ($4,114 / 0.20) = $22,456 in total billed care, producing 83.7% AV and an estimated &minus;4.7% RAND demand cut.</p>
 </div>
 </div></section>
@@ -461,8 +463,8 @@ details.pq p{margin:10px 0 0;font-size:15px;border-top:1px solid var(--line);pad
     <button type="button" data-p="0.95,1.39">&minus;30% U.S. prices</button>
   </div>
   <dl class="kv" id="pKv"></dl>
-  <p class="note"><b>Toy assumptions:</b> Reference rectangle = $7,860/person (2024 Peterson-KFF / OECD comparable-country average, PPP health consumption). Area scales strictly as $7,860 &times; Q &times; P. Log attribution splits ln(Q&times;P) into pure price and quantity log components.</p>
-  <p class="chk"><b>Check:</b> At Q = 0.95 and P = 1.98, spend = $7,860 &times; 0.95 &times; 1.98 = $14,785 (matching the $14,775 2024 U.S. PPP figure within 0.1%). Cutting U.S. unit prices 30% to 1.39&times; lowers per-capita spend by $4,405.</p>
+  <p class="note"><b>Toy assumptions:</b> Reference rectangle = $7,860/person (2024 Peterson-KFF / OECD comparable-country average, PPP health consumption). Area scales strictly as $7,860 &times; Q &times; P. Exact order-invariant logarithmic attribution (LMDI) splits total excess spend &Delta;S by ln(P)/ln(Q&times;P) and ln(Q)/ln(Q&times;P) so Price gap + Volume gap = &Delta;S exactly with zero interaction ambiguity.</p>
+  <p class="chk"><b>Check:</b> At Q = 0.95 and P = 1.98, spend = $7,860 &times; 0.95 &times; 1.98 = $14,785 (+$6,925 over peers), decomposed by exact log weights into +$7,487 from price (108.1%) and &minus;$562 from lower volume (&minus;8.1%). Cutting U.S. unit prices 30% to 1.39&times; lowers per-capita spend by $4,405.</p>
 </div>
 </div></section>
 
@@ -553,7 +555,7 @@ details.pq p{margin:10px 0 0;font-size:15px;border-top:1px solid var(--line);pad
   <div class="res"><span class="big" id="dBig">48%</span><span class="tag" id="dTag">effective patient share of manufacturer net price</span></div>
   <p class="sub" id="dSub">On a $1,000 WAC drug with a 48% rebate ($520 net), 25% list-price coinsurance charges the patient $250: nearly half the real net price of the medication.</p>
   <div class="fig t"><svg id="dSvg" role="img" aria-label="Drug pricing waterfall from WAC list price to manufacturer net revenue alongside FDA generic competition price collapse curve"></svg></div>
-  <div class="leg"><span><i class="sq" style="background:var(--c3)"></i>Manufacturer net</span><span><i class="sq" style="background:var(--c4)"></i>PBM rebate &amp; spread</span><span><i class="sq" style="background:var(--c2)"></i>Patient OOP</span><span><i style="background:var(--c6)"></i>FDA generic cliff</span></div>
+  <div class="leg"><span><i class="sq" style="background:var(--c3)"></i>Manufacturer net</span><span><i class="sq" style="background:var(--muted)"></i>Pharmacy dispensing</span><span><i class="sq" style="background:var(--c5)"></i>PBM retained rebate</span><span><i class="sq" style="background:var(--c4)"></i>Rebate passed to plan</span><span><i class="sq" style="background:var(--c2)"></i>Patient OOP</span><span><i class="sq" style="background:var(--c1)"></i>Plan net payout</span><span><i style="background:var(--c6)"></i>FDA generic cliff</span></div>
   <div class="ctl"><label for="dWac">Monthly WAC list price</label><input id="dWac" type="range" min="200" max="3000" step="50" value="1000"><output id="dWacO">$1,000</output></div>
   <div class="ctl"><label for="dReb">Gross-to-net rebate %</label><input id="dReb" type="range" min="0" max="75" step="1" value="48"><output id="dRebO">48%</output></div>
   <div class="ctl"><label for="dCoin">Patient coinsurance %</label><input id="dCoin" type="range" min="0" max="40" step="5" value="25"><output id="dCoinO">25%</output></div>
@@ -567,7 +569,7 @@ details.pq p{margin:10px 0 0;font-size:15px;border-top:1px solid var(--line);pad
     <button type="button" data-d="1000,48,25,6,0">6+ generics (FDA &minus;95%)</button>
   </div>
   <dl class="kv" id="dKv"></dl>
-  <p class="note"><b>Toy assumptions:</b> On-patent brand assumes PBM retains 10% of gross rebate (passing 90% to plan sponsor) plus a $25 dispensing/supply margin; total net drug spend equals manufacturer net [WAC &times; (1 &minus; Rebate)] + PBM retained rebate (10% of gross rebate) + $25 dispensing margin ($593 at defaults). Post-patent generic prices follow FDA Conrad &amp; Lutter (2019) AMP benchmarks (1 = &minus;39%, 2 = &minus;54%, 3 = &minus;68%, 4 = &minus;79%, 5 = &minus;88%, 6+ = &minus;95%) with zero brand rebate.</p>
+  <p class="note"><b>Toy assumptions:</b> On-patent brand assumes PBM retains 10% of gross rebate (passing 90% to plan sponsor) plus a $25 pharmacy dispensing margin included consistently in both bars: Bar 1 shows Gross WAC + dispensing ($1,025 at defaults), stepping down by the rebate passed to the plan ($432) to match Bar 2&rsquo;s total net paid ($593 = $520 manufacturer net + $25 dispensing + $48 PBM retained rebate). Post-patent generic prices follow FDA Conrad &amp; Lutter (2019) AMP benchmarks (1 = &minus;39%, 2 = &minus;54%, 3 = &minus;68%, 4 = &minus;79%, 5 = &minus;88%, 6+ = &minus;95%) with zero brand rebate.</p>
   <p class="chk"><b>Check:</b> At $1,000 WAC, 48% rebate, and 25% coinsurance on list price, patient pays $250 against $520 manufacturer net (48.1% of net). Toggling to point-of-sale net coinsurance cuts patient OOP to $130 (25.0%). Adding 4 generics drops monthly price to $210.</p>
 </div>
 </div></section>
@@ -638,11 +640,14 @@ details.pq p{margin:10px 0 0;font-size:15px;border-top:1px solid var(--line);pad
   <div class="res"><span class="big" id="aBig">$2,321</span><span class="tag" id="aTag">admin per person / year (15.0%)</span></div>
   <p class="sub" id="aSub">Combining 8.0% insurer admin ($1,238) and 7.0% provider billing ($1,083) totals $792B/yr nationwide: $1,393/person above a 6% standardized benchmark.</p>
   <div class="rows" id="aRows"></div>
+  <div class="fig s"><svg id="aSvg" role="img" aria-label="ACA 80 and 85 percent Medical Loss Ratio chart showing how maximum allowed insurer dollar retention rises linearly as underlying medical claims climb"></svg></div>
+  <div class="leg"><span><i style="background:var(--c1)"></i>85% large-group MLR cap (17.6% of claims)</span><span><i style="background:var(--c2)"></i>80% individual MLR cap (25.0% of claims)</span></div>
   <div class="ctl"><label for="aIns">Insurer &amp; plan admin</label><input id="aIns" type="range" min="2" max="15" step="0.5" value="8"><output id="aInsO">8.0%</output></div>
   <div class="ctl"><label for="aProv">Provider billing &amp; admin</label><input id="aProv" type="range" min="2" max="26" step="0.5" value="7"><output id="aProvO">7.0%</output></div>
   <div class="ctl"><label for="aClaim">Underlying claim level</label><input id="aClaim" type="range" min="80" max="140" step="5" value="100"><output id="aClaimO">100% ($8,000)</output></div>
   <div class="pre">
     <button type="button" data-a="8,7,100">U.S. narrow BIR (15%)</button>
+    <button type="button" data-a="8,7,120">Claims +20% (MLR paradox)</button>
     <button type="button" data-a="8,12,100">U.S. high BIR (20%)</button>
     <button type="button" data-a="9,25,100">Himmelstein broad (34%)</button>
     <button type="button" data-a="3,14,100">Canada broad (17%)</button>
@@ -762,6 +767,7 @@ details.pq p{margin:10px 0 0;font-size:15px;border-top:1px solid var(--line);pad
     <li><a href="https://doi.org/10.1377/hlthaff.2025.01683">Hartman, Martin et al. (2026), Health Affairs</a>, &ldquo;National Health Care Spending Increased 7.2 Percent In 2024 As Utilization Remained Elevated&rdquo;</li>
     <li><a href="https://meps.ahrq.gov/">AHRQ Medical Expenditure Panel Survey (MEPS)</a>, primary federal household survey of healthcare spending distribution and persistence</li>
     <li><a href="https://meps.ahrq.gov/data_files/publications/st560/stat560.shtml">Hernandez-Viver &amp; Mitchell (2025), AHRQ MEPS Statistical Brief #560</a>, concentration of healthcare expenditures 2018&ndash;2022 (top 1% = 21.7%, bottom 50% &lt; 3%, 75.1% of top 5% adults with 2+ priority conditions)</li>
+    <li><a href="https://meps.ahrq.gov/data_files/publications/st556/stat556.shtml">Hernandez-Viver &amp; Mitchell (2024), AHRQ MEPS Statistical Brief #556</a>, concentration of healthcare expenditures 2018&ndash;2021 (top 1% = 24.0%, averaging $166,980 per person in 2021; bottom 50% &lt; 3%)</li>
     <li><a href="https://www.healthsystemtracker.org/spending/health-expenditures-vary-across-population/">Peterson-KFF Health System Tracker (MEPS Concentration Analysis)</a>, top 1%, top 5%, and bottom 50% spending shares across the U.S. population</li>
     <li><a href="https://www.healthsystemtracker.org/spending/health-spending-u-s-compare-countries/">Peterson-KFF Health System Tracker (International Spending Comparison)</a>, 2024 PPP health consumption ($14,775 U.S. vs. $7,860 comparable-country average)</li>
     <li><a href="https://www.oecd.org/en/data/datasets/oecd-health-statistics.html">OECD Health Statistics</a>, international per-capita health spending, physician consultations, and hospital bed-days across peer nations</li>
@@ -929,11 +935,17 @@ const HC=(()=>{
   function pqStats(q,p){
     const spend=OECD_PEER*q*p;
     const ratio=q*p;
+    const diff=spend-OECD_PEER;
     const logTot=Math.log(ratio),logP=Math.log(p),logQ=Math.log(q);
+    // Exact order-invariant logarithmic mean (LMDI) attribution: priceDol + volDol = diff
+    const logMean=Math.abs(logTot)>1e-9?diff/logTot:OECD_PEER;
+    const priceDol=logMean*logP;
+    const volDol=logMean*logQ;
+    const priceShare=Math.abs(logTot)>1e-9?logP/logTot:0;
+    const volShare=Math.abs(logTot)>1e-9?logQ/logTot:0;
     return{
-      spend,ratio,diff:spend-OECD_PEER,
-      priceDol:OECD_PEER*q*(p-1),
-      volDol:OECD_PEER*(q-1),
+      spend,ratio,diff,
+      priceDol,volDol,priceShare,volShare,
       logP,logQ,logTot
     };
   }
@@ -961,12 +973,13 @@ const HC=(()=>{
     const pbmKeep=rebDol*0.10;
     const planReb=rebDol-pbmKeep;
     const pharmSpread=isGen?Math.min(18,effList*0.20):25;
+    const grossTotal=effList+pharmSpread;
     const netDrugCost=mfgNet+pbmKeep+pharmSpread;
     const coin=coinPct/100;
     const patientOop=Math.min(netDrugCost,onNet?coin*mfgNet:coin*effList);
     const planNetPay=Math.max(0,netDrugCost-patientOop);
     const effPatientShare=mfgNet>0?patientOop/mfgNet:0;
-    return{isGen,effList,rebDol,mfgNet,pbmKeep,planReb,pharmSpread,netDrugCost,patientOop,planNetPay,effPatientShare};
+    return{isGen,effList,rebDol,mfgNet,pbmKeep,planReb,pharmSpread,grossTotal,netDrugCost,patientOop,planNetPay,effPatientShare};
   }
 
   function spiralSim(subPct,sens,tauPct){
@@ -1101,14 +1114,19 @@ function drawLorenz(){
   const topSlice=arr.slice(100-topK).reduce((a,b)=>a+b,0)/tot;
   const top1=arr[99]/tot,bot50=arr.slice(0,50).reduce((a,b)=>a+b,0)/tot;
   const med=(arr[49]+arr[50])/2,g=HC.gini(arr);
-  const yr2Drop=(1-pers/100)*0.72;
+  const top1Dol=arr[99];
+  const chronic90=arr.slice(89,99).reduce((a,b)=>a+b,0)/10;
+  const yr2Retained=(pers/100)*top1Dol;
+  const yr2Reverted=(1-pers/100)*chronic90;
+  const yr2Dol=yr2Retained+yr2Reverted;
+  const yr2Drop=top1Dol>0?Math.max(0,1-yr2Dol/top1Dol):0;
   $('zBig').textContent=(topSlice*100).toFixed(1)+'%';
   $('zTag').textContent=`of all health dollars spent by the top ${topK}%`;
-  $('zSub').textContent=`Gini ${g.toFixed(2)}: the healthiest 50% spend ${(bot50*100).toFixed(1)}% of total dollars, while the top 1% spends ${(top1*100).toFixed(1)}%. With ${pers}% Year-2 retention, average top-1% spend drops ~${Math.round(yr2Drop*100)}% the next year.`;
+  $('zSub').textContent=`Gini ${g.toFixed(2)}: the healthiest 50% spend ${(bot50*100).toFixed(1)}% of total dollars, while the top 1% spends ${(top1*100).toFixed(1)}% ($${fmt(top1Dol)}). With ${pers}% Year-2 retention, average top-1% spend drops ${Math.round(yr2Drop*100)}% to $${fmt(yr2Dol)}.`;
   kv($('zKv'),[
     ['Gini coefficient',g.toFixed(2)],
-    ['Top 1% share',(top1*100).toFixed(1)+'%'],
-    ['Bottom 50% share',(bot50*100).toFixed(1)+'%'],
+    ['Top 1% Yr-1 / Yr-2','$'+fmt(top1Dol/1000,0)+'k → $'+fmt(yr2Dol/1000,0)+'k'],
+    ['Yr-2 cohort drop','−'+Math.round(yr2Drop*100)+'%'],
     ['Mean / median ratio',(HC.NHE_PC/Math.max(1,med)).toFixed(1)+'×']
   ]);
   const c=chart(zSvg,{x0:0,x1:100,y0:0,y1:100,xt:[0,25,50,75,100],xl:v=>v+'%',yt:[0,25,50,75,100],yl:v=>v+'%',ml:44,mr:16,mt:14,mb:30});
@@ -1130,7 +1148,24 @@ function drawLorenz(){
   const lblAlign=cutX>68?'end':'start';
   const lblDx=cutX>68?-8:8;
   s+=`<text class="k" x="${(c.X(cutX)+lblDx).toFixed(1)}" y="${Math.max(24,c.Y(cutY)-10).toFixed(1)}" text-anchor="${lblAlign}" style="fill:var(--teal-t)">Bottom ${cutX}% = ${cutY.toFixed(1)}%</text>`;
-  s+=`<text x="${(c.X(28)).toFixed(1)}" y="${(c.Y(36)).toFixed(1)}" text-anchor="middle">Equal spending</text>`;
+  s+=`<text x="${(c.X(52)).toFixed(1)}" y="${(c.Y(58)).toFixed(1)}" text-anchor="middle" style="font-size:11px">Equal (45°)</text>`;
+  // Embedded Year-1 vs Year-2 Top-1% Regression Inset in upper-left empty triangle
+  const boxX=c.m.l+8,boxY=c.m.t+4;
+  const boxW=Math.min(198,Math.max(146,(c.W-c.m.l-c.m.r)*0.48));
+  const boxH=68,barX=boxX+30,barMaxW=Math.max(42,boxW-86);
+  const wRet=top1Dol>0?(yr2Retained/top1Dol)*barMaxW:0;
+  const wRev=top1Dol>0?(yr2Reverted/top1Dol)*barMaxW:0;
+  s+=`<rect x="${boxX.toFixed(1)}" y="${boxY.toFixed(1)}" width="${boxW.toFixed(1)}" height="${boxH}" rx="6" fill="var(--card)" fill-opacity=".94" stroke="var(--line)"/>`;
+  s+=`<text class="k" x="${(boxX+8).toFixed(1)}" y="${(boxY+15).toFixed(1)}" style="font-size:10.5px;stroke:none">Top-1% Yr-2 regression (${pers}% stay)</text>`;
+  // Yr 1 bar
+  s+=`<text x="${(boxX+8).toFixed(1)}" y="${(boxY+33).toFixed(1)}" style="font-size:10.5px;stroke:none">Yr 1</text>`;
+  s+=`<rect x="${barX.toFixed(1)}" y="${(boxY+23).toFixed(1)}" width="${barMaxW.toFixed(1)}" height="12" rx="2" fill="var(--c2)" opacity=".88"/>`;
+  s+=`<text x="${(barX+barMaxW+5).toFixed(1)}" y="${(boxY+33).toFixed(1)}" style="font:600 10.5px JetBrains Mono,monospace;fill:var(--ink);stroke:none">$${fmt(top1Dol/1000,0)}k</text>`;
+  // Yr 2 bar (retained + reverted)
+  s+=`<text x="${(boxX+8).toFixed(1)}" y="${(boxY+53).toFixed(1)}" style="font-size:10.5px;stroke:none">Yr 2</text>`;
+  s+=`<rect x="${barX.toFixed(1)}" y="${(boxY+43).toFixed(1)}" width="${Math.max(1,wRet).toFixed(1)}" height="12" rx="2" fill="var(--c2)" opacity=".88"/>`;
+  if(wRev>0.5)s+=`<rect x="${(barX+wRet).toFixed(1)}" y="${(boxY+43).toFixed(1)}" width="${wRev.toFixed(1)}" height="12" rx="2" fill="var(--c5)" opacity=".88"/>`;
+  s+=`<text x="${(barX+wRet+wRev+5).toFixed(1)}" y="${(boxY+53).toFixed(1)}" style="font:600 10.5px JetBrains Mono,monospace;fill:var(--plum-t);stroke:none">−${Math.round(yr2Drop*100)}%</text>`;
   zSvg.innerHTML=s;
 }
 ['zTop','zSkew','zPers'].forEach(id=>$(id).addEventListener('input',drawLorenz));
@@ -1238,25 +1273,38 @@ function drawCostShare(){
     ['Dollars at $0 marginal price',pct(R.shareAboveMax,0)],
     ['Est. RAND demand cut','−'+(R.totalRed*100).toFixed(1)+'%']
   ]);
-  const xMax=45000,yMax=10500;
-  const c=chart(cSvg,{x0:0,x1:xMax,y0:0,y1:yMax,xt:[0,10000,20000,30000,40000],xl:v=>v===0?'$0':'$'+v/1000+'k',yt:[0,3000,6000,9000],yl:v=>'$'+v/1000+'k',ml:44,mr:16,mt:16,mb:30});
+  const xMax=45000,yMax=45000;
+  const c=chart(cSvg,{x0:0,x1:xMax,y0:0,y1:yMax,xt:[0,10000,20000,30000,40000],xl:v=>v===0?'$0':'$'+v/1000+'k',yt:[0,15000,30000,45000],yl:v=>v===0?'$0':'$'+v/1000+'k',ml:46,mr:18,mt:18,mb:30});
   if(!c)return;
-  const pts=[];
-  for(let x=0;x<=xMax;x+=500)pts.push([x,HC.oopAmount(x,ded,coin,R.M)]);
+  const xs=new Set([0,xMax]);
+  for(let x=0;x<=xMax;x+=500)xs.add(x);
+  if(ded>0&&ded<xMax)xs.add(ded);
+  if(R.trigger>0&&R.trigger<xMax)xs.add(R.trigger);
+  const xArr=[...xs].sort((a,b)=>a-b);
+  const ptsOop=xArr.map(x=>[x,HC.oopAmount(x,ded,coin,R.M)]);
+  const ptsIns=xArr.map(x=>[x,Math.max(0,x-HC.oopAmount(x,ded,coin,R.M))]);
   const trigX=Math.min(xMax,R.trigger);
+  const endOop=HC.oopAmount(xMax,ded,coin,R.M);
+  const endIns=Math.max(0,xMax-endOop);
   let s=c.s;
   // Price-sensitive shaded region (0 to trigger)
   s+=`<rect x="${c.X(0).toFixed(1)}" y="${c.m.t}" width="${Math.max(0,c.X(trigX)-c.X(0)).toFixed(1)}" height="${(c.Y(0)-c.m.t).toFixed(1)}" fill="var(--c4)" opacity=".14"/>`;
-  // Deductible & trigger lines
-  if(ded>0)s+=`<line x1="${c.X(ded)}" x2="${c.X(ded)}" y1="${c.m.t}" y2="${c.Y(0)}" stroke="var(--c1)" stroke-dasharray="4 3"/>`;
-  if(trigX<xMax&&trigX>ded)s+=`<line x1="${c.X(trigX)}" x2="${c.X(trigX)}" y1="${c.m.t}" y2="${c.Y(0)}" stroke="var(--c2)" stroke-dasharray="4 3"/>`;
-  // OOP curve
-  s+=`<path d="${pth(pts,c.X,c.Y)}" fill="none" stroke="var(--c2)" stroke-width="2.8"/>`;
-  s+=`<circle cx="${c.X(ded)}" cy="${c.Y(ded)}" r="4.5" fill="var(--c1)"/>`;
-  if(trigX<=xMax)s+=`<circle cx="${c.X(trigX)}" cy="${c.Y(R.M)}" r="4.5" fill="var(--c2)"/>`;
+  // Subtle vertical deductible & trigger markers
+  if(ded>0)s+=`<line x1="${c.X(ded).toFixed(1)}" x2="${c.X(ded).toFixed(1)}" y1="${c.m.t}" y2="${c.Y(0).toFixed(1)}" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="3 3"/>`;
+  if(trigX<xMax&&trigX>ded)s+=`<line x1="${c.X(trigX).toFixed(1)}" x2="${c.X(trigX).toFixed(1)}" y1="${c.m.t}" y2="${c.Y(0).toFixed(1)}" stroke="var(--c2)" stroke-width="1.2" stroke-dasharray="4 3" opacity=".7"/>`;
+  // Insurer payout curve (--c1) and Patient OOP curve (--c2)
+  s+=`<path d="${pth(ptsIns,c.X,c.Y)}" fill="none" stroke="var(--c1)" stroke-width="2.8"/>`;
+  s+=`<path d="${pth(ptsOop,c.X,c.Y)}" fill="none" stroke="var(--c2)" stroke-width="2.8"/>`;
+  s+=`<circle cx="${c.X(ded).toFixed(1)}" cy="${c.Y(ded).toFixed(1)}" r="4" fill="var(--c2)" stroke="var(--card)" stroke-width="1.5"/>`;
+  if(trigX<=xMax){
+    s+=`<circle cx="${c.X(trigX).toFixed(1)}" cy="${c.Y(R.M).toFixed(1)}" r="4.5" fill="var(--c2)" stroke="var(--card)" stroke-width="1.5"/>`;
+    s+=`<circle cx="${c.X(trigX).toFixed(1)}" cy="${c.Y(Math.max(0,trigX-R.M)).toFixed(1)}" r="4.5" fill="var(--c1)" stroke="var(--card)" stroke-width="1.5"/>`;
+  }
   const narrowC=c.W<420;
-  const oopLbl=narrowC?`OOP max $${fmt(R.M)} ($0)`:`OOP max $${fmt(R.M)} ($0 marginal)`;
-  const oopY=c.Y(R.M)-8<c.m.t+26?c.Y(R.M)+16:Math.max(22,c.Y(R.M)-8);
+  const insLbl=narrowC?`Insurer: $${(endIns/1000).toFixed(1)}k`:`Insurer pays $${(endIns/1000).toFixed(1)}k at $45k bill`;
+  s+=`<text class="k" x="${(c.W-c.m.r-4).toFixed(1)}" y="${Math.max(c.m.t+14,c.Y(endIns)-8).toFixed(1)}" text-anchor="end" style="fill:var(--teal-t)">${insLbl}</text>`;
+  const oopLbl=narrowC?`OOP max $${fmt(R.M)} ($0)`:`OOP cap $${fmt(R.M)} ($0 marginal)`;
+  const oopY=Math.min(c.Y(0)-6,c.Y(endOop)-8);
   s+=`<text class="k" x="${(c.W-c.m.r-4).toFixed(1)}" y="${oopY.toFixed(1)}" text-anchor="end" style="fill:var(--crimson)">${oopLbl}</text>`;
   const rawPzX=c.X(Math.min(trigX,xMax)/2);
   const useStart=narrowC||rawPzX<c.m.l+68;
@@ -1280,12 +1328,15 @@ function drawPQ(){
   $('pQO').textContent=q.toFixed(2)+'×';$('pPO').textContent=p.toFixed(2)+'×';
   const R=HC.pqStats(q,p);
   $('pBig').textContent='$'+fmt(R.spend);
-  $('pSub').textContent=`At ${q.toFixed(2)}× peer utilization and ${p.toFixed(2)}× peer unit prices, total area is ${R.ratio.toFixed(2)}× the $7,860 comparable-country average.`;
+  const pSign=R.priceDol>=0?'+$':'−$';
+  const vSign=R.volDol>=0?'+$':'−$';
+  const dSign=R.diff>=0?'+$':'−$';
+  $('pSub').textContent=`At ${q.toFixed(2)}× peer utilization and ${p.toFixed(2)}× peer unit prices, total area is ${R.ratio.toFixed(2)}× peers (${dSign}${fmt(Math.abs(R.diff))}: log split ${pSign}${fmt(Math.abs(R.priceDol))} price, ${vSign}${fmt(Math.abs(R.volDol))} volume).`;
   kv($('pKv'),[
     ['Comparable peer avg','$7,860'],
-    ['Your P × Q spend','$'+fmt(R.spend)],
-    ['Price gap ($)',(R.priceDol>=0?'+$':'−$')+fmt(Math.abs(R.priceDol))],
-    ['Volume gap ($)',(R.volDol>=0?'+$':'−$')+fmt(Math.abs(R.volDol))]
+    ['Total gap vs. peer',dSign+fmt(Math.abs(R.diff))],
+    ['Price gap (ln P)',pSign+fmt(Math.abs(R.priceDol))],
+    ['Volume gap (ln Q)',vSign+fmt(Math.abs(R.volDol))]
   ]);
   const c=chart(pSvg,{x0:0,x1:1.6,y0:0,y1:3.0,xt:[0,0.5,1.0,1.5],xl:v=>v.toFixed(1)+'× Q',yt:[0,1,2,3],yl:v=>v+'× P',ml:46,mt:16,mb:30});
   if(!c)return;
@@ -1297,6 +1348,15 @@ function drawPQ(){
   s+=`<text x="${(ox+ow/2).toFixed(1)}" y="${(oy+oh/2+4).toFixed(1)}" text-anchor="middle" class="k" style="fill:var(--c3)">Peer Avg ($7,860)</text>`;
   const lblY=p>1.25?(uy+Math.min(28,(oy-uy)/2+6)):Math.max(20,uy-8);
   s+=`<text x="${(ux+uw/2).toFixed(1)}" y="${lblY.toFixed(1)}" text-anchor="middle" class="k" style="fill:var(--crimson)">Area = $${fmt(R.spend)} (${R.ratio.toFixed(2)}×)</text>`;
+  // Exact log-attribution readout box in upper-right clear zone
+  const boxW=Math.min(184,Math.max(146,(c.W-c.m.l-c.m.r)*0.45));
+  const boxX=c.W-c.m.r-boxW-4,boxY=c.m.t+2;
+  const lnPS=(R.logP>=0?'+':'−')+Math.abs(R.logP).toFixed(2);
+  const lnQS=(R.logQ>=0?'+':'−')+Math.abs(R.logQ).toFixed(2);
+  s+=`<rect x="${boxX.toFixed(1)}" y="${boxY.toFixed(1)}" width="${boxW.toFixed(1)}" height="54" rx="6" fill="var(--card)" fill-opacity=".92" stroke="var(--line)"/>`;
+  s+=`<text class="k" x="${(boxX+8).toFixed(1)}" y="${(boxY+15).toFixed(1)}" style="font-size:10.5px;stroke:none">Exact log split (LMDI)</text>`;
+  s+=`<text x="${(boxX+8).toFixed(1)}" y="${(boxY+31).toFixed(1)}" style="font:600 10.5px JetBrains Mono,monospace;fill:var(--crimson);stroke:none">P (${lnPS}): ${pSign}${fmt(Math.abs(R.priceDol))}</text>`;
+  s+=`<text x="${(boxX+8).toFixed(1)}" y="${(boxY+46).toFixed(1)}" style="font:600 10.5px JetBrains Mono,monospace;fill:var(--c3);stroke:none">Q (${lnQS}): ${vSign}${fmt(Math.abs(R.volDol))}</text>`;
   pSvg.innerHTML=s;
 }
 ['pQ','pP'].forEach(id=>$(id).addEventListener('input',drawPQ));
@@ -1384,21 +1444,22 @@ function drawDrug(){
   const narrow=W<420;
   // Split visual: top half stacked waterfall bar (WAC -> Net / Rebate / OOP); bottom half FDA generic cliff curve
   let s='';
-  const ml=76,mr=58,bw=Math.max(60,W-ml-mr);
-  const mx=Math.max(wac,R.netDrugCost);
+  const ml=82,mr=58,bw=Math.max(60,W-ml-mr);
+  const mx=Math.max(wac+25,R.grossTotal,R.netDrugCost);
   const wx=v=>ml+(v/mx)*bw;
-  // Top: 2 horizontal stacked bars (Gross WAC breakdown vs Who Pays Net)
-  const topTtl=narrow?`Monthly split (WAC = $${fmt(wac)})`:`Monthly drug dollar split (base WAC = $${fmt(wac)})`;
+  // Top: 2 horizontal stacked bars (Gross + dispensing vs Net paid)
+  const topTtl=narrow?`Monthly split (WAC $${fmt(wac)} + $${fmt(R.pharmSpread)} disp.)`:`Monthly drug dollar split (WAC $${fmt(wac)} + $${fmt(R.pharmSpread)} dispensing)`;
   s+=`<text class="k" x="0" y="15">${topTtl}</text>`;
-  // Bar 1: Gross -> Mfg net + Rebate passed + PBM keep
+  // Bar 1: Gross + dispensing -> Mfg net + Dispensing + PBM retained + Rebate passed to plan
   const y1=26,bh=22;
-  const wNet=wx(R.mfgNet)-ml,wPbm=wx(R.pbmKeep)-ml,wPlanR=wx(R.planReb)-ml;
-  s+=`<text x="${ml-6}" y="${y1+15}" text-anchor="end">Gross WAC</text>`;
+  const wNet=wx(R.mfgNet)-ml,wDisp=wx(R.pharmSpread)-ml,wPbm=wx(R.pbmKeep)-ml,wPlanR=wx(R.planReb)-ml;
+  s+=`<text x="${ml-6}" y="${y1+15}" text-anchor="end">Gross+disp.</text>`;
   s+=`<rect x="${ml}" y="${y1}" width="${Math.max(1,wNet).toFixed(1)}" height="${bh}" rx="3" fill="var(--c3)"/>`;
-  if(wPlanR>1)s+=`<rect x="${(ml+wNet).toFixed(1)}" y="${y1}" width="${wPlanR.toFixed(1)}" height="${bh}" fill="var(--c4)" opacity=".85"/>`;
-  if(wPbm>1)s+=`<rect x="${(ml+wNet+wPlanR).toFixed(1)}" y="${y1}" width="${wPbm.toFixed(1)}" height="${bh}" rx="2" fill="var(--c5)"/>`;
-  s+=`<text class="k" x="${(ml+wNet+wPlanR+wPbm+5).toFixed(1)}" y="${y1+15}">$${fmt(R.effList)}</text>`;
-  // Bar 2: Who pays net cost (Patient OOP + Plan net)
+  if(wDisp>0.8)s+=`<rect x="${(ml+wNet).toFixed(1)}" y="${y1}" width="${wDisp.toFixed(1)}" height="${bh}" fill="var(--muted)" opacity=".85"/>`;
+  if(wPbm>0.8)s+=`<rect x="${(ml+wNet+wDisp).toFixed(1)}" y="${y1}" width="${wPbm.toFixed(1)}" height="${bh}" fill="var(--c5)"/>`;
+  if(wPlanR>0.8)s+=`<rect x="${(ml+wNet+wDisp+wPbm).toFixed(1)}" y="${y1}" width="${wPlanR.toFixed(1)}" height="${bh}" rx="2" fill="var(--c4)" opacity=".85"/>`;
+  s+=`<text class="k" x="${(ml+wNet+wDisp+wPbm+wPlanR+5).toFixed(1)}" y="${y1+15}">$${fmt(R.grossTotal)}</text>`;
+  // Bar 2: Who pays net cost (Patient OOP + Plan net payout), aligning flush with mfgNet + pharmSpread + pbmKeep above
   const y2=58;
   const wOop=wx(R.patientOop)-ml,wPlan=wx(R.planNetPay)-ml;
   s+=`<text x="${ml-6}" y="${y2+15}" text-anchor="end">Net paid</text>`;
@@ -1468,14 +1529,28 @@ function drawSpiral(){
     ['Year 8 healthy %',R.h8.toFixed(0)+'%'],
     ['Pool status',R.spiral?'Death spiral':'Stable']
   ]);
-  const c=chart(sSvg,{x0:1,x1:8,y0:0,y1:26000,xt:[1,2,3,4,5,6,7,8],xl:v=>'Y'+v,yt:[0,8000,16000,24000],yl:v=>'$'+fmt(v/1000)+'k',ml:46,mr:36});
+  const c=chart(sSvg,{x0:1,x1:8,y0:0,y1:26000,xt:[1,2,3,4,5,6,7,8],xl:v=>'Y'+v,yt:[0,8000,16000,24000],yl:v=>'$'+fmt(v/1000)+'k',ml:46,mr:46,mt:22});
   if(!c)return;
   const Yh=p=>c.Y(p/100*26000);
   let s=c.s;
+  // Secondary right y-axis ticks & labels for Healthy % (0..100%)
+  const rx=c.W-c.m.r;
+  s+=`<line x1="${rx.toFixed(1)}" x2="${rx.toFixed(1)}" y1="${c.m.t}" y2="${c.Y(0).toFixed(1)}" stroke="var(--line)"/>`;
+  for(const p of [0,25,50,75,100]){
+    const yy=Yh(p);
+    s+=`<line x1="${rx.toFixed(1)}" x2="${(rx+4).toFixed(1)}" y1="${yy.toFixed(1)}" y2="${yy.toFixed(1)}" stroke="var(--c6)"/>`;
+    s+=`<text x="${(rx+6).toFixed(1)}" y="${(yy+4).toFixed(1)}" style="fill:var(--sage-t);font:500 10.5px JetBrains Mono,monospace;stroke:none">${p}%</text>`;
+  }
+  s+=`<text x="${(rx+4).toFixed(1)}" y="${(c.m.t-8).toFixed(1)}" style="fill:var(--sage-t);font-size:10.5px;font-weight:600;stroke:none">Healthy</text>`;
   s+=`<path d="${pth(R.ptsH,c.X,Yh)}" fill="none" stroke="var(--c6)" stroke-width="2.4" stroke-dasharray="5 3"/>`;
   s+=`<path d="${pth(R.ptsP,c.X,c.Y)}" fill="none" stroke="var(--c2)" stroke-width="2.8"/>`;
-  s+=`<text x="${(c.W-c.m.r+4).toFixed(1)}" y="${(Yh(R.h8)+4).toFixed(1)}" style="fill:var(--sage-t);stroke:none;font:600 11px JetBrains Mono,monospace">${R.h8.toFixed(0)}%</text>`;
-  s+=`<text x="${(c.X(8)-4).toFixed(1)}" y="${Math.max(18,c.Y(R.p8)-8).toFixed(1)}" text-anchor="end" class="k" style="fill:var(--crimson)">$${fmt(R.p8)}</text>`;
+  s+=`<circle cx="${c.X(8).toFixed(1)}" cy="${c.Y(R.p8).toFixed(1)}" r="4" fill="var(--c2)"/>`;
+  s+=`<circle cx="${c.X(8).toFixed(1)}" cy="${Yh(R.h8).toFixed(1)}" r="4" fill="var(--c6)"/>`;
+  let yP=Math.max(c.m.t+12,c.Y(R.p8)-8);
+  let yH=Math.min(c.Y(0)-6,Yh(R.h8)+14);
+  if(Math.abs(yP-yH)<15){yP=Math.max(c.m.t+12,yP-8);yH=Math.min(c.Y(0)-6,yH+8);}
+  s+=`<text x="${(c.X(8)-6).toFixed(1)}" y="${yP.toFixed(1)}" text-anchor="end" class="k" style="fill:var(--crimson)">$${fmt(R.p8)}</text>`;
+  s+=`<text x="${(c.X(8)-6).toFixed(1)}" y="${yH.toFixed(1)}" text-anchor="end" class="k" style="fill:var(--sage-t)">${R.h8.toFixed(0)}% healthy</text>`;
   sSvg.innerHTML=s;
 }
 ['sSubS','sSens','sTau'].forEach(id=>$(id).addEventListener('input',drawSpiral));
@@ -1487,6 +1562,7 @@ document.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>
 observe(sSvg,drawSpiral);drawSpiral();
 
 /* ---------- 8. MULTI-PAYER BILLING FRICTION & MLR ---------- */
+const aSvg=$('aSvg');
 function drawAdmin(){
   const ins=+$('aIns').value,prov=+$('aProv').value,cl=+$('aClaim').value;
   $('aInsO').textContent=ins.toFixed(1)+'%';
@@ -1495,7 +1571,7 @@ function drawAdmin(){
   $('aClaimO').textContent=cl+'% ($'+fmt(R.claims)+')';
   $('aBig').textContent='$'+fmt(R.totDol);
   $('aTag').textContent=`admin per person / year (${(R.tot*100).toFixed(1)}%)`;
-  $('aSub').textContent=`Combining ${ins.toFixed(1)}% insurer admin ($${fmt(R.insDol)}) and ${prov.toFixed(1)}% provider admin ($${fmt(R.provDol)}) totals $${fmt(R.natB)}B/yr nationwide: ${(R.gapDol>=0?'$'+fmt(R.gapDol)+' above':'$'+fmt(Math.abs(R.gapDol))+' below')} a 6% standardized benchmark.`;
+  $('aSub').textContent=`Combining ${ins.toFixed(1)}% insurer admin ($${fmt(R.insDol)}) and ${prov.toFixed(1)}% provider admin ($${fmt(R.provDol)}) totals $${fmt(R.natB)}B/yr nationwide; at $${fmt(R.claims)} claims, the 85% MLR cap allows $${fmt(R.maxRet85)} retention (${cl>=100?'+':'−'}${Math.abs(cl-100)}% vs. $8k base).`;
   const items=[
     ['Standardized BIR (6%)',R.benchDol,'var(--c6)'],
     ['Insurer & plan admin',R.insDol,'var(--c4)'],
@@ -1510,6 +1586,36 @@ function drawAdmin(){
     ['85% MLR max retention','$'+fmt(R.maxRet85)+'/yr'],
     ['80% MLR max retention','$'+fmt(R.maxRet80)+'/yr']
   ]);
+  // ACA 80/85% MLR margin paradox chart wired to aClaim
+  const c=chart(aSvg,{x0:6400,x1:11200,y0:0,y1:3000,xt:[6400,8000,9600,11200],xl:v=>'$'+(v/1000).toFixed(1)+'k',yt:[0,1000,2000,3000],yl:v=>v===0?'$0':'$'+v/1000+'k',ml:46,mr:18,mt:22,mb:28});
+  if(!c)return;
+  const pts85=[[6400,6400*(0.15/0.85)],[11200,11200*(0.15/0.85)]];
+  const pts80=[[6400,6400*(0.20/0.80)],[11200,11200*(0.20/0.80)]];
+  const base85=8000*(0.15/0.85),base80=8000*(0.20/0.80);
+  const d85=R.maxRet85-base85,d80=R.maxRet80-base80;
+  let s=c.s;
+  // Highlighted claim-shift band between $8,000 baseline and selected claims
+  if(Math.abs(R.claims-8000)>10){
+    const bx0=Math.min(c.X(8000),c.X(R.claims)),bw=Math.abs(c.X(R.claims)-c.X(8000));
+    s+=`<rect x="${bx0.toFixed(1)}" y="${c.m.t}" width="${bw.toFixed(1)}" height="${(c.Y(0)-c.m.t).toFixed(1)}" fill="${R.claims>8000?'var(--c2)':'var(--c6)'}" opacity=".10"/>`;
+  }
+  s+=`<line x1="${c.X(8000).toFixed(1)}" x2="${c.X(8000).toFixed(1)}" y1="${c.m.t}" y2="${c.Y(0).toFixed(1)}" stroke="var(--muted)" stroke-dasharray="4 3"/>`;
+  s+=`<text x="${(c.X(8000)+4).toFixed(1)}" y="${(c.Y(0)-6).toFixed(1)}" style="font-size:10.5px">$8k base</text>`;
+  s+=`<path d="${pth(pts80,c.X,c.Y)}" fill="none" stroke="var(--c2)" stroke-width="2.4"/>`;
+  s+=`<path d="${pth(pts85,c.X,c.Y)}" fill="none" stroke="var(--c1)" stroke-width="2.6"/>`;
+  // Active claim marker and dots
+  const cx=c.X(R.claims);
+  s+=`<line x1="${cx.toFixed(1)}" x2="${cx.toFixed(1)}" y1="${c.m.t}" y2="${c.Y(0).toFixed(1)}" stroke="var(--ink)" stroke-width="1.3" stroke-dasharray="2 2"/>`;
+  s+=`<circle cx="${cx.toFixed(1)}" cy="${c.Y(R.maxRet80).toFixed(1)}" r="4.5" fill="var(--c2)" stroke="var(--card)" stroke-width="1.5"/>`;
+  s+=`<circle cx="${cx.toFixed(1)}" cy="${c.Y(R.maxRet85).toFixed(1)}" r="4.5" fill="var(--c1)" stroke="var(--card)" stroke-width="1.5"/>`;
+  const rightSide=R.claims>9400;
+  const anc=rightSide?'end':'start',dx=rightSide?-8:8;
+  const d80Txt=cl===100?'':` (${d80>=0?'+$':'−$'}${fmt(Math.abs(d80))})`;
+  const d85Txt=cl===100?'':` (${d85>=0?'+$':'−$'}${fmt(Math.abs(d85))})`;
+  s+=`<text class="k" x="${(cx+dx).toFixed(1)}" y="${Math.max(c.m.t+10,c.Y(R.maxRet80)-8).toFixed(1)}" text-anchor="${anc}" style="fill:var(--crimson);font-size:11px">80% cap: $${fmt(R.maxRet80)}${d80Txt}</text>`;
+  s+=`<text class="k" x="${(cx+dx).toFixed(1)}" y="${Math.min(c.Y(0)-18,c.Y(R.maxRet85)+15).toFixed(1)}" text-anchor="${anc}" style="fill:var(--teal-t);font-size:11px">85% cap: $${fmt(R.maxRet85)}${d85Txt}</text>`;
+  s+=`<text x="${(c.m.l+6).toFixed(1)}" y="${(c.m.t-7).toFixed(1)}" style="font-size:10.5px;font-weight:600;fill:var(--ink)">ACA MLR paradox: max insurer $ margin vs. medical claims</text>`;
+  aSvg.innerHTML=s;
 }
 ['aIns','aProv','aClaim'].forEach(id=>$(id).addEventListener('input',drawAdmin));
 document.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>{
@@ -1517,7 +1623,7 @@ document.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>
   $('aIns').value=i;$('aProv').value=p;$('aClaim').value=c;
   drawAdmin();
 }));
-drawAdmin();
+observe(aSvg,drawAdmin);drawAdmin();
 
 /* ---------- 9. BAUMOL'S COST DISEASE ---------- */
 const bSvg=$('bSvg');
@@ -1537,22 +1643,34 @@ function drawBaumol(){
     ['Real non-health goods',R.endGoods.toFixed(2)+'×']
   ]);
   const ymax=Math.max(45,Math.ceil(R.endSh/5)*5+5);
-  const c=chart(bSvg,{x0:0,x1:30,y0:0,y1:ymax,xt:[0,5,10,15,20,25,30],xl:v=>'Y'+v,yt:[0,15,30,45].filter(v=>v<=ymax),yl:v=>v+'%',ml:42,mr:44});
+  const c=chart(bSvg,{x0:0,x1:30,y0:0,y1:ymax,xt:[0,5,10,15,20,25,30],xl:v=>'Y'+v,yt:[0,15,30,45].filter(v=>v<=ymax),yl:v=>v+'%',ml:42,mr:48,mt:22});
   if(!c)return;
-  const gMax=Math.max(3.2,R.endGoods*1.15);
+  const gMax=Math.max(3.2,Math.ceil(R.endGoods*1.15));
   const Yg=idx=>c.Y((idx/gMax)*ymax);
   let s=c.s;
+  // Secondary right y-axis ticks & labels for real non-health goods per worker
+  const rx=c.W-c.m.r;
+  s+=`<line x1="${rx.toFixed(1)}" x2="${rx.toFixed(1)}" y1="${c.m.t}" y2="${c.Y(0).toFixed(1)}" stroke="var(--line)"/>`;
+  const gStep=gMax>4?1:1;
+  for(let v=0;v<=Math.floor(gMax);v+=gStep){
+    const yy=Yg(v);
+    s+=`<line x1="${rx.toFixed(1)}" x2="${(rx+4).toFixed(1)}" y1="${yy.toFixed(1)}" y2="${yy.toFixed(1)}" stroke="var(--c3)"/>`;
+    s+=`<text x="${(rx+6).toFixed(1)}" y="${(yy+4).toFixed(1)}" style="fill:var(--c3);font:500 10.5px JetBrains Mono,monospace;stroke:none">${v}×</text>`;
+  }
+  s+=`<text x="${(rx+4).toFixed(1)}" y="${(c.m.t-8).toFixed(1)}" style="fill:var(--c3);font-size:10.5px;font-weight:600;stroke:none">Goods</text>`;
   s+=`<path d="${pth(R.ptsGoods,c.X,Yg)}" fill="none" stroke="var(--c3)" stroke-width="2.2" stroke-dasharray="5 3"/>`;
   s+=`<path d="${pth(R.ptsShare,c.X,c.Y)}" fill="none" stroke="var(--c2)" stroke-width="2.8"/>`;
-  let ySh=c.Y(R.endSh)+4,yGd=Yg(R.endGoods)+4;
+  s+=`<circle cx="${c.X(30).toFixed(1)}" cy="${c.Y(R.endSh).toFixed(1)}" r="4" fill="var(--c2)"/>`;
+  s+=`<circle cx="${c.X(30).toFixed(1)}" cy="${Yg(R.endGoods).toFixed(1)}" r="4" fill="var(--c3)"/>`;
+  let ySh=c.Y(R.endSh)-8,yGd=Yg(R.endGoods)-8;
   if(Math.abs(ySh-yGd)<15){
     const mid=(ySh+yGd)/2;
-    if(ySh<=yGd){ySh=mid-8;yGd=mid+8}else{yGd=mid-8;ySh=mid+8}
+    if(ySh<=yGd){ySh=mid-9;yGd=mid+9}else{yGd=mid-9;ySh=mid+9}
   }
-  ySh=Math.max(c.m.t+10,Math.min(c.Y(0),ySh));
-  yGd=Math.max(c.m.t+10,Math.min(c.Y(0),yGd));
-  s+=`<text x="${(c.W-c.m.r+4).toFixed(1)}" y="${ySh.toFixed(1)}" style="fill:var(--crimson);stroke:none;font:600 11px JetBrains Mono,monospace">${R.endSh.toFixed(1)}%</text>`;
-  s+=`<text x="${(c.W-c.m.r+4).toFixed(1)}" y="${yGd.toFixed(1)}" style="fill:var(--c3);stroke:none;font:600 11px JetBrains Mono,monospace">${R.endGoods.toFixed(2)}×</text>`;
+  ySh=Math.max(c.m.t+10,Math.min(c.Y(0)-4,ySh));
+  yGd=Math.max(c.m.t+10,Math.min(c.Y(0)-4,yGd));
+  s+=`<text x="${(c.X(30)-6).toFixed(1)}" y="${ySh.toFixed(1)}" text-anchor="end" class="k" style="fill:var(--crimson)">${R.endSh.toFixed(1)}% GDP</text>`;
+  s+=`<text x="${(c.X(30)-6).toFixed(1)}" y="${yGd.toFixed(1)}" text-anchor="end" class="k" style="fill:var(--c3)">${R.endGoods.toFixed(2)}× goods</text>`;
   bSvg.innerHTML=s;
 }
 ['bGm','bGc','bGv'].forEach(id=>$(id).addEventListener('input',drawBaumol));

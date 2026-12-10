@@ -420,7 +420,8 @@ aside.sidebar p:last-child{margin-bottom:0}
 <button type="button" id="p4Dbl">Double 2P</button>
 <button type="button" id="p4Reset">Reset k = 1</button>
 </div>
-<div class="fig sq"><svg id="p4Svg" viewBox="0 0 600 300" role="img" aria-label="Scatter plot of all 102 affine points on the elliptic curve y squared congruent to x cubed plus 3x plus 2 modulo 97, highlighting base point G, previous point, and kG"></svg></div>
+<div class="fig sq"><svg id="p4Svg" viewBox="0 0 600 300" role="img" aria-label="Scatter plot of all 102 affine points on the elliptic curve y squared congruent to x cubed plus 3x plus 2 modulo 97, highlighting base point G, source point, chord or doubling jump, inverse, and kG"></svg></div>
+<div class="key"><span><i class="dot" style="background:var(--c3)"></i>Base G</span><span><i class="dot" style="background:var(--c1)"></i>Source P or (k&minus;1)G</span><span><i class="dot" style="background:var(--c2)"></i>Result kG</span><span><i class="ring" style="border-color:var(--c2)"></i>Inverse &minus;kG</span><span><i style="background:var(--c4)"></i>Chord / 2P jump</span></div>
 <div class="ms" id="p4Ms"></div>
 <p class="note">Model assumptions: exact finite-field arithmetic on <i>y</i><sup>2</sup> &equiv; <i>x</i><sup>3</sup> + 3<i>x</i> + 2 (mod 97), which has prime group order 103 (102 affine points plus point at infinity <i>O</i>) and generator <i>G</i> = (1, 43). Notice how consecutive multiples <i>kG</i> scatter across the 97 &times; 97 grid like white noise: looking at <i>kG</i> gives no visual clue to <i>k</i>.</p>
 </div>
@@ -538,10 +539,10 @@ aside.sidebar p:last-child{margin-bottom:0}
 </div>
 <div class="fig tall"><svg id="p7Svg" viewBox="0 0 600 298" role="img" aria-label="Horizontal bar chart comparing classical and post-quantum security bits across AES, SHA-256, RSA, elliptic curves, and NIST post-quantum algorithms"></svg></div>
 <div class="key"><span><i style="background:var(--c1)"></i>Classical security (bits)</span><span><i style="background:var(--c3)"></i>Quantum security &ge; 128b</span><span><i style="background:var(--c4)"></i>Quantum security &lt; 128b</span><span><i style="background:var(--teal-t)"></i>128-bit target</span></div>
-<table class="t" id="p7Tbl">
+<div style="overflow-x:auto"><table class="t" id="p7Tbl">
 <thead><tr><th>Primitive</th><th class="n">Classical</th><th class="n">Quantum</th><th>Status</th></tr></thead>
 <tbody id="p7Body"></tbody>
-</table>
+</table></div>
 <div class="hexbox" id="p7Detail"></div>
 <p class="note">Model assumptions: NIST SP 800-57 classical security equivalents and NIST FIPS 203/204/205 post-quantum categories (Cat 1 &ge; 128-bit classical/AES-128 search, Cat 2 &ge; SHA-256 collision, Cat 3 &ge; AES-192). Quantum column reflects asymptotic Shor collapse (0 bits for RSA/ECC), Grover query bounds (<i>k</i>/2 for AES, ~128-bit preimage / ~85 to 128-bit collision for SHA-256 depending on memory model), and NIST Cat 3 / Core-SVP quantum sieve estimates for ML-KEM-768 and ML-DSA-65. Click any row to inspect attacks and exact byte sizes.</p>
 </div>
@@ -555,14 +556,14 @@ aside.sidebar p:last-child{margin-bottom:0}
 <p>Take a textbook system of linear equations <b>As</b> = <b>b</b> and Gaussian elimination cracks it in milliseconds. Add a tiny speck of random error <b>e</b> to every row, as Oded Regev proposed in his 2005 Learning With Errors (LWE) problem, and standard elimination blows the noise up exponentially. Because noisy grids (lattices) offer no repeating period for a quantum Fourier transform to catch, Regev proved that breaking average-case LWE is at least as hard as solving worst-case lattice geometry problems.</p>
 <p>On August 13, 2024, NIST finalized its first three post-quantum standards: FIPS 203 (<b>ML-KEM</b>, formerly Kyber, for key encapsulation), FIPS 204 (<b>ML-DSA</b>, formerly Dilithium, for digital signatures), and FIPS 205 (<b>SLH-DSA</b>, formerly SPHINCS+, a conservative hash-based signature fallback that depends on no lattice assumptions at all). ML-KEM and ML-DSA use structured <b>module lattices</b> over polynomial rings so keys stay in the low kilobytes instead of megabytes, running in microseconds on standard CPUs.</p>
 <div class="eq">LWE: b = A &middot; s + e (mod q) &nbsp;&nbsp;|&nbsp;&nbsp; Bad basis: B<sub>bad</sub> = B<sub>good</sub> &middot; U, &nbsp; |det(U)| = 1</div>
-<p>The geometry of lattice hardness is easiest to see in two dimensions. Every grid point <b>v</b> is an integer combination of two basis step-vectors (analogous to <b>A</b> &middot; <b>s</b>), and the noisy vector <b>t</b> = <b>v</b> + <b>e</b> corresponds to the observed noisy sum <b>b</b>. Any grid of points can be described using a "good" basis (short, nearly perpendicular vectors) or a "bad" basis (long, nearly parallel vectors produced by multiplying by a unimodular integer matrix <b>U</b> with |det(<b>U</b>)| = 1). Given a noisy target point <b>t</b> = <b>v</b> + <b>e</b>, <b>Babai rounding</b> in the good basis snaps straight back to the closest lattice point <b>v</b>.</p>
-<p>In the 2D grid beside you, the dashed blue parallelogram draws the rounding cell around Babai's guess: a nearly square cell snaps <b>t</b> to the nearest point <b>v</b>, whereas a skinny slanted cell stretches far across the grid and snaps <b>t</b> to the wrong point. Switch between the <b>Bad skewed basis</b> and <b>Good private basis</b> and drag <b>t</b> around to watch the cells flip. In two dimensions, Lagrange-Gauss reduction untangles any bad basis instantly; in the 768 dimensions used by ML-KEM-768 (rank-3 modules of degree-256 polynomials), the best known basis-reduction algorithms (<b>BKZ reduction</b>) take exponential time even on a quantum computer.</p>
+<p>The geometry of lattice hardness is easiest to see in two dimensions via the classic trapdoor model used in GGH and NTRU. Any grid of points can be described using a "good" basis (short, nearly perpendicular vectors) or a "bad" basis (long, nearly parallel vectors produced by multiplying by a unimodular integer matrix <b>U</b> with |det(<b>U</b>)| = 1). Given a noisy target point <b>t</b> = <b>v</b> + <b>e</b>, <b>Babai rounding</b> (round(<b>B</b><sup>&minus;1</sup><b>t</b>)) in the good basis snaps straight back to the closest lattice point <b>v</b>, whereas the skewed basis misses.</p>
+<p>ML-KEM and ML-DSA use a cleaner design built on Module-LWE (<b>b</b> = <b>As</b> + <b>e</b> mod <i>q</i>): the public matrix <b>A</b> is generated uniformly at random from a seed rather than disguised from a private good basis, and the secret <b>s</b> is itself short noise. Even so, an attacker trying to crack ML-KEM embeds the LWE equations into a high-dimensional lattice and uses basis reduction as a cryptanalytic tool. In the 2D grid beside you, the dashed blue parallelogram draws Babai's rounding cell: a nearly square cell snaps <b>t</b> to <b>v</b>, whereas a skinny slanted cell stretches far across the grid and snaps <b>t</b> to the wrong point. Switch between the <b>Bad skewed basis</b> and <b>Good orthogonal basis</b> and drag <b>t</b> around to watch the cells flip. In two dimensions, Lagrange-Gauss reduction untangles any bad basis instantly; in the 768 dimensions used by ML-KEM-768 (rank-3 modules of degree-256 polynomials), the best known basis-reduction algorithms (<b>BKZ reduction</b>) take exponential time even on a quantum computer.</p>
 <aside class="sidebar" aria-label="Key terms">
 <div class="sb-k">Lattice cryptography terms</div>
 <dl>
 <div class="sb-row"><dt>Learning With Errors (LWE)</dt><dd>Recovering secret vector <b>s</b> from noisy modular equations <b>b</b> = <b>As</b> + <b>e</b> (mod <i>q</i>); reduces to worst-case lattice geometry with no known quantum period shortcut.</dd></div>
 <div class="sb-row"><dt>Module lattice</dt><dd>A structured grid built over polynomial rings (such as ML-KEM-768's rank-3 degree-256 module), shrinking keys from megabytes to ~1&ndash;3 KB while preserving speed.</dd></div>
-<div class="sb-row"><dt>Babai rounding</dt><dd>Fast nearest-plane approximation that rounds target coordinates in a given basis; succeeds with a short private basis and fails wildly with a skewed public basis.</dd></div>
+<div class="sb-row"><dt>Babai rounding</dt><dd>Coordinate-rounding approximation round(<b>B</b><sup>&minus;1</sup><b>t</b>) in a given basis (distinct from Babai's stronger Gram-Schmidt nearest-plane algorithm); succeeds with a short orthogonal basis and fails wildly with a skewed one.</dd></div>
 <div class="sb-row"><dt>BKZ reduction</dt><dd>Block Korkine-Zolotarev algorithm, the strongest classical and quantum method for turning a skewed high-dimensional lattice basis into a short one; scales exponentially in dimension.</dd></div>
 </dl>
 </aside>
@@ -572,7 +573,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="res"><span class="big" id="p8Big">Bad basis misses</span><span class="tag" id="p8Tag">skewed basis (|det U| = 1)</span></div>
 <div class="pre" id="p8Modes">
 <button type="button" data-lat="bad" aria-pressed="true">Bad skewed basis</button>
-<button type="button" data-lat="good" aria-pressed="false">Good private basis</button>
+<button type="button" data-lat="good" aria-pressed="false">Good orthogonal basis</button>
 <button type="button" data-lat="gauss" aria-pressed="false">Lagrange-Gauss reduced</button>
 </div>
 <div class="ctl"><label for="p8Noise">Noise radius |e|</label><input type="range" id="p8Noise" min="0.1" max="0.95" step="0.05" value="0.55"><output id="p8NoiseO"></output></div>
@@ -641,6 +642,8 @@ aside.sidebar p:last-child{margin-bottom:0}
 </select>
 </div>
 </div>
+<div class="fig"><svg id="p9Svg" viewBox="0 0 600 156" role="img" aria-label="Wire-overhead comparison bar chart across classical, hybrid ML-KEM, and full post-quantum ML-DSA-44 migration stages against TCP IW10"></svg></div>
+<div class="key"><span><i style="background:var(--c3)"></i>TLS Server Flight 1</span><span><i style="background:var(--c1)"></i>Auth / mTLS / VPN delta</span><span><i style="background:var(--c2)"></i>Spills TCP IW10 (+1 RTT)</span></div>
 <div class="triage-list" id="p9List"></div>
 <div class="ms" id="p9Ms"></div>
 <p class="note">Operational rule of thumb: close harvest-now-decrypt-later exposure first by turning on hybrid <code>X25519MLKEM768</code> wherever your runtime or CDN makes it a config flip, then build crypto-agility into asymmetric signing before 2027 certificate transitions land. Leave AES-256 and HMAC-SHA-256 alone.</p>
@@ -769,7 +772,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <li><a href="https://vercel.com/blog/vercels-response-to-the-nsa-guidance-on-post-quantum-cryptography">Vercel Blog: Vercel's response to the NSA guidance on post-quantum cryptography</a></li>
 <li><a href="https://sourcegraph.com/blog/find-and-migrate-rsa-across-your-codebase">Sourcegraph Blog: Where is RSA hiding in your codebase? A guide to finding it and moving off it</a></li>
 </ol>
-<p class="verified">Last verified: December 5, 2026. Every calculation on this page runs live in code: TLS 1.3 handshake budgets sum exact FIPS 203/204/RFC wire sizes; Diffie-Hellman, RSA, elliptic-curve point addition over <b>F</b><sub>97</sub>, Shamir Lagrange interpolation over <b>F</b><sub>257</sub>, and 2D unimodular lattice Gauss-Lagrange reduction execute exact modular and vector math in the browser.</p>
+<p class="verified">Last verified: December 9, 2026. Every calculation on this page runs live in code: TLS 1.3 handshake budgets sum exact FIPS 203/204/RFC wire sizes; Diffie-Hellman, RSA, elliptic-curve point addition over <b>F</b><sub>97</sub>, Shamir Lagrange interpolation over <b>F</b><sub>257</sub>, and 2D unimodular lattice Gauss-Lagrange reduction execute exact modular and vector math in the browser.</p>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -814,11 +817,11 @@ function sciHtml(log10val){
 
 /* ===== HERO: TLS 1.3 HANDSHAKE & TCP IW10 BUDGET ===== */
 const TLS_PROFS=[
-  {name:'Classical (X25519 + ECDSA)', short:'Classical ECDSA', cShare:32, sShare:32, pub:65, sig:64, note:'Tiny 32 B key shares and 64 B signatures leave 86% of IW10 free for application HTML.'},
-  {name:'Legacy (X25519 + RSA-2048)', short:'Legacy RSA-2048', cShare:32, sShare:32, pub:256, sig:256, note:'RSA-2048 certificates bloat chains relative to ECDSA but still fit cleanly inside IW10.'},
-  {name:'Hybrid KEM (X25519MLKEM768 + ECDSA)', short:'Hybrid ML-KEM', cShare:1216, sShare:1120, pub:65, sig:64, note:'ClientHello spills into 2 TCP packets (1,496 B), while Server Flight 1 stays around 3 KB, which is why CDNs rolled this out silently.'},
-  {name:'Full PQ (X25519MLKEM768 + ML-DSA-44)', short:'PQ ML-DSA-44', cShare:1216, sShare:1120, pub:1312, sig:2420, note:'Three ML-DSA-44 certs plus CertificateVerify push Server Flight 1 to 16.2 KB, busting 14.6 KB IW10 and triggering an extra round trip.'},
-  {name:'Full PQ High (X25519MLKEM768 + ML-DSA-65)', short:'PQ ML-DSA-65', cShare:1216, sShare:1120, pub:1952, sig:3309, note:'Category-3 ML-DSA-65 pushes a 3-cert server flight past 21.6 KB (15 TCP segments), motivating Merkle Tree Certificates.'}
+  {name:'Classical (X25519 + ECDSA)', short:'Classical ECDSA', cShare:32, sShare:32, pub:65, sig:64, why:'32 B X25519 shares and 64 B ECDSA signatures keep handshake overhead minimal.'},
+  {name:'Legacy (X25519 + RSA-2048)', short:'Legacy RSA-2048', cShare:32, sShare:32, pub:256, sig:256, why:'256 B RSA-2048 keys and signatures enlarge each certificate relative to ECDSA.'},
+  {name:'Hybrid KEM (X25519MLKEM768 + ECDSA)', short:'Hybrid ML-KEM', cShare:1216, sShare:1120, pub:65, sig:64, why:'ML-KEM-768 grows key shares by ~1.1 KB while ECDSA keeps certificate chains compact.'},
+  {name:'Full PQ (X25519MLKEM768 + ML-DSA-44)', short:'PQ ML-DSA-44', cShare:1216, sShare:1120, pub:1312, sig:2420, why:'1,312 B ML-DSA-44 public keys and 2,420 B signatures multiply with every certificate in the chain.'},
+  {name:'Full PQ High (X25519MLKEM768 + ML-DSA-65)', short:'PQ ML-DSA-65', cShare:1216, sShare:1120, pub:1952, sig:3309, why:'Category-3 ML-DSA-65 (1,952 B keys, 3,309 B signatures) magnifies chain size rapidly, motivating Merkle Tree Certificates.'}
 ];
 let hIdx=2;
 function tlsCalc(p,nCerts){
@@ -869,7 +872,13 @@ function drawHero(){
     [`${fmt(c.certs)} B`,`${nCerts}-cert chain (${fmt(p.pub)} B key + ${fmt(p.sig)} B sig each)`],
     [`${fmt(c.srv)} B`,`Server Flight 1 (${segs} MSS, ${over?'spills IW'+iwSeg+' (+1 RTT)':'fits 1 RTT'})`]
   ]);
-  $('hRead').innerHTML=`<b>${p.name}:</b> ${p.note} Server Flight 1 = ${fmt(c.sh)} B (ServerHello) + ${fmt(c.certs)} B (${nCerts} certs) + ${fmt(c.cv)} B (CertVerify) = <b>${fmt(c.srv)} bytes</b> (${(100*c.srv/iwBytes).toFixed(1)}% of IW${iwSeg}).`;
+  const pctUsed=100*c.srv/iwBytes;
+  const freeBytes=Math.max(0,iwBytes-c.srv);
+  const chNote=chSegs>1?`ClientHello (${fmt(c.ch)} B) spans ${chSegs} TCP segments`:`ClientHello (${fmt(c.ch)} B) fits in 1 TCP segment`;
+  const fitNote=over
+    ? `spills past IW${iwSeg} (${(iwBytes/1000).toFixed(1)} KB) by ${fmt(c.srv-iwBytes)} B, adding +1 RTT before application data moves`
+    : `fits inside IW${iwSeg} (${(iwBytes/1000).toFixed(1)} KB) with ${fmt(freeBytes)} B (${Math.max(0,100-pctUsed).toFixed(1)}%) left for initial application data`;
+  $('hRead').innerHTML=`<b>${p.name}:</b> ${p.why} With ${nCerts} certs and IW${iwSeg}, ${chNote}, while Server Flight 1 = ${fmt(c.sh)} B (ServerHello) + ${fmt(c.certs)} B (${nCerts} certs) + ${fmt(c.cv)} B (CertVerify) = <b>${fmt(c.srv)} bytes</b> (${segs} MSS, ${pctUsed.toFixed(1)}% of IW${iwSeg}): ${fitNote}.`;
 }
 $('hProfs').addEventListener('click',e=>{
   const b=e.target.closest('button[data-hp]'); if(!b) return;
@@ -1008,6 +1017,9 @@ function drawP2(){
   }
   s+=`<polyline fill="none" stroke="var(--c1)" stroke-width="2.5" points="${pts.trim()}"/>`;
   const ex=sx(expT), hx=sx(halfT);
+  s+=`<line x1="${hx.toFixed(1)}" y1="${y0}" x2="${hx.toFixed(1)}" y2="${y0+h}" stroke="var(--c4)" stroke-width="1.5" stroke-dasharray="2,3"/>`;
+  s+=`<circle cx="${hx.toFixed(1)}" cy="${sy(0.5).toFixed(1)}" r="3.5" fill="var(--c4)"/>`;
+  s+=`<text class="n" x="${Math.max(x0+4,hx-6).toFixed(1)}" y="${(sy(0.5)-7).toFixed(1)}" text-anchor="end" fill="var(--ochre-t)">50% (${fmt(halfT,0)})</text>`;
   s+=`<line x1="${ex.toFixed(1)}" y1="${y0}" x2="${ex.toFixed(1)}" y2="${y0+h}" stroke="var(--c3)" stroke-width="1.5" stroke-dasharray="4,3"/>`;
   s+=`<text class="n" x="${Math.min(ex+5,480).toFixed(1)}" y="${y0+15}" fill="var(--teal-t)">E[T] = ${fmt(expT,0)}</text>`;
   p2History.forEach((tr,idx)=>{
@@ -1180,11 +1192,28 @@ for(let x=0;x<EC_P;x++){
 const EC_CHAIN=[null];
 for(let k=1;k<=102;k++) EC_CHAIN.push(ecAdd(EC_CHAIN[k-1],EC_G));
 
+let p4Op='add', p4FromK=6;
+function ecSlope(P,Q){
+  if(!P||!Q) return null;
+  if(P[0]===Q[0] && P[1]===Q[1]) return mod((3*P[0]*P[0]+EC_A)*modInv(2*P[1],EC_P),EC_P);
+  if(P[0]===Q[0]) return null;
+  return mod((Q[1]-P[1])*modInv(Q[0]-P[0],EC_P),EC_P);
+}
 function drawP4(){
   const k=+$('p4K').value;
   $('p4KO').textContent=`k = ${k}`;
-  const P=EC_CHAIN[k], prev=k>1?EC_CHAIN[k-1]:EC_G;
+  const P=EC_CHAIN[k];
+  const isDbl=(p4Op==='dbl' && k>1 && mod(p4FromK*2,103)===k);
+  const srcK=isDbl?p4FromK:(k>1?k-1:1);
+  const srcPt=EC_CHAIN[srcK];
+  const refY=mod(-P[1],EC_P);
+  const lam=k===1?null:(isDbl?ecSlope(srcPt,srcPt):ecSlope(srcPt,EC_G));
   $('p4Big').textContent=`${k}G = (${P[0]}, ${P[1]})`;
+  $('p4Tag').innerHTML=k===1
+    ? 'y<sup>2</sup> &equiv; x<sup>3</sup> + 3x + 2 (mod 97)'
+    : isDbl
+      ? `2(${srcK}G) = ${k}G &middot; tangent slope &lambda; = ${lam} (mod 97)`
+      : `${srcK}G + G = ${k}G &middot; chord slope &lambda; = ${lam} (mod 97)`;
   const x0=44, y0=14, w=536, h=254;
   const sx=x=>x0+(x/(EC_P-1))*w;
   const sy=y=>y0+(1-y/(EC_P-1))*h;
@@ -1201,17 +1230,25 @@ function drawP4(){
   EC_ALL.forEach(([x,y])=>{
     s+=`<circle cx="${sx(x).toFixed(1)}" cy="${sy(y).toFixed(1)}" r="2.6" fill="var(--muted)" opacity="0.34"/>`;
   });
-  // Recent trail
-  const start=Math.max(1,k-4);
-  for(let i=start;i<k;i++){
-    const a=EC_CHAIN[i], b=EC_CHAIN[i+1];
-    s+=`<line x1="${sx(a[0]).toFixed(1)}" y1="${sy(a[1]).toFixed(1)}" x2="${sx(b[0]).toFixed(1)}" y2="${sy(b[1]).toFixed(1)}" stroke="var(--c4)" stroke-width="${i===k-1?1.8:1}" stroke-dasharray="4,3" opacity="${i===k-1?0.9:0.45}"/>`;
+  // Visual chord / tangent construction connecting source point(s) to third intersection -kG
+  if(k>1){
+    if(isDbl){
+      // Point-doubling jump: tangent marker at srcPt and direct dashed jump to -2P = (P[0], refY)
+      const [dx,dy]=[sx(P[0])-sx(srcPt[0]), sy(refY)-sy(srcPt[1])];
+      const len=Math.hypot(dx,dy)||1;
+      const ux=dx/len, uy=dy/len;
+      s+=`<line x1="${(sx(srcPt[0])-ux*14).toFixed(1)}" y1="${(sy(srcPt[1])-uy*14).toFixed(1)}" x2="${(sx(srcPt[0])+ux*14).toFixed(1)}" y2="${(sy(srcPt[1])+uy*14).toFixed(1)}" stroke="var(--c1)" stroke-width="2.6" opacity="0.85"/>`;
+      s+=`<line x1="${sx(srcPt[0]).toFixed(1)}" y1="${sy(srcPt[1]).toFixed(1)}" x2="${sx(P[0]).toFixed(1)}" y2="${sy(refY).toFixed(1)}" stroke="var(--c4)" stroke-width="2" stroke-dasharray="6,3"/>`;
+    }else{
+      // Chord connecting G, (k-1)G, and third intersection -kG (sorted by x so polyline reads cleanly)
+      const chordPts=[EC_G, srcPt, [P[0], refY]].sort((a,b)=>a[0]-b[0]);
+      s+=`<polyline fill="none" stroke="var(--c4)" stroke-width="1.9" stroke-dasharray="5,3" points="${chordPts.map(q=>`${sx(q[0]).toFixed(1)},${sy(q[1]).toFixed(1)}`).join(' ')}"/>`;
+    }
   }
-  // Reflection partner (x, p-y) of kG
-  const refY=mod(-P[1],EC_P);
-  s+=`<line x1="${sx(P[0]).toFixed(1)}" y1="${sy(refY).toFixed(1)}" x2="${sx(P[0]).toFixed(1)}" y2="${sy(P[1]).toFixed(1)}" stroke="var(--c2)" stroke-width="1.2" stroke-dasharray="2,2"/>`;
-  s+=`<circle cx="${sx(P[0]).toFixed(1)}" cy="${sy(refY).toFixed(1)}" r="4" fill="none" stroke="var(--c2)" stroke-width="1.5"/>`;
-  // Base point G, previous point, and kG with collision-free label placement
+  // Reflection partner (x, p-y) of kG and vertical flip across y = 48.5
+  s+=`<line x1="${sx(P[0]).toFixed(1)}" y1="${sy(refY).toFixed(1)}" x2="${sx(P[0]).toFixed(1)}" y2="${sy(P[1]).toFixed(1)}" stroke="var(--c2)" stroke-width="1.5" stroke-dasharray="2,2"/>`;
+  s+=`<circle cx="${sx(P[0]).toFixed(1)}" cy="${sy(refY).toFixed(1)}" r="4.5" fill="none" stroke="var(--c2)" stroke-width="1.8"/>`;
+  // Base point G, source point, -kG, and kG with collision-free label placement
   const ecLabels=[];
   function placeEcLabel(px,py,txt,cls,fill,preferAbove){
     const estW=txt.length*7.2+4;
@@ -1240,31 +1277,34 @@ function drawP4(){
     s+=`<text class="${cls}" x="${chosen[0].toFixed(1)}" y="${chosen[1].toFixed(1)}" text-anchor="${chosen[2]}" fill="${fill}">${txt}</text>`;
   }
   s+=`<circle cx="${sx(EC_G[0]).toFixed(1)}" cy="${sy(EC_G[1]).toFixed(1)}" r="5.5" fill="var(--c3)"/>`;
-  if(k>1){
-    s+=`<circle cx="${sx(prev[0]).toFixed(1)}" cy="${sy(prev[1]).toFixed(1)}" r="5" fill="var(--c1)"/>`;
+  if(k>1 && srcK!==1){
+    s+=`<circle cx="${sx(srcPt[0]).toFixed(1)}" cy="${sy(srcPt[1]).toFixed(1)}" r="5.2" fill="var(--c1)"/>`;
   }
   s+=`<circle cx="${sx(P[0]).toFixed(1)}" cy="${sy(P[1]).toFixed(1)}" r="6.5" fill="var(--c2)"/>`;
-  placeEcLabel(sx(P[0]),sy(P[1]),k===1?'1G = G':`${k}G`,'n k','var(--terra-t)',true);
-  if(k>2){
-    placeEcLabel(sx(EC_G[0]),sy(EC_G[1]),'G','n k','var(--teal-t)',false);
-  }
+  placeEcLabel(sx(P[0]),sy(P[1]),k===1?'1G = G':(isDbl?`${k}G = 2(${srcK}G)`:`${k}G`),'n k','var(--terra-t)',true);
+  placeEcLabel(sx(P[0]),sy(refY),`\u2212${k}G`,'n','var(--terra-t)',false);
   if(k>1){
-    placeEcLabel(sx(prev[0]),sy(prev[1]),k===2?'1G = G':`${k-1}G`,'n','var(--c1)',true);
+    if(srcK===1){
+      placeEcLabel(sx(EC_G[0]),sy(EC_G[1]),'G','n k','var(--teal-t)',false);
+    }else{
+      placeEcLabel(sx(EC_G[0]),sy(EC_G[1]),'G','n k','var(--teal-t)',false);
+      placeEcLabel(sx(srcPt[0]),sy(srcPt[1]),`${srcK}G`,'n k','var(--c1)',true);
+    }
   }
   $('p4Svg').innerHTML=s;
 
   const lhs=mod(P[1]*P[1],EC_P), rhs=mod(P[0]*P[0]*P[0]+EC_A*P[0]+EC_B,EC_P);
   ms('p4Ms',[
     [`(${P[0]}, ${P[1]})`,`Current point ${k}G`],
+    [lam===null?'Base G':`&lambda; = ${lam} mod 97`,isDbl?`Tangent at ${srcK}G`:`Chord (${srcK}G + G)`],
     [`${lhs} &equiv; ${rhs}`,`Curve check mod 97`],
-    [`103`,`Prime group order`],
     [`(${P[0]}, ${refY})`,`Inverse &minus;${k}G`]
   ]);
 }
-$('p4K').oninput=drawP4;
-$('p4Step').onclick=()=>{ const v=+$('p4K').value; $('p4K').value=v<102?v+1:1; drawP4(); };
-$('p4Dbl').onclick=()=>{ const v=+$('p4K').value; const nv=mod(v*2,103); $('p4K').value=nv===0?1:nv; drawP4(); };
-$('p4Reset').onclick=()=>{ $('p4K').value=1; drawP4(); };
+$('p4K').oninput=()=>{ const v=+$('p4K').value; p4Op=(v===2?'dbl':'add'); p4FromK=Math.max(1,v-1); drawP4(); };
+$('p4Step').onclick=()=>{ const v=+$('p4K').value; const nv=v<102?v+1:1; p4Op=(nv===2?'dbl':'add'); p4FromK=v; $('p4K').value=nv; drawP4(); };
+$('p4Dbl').onclick=()=>{ const v=+$('p4K').value; const nv=mod(v*2,103); if(nv===0){ p4Op='add'; p4FromK=1; $('p4K').value=1; } else { p4Op='dbl'; p4FromK=v; $('p4K').value=nv; } drawP4(); };
+$('p4Reset').onclick=()=>{ p4Op='add'; p4FromK=1; $('p4K').value=1; drawP4(); };
 drawP4();
 
 /* ===== PART 5: NONCE-REUSE LAB ===== */
@@ -1451,19 +1491,19 @@ drawP6();
 
 /* ===== PART 7: CLASSICAL VS QUANTUM SECURITY ===== */
 const Q_PRIMS=[
-  {name:'AES-128', cls:128, qtm:64, hndl:'Low', bytes:16, unit:'secret key', kind:'Symmetric', attack:'Grover halves key search to ~2<sup>64</sup> queries (upgrade to AES-256 for long-term data).'},
-  {name:'AES-256', cls:256, qtm:128, hndl:'Safe', bytes:32, unit:'secret key', kind:'Symmetric', attack:'Grover reduces to ~2<sup>128</sup> quantum ops, still behind thermodynamic and circuit-depth limits.'},
-  {name:'SHA-256', cls:128, qtm:128, hndl:'N/A (hash)', bytes:32, unit:'digest', kind:'Hash', attack:'128-bit classical collision; ~128-bit quantum preimage and high-memory quantum collision cost.'},
-  {name:'RSA-2048', cls:112, qtm:0, hndl:'CRITICAL', bytes:512, unit:'pubkey + sig', kind:'Factoring', attack:'Shor factors N in polynomial time; Gidney (2025) estimates under 1M noisy qubits in under a week.'},
-  {name:'RSA-3072', cls:128, qtm:0, hndl:'CRITICAL', bytes:768, unit:'pubkey + sig', kind:'Factoring', attack:'Larger modulus raises classical GNFS to 128 bits, yet Shor still collapses it in polynomial time.'},
-  {name:'X25519 / Ed25519 / P-256', cls:128, qtm:0, hndl:'CRITICAL', bytes:96, unit:'X25519 + Ed25519', kind:'Elliptic curve', attack:'Pollard rho keeps classical security at 128 bits in 96 B (X25519 + Ed25519; 129 B uncompressed P-256), but Shor solves ECDLP efficiently.'},
-  {name:'ML-KEM-768', cls:192, qtm:161, hndl:'Safe', bytes:2272, unit:'pubkey + ciphertext', kind:'Module lattice', attack:'NIST FIPS 203 (Cat 3): 1,184 B pubkey + 1,088 B ciphertext; no polynomial quantum attack known.'},
-  {name:'ML-DSA-65', cls:192, qtm:170, hndl:'Safe', bytes:5261, unit:'pubkey + sig', kind:'Module lattice', attack:'NIST FIPS 204 (Cat 3): 1,952 B pubkey + 3,309 B signature; resists Shor while enlarging cert chains.'},
-  {name:'SLH-DSA-128s', cls:128, qtm:128, hndl:'Safe', bytes:7888, unit:'pubkey + sig', kind:'Stateless hash', attack:'NIST FIPS 205 (Cat 1): 32 B pubkey + 7,856 B signature; relies solely on hash security.'}
+  {name:'AES-128', cls:128, clsTag:'key', qtm:64, qtmTag:'Grover', hndl:'Low', bytes:16, unit:'secret key', kind:'Symmetric', attack:'Grover halves key search to ~2<sup>64</sup> queries (upgrade to AES-256 for long-term data).'},
+  {name:'AES-256', cls:256, clsTag:'key', qtm:128, qtmTag:'Grover', hndl:'Safe', bytes:32, unit:'secret key', kind:'Symmetric', attack:'Grover reduces to ~2<sup>128</sup> quantum ops, still behind thermodynamic and circuit-depth limits.'},
+  {name:'SHA-256', cls:128, clsTag:'coll.', qtm:128, qtmTag:'preimg.', hndl:'N/A (hash)', bytes:32, unit:'digest', kind:'Hash', attack:'128-bit classical collision (256-bit preimage); ~128-bit quantum preimage and ~85 to 128-bit quantum collision depending on memory cost.'},
+  {name:'RSA-2048', cls:112, clsTag:'GNFS', qtm:0, qtmTag:'Shor', hndl:'CRITICAL', bytes:512, unit:'pubkey + sig', kind:'Factoring', attack:'Shor factors N in polynomial time; Gidney (2025) estimates under 1M noisy qubits in under a week.'},
+  {name:'RSA-3072', cls:128, clsTag:'GNFS', qtm:0, qtmTag:'Shor', hndl:'CRITICAL', bytes:768, unit:'pubkey + sig', kind:'Factoring', attack:'Larger modulus raises classical GNFS to 128 bits, yet Shor still collapses it in polynomial time.'},
+  {name:'X25519 / Ed25519 / P-256', cls:128, clsTag:'rho', qtm:0, qtmTag:'Shor', hndl:'CRITICAL', bytes:96, unit:'X25519 + Ed25519', kind:'Elliptic curve', attack:'Pollard rho keeps classical security at 128 bits in 96 B (X25519 + Ed25519; 129 B uncompressed P-256), but Shor solves ECDLP efficiently.'},
+  {name:'ML-KEM-768', cls:192, clsTag:'Cat 3', qtm:161, qtmTag:'Core-SVP', hndl:'Safe', bytes:2272, unit:'pubkey + ciphertext', kind:'Module lattice', attack:'NIST FIPS 203 (Cat 3 classical target; ~161-bit quantum Core-SVP estimate): 1,184 B pubkey + 1,088 B ciphertext.'},
+  {name:'ML-DSA-65', cls:192, clsTag:'Cat 3', qtm:170, qtmTag:'Core-SVP', hndl:'Safe', bytes:5261, unit:'pubkey + sig', kind:'Module lattice', attack:'NIST FIPS 204 (Cat 3 classical target; ~170-bit quantum Core-SVP estimate): 1,952 B pubkey + 3,309 B signature.'},
+  {name:'SLH-DSA-128s', cls:128, clsTag:'Cat 1', qtm:128, qtmTag:'hash', hndl:'Safe', bytes:7888, unit:'pubkey + sig', kind:'Stateless hash', attack:'NIST FIPS 205 (Cat 1): 32 B pubkey + 7,856 B signature; relies solely on hash security.'}
 ];
 let p7Mode='both', p7Sel=3;
 function drawP7(){
-  const x0=116, w=408, top=14, rh=28;
+  const x0=168, w=336, top=14, rh=28;
   let s=`<rect x="${x0}" y="${top-6}" width="${w}" height="${Q_PRIMS.length*rh+8}" fill="var(--paper)" rx="6"/>`;
   if(p7Mode==='bytes'){
     const maxLog=Math.log10(10000);
@@ -1494,16 +1534,16 @@ function drawP7(){
       s+=`<text class="${act?'k':''}" x="${x0-8}" y="${y+17}" text-anchor="end">${p.name}</text>`;
       s+=`<rect x="${x0}" y="${y+3}" width="${Math.max(2,sx(p.cls)-x0).toFixed(1)}" height="9" rx="2" fill="var(--c1)" opacity="0.82"/>`;
       if(broken){
-        s+=`<text class="n k" x="${x0+4}" y="${y+23}" fill="var(--terra-t)">0 bits (Shor breaks)</text>`;
+        s+=`<text class="n k" x="${x0+4}" y="${y+23}" fill="var(--terra-t)">0b (Shor breaks)</text>`;
       }else{
         s+=`<rect x="${x0}" y="${y+14}" width="${Math.max(2,sx(p.qtm)-x0).toFixed(1)}" height="9" rx="2" fill="${p.qtm<100?'var(--c4)':'var(--c3)'}"/>`;
-        s+=`<text class="n" x="${(sx(p.qtm)+5).toFixed(1)}" y="${y+22}">${p.qtm}b</text>`;
+        s+=`<text class="n" x="${(sx(p.qtm)+5).toFixed(1)}" y="${y+22}">${p.qtm}b (${p.qtmTag})</text>`;
       }
     });
   }
   $('p7Svg').innerHTML=s;
 
-  $('p7Body').innerHTML=Q_PRIMS.map((p,i)=>`<tr data-qi="${i}" class="${i===p7Sel?'on':''}"><td>${p.name}</td><td class="n">${p.cls} b</td><td class="n" style="color:${p.qtm===0?'var(--terra-t)':'var(--teal-t)'}">${p.qtm===0?'BROKEN':p.qtm+' b'}</td><td>${p.hndl}</td></tr>`).join('');
+  $('p7Body').innerHTML=Q_PRIMS.map((p,i)=>`<tr data-qi="${i}" class="${i===p7Sel?'on':''}"><td>${p.name}</td><td class="n">${p.cls} b <small style="color:var(--muted)">(${p.clsTag})</small></td><td class="n" style="color:${p.qtm===0?'var(--terra-t)':'var(--teal-t)'}">${p.qtm===0?'BROKEN':p.qtm+' b <small style="color:var(--muted)">('+p.qtmTag+')</small>'}</td><td>${p.hndl}</td></tr>`).join('');
   const sel=Q_PRIMS[p7Sel];
   $('p7Detail').innerHTML=`<b>${sel.name}</b> (${sel.kind}, ${sel.unit}: ${fmt(sel.bytes)} B): ${sel.attack}`;
 }
@@ -1760,12 +1800,50 @@ function drawP9(){
   const safeCnt=items.filter(x=>x.cls==='safe').length;
   $('p9Big').textContent=label;
   $('p9Tag').textContent=`${nowCnt} immediate, ${planCnt} planned, ${safeCnt} already safe`;
+
+  // Wire-overhead migration budget SVG driven by the exact FIPS 203/204 byte counts for this stack
+  const tlsBase=tls==='legacy'?tlsCalc(TLS_PROFS[1],3).srv:tlsCalc(TLS_PROFS[0],3).srv;
+  const tlsHyb=tlsCalc(TLS_PROFS[2],3).srv;
+  const tlsPq=tlsCalc(TLS_PROFS[3],3).srv;
+  const authBase=auth==='sym'?32:auth==='jwt'?64:1162; // HS256 tag vs ECDSA JWT sig vs 2-cert ECDSA mTLS client flight
+  const authPq=auth==='sym'?32:auth==='jwt'?2420:10724; // HS256 unchanged vs ML-DSA-44 JWT sig vs 2-cert ML-DSA-44 mTLS client flight
+  const vpnDelta=net==='ts'?0:2272; // ML-KEM-768 pubkey (1,184 B) + ciphertext (1,088 B) for WireGuard/SSH/east-west
+  const stages=[
+    {lab:'Classical baseline', tlsB:tlsBase, extraB:authBase, over:false},
+    {lab:'Hybrid KEM (2026)', tlsB:tlsHyb, extraB:authBase+vpnDelta, over:tlsHyb>14600},
+    {lab:'Full PQC ML-DSA-44', tlsB:tlsPq, extraB:authPq+vpnDelta, over:tlsPq>14600}
+  ];
+  const maxTot=Math.max(20000, ...stages.map(st=>st.tlsB+st.extraB));
+  const maxX=Math.ceil(maxTot/5000)*5000;
+  const px0=132, pw=368, pTop=22, pRh=34;
+  const psx=b=>px0+(b/maxX)*pw;
+  let ps=`<rect x="${px0}" y="${pTop-6}" width="${pw}" height="${stages.length*pRh+8}" fill="var(--paper)" rx="6"/>`;
+  const pStep=maxX>25000?10000:5000;
+  for(let v=0;v<=maxX;v+=pStep){
+    const x=psx(v);
+    ps+=`<line x1="${x.toFixed(1)}" y1="${pTop-6}" x2="${x.toFixed(1)}" y2="${pTop+stages.length*pRh+2}" stroke="var(--line)"/>`;
+    ps+=`<text class="n" x="${x.toFixed(1)}" y="${pTop+stages.length*pRh+17}" text-anchor="middle">${v===0?'0':(v/1000)+' KB'}</text>`;
+  }
+  const iwX=psx(14600);
+  stages.forEach((st,i)=>{
+    const y=pTop+i*pRh, tot=st.tlsB+st.extraB;
+    const w1=psx(st.tlsB)-px0, w2=psx(tot)-psx(st.tlsB);
+    ps+=`<text class="${i===1?'k':''}" x="${px0-8}" y="${y+19}" text-anchor="end">${st.lab}</text>`;
+    ps+=`<rect x="${px0}" y="${y+6}" width="${Math.max(2,w1).toFixed(1)}" height="18" rx="2" fill="${st.over?'var(--c2)':'var(--c3)'}"/>`;
+    if(st.extraB>0) ps+=`<rect x="${(px0+w1).toFixed(1)}" y="${y+6}" width="${Math.max(2,w2).toFixed(1)}" height="18" rx="2" fill="var(--c1)"/>`;
+    const rtt=st.over?' (+1 RTT)':'';
+    ps+=`<text class="n ${st.over?'k':''}" x="${(px0+w1+w2+6).toFixed(1)}" y="${y+19}" fill="${st.over?'var(--terra-t)':'var(--ink)'}">${(tot/1000).toFixed(1)} KB${rtt}</text>`;
+  });
+  ps+=`<line x1="${iwX.toFixed(1)}" y1="${pTop-10}" x2="${iwX.toFixed(1)}" y2="${pTop+stages.length*pRh+4}" stroke="var(--terra-t)" stroke-width="1.8" stroke-dasharray="4,3"/>`;
+  ps+=`<text class="n k" x="${(iwX+4).toFixed(1)}" y="14" fill="var(--terra-t)">IW10: 14.6 KB</text>`;
+  $('p9Svg').innerHTML=ps;
+
   $('p9List').innerHTML=items.map(it=>`<div class="triage-item ${it.cls}"><b>${it.t}</b><p>${it.d}</p></div>`).join('');
   ms('p9Ms',[
     [hor==='long'?'High (10+ yr)':hor==='mid'?'Medium (2-7 yr)':'Low (<2 yr)','HNDL exposure'],
-    [auth==='sym'?'None needed':'Crypto-agility','Auth migration work'],
-    [tls==='cdn'?'Done at edge':'Config / upgrade','Hybrid KEM status'],
-    ['2027','Industry cert milestone']
+    [`+${((stages[1].tlsB+stages[1].extraB-stages[0].tlsB-stages[0].extraB)/1000).toFixed(1)} KB`,'Hybrid KEM wire delta'],
+    [`+${((stages[2].tlsB+stages[2].extraB-stages[0].tlsB-stages[0].extraB)/1000).toFixed(1)} KB`,'Full ML-DSA-44 wire delta'],
+    [auth==='sym'?'0 B (HS256 safe)':auth==='jwt'?'+2.4 KB / JWT':'+9.6 KB / mTLS','Auth signature jump']
   ]);
 }
 ['p9Hor','p9Tls','p9Auth','p9Net'].forEach(id=>$(id).onchange=drawP9);

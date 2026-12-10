@@ -74,6 +74,8 @@ a{color:var(--indigo);text-underline-offset:2px}
 .toc nav a:hover,.toc nav a:focus-visible{background:var(--soft);outline:none}
 .vol{flex:none;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
 .vol input{width:84px}
+.toc-stop{flex:none;min-height:34px;padding:0 13px;border-radius:999px;font:600 13px var(--font-mono);background:var(--ink);color:var(--paper);border:1px solid var(--ink);cursor:pointer}
+.toc-stop:hover{background:var(--indigo);border-color:var(--indigo)}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:clamp(22px,4vw,56px);align-items:start}
 @media(max-width:960px){.two{grid-template-columns:minmax(0,1fr)}}
 .kick{font:500 14px "JetBrains Mono",monospace;color:var(--indigo);margin:0 0 6px}
@@ -115,10 +117,19 @@ details.aside summary{cursor:pointer;font-weight:600;min-height:28px}
 details.aside p:last-child{margin-bottom:0}
 .eq{font:500 14.5px/1.6 "JetBrains Mono",monospace;background:var(--card);border-left:3px solid var(--c1);padding:9px 12px;border-radius:0 8px 8px 0;margin:0 0 1em;max-width:68ch;white-space:pre;overflow-x:auto}
 .steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.steps3 div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--paper)}
-.steps3 div.on{border-color:var(--c2);box-shadow:0 0 0 1px var(--c2)}
-.steps3 b{font-family:"JetBrains Mono",sans-serif;font-size:24px;display:block;line-height:1.1}
-.steps3 span{font:500 13px "JetBrains Mono",monospace;color:var(--muted);display:block}
+.steps4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:560px){.steps4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.steps3 button,.steps4 button{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--paper);color:var(--ink);text-align:left;width:100%;min-height:0;cursor:pointer;display:block}
+.steps3 button:hover,.steps4 button:hover{border-color:var(--indigo)}
+.steps3 button.on,.steps4 button.on,.steps3 button[aria-pressed=true],.steps4 button[aria-pressed=true]{background:var(--paper);color:var(--ink);border-color:var(--c2);box-shadow:0 0 0 1px var(--c2)}
+.steps3 b,.steps4 b{font-family:"JetBrains Mono",sans-serif;font-size:21px;display:block;line-height:1.15}
+.steps4 b{font-size:17px}
+.steps3 span,.steps4 span{font:500 12.5px "JetBrains Mono",monospace;color:var(--muted);display:block;margin-top:2px}
+.sw-bars{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+@media(max-width:480px){.sw-bars{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.sw-bars span{border:1px solid var(--line);border-radius:6px;padding:4px 3px;text-align:center;font:500 11.5px "JetBrains Mono",monospace;background:var(--paper);color:var(--muted)}
+.sw-bars span.br{background:color-mix(in srgb,var(--c3) 12%,var(--paper));border-color:color-mix(in srgb,var(--c3) 45%,var(--line));color:var(--ink)}
+.sw-bars span.on{background:var(--c2);border-color:var(--c2);color:#fff;font-weight:700}
 .bars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
 .bars div{border:1px solid var(--line);border-radius:6px;padding:6px 6px;font:500 13px "JetBrains Mono",monospace;display:flex;gap:6px;flex-wrap:wrap;min-height:40px;align-items:center;background:var(--paper)}
 .bars i{font-style:normal;padding:1px 4px;border-radius:4px}
@@ -230,14 +241,15 @@ aside.sidebar p:last-child{margin-bottom:0}
 </header>
 
 <div class="toc">
-<nav aria-label="Sections"><a href="#ext">Extensions</a><a href="#iivi">ii-V-I</a><a href="#tritone">Tritone sub</a><a href="#rootless">Rootless</a><a href="#coltrane">Coltrane</a><a href="#modal">Modal</a><a href="#tpab">Butterfly</a><a href="#practice">Practice</a><a href="#changes">What changed</a><a href="#sources">Sources</a></nav>
+<nav aria-label="Sections"><a href="#ext">Extensions</a><a href="#iivi">ii-V-I</a><a href="#tritone">Tritone sub</a><a href="#rootless">Rootless</a><a href="#coltrane">Coltrane</a><a href="#modal">Modal</a><a href="#interchange">Interchange</a><a href="#practice">Practice</a><a href="#changes">What changed</a><a href="#sources">Sources</a></nav>
 <label class="vol" for="vol"><span class="vt">Volume</span> <input id="vol" type="range" min="0" max="100" value="70" aria-label="Master volume"></label>
+<button class="toc-stop" type="button" id="tocStop">Stop</button>
 </div>
 
 <main>
 <section class="band" id="intro"><div class="wrap">
 <p><a href="/by-the-numbers/chords/#numbers">Chords by the Numbers</a> left us with a compact toolkit. Musical pitches behave like numbers wrapping around a 12-hour clock (mod 12), chords are geometric shapes drawn on that clock, and smooth chord movement (voice leading) shifts your fingers by as few piano keys as possible. Almost all of jazz harmony grows out of those three ideas.</p>
-<p>In the 1940s and '50s, jazz musicians kept that arithmetic and pushed every piece of it further. Each section below follows one move with a playable tool beside it. We focus strictly on pitch and harmony here (swing is a ratio of time, covered in <a href="/by-the-numbers/rhythm/#swing">Rhythm</a>). Audio stays silent until you tap a button, and the master volume slider stays pinned at the top.</p>
+<p>In the 1940s and '50s, jazz musicians kept that arithmetic and pushed every piece of it further. Each section below follows one move with a playable tool beside it. We focus strictly on pitch and harmony here (swing is a ratio of time, covered in <a href="/by-the-numbers/rhythm/#swing">Rhythm</a>). Audio stays silent until you tap a button, and the master volume slider and global Stop button stay pinned at the top.</p>
 </div></section>
 
 <!-- 1 EXTENSIONS -->
@@ -248,7 +260,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <p>Charlie Parker later traced his breakthrough to a chili house on Seventh Avenue in December 1939. Jamming on "Cherokee," he realized he could spin whole melodies out of the high upper notes stacked atop each chord. He told that story to Down Beat ten years later, and the single-evening version is probably neater than reality, yet it captures the exact idea that powered bebop (the fast, harmonically intricate jazz style of the 1940s).</p>
 <p>The math picks up right where Chords stopped. Jazz builds on four core 7th chords: major 7th (<code>maj7</code>, {0, 4, 7, 11}), dominant 7th (<code>7</code>, {0, 4, 7, 10}), minor 7th (<code>m7</code>, {0, 3, 7, 10}), and half-diminished (<code>m7♭5</code>, {0, 3, 6, 10}). Extensions lift the scale's 2nd, 4th, and 6th notes up an octave so color tones do not crowd the bottom triad, turning them into <span class="m">14, 17, 21</span>: the 9th, 11th, and 13th. From C, the full tower is C (0), E (4), G (7), B (11), D (14), F (17), A (21), which wrap around the 12-note clock to <span class="m">2, 5, 9</span>.</p>
 <p>By the 13th, you have spent all seven notes of the scale. Stack one more third and you land on 24, back on the root two octaves up. Nobody writes a 15th chord because the scale has no fresh notes left to add.</p>
-<p>Not every upper note sits comfortably in the tower. Build Cmaj7 and add a plain 11th, which is F. That F5 sits 13 keys above E4 (a minor 9th). Because E4's first overtone rings an octave higher at E5 (659 Hz), it lands just one piano key below F5 (698 Hz), creating the same harsh rub as pressing E and F side by side.</p>
+<p>Not every upper note sits comfortably in the tower. Build Cmaj7 from C3 (as in the tool) and add a plain 11th, which is F4. That F4 sits 13 keys above E3 (a minor 9th). Because E3's first overtone rings an octave higher at E4 (330 Hz), it lands just one piano key below F4 (349 Hz), creating the same harsh rub as pressing E and F side by side.</p>
 <p>Jazz players clear that rub by nudging the 11th up one key to F♯, written ♯11. Now it sits 14 keys above E, and the grit opens into shimmer. On a minor chord, the 3rd is already one key lower (E♭ instead of E), so the plain 11th naturally clears it by 14 keys. That clean spacing is why minor 11th chords show up everywhere in <a href="#modal">modal jazz</a>.</p>
 <aside class="sidebar" aria-label="Key terms">
 <div class="sb-k">Chord-stacking terms</div>
@@ -349,6 +361,7 @@ Cmaj7: E   B</div>
 <p class="tname">Toggle the substitution</p>
 <div><p class="lbl">Key</p><div class="chips" id="ttKey"></div></div>
 <div class="row"><button id="ttSub" aria-pressed="true">Substitute ♭II7 for V7</button></div>
+<div class="steps3" id="ttSteps"></div>
 <div class="split">
 <svg class="clock" id="ttClock" viewBox="0 0 320 320" role="img"></svg>
 <dl class="ro">
@@ -358,9 +371,10 @@ Cmaj7: E   B</div>
 <div><dt>Shared by V7 and ♭II7</dt><dd id="ttShared"></dd></div>
 </dl>
 </div>
-<div class="legend"><span style="--c:var(--c1)">V7</span><span style="--c:var(--c3)">♭II7, 6 keys away</span><span style="--c:var(--c2)">the shared tritone</span></div>
+<div class="kbwrap"><svg class="kb" id="ttKb" role="img"></svg></div>
+<div class="legend"><span style="--c:var(--c6)">bass</span><span style="--c:var(--c1)">ii / V7 / I</span><span style="--c:var(--c3)">♭II7, 6 keys away</span><span style="--c:var(--c2)">shared tritone</span></div>
 <div class="row"><button class="go" id="ttPlay">Play with bass</button></div>
-<p class="note">The upper hand plays compact four-note voicings moved as little as possible over a single bass note on each root. Listen closely to the bottom note: with the substitution switched on, the bass walks straight down by half steps.</p>
+<p class="note">Tap any chord card or press Play to watch the bass root and upper hand move live. With the substitution on, the bass walks straight down by half steps while the shared tritone stays anchored in the upper hand.</p>
 </div>
 </div></section>
 
@@ -372,7 +386,7 @@ Cmaj7: E   B</div>
 <p>Piano teachers trace a defining 1950s habit to Bill Evans, Red Garland, and Wynton Kelly: leaving the root note right out of the left hand. A full 13th chord holds seven notes, while one hand comfortably covers about four, so three notes have to go. The root is the easiest cut, because the bass player is already anchoring it.</p>
 <p>The 5th is next on the chopping block, because a plucked bass note already radiates its 5th as an overtone, so leaving it out of the left hand costs no color. Simple three-note shell voicings drop the 5th outright (playing root, 3rd, and 7th, or 3rd, 7th, and 9th over a bass).</p>
 <details class="aside"><summary>Physics note: how the bass supplies the 5th</summary>
-<p>Any vibrating bass string carries a 3rd harmonic at three times its base frequency (<span class="m">3 = 2 × 1.5</span>, shown in <a href="/by-the-numbers/chords/#freq">Chords' frequency chart</a>). When the bassist plucks C2 (65.4 Hz), its 3rd harmonic rings at 196.2 Hz, which is G3, the chord's 5th.</p>
+<p>Any vibrating bass string carries a 3rd harmonic at three times its base frequency (<span class="m">3 = 2 × 1.5</span>, explored in <a href="/by-the-numbers/chords/#freq">Chords</a>). When the bassist plucks C2 (65.4 Hz), its 3rd harmonic rings at 196.2 Hz, which is G3, the chord's 5th.</p>
 </details>
 <p>On major and dominant chords, the plain 11th usually drops out too so it won't rub against the major 3rd (minor chords can keep it, as Part 1 showed). What survives is the heart of the chord: the 3rd and 7th guide tones paired with upper colors like the 9th and 13th.</p>
 <p>Pianists drill four-note rootless grips as two standard shapes. On major and minor 7th chords, the A shape keeps the 5th as a spacer (3, 5, 7, 9 from bottom to top) and the B shape stacks 7, 9, 3, 5. On a dominant 7th, both shapes replace the 5th with the 13th (3, 13, 7, 9 for A; 7, 9, 3, 13 for B).</p>
@@ -453,17 +467,16 @@ Cmaj7: E   B</div>
 <!-- 6 MODAL -->
 <section class="band" id="modal"><div class="wrap two">
 <div>
-<p class="kick">Part 6 · Modal jazz</p>
-<h2>Modal jazz: take the chords away</h2>
-<p>When Miles Davis's band walked into Columbia's 30th Street Studio on March 2, 1959, Davis handed out brief musical sketches rather than finished arrangements. NPR calls them "five simple compositional sketches," and Bill Evans's liner notes report that Davis conceived the settings "only hours before the recording dates." The whole album, <i>Kind of Blue</i>, came together in two days: March 2 and April 22.</p>
-<p>Its opening track, "So What," strips the harmony down to just two chords. It keeps a classic 32-bar pop song's AABA form (four 8-bar sections), spending 16 bars in D Dorian, shifting up for an 8-bar bridge in E♭ Dorian, and returning for 8 more bars of D Dorian. At Davis's tempo of about 139 beats per minute, one full pass (a chorus) lasts 55 seconds and changes chord only twice.</p>
-<p>Compare that with "Giant Steps," which crams 26 chord changes into about 13 seconds (counting the wrap back into bar 1). At that clip, Coltrane's tune burns through as many chord changes in one minute as "So What" makes in roughly 54 minutes.</p>
-<p>Instead of chasing fast progressions, modal jazz lingers inside one mode: a major scale started on a different note. Start the C major scale on D and you get D Dorian, all white keys from D up to D. It sounds like D natural minor with one brighter note: a natural 6th (B instead of B♭).</p>
+<p class="kick">Part 6 · Modal jazz and the spring of 1959</p>
+<h2>In one spring, jazz got two opposite answers</h2>
+<p>In eight weeks during the spring of 1959, the same tenor saxophonist recorded both extremes of modern harmony. On March 2 and April 22, John Coltrane joined Miles Davis's sextet at Columbia's 30th Street Studio to cut <i>Kind of Blue</i>, working from five brief modal sketches that Bill Evans's liner notes say Davis conceived only hours before the sessions. Less than two weeks later, on May 4 and 5, Coltrane walked into Atlantic Studios and cut the main <i>Giant Steps</i> dates.</p>
+<p>The contrast is stark enough to measure. <i>Kind of Blue</i>'s opening track, "So What," strips harmony down to just two chords inside a classic 32-bar AABA form: 16 bars of D Dorian, an 8-bar bridge lifted a single half-step to E♭ Dorian, and 8 more bars of D Dorian. At Davis's tempo of 138.5 beats per minute, one full 32-bar chorus lasts 55 seconds and changes chord only twice. "Giant Steps" packs 26 chord changes into 13 seconds at 290.3 BPM: roughly 54 times as many harmonic shifts per minute.</p>
+<p>Instead of chasing fast cadences, modal jazz lingers inside one mode: a major scale started on a different note. Start the C major scale on D and you get D Dorian, all white keys from D up to D. It sounds like D natural minor with one brighter note: a natural 6th (B instead of B♭).</p>
 <details class="aside"><summary>Clock math: deriving D Dorian from C major</summary>
 <p>Subtract 2 from every number in C major (<span class="m">{0, 2, 4, 5, 7, 9, 11}</span>) and wrap mod 12 to get <span class="m">{0, 2, 3, 5, 7, 9, 10}</span>. Its step sequence is (2 1 2 2 2 1 2), the major scale's pattern rotated to begin on step two, differing from natural minor ({0, 2, 3, 5, 7, 8, 10}) only at the 6th degree (9 vs 8).</p>
 </details>
-<p>D Dorian touches 0 black keys (all white). Lift the entire scale up one semitone for the middle bridge, and E♭ Dorian puts 5 of its 7 notes on black keys. Under a pianist's fingers, the terrain changes completely.</p>
-<p>Bill Evans gave "So What" its iconic sound with a five-note chord that stacks three perfect fourths (<span class="m">5 + 5 + 5</span> semitones) topped by a major third (4 semitones). Over D, that yields D, G, C, F, A: a minor 11th chord, taking advantage of Part 1's discovery that the plain 11th rings cleanly over a minor 3rd.</p>
+<p>D Dorian touches 0 black keys (all white). Lift the entire scale up one semitone for the middle bridge, and E♭ Dorian puts 5 of its 7 notes on black keys. Under a pianist's fingers, a single half-step transposition transforms the entire physical terrain of the keyboard.</p>
+<p>Bill Evans gave "So What" its iconic sound with a five-note chord that stacks three perfect fourths (<span class="m">5 + 5 + 5</span> semitones) topped by a major third (4 semitones). Over D, that yields D, G, C, F, A: a minor 11th chord, taking advantage of Part 1's discovery that the plain 11th rings cleanly over a minor 3rd. Watch the clock and keyboard shift live when you play the shortened "So What" form.</p>
 <aside class="sidebar" aria-label="Key terms">
 <div class="sb-k">Modal jazz terms</div>
 <dl>
@@ -489,35 +502,49 @@ Cmaj7: E   B</div>
 </dl>
 </div>
 <div class="kbwrap"><svg class="kb" id="mdKb" role="img"></svg></div>
+<div>
+<p class="lbl" id="mdFormLbl">Shortened "So What" form (bars 1–8 D Dorian · 9–12 E♭ Dorian bridge · 13–16 D Dorian)</p>
+<div class="sw-bars" id="mdForm" aria-label="16-bar shortened So What form"></div>
+</div>
 <div class="row"><button class="go" id="mdPlay">Play the scale</button><button id="mdSoWhat">Play the "So What" form, shortened</button><button id="mdStop">Stop</button></div>
-<p class="note">Plays the form at 139 BPM with each 8-bar AABA section cut in half (8 bars D Dorian, 4 bars E♭ Dorian, 4 bars D Dorian). Each bar pairs a bass note on beat 1 (the downbeat) with two So What chords, the upper one followed by one a step lower, with no melody.</p>
+<p class="note">Plays the form at 138.5 BPM with each 8-bar AABA section cut in half (8 bars D Dorian, 4 bars E♭ Dorian, 4 bars D Dorian). Watch the clock and keyboard jump from 0 black keys to 5 black keys on bar 9, then snap back on bar 13.</p>
 </div>
 </div></section>
 
-<!-- 7 TPAB -->
-<section class="band alt" id="tpab"><div class="wrap two">
+<!-- 7 SYNTHESIS: MODAL INTERCHANGE -->
+<section class="band alt" id="interchange"><div class="wrap two">
 <div>
-<p class="kick">Part 7 · Case study</p>
-<h2><i>To Pimp a Butterfly</i>: the same arithmetic in 2015</h2>
-<p>Kendrick Lamar's third album landed in March 2015. Saxophonist and producer Terrace Martin helped assemble the studio band, and the liner credits read like a week of headline sets at a Los Angeles jazz club: Martin plays alto saxophone across much of the record, Robert Glasper plays piano and keyboards, Kamasi Washington plays tenor saxophone and arranged strings, and Thundercat plays bass, including on "These Walls."</p>
-<p>A brief note on sources here: the two harmonic observations below come from a music-theory essay and a crowd-sourced transcription rather than a peer-reviewed score study. Jeff Peretz, then teaching music theory at NYU's Clive Davis Institute, observed that nearly every track drifts away from its home key, borrowing chords from neighboring keys the way jazz standards do, while "u" circles a tonal center it never settles on. A Hooktheory chart maps "These Walls" shifting between parallel keys, F major and F minor (two scales sharing the same root F) <span class="unc">crowd-sourced</span>.</p>
-<p>On the 12-note clock, stepping from a major key to its parallel minor is a gentle shift. F major and F minor share four notes: F, G, B♭, and C. Only A, D, and E drop by one key each, becoming A♭, D♭, and E♭. Lower them one at a time starting from F major: drop E to E♭ for F Mixolydian (major with a flat 7th), then A to A♭ for F Dorian, then D to D♭ for F minor (Aeolian). Every intermediate step is one of <a href="#modal">Part 6</a>'s modes.</p>
+<p class="kick">Part 7 · Synthesis: Modal interchange</p>
+<h2>Bridging 1959's two poles: borrow chords without leaving home</h2>
+<p>After the spring of 1959, jazz did not choose between <i>Kind of Blue</i>'s stillness and <i>Giant Steps</i>'s velocity. Instead, post-bop composers like Wayne Shorter and Herbie Hancock (and later jazz-rooted hip-hop records like Kendrick Lamar's 2015 <i>To Pimp a Butterfly</i>, arranged with working jazz players Terrace Martin, Robert Glasper, Kamasi Washington, and Thundercat) fused both moves through <b>modal interchange</b>: borrowing chords from parallel modes that share the same home root.</p>
+<p>The clock arithmetic adds darkness one semitone at a time. Start in C Ionian (major, <span class="m">{0, 2, 4, 5, 7, 9, 11}</span>). Drop just one note by a half-step (<span class="m">B → B♭</span>) to reach C Mixolydian, unlocking a flat-seven dominant or major chord. Drop a second note (<span class="m">E → E♭</span>) for C Dorian, pairing a minor tonic with a bright major IV7. Drop a third note (<span class="m">A → A♭</span>) for C Aeolian (natural minor), unlocking <span class="m">iv7</span> (Fm7), <span class="m">♭VII7</span> (B♭7), and <span class="m">♭VImaj7</span> (A♭maj7). Every borrowed color sits at most three half-steps away from major on the 12-note clock.</p>
+<p>That single rule ties every move on this page together. In a <b>backdoor cadence</b> (<span class="m">Cmaj7 → Fm7 → B♭7 → Cmaj7</span>), jazz borrows <span class="m">iv7</span> and <span class="m">♭VII7</span> from parallel minor: B♭7's upper notes (D, F, A♭) form the exact same diminished triad hiding inside G7♭9, so the voices still resolve smoothly into Cmaj7 without ever playing a V7 chord. Borrowing <span class="m">♭VImaj7</span> (<span class="m">Cmaj7 → A♭maj7 → Fm7 → Cmaj7</span>) brings Part 5's major-third (<span class="m">−4</span> semitone) Coltrane shift inside one key center, glued together by a held common tone (C) and half-step voice leading. From Parker's 13ths to Evans's voicings to post-bop modal interchange, the engine never changes: twelve pitch classes, shared guide tones, and the shortest step between colors.</p>
+<aside class="sidebar" aria-label="Modal interchange terms">
+<div class="sb-k">Synthesis terms</div>
+<dl>
+<div class="sb-row"><dt>Parallel modes</dt><dd>Two scales built on the same home root (such as C Ionian and C Aeolian). Moving from major to parallel minor lowers degrees 3, 6, and 7 by one semitone each.</dd></div>
+<div class="sb-row"><dt>Modal interchange (mode mixture)</dt><dd>Borrowing a chord from a parallel mode without changing the song's home key center.</dd></div>
+<div class="sb-row"><dt>Backdoor cadence (iv7 – ♭VII7 – Imaj7)</dt><dd>A staple jazz turnaround borrowed from parallel minor that glides smoothly home without a V7 chord.</dd></div>
+</dl>
+</aside>
 </div>
 <div class="tool">
-<p class="tname">Parallel major and minor</p>
-<div><p class="lbl">Root</p><div class="chips" id="pkRoot"></div></div>
-<div class="row"><button id="pkMaj" aria-pressed="true">Major</button><button id="pkMin" aria-pressed="true">Minor</button></div>
+<p class="tname">Modal interchange &amp; voice-leading lab</p>
+<div><p class="lbl">Home key</p><div class="chips" id="miKey"></div></div>
+<div><p class="lbl">Harmonic move</p><div class="chips words" id="miPreset"></div></div>
+<div class="steps4" id="miSteps"></div>
 <div class="split">
-<svg class="clock" id="pkClock" viewBox="0 0 320 320" role="img"></svg>
+<svg class="clock" id="miClock" viewBox="0 0 320 320" role="img"></svg>
 <dl class="ro">
-<div><dt>Major</dt><dd id="pkMajN"></dd></div>
-<div><dt>Minor (Aeolian)</dt><dd id="pkMinN"></dd></div>
-<div><dt>The notes that move</dt><dd class="big" id="pkDiff"></dd></div>
+<div><dt>Active chord &amp; source mode</dt><dd class="big" id="miSource"></dd></div>
+<div><dt>Borrowed notes (off home major)</dt><dd id="miBorrowed"></dd></div>
+<div><dt>Voice-leading travel (upper hand)</dt><dd id="miTravel"></dd></div>
 </dl>
 </div>
-<div class="legend"><span style="--c:var(--c1)">major</span><span style="--c:var(--c3)">minor</span><span style="--c:var(--c2)">changed by one key</span></div>
-<div class="row"><button class="go" id="pkPlayMaj">Play major</button><button class="go" id="pkPlayMin">Play minor</button></div>
-<p class="note">This compares the two scales. It doesn't claim which notes "These Walls" uses in which bar.</p>
+<div class="kbwrap"><svg class="kb" id="miKb" role="img"></svg></div>
+<div class="legend"><span style="--c:var(--c6)">bass</span><span style="--c:var(--c1)">diatonic to major</span><span style="--c:var(--c3)">borrowed from parallel mode</span><span style="--c:var(--c2)">common tone held</span></div>
+<div class="row"><button class="go" id="miPlay">Play progression</button></div>
+<p class="note">Tap any chord card or press Play. Every upper voicing uses the nearest four-note closed voicing (the same minimal-motion rule as Parts 2 and 4) over the bass root, highlighting which tones come straight from home major versus a darker parallel mode.</p>
 </div>
 </div></section>
 
@@ -561,8 +588,9 @@ Cmaj7: E   B</div>
 <li><b>1950s</b><p>Piano teachers link Bill Evans, Red Garland and Wynton Kelly to leaving the root out of the left hand. In a band, the root can move to the bass.</p></li>
 <li><b>1958</b><p>Ira Gitler names Coltrane's "sheets of sound" in the <i>Soultrane</i> liner notes. Coltrane discusses the style with him in Down Beat that October.</p></li>
 <li><b>1959</b><p><i>Kind of Blue</i> is recorded on March 2 and April 22 and thins the harmony to scales. On May 4 and 5, Coltrane, the tenor player on both <i>Kind of Blue</i> dates, records the main <i>Giant Steps</i> sessions, which pack the harmony with chords. In one spring, jazz got two opposite answers.</p></li>
+<li><b>1960s</b><p>Post-bop writers like Wayne Shorter and Herbie Hancock blend 1959's two poles, combining modal scale colors with chromatic voice leading and modal interchange.</p></li>
 <li><b>1970s–2021</b><p>Barry Harris formalizes his 6th-diminished scale system, interleaving a 6th chord with a diminished 7th, and teaches bebop harmony in weekly workshops for decades.</p></li>
-<li><b>2015</b><p><i>To Pimp a Butterfly</i> brings working jazz players and their harmonic habits onto a hip-hop record.</p></li>
+<li><b>2015</b><p><i>To Pimp a Butterfly</i> pairs Kendrick Lamar with working jazz players (Terrace Martin, Robert Glasper, Kamasi Washington, Thundercat), carrying extended voicings and modal interchange onto a landmark hip-hop record.</p></li>
 </ol>
 </div></section>
 
@@ -582,36 +610,35 @@ Cmaj7: E   B</div>
 <p><b>Mark Levine, <i>The Jazz Piano Book</i> (Sher Music, 1989).</b> A piano method by Levine. Teachers use the A and B letters differently, so check any book's labels against this page's rule.</p>
 <p><b>Ashley Kahn, <i>Kind of Blue: The Making of the Miles Davis Masterpiece</i> (Da Capo, 2000).</b> A book-length history of the album.</p>
 <p><b>Lewis Porter, <i>John Coltrane: His Life and Music</i> (University of Michigan Press, 1999).</b> Keith Waters's article on "Giant Steps" (linked in Sources) cites Porter on Coltrane's third-related harmony.</p>
-<p><b>Dmitri Tymoczko, <i>A Geometry of Music</i> (Oxford University Press, 2011).</b> Tymoczko models chords as points in a geometric space (Princeton Alumni Weekly describes the idea).</p>
+<p><b>Dmitri Tymoczko, <i>A Geometry of Music</i> (Oxford University Press, 2011).</b> Models chords as points in non-Euclidean geometric space and connects minimal voice leading across classical and jazz harmony.</p>
+<p><b>Dariusz Terefenko, <i>Jazz Theory: From Basic to Advanced Study</i> (Routledge, 2nd ed., 2018).</b> Academic textbook bridging functional harmony, guide-tone lines, tritone substitutions, modal jazz, and post-bop modal interchange.</p>
 </div></section>
 
 <!-- SOURCES -->
 <section class="band" id="sources"><div class="wrap">
 <h2>Sources</h2>
 <ul class="srcs">
-<li><a href="https://en.wikipedia.org/wiki/Kind_of_Blue">Kind of Blue</a> (Wikipedia): session dates, personnel, the liner-note quote that Davis conceived the settings hours before the sessions</li>
-<li><a href="https://en.wikipedia.org/wiki/So_What_(Miles_Davis_composition)">So What</a> (Wikipedia): 16 bars D Dorian, 8 E♭ Dorian, 8 D Dorian; the So What chord voicing</li>
-<li><a href="https://en.wikipedia.org/wiki/So_What_chord">So What chord</a> (Wikipedia): three perfect fourths and a major third; a minor 11th voicing</li>
-<li><a href="https://www.npr.org/2011/01/04/10862796/miles-davis-kind-of-blue">NPR, Miles Davis: Kind of Blue</a>: "five simple compositional sketches"</li>
-<li><a href="https://en.wikipedia.org/wiki/Giant_Steps_(composition)">Giant Steps (composition)</a> (Wikipedia): recording, keys of B, G and E♭, Flanagan's unrehearsed solo, Vox's "most feared song in jazz"</li>
-<li><a href="https://en.wikipedia.org/wiki/Giant_Steps">Giant Steps (album)</a> (Wikipedia): May 4–5 main sessions</li>
+<li><a href="https://www.loc.gov/programs/national-recording-preservation-board/recording-registry/index-of-essays/">Library of Congress, National Recording Registry Essays</a>: George Grella, Jr. on Miles Davis's <i>Kind of Blue</i> (1959) and Ed Komara on Charlie Parker's "Ko Ko" (1945, built on "Cherokee" changes)</li>
+<li><a href="https://archive.org/details/kindofblue00kahn">Ashley Kahn, <i>Kind of Blue: The Making of the Miles Davis Masterpiece</i></a> (Da Capo / <a href="https://www.hachettebookgroup.com/titles/ashley-kahn/kind-of-blue/9780306815584/">Hachette</a>, 2000): March 2 and April 22, 1959 Columbia sessions, personnel, Bill Evans's liner notes, and "So What" AABA modal form</li>
+<li><a href="https://www.npr.org/2011/01/04/10862796/miles-davis-kind-of-blue">NPR, Miles Davis: Kind of Blue</a> (2011): "five simple compositional sketches"</li>
+<li><a href="https://www.loc.gov/static/programs/national-recording-preservation-board/documents/GiantSteps.pdf">Carl Woideck, Library of Congress National Recording Registry Essay on John Coltrane's <i>Giant Steps</i></a> (PDF): May 4–5, 1959 Atlantic sessions, Coltrane changes, and Tommy Flanagan's unrehearsed studio take</li>
+<li><a href="https://press.umich.edu/Books/J/John-Coltrane2">Lewis Porter, <i>John Coltrane: His Life and Music</i></a> (University of Michigan Press, 1998): Ira Gitler's "sheets of sound" (<i>Soultrane</i> liner notes and <i>Down Beat</i>, Oct. 16, 1958), May 1959 sessions, and third-related harmony</li>
+<li><a href="https://theory.esm.rochester.edu/integral/wp-content/uploads/2019/06/INTEGRAL_24_waters.pdf">Keith Waters, "Giant Steps and the ic4 Legacy," <i>Intégral</i> 24</a> (2010): symmetrical major-third (ic4) key-center cycles</li>
 <li><a href="https://jazzomat.hfm-weimar.de/dbformat/synopsis/solo222.html">Weimar Jazz Database, Coltrane "Giant Steps"</a>: mean tempo 290.3 BPM</li>
-<li><a href="https://jazzomat.hfm-weimar.de/dbformat/synopsis/solo223.html">Weimar Jazz Database, "Giant Steps (2)"</a>: the 16-bar chord changes, counted here as 26 chord events over 64 beats</li>
+<li><a href="https://jazzomat.hfm-weimar.de/dbformat/synopsis/solo223.html">Weimar Jazz Database, "Giant Steps (2)"</a>: 16-bar chord changes, counted here as 26 chord events over 64 beats</li>
 <li><a href="https://jazzomat.hfm-weimar.de/dbformat/synopsis/solo323.html">Weimar Jazz Database, Miles Davis "So What"</a>: mean tempo 138.5 BPM</li>
-<li><a href="https://paw.princeton.edu/article/grand-unified-theory-music">Princeton Alumni Weekly on Tymoczko</a>: chords as points in a geometric space</li>
-<li><a href="https://theory.esm.rochester.edu/integral/wp-content/uploads/2019/06/INTEGRAL_24_waters.pdf">Keith Waters, "Giant Steps and the ic4 Legacy," Intégral 24</a>: third-related key centers</li>
-<li><a href="https://en.wikipedia.org/wiki/Sheets_of_sound">Sheets of sound</a> (Wikipedia): coined by Ira Gitler, <i>Soultrane</i> notes and Down Beat, 1958</li>
-<li><a href="https://www.freejazzlessons.com/?p=13635">Free Jazz Lessons, Barry Harris harmony</a>: the sixth diminished scale, C D E F G A♭ A B</li>
-<li><a href="https://worldradiohistory.com/Archive-All-Music/DownBeat/40s/49/Down-Beat-1949-09-09-16-17.pdf">Levin and Wilson, Down Beat, September 9, 1949</a>: Parker's "Cherokee" account, December 1939, Seventh Avenue</li>
-<li><a href="https://downbeat.com/microsites/prestige/trane-interview.html">Coltrane, Down Beat, 1960</a>: the entire scale of each chord, "sometimes sounded like glisses," stacking chords</li>
-<li><a href="https://en.wikipedia.org/wiki/Ko-Ko">Ko-Ko</a> (Wikipedia): a 1945 recording on the changes of "Cherokee"</li>
-<li><a href="https://pianowithjonny.com/piano-lessons/rootless-voicings-for-piano-the-complete-guide/">Piano With Jonny, rootless voicings</a> and <a href="https://www.ejazzlines.com/wp-files/2/shhtvs.pdf">Levine, How to Voice Standards at the Piano (sample)</a>: A/B formulas by chord quality; Evans, Garland, Kelly named as models; A and B as two positions of a whole set</li>
-<li><a href="https://en.wikipedia.org/wiki/To_Pimp_a_Butterfly">To Pimp a Butterfly</a> (Wikipedia): March 2015 release, personnel</li>
-<li><a href="https://www.houstonpress.com/music/the-jazzy-undercurrents-of-kendrick-lamars-to-pimp-a-butterfly-7451457/">Houston Press</a> and <a href="https://mic.com/articles/120401/the-musicians-behind-kendrick-lamar-s-album-are-having-their-own-big-moments">Mic</a>: Martin as bandleader and the jazz players on the album</li>
-<li><a href="https://medium.com/cuepoint/nyu-prof-says-kendrick-lamar-made-the-most-musical-hip-hop-album-ever-eb79902f21e6">Jeff Peretz on To Pimp a Butterfly</a>: Medium, Cuepoint, March 27, 2015 (read in the <a href="https://web.archive.org/web/20241205131352id_/https://medium.com/cuepoint/nyu-prof-says-kendrick-lamar-made-the-most-musical-hip-hop-album-ever-eb79902f21e6">Wayback copy</a>); borrowed chords, the tonal center of "u"</li>
-<li><a href="https://hooktheory.com/theorytab/view/kendrick-lamar/these-walls">Hooktheory, "These Walls"</a>: crowd-sourced sections in F major and F minor</li>
+<li><a href="https://mtosmt.org/issues/mto.17.23.1/mto.17.23.1.mcclimon.html">Michael McClimon, "Transformations in Tonal Jazz: ii–V Space," <i>Music Theory Online</i> 23.1</a> (2017): formal model of ii–V–I voice leading and tritone substitutions</li>
+<li><a href="https://mtosmt.org/issues/mto.19.25.4/mto.19.25.4.bleij.html">Barbara Bleij, "Three Multifaceted Compositions by Wayne Shorter," <i>Music Theory Online</i> 25.4</a> (2019): 1959 modal vs. interval-cycle watershed, post-bop modal interchange, and non-functional voice leading</li>
+<li><a href="https://doi.org/10.1126/science.1126287">Dmitri Tymoczko, "The Geometry of Musical Chords," <i>Science</i> 313</a> (2006) and <a href="https://global.oup.com/academic/product/a-geometry-of-music-9780195336672"><i>A Geometry of Music</i></a> (Oxford University Press, 2011): chords as points in geometric voice-leading space</li>
+<li><a href="https://worldradiohistory.com/Archive-All-Music/DownBeat/40s/49/Down-Beat-1949-09-09-16-17.pdf">Michael Levin and John S. Wilson, <i>Down Beat</i>, September 9, 1949</a>: Charlie Parker's December 1939 Seventh Avenue "Cherokee" account</li>
+<li><a href="https://downbeat.com/microsites/prestige/trane-interview.html">John Coltrane (with Don DeMicheal), "Coltrane on Coltrane," <i>Down Beat</i>, 1960</a>: running the full scale of each chord, "sometimes sounded like glisses," and chord stacking</li>
+<li><a href="https://www.ejazzlines.com/wp-files/2/shhtvs.pdf">Mark Levine, <i>How to Voice Standards at the Piano</i> (Sher Music sample PDF)</a> and <i>The Jazz Theory Book</i> (Sher Music, 1995): Bill Evans's quartal "So What" voicing, A/B rootless left-hand voicing traditions (Evans, Garland, Kelly), and chord-scale theory</li>
+<li><a href="https://www.routledge.com/Jazz-Theory-From-Basic-to-Advanced-Study/Terefenko/p/book/9781138235106">Dariusz Terefenko, <i>Jazz Theory: From Basic to Advanced Study</i></a> (Routledge, 2nd ed., 2018): chord extensions, guide-tone voice leading, tritone substitution, modal jazz, and modal interchange</li>
+<li><i>Open Music Theory</i> (VIVA Pressbooks, Unit VI: Jazz): <a href="https://viva.pressbooks.pub/openmusictheory/chapter/jazz-voicings/">Jazz Voicings</a>, <a href="https://viva.pressbooks.pub/openmusictheory/chapter/substitutions/">Substitutions</a>, and <a href="https://viva.pressbooks.pub/openmusictheory/chapter/chord-scale-theory/">Chord-Scale Theory</a></li>
+<li><a href="https://www.arts.gov/honors/jazz/barry-harris">National Endowment for the Arts, NEA Jazz Masters: Barry Harris (1989)</a>: bebop harmonic pedagogy and the 6th-diminished scale tradition</li>
+<li><a href="https://mtosmt.org/issues/mto.19.25.1/toc.25.1.html"><i>Music Theory Online</i> 25.1, Symposium on Kendrick Lamar's <i>To Pimp a Butterfly</i></a> (2019): peer-reviewed music-theory studies of the album's jazz-rooted ensemble and structure</li>
 </ul>
-<p class="stamp">Last verified: November 30, 2026. All arithmetic on this page was run in code, and the tools compute their readouts live.</p>
+<p class="stamp">Last verified: December 9, 2026. All arithmetic on this page was run in code, and the tools compute their readouts live.</p>
 </div></section>
 </main>
 
@@ -668,7 +695,9 @@ function voice(m,t,dur,v,kind){
   oscs.forEach(o=>{o.start(t);o.stop(t+dur+0.3);live.push(o);});
 }
 function chordAt(ms,t,dur,bass){const v=0.34/Math.max(3,ms.length);ms.forEach(m=>voice(m,t,dur,v,'keys'));if(bass!=null)voice(bass,t,dur,0.16,'bass');}
-function stopAll(){live.forEach(o=>{try{o.stop();}catch(e){}});live=[];timers.forEach(clearTimeout);timers=[];document.querySelectorAll('[data-playing]').forEach(el=>{el.removeAttribute('data-playing');});}
+let mdPlayBar=-1;
+function stopAll(){live.forEach(o=>{try{o.stop();}catch(e){}});live=[];timers.forEach(clearTimeout);timers=[];document.querySelectorAll('[data-playing]').forEach(el=>{el.removeAttribute('data-playing');});if(mdPlayBar!==-1){mdPlayBar=-1;if(typeof renderMdForm==='function')renderMdForm();}}
+$('tocStop').addEventListener('click',stopAll);
 function later(fn,ms){timers.push(setTimeout(fn,ms));}
 
 /* ---------- chord helpers ---------- */
@@ -835,7 +864,7 @@ function renderGt(){
   press(gtK,gt.key);press(gtM,gt.mode);
   gtPlan=planGt();
   const cur=gt.step<0?gtPlan.length-1:gt.step;
-  $('gtSteps').innerHTML=gtPlan.map((p,i)=>`<div class="${i===gt.step?'on':''}"><b>${['ii','V','I'][i]} · ${p.c.name}</b><span>${p.c.tones[1].name} ${p.c.tones[3].name} guide</span></div>`).join('');
+  $('gtSteps').innerHTML=gtPlan.map((p,i)=>`<button type="button" class="${i===gt.step?'on':''}" aria-pressed="${i===gt.step}"><b>${['ii','V','I'][i]} · ${p.c.name}</b><span>${p.c.tones[1].name} ${p.c.tones[3].name} guide</span></button>`).join('');
   const p=gtPlan[cur], prev=cur>0?gtPlan[cur-1].v:null;
   const marks=new Map();
   if(prev)prev.forEach(m=>marks.set(m,{stroke:'var(--muted)'}));
@@ -850,10 +879,10 @@ function renderGt(){
 $('gtPlay').addEventListener('click',()=>{const a=ctx();if(!a)return;stopAll();const t0=a.currentTime+0.05,d=1.3;
   gtPlan.forEach((p,i)=>{chordAt(p.v,t0+i*d,d*0.95,gt.mode===0?null:bassOf(p.c.pc));later(()=>{gt.step=i;renderGt();},i*d*1000+50);});
   later(()=>{gt.step=2;renderGt();},gtPlan.length*d*1000+200);});
-$('gtSteps').addEventListener('click',e=>{const d=e.target.closest('#gtSteps>div');if(!d)return;gt.step=[...d.parentNode.children].indexOf(d);renderGt();const a=ctx();if(a&&gtPlan){stopAll();const p=gtPlan[gt.step];chordAt(p.v,a.currentTime+0.03,1.2,gt.mode===0?null:bassOf(p.c.pc));}});
+$('gtSteps').addEventListener('click',e=>{const b=e.target.closest('#gtSteps>button');if(!b)return;gt.step=[...b.parentNode.children].indexOf(b);renderGt();const a=ctx();if(a&&gtPlan){stopAll();const p=gtPlan[gt.step];chordAt(p.v,a.currentTime+0.03,1.2,gt.mode===0?null:bassOf(p.c.pc));}});
 
 /* ---------- 3 tritone ---------- */
-const tt={key:0,sub:true};
+const tt={key:0,sub:true,step:1};
 const ttK=chips($('ttKey'),NAMES,i=>{tt.key=i;renderTt();});
 $('ttSub').addEventListener('click',()=>{tt.sub=!tt.sub;renderTt();});
 let ttPlan=null;
@@ -861,7 +890,7 @@ const bassOf=pc=>36+pc;
 function renderTt(){
   press(ttK,tt.key);$('ttSub').setAttribute('aria-pressed',String(tt.sub));
   const base=iiVI(tt.key,false), subd=iiVI(tt.key,true), ch=tt.sub?subd:base;
-  const V=base[1],S=subd[1],tri=[V.tones[1].pc,V.tones[3].pc];
+  const V=base[1],S=subd[1],tri=[V.tones[1].pc,V.tones[3].pc],triSet=new Set(tri);
   const dots=new Map();V.tones.forEach(t=>dots.set(t.pc,{color:'var(--c1)'}));
   if(tt.sub)S.tones.forEach(t=>dots.set(t.pc,{color:'var(--c3)'}));
   tri.forEach(p=>dots.set(p,{color:'var(--c2)',ring:'var(--c2)'}));
@@ -874,9 +903,20 @@ function renderTt(){
   const s7=S.tones[3].name!==V.tones[1].name?` (${S.tones[3].name})`:'';
   const s3=S.tones[1].name!==V.tones[3].name?` (${S.tones[1].name})`:'';
   $('ttShared').textContent=`${V.tones[1].name} and ${V.tones[3].name}: ${V.name}'s 3rd and 7th are ${S.name}'s 7th${s7} and 3rd${s3}`;
-  let prev=null;ttPlan=ch.map((c,i)=>{const pcs=c.tones.map(t=>t.pc);const v=i===0?rootPos(pcs,50,76,50):nearest(prev,closedVoicings(pcs,50,76)).v;prev=v;return{v,b:bl[i]};});
+  let prev=null;ttPlan=ch.map((c,i)=>{const pcs=c.tones.map(t=>t.pc);const v=i===0?rootPos(pcs,50,76,50):nearest(prev,closedVoicings(pcs,50,76)).v;prev=v;return{c,v,b:bl[i]};});
+  const roles=['ii',tt.sub?'♭II7':'V7','I'];
+  $('ttSteps').innerHTML=ttPlan.map((p,i)=>`<button type="button" class="${i===tt.step?'on':''}" aria-pressed="${i===tt.step}"><b>${roles[i]} · ${p.c.name}</b><span>bass ${spell(p.c.letter,p.c.pc)}</span></button>`).join('');
+  const cur=ttPlan[tt.step], marks=new Map();
+  marks.set(cur.b,{fill:'var(--c6)',label:spell(cur.c.letter,cur.c.pc)});
+  cur.v.forEach(m=>{const pc=mod(m), t=cur.c.tones.find(x=>x.pc===pc);
+    const col=triSet.has(pc)?'var(--c2)':(tt.sub&&tt.step===1?'var(--c3)':'var(--c1)');
+    marks.set(m,{fill:col,label:t?t.name:NAMES[pc]});});
+  drawKb($('ttKb'),36,83,marks,null,`${cur.c.name} over bass ${spell(cur.c.letter,cur.c.pc)}`);
 }
-$('ttPlay').addEventListener('click',()=>{const a=ctx();if(!a)return;stopAll();const t0=a.currentTime+0.05;ttPlan.forEach((p,i)=>chordAt(p.v,t0+i*1.2,i===2?2:1.1,p.b));});
+$('ttPlay').addEventListener('click',()=>{const a=ctx();if(!a)return;stopAll();const t0=a.currentTime+0.05;
+  ttPlan.forEach((p,i)=>{chordAt(p.v,t0+i*1.2,i===2?2:1.1,p.b);later(()=>{tt.step=i;renderTt();},i*1200+40);});
+  later(()=>{tt.step=1;renderTt();},3800);});
+$('ttSteps').addEventListener('click',e=>{const b=e.target.closest('#ttSteps>button');if(!b)return;tt.step=[...b.parentNode.children].indexOf(b);renderTt();const a=ctx();if(a&&ttPlan){stopAll();const p=ttPlan[tt.step];chordAt(p.v,a.currentTime+0.03,1.2,p.b);}});
 
 /* ---------- 4 rootless ---------- */
 const rl={key:0,mode:1,bass:true,step:1};
@@ -898,7 +938,7 @@ function renderRl(){
     }
     prev=v;return{c,v,m,form,b:bassOf(c.pc)};
   });
-  $('rlSteps').innerHTML=rlPlan.map((p,i)=>`<div class="${i===rl.step?'on':''}"><b>${p.c.name}</b><span>${rl.mode?p.form+' form':p.form}</span></div>`).join('');
+  $('rlSteps').innerHTML=rlPlan.map((p,i)=>`<button type="button" class="${i===rl.step?'on':''}" aria-pressed="${i===rl.step}"><b>${p.c.name}</b><span>${rl.mode?p.form+' form':p.form}</span></button>`).join('');
   const marks=new Map();
   const show=rlPlan[rl.step];
   if(rl.bass)marks.set(show.b,{fill:'var(--c6)',label:spell(show.c.letter,show.c.pc)});
@@ -915,7 +955,7 @@ function renderRl(){
   $('rlTotal').textContent=tot+' keys';
 }
 $('rlPlay').addEventListener('click',()=>{const a=ctx();if(!a)return;stopAll();const t0=a.currentTime+0.05;rlPlan.forEach((p,i)=>{chordAt(p.v,t0+i*1.3,i===2?2.2:1.2,rl.bass?p.b:null);later(()=>{rl.step=i;renderRl();},i*1300+50);});later(()=>{rl.step=1;renderRl();},4200);});
-$('rlSteps').addEventListener('click',e=>{const d=e.target.closest('#rlSteps>div');if(!d)return;rl.step=[...d.parentNode.children].indexOf(d);renderRl();});
+$('rlSteps').addEventListener('click',e=>{const b=e.target.closest('#rlSteps>button');if(!b)return;rl.step=[...b.parentNode.children].indexOf(b);renderRl();const a=ctx();if(a&&rlPlan){stopAll();const p=rlPlan[rl.step];chordAt(p.v,a.currentTime+0.03,1.2,rl.bass?p.b:null);}});
 
 /* ---------- 5 Giant Steps ---------- */
 const GS=[['Bmaj7',2,'B'],['D7',2,'G'],['Gmaj7',2,'G'],['B♭7',2,'E♭'],['E♭maj7',4,'E♭'],['Am7',2,'G'],['D7',2,'G'],['Gmaj7',2,'G'],['B♭7',2,'E♭'],['E♭maj7',2,'E♭'],['F♯7',2,'B'],['Bmaj7',4,'B'],['Fm7',2,'E♭'],['B♭7',2,'E♭'],['E♭maj7',4,'E♭'],['Am7',2,'G'],['D7',2,'G'],['Gmaj7',4,'G'],['C♯m7',2,'B'],['F♯7',2,'B'],['Bmaj7',4,'B'],['Fm7',2,'E♭'],['B♭7',2,'E♭'],['E♭maj7',4,'E♭'],['C♯m7',2,'B'],['F♯7',2,'B']].map(([s,b,k])=>({c:parseChord(s),beats:b,key:k}));
@@ -947,6 +987,16 @@ const md={mode:1,root:2};
 const mdM=chips($('mdMode'),MODES,i=>{md.mode=i;renderMd();});
 const mdR=chips($('mdRoot'),NAMES,i=>{md.root=i;renderMd();});
 let mdScale=[];
+const SW_FORM=[0,0,0,0,0,0,0,0,1,1,1,1,0,0,0,0];
+function renderMdForm(){
+  $('mdForm').innerHTML=SW_FORM.map((up,i)=>`<span class="${up?'br':''}${i===mdPlayBar?' on':''}">${i+1} · ${up?'E♭':'D'}</span>`).join('');
+  if(mdPlayBar>=0){
+    const up=SW_FORM[mdPlayBar];
+    $('mdFormLbl').textContent=`Playing bar ${mdPlayBar+1} of 16: ${up?'B bridge · E♭ Dorian (5 black keys)':'A section · D Dorian (0 black keys)'}`;
+  } else {
+    $('mdFormLbl').textContent='Shortened "So What" form (bars 1–8 D Dorian · 9–12 E♭ Dorian bridge · 13–16 D Dorian)';
+  }
+}
 function renderMd(){
   press(mdM,md.mode);press(mdR,md.root);
   const k=md.mode, set=MAJ.map(x=>mod(x-MAJ[k])).sort((a,b)=>a-b);
@@ -965,39 +1015,94 @@ function renderMd(){
   const lo=48+md.root;mdScale=set.map(s=>lo+s).concat([lo+12]);
   const marks=new Map();for(let m=lo;m<=lo+12;m++){const i=pcs.indexOf(mod(m));if(i>=0)marks.set(m,{fill:mod(m)===md.root?'var(--c2)':'var(--c1)',label:names[i]});}
   drawKb($('mdKb'),48,83,marks,null,NAMES[md.root]+' '+MODES[k]+' on the keyboard');
+  renderMdForm();
 }
 $('mdPlay').addEventListener('click',()=>{const a=ctx();if(!a)return;stopAll();const t0=a.currentTime+0.05;mdScale.forEach((m,i)=>voice(m,t0+i*0.28,0.4,0.1,'keys'));});
 $('mdSoWhat').addEventListener('click',()=>{const a=ctx();if(!a)return;stopAll();const beat=60/138.5,t0=a.currentTime+0.06;
-  const form=[0,0,0,0,0,0,0,0,1,1,1,1,0,0,0,0];
-  form.forEach((up,b)=>{const t=t0+b*4*beat;voice(38+up,t,beat*3.6,0.17,'bass');
-    chordAt([52,57,62,67,71].map(x=>x+up),t+1.5*beat,beat*0.45,null);chordAt([50,55,60,65,69].map(x=>x+up),t+2*beat,beat*1.6,null);});});
+  SW_FORM.forEach((up,b)=>{const t=t0+b*4*beat;voice(38+up,t,beat*3.6,0.17,'bass');
+    chordAt([52,57,62,67,71].map(x=>x+up),t+1.5*beat,beat*0.45,null);chordAt([50,55,60,65,69].map(x=>x+up),t+2*beat,beat*1.6,null);
+    later(()=>{mdPlayBar=b;md.mode=1;md.root=up?3:2;renderMd();},(t-t0)*1000+40);});
+  later(()=>{mdPlayBar=-1;md.mode=1;md.root=2;renderMd();},SW_FORM.length*4*beat*1000+200);});
 $('mdStop').addEventListener('click',stopAll);
 
-/* ---------- 7 parallel keys ---------- */
-const pk={root:5,maj:true,min:true};
-const pkR=chips($('pkRoot'),NAMES,i=>{pk.root=i;renderPk();});
-$('pkMaj').addEventListener('click',()=>{pk.maj=!pk.maj;renderPk();});
-$('pkMin').addEventListener('click',()=>{pk.min=!pk.min;renderPk();});
-const AEO=[0,2,3,5,7,8,10];
-function renderPk(){
-  press(pkR,pk.root);$('pkMaj').setAttribute('aria-pressed',String(pk.maj));$('pkMin').setAttribute('aria-pressed',String(pk.min));
-  const L=RLET[pk.root];const r=pk.root;
-  const maj=MAJ.map(s=>mod(r+s)),min=AEO.map(s=>mod(r+s));
-  const mn=MAJ.map((s,i)=>spell(L+i,r+s)),nn=AEO.map((s,i)=>spell(L+i,r+s));
+/* ---------- 7 modal interchange synthesis ---------- */
+const MI_PRESETS=[
+  {name:'Backdoor (Imaj7 → iv7 → ♭VII7 → Imaj7)',build:(k,L)=>[
+    {c:mkChord(k,L,'maj7'),role:'Imaj7',src:'Ionian (home)'},
+    {c:mkChord(mod(k+5),L+3,'m7'),role:'iv7',src:'Aeolian (parallel minor)'},
+    {c:mkChord(mod(k+10),L+6,'7'),role:'♭VII7',src:'Aeolian (backdoor dom.)'},
+    {c:mkChord(k,L,'maj7'),role:'Imaj7',src:'Ionian (home)'}
+  ]},
+  {name:'Major-third borrow (Imaj7 → ♭VImaj7 → iv7 → Imaj7)',build:(k,L)=>[
+    {c:mkChord(k,L,'maj7'),role:'Imaj7',src:'Ionian (home)'},
+    {c:mkChord(mod(k+8),L+5,'maj7'),role:'♭VImaj7',src:'Aeolian (−4 keys, ic4)'},
+    {c:mkChord(mod(k+5),L+3,'m7'),role:'iv7',src:'Aeolian (parallel minor)'},
+    {c:mkChord(k,L,'maj7'),role:'Imaj7',src:'Ionian (home)'}
+  ]},
+  {name:'Dorian lift (im7 → IV7 → Imaj7 → im7)',build:(k,L)=>[
+    {c:mkChord(k,L,'m7'),role:'im7',src:'Dorian (♭3, ♭7)'},
+    {c:mkChord(mod(k+5),L+3,'7'),role:'IV7',src:'Dorian (natural 6th)'},
+    {c:mkChord(k,L,'maj7'),role:'Imaj7',src:'Ionian (bright shift)'},
+    {c:mkChord(k,L,'m7'),role:'im7',src:'Dorian (♭3, ♭7)'}
+  ]},
+  {name:'One-semitone darkener (Ionian → Mixolydian → Dorian → Aeolian)',build:(k,L)=>[
+    {c:mkChord(k,L,'maj7'),role:'Ionian',src:'Ionian (0 lowered)'},
+    {c:mkChord(k,L,'7'),role:'Mixolydian',src:'Mixolydian (7 → ♭7)'},
+    {c:mkChord(k,L,'m7'),role:'Dorian',src:'Dorian (3 → ♭3)'},
+    {c:mkChord(mod(k+8),L+5,'maj7'),role:'Aeolian',src:'Aeolian (6 → ♭6 over pedal)',bassPc:k,labelOverride:(c,kName)=>c.name+'/'+kName}
+  ]}
+];
+const mi={key:0,preset:0,step:1};
+const miK=chips($('miKey'),NAMES,i=>{mi.key=i;renderMi();});
+const miP=chips($('miPreset'),MI_PRESETS.map(p=>p.name),i=>{mi.preset=i;mi.step=1;renderMi();});
+let miPlan=null;
+function renderMi(){
+  press(miK,mi.key);press(miP,mi.preset);
+  const k=mi.key, L=RLET[k], kName=NAMES[k];
+  const majSet=new Set(MAJ.map(s=>mod(k+s)));
+  const items=MI_PRESETS[mi.preset].build(k,L);
+  let prev=null;
+  miPlan=items.map((it,i)=>{
+    const pcs=it.c.tones.map(t=>t.pc);
+    let v, m=null;
+    if(i===0){v=rootPos(pcs,50,76,50);}
+    else{const b=nearest(prev,closedVoicings(pcs,48,76));v=b.v;m=b.m;}
+    prev=v;
+    const bPc=it.bassPc!==undefined?it.bassPc:it.c.pc;
+    const label=it.labelOverride?it.labelOverride(it.c,kName):it.c.name;
+    return{c:it.c,role:it.role,src:it.src,label,v,m,b:bassOf(bPc),bPc};
+  });
+  $('miSteps').innerHTML=miPlan.map((p,i)=>`<button type="button" class="${i===mi.step?'on':''}" aria-pressed="${i===mi.step}"><b>${p.label}</b><span>${p.role}</span></button>`).join('');
+  const cur=miPlan[mi.step], prevV=mi.step>0?miPlan[mi.step-1].v:null;
+  const heldSet=new Set(prevV?cur.v.filter(x=>prevV.includes(x)).map(mod):[]);
+  const curPcs=cur.c.tones.map(t=>t.pc);
   const dots=new Map();
-  if(pk.maj)maj.forEach(p=>dots.set(p,{color:'var(--c1)'}));
-  if(pk.min)min.forEach(p=>dots.set(p,{color:dots.has(p)&&pk.maj?'var(--c1)':'var(--c3)'}));
-  const moved=[];MAJ.forEach((s,i)=>{if(s!==AEO[i])moved.push(i);});
-  if(pk.maj&&pk.min)moved.forEach(i=>{dots.set(maj[i],{color:'var(--c1)',ring:'var(--c2)'});dots.set(min[i],{color:'var(--c3)',ring:'var(--c2)'});});
-  const polys=[];if(pk.maj)polys.push({pcs:maj,color:'var(--c1)',fill:true});if(pk.min)polys.push({pcs:min,color:'var(--c3)',fill:true,dash:pk.maj});
-  drawClock($('pkClock'),{polys,dots,center:NAMES[r],sub:'same root',label:NAMES[r]+' major and minor on the clock'});
-  $('pkMajN').textContent=mn.join(' ');$('pkMinN').textContent=nn.join(' ');
-  $('pkDiff').textContent=moved.map(i=>mn[i]+'→'+nn[i]).join('  ');
-  pk.mScale=MAJ.map(s=>53+mod(r-5)+s);pk.nScale=AEO.map(s=>53+mod(r-5)+s);
+  MAJ.forEach(s=>dots.set(mod(k+s),{color:'var(--line)'}));
+  cur.c.tones.forEach(t=>{
+    const isBor=!majSet.has(t.pc);
+    const isHeld=heldSet.has(t.pc);
+    dots.set(t.pc,{color:isBor?'var(--c3)':'var(--c1)',ring:isHeld?'var(--c2)':undefined});
+  });
+  drawClock($('miClock'),{polys:[{pcs:MAJ.map(s=>mod(k+s)),color:'var(--line)',dash:true},{pcs:curPcs,color:cur.c.tones.some(t=>!majSet.has(t.pc))?'var(--c3)':'var(--c1)',fill:true}],dots,center:cur.label,sub:cur.role,label:`${cur.label} in ${kName}: ${cur.src}`});
+  $('miSource').textContent=`${cur.label} · ${cur.src}`;
+  const borrowed=cur.c.tones.filter(t=>!majSet.has(t.pc));
+  $('miBorrowed').textContent=borrowed.length?borrowed.map(t=>{const orig=spell(L+MAJ.indexOf(mod(t.pc+1-k)),t.pc+1);return `${t.name} (lowers ${orig})`;}).join(', '):'None (all diatonic to '+kName+' major)';
+  const tot=miPlan.slice(1).reduce((s,q)=>s+q.m.cost,0);
+  const stepStr=miPlan.slice(1).map(q=>q.m.cost).join(' + ');
+  $('miTravel').textContent=`${stepStr} = ${tot} keys across all 4 chords`;
+  const marks=new Map();
+  marks.set(cur.b,{fill:'var(--c6)',label:NAMES[cur.bPc]});
+  cur.v.forEach(m=>{
+    const pc=mod(m), t=cur.c.tones.find(x=>x.pc===pc);
+    const isBor=!majSet.has(pc), isHeld=heldSet.has(pc);
+    const col=isHeld?'var(--c2)':isBor?'var(--c3)':'var(--c1)';
+    marks.set(m,{fill:col,label:t?t.name:NAMES[pc]});
+  });
+  drawKb($('miKb'),36,83,marks,null,`${cur.label} keyboard voicing`);
 }
-const playScale=sc=>{const a=ctx();if(!a)return;stopAll();const t0=a.currentTime+0.05;sc.concat([sc[0]+12]).forEach((m,i)=>voice(m,t0+i*0.26,0.38,0.1,'keys'));};
-$('pkPlayMaj').addEventListener('click',()=>playScale(pk.mScale));
-$('pkPlayMin').addEventListener('click',()=>playScale(pk.nScale));
+$('miPlay').addEventListener('click',()=>{const a=ctx();if(!a)return;stopAll();const t0=a.currentTime+0.05;
+  miPlan.forEach((p,i)=>{chordAt(p.v,t0+i*1.35,i===3?2.1:1.25,p.b);later(()=>{mi.step=i;renderMi();},i*1350+40);});});
+$('miSteps').addEventListener('click',e=>{const b=e.target.closest('#miSteps>button');if(!b)return;mi.step=[...b.parentNode.children].indexOf(b);renderMi();const a=ctx();if(a&&miPlan){stopAll();const p=miPlan[mi.step];chordAt(p.v,a.currentTime+0.03,1.25,p.b);}});
 
 /* ---------- practice: ear ---------- */
 const EARP=[['ii-V-I',true,k=>iiVI(k,false)],['ii-♭II7-I, the tritone substitute',true,k=>iiVI(k,true)],['IV-V-I',false,k=>{const L=RLET[k];return[mkChord(mod(k+5),L+3,'maj7'),mkChord(mod(k+7),L+4,'7'),mkChord(k,L,'maj7')];}],['ii-V-vi, a deceptive cadence that sidesteps home',false,k=>iiVI(k,false,'vi')]];
@@ -1048,7 +1153,7 @@ $('vlShow').addEventListener('click',()=>{vl.shown=true;vl.checked=true;$('vlMsg
 $('vlNext').addEventListener('click',vlNew);
 
 /* ---------- initial render and theme changes ---------- */
-function renderAll(){drawHero();renderEx();renderGt();renderTt();renderRl();renderGs();renderMd();renderPk();renderVl();}
+function renderAll(){drawHero();renderEx();renderGt();renderTt();renderRl();renderGs();renderMd();renderMi();renderVl();}
 vlNew();renderAll();
 const mq=window.matchMedia('(prefers-color-scheme: dark)');if(mq.addEventListener)mq.addEventListener('change',renderAll);
 new MutationObserver(renderAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
