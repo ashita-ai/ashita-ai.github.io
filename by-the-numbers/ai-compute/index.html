@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI Compute &amp; Tokens by the Numbers | Ashita AI</title>
+<link rel="icon" href="/assets/images/favicon.ico">
+<link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
+<meta name="description" content="Why does a $30,000 GPU sit 99.7% idle while generating words, and what happens when training runs out of public human text? The roofline, KV-cache wall, Chinchilla overtraining, corpus limits, and test-time compute by the numbers.">
+<link rel="canonical" href="https://ashita.ai/by-the-numbers/ai-compute/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ashita AI">
+<meta property="og:title" content="AI Compute &amp; Tokens by the Numbers | Ashita AI">
+<meta property="og:description" content="Why does a $30,000 GPU sit 99.7% idle while generating words, and what happens when training runs out of public human text? The roofline, KV-cache wall, Chinchilla overtraining, corpus limits, and test-time compute by the numbers.">
+<meta property="og:url" content="https://ashita.ai/by-the-numbers/ai-compute/">
+<meta property="og:image" content="https://ashita.ai/assets/images/og/btn-ai-compute.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AI Compute and Tokens by the Numbers field guide preview card">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AI Compute &amp; Tokens by the Numbers | Ashita AI">
+<meta name="twitter:description" content="Why does a $30,000 GPU sit 99.7% idle while generating words, and what happens when training runs out of public human text?">
+<meta name="twitter:image" content="https://ashita.ai/assets/images/og/btn-ai-compute.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;
+--paper:#F5F6F0;--card:#FFFFFF;
+--ink:#000000;--muted:#4E5360;
+--line:#D6D8D0;
+--accent:#2C4A6E;--navy:#1D334D;--night:#0C1320;
+--c1:#2C4A6E;--c2:#C85A17;--c3:#1B7A54;--c4:#703B9E;--c5:#0E7488;--c6:#B53348;
+--navy-t:#1D334D;--amber-t:#9E470A;--emerald-t:#156142;--violet-t:#5B267D;--crimson-t:#982236;
+--soft:#E9EFF5;--sand:#FCF3EA;
+--display:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+--body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+--font-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;padding-top:env(safe-area-inset-top,0px);background:var(--paper);color:var(--ink);font:16.5px/1.62 var(--body);overflow-x:clip}
+h1,h2,h3{font-family:var(--font-mono);font-weight:600;letter-spacing:-.02em;line-height:1.25;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(26px,5vw,38px)}
+h2{font-size:clamp(20px,3.4vw,25px)}
+h3{font-size:17px;margin-top:1.35em;letter-spacing:-.01em}
+.tool h3.ttl{margin:0}
+p,ul,ol{max-width:68ch;margin:0 0 1em}
+ul,ol{padding-left:1.2em}li{margin-bottom:.45em}
+a{color:var(--accent);text-underline-offset:3px}
+code,.mono,.big,output,td.n,.kv dd,.eq,.codebox{font-family:var(--mono);font-variant-numeric:tabular-nums}
+code{font-size:.9em;background:rgba(12,19,32,.07);padding:1px 5px;border-radius:4px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.gutter{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.site-nav{max-width:1240px;margin:0 auto;padding:1rem 0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.site-nav img{height:64px;width:auto;display:block}
+.site-nav ul{list-style:none;margin:0 0 0 auto;padding:0;display:flex;gap:1.5rem;flex-wrap:wrap;max-width:none}
+.site-nav li{margin:0}
+.site-nav a{color:#000;font-family:var(--font-mono);font-size:14px;font-weight:500;text-decoration:underline}
+.site-nav a:hover{color:var(--accent)}
+.band{padding-block:clamp(34px,4.8vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));border-top:1px solid var(--line)}
+header.band#top{border-top:0;padding-top:clamp(20px,3vw,36px)}
+section.alt{background:var(--card)}
+.wrap{max-width:1240px;margin:0 auto}
+.series{font:500 12px/1.4 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 12px;max-width:none}
+.series a{color:var(--accent);text-decoration:underline}
+.htop{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);gap:24px 48px;align-items:end}
+.deck{font-size:18px;line-height:1.55;margin:0 0 14px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--c1);border-radius:10px;padding:12px 14px}
+.stat.hot{border-top-color:var(--c2)}
+.stat.ai{border-top-color:var(--c4)}
+.stat b{display:block;font:600 clamp(19px,2.1vw,24px)/1.15 var(--mono);white-space:nowrap}
+.stat span{display:block;font-size:13px;line-height:1.45;color:var(--muted);margin-top:4px}
+/* Hardware Wall Blueprint Hero Band */
+.hw-hero{background:linear-gradient(180deg,#0c1320 0%,#142136 100%);color:#e8eef7;padding:28px max(5vw,16px) 26px;border-block:1px solid #243854}
+.hw-hero .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px 42px;align-items:center}
+.hw-hero h2{color:#ffffff;font-size:clamp(18px,2.2vw,22px);margin:0 0 6px}
+.hw-hero p{color:#b6c3d9;font-size:14.5px;margin:0 0 10px;max-width:none}
+.hw-hero .big{font-size:clamp(32px,4.2vw,46px);color:#f39c4b;line-height:1.05}
+.hw-hero .lab{font-size:14px;color:#d6e0f0;margin:4px 0 12px}
+.hw-box{background:#080d17;border:1px solid #263b5a;border-radius:12px;padding:14px;background-image:linear-gradient(rgba(116,158,219,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(116,158,219,.08) 1px,transparent 1px);background-size:20px 20px}
+.hw-box svg{display:block;width:100%;height:282px;overflow:visible}
+.hw-hero .ctl label{color:#d6e0f0}
+.hw-hero .ctl output{color:#ffffff}
+.hw-hero input[type=range]{accent-color:#f39c4b}
+.hw-hero button{background:rgba(255,255,255,.04);color:#e8eef7;border-color:#344e73}
+.hw-hero button:hover{border-color:#84b0f0}
+.hw-hero button[aria-pressed=true]{background:#7baaf0;color:#080d17;border-color:#7baaf0;font-weight:600}
+.hw-leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:#9eb0cc;margin-top:8px}
+.hw-leg span{display:inline-flex;align-items:center;gap:6px}
+.hw-leg i{width:12px;height:8px;border-radius:2px;display:inline-block}
+/* nav */
+nav.toc{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding-inline:max(5vw,16px)}
+nav.toc .wrap{display:flex;gap:2px;overflow-x:auto;padding:7px 0;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;font-size:13.5px;padding:10px 9px;border-radius:8px;color:var(--muted);min-height:44px;display:flex;align-items:center;white-space:nowrap}
+@media(max-width:1280px){nav.toc .wrap{padding-right:24px;-webkit-mask-image:linear-gradient(to right,#000 92%,transparent 100%);mask-image:linear-gradient(to right,#000 92%,transparent 100%)}}
+nav.toc a:hover,nav.toc a.on{color:var(--ink);background:var(--card)}
+nav.toc a.on{box-shadow:inset 0 -2px 0 var(--c1)}
+/* sections */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:clamp(24px,4vw,56px);align-items:start}
+@media(min-width:1001px){.two>.tool{position:sticky;top:64px}}
+.part{font:500 13px var(--mono);color:var(--navy-t);margin:0 0 4px;letter-spacing:.02em}
+.eq{font-size:14.5px;background:var(--soft);border-left:3px solid var(--c1);padding:10px 14px;border-radius:0 8px 8px 0;margin:0 0 1em;overflow-x:auto;max-width:68ch;line-height:1.55}
+details.aside{border:1px solid var(--line);border-left:3px solid var(--c1);border-radius:0 10px 10px 0;background:var(--card);padding:4px 14px;margin:0 0 1.1em;max-width:68ch;font-size:15px}
+.alt details.aside{background:var(--paper)}
+details.aside summary{cursor:pointer;font-weight:600;color:var(--accent);min-height:42px;display:flex;align-items:center}
+details.aside[open] summary{margin-bottom:6px;border-bottom:1px solid var(--line);padding-bottom:6px}
+details.aside p:last-child{margin-bottom:8px}
+.flag{display:inline-block;font:600 12px/1.6 var(--body);padding:0 7px;margin-left:4px;border-radius:999px;border:1px solid currentColor;color:var(--amber-t);white-space:nowrap;vertical-align:1px}
+aside.sidebar{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:0 10px 10px 0;padding:13px 16px;margin:1.1em 0 1.3em;max-width:66ch;font-size:14.5px;line-height:1.58}
+.alt aside.sidebar{background:var(--paper)}
+aside.sidebar .sb-k{font:600 11.5px/1.3 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+aside.sidebar dl{margin:0;display:grid;gap:7px}
+aside.sidebar .sb-row{margin:0}
+aside.sidebar dt{display:inline;font-weight:600;color:var(--ink)}
+aside.sidebar dt::after{content:": ";color:var(--muted);font-weight:400}
+aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
+.bottom-box{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:0 12px 12px 0;padding:22px 24px;max-width:78ch}
+.bottom-box p{max-width:none;margin:0;font-size:17px;line-height:1.65}
+/* tools */
+.tool{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,2.2vw,22px);display:grid;gap:11px;min-width:0}
+.tool>*{min-width:0}
+.alt .tool{background:var(--paper)}
+.ttl{font:600 17px var(--display);margin:0}
+.res{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}
+.big{font-size:clamp(28px,4vw,40px);font-weight:500;letter-spacing:-.03em;line-height:1.05;white-space:nowrap;color:var(--navy-t)}
+.tag{font-weight:600;font-size:14.5px;color:var(--ink)}
+.tag.warn{color:var(--crimson-t)}
+.tag.ok{color:var(--emerald-t)}
+.sub{color:var(--muted);font-size:14.5px;margin:0}
+.fig{position:relative;height:240px}
+.fig.t{height:270px}
+.fig.xl{height:295px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+svg text{font:12px var(--body);fill:var(--muted);paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+.alt svg text{stroke:var(--paper)}
+svg text.k{fill:var(--ink);font-weight:600}
+svg text.n{font-family:var(--mono);font-size:11px}
+svg .g{stroke:var(--line)}
+.ctl{display:grid;grid-template-columns:minmax(0,11.8em) minmax(0,1fr) 6.6em;align-items:center;gap:0 12px}
+.ctl label{font-size:14px;line-height:1.3}
+.ctl output{text-align:right;font-size:13.5px;white-space:nowrap}
+input[type=range]{width:100%;height:38px;accent-color:var(--c1);cursor:pointer;margin:0}
+.pre{display:flex;flex-wrap:wrap;gap:7px}
+button{font:500 13.5px var(--body);padding:8px 12px;min-height:40px;border-radius:9px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.alt button{background:var(--card)}
+button:hover{border-color:var(--accent)}
+button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:10px;border-top:1px solid var(--line);padding-top:11px;margin:0}
+.kv dt{font-size:12px;color:var(--muted);margin-bottom:2px}
+.kv dd{margin:0;font-size:15.5px;font-weight:500;line-height:1.25}
+.leg{display:flex;flex-wrap:wrap;gap:6px 15px;font-size:12.5px;color:var(--muted)}
+.leg span{display:inline-flex;align-items:center;gap:6px}
+.leg i{width:12px;height:3px;border-radius:2px;display:inline-block}
+.note{font-size:13px;color:var(--muted);margin:0;line-height:1.45;border-top:1px solid var(--line);padding-top:9px}
+.note b{color:var(--ink);font-weight:600}
+/* practice, timeline, cards, sources */
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.pq-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:grid;gap:10px;align-content:start}
+.alt .pq-card{background:var(--paper)}
+.pq-card h3{margin:0;font-size:15.5px;line-height:1.4;font-family:var(--body);font-weight:600;letter-spacing:0}
+.pq-opts{display:grid;gap:7px}
+.pq-opts button{text-align:left;justify-content:flex-start;min-height:40px;padding:8px 12px;font-size:14px;line-height:1.35}
+.pq-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pq-check{background:var(--navy);color:#fff;border-color:var(--navy);font-weight:600}
+.pq-check:hover{background:var(--accent);border-color:var(--accent)}
+.pq-check:disabled{opacity:.45;cursor:not-allowed}
+.pq-fb{border-top:1px solid var(--line);padding-top:10px;font-size:14.5px;line-height:1.5;margin:0}
+.pq-fb strong.ok{color:var(--emerald-t)}
+.pq-fb strong.bad{color:var(--crimson-t)}
+.tl{list-style:none;padding:0;margin:0;display:grid;gap:14px;max-width:74ch}
+.tl li{display:grid;grid-template-columns:86px minmax(0,1fr);gap:14px;padding-top:14px;border-top:1px solid var(--line)}
+.tl li:first-child{border-top:0;padding-top:0}
+.tl b{font:500 14px var(--mono);color:var(--navy-t);padding-top:2px;white-space:nowrap}
+.tl strong{display:block;margin-bottom:2px}
+.tl p{margin:0;font-size:15px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.alt .card{background:var(--paper)}
+.card h3{margin:0 0 6px;font-size:16.5px}
+.card p{margin:0;font-size:15px}
+.books{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:12px 32px}
+.books p{max-width:70ch;margin:0 0 8px;font-size:15.5px}
+.src{padding-left:1.3em;margin:0;columns:2 340px;column-gap:38px;max-width:none;font-size:14px}
+.src li{margin:0 0 7px;break-inside:avoid}
+.verified{font:500 12.5px/1.4 var(--mono);color:var(--muted);margin:14px 0 0;max-width:none}
+.more{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;margin:14px 0 0;max-width:none}
+.more .grp{flex-basis:100%;font:600 11.5px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:8px}
+.more .grp:first-child{margin-top:0}
+.site-foot{border-top:1px solid #000;padding-block:2rem;margin-top:0;background:var(--paper)}
+.site-foot .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px}
+.site-foot p{margin:0;max-width:none}
+.site-foot a{color:var(--accent)}
+@media(max-width:1000px){.htop,.two,.hw-hero .wrap{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.stats{grid-template-columns:minmax(0,1fr)}.ctl{grid-template-columns:minmax(0,1fr) 6.2em;gap:0 8px}.ctl label{grid-column:1/-1}.tl li{grid-template-columns:minmax(0,1fr);gap:2px}.big{font-size:clamp(25px,7.5vw,34px)}}
+@media print{.toc{display:none}.band{break-inside:auto;padding-block:16px}.tool,.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="gutter"><div class="site-nav">
+  <a href="/" style="border:none"><img src="/assets/images/ashita.jpg" alt="Ashita AI"></a>
+  <ul>
+    <li><a href="/">Home</a></li>
+    <li><a href="/blog/">Blog</a></li>
+    <li><a href="/by-the-numbers/">By the Numbers</a></li>
+    <li><a href="/about/">About</a></li>
+    <li><a href="/contact/">Contact</a></li>
+  </ul>
+</div></header>
+
+<header class="band" id="top"><div class="wrap">
+  <p class="series"><a href="/by-the-numbers/">By the Numbers</a> &middot; Software</p>
+  <div class="htop">
+    <div>
+      <h1>AI Compute &amp; Tokens by the Numbers</h1>
+      <p class="deck">Why does a $30,000 GPU sit 99.7% idle while generating words, and what happens when training runs out of public human text? An NVIDIA H100 can execute 989 trillion FP16 operations per second, yet generating one word at a time for a single user burns 100% of its memory bus while using 0.34% of its math cores. Follow the numbers from one silicon chip to global training runs, and the binding constraint shifts cleanly three times: memory bandwidth during decoding, VRAM capacity during long-context batching, and public human text during pretraining.</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>295 FLOP/B</b><span>NVIDIA H100 SXM FP16 dense ridge point (989 TF &divide; 3,350 GB/s)</span></div>
+      <div class="stat hot"><b>0.34%</b><span>H100 compute utilization during batch=1 FP16 decode (99.7% idle)</span></div>
+      <div class="stat ai"><b>~300T tokens</b><span>Epoch AI median effective public human text pool (90% CI: 100T&ndash;1,000T)</span></div>
+    </div>
+  </div>
+</div></header>
+
+<!-- HARDWARE WALL BLUEPRINT HERO -->
+<section class="hw-hero" id="hardware-wall"><div class="wrap">
+  <div class="hw-box">
+    <svg id="hSvg" role="img" aria-label="Interactive GPU utilization bars comparing High Bandwidth Memory saturation against Tensor Core compute utilization across decode and prefill workloads"></svg>
+    <div class="hw-leg">
+      <span><i style="background:#53c99b"></i>Memory bandwidth used (%)</span>
+      <span><i style="background:#f39c4b"></i>Compute cores active (%)</span>
+      <span><i style="background:#263854"></i>Idle silicon waiting for bytes</span>
+    </div>
+  </div>
+  <div>
+    <h2>Decode vs. prefill: the hardware wall live</h2>
+    <p>Reading your prompt (<b>prefill</b>) multiplies every input token against the weights at once, packing the GPU&rsquo;s math units to their ceiling. Writing the reply one word at a time (<b>decode</b>) drags the entire neural network across memory for a single token, pinning the memory bus at 100% while leaving 99.7% of an H100&rsquo;s tensor cores dark. Switch chips or toggle decode against prefill below.</p>
+    <div class="big" id="hBig">0.34%</div>
+    <div class="lab" id="hLab">H100 SXM compute active at batch=1 FP16 decode (99.66% idle; HBM bus 100% pegged)</div>
+    <div class="pre" id="hChipPre" style="margin-bottom:8px">
+      <button type="button" data-hc="h100" aria-pressed="true">NVIDIA H100 SXM</button>
+      <button type="button" data-hc="b200" aria-pressed="false">NVIDIA B200</button>
+      <button type="button" data-hc="a100" aria-pressed="false">NVIDIA A100 SXM</button>
+      <button type="button" data-hc="m3max" aria-pressed="false">Apple M3 Max</button>
+    </div>
+    <div class="pre" id="hModePre">
+      <button type="button" data-hm="dec1" aria-pressed="true">Decode (batch=1)</button>
+      <button type="button" data-hm="dec16" aria-pressed="false">Decode (batch=16)</button>
+      <button type="button" data-hm="dec64" aria-pressed="false">Decode (batch=64)</button>
+      <button type="button" data-hm="prefill" aria-pressed="false">Prefill (512 tok)</button>
+    </div>
+    <p id="hSub" style="margin-top:10px;font-size:13.5px;color:#c5d1e5">H100 SXM (3,350 GB/s HBM3, 989 TF FP16 dense): batch=1 decode runs at 1.0 FLOP/B, capping at 3.35 TF and 23.9 tok/s on a 70B FP16 weight stream.</p>
+    <p style="margin:6px 0 0;font-size:12px;color:#8fa3c2"><b>Toy assumptions:</b> Ideal hardware Roofline ceiling using dense FP16/BF16 specs (no 2:4 sparsity) and weight-only decode intensity <code>I = batch</code> FLOP/B (prefill modeled at 400 FLOP/B dense GEMM). 70B FP16 weight-read rate = <code>BW &divide; 140 GB</code> ignoring KV cache and multi-GPU sync. <b>Check:</b> Click &ldquo;Prefill (512 tok)&rdquo; to watch H100 compute jump from 0.34% to 100% while HBM drops to 73.8%; click &ldquo;Apple M3 Max&rdquo; to see why a 35 FLOP/B ridge yields 8.4&times; higher batch=1 utilization (2.86%) despite 8.4&times; slower token speed.</p>
+  </div>
+</div></section>
+
+<nav class="toc" aria-label="Sections" id="toc"><div class="wrap">
+  <a href="#hardware-wall" class="on">Hardware wall</a>
+  <a href="#roofline">1. Roofline</a>
+  <a href="#kvcache">2. KV-cache wall</a>
+  <a href="#chinchilla">3. Chinchilla</a>
+  <a href="#corpus">4. Text ceiling</a>
+  <a href="#testtime">5. Test-time compute</a>
+  <a href="#bottom-line">Bottom line</a>
+  <a href="#practice">Practice</a>
+  <a href="#changed">Timeline</a>
+  <a href="#open">Open questions</a>
+  <a href="#sources">Sources</a>
+</div></nav>
+
+<main>
+<!-- PART 1: THE ROOFLINE -->
+<section class="band" id="roofline"><div class="wrap two">
+<div>
+  <p class="part">Part 1 &middot; The memory wall</p>
+  <h2>The Roofline: why GPUs wait for bytes</h2>
+  <p>A modern AI chip performs math far faster than it can feed numbers into its math units. In 1995, William Wulf and Sally McKee called this widening gap between processor arithmetic and memory speed the <b>Memory Wall</b>. Thirty years later, an NVIDIA H100 SXM5 delivers <b>989 TFLOPS</b> of dense FP16/BF16 matrix math (excluding 2:4 sparsity) but reads its 80 GB of HBM3 memory at <b>3,350 GB/s</b>. Divide the two, and the chip must perform <b>295.2 floating-point operations for every single byte</b> loaded from memory just to keep its tensor cores busy.</p>
+  <p>Samuel Williams, Andrew Waterman, and David Patterson captured that trade-off in the <b>Roofline Model</b> (CACM, 2009). Plot a kernel&rsquo;s <b>Operational Intensity (I)</b>, measured in FLOPs per byte moved from DRAM or HBM, on the horizontal axis against achievable TFLOPS on the vertical axis. Every accelerator traces a two-piece ceiling:</p>
+  <ul>
+    <li><b>The slanted bandwidth wall (left of the ridge):</b> Attainable speed cannot exceed <code>Bandwidth &times; I</code>. Element-wise vector adds and LayerNorm (~0.25 FLOP/B) and single-user FP16 LLM decoding (<b>1.0 FLOP/B</b>) sit deep on this slope.</li>
+    <li><b>The flat compute roof (right of the ridge):</b> Once a kernel reuses each loaded byte in fast on-chip SRAM hundreds of times, such as dense matrix multiplication during training or long-prompt prefill (~400 FLOP/B), it hits peak TFLOPS.</li>
+  </ul>
+  <div class="eq">Attainable TFLOPS &le; min( Peak TFLOPS , Bandwidth (GB/s) &times; Operational Intensity &divide; 1,000 )</div>
+  <p>Why does single-user LLM decode land at exactly <code>1.0 FLOP/B</code>? Generating one token from a dense <code>P</code>-parameter transformer multiplies a 1-token activation vector against every weight matrix once. Each parameter takes <b>2 bytes</b> in FP16 and performs <b>2 FLOPs</b> (one multiply, one add). Thus <code>I = 2P / 2P = 1.0 FLOP/B</code>. On an H100, that caps compute at <code>3,350 &times; 1.0 / 1,000 = 3.35 TFLOPS</code>, or <b>0.34% of its 989 TFLOPS peak</b>.</p>
+  <p>Upgrading hardware barely moves the ridge point. Moving from an <b>A100 SXM</b> (2,039 GB/s, 312 TF, ridge <b>153 FLOP/B</b>) to an <b>H100 SXM</b> (3,350 GB/s, 989 TF, ridge <b>295 FLOP/B</b>) and an <b>NVIDIA B200</b> (8,000 GB/s HBM3e, 2,250 TF dense FP16, ridge <b>281.25 FLOP/B</b>) lifts absolute decode speed 3.9&times;, yet leaves batch=1 decode idling 99.64% of a B200&rsquo;s math units. By contrast, an <b>Apple M3 Max</b> laptop chip (400 GB/s unified memory, 14 TF peak) has a ridge of just <b>35 FLOP/B</b>: 8.4&times; slower per token than an H100, yet 8.4&times; higher compute utilization (2.86%) at batch=1.</p>
+  <details class="aside">
+    <summary>Derivation: why FlashAttention and INT4 quantization attack the same slope</summary>
+    <p>Standard attention writes an <code>N &times; N</code> score matrix out to HBM and reads it back for softmax, pinning attention on the left slope of the Roofline. <b>FlashAttention</b> (Dao et al., NeurIPS 2022) tiles queries, keys, and values inside on-chip SRAM so intermediate attention scores never touch HBM, pushing prefill intensity up onto the flat compute roof.</p>
+    <p>During single-user decode, shrinking model weights from FP16 (2 B/param) to FP8 (1 B/param) or INT4 (0.5 B/param) keeps arithmetic at <code>2P</code> FLOPs while cutting bytes moved 2&times; or 4&times;. Operational intensity climbs from 1.0 to 2.0 or 4.0 FLOP/B, directly doubling or quadrupling decode speed along the slanted HBM wall.</p>
+  </details>
+  <aside class="sidebar">
+    <p class="sb-k">Hardware Roofline reference (FP16 dense)</p>
+    <dl>
+      <div class="sb-row"><dt>Apple M3 Max</dt><dd>400 GB/s unified, 14 TF peak &rarr; ridge 35.0 FLOP/B (b=1 decode: 0.40 TF, 2.86%).</dd></div>
+      <div class="sb-row"><dt>NVIDIA A100 SXM4</dt><dd>2,039 GB/s HBM2e, 312 TF peak &rarr; ridge 153.0 FLOP/B (b=1 decode: 2.04 TF, 0.65%).</dd></div>
+      <div class="sb-row"><dt>NVIDIA H100 SXM5</dt><dd>3,350 GB/s HBM3, 989 TF peak &rarr; ridge 295.2 FLOP/B (b=1 decode: 3.35 TF, 0.34%).</dd></div>
+      <div class="sb-row"><dt>NVIDIA B200</dt><dd>8,000 GB/s HBM3e, 2,250 TF peak &rarr; ridge 281.25 FLOP/B (b=1 decode: 8.00 TF, 0.36%).</dd></div>
+    </dl>
+  </aside>
+</div>
+<div class="tool">
+  <h3 class="ttl">Memory-Bandwidth Roofline Explorer</h3>
+  <div class="res"><span class="big" id="rBig">295 FLOP/B</span><span class="tag" id="rTag">ridge point (HBM wall &rarr; compute roof)</span></div>
+  <p class="sub" id="rSub">On H100 SXM (3,350 GB/s, 989 TF FP16 dense), your 1.0 FLOP/B kernel caps at 3.35 TF (0.34% of peak compute).</p>
+  <div class="fig t"><svg id="rSvg" role="img" aria-label="Log-log Memory-Bandwidth Roofline plotting H100, B200, A100, and Apple M3 Max ceilings with Vector Add, LLM Decode, Dense GEMM, and custom kernel markers"></svg></div>
+  <div class="leg"><span><i style="background:var(--ink)"></i>Active chip roofline</span><span><i style="background:#b4bcc8"></i>Comparison chips</span><span><i style="background:var(--c4)"></i>Your custom kernel</span></div>
+  <div class="ctl"><label for="rBw">Memory bandwidth</label><input id="rBw" type="range" min="100" max="8000" step="1" value="3350"><output id="rBwO">3,350 GB/s</output></div>
+  <div class="ctl"><label for="rPeak">Peak compute (TF)</label><input id="rPeak" type="range" min="14" max="2500" step="1" value="989"><output id="rPeakO">989 TF</output></div>
+  <div class="ctl"><label for="rOi">Your kernel (log)</label><input id="rOi" type="range" min="-0.6" max="3.0" step="0.05" value="0.00"><output id="rOiO">1.0 FLOP/B</output></div>
+  <div class="pre">
+    <button type="button" data-r="3350,989,0.00" aria-pressed="true">H100 SXM</button>
+    <button type="button" data-r="8000,2250,0.00" aria-pressed="false">B200</button>
+    <button type="button" data-r="2039,312,0.00" aria-pressed="false">A100 SXM</button>
+    <button type="button" data-r="400,14,0.00" aria-pressed="false">M3 Max</button>
+    <button type="button" data-r="3350,989,1.80" aria-pressed="false">H100 batch=64</button>
+    <button type="button" data-r="3350,989,2.60" aria-pressed="false">H100 GEMM (400)</button>
+  </div>
+  <dl class="kv" id="rKv"></dl>
+  <p class="note"><b>Toy assumptions:</b> Ideal hardware upper-bound ceilings using published dense FP16/BF16 Tensor Core peak (excluding 2:4 sparsity) and peak HBM/unified memory bandwidth. Reference kernels: Vector Add / LayerNorm (0.25 FLOP/B), LLM Decode b=1 FP16 (1.0 FLOP/B), and Dense GEMM (400 FLOP/B). <b>Check:</b> On H100 (3,350 GB/s, 989 TF), ridge = <code>989,000 / 3,350 = 295.2 FLOP/B</code>; batch=1 FP16 decode caps at <code>3.35 TF</code> (0.34%). Switch to B200 for 281.25 FLOP/B or M3 Max for 35.0 FLOP/B.</p>
+</div>
+</div></section>
+
+<!-- PART 2: BATCHING AND THE KV-CACHE MEMORY WALL -->
+<section class="band alt" id="kvcache"><div class="wrap two">
+<div>
+  <p class="part">Part 2 &middot; Concurrency &amp; the VRAM ceiling</p>
+  <h2>Batching climbs the Roofline until the KV cache eats every byte of VRAM</h2>
+  <p>Reading a 70-billion-parameter FP16 model (<b>140 GB</b> of weights) across a single H100&rsquo;s 3,350 GB/s HBM3 bus takes <code>140 / 3,350 = 41.8 ms</code>, capping single-user generation at <b>23.9 tokens/second</b> (~24 tok/s). Because 140 GB already exceeds one 80 GB H100, production inference shards 70B across <b>4&times; H100 SXM</b> (320 GB HBM3, 13,400 GB/s aggregate) or quantizes weights to FP8 (70 GB).</p>
+  <p>Why do inference providers serve dozens of users on the same GPU? Once 140 GB of weights enter on-chip registers, multiplying them against <b>B concurrent users</b> amortizes that weight read across all B tokens at once. Operational intensity climbs linearly from 1 toward the 295 FLOP/B ridge, multiplying total cluster throughput nearly B-fold while keeping per-user latency nearly flat.</p>
+  <p>That free lunch ends at the <b>KV cache</b>. To avoid recomputing self-attention over every previous word on every new token, the GPU pins each active user&rsquo;s past Key and Value vectors inside HBM. Unlike model weights, KV cache is <b>never shared across users</b> and grows linearly with both batch size and context length:</p>
+  <div class="eq">KV Cache (bytes) = 2 &times; L<sub>layers</sub> &times; n<sub>kv_heads</sub> &times; d<sub>head</sub> &times; bytes<sub>prec</sub> &times; context &times; batch</div>
+  <p>Plug in a 70B transformer (80 layers, 64 query heads, <code>d<sub>head</sub> = 128</code>). Under classic Multi-Head Attention (<code>1&times;</code>, no sharing: 64 KV heads), one FP16 token stores <b>2.62 MB</b> of KV state. At an 8,192-token context, a single user consumes <b>21.5 GB</b> of VRAM; a 320 GB 4&times; H100 node hits out-of-memory (OOM) at just <b>8 concurrent users</b>.</p>
+  <p><b>Grouped-Query Attention (GQA)</b> (Ainslie et al., 2023) fixes that explosion by sharing one KV head across multiple query heads. Llama 3 70B uses <b>8&times; GQA</b> (8 KV heads instead of 64), slashing FP16 KV storage 8&times; to <b>327.7 KB/token</b> (<b>2.68 GB</b> at 8k context) and lifting 4&times; H100 concurrency from 8 to <b>67 users</b>. Yet push context out to <b>128k tokens</b> (131,072), and even 8&times; GQA eats <b>42.95 GB per user</b>, crushing concurrency back down to <b>4 users</b>. Worse, every decode step must stream the entire active KV cache across HBM alongside the weights, dragging per-user speed down from 93.9 tok/s (B=1) to 43.0 tok/s (B=64 at 8k).</p>
+  <details class="aside">
+    <summary>Derivation: PagedAttention, FP8 KV caches, and why batching stops before the ridge</summary>
+    <p>Early inference servers pre-allocated contiguous KV buffers sized to a model&rsquo;s maximum sequence length, wasting 60%&ndash;80% of free HBM to internal fragmentation. <b>vLLM&rsquo;s PagedAttention</b> (Kwon et al., SOSP 2023) splits KV cache into fixed-size non-contiguous blocks like OS virtual memory, recovering nearly 100% of remaining HBM for live batches.</p>
+    <p>Switching both weights and KV cache from <b>FP16 (2 B)</b> to <b>FP8 (1 B)</b> delivers a double payoff on 4&times; H100: weights drop from 140 GB to 70 GB (freeing 70 GB immediately), and each user&rsquo;s 8k KV cache halves from 2.68 GB to 1.34 GB. Max concurrency jumps from 67 to <b>186 users</b> while aggregate throughput doubles from 1,898 to <b>3,796 tok/s</b> at B=32.</p>
+  </details>
+  <aside class="sidebar">
+    <p class="sb-k">70B KV cache per user (80 layers, d=128)</p>
+    <dl>
+      <div class="sb-row"><dt>MHA (1&times;, 64 KV heads, FP16)</dt><dd>2.62 MB/tok &rarr; 21.5 GB at 8k, 343.6 GB at 128k (exceeds 4&times; H100 alone).</dd></div>
+      <div class="sb-row"><dt>GQA 4&times; (16 KV heads, FP16)</dt><dd>655 KB/tok &rarr; 5.37 GB at 8k, 85.9 GB at 128k.</dd></div>
+      <div class="sb-row"><dt>GQA 8&times; (8 KV heads, FP16)</dt><dd>328 KB/tok &rarr; 2.68 GB at 8k, 42.95 GB at 128k (Llama 3 70B).</dd></div>
+      <div class="sb-row"><dt>GQA 8&times; + FP8 (1 byte)</dt><dd>164 KB/tok &rarr; 1.34 GB at 8k, 21.47 GB at 128k.</dd></div>
+    </dl>
+  </aside>
+</div>
+<div class="tool">
+  <h3 class="ttl">70B Batching &amp; KV-Cache Memory Wall (4&times; H100 SXM)</h3>
+  <div class="res"><span class="big" id="kBig">1,898 tok/s</span><span class="tag ok" id="kTag">59.3 tok/s/user (94.1 GB HBM free)</span></div>
+  <p class="sub" id="kSub">At batch=32 and 8k context (GQA 8&times;, FP16), 140 GB weights + 85.9 GB KV cache fit inside 320 GB HBM3 (max concurrency: 67 users).</p>
+  <div class="fig xl"><svg id="kSvg" role="img" aria-label="VRAM breakdown bar for weights, KV cache, and free HBM above a log-scale throughput chart showing total tokens per second and per-user speed versus batch size up to the OOM wall"></svg></div>
+  <div class="leg"><span><i style="background:var(--c1)"></i>Weights / Total tok/s</span><span><i style="background:var(--c2)"></i>KV cache</span><span><i style="background:var(--c3)"></i>Per-user tok/s</span><span><i style="background:var(--c6)"></i>VRAM OOM cap</span></div>
+  <div class="ctl"><label for="kBatch">Active batch size (B)</label><input id="kBatch" type="range" min="1" max="256" step="1" value="32"><output id="kBatchO">32 users</output></div>
+  <div class="ctl"><label for="kCtx">Context length (log)</label><input id="kCtx" type="range" min="0" max="7" step="1" value="3"><output id="kCtxO">8k tok</output></div>
+  <div class="pre" id="kGqaPre">
+    <button type="button" data-kg="1" aria-pressed="false">MHA (1&times; GQA)</button>
+    <button type="button" data-kg="4" aria-pressed="false">GQA 4&times;</button>
+    <button type="button" data-kg="8" aria-pressed="true">GQA 8&times; (Llama 3)</button>
+    <button type="button" id="kPrecBtn" aria-pressed="false" style="margin-left:auto">Precision: FP16 (2 B)</button>
+  </div>
+  <div class="pre">
+    <button type="button" data-kp="1,3,8,0">1 user (8k FP16)</button>
+    <button type="button" data-kp="32,3,8,0">Default (32 &times; 8k)</button>
+    <button type="button" data-kp="32,5,8,0">32k ctx OOM!</button>
+    <button type="button" data-kp="4,7,8,0">128k long ctx</button>
+    <button type="button" data-kp="32,3,1,0">No GQA (1&times; MHA)</button>
+    <button type="button" data-kp="128,3,8,1">FP8 high batch</button>
+  </div>
+  <dl class="kv" id="kKv"></dl>
+  <p class="note"><b>Toy assumptions:</b> 70B transformer (80 layers, 64 query heads, <code>d<sub>head</sub> = 128</code>) served on 4&times; H100 SXM (320 GB total HBM3, 13,400 GB/s aggregate bandwidth, 3,956 TF FP16 / 7,912 TF FP8 dense compute), excluding ~5&ndash;10 GB activation scratchpad and ~10% NVLink AllReduce overhead. Decimal GB (10<sup>9</sup> B). Single-H100 equivalent weight-read rate = <code>3,350 / 140 = 23.9 tok/s</code>. <b>Check:</b> Click &ldquo;32k ctx OOM!&rdquo; to watch KV cache swell to 343.6 GB and cap concurrency at 16 users; click &ldquo;No GQA&rdquo; to see classic MHA cap 8k serving at just 8 users.</p>
+</div>
+</div></section>
+
+<!-- PART 3: CHINCHILLA VS. INFERENCE-OPTIMAL OVERTRAINING -->
+<section class="band" id="chinchilla"><div class="wrap two">
+<div>
+  <p class="part">Part 3 &middot; Pretraining vs. serving economics</p>
+  <h2>Chinchilla scaling vs. inference-optimal overtraining</h2>
+  <p>Training a dense transformer burns approximately <b>6 FLOPs per parameter per token</b> (2 FLOPs on the forward pass, 4 FLOPs on the backward pass for gradients): <code>C &asymp; 6 N D</code> (Kaplan et al., 2020; Hoffmann et al., 2022). In 2022, DeepMind&rsquo;s <b>Chinchilla</b> study fixed the training compute budget <code>C</code> and asked which split of parameters <code>N</code> and training tokens <code>D</code> achieves the lowest validation loss. The answer was remarkably clean: scale parameters and tokens in equal proportion near <b>20 tokens per parameter</b> (<code>D<sub>opt</sub> &asymp; 20 N</code>). Under Chinchilla, a 70B model trains on <b>1.4 trillion tokens</b>, burning <code>5.88 &times; 10<sup>23</sup></code> FLOPs.</p>
+  <p>Within two years, every major lab broke Chinchilla on purpose. Meta trained <b>Llama 3 8B</b> on <b>15 trillion tokens</b> (<b>1,875 tokens/parameter</b>, or <b>93.75&times; Chinchilla</b>), burning <code>7.20 &times; 10<sup>23</sup></code> FLOPs. Read those two numbers side by side: training the tiny 8B model consumed <b>22% more pretraining compute</b> than training a Chinchilla-optimal 70B model.</p>
+  <div class="eq">C<sub>train</sub> &asymp; 6 N D &nbsp;&nbsp;|&nbsp;&nbsp; C<sub>infer</sub> &asymp; 2 N &times; T<sub>lifetime</sub> &nbsp;&nbsp;|&nbsp;&nbsp; Q* = &Delta;Cost<sub>train</sub> &divide; &Delta;Cost<sub>query</sub></div>
+  <p>Why pay extra upfront to shrink a model? Because Chinchilla optimizes <b>training cost only</b>, pretending inference is free. Serving a dense model requires roughly <code>2 N</code> FLOPs per token, so an 8B model uses <b>8.75&times; less compute and HBM bandwidth per token</b> than a 70B model. At 1,000 tokens per query, pure FLOP parity breaks even at <b>1.06 billion queries</b> (<code>1.32 &times; 10<sup>23</sup> / (1.24 &times; 10<sup>14</sup> FLOP/query)</code>).</p>
+  <p>In real dollars, the crossover arrives much sooner. Training runs on huge dense GEMMs at ~<b>40% Model FLOPs Utilization (MFU)</b>, whereas memory-bound decoding often runs at ~<b>10% effective MFU</b> (a <b>4&times; GPU-hour tax per FLOP</b> at inference). Factor in that 4&times; utilization gap, and overtraining an 8B model on 15T tokens beats serving a Chinchilla-optimal 70B model after just <b>266 million queries</b>. For a model handling 50 million queries a day, the extra $230,000 in training compute pays for itself in less than one week.</p>
+  <details class="aside">
+    <summary>Derivation: exact break-even query volume in GPU-hours and dollars</summary>
+    <p>Assume an H100 SXM ($2.50/GPU-hr cloud rate) achieves 40% MFU during pretraining (<code>989 TF &times; 0.40 &times; 3,600 s = 1.424 &times; 10<sup>18</sup> FLOPs/GPU-hr</code>). Training Chinchilla 70B (<code>5.88 &times; 10<sup>23</sup></code> FLOPs) takes <b>412,875 GPU-hours ($1.03M)</b>; training Llama 3 8B on 15T tokens (<code>7.20 &times; 10<sup>23</sup></code> FLOPs) takes <b>505,561 GPU-hours ($1.26M)</b>, an upfront premium of <b>$231,715</b>.</p>
+    <p>At inference with a 4&times; MFU penalty (10% effective MFU, or <code>3.560 &times; 10<sup>17</sup> FLOPs/GPU-hr</code>), serving 1,000 tokens costs <code>0.0983&cent;</code> on 70B vs. <code>0.0112&cent;</code> on 8B, saving <b>0.0871&cent; per query</b>. Dividing <code>$231,715 / $0.000871</code> gives the exact break-even of <b>266.1 million queries</b>. At 10 billion lifetime queries, total lifecycle cost is <b>$2.39M</b> for the overtrained 8B vs. <b>$10.86M</b> for Chinchilla 70B (4.5&times; cheaper).</p>
+  </details>
+  <aside class="sidebar">
+    <p class="sb-k">Tokens-per-parameter shift (2022&ndash;2025)</p>
+    <dl>
+      <div class="sb-row"><dt>Chinchilla 70B (2022)</dt><dd>1.4T tokens &rarr; 20 tok/param (1.0&times; Chinchilla; compute-optimal floor).</dd></div>
+      <div class="sb-row"><dt>Llama 3 70B (2024)</dt><dd>15T tokens &rarr; 214 tok/param (10.7&times; Chinchilla).</dd></div>
+      <div class="sb-row"><dt>Llama 3 8B (2024)</dt><dd>15T tokens &rarr; 1,875 tok/param (93.75&times; Chinchilla; inference-optimal).</dd></div>
+      <div class="sb-row"><dt>DeepSeek-V3 (2024)</dt><dd>14.8T tokens across 37B active MoE params (671B total) &rarr; 400 tok/active param.</dd></div>
+    </dl>
+  </aside>
+</div>
+<div class="tool">
+  <h3 class="ttl">Lifecycle Cost: Chinchilla 70B vs. Overtrained 8B</h3>
+  <div class="res"><span class="big" id="cBig">266M queries</span><span class="tag ok" id="cTag">break-even where 8B beats 70B</span></div>
+  <p class="sub" id="cSub">At 1.0B lifetime queries (1,000 tok/query, 4&times; inference MFU gap), overtrained 8B costs $1.38M total vs. $2.02M for Chinchilla 70B.</p>
+  <div class="fig t"><svg id="cSvg" role="img" aria-label="Log-log lifecycle cost curve from 10 million to 100 billion lifetime queries comparing Chinchilla-optimal 70B against inference-optimal overtrained 8B with exact break-even marker"></svg></div>
+  <div class="leg"><span><i style="background:var(--c2)"></i>Chinchilla 70B (1.4T tok)</span><span><i style="background:var(--c1)"></i>Overtrained 8B</span><span><i style="background:var(--c3)"></i>Break-even crossover</span></div>
+  <div class="ctl"><label for="cQ">Lifetime queries (log)</label><input id="cQ" type="range" min="7" max="11" step="0.1" value="9.0"><output id="cQO">1.0B queries</output></div>
+  <div class="ctl"><label for="cTok">Tokens per query</label><input id="cTok" type="range" min="200" max="4000" step="100" value="1000"><output id="cTokO">1,000 tok</output></div>
+  <div class="ctl"><label for="cD8">8B training corpus</label><input id="cD8" type="range" min="2" max="30" step="1" value="15"><output id="cD8O">15T (94&times;)</output></div>
+  <div class="ctl"><label for="cGap">Inference MFU tax</label><input id="cGap" type="range" min="1" max="8" step="0.5" value="4"><output id="cGapO">4.0&times;</output></div>
+  <div class="pre">
+    <button type="button" data-c="9.0,1000,15,4">Llama 3 8B (15T, 4&times; MFU)</button>
+    <button type="button" data-c="9.0,1000,15,1">Pure FLOPs (1&times; MFU)</button>
+    <button type="button" data-c="10.0,1000,15,4">10B queries (scale)</button>
+    <button type="button" data-c="7.5,1000,15,4">Internal tool (32M q)</button>
+  </div>
+  <dl class="kv" id="cKv"></dl>
+  <p class="note"><b>Toy assumptions:</b> Assumes overtrained 8B matches target task utility of Chinchilla-optimal 70B (1.4T tokens) via massive data scaling; priced at $2.50/H100-hr with 40% pretraining MFU (<code>1.424 &times; 10<sup>18</sup></code> FLOPs/GPU-hr) and <code>40% / MFU_tax</code> effective serving MFU (dense <code>2N</code> FLOPs/token). <b>Check:</b> Set MFU tax to 1.0&times; for pure FLOP break-even (1.06B queries); at 4.0&times; MFU tax, break-even drops to 266M queries.</p>
+</div>
+</div></section>
+
+<!-- PART 4: PUBLIC HUMAN TEXT CEILING & MULTI-EPOCH DECAY -->
+<section class="band alt" id="corpus"><div class="wrap two">
+<div>
+  <p class="part">Part 4 &middot; The data wall</p>
+  <h2>The 300-trillion-token ceiling and multi-epoch diminishing returns</h2>
+  <p>Inference-optimal overtraining solves the serving bill by pouring 15 trillion tokens into an 8B model, which immediately collides with a finite physical resource: humanity has only written so much public text. In their ICML 2024 audit (<i>Will we run out of data?</i>), <b>Epoch AI</b> (Villalobos et al.) estimated the total indexed public web, books, papers, and code at roughly <b>300 trillion effective tokens</b> <span class="flag">90% CI: 100T&ndash;1,000T</span> after quality filtering and moderate reuse. If frontier training sets keep expanding at historical 2.5&times;&ndash;3.2&times; per year, runs exhaust public human text between <b>2026 and 2032</b> (median ~2028).</p>
+  <p>Can labs simply loop over the same human text 20 times? <b>Muennighoff et al.</b> (NeurIPS 2023, <i>Scaling Data-Constrained Language Models</i>) measured multi-epoch training directly. Up to <b>~4 epochs</b>, repeated tokens deliver nearly the same loss drop as fresh text. Past 4 epochs, marginal value decays exponentially toward an asymptote governed by a reuse constant <code>R<sub>D</sub>*</code>:</p>
+  <div class="eq">D<sub>effective</sub>(E) = U &times; ( 1 + R<sub>D</sub>* &times; (1 &minus; e<sup>&minus;(E&minus;1) / R<sub>D</sub>*</sup>) )</div>
+  <p>In Muennighoff et al.&rsquo;s empirical fit, <code>R<sub>D</sub>* &asymp; 15</code>, meaning even infinite passes cap effective human tokens near <b>16&times; unique stock</b> (3.72&times; at 4 epochs, or 372T on a 100T unique core). Under a stricter conservative saturation cap (<code>R<sub>D</sub>* = 3</code>, capping infinite passes at 4&times; and 4 epochs at 2.90&times; = <b>290T</b>), the baseline lands right on Epoch AI&rsquo;s 300T median. Either way, repeating human text buys a one-time factor, never an exponential.</p>
+  <p>That shifts the frontier to <b>synthetic data</b>, where two hard constraints decide whether scaling continues. First, <b>verification</b>: Shumailov et al. (<i>Nature</i>, 2024) demonstrated that training recursively on unfiltered model outputs causes <b>model collapse</b>, erasing rare tails of the distribution. Only synthetic traces filtered by an external ground-truth verifier (a compiler, unit test suite, math proof checker, or simulator) inject genuine new information. Second, <b>compounding rate</b>: even if verified synthetic supply grows at <b>2.4&times;/yr</b> (from an illustrative 40T base in 2024), aggressive <b>3.2&times;/yr</b> overtraining demand (5,033T in 2029 vs. 3,475T total supply) still overtakes supply around <b>2028</b>. Supply only stays ahead permanently when <code>g<sub>synth</sub> &ge; g<sub>demand</sub></code>.</p>
+  <details class="aside">
+    <summary>Model note: comparing Muennighoff R<sub>D</sub>* = 15 vs. conservative R<sub>D</sub>* = 3</summary>
+    <p>Use the toggle in the lab to compare both reuse regimes on a <code>100T</code> unique high-quality public human core. At 4 epochs, the conservative curve (<code>R<sub>D</sub>* = 3</code>) gives <code>2.90&times; = 290T</code> effective tokens; Muennighoff&rsquo;s fit (<code>R<sub>D</sub>* = 15</code>) gives <code>3.72&times; = 372T</code>. Both sit comfortably inside Epoch AI&rsquo;s 100T&ndash;1,000T 90% confidence band, and under 2.5&times;/yr demand growth they shift the human-only crossing year by just 0.27 years (2027.2 vs. 2027.5).</p>
+    <p>At 16 epochs, however, the two models diverge sharply (398T vs. 1,048T). Whether frontier 100B+ models preserve Muennighoff&rsquo;s <code>R<sub>D</sub>* &asymp; 15</code> regime without memorizing verbatim web boilerplate remains an active empirical question.</p>
+  </details>
+  <aside class="sidebar">
+    <p class="sb-k">Public text stock &amp; reuse landmarks</p>
+    <dl>
+      <div class="sb-row"><dt>Epoch AI median (2024)</dt><dd>~300T effective public human tokens (90% CI: 100T&ndash;1,000T).</dd></div>
+      <div class="sb-row"><dt>Near-lossless reuse</dt><dd>~4 epochs (Muennighoff et al., NeurIPS 2023) before sharp diminishing returns.</dd></div>
+      <div class="sb-row"><dt>Uncurated synthetic trap</dt><dd>Recursive self-training collapses rare tails within generations (Shumailov et al., <i>Nature</i> 2024).</dd></div>
+    </dl>
+  </aside>
+</div>
+<div class="tool">
+  <h3 class="ttl">Human Text Ceiling &amp; Verified Synthetic Supply</h3>
+  <div class="res"><span class="big" id="aBig">2028</span><span class="tag warn" id="aTag">demand overtakes human + synth</span></div>
+  <p class="sub" id="aSub">At 3.2&times;/yr overtraining demand vs. 2.4&times;/yr verified synthetic supply + 290T effective human text, demand crosses supply around 2028.</p>
+  <div class="fig t"><svg id="aSvg" role="img" aria-label="Log-scale projection from 2022 to 2032 comparing frontier training token demand against Epoch AI's 100T to 1,000T human text confidence band and verified synthetic supply"></svg></div>
+  <div class="leg"><span><i style="background:var(--c4)"></i>Frontier demand</span><span><i style="background:var(--c2)"></i>Effective human pool</span><span><i style="background:var(--c3)"></i>Human + verified synth</span></div>
+  <div class="ctl"><label for="aGrow">Demand growth / yr</label><input id="aGrow" type="range" min="1.5" max="4.0" step="0.1" value="3.2"><output id="aGrowO">3.2&times;/yr</output></div>
+  <div class="ctl"><label for="aEp">Human data epochs</label><input id="aEp" type="range" min="1" max="16" step="1" value="4"><output id="aEpO">4 epochs</output></div>
+  <div class="ctl"><label for="aSynR">Synthetic growth / yr</label><input id="aSynR" type="range" min="1.5" max="3.5" step="0.1" value="2.4"><output id="aSynRO">2.4&times;/yr</output></div>
+  <div class="pre">
+    <button type="button" id="aSynBtn" aria-pressed="true">Verified synthetic: ON</button>
+    <button type="button" id="aRdBtn" aria-pressed="true">Reuse fit: Conservative (R=3)</button>
+  </div>
+  <div class="pre">
+    <button type="button" data-a="3.2,4,2.4,1,3">Overtraining (3.2&times;) + synth</button>
+    <button type="button" data-a="2.5,4,2.4,0,3">Epoch baseline (human)</button>
+    <button type="button" data-a="3.2,8,2.4,1,15">Muennighoff (R=15, 8 ep)</button>
+    <button type="button" data-a="2.2,4,2.4,1,3">Sustainable (2.2&times; &lt; 2.4&times;)</button>
+  </div>
+  <dl class="kv" id="aKv"></dl>
+  <p class="note"><b>Toy assumptions:</b> Anchored at 15T frontier tokens in 2024 (Llama 3 / DeepSeek-V3 scale), 100T unique core public human text, and an illustrative 40T 2024 verified synthetic base. Shaded band marks Epoch AI&rsquo;s 100T&ndash;1,000T 90% CI. Toggle between conservative saturation (<code>R<sub>D</sub>* = 3</code>, 4&times; asymptote) and Muennighoff&rsquo;s empirical fit (<code>R<sub>D</sub>* = 15</code>, 16&times; asymptote). <b>Check:</b> Under &ldquo;Overtraining (3.2&times;) + synth&rdquo;, 2029 demand hits 5,033T vs. 3,475T supply (3,557T under R=15), crossing in 2028.</p>
+</div>
+</div></section>
+
+<!-- PART 5: TEST-TIME COMPUTE -->
+<section class="band" id="testtime"><div class="wrap two">
+<div>
+  <p class="part">Part 5 &middot; Scaling inference instead of pretraining</p>
+  <h2>Test-time compute: trading HBM bandwidth and seconds for accuracy</h2>
+  <p>Once public human text flattens pretraining gains, labs unlock a second axis: spend more compute <i>after</i> the user hits Enter. Instead of emitting a 200-token answer directly, reasoning models (OpenAI o1/o3, DeepSeek-R1) generate <b>2,000 to 16,000 hidden reasoning tokens</b> (<code>10&times;&ndash;80&times;</code> longer responses) or sample <code>K</code> parallel candidate rollouts checked by a verifier. Snell et al. (2024) and Brown et al. (2024, <i>Large Language Monkeys</i>) showed that on verifiable math and coding tasks, allocating <code>10&times;&ndash;100&times;</code> more inference compute to a smaller model often beats a 10&times; larger single-pass model.</p>
+  <p>Physically, test-time compute converts the <b>Memory Wall</b> from Part 1 and the <b>KV-Cache Wall</b> from Part 2 directly into per-query latency and dollar cost. Serving an active batch of <code>B = 32</code> users, each generated token moves two distinct pools of HBM bytes per user: your <code>1/B</code> share of model weights, plus <b>100% of your own growing KV cache</b>:</p>
+  <div class="eq">HBM Bytes / Query = K &times; T<sub>out</sub> &times; ( W<sub>bytes</sub> / B + (L<sub>prompt</sub> + &frac12; T<sub>out</sub>) &times; KV<sub>per_tok</sub> )</div>
+  <p>Watch the <code>T<sub>out</sub> &times; (L<sub>prompt</sub> + &frac12; T<sub>out</sub>)</code> term carefully. For a short 200-token reply on an 8B FP16 model (1&times; H100, <code>B = 32</code>, 1k prompt), amortized weights dominate (0.50 GB vs. 0.14 GB KV per token), finishing in <b>1.2 seconds</b> at <b>0.003&cent;/query</b>. Stretch the reasoning trace to <b>15,800 tokens</b> (16,000 total output, 80&times; longer): average KV cache per token swells to <b>1.18 GB</b>, rising to <b>70.2% of all HBM traffic</b>! Cost jumps <b>208&times;</b> (to 0.56&cent;) for an 80&times; token increase because total HBM traffic scales with <b>reasoning tokens &times; average KV-cache length</b>.</p>
+  <p>That creates a sharp engineering fork. An <b>8B model thinking for 2,000 tokens</b> (14.6 s, 0.032&cent;/query) costs roughly the same per query as a <b>70B model answering in one 200-token shot</b> (2.3 s, 0.020&cent;/query), trading 6&times; longer wall-clock wait for comparable verifiable-task accuracy. When low latency matters more than minimum cost, spawning <b>K parallel rollouts</b> keeps wall-clock time flat while multiplying KV memory and HBM bills linearly by <code>K</code>.</p>
+  <details class="aside">
+    <summary>Derivation: why latency and per-user GPU-seconds decouple cleanly in batched serving</summary>
+    <p>Across a saturated batch of <code>B</code> active users, one decode step moves <code>W<sub>bytes</sub> + B &times; L<sub>avg</sub> &times; KV<sub>per_tok</sub></code> bytes over aggregate HBM bandwidth <code>BW</code>. One user&rsquo;s wall-clock latency is <code>T<sub>out</sub> &times; (W<sub>bytes</sub> + B &times; L<sub>avg</sub> &times; KV<sub>per_tok</sub>) / BW</code>.</p>
+    <p>Divide that wall-clock latency by the <code>B</code> concurrent users sharing the GPU, and you get the exact GPU-seconds billed to one user: <code>T<sub>out</sub> &times; (W<sub>bytes</sub>/B + L<sub>avg</sub> &times; KV<sub>per_tok</sub>) / BW</code>. That is why lengthening one reasoning chain hurts twice: every extra token adds another decode step <i>and</i> widens the KV cache read on every step after it.</p>
+  </details>
+  <aside class="sidebar">
+    <p class="sb-k">Two test-time scaling levers (8B FP16, B=32)</p>
+    <dl>
+      <div class="sb-row"><dt>Longer chain (R = 0 &rarr; 15.8k)</dt><dd>Output grows 80&times;, KV share climbs 22% &rarr; 70%, latency jumps 1.2 s &rarr; 257 s, cost climbs 208&times;.</dd></div>
+      <div class="sb-row"><dt>Parallel Best-of-K (K = 1 &rarr; 8)</dt><dd>Latency stays flat (when batch slots exist), while HBM bytes, VRAM KV footprint, and $/query multiply 8&times;.</dd></div>
+      <div class="sb-row"><dt>Small + thinking vs. Big + fast</dt><dd>8B @ 2k tokens (0.032&cent;, 14.6 s) competes with 70B @ 200 tokens (0.020&cent;, 2.3 s) on verifiable tasks.</dd></div>
+    </dl>
+  </aside>
+</div>
+<div class="tool">
+  <h3 class="ttl">Test-Time Compute: Reasoning Tokens vs. Pretraining Scale</h3>
+  <div class="res"><span class="big" id="tBig">0.032&cent;</span><span class="tag ok" id="tTag">14.6 s wait (34% KV-cache HBM traffic)</span></div>
+  <p class="sub" id="tSub">8B FP16 generating 1,800 reasoning + 200 answer tokens (10&times; budget, K=1) uses 1.52 TB of HBM bandwidth per user vs. 2.3 s / 0.020&cent; for a single-pass 70B answer.</p>
+  <div class="fig t"><svg id="tSvg" role="img" aria-label="Log-scale chart showing query dollar cost climbing superlinearly alongside an illustrative verifiable-task accuracy curve as reasoning tokens scale from 1x to 80x, compared against a 70B single-pass baseline"></svg></div>
+  <div class="leg"><span><i style="background:var(--c2)"></i>Cost / query (&cent;, log)</span><span><i style="background:var(--c3)"></i>Verifiable accuracy proxy (%)</span><span><i style="background:var(--c1)"></i>70B single-pass baseline</span></div>
+  <div class="ctl"><label for="tReas">Reasoning tokens (R)</label><input id="tReas" type="range" min="0" max="15800" step="200" value="1800"><output id="tReasO">1,800 tok (10&times;)</output></div>
+  <div class="ctl"><label for="tK">Parallel rollouts (K)</label><input id="tK" type="range" min="1" max="16" step="1" value="1"><output id="tKO">1 trace</output></div>
+  <div class="pre">
+    <button type="button" id="tModBtn" aria-pressed="true">Model: 8B FP16 (1&times; H100)</button>
+    <button type="button" data-t="0,1,8">Instant 8B (1&times;)</button>
+    <button type="button" data-t="1800,1,8">8B + 10&times; think</button>
+    <button type="button" data-t="7800,1,8">8B + 40&times; think</button>
+    <button type="button" data-t="15800,1,8">8B + 80&times; (KV wall)</button>
+    <button type="button" data-t="1800,8,8">Best-of-8 parallel</button>
+    <button type="button" data-t="7800,1,70">70B + 40&times; think</button>
+  </div>
+  <dl class="kv" id="tKv"></dl>
+  <p class="note"><b>Toy assumptions:</b> Batched serving at <code>B = 32</code> active users, 1,000-token prompt, 200-token final answer + <code>R</code> reasoning tokens, 8&times; GQA FP16 (8B: 16 GB weights, 131 KB/tok KV on 1&times; H100 at $2.50/hr; 70B: 140 GB weights, 328 KB/tok KV on 4&times; H100 at $10.00/hr). HBM traffic, KV share, latency, and $/query are exact bandwidth physics. Verifiable-task accuracy proxy (<code>8B: 38 + 13.5 log<sub>10</sub>(budget)</code>, <code>70B: 54 + 10.5 log<sub>10</sub>(budget)</code>, capped at 92%) is an illustrative log-saturation curve inspired by Snell et al. (2024), not a universal benchmark law. <b>Check:</b> Click &ldquo;8B + 80&times; (KV wall)&rdquo; to watch KV-cache reads hit 70.2% of HBM traffic and push cost up 208&times; for 80&times; tokens.</p>
+</div>
+</div></section>
+
+<!-- CLOSING SYNTHESIS: THE BOTTOM LINE -->
+<section class="band alt" id="bottom-line"><div class="wrap">
+  <p class="part">Synthesis &middot; The bottom line</p>
+  <h2>Three bottlenecks, one chain of physics</h2>
+  <div class="bottom-box">
+    <p>A $30,000 GPU sits 99.7% idle during single-user word generation because HBM bytes per second (3,350 GB/s) starve its math units (989 TFLOPS) whenever each loaded weight does only 1 FLOP per byte. Continuous batching climbs that Roofline by sharing weights across users, only to hand the bottleneck straight to VRAM capacity once per-user KV caches explode across long contexts. Labs respond by overtraining smaller models past Chinchilla&rsquo;s 20 tokens/parameter, which slashes serving bills after ~266 million queries but pushes frontier pretraining directly into humanity&rsquo;s ~300-trillion-token public text ceiling. Spending compute at test time trades extra HBM traffic and wall-clock seconds for accuracy, pulling the constraint right back to bandwidth and KV length. Follow the byte-movement economics upstream into storage layouts in <a href="/by-the-numbers/data/">Data by the Numbers</a>, or downstream into megawatts, liquid cooling, and gigawatt clusters in <a href="/by-the-numbers/data-centers/">Data Centers by the Numbers</a>.</p>
+  </div>
+</div></section>
+
+<!-- PRACTICE -->
+<section class="band" id="practice"><div class="wrap">
+  <p class="part">Practice</p>
+  <h2>Five quick estimates</h2>
+  <p class="sub" style="margin-bottom:14px">Commit to an estimate first, then check your reasoning against the hardware and token constants above.</p>
+  <div class="grid3" id="pqGrid">
+    <div class="pq-card" data-ans="0">
+      <h3>1. An NVIDIA H100 SXM delivers 989 TFLOPS dense FP16 and 3,350 GB/s of HBM3 bandwidth. Where does batch=1 FP16 LLM decode (~1.0 FLOP/B) cap out on the Roofline?</h3>
+      <div class="pq-opts">
+        <button type="button" data-opt="0" aria-pressed="false">3.35 TFLOPS (0.34% of peak; 99.7% idle)</button>
+        <button type="button" data-opt="1" aria-pressed="false">33.5 TFLOPS (3.4% of peak)</button>
+        <button type="button" data-opt="2" aria-pressed="false">295 TFLOPS (29.8% of peak)</button>
+        <button type="button" data-opt="3" aria-pressed="false">989 TFLOPS (100% of peak)</button>
+      </div>
+      <div class="pq-actions"><button type="button" class="pq-check" disabled>Check answer</button></div>
+      <p class="pq-fb" hidden><strong class="verdict"></strong> Batch=1 FP16 decode reads 2 bytes per weight to perform 2 FLOPs (1.0 FLOP/B), far below the H100&rsquo;s 295.2 FLOP/B ridge point. At 3,350 GB/s, attainable compute caps at <code>3,350 &times; 1.0 / 1,000 = 3.35 TFLOPS</code>, leaving <b>99.66%</b> of tensor-core compute idle.</p>
+    </div>
+    <div class="pq-card" data-ans="2">
+      <h3>2. On a 70B FP16 transformer (80 layers, <code>d<sub>head</sub> = 128</code>), switching from classic 64-head MHA to 8&times; Grouped-Query Attention (8 KV heads) shrinks an 8,192-token KV cache from 21.5 GB per user down to what?</h3>
+      <div class="pq-opts">
+        <button type="button" data-opt="0" aria-pressed="false">10.7 GB per user (2&times; smaller)</button>
+        <button type="button" data-opt="1" aria-pressed="false">5.37 GB per user (4&times; smaller)</button>
+        <button type="button" data-opt="2" aria-pressed="false">2.68 GB per user (8&times; smaller)</button>
+        <button type="button" data-opt="3" aria-pressed="false">0.34 GB per user (64&times; smaller)</button>
+      </div>
+      <div class="pq-actions"><button type="button" class="pq-check" disabled>Check answer</button></div>
+      <p class="pq-fb" hidden><strong class="verdict"></strong> KV cache scales linearly with <code>n<sub>kv_heads</sub></code>: <code>2 &times; 80 &times; 8 &times; 128 &times; 2 B = 327,680 B/token</code>. Multiply by 8,192 tokens and you get <b>2.68 GB</b> (2.50 GiB) per user, an exact <b>8&times; reduction</b> that raises 4&times; H100 concurrency from 8 to 67 users.</p>
+    </div>
+    <div class="pq-card" data-ans="3">
+      <h3>3. Meta trained Llama 3 8B on 15 trillion tokens (<code>6 N D = 7.20 &times; 10<sup>23</sup></code> FLOPs), roughly 94&times; Chinchilla&rsquo;s 20 tokens/parameter. Why did Meta spend 22% MORE training FLOPs on an 8B model than Chinchilla spent on a 70B model?</h3>
+      <div class="pq-opts">
+        <button type="button" data-opt="0" aria-pressed="false">Because 8B models cannot run on H100 GPUs below 15T tokens</button>
+        <button type="button" data-opt="1" aria-pressed="false">Because Chinchilla&rsquo;s 6 N D formula fails below 10B parameters</button>
+        <button type="button" data-opt="2" aria-pressed="false">Because training FLOPs are 100&times; cheaper than storage</button>
+        <button type="button" data-opt="3" aria-pressed="false">Because serving 8B costs 8.75&times; less per token, breaking even in ~266M queries</button>
+      </div>
+      <div class="pq-actions"><button type="button" class="pq-check" disabled>Check answer</button></div>
+      <p class="pq-fb" hidden><strong class="verdict"></strong> Chinchilla minimizes pretraining cost alone. Because serving an 8B model requires 8.75&times; fewer FLOPs and HBM bytes per token than 70B, the extra ~$232k in upfront training compute breaks even after <b>~266 million queries</b> (at 1,000 tokens/query and a 4&times; inference MFU gap), saving millions over billions of queries.</p>
+    </div>
+    <div class="pq-card" data-ans="1">
+      <h3>4. According to Muennighoff et al. (2023) and Epoch AI (2024), roughly how many training epochs over humanity&rsquo;s public text match fresh tokens before diminishing returns steepen?</h3>
+      <div class="pq-opts">
+        <button type="button" data-opt="0" aria-pressed="false">1 epoch (any second pass immediately collapses loss)</button>
+        <button type="button" data-opt="1" aria-pressed="false">~4 epochs (near-lossless before exponential decay)</button>
+        <button type="button" data-opt="2" aria-pressed="false">~40 epochs (linear gains up to 10,000T tokens)</button>
+        <button type="button" data-opt="3" aria-pressed="false">Infinite epochs (repetition is equivalent to fresh text)</button>
+      </div>
+      <div class="pq-actions"><button type="button" class="pq-check" disabled>Check answer</button></div>
+      <p class="pq-fb" hidden><strong class="verdict"></strong> Muennighoff et al. (NeurIPS 2023) found up to <b>~4 epochs</b> matches fresh tokens before diminishing returns steepen (decaying toward an asymptote governed by <code>R<sub>D</sub>* &asymp; 15</code>). That one-time reuse multiplier keeps effective public human text near Epoch AI&rsquo;s ~300T median rather than yielding unbounded growth.</p>
+    </div>
+    <div class="pq-card" data-ans="2">
+      <h3>5. On an 8B FP16 model served at batch=32 (1k prompt), stretching a reply 80&times; from 200 tokens to 16,000 reasoning tokens raises per-query HBM cost by roughly how much?</h3>
+      <div class="pq-opts">
+        <button type="button" data-opt="0" aria-pressed="false">~10&times; (weight sharing absorbs long chains)</button>
+        <button type="button" data-opt="1" aria-pressed="false">~80&times; (strictly linear in output tokens)</button>
+        <button type="button" data-opt="2" aria-pressed="false">~208&times; (superlinear because KV-cache reads grow with length)</button>
+        <button type="button" data-opt="3" aria-pressed="false">~6,400&times; (pure quadratic from token 1)</button>
+      </div>
+      <div class="pq-actions"><button type="button" class="pq-check" disabled>Check answer</button></div>
+      <p class="pq-fb" hidden><strong class="verdict"></strong> Each output token reads both amortized weights (<code>W/B = 0.50 GB</code>) and the user&rsquo;s growing KV cache (<code>L<sub>avg</sub> &times; 131 KB</code>). At 200 tokens, KV is 22% of HBM traffic; at 16,000 tokens, average KV jumps to 1.18 GB/step (70% of traffic), multiplying total bytes read and query cost by <b>208&times;</b> for an 80&times; token increase.</p>
+    </div>
+  </div>
+</div></section>
+
+<!-- TIMELINE -->
+<section class="band alt" id="changed"><div class="wrap two">
+<div>
+  <p class="part">Timeline</p>
+  <h2>What changed</h2>
+  <p>Thirty years of hardware and AI scaling shifted the constraint from raw FLOPS to memory bandwidth, then to VRAM KV capacity, and now to human-authored tokens and test-time compute.</p>
+</div>
+<ol class="tl">
+  <li><b>1995</b><p><strong>Wulf &amp; McKee name the Memory Wall</strong>Demonstrates that processor arithmetic outpaces DRAM bandwidth every generation, turning byte movement into the primary speed limit.</p></li>
+  <li><b>2009</b><p><strong>Williams, Waterman &amp; Patterson publish the Roofline</strong>Formalizes the log-log ridge point separating memory-bandwidth-bound kernels from compute-bound kernels.</p></li>
+  <li><b>2017</b><p><strong>Attention Is All You Need</strong>Introduces the Transformer, replacing sequential RNN recurrence with parallel prefill matrix multiplies and autoregressive KV-cached decoding.</p></li>
+  <li><b>2020</b><p><strong>Kaplan et al. neural scaling laws &amp; NVIDIA A100</strong>Establishes predictable power-law loss curves in compute (<code>C &asymp; 6 N D</code>); A100 SXM pushes HBM2e to 2,039 GB/s (153 FLOP/B ridge).</p></li>
+  <li><b>2022</b><p><strong>Chinchilla, FlashAttention &amp; NVIDIA H100</strong>DeepMind sets the ~20 tokens/parameter compute-optimal rule; FlashAttention tiles attention in SRAM; H100 doubles the ridge to 295 FLOP/B (3,350 GB/s, 989 TF).</p></li>
+  <li><b>2023</b><p><strong>GQA, vLLM PagedAttention &amp; multi-epoch limits</strong>Grouped-Query Attention slashes KV caches 8&times;; PagedAttention eliminates VRAM fragmentation; Muennighoff et al. bound multi-epoch text reuse near ~4 lossless passes.</p></li>
+  <li><b>2024</b><p><strong>Llama 3 15T overtraining, Epoch AI 300T wall &amp; Snell test-time compute</strong>Llama 3 8B trains at 94&times; Chinchilla for cheap serving; Epoch AI bounds public human text at ~300T tokens; Shumailov et al. formalize recursive collapse; Snell et al. show test-time compute trading latency for scale; Blackwell B200 hits 8,000 GB/s HBM3e.</p></li>
+  <li><b>2025&ndash;26</b><p><strong>Reasoning models &amp; FP8/FP4 inference</strong>DeepSeek-R1 and frontier reasoning models normalize 10&times;&ndash;80&times; chain-of-thought token budgets while FP8/FP4 quantization and Mixture-of-Experts sparsity attack the decode memory wall.</p></li>
+</ol>
+</div></section>
+
+<!-- OPEN QUESTIONS -->
+<section class="band" id="open"><div class="wrap">
+  <p class="part">Open questions</p>
+  <h2>What the numbers still do not settle</h2>
+  <p class="sub" style="margin-bottom:14px">Hardware roadmaps and scaling laws pin down today&rsquo;s ceilings, but these six unresolved problems decide the next order of magnitude.</p>
+  <div class="cards">
+    <div class="card"><h3>Breaking the decode memory wall</h3><p>Even Blackwell B200 sits at a 281 FLOP/B ridge. Whether FP4 weights, sparse Mixture-of-Experts, speculative decoding, or wafer-scale SRAM chips break single-user decode latency by another 10&times; remains an open hardware race.</p></div>
+    <div class="card"><h3>Compressing or replacing the KV cache</h3><p>Multi-Head Latent Attention (DeepSeek-V2/V3), sliding-window hybrids, and state-space models shrink KV state dramatically. Whether sub-quadratic architectures match full attention on million-token retrieval without subtle recall drops is unsettled.</p></div>
+    <div class="card"><h3>Verified synthetic data beyond code and math</h3><p>Compilers, unit tests, and proof assistants give exact binary labels for synthetic traces. Scaling verification to open-ended science, medicine, and writing without reward hacking or tail collapse remains the central data problem.</p></div>
+    <div class="card"><h3>Test-time scaling ceilings</h3><p>Verifiable math accuracy climbs smoothly across 10&times;&ndash;100&times; reasoning tokens, yet KV-cache traffic grows quadratically with chain length. Where diminishing returns flatten out for real-world engineering tasks is still being measured.</p></div>
+    <div class="card"><h3>Multimodal video and sensor transfer</h3><p>Public human text caps near ~300T tokens, while video, audio, and physical sensor streams contain orders of magnitude more bits. How efficiently non-text tokens improve general symbolic reasoning is still empirically open.</p></div>
+    <div class="card"><h3>Power density vs. chip efficiency</h3><p>Moving from H100 (700 W) to Blackwell racks (120+ kW) shifts the bottleneck outside silicon to transformers, liquid cooling, and grid interconnects (explored in <a href="/by-the-numbers/data-centers/">Data Centers by the Numbers</a>).</p></div>
+  </div>
+</div></section>
+
+<!-- FURTHER READING -->
+<section class="band alt" id="reading"><div class="wrap">
+  <p class="part">Further reading</p>
+  <h2>Foundational papers and texts</h2>
+  <div class="books">
+    <p><b>John Hennessy &amp; David Patterson, <i>Computer Architecture: A Quantitative Approach</i> (Morgan Kaufmann, 6th ed.).</b> The quantitative reference for memory hierarchies, HBM bandwidth, the Roofline model, and domain-specific accelerators.</p>
+    <p><b>Samuel Williams, Andrew Waterman &amp; David Patterson, &ldquo;Roofline: An Insightful Visual Performance Model for Multicore Architectures&rdquo; (CACM, 2009).</b> The crisp 10-page paper that introduced operational intensity and the ridge point.</p>
+    <p><b>Jordan Hoffmann et al. (DeepMind), &ldquo;Training Compute-Optimal Large Language Models&rdquo; (2022).</b> The Chinchilla scaling study that overturned parameter-heavy pretraining and established the 20-tokens-per-parameter baseline.</p>
+    <p><b>Pablo Villalobos et al. (Epoch AI), &ldquo;Will we run out of data? Limits of LLM scaling based on human-generated data&rdquo; (ICML 2024).</b> The clearest quantitative audit of humanity&rsquo;s public text stock (~300T effective tokens) and crossing timelines.</p>
+    <p><b>Charlie Snell et al., &ldquo;Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters&rdquo; (2024).</b> Systematic analysis of verifier-guided search and iterative refinement against pretraining parameter scale.</p>
+    <p><b>Woosuk Kwon et al., &ldquo;Efficient Memory Management for Large Language Model Serving with PagedAttention&rdquo; (SOSP 2023).</b> The systems blueprint for vLLM, continuous batching, and virtual-memory KV-cache management.</p>
+  </div>
+</div></section>
+
+<!-- SOURCES -->
+<section class="band" id="sources"><div class="wrap">
+  <p class="part">Sources</p>
+  <h2>Primary data and references</h2>
+  <ol class="src">
+    <li><a href="https://doi.org/10.1145/216585.216588">Wulf &amp; McKee (1995), ACM SIGARCH CAN</a>, <i>Hitting the Memory Wall: Implications of the Obvious</i>.</li>
+    <li><a href="https://doi.org/10.1145/1498765.1498785">Williams, Waterman &amp; Patterson (2009), CACM</a>, <i>Roofline: An Insightful Visual Performance Model for Multicore Architectures</i>.</li>
+    <li><a href="https://www.nvidia.com/en-us/data-center/h100/">NVIDIA H100 Tensor Core GPU Specifications</a>, 3,350 GB/s HBM3 bandwidth, 80 GB VRAM, and 989 TFLOPS dense FP16/BF16 Tensor Core peak (1,979 TFLOPS with 2:4 sparsity).</li>
+    <li><a href="https://www.nvidia.com/en-us/data-center/technologies/blackwell-architecture/">NVIDIA Blackwell Architecture Technical Brief (B200)</a>, 8,000 GB/s HBM3e bandwidth and 2,250 TFLOPS dense FP16/BF16 Tensor Core peak.</li>
+    <li><a href="https://www.nvidia.com/en-us/data-center/a100/">NVIDIA A100 Tensor Core GPU Specifications</a>, 2,039 GB/s HBM2e bandwidth (80 GB SXM4) and 312 TFLOPS dense FP16/BF16 Tensor Core peak.</li>
+    <li><a href="https://www.apple.com/newsroom/2023/10/apple-unveils-m3-m3-pro-and-m3-max-the-most-advanced-chips-for-a-personal-computer/">Apple M3 Max Announcement (October 2023)</a>, 40-core GPU, up to 128 GB unified memory, and 400 GB/s memory bandwidth (~14 TFLOPS peak GPU compute).</li>
+    <li><a href="https://arxiv.org/abs/2001.08361">Kaplan et al. (OpenAI, 2020), arXiv:2001.08361</a>, <i>Scaling Laws for Neural Language Models</i> (<code>C &asymp; 6 N D</code> training FLOPs).</li>
+    <li><a href="https://arxiv.org/abs/2203.15556">Hoffmann et al. (DeepMind, 2022), arXiv:2203.15556</a>, <i>Training Compute-Optimal Large Language Models</i> (Chinchilla ~20 tokens/parameter law).</li>
+    <li><a href="https://arxiv.org/abs/2205.14135">Dao et al. (NeurIPS 2022), arXiv:2205.14135</a>, <i>FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness</i>.</li>
+    <li><a href="https://arxiv.org/abs/2305.13245">Ainslie et al. (EMNLP 2023), arXiv:2305.13245</a>, <i>GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints</i>.</li>
+    <li><a href="https://arxiv.org/abs/2309.06180">Kwon et al. (SOSP 2023), arXiv:2309.06180</a>, <i>Efficient Memory Management for Large Language Model Serving with PagedAttention</i> (vLLM).</li>
+    <li><a href="https://arxiv.org/abs/2407.21783">Meta AI (2024), arXiv:2407.21783</a>, <i>The Llama 3 Herd of Models</i> (15T token pretraining corpus, 8B and 70B architectures with 8&times; GQA).</li>
+    <li><a href="https://arxiv.org/abs/2412.19437">DeepSeek-AI (2024), arXiv:2412.19437</a>, <i>DeepSeek-V3 Technical Report</i> (14.8T tokens, 671B total / 37B active MoE, Multi-Head Latent Attention).</li>
+    <li><a href="https://arxiv.org/abs/2211.04325">Villalobos et al. (Epoch AI, ICML 2024), arXiv:2211.04325</a>, <i>Will we run out of data? Limits of LLM scaling based on human-generated data</i> (~300T median effective public text, 90% CI 100T&ndash;1,000T).</li>
+    <li><a href="https://arxiv.org/abs/2305.16264">Muennighoff et al. (NeurIPS 2023), arXiv:2305.16264</a>, <i>Scaling Data-Constrained Language Models</i> (~4 near-lossless epochs and multi-epoch decay <code>R<sub>D</sub>* &asymp; 15</code>).</li>
+    <li><a href="https://doi.org/10.1038/s41586-024-07566-y">Shumailov et al. (2024), Nature</a>, <i>AI models collapse when trained on recursively generated data</i>.</li>
+    <li><a href="https://arxiv.org/abs/2408.03314">Snell et al. (2024), arXiv:2408.03314</a>, <i>Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters</i>.</li>
+    <li><a href="https://arxiv.org/abs/2407.21787">Brown et al. (2024), arXiv:2407.21787</a>, <i>Large Language Monkeys: Scaling Inference Compute with Repeated Sampling</i>.</li>
+    <li><a href="https://arxiv.org/abs/2501.12948">DeepSeek-AI (2025), arXiv:2501.12948</a>, <i>DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning</i>.</li>
+  </ol>
+  <p class="verified">Last verified: December 9, 2026</p>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+  <p class="note" style="border-top:0;padding-top:0">Every tool on this page is a transparent hardware, memory, pricing, or scaling model with printed assumptions.</p>
+  <p class="more"><span class="grp">Music</span><a href="/by-the-numbers/chords/">Chords</a><a href="/by-the-numbers/rhythm/">Rhythm</a><a href="/by-the-numbers/blues/">Blues</a><a href="/by-the-numbers/jazz-harmony/">Jazz Harmony</a><a href="/by-the-numbers/synthesis/">Synthesis</a><a href="/by-the-numbers/midi/">MIDI</a><a href="/by-the-numbers/voice/">Voice</a><a href="/by-the-numbers/guitar-and-bass/">Guitar and Bass</a><span class="grp">Software</span><a href="/by-the-numbers/postgres/">Postgres</a><a href="/by-the-numbers/consensus/">Consensus</a><a href="/by-the-numbers/cryptography/">Cryptography</a><a href="/by-the-numbers/data/">Data</a><span class="grp">Infrastructure</span><a href="/by-the-numbers/the-grid/">The Grid</a><a href="/by-the-numbers/data-centers/">Data Centers</a><span class="grp">Earth</span><a href="/by-the-numbers/hurricanes/">Hurricanes</a><a href="/by-the-numbers/earthquakes/">Earthquakes</a><a href="/by-the-numbers/turbulence/">Turbulence</a><a href="/by-the-numbers/tides-and-tsunamis/">Tides and Tsunamis</a><span class="grp">Physics</span><a href="/by-the-numbers/magnets/">Magnets</a><a href="/by-the-numbers/time/">Time</a><a href="/by-the-numbers/gravity/">Gravity</a><span class="grp">Mathematics</span><a href="/by-the-numbers/queues/">Queues</a><a href="/by-the-numbers/randomness/">Randomness</a><a href="/by-the-numbers/riemann/">Riemann</a><a href="/by-the-numbers/symmetry/">Symmetry</a><a href="/by-the-numbers/game-theory/">Game Theory</a><a href="/by-the-numbers/p-vs-np/">P vs NP</a><a href="/by-the-numbers/information/">Information</a><span class="grp">Startups</span><a href="/by-the-numbers/founder-equity/">Founder Equity</a><a href="/by-the-numbers/venture-math/">Venture Math</a><span class="grp">Public Systems</span><a href="/by-the-numbers/housing/">Housing</a><a href="/by-the-numbers/homelessness/">Homelessness</a><a href="/by-the-numbers/water/">Water</a><a href="/by-the-numbers/healthcare-spending/">Healthcare Spending</a><a href="/by-the-numbers/traffic-and-routing/">Traffic and Routing</a></p>
+</div></section>
+</main>
+
+<footer class="site-foot gutter"><div class="wrap">
+  <p>&copy; 2026 Ashita AI</p>
+  <p><a href="https://github.com/ashita-ai" target="_blank" rel="noopener">GitHub</a> &middot; <a href="/contact/">Contact</a></p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=(x,d=0)=>Number(x).toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
+const kv=(el,rows)=>{el.innerHTML=rows.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')};
+const observe=(el,fn)=>{new ResizeObserver(()=>fn()).observe(el)};
+function chart(svg,o){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return null;
+  const m={l:o.ml??48,r:o.mr??16,t:o.mt??14,b:o.mb??28};
+  const X=x=>m.l+(x-o.x0)/(o.x1-o.x0)*(W-m.l-m.r);
+  const Y=y=>H-m.b-(y-o.y0)/(o.y1-o.y0)*(H-m.t-m.b);
+  let s='';
+  for(const v of (o.yt||[])){const y=Y(v).toFixed(1);s+=`<line class="g" x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}"/><text x="${m.l-6}" y="${+y+4}" text-anchor="end">${o.yl?o.yl(v):v}</text>`}
+  for(const v of (o.xt||[])){const x=X(v);const a=x>W-m.r-18?'end':x<m.l+14?'start':'middle';s+=`<text x="${x.toFixed(1)}" y="${H-m.b+18}" text-anchor="${a}">${o.xl?o.xl(v):v}</text>`}
+  return {W,H,X,Y,m,s};
+}
+const pth=(pts,X,Y)=>pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('');
+
+/* ---------- HERO: DECODE VS. PREFILL HARDWARE WALL ---------- */
+const hSvg=$('hSvg');
+const CHIPS={
+  h100:{nm:'NVIDIA H100 SXM',bw:3350,peak:989,vram:80,mem:'HBM3'},
+  b200:{nm:'NVIDIA B200',bw:8000,peak:2250,vram:192,mem:'HBM3e'},
+  a100:{nm:'NVIDIA A100 SXM',bw:2039,peak:312,vram:80,mem:'HBM2e'},
+  m3max:{nm:'Apple M3 Max',bw:400,peak:14,vram:128,mem:'Unified'}
+};
+const HMODES={
+  dec1:{lbl:'batch=1 FP16 decode',oi:1.0,batch:1},
+  dec16:{lbl:'batch=16 FP16 decode',oi:16.0,batch:16},
+  dec64:{lbl:'batch=64 FP16 decode',oi:64.0,batch:64},
+  prefill:{lbl:'512-token prompt prefill',oi:400.0,batch:512}
+};
+let hChip='h100',hMode='dec1';
+function drawHero(){
+  const ch=CHIPS[hChip],md=HMODES[hMode];
+  const ridge=(ch.peak*1000)/ch.bw;
+  const attTf=Math.min(ch.peak,(ch.bw*md.oi)/1000);
+  const compPct=(attTf/ch.peak)*100;
+  const idlePct=Math.max(0,100-compPct);
+  const bwUsed=(attTf*1000)/md.oi;
+  const bwPct=Math.min(100,(bwUsed/ch.bw)*100);
+  const isComputeBound=md.oi>=ridge;
+  // 70B FP16 weight-read throughput (per-user tok/s on this chip's BW/compute ceiling)
+  const tokPerUser=Math.min((ch.peak*1e12)/(2*70e9*md.batch),ch.bw/140);
+  const totToks=tokPerUser*md.batch;
+
+  $('hBig').textContent=compPct<10?compPct.toFixed(2)+'%':compPct.toFixed(1)+'%';
+  $('hLab').textContent=isComputeBound
+    ?`${ch.nm} compute active during ${md.lbl} (compute-bound; ${ch.mem} at ${bwPct.toFixed(1)}%)`
+    :`${ch.nm} compute active at ${md.lbl} (${idlePct.toFixed(2)}% idle; ${ch.mem} bus 100% pegged)`;
+  $('hSub').textContent=`${ch.nm} (${fmt(ch.bw)} GB/s ${ch.mem}, ${fmt(ch.peak)} TF FP16 dense, ridge ${ridge.toFixed(1)} FLOP/B): ${md.lbl} runs at ${md.oi.toFixed(0)} FLOP/B -> ${attTf<10?attTf.toFixed(2):fmt(attTf,0)} TF. 70B FP16 weight stream: ${tokPerUser.toFixed(1)} tok/s/user (${fmt(totToks,0)} tok/s total).`;
+
+  const W=hSvg.clientWidth||520,H=282,narrow=W<420;
+  const px=narrow?10:16,bwW=W-px*2;
+  let s='';
+  // Header strip inside blueprint
+  const hdrNm=narrow?(hChip==='h100'?'H100':hChip==='b200'?'B200':hChip==='a100'?'A100':'M3 Max'):ch.nm.toUpperCase();
+  s+=`<text x="${px}" y="18" style="fill:#8fb3e8;stroke:none;font:600 ${narrow?10:11.5}px JetBrains Mono,monospace">${hdrNm} &middot; RIDGE ${ridge.toFixed(0)} F/B</text>`;
+  s+=`<text x="${W-px}" y="18" text-anchor="end" style="fill:${isComputeBound?'#53c99b':'#f39c4b'};stroke:none;font:600 ${narrow?10:11.5}px JetBrains Mono,monospace">${isComputeBound?'COMPUTE BOUND':(narrow?'BW BOUND':'MEMORY-BW BOUND')}</text>`;
+
+  // Bar 1: Memory Bandwidth Saturation
+  const y1=46,bh=38;
+  const lbl1=narrow?`1. ${ch.mem} Bus`:`1. ${ch.mem} Memory Bus (${fmt(ch.bw)} GB/s ceiling)`;
+  const val1=narrow?`${bwPct.toFixed(0)}% (${fmt(bwUsed,0)} GB/s)`:`${bwPct.toFixed(1)}% used (${fmt(bwUsed,0)} GB/s)`;
+  s+=`<text x="${px}" y="${y1-8}" style="fill:#d6e0f0;stroke:none;font:600 ${narrow?10.5:12}px Inter,sans-serif">${lbl1}</text>`;
+  s+=`<text x="${W-px}" y="${y1-8}" text-anchor="end" style="fill:#53c99b;stroke:none;font:600 ${narrow?10.5:12}px JetBrains Mono,monospace">${val1}</text>`;
+  s+=`<rect x="${px}" y="${y1}" width="${bwW.toFixed(1)}" height="${bh}" rx="6" fill="#172438" stroke="#2c4466"/>`;
+  s+=`<rect x="${px}" y="${y1}" width="${Math.max(4,(bwPct/100)*bwW).toFixed(1)}" height="${bh}" rx="6" fill="#53c99b" opacity=".9"/>`;
+  s+=`<text x="${px+10}" y="${y1+24}" style="fill:#08121a;stroke:none;font:700 ${narrow?10.5:11.5}px JetBrains Mono,monospace">${bwPct>=99.5?'BUS SATURATED (100%)':bwPct.toFixed(0)+'% BUS LOAD'}</text>`;
+
+  // Bar 2: Tensor Core Compute Utilization
+  const y2=126;
+  const lbl2=narrow?`2. FP16 Cores (${fmt(ch.peak)} TF)`:`2. FP16 Tensor Cores (${fmt(ch.peak)} TF peak)`;
+  const val2=narrow?`${compPct<10?compPct.toFixed(2):compPct.toFixed(0)}% (${attTf<10?attTf.toFixed(2):fmt(attTf,0)} TF)`:`${compPct<10?compPct.toFixed(2):compPct.toFixed(1)}% active (${attTf<10?attTf.toFixed(2):fmt(attTf,0)} TF)`;
+  s+=`<text x="${px}" y="${y2-8}" style="fill:#d6e0f0;stroke:none;font:600 ${narrow?10.5:12}px Inter,sans-serif">${lbl2}</text>`;
+  s+=`<text x="${W-px}" y="${y2-8}" text-anchor="end" style="fill:#f39c4b;stroke:none;font:600 ${narrow?10.5:12}px JetBrains Mono,monospace">${val2}</text>`;
+  s+=`<rect x="${px}" y="${y2}" width="${bwW.toFixed(1)}" height="${bh}" rx="6" fill="#172438" stroke="#2c4466"/>`;
+  const actW=Math.max(3,(compPct/100)*bwW);
+  s+=`<rect x="${px}" y="${y2}" width="${actW.toFixed(1)}" height="${bh}" rx="${compPct>5?6:2}" fill="#f39c4b"/>`;
+  if(idlePct>18){
+    const idleMid=px+actW+(bwW-actW)/2;
+    s+=`<text x="${idleMid.toFixed(1)}" y="${y2+24}" text-anchor="middle" style="fill:#8ea4c4;stroke:none;font:600 ${narrow?10.5:12}px JetBrains Mono,monospace">${idlePct.toFixed(idlePct>99?2:1)}% SILICON IDLE</text>`;
+  }else{
+    s+=`<text x="${(px+bwW/2).toFixed(1)}" y="${y2+24}" text-anchor="middle" style="fill:#0b111c;stroke:none;font:700 ${narrow?11:12}px JetBrains Mono,monospace">100% COMPUTE ROOF HIT</text>`;
+  }
+
+  // Bottom mini readout strip: 4 chips compared at current workload
+  const y3=200,cardGap=narrow?6:8,cardW=(bwW-cardGap*3)/4;
+  s+=`<text x="${px}" y="${y3-8}" style="fill:#9eb0cc;stroke:none;font:500 ${narrow?9.5:11}px JetBrains Mono,monospace">${narrow?`ALL 4 CHIPS @ ${md.oi.toFixed(0)} F/B (UTIL &amp; 70B)`:`ALL 4 CHIPS AT ${md.oi.toFixed(0)} FLOP/B (COMPUTE % &amp; 70B FP16 RATE)`}</text>`;
+  ['h100','b200','a100','m3max'].forEach((k,idx)=>{
+    const c=CHIPS[k];
+    const tf=Math.min(c.peak,(c.bw*md.oi)/1000);
+    const pct=(tf/c.peak)*100;
+    const tps=Math.min((c.peak*1e12)/(2*70e9*md.batch),c.bw/140);
+    const cx=px+idx*(cardW+cardGap);
+    const sel=k===hChip;
+    s+=`<rect x="${cx.toFixed(1)}" y="${y3}" width="${cardW.toFixed(1)}" height="66" rx="7" fill="${sel?'#1a2d4a':'#0e1726'}" stroke="${sel?'#7baaf0':'#233550'}" stroke-width="${sel?1.8:1}"/>`;
+    const shortNm=k==='h100'?'H100':k==='b200'?'B200':k==='a100'?'A100':'M3 Max';
+    s+=`<text x="${(cx+8).toFixed(1)}" y="${y3+18}" style="fill:${sel?'#ffffff':'#a8b9d4'};stroke:none;font:600 ${narrow?10:11}px JetBrains Mono,monospace">${shortNm}</text>`;
+    s+=`<text x="${(cx+8).toFixed(1)}" y="${y3+38}" style="fill:${pct>=99?'#53c99b':'#f39c4b'};stroke:none;font:700 ${narrow?11.5:13}px JetBrains Mono,monospace">${pct<10?pct.toFixed(2):pct.toFixed(0)}%</text>`;
+    s+=`<text x="${(cx+8).toFixed(1)}" y="${y3+55}" style="fill:#93a8c7;stroke:none;font:500 ${narrow?9.5:10.5}px JetBrains Mono,monospace">${tps<10?tps.toFixed(1):tps.toFixed(0)} tok/s</text>`;
+  });
+  hSvg.innerHTML=s;
+}
+document.querySelectorAll('[data-hc]').forEach(b=>b.addEventListener('click',()=>{
+  hChip=b.dataset.hc;
+  document.querySelectorAll('[data-hc]').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
+  drawHero();
+}));
+document.querySelectorAll('[data-hm]').forEach(b=>b.addEventListener('click',()=>{
+  hMode=b.dataset.hm;
+  document.querySelectorAll('[data-hm]').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
+  drawHero();
+}));
+observe(hSvg,drawHero);drawHero();
+
+/* ---------- 1. MEMORY-BANDWIDTH ROOFLINE ---------- */
+const rSvg=$('rSvg');
+const REF_CHIPS=[
+  ['B200',8000,2250],
+  ['H100',3350,989],
+  ['A100',2039,312],
+  ['M3 Max',400,14]
+];
+const KERNELS=[
+  ['Vector Add',0.25,'var(--c2)'],
+  ['LLM Decode (b=1)',1.0,'var(--c5)'],
+  ['Dense GEMM',400,'var(--c3)']
+];
+function drawRoof(){
+  const bw=+$('rBw').value,peak=+$('rPeak').value,oiLog=+$('rOi').value;
+  const oi=Math.pow(10,oiLog);
+  $('rBwO').textContent=fmt(bw)+' GB/s';
+  $('rPeakO').textContent=fmt(peak)+' TF';
+  $('rOiO').textContent=(oi<10?oi.toFixed(1):fmt(oi))+' FLOP/B';
+  const ridge=(peak*1000)/bw;
+  const curTf=Math.min(peak,(bw*oi)/1000),curPct=(curTf/peak)*100;
+  const decTf=Math.min(peak,(bw*1.0)/1000),decPct=(decTf/peak)*100;
+  const gemmTf=Math.min(peak,(bw*400)/1000),gemmPct=(gemmTf/peak)*100;
+  $('rBig').textContent=(ridge<100?ridge.toFixed(1):fmt(ridge,ridge%1===0?0:1))+' FLOP/B';
+  $('rTag').textContent=oi<ridge?'your kernel is bandwidth-bound':'your kernel hits the compute roof';
+  $('rSub').textContent=`At ${fmt(bw)} GB/s memory and ${fmt(peak)} TF peak, your ${oi<10?oi.toFixed(1):fmt(oi)} FLOP/B kernel caps at ${curTf<10?curTf.toFixed(2):fmt(curTf,0)} TF (${curPct<10?curPct.toFixed(2):curPct.toFixed(1)}% of peak compute).`;
+  kv($('rKv'),[
+    ['Ridge point',ridge.toFixed(1)+' FLOP/B'],
+    ['Your kernel',`${curTf<10?curTf.toFixed(2):fmt(curTf,0)} TF (${curPct<10?curPct.toFixed(2):curPct.toFixed(1)}%)`],
+    ['Decode (b=1, FP16)',`${decTf.toFixed(2)} TF (${decPct.toFixed(2)}%)`],
+    ['Dense GEMM (400)',`${gemmTf<10?gemmTf.toFixed(1):fmt(gemmTf,0)} TF (${gemmPct.toFixed(0)}%)`]
+  ]);
+  const c=chart(rSvg,{
+    x0:-0.75,x1:3.0,y0:-1.1,y1:3.65,
+    xt:[0,1,2,3],xl:v=>v===0?'1 F/B':v===1?'10 F/B':v===2?'100 F/B':'1k F/B',
+    yt:[-1,0,1,2,3],yl:v=>v===-1?'0.1 TF':v===0?'1 TF':v===1?'10 TF':v===2?'100 TF':'1k TF',
+    ml:52,mr:16,mt:22,mb:28
+  });
+  if(!c)return;
+  const narrow=c.W<400;
+  let s=c.s;
+  // Subtle ghost comparison rooflines for the 4 reference chips
+  REF_CHIPS.forEach(([nm,gbw,gpk])=>{
+    const gpts=[];
+    for(let lx=-0.75;lx<=3.001;lx+=0.08){
+      const xOi=Math.pow(10,lx);
+      const tf=Math.min(gpk,(gbw*xOi)/1000);
+      gpts.push([lx,Math.max(-1.08,Math.log10(Math.max(0.08,tf)))]);
+    }
+    s+=`<path d="${pth(gpts,c.X,c.Y)}" fill="none" stroke="#c4cbd6" stroke-width="1.4" stroke-dasharray="4 3"/>`;
+    if(Math.abs(gbw-bw)>10||Math.abs(gpk-peak)>2){
+      const gy=c.Y(Math.log10(gpk));
+      s+=`<text x="${(c.W-c.m.r-2).toFixed(1)}" y="${(gy-4).toFixed(1)}" text-anchor="end" style="fill:#8690a0;font-size:9.5px">${nm}</text>`;
+    }
+  });
+  // Active chip roofline
+  const pts=[];
+  for(let lx=-0.75;lx<=3.001;lx+=0.04){
+    const xOi=Math.pow(10,lx);
+    const tf=Math.min(peak,(bw*xOi)/1000);
+    pts.push([lx,Math.max(-1.08,Math.log10(Math.max(0.08,tf)))]);
+  }
+  s+=`<path d="${pth(pts,c.X,c.Y)}" fill="none" stroke="var(--ink)" stroke-width="3"/>`;
+  const rx=Math.log10(ridge);
+  if(rx>-0.7&&rx<3){
+    const rXpx=c.X(rx);
+    s+=`<line x1="${rXpx.toFixed(1)}" x2="${rXpx.toFixed(1)}" y1="${c.Y(Math.log10(peak)).toFixed(1)}" y2="${c.Y(-1.1).toFixed(1)}" stroke="var(--accent)" stroke-dasharray="4 3"/>`;
+    const rRight=rx<=2.0;
+    s+=`<text x="${(rXpx+(rRight?6:-6)).toFixed(1)}" y="${(c.Y(-1.1)-7).toFixed(1)}" text-anchor="${rRight?'start':'end'}" class="k" style="fill:var(--navy-t);font-size:${narrow?10:11}px">Ridge: ${ridge<100?ridge.toFixed(0):fmt(ridge,0)}</text>`;
+  }
+  const kPts=KERNELS.map(([nm,kOi,col],idx)=>{
+    const tf=Math.min(peak,(bw*kOi)/1000);
+    const x=c.X(Math.log10(kOi)),y=c.Y(Math.max(-1.05,Math.log10(Math.max(0.09,tf))));
+    return {nm,kOi,col,idx,tf,x,y};
+  });
+  // Non-overlapping label placement across all 4 chips (H100, B200, A100, M3 Max)
+  const ly0=Math.min(c.H-c.m.b-6,kPts[0].y+15);
+  const ly1=Math.min(kPts[1].y-11,ly0-19);
+  const ly2=Math.max(c.m.t+11,kPts[2].y-11);
+  const kLys=[ly0,ly1,ly2];
+  kPts.forEach(({nm,kOi,col,idx,tf,x,y})=>{
+    s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.5" fill="${col}" stroke="#fff" stroke-width="1.5"/>`;
+    const lblNm=narrow?(idx===0?'Vec add':idx===1?'Decode b=1':'GEMM'):nm;
+    const anchor=idx===2?'end':'start';
+    const tx=idx===2?Math.min(c.W-c.m.r,x+8):x+8;
+    const tfStr=tf<1?tf.toFixed(2):tf<10?tf.toFixed(2):fmt(tf,0);
+    s+=`<text x="${tx.toFixed(1)}" y="${kLys[idx].toFixed(1)}" text-anchor="${anchor}" class="k" style="fill:${col};font-size:${narrow?10:11}px">${lblNm} (${tfStr} TF)</text>`;
+  });
+  // Movable user kernel marker
+  const ux=c.X(oiLog),uy=c.Y(Math.max(-1.05,Math.log10(Math.max(0.09,curTf))));
+  s+=`<circle cx="${ux.toFixed(1)}" cy="${uy.toFixed(1)}" r="8" fill="none" stroke="var(--c4)" stroke-width="2.4"/>`;
+  s+=`<circle cx="${ux.toFixed(1)}" cy="${uy.toFixed(1)}" r="3.5" fill="var(--c4)"/>`;
+  s+=`<text x="${c.m.l}" y="12" style="font-size:10.5px">${narrow?'Y: TFLOPS (log) vs. X: FLOP/B':'Y: attainable TFLOPS (log) vs. X: operational intensity (log)'}</text>`;
+  rSvg.innerHTML=s;
+}
+['rBw','rPeak','rOi'].forEach(id=>$(id).addEventListener('input',drawRoof));
+document.querySelectorAll('[data-r]').forEach(b=>b.addEventListener('click',()=>{
+  const[bw,pk,oi]=b.dataset.r.split(',');$('rBw').value=bw;$('rPeak').value=pk;$('rOi').value=oi;
+  document.querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
+  drawRoof();
+}));
+observe(rSvg,drawRoof);drawRoof();
+
+/* ---------- 2. BATCHING & KV-CACHE MEMORY WALL ---------- */
+const kSvg=$('kSvg');
+const CTX_VALS=[1024,2048,4096,8192,16384,32768,65536,131072];
+const CTX_LBLS=['1k tok','2k tok','4k tok','8k tok','16k tok','32k tok','64k tok','128k tok'];
+let kGqa=8,kFp8=false;
+function kvMetrics(B,ctx,gqa,fp8){
+  const vram=320,bw=13400,peakTf=fp8?7912:3956,bpe=fp8?1:2;
+  const wGb=70*bpe;
+  const nKv=64/gqa;
+  const kvPerTokB=2*80*nKv*128*bpe;
+  const kvPerUserGb=(kvPerTokB*ctx)/1e9;
+  const kvGb=B*kvPerUserGb;
+  const freeGb=vram-wGb-kvGb;
+  const maxB=Math.max(0,Math.floor((vram-wGb)/kvPerUserGb));
+  const stepBytesGb=wGb+kvGb;
+  const stepFlops=(2*70e9+4*80*64*128*ctx)*B;
+  const tStep=Math.max(stepBytesGb/bw,stepFlops/(peakTf*1e12));
+  const userTps=1/tStep,totTps=B/tStep;
+  const oi=(stepFlops/1e9)/stepBytesGb;
+  return {vram,wGb,kvPerUserGb,kvGb,freeGb,maxB,userTps,totTps,oi,oom:freeGb<0};
+}
+function drawKv(){
+  const B=+$('kBatch').value,cIdx=+$('kCtx').value;
+  const ctx=CTX_VALS[cIdx],ctxLbl=CTX_LBLS[cIdx];
+  $('kBatchO').textContent=B+(B===1?' user':' users');
+  $('kCtxO').textContent=ctxLbl;
+  const m=kvMetrics(B,ctx,kGqa,kFp8);
+  $('kBig').textContent=m.oom?'OOM!':fmt(m.totTps,0)+' tok/s';
+  if(m.oom){
+    $('kTag').textContent=`exceeds 320 GB by ${fmt(Math.abs(m.freeGb),1)} GB (max batch: ${m.maxB})`;
+    $('kTag').className='tag warn';
+  }else{
+    $('kTag').textContent=`${m.userTps.toFixed(1)} tok/s/user (${m.freeGb.toFixed(1)} GB HBM free)`;
+    $('kTag').className='tag ok';
+  }
+  $('kSub').textContent=`At batch=${B} and ${ctxLbl} (GQA ${kGqa}\u00d7, ${kFp8?'FP8':'FP16'}), ${m.wGb} GB weights + ${m.kvGb.toFixed(1)} GB KV cache = ${(m.wGb+m.kvGb).toFixed(1)} GB against 320 GB HBM3 (max concurrency: ${fmt(m.maxB)} users).`;
+  kv($('kKv'),[
+    ['Model weights',m.wGb+' GB ('+(kFp8?'FP8':'FP16')+')'],
+    ['KV cache total',m.kvGb.toFixed(1)+' GB ('+m.kvPerUserGb.toFixed(2)+' GB/user)'],
+    ['Max batch (OOM cap)',fmt(m.maxB)+' users'],
+    ['Decode intensity',m.oi.toFixed(1)+' FLOP/B ('+m.userTps.toFixed(1)+' tok/s/u)']
+  ]);
+
+  const W=kSvg.clientWidth||480,H=295,narrow=W<420;
+  let s='';
+  // TOP SECTION: VRAM Breakdown Stacked Bar (y = 14..70)
+  const bx=8,bwW=W-16,by=22,bh=24;
+  const totUsed=m.wGb+m.kvGb;
+  const scaleGb=Math.max(320,totUsed);
+  const wPx=(m.wGb/scaleGb)*bwW;
+  const kvPx=(m.kvGb/scaleGb)*bwW;
+  const capPx=(320/scaleGb)*bwW;
+  s+=`<text x="${bx}" y="14" class="k" style="font-size:${narrow?10.5:11.5}px">${narrow?'4&times; H100 VRAM (320 GB)':'4&times; H100 VRAM Breakdown (320 GB HBM3 budget)'}</text>`;
+  s+=`<text x="${W-bx}" y="14" text-anchor="end" class="k n" style="fill:${m.oom?'var(--crimson-t)':'var(--emerald-t)'};font-size:${narrow?10.5:11}px">${totUsed.toFixed(1)} / 320 GB${m.oom?' (OOM)':''}</text>`;
+  s+=`<rect x="${bx}" y="${by}" width="${bwW.toFixed(1)}" height="${bh}" rx="5" fill="#e6e9e2"/>`;
+  s+=`<rect x="${bx}" y="${by}" width="${wPx.toFixed(1)}" height="${bh}" rx="4" fill="var(--c1)"/>`;
+  s+=`<rect x="${(bx+wPx).toFixed(1)}" y="${by}" width="${kvPx.toFixed(1)}" height="${bh}" rx="3" fill="${m.oom?'var(--c6)':'var(--c2)'}"/>`;
+  if(m.oom){
+    s+=`<line x1="${(bx+capPx).toFixed(1)}" x2="${(bx+capPx).toFixed(1)}" y1="${by-4}" y2="${by+bh+4}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="3 2"/>`;
+    s+=`<text x="${Math.min(W-bx-4,bx+capPx+4).toFixed(1)}" y="${by+bh+14}" class="k" style="fill:var(--crimson-t);font-size:10px">320 GB limit</text>`;
+  }else if(m.freeGb>25){
+    s+=`<text x="${(bx+wPx+kvPx+6).toFixed(1)}" y="${by+16}" style="fill:var(--muted);font-size:10px">${m.freeGb.toFixed(0)} GB free</text>`;
+  }
+  s+=`<text x="${bx+5}" y="${by+16}" style="fill:#fff;stroke:none;font:600 10px JetBrains Mono,monospace">W ${m.wGb}G</text>`;
+  if(kvPx>42){
+    s+=`<text x="${(bx+wPx+5).toFixed(1)}" y="${by+16}" style="fill:#fff;stroke:none;font:600 10px JetBrains Mono,monospace">KV ${m.kvGb.toFixed(0)}G</text>`;
+  }
+
+  // BOTTOM SECTION: Dual-curve log-log chart (Batch 1..256 vs tok/s)
+  const ml=48,mr=16,mt=92,mb=28;
+  const x0=0,x1=Math.log10(256),y0=0.8,y1=4.5;
+  const X=x=>ml+(x-x0)/(x1-x0)*(W-ml-mr);
+  const Y=y=>H-mb-(y-y0)/(y1-y0)*(H-mt-mb);
+  s+=`<text x="${ml}" y="${mt-8}" style="font-size:10.5px">${narrow?'Throughput (tok/s) vs. Batch':'Total tok/s (blue) &amp; per-user tok/s (green) vs. Batch'}</text>`;
+  [1,2,3,4].forEach(v=>{
+    const yy=Y(v).toFixed(1);
+    const lbl=v===1?'10':v===2?'100':v===3?'1k':'10k';
+    s+=`<line class="g" x1="${ml}" x2="${W-mr}" y1="${yy}" y2="${yy}"/><text x="${ml-6}" y="${+yy+4}" text-anchor="end">${lbl}</text>`;
+  });
+  [1,4,16,64,256].forEach(b=>{
+    const xx=X(Math.log10(b));
+    const anc=b===1?'start':b===256?'end':'middle';
+    s+=`<text x="${xx.toFixed(1)}" y="${H-mb+18}" text-anchor="${anc}">B=${b}</text>`;
+  });
+
+  // Shaded OOM zone on right of maxB
+  if(m.maxB<256){
+    const xOom=X(Math.log10(Math.max(1,m.maxB)));
+    s+=`<rect x="${xOom.toFixed(1)}" y="${mt}" width="${Math.max(0,W-mr-xOom).toFixed(1)}" height="${(H-mt-mb).toFixed(1)}" fill="var(--c6)" opacity=".10"/>`;
+    s+=`<line x1="${xOom.toFixed(1)}" x2="${xOom.toFixed(1)}" y1="${mt}" y2="${H-mb}" stroke="var(--c6)" stroke-width="1.8" stroke-dasharray="4 3"/>`;
+    const oomRight=xOom<W-mr-72;
+    s+=`<text x="${(xOom+(oomRight?5:-5)).toFixed(1)}" y="${mt+13}" text-anchor="${oomRight?'start':'end'}" class="k" style="fill:var(--crimson-t);font-size:10px">OOM &gt; ${m.maxB}</text>`;
+  }
+
+  const ptsTot=[],ptsUsr=[];
+  for(let lx=0;lx<=x1+0.001;lx+=0.05){
+    const bb=Math.pow(10,Math.min(x1,lx));
+    const mm=kvMetrics(bb,ctx,kGqa,kFp8);
+    ptsTot.push([Math.min(x1,lx),Math.max(y0,Math.min(y1,Math.log10(mm.totTps)))]);
+    ptsUsr.push([Math.min(x1,lx),Math.max(y0,Math.min(y1,Math.log10(mm.userTps)))]);
+  }
+  s+=`<path d="${pth(ptsTot,X,Y)}" fill="none" stroke="var(--c1)" stroke-width="2.6"/>`;
+  s+=`<path d="${pth(ptsUsr,X,Y)}" fill="none" stroke="var(--c3)" stroke-width="2.4" stroke-dasharray="5 3"/>`;
+  // Active batch vertical marker + dots
+  const xCur=X(Math.log10(B));
+  const yTot=Y(Math.max(y0,Math.min(y1,Math.log10(m.totTps))));
+  const yUsr=Y(Math.max(y0,Math.min(y1,Math.log10(m.userTps))));
+  s+=`<line x1="${xCur.toFixed(1)}" x2="${xCur.toFixed(1)}" y1="${mt}" y2="${H-mb}" stroke="var(--muted)" stroke-dasharray="2 3"/>`;
+  s+=`<circle cx="${xCur.toFixed(1)}" cy="${yTot.toFixed(1)}" r="5.5" fill="${m.oom?'var(--c6)':'var(--c1)'}" stroke="#fff" stroke-width="1.5"/>`;
+  s+=`<circle cx="${xCur.toFixed(1)}" cy="${yUsr.toFixed(1)}" r="5" fill="var(--c3)" stroke="#fff" stroke-width="1.5"/>`;
+  kSvg.innerHTML=s;
+}
+['kBatch','kCtx'].forEach(id=>$(id).addEventListener('input',drawKv));
+document.querySelectorAll('[data-kg]').forEach(b=>b.addEventListener('click',()=>{
+  kGqa=+b.dataset.kg;
+  document.querySelectorAll('[data-kg]').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
+  drawKv();
+}));
+$('kPrecBtn').addEventListener('click',()=>{
+  kFp8=!kFp8;
+  $('kPrecBtn').setAttribute('aria-pressed',kFp8?'true':'false');
+  $('kPrecBtn').textContent=kFp8?'Precision: FP8 (1 B)':'Precision: FP16 (2 B)';
+  drawKv();
+});
+document.querySelectorAll('[data-kp]').forEach(b=>b.addEventListener('click',()=>{
+  const[ba,ci,gq,fp]=b.dataset.kp.split(',');
+  $('kBatch').value=ba;$('kCtx').value=ci;kGqa=+gq;kFp8=fp==='1';
+  document.querySelectorAll('[data-kg]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.kg===kGqa?'true':'false'));
+  $('kPrecBtn').setAttribute('aria-pressed',kFp8?'true':'false');
+  $('kPrecBtn').textContent=kFp8?'Precision: FP8 (1 B)':'Precision: FP16 (2 B)';
+  drawKv();
+}));
+observe(kSvg,drawKv);drawKv();
+
+/* ---------- 3. CHINCHILLA VS. INFERENCE-OPTIMAL OVERTRAINING ---------- */
+const cSvg=$('cSvg');
+function fmtQ(q){
+  if(q>=1e9)return (q/1e9).toFixed(q<1e10?2:1)+'B';
+  if(q>=1e6)return (q/1e6).toFixed(q<1e7?1:0)+'M';
+  return fmt(q,0);
+}
+function fmtUsd(d){
+  if(d>=1e6)return '$'+(d/1e6).toFixed(d<1e7?2:1)+'M';
+  if(d>=1e3)return '$'+fmt(d/1e3,0)+'k';
+  return '$'+fmt(d,0);
+}
+function drawChinchilla(){
+  const logQ=+$('cQ').value,toksQ=+$('cTok').value,d8T=+$('cD8').value,mfuGap=+$('cGap').value;
+  const Q=Math.pow(10,logQ);
+  const multCh=(d8T*1e12/8e9)/20;
+  $('cQO').textContent=fmtQ(Q)+' queries';
+  $('cTokO').textContent=fmt(toksQ)+' tok';
+  $('cD8O').textContent=`${d8T}T (${Math.round(multCh)}\u00d7)`;
+  $('cGapO').textContent=mfuGap.toFixed(1)+'\u00d7';
+
+  // Training FLOPs & dollar cost ($2.50/H100-hr @ 40% MFU -> 1.42416e18 FLOP/GPU-hr)
+  const flopPerHrTrain=989e12*0.40*3600;
+  const rate=2.50;
+  const cTrain70=6*70e9*1.4e12; // 5.88e23
+  const cTrain8=6*8e9*(d8T*1e12);
+  const usdTrain70=(cTrain70/flopPerHrTrain)*rate;
+  const usdTrain8=(cTrain8/flopPerHrTrain)*rate;
+
+  // Inference dollar cost per query (2 * N * toksQ FLOPs at 40% / mfuGap MFU)
+  const flopPerHrInf=flopPerHrTrain/mfuGap;
+  const usdPerQ70=(2*70e9*toksQ/flopPerHrInf)*rate;
+  const usdPerQ8=(2*8e9*toksQ/flopPerHrInf)*rate;
+
+  const tot70=usdTrain70+Q*usdPerQ70;
+  const tot8=usdTrain8+Q*usdPerQ8;
+  const qBe=(usdTrain8-usdTrain70)/(usdPerQ70-usdPerQ8);
+  const smallWins=tot8<=tot70;
+
+  if(qBe<=0){
+    $('cBig').textContent='Always 8B';
+    $('cTag').textContent='8B is cheaper even before query 1';
+    $('cTag').className='tag ok';
+  }else{
+    $('cBig').textContent=fmtQ(qBe)+' queries';
+    $('cTag').textContent=smallWins?`8B wins at ${fmtQ(Q)} queries (${(tot70/tot8).toFixed(1)}\u00d7 cheaper)`:`70B still ahead at ${fmtQ(Q)} queries`;
+    $('cTag').className='tag '+(smallWins?'ok':'warn');
+  }
+  $('cSub').textContent=`At ${fmtQ(Q)} queries (${fmt(toksQ)} tok/query, ${mfuGap.toFixed(1)}\u00d7 inference MFU gap): overtrained 8B (${d8T}T = ${Math.round(multCh)}\u00d7 Chinchilla) totals ${fmtUsd(tot8)} vs. ${fmtUsd(tot70)} for Chinchilla 70B.`;
+  kv($('cKv'),[
+    ['Upfront train (70B vs 8B)',`${fmtUsd(usdTrain70)} vs. ${fmtUsd(usdTrain8)}`],
+    ['Serving / 1M queries',`${fmtUsd(usdPerQ70*1e6)} vs. ${fmtUsd(usdPerQ8*1e6)}`],
+    ['Total at '+fmtQ(Q)+' q',`${fmtUsd(tot70)} vs. ${fmtUsd(tot8)}`],
+    ['Break-even volume',qBe<=0?'Immediate':fmtQ(qBe)+' queries']
+  ]);
+
+  const c=chart(cSvg,{
+    x0:7,x1:11,y0:5.5,y1:8.6,
+    xt:[7,8,9,10,11],xl:v=>v===7?'10M':v===8?'100M':v===9?'1B':v===10?'10B':'100B',
+    yt:[6,7,8],yl:v=>v===6?'$1M':v===7?'$10M':'$100M',
+    ml:52,mr:16,mt:22,mb:28
+  });
+  if(!c)return;
+  const narrow=c.W<400;
+  let s=c.s;
+  const pts70=[],pts8=[];
+  for(let lx=7;lx<=11.001;lx+=0.08){
+    const qq=Math.pow(10,lx);
+    const v70=usdTrain70+qq*usdPerQ70;
+    const v8=usdTrain8+qq*usdPerQ8;
+    pts70.push([lx,Math.max(5.52,Math.min(8.58,Math.log10(v70)))]);
+    pts8.push([lx,Math.max(5.52,Math.min(8.58,Math.log10(v8)))]);
+  }
+  if(qBe>0){
+    const lxBe=Math.log10(qBe);
+    if(lxBe>=7&&lxBe<=11){
+      const xBe=c.X(lxBe),yBe=c.Y(Math.max(5.52,Math.min(8.58,Math.log10(usdTrain70+qBe*usdPerQ70))));
+      s+=`<rect x="${xBe.toFixed(1)}" y="${c.m.t}" width="${(c.X(11)-xBe).toFixed(1)}" height="${(c.Y(5.5)-c.m.t).toFixed(1)}" fill="var(--c3)" opacity=".09"/>`;
+      s+=`<line x1="${xBe.toFixed(1)}" x2="${xBe.toFixed(1)}" y1="${c.m.t}" y2="${c.Y(5.5)}" stroke="var(--c3)" stroke-dasharray="4 3"/>`;
+      const rSide=lxBe<9.6;
+      s+=`<text x="${(xBe+(rSide?6:-6)).toFixed(1)}" y="${(c.m.t+13).toFixed(1)}" text-anchor="${rSide?'start':'end'}" class="k" style="fill:var(--emerald-t);font-size:10.5px">Break-even: ${fmtQ(qBe)}</text>`;
+      s+=`<circle cx="${xBe.toFixed(1)}" cy="${yBe.toFixed(1)}" r="5" fill="var(--c3)" stroke="#fff" stroke-width="1.5"/>`;
+    }
+  }
+  s+=`<path d="${pth(pts70,c.X,c.Y)}" fill="none" stroke="var(--c2)" stroke-width="2.6"/>`;
+  s+=`<path d="${pth(pts8,c.X,c.Y)}" fill="none" stroke="var(--c1)" stroke-width="2.8"/>`;
+  const xCur=c.X(logQ);
+  const y70=c.Y(Math.max(5.52,Math.min(8.58,Math.log10(tot70))));
+  const y8=c.Y(Math.max(5.52,Math.min(8.58,Math.log10(tot8))));
+  s+=`<line x1="${xCur.toFixed(1)}" x2="${xCur.toFixed(1)}" y1="${c.m.t}" y2="${c.Y(5.5)}" stroke="var(--muted)" stroke-dasharray="2 3"/>`;
+  s+=`<circle cx="${xCur.toFixed(1)}" cy="${y70.toFixed(1)}" r="5.5" fill="var(--c2)" stroke="#fff" stroke-width="1.5"/>`;
+  s+=`<circle cx="${xCur.toFixed(1)}" cy="${y8.toFixed(1)}" r="5.5" fill="var(--c1)" stroke="#fff" stroke-width="1.5"/>`;
+  s+=`<text x="${c.m.l}" y="12" style="font-size:10.5px">${narrow?'Y: lifecycle $ (log) vs. X: queries':'Y: total training + inference cost (log) vs. X: lifetime queries'}</text>`;
+  cSvg.innerHTML=s;
+}
+['cQ','cTok','cD8','cGap'].forEach(id=>$(id).addEventListener('input',drawChinchilla));
+document.querySelectorAll('[data-c]').forEach(b=>b.addEventListener('click',()=>{
+  const[q,t,d,g]=b.dataset.c.split(',');$('cQ').value=q;$('cTok').value=t;$('cD8').value=d;$('cGap').value=g;drawChinchilla();
+}));
+observe(cSvg,drawChinchilla);drawChinchilla();
+
+/* ---------- 4. HUMAN TEXT CEILING & MULTI-EPOCH DECAY ---------- */
+const aSvg=$('aSvg');
+let synOn=true,rdVal=3;
+function drawCorpus(){
+  const g=+$('aGrow').value,ep=+$('aEp').value,synRate=+$('aSynR').value;
+  $('aGrowO').textContent=g.toFixed(1)+'\u00d7/yr';
+  $('aEpO').textContent=ep+(ep===1?' epoch':' epochs');
+  $('aSynRO').textContent=synRate.toFixed(1)+'\u00d7/yr';
+  const mult=1+rdVal*(1-Math.exp(-(ep-1)/rdVal));
+  const ceilHuman=100*mult;
+  const demandAt=yr=>15*Math.pow(g,yr-2024);
+  const supplyAt=yr=>ceilHuman+(synOn?40*Math.pow(synRate,yr-2024):0);
+  let crossYr=null;
+  for(let yr=2024;yr<=2040;yr+=0.02){
+    if(demandAt(yr)>=supplyAt(yr)){crossYr=yr;break;}
+  }
+  const humanYr=2024+Math.log(ceilHuman/15)/Math.log(g);
+  const humanStr=humanYr>2035?'2035+':Math.round(humanYr).toString();
+  const crossStr=crossYr===null?'Outpaced':(crossYr>2035?'2035+':Math.round(crossYr).toString());
+  const d29=demandAt(2029),s29=supplyAt(2029);
+  $('aBig').textContent=crossStr;
+  $('aTag').textContent=crossYr===null?'modeled supply stays ahead of demand':(synOn?'demand overtakes human + synth':'projected human-only crossing');
+  $('aTag').className='tag '+(crossYr===null?'ok':'warn');
+  if(!synOn){
+    $('aSub').textContent=`At ${g.toFixed(1)}\u00d7/yr demand and ${ep}-epoch reuse (R=${rdVal}: ${mult.toFixed(2)}\u00d7 = ${fmt(ceilHuman)}T effective human tokens), demand crosses human supply around ${crossStr}.`;
+  }else if(crossYr!==null){
+    $('aSub').textContent=`Even with ${synRate.toFixed(1)}\u00d7/yr verified synthetic growth, ${g.toFixed(1)}\u00d7/yr demand overtakes supply around ${crossStr} (2029: ${fmt(d29)}T demand vs. ${fmt(s29)}T supply).`;
+  }else{
+    $('aSub').textContent=`With demand (${g.toFixed(1)}\u00d7/yr) below verified synthetic supply growth (${synRate.toFixed(1)}\u00d7/yr), supply stays ahead through 2040 (2029: ${fmt(d29)}T vs. ${fmt(s29)}T).`;
+  }
+  kv($('aKv'),[
+    ['Effective human pool',`${fmt(ceilHuman)}T (${mult.toFixed(2)}\u00d7)`],
+    ['Human-only crossing',humanStr],
+    ['2029 demand',fmt(d29)+'T'],
+    ['2029 total supply',fmt(s29)+'T']
+  ]);
+  const c=chart(aSvg,{x0:2022,x1:2032,y0:0,y1:4.2,xt:[2022,2024,2026,2028,2030,2032],xl:v=>String(v),yt:[0,1,2,3,4],yl:v=>v===0?'1T':v===1?'10T':v===2?'100T':v===3?'1Q':'10Q',ml:46,mt:18,mb:28});
+  if(!c)return;
+  const narrow=c.W<400;
+  let s=c.s;
+  // Epoch AI 90% CI band: 100T (2.0) to 1,000T (3.0)
+  s+=`<rect x="${c.X(2022).toFixed(1)}" y="${c.Y(3).toFixed(1)}" width="${(c.X(2032)-c.X(2022)).toFixed(1)}" height="${(c.Y(2)-c.Y(3)).toFixed(1)}" fill="var(--c2)" opacity=".10"/>`;
+  s+=`<text x="${(c.X(2032)-4).toFixed(1)}" y="${(c.Y(2)-5).toFixed(1)}" text-anchor="end" style="fill:var(--amber-t);font-size:9.5px">Epoch 90% CI (100T&ndash;1Q)</text>`;
+  const cy=c.Y(Math.min(4.1,Math.log10(ceilHuman)));
+  s+=`<line x1="${c.X(2022).toFixed(1)}" x2="${c.X(2032).toFixed(1)}" y1="${cy.toFixed(1)}" y2="${cy.toFixed(1)}" stroke="var(--c2)" stroke-width="2.2" stroke-dasharray="5 3"/>`;
+  const poolAbove=cy>c.m.t+22;
+  s+=`<text x="${(c.X(2022)+6).toFixed(1)}" y="${(cy+(poolAbove?-6:13)).toFixed(1)}" class="k" style="fill:var(--amber-t);font-size:${narrow?10:11}px">Human pool: ${fmt(ceilHuman)}T</text>`;
+  if(synOn){
+    const sPts=[];
+    for(let yr=2024;yr<=2032;yr+=0.25){
+      sPts.push([yr,Math.min(4.15,Math.log10(supplyAt(yr)))]);
+    }
+    s+=`<path d="${pth(sPts,c.X,c.Y)}" fill="none" stroke="var(--c3)" stroke-width="2.5" stroke-dasharray="6 3"/>`;
+  }
+  const dPts=[[2022,Math.log10(1.4)],[2023,Math.log10(4.5)]];
+  for(let yr=2024;yr<=2032;yr+=0.25){
+    dPts.push([yr,Math.min(4.15,Math.log10(demandAt(yr)))]);
+  }
+  s+=`<path d="${pth(dPts,c.X,c.Y)}" fill="none" stroke="var(--c4)" stroke-width="3"/>`;
+  if(crossYr!==null&&crossYr>=2024&&crossYr<=2032){
+    const cx=c.X(crossYr),yDot=c.Y(Math.min(4.15,Math.log10(demandAt(crossYr))));
+    s+=`<circle cx="${cx.toFixed(1)}" cy="${yDot.toFixed(1)}" r="6" fill="var(--c6)" stroke="#fff" stroke-width="1.5"/>`;
+    const lblRight=crossYr<2029.5;
+    const lblY=yDot<c.m.t+24?yDot+16:yDot-9;
+    s+=`<text x="${(cx+(lblRight?8:-8)).toFixed(1)}" y="${lblY.toFixed(1)}" text-anchor="${lblRight?'start':'end'}" class="k" style="fill:var(--crimson-t);font-size:10.5px">Cross: ${crossYr.toFixed(1)}</text>`;
+  }
+  aSvg.innerHTML=s;
+}
+['aGrow','aEp','aSynR'].forEach(id=>$(id).addEventListener('input',drawCorpus));
+$('aSynBtn').addEventListener('click',()=>{
+  synOn=!synOn;
+  $('aSynBtn').setAttribute('aria-pressed',synOn?'true':'false');
+  $('aSynBtn').textContent='Verified synthetic: '+(synOn?'ON':'OFF');
+  drawCorpus();
+});
+$('aRdBtn').addEventListener('click',()=>{
+  rdVal=rdVal===3?15:3;
+  $('aRdBtn').setAttribute('aria-pressed',rdVal===3?'true':'false');
+  $('aRdBtn').textContent=rdVal===3?'Reuse fit: Conservative (R=3)':'Reuse fit: Muennighoff (R=15)';
+  drawCorpus();
+});
+document.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>{
+  const[g,e,sr,sy,rd]=b.dataset.a.split(',');
+  $('aGrow').value=g;$('aEp').value=e;$('aSynR').value=sr;synOn=sy==='1';rdVal=+rd;
+  $('aSynBtn').setAttribute('aria-pressed',synOn?'true':'false');
+  $('aSynBtn').textContent='Verified synthetic: '+(synOn?'ON':'OFF');
+  $('aRdBtn').setAttribute('aria-pressed',rdVal===3?'true':'false');
+  $('aRdBtn').textContent=rdVal===3?'Reuse fit: Conservative (R=3)':'Reuse fit: Muennighoff (R=15)';
+  drawCorpus();
+}));
+observe(aSvg,drawCorpus);drawCorpus();
+
+/* ---------- 5. TEST-TIME COMPUTE LAB ---------- */
+const tSvg=$('tSvg');
+let tMod=8; // 8 or 70
+function ttMetrics(mod,R,K){
+  const B=32,Lp=1000,Tout=200+R;
+  const wGb=mod===8?16:140;
+  const kvB=mod===8?131072:327680; // 8x GQA FP16
+  const bw=mod===8?3350:13400; // 1x H100 vs 4x H100
+  const rateHr=mod===8?2.50:10.00;
+  const avgCtx=Lp+0.5*Tout;
+  const wPerTok=wGb/B;
+  const kvPerTok=(avgCtx*kvB)/1e9;
+  const totGbPerUser=K*Tout*(wPerTok+kvPerTok);
+  const avgStepS=(wGb+B*kvPerTok)/bw;
+  const latS=Tout*avgStepS; // parallel rollouts keep latency flat when batch slots exist
+  const costCents=((totGbPerUser/bw)/3600)*rateHr*100;
+  const kvShare=(kvPerTok/(wPerTok+kvPerTok))*100;
+  const budgetMult=(K*Tout)/200;
+  const accBase=mod===8?38:54;
+  const accSlope=mod===8?13.5:10.5;
+  const acc=Math.min(92,accBase+accSlope*Math.log10(Math.max(1,budgetMult)));
+  return {Tout,totGbPerUser,latS,costCents,kvShare,budgetMult,acc,peakKvGb:(K*(Lp+Tout)*kvB)/1e9};
+}
+function drawTestTime(){
+  const R=+$('tReas').value,K=+$('tK').value;
+  const m=ttMetrics(tMod,R,K);
+  const base70=ttMetrics(70,0,1);
+  const baseCur=ttMetrics(tMod,0,1);
+  $('tReasO').textContent=`${fmt(R)} tok (${((200+R)/200).toFixed(0)}\u00d7)`;
+  $('tKO').textContent=K+(K===1?' trace':' traces');
+  $('tBig').textContent=m.costCents<0.1?m.costCents.toFixed(3)+'\u00a2':m.costCents.toFixed(2)+'\u00a2';
+  const costMult=m.costCents/baseCur.costCents;
+  $('tTag').textContent=`${m.latS<10?m.latS.toFixed(1):fmt(m.latS,0)} s wait (${m.kvShare.toFixed(0)}% KV-cache traffic)`;
+  $('tTag').className='tag '+(m.kvShare>50?'warn':'ok');
+  $('tSub').textContent=`${tMod}B FP16 (${fmt(R)} reasoning + 200 answer tok, K=${K}): ${costMult.toFixed(0)}\u00d7 base cost for ${m.budgetMult.toFixed(0)}\u00d7 tokens (proxy accuracy ${m.acc.toFixed(0)}% vs. 70B single-pass ${base70.acc.toFixed(0)}% at ${base70.costCents.toFixed(3)}\u00a2).`;
+  kv($('tKv'),[
+    ['Cost / query',`${m.costCents<0.1?m.costCents.toFixed(3):m.costCents.toFixed(2)}\u00a2 (${costMult.toFixed(0)}\u00d7 base)`],
+    ['Wall-clock latency',m.latS<60?m.latS.toFixed(1)+' s':(m.latS/60).toFixed(1)+' min'],
+    ['KV share of HBM',`${m.kvShare.toFixed(1)}% (${m.peakKvGb.toFixed(2)} GB peak)`],
+    ['Proxy acc vs 70B 1-shot',`${m.acc.toFixed(0)}% vs. ${base70.acc.toFixed(0)}%`]
+  ]);
+
+  // Dual-axis SVG across reasoning budget Tout = 200..16,000 (log10(Tout/200) from 0 to log10(80)=1.903)
+  const W=tSvg.clientWidth||480,H=270,narrow=W<400;
+  const ml=52,mr=42,mt=24,mb=28;
+  const x0=0,x1=Math.log10(80); // 1x to 80x token multiplier
+  const yc0=-2.7,yc1=1.2; // log10(cents): 0.002c to 15c
+  const ya0=25,ya1=98; // proxy accuracy %
+  const X=x=>ml+(x-x0)/(x1-x0)*(W-ml-mr);
+  const Yc=y=>H-mb-(y-yc0)/(yc1-yc0)*(H-mt-mb);
+  const Ya=y=>H-mb-(y-ya0)/(ya1-ya0)*(H-mt-mb);
+  let s='';
+  // Left Y grid: cost in cents (log)
+  [-2,-1,0,1].forEach(v=>{
+    const yy=Yc(v).toFixed(1);
+    const lbl=v===-2?'0.01\u00a2':v===-1?'0.1\u00a2':v===0?'1\u00a2':'10\u00a2';
+    s+=`<line class="g" x1="${ml}" x2="${W-mr}" y1="${yy}" y2="${yy}"/><text x="${ml-6}" y="${+yy+4}" text-anchor="end" style="fill:var(--amber-t)">${lbl}</text>`;
+  });
+  // Right Y labels: accuracy %
+  [40,60,80].forEach(v=>{
+    const yy=Ya(v).toFixed(1);
+    s+=`<text x="${W-mr+6}" y="${+yy+4}" text-anchor="start" style="fill:var(--emerald-t)">${v}%</text>`;
+  });
+  // X ticks: 1x, 5x, 10x, 40x, 80x
+  [1,5,10,40,80].forEach(mult=>{
+    const xx=X(Math.log10(mult));
+    const anc=mult===1?'start':mult===80?'end':'middle';
+    s+=`<text x="${xx.toFixed(1)}" y="${H-mb+18}" text-anchor="${anc}">${mult}\u00d7</text>`;
+  });
+  // 70B single-pass accuracy reference line
+  const y70a=Ya(base70.acc);
+  s+=`<line x1="${ml}" x2="${W-mr}" y1="${y70a.toFixed(1)}" y2="${y70a.toFixed(1)}" stroke="var(--c1)" stroke-width="1.6" stroke-dasharray="5 3"/>`;
+  s+=`<text x="${ml+4}" y="${(y70a-5).toFixed(1)}" class="k" style="fill:var(--navy-t);font-size:10px">70B 1-shot proxy (${base70.acc.toFixed(0)}%, ${base70.costCents.toFixed(3)}\u00a2)</text>`;
+
+  const ptsCost=[],ptsAcc=[];
+  for(let lx=0;lx<=x1+0.001;lx+=0.05){
+    const mult=Math.pow(10,Math.min(x1,lx));
+    const rStep=Math.max(0,mult*200-200);
+    const mm=ttMetrics(tMod,rStep,K);
+    ptsCost.push([Math.min(x1,lx),Math.max(yc0,Math.min(yc1,Math.log10(Math.max(0.002,mm.costCents))))]);
+    ptsAcc.push([Math.min(x1,lx),Math.max(ya0,Math.min(ya1,mm.acc))]);
+  }
+  s+=`<path d="${pth(ptsCost,X,Yc)}" fill="none" stroke="var(--c2)" stroke-width="2.7"/>`;
+  s+=`<path d="${pth(ptsAcc,X,Ya)}" fill="none" stroke="var(--c3)" stroke-width="2.5" stroke-dasharray="6 3"/>`;
+
+  const curLx=Math.log10((200+R)/200);
+  const cx=X(curLx);
+  const cyC=Yc(Math.max(yc0,Math.min(yc1,Math.log10(Math.max(0.002,m.costCents)))));
+  const cyA=Ya(Math.max(ya0,Math.min(ya1,m.acc)));
+  s+=`<line x1="${cx.toFixed(1)}" x2="${cx.toFixed(1)}" y1="${mt}" y2="${H-mb}" stroke="var(--muted)" stroke-dasharray="2 3"/>`;
+  s+=`<circle cx="${cx.toFixed(1)}" cy="${cyC.toFixed(1)}" r="5.5" fill="var(--c2)" stroke="#fff" stroke-width="1.5"/>`;
+  s+=`<circle cx="${cx.toFixed(1)}" cy="${cyA.toFixed(1)}" r="5.5" fill="var(--c3)" stroke="#fff" stroke-width="1.5"/>`;
+  s+=`<text x="${ml}" y="12" style="font-size:10.5px">${narrow?'Left: cost (\u00a2) | Right: acc (%)':'Left: query cost (\u00a2, log) | Right: proxy accuracy (%) vs. token budget'}</text>`;
+  tSvg.innerHTML=s;
+}
+['tReas','tK'].forEach(id=>$(id).addEventListener('input',drawTestTime));
+$('tModBtn').addEventListener('click',()=>{
+  tMod=tMod===8?70:8;
+  $('tModBtn').textContent=tMod===8?'Model: 8B FP16 (1\u00d7 H100)':'Model: 70B FP16 (4\u00d7 H100)';
+  drawTestTime();
+});
+document.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',()=>{
+  const[r,k,m]=b.dataset.t.split(',');
+  $('tReas').value=r;$('tK').value=k;tMod=+m;
+  $('tModBtn').textContent=tMod===8?'Model: 8B FP16 (1\u00d7 H100)':'Model: 70B FP16 (4\u00d7 H100)';
+  drawTestTime();
+}));
+observe(tSvg,drawTestTime);drawTestTime();
+
+/* ---------- PRACTICE COMMIT-BEFORE-CHECKING QUIZ ---------- */
+document.querySelectorAll('#pqGrid .pq-card').forEach(card=>{
+  const ans=+card.dataset.ans;
+  const opts=[...card.querySelectorAll('[data-opt]')];
+  const checkBtn=card.querySelector('.pq-check');
+  const fb=card.querySelector('.pq-fb');
+  const verdict=card.querySelector('.verdict');
+  let chosen=null;
+  opts.forEach(btn=>btn.addEventListener('click',()=>{
+    chosen=+btn.dataset.opt;
+    opts.forEach(x=>x.setAttribute('aria-pressed',x===btn?'true':'false'));
+    checkBtn.disabled=false;
+    fb.hidden=true;
+  }));
+  checkBtn.addEventListener('click',()=>{
+    if(chosen===null)return;
+    const ok=chosen===ans;
+    verdict.textContent=ok?'Correct.':'Not quite.';
+    verdict.className='verdict '+(ok?'ok':'bad');
+    fb.hidden=false;
+  });
+});
+
+/* ---------- NAV SCROLL-SPY ---------- */
+const links=[...document.querySelectorAll('nav.toc a')];
+const navMap=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
+const navIO=new IntersectionObserver(es=>{
+  es.forEach(e=>{
+    if(e.isIntersecting){
+      links.forEach(a=>a.classList.remove('on'));
+      const a=navMap.get(e.target.id);
+      if(a)a.classList.add('on');
+    }
+  });
+},{rootMargin:'-35% 0px -55% 0px'});
+navMap.forEach((_,id)=>{const el=$(id);if(el)navIO.observe(el);});
+}
+</script>
+</body>
+</html>
