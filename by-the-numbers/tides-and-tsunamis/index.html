@@ -431,22 +431,23 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="sb-row"><dt>Megathrust</dt><dd>A giant ocean-trench fault where one tectonic plate dives under another and the upper plate snaps upward across hundreds of kilometers.</dd></div>
 <div class="sb-row"><dt>Seismic moment (M₀) &amp; Mw</dt><dd>M₀ measures a quake's physical punch: rock rigidity times fault area times slip. Moment magnitude (Mw) converts that vast number onto a logarithmic scale.</dd></div>
 <div class="sb-row"><dt>Rock rigidity (μ)</dt><dd>How stiff the rock is, measured in gigapascals (GPa). Soft trench sediment has low rigidity, so the same magnitude requires much larger slip.</dd></div>
-<div class="sb-row"><dt>Fault dip &amp; strike-slip</dt><dd>Dip is the fault's downward tilt angle from horizontal. Tilted faults lift the seabed; horizontal strike-slip faults (0° dip) slide sideways and lift almost no water.</dd></div>
+<div class="sb-row"><dt>Dip &amp; slip rake</dt><dd>Dip is the fault plane's tilt from horizontal; rake is slip direction on that plane (0° strike-slip, 90° thrust or normal). Steep strike-slip faults (~85° dip, 0° rake) slide sideways and lift almost no water.</dd></div>
 </dl>
 </aside>
-<p>The calculator beside you reveals the mechanics. An earthquake's seismic moment, which determines its moment magnitude (Mw), equals rock rigidity times fault area times slip. Soft trench sediment has roughly a quarter the rigidity of deep bedrock, so the same magnitude buys four times as much slip, and a shallow fault near the trench converts more of that motion into lifting the seafloor. By contrast, a large horizontal strike-slip earthquake can shake violently while displacing almost no water at all.</p>
+<p>The calculator reveals the mechanics. Seismic moment (which sets Mw) equals rock rigidity times fault area times slip. Soft trench sediment has roughly a quarter the rigidity of deep bedrock, so the same magnitude buys four times the slip, and thrust motion (90° rake) turns part of it into seafloor uplift. A steep strike-slip fault (near 85° dip, 0° rake) slides sideways, shaking violently while moving almost no water.</p>
 </div>
 <div class="tool" aria-live="polite">
 <h3>How much water does it move?</h3>
 <div class="res"><span class="big" id="q7Big"></span><span class="tag" id="q7Tag"></span></div>
 <div class="ctl"><label for="q7M">Magnitude (Mw)</label><input type="range" id="q7M" min="6.5" max="9.5" step="0.1" value="9.0"><output id="q7MO"></output></div>
 <div class="ctl"><label for="q7Mu">Rock rigidity</label><input type="range" id="q7Mu" min="8" max="60" step="1" value="40"><output id="q7MuO"></output></div>
-<div class="ctl"><label for="q7Dip">Fault dip</label><input type="range" id="q7Dip" min="0" max="45" step="1" value="10"><output id="q7DipO"></output></div>
-<div class="pre"><button type="button" data-q7="9.0,40,10">M9 megathrust</button><button type="button" data-q7="8.1,10,15">1896-style slow quake</button><button type="button" data-q7="8.1,40,10">Ordinary M8.1</button><button type="button" data-q7="7.8,40,0">M7.8 strike-slip</button></div>
+<div class="ctl"><label for="q7Dip">Fault dip</label><input type="range" id="q7Dip" min="0" max="90" step="1" value="10"><output id="q7DipO"></output></div>
+<div class="ctl"><label for="q7Rk">Slip rake</label><input type="range" id="q7Rk" min="0" max="90" step="1" value="90"><output id="q7RkO"></output></div>
+<div class="pre"><button type="button" data-q7="9.0,40,10,90">M9 megathrust</button><button type="button" data-q7="8.1,10,15,90">1896-style slow quake</button><button type="button" data-q7="8.1,40,10,90">Ordinary M8.1</button><button type="button" data-q7="7.8,40,85,0">M7.8 strike-slip</button></div>
 <div class="rows" id="q7Rows"></div>
 <p class="sub" style="margin-top:6px;font-size:13.5px">Bars on a log scale, 0.001 to 1,000 km³.</p>
 <div class="ms" id="q7Ms"></div>
-<p class="note">Toy assumptions: displaced seawater volume = (moment ÷ rigidity) × sin(dip), treating all vertical slip as uplift of the ocean above. Real ruptures also pull the seafloor down on the landward side, and soft sediment wedges can boost uplift, making this an upper-bound sketch accurate within a factor of a few. Moment comes from Mw = (log₁₀ M₀ − 9.1) ÷ 1.5. Reference volumes: Lituya Bay rockslide, about 30.6 million m³ (USGS); Lake Tahoe, about 39 trillion gallons, or 148 km³ (UC Davis).</p>
+<p class="note">Toy assumptions: displaced seawater volume = (moment ÷ rigidity) × sin(dip) × |sin(rake)|, treating all vertical slip as ocean uplift (0° rake is sideways strike-slip; 90° is pure thrust or normal dip-slip). Real ruptures also pull the seafloor down landward, and soft sediment wedges can boost uplift, making this an upper-bound sketch within a factor of a few. Moment uses Mw = (log₁₀ M₀ − 9.1) ÷ 1.5. References: Lituya Bay rockslide, 30.6 million m³ (USGS); Lake Tahoe, 148 km³ (UC Davis).</p>
 </div>
 </div></section>
 
@@ -1352,21 +1353,22 @@ function fmtPT(thUtc){
 
 /* ===== PART 7: HOW MUCH WATER DOES IT MOVE? ===== */
 {
-  const mEl=$('q7M'), muEl=$('q7Mu'), dipEl=$('q7Dip');
+  const mEl=$('q7M'), muEl=$('q7Mu'), dipEl=$('q7Dip'), rkEl=$('q7Rk');
   function draw(){
-    const mw=+mEl.value, mu=+muEl.value, dip=+dipEl.value;
+    const mw=+mEl.value, mu=+muEl.value, dip=+dipEl.value, rake=+rkEl.value;
     mEl.nextElementSibling.textContent=mw.toFixed(1);
     muEl.nextElementSibling.textContent=mu+' GPa';
     dipEl.nextElementSibling.textContent=dip+'°';
+    rkEl.nextElementSibling.textContent=rake===0?'0° strike':rake===90?'90° thrust':rake+'°';
     const M0=10**(1.5*mw+9.1); // N m
-    const volKm3=(M0/(mu*1e9))*Math.sin(dip*RAD)/1e9;
+    const volKm3=(M0/(mu*1e9))*Math.sin(dip*RAD)*Math.abs(Math.sin(rake*RAD))/1e9;
     // Rough Wells & Coppersmith scaling: log10(A_km2) ~ Mw - 4.0 -> M9 ~ 100,000 km2
     const areaKm2=10**(mw-4.0);
     const slipM=M0/(mu*1e9*areaKm2*1e6);
     const tahoe=volKm3/148;
     const vStr=volKm3<0.01?'~0 km³':volKm3<1?volKm3.toFixed(2)+' km³':volKm3<10?volKm3.toFixed(1)+' km³':fmt(Math.round(volKm3))+' km³';
     $('q7Big').textContent=vStr;
-    $('q7Tag').textContent=dip===0?'pure horizontal slip lifts almost no water':`of seawater lifted, about ${tahoe<0.05?tahoe.toFixed(3):tahoe<1?tahoe.toFixed(2):tahoe.toFixed(1)} Lake Tahoes`;
+    $('q7Tag').textContent=rake===0?`pure sideways slip lifts almost no water even on a ${dip}° fault`:dip===0?'flat horizontal slip lifts almost no water':`of seawater lifted, about ${tahoe<0.05?tahoe.toFixed(3):tahoe<1?tahoe.toFixed(2):tahoe.toFixed(1)} Lake Tahoes`;
     const bars=[
       ['This earthquake',volKm3,true],
       ['M9 megathrust, stiff rock',173,false],
@@ -1385,10 +1387,10 @@ function fmtPT(thUtc){
       [fmt(Math.round(areaKm2))+' km²','typical rupture area (rough scaling)']
     ]);
   }
-  [mEl,muEl,dipEl].forEach(el=>el.oninput=draw);
+  [mEl,muEl,dipEl,rkEl].forEach(el=>el.oninput=draw);
   document.querySelectorAll('[data-q7]').forEach(b=>b.onclick=()=>{
-    const [m,mu,d]=b.dataset.q7.split(',');
-    mEl.value=m; muEl.value=mu; dipEl.value=d; draw();
+    const [m,mu,d,rk]=b.dataset.q7.split(',');
+    mEl.value=m; muEl.value=mu; dipEl.value=d; rkEl.value=rk; draw();
   });
   draw();
 }
@@ -1734,7 +1736,7 @@ function fmtPT(thUtc){
     {q:'By Green\'s law, a 0.5 m tsunami moves from 4,000 m of water into 10 m of water. Roughly how tall does it grow before breaking?',
      opts:['About 2.2 m','About 20 m','About 200 m'],ok:0,
      why:'Height scales as h⁻¹/⁴. Depth drops 400-fold, and 400¹/⁴ ≈ 4.47, so 0.5 m × 4.47 ≈ 2.2 m.'},
-    {q:'Two M8.1 earthquakes have the same dip, but one ruptures soft trench sediment (10 GPa) and the other stiff rock (40 GPa). How much more water does the soft-sediment quake lift?',
+    {q:'Two M8.1 earthquakes have the same dip and rake, but one ruptures soft trench sediment (10 GPa) and the other stiff rock (40 GPa). How much more water does the soft-sediment quake lift?',
      opts:['The same amount','About twice as much','About four times as much'],ok:2,
      why:'Seismic moment M₀ = μ·A·slip is fixed by magnitude. Cutting rigidity μ to a quarter gives four times the slip, and roughly four times the displaced water.'}
   ];

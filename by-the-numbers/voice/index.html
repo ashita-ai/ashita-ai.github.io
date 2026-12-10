@@ -448,7 +448,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <h2>Auto-Tune</h2>
 <p>Antares released Auto-Tune in 1997, built by Andy Hildebrand around autocorrelation. As his patent notes, real-time pitch tracking rarely used autocorrelation because the arithmetic was too slow; Hildebrand bypassed that bottleneck by reusing most of the previous sum whenever a new sample arrived. He designed the plug-in to stay invisible, quietly nudging flat notes onto pitch, and later said he nearly left the instant-snap setting out.</p>
 <p>Then, in 1998, producers Mark Taylor and Brian Rawling dialed the retune speed to zero on Cher's "Believe". At zero, every note snaps onto the nearest scale pitch the instant it crosses a boundary, turning smooth human glides into crisp electronic stairsteps. Seven years later T-Pain turned that same zero-retune setting into his signature vocal instrument.</p>
-<p>The tool models retune speed as a time constant, the same decay math used for synthesizer envelopes in <a href="/by-the-numbers/synthesis/#envelopes">Synthesis</a>. Once a note drifts off key, the correction closes 63% of the error in one time constant and 95% in three. A singer's natural vibrato (the gentle pitch wobble, here 5.5 cycles per second, that gives held notes warmth) reverses direction roughly every 90 ms, so a 25 to 60 ms setting leaves 65% to 90% of the vibrato intact (with the −3 dB smoothing cutoff marking the wobble rate attenuated to 71%) while pulling slow drift back onto pitch. Studio plug-ins pair that speed knob with a Humanize control that relaxes correction further on sustained notes; set retune speed to zero and vibrato vanishes flat.</p>
+<p>The tool models retune speed as a time constant, the same decay math used for synthesizer envelopes in <a href="/by-the-numbers/synthesis/#envelopes">Synthesis</a>. Once a note drifts off key, the correction closes 63% of the error in one time constant and 95% in three. A singer's natural vibrato (the gentle pitch wobble, here 5.5 cycles per second, that gives held notes warmth) reverses direction roughly every 90 ms, so a 25 to 60 ms setting leaves 65% to 90% of the vibrato amplitude intact (the −3 dB smoothing cutoff marks the wobble rate cut to 71%) while pulling slow drift back onto pitch. Studio plug-ins pair that speed knob with a Humanize control that relaxes correction further on sustained notes; set retune speed to zero and vibrato vanishes flat.</p>
 </div>
 <div>
 <div class="tool">
@@ -1029,9 +1029,9 @@ function s7Take(){seed=(Math.random()*1e9)>>>0;const notes=[60,62,64,67,64,62,60
     const prev=k?idx[k-1][1]:m;const glide=u<0.06?(prev-m)*100*(1-u/0.06):0;const scoop=-(k?75:120)*(1-Math.exp(-u/0.02))*Math.exp(-u/0.09);
     const vib=30*Math.min(1,Math.max(0,(u-0.15)/0.2))*Math.sin(TAU*5.5*u);dv+=(gauss()*3-dv*0.05);drift+=dv*s7.dt*4;drift*=0.995;
     p[i]=m*100+glide+scoop+vib+clamp(drift,-30,30)+8}s7.inp=p;s7Correct()}
-function s7Correct(){const p=s7.inp,n=p.length,o=new Float64Array(n),sc=SC[s7.scale],a=s7.tau>0?1-Math.exp(-s7.dt/(s7.tau/1000)):1;let c=0,avg=p[0];
+function s7Correct(){const p=s7.inp,n=p.length,o=new Float64Array(n),sc=SC[s7.scale],tau=s7.tau/1000,E=tau>0?Math.exp(-s7.dt/tau):0,g=tau>0?(tau/s7.dt)*(1-E):0,w0=g-E,w1=1-g;let c=0,avg=p[0],ep=null;
   for(let i=0;i<n;i++){avg+=(p[i]-avg)*(1-Math.exp(-s7.dt/0.03));const m=avg/100;let best=0,bd=1e9;for(let o2=Math.floor(m)-13;o2<=Math.ceil(m)+13;o2++){if(!sc.includes(((o2%12)+12)%12))continue;const d=Math.abs(o2-m);if(d<bd){bd=d;best=o2}}
-    c+=a*((best*100-p[i])-c);o[i]=p[i]+c}s7.out=o}
+    const e=best*100-p[i];if(tau<=0)c=e;else{if(ep===null)ep=e;c=c*E+w0*ep+w1*e;ep=e}o[i]=p[i]+c}s7.out=o}
 const s7Err=arr=>{const sc=SC[s7.scale];let s=0,k=0;for(let i=0;i<arr.length;i++){if(!s7.mask[i])continue;const m=arr[i]/100;let bd=1e9;for(let o2=Math.floor(m)-1;o2<=Math.ceil(m)+1;o2++)if(sc.includes(((o2%12)+12)%12))bd=Math.min(bd,Math.abs(o2-m));s+=bd*100;k++}return s/k};
 fig('s7Svg',(W,H)=>{const l=40,r=8,t=10,b=24,pw=W-l-r,ph=H-t-b,lo=57.5,hi=68.5,X=tt=>l+pw*tt/s7.T,Y=c=>t+ph*(1-(c/100-lo)/(hi-lo));let s='';const sc=SC[s7.scale];
   for(let m=58;m<=68;m++){const on=sc.includes(m%12);s+=ln(l,Y(m*100),W-r,Y(m*100),on?'stroke:var(--c1);stroke-opacity:.55;stroke-width:1':'stroke:var(--line);stroke-dasharray:2 4');if(on||W>520)s+=tx(l-5,Y(m*100)+4,nn(m),'n','end',on?'':'opacity:.6')}
@@ -1039,10 +1039,10 @@ fig('s7Svg',(W,H)=>{const l=40,r=8,t=10,b=24,pw=W-l-r,ph=H-t-b,lo=57.5,hi=68.5,X
   const step=Math.max(1,Math.floor(s7.inp.length/pw/1.5));const pi=[],po=[];for(let i=0;i<s7.inp.length;i+=step){pi.push([X(i*s7.dt),Y(s7.inp[i])]);po.push([X(i*s7.dt),Y(s7.out[i])])}
   s+=path(pi,'stroke:var(--muted);stroke-width:1.6;stroke-opacity:.85')+path(po,'stroke:var(--c5);stroke-width:2.4');
   s+=`<line id="s7Head" y1="${t}" y2="${t+ph}" x1="0" x2="0" style="stroke:var(--ink);stroke-width:1.2;display:none"/>`;return s});
-function s7All(){s7Correct();const tau=s7.tau,ei=s7Err(s7.inp),eo=s7Err(s7.out),w=TAU*5.5*tau/1000,keep=tau>0?w/Math.hypot(1,w):0;
+function s7All(){s7Correct();const tau=s7.tau,ei=s7Err(s7.inp),eo=s7Err(s7.out);let keep=0;if(tau>0){const ts=tau/1000,E=Math.exp(-s7.dt/ts),g=(ts/s7.dt)*(1-E),th=TAU*5.5*s7.dt;keep=2*g*Math.sin(th/2)/Math.hypot(1-E*Math.cos(th),E*Math.sin(th))}
   $('s7Big').textContent=fmt(tau)+' ms';$('s7Tag').textContent=tau===0?'instant: the Believe setting':'retune time constant';
   $('s7Sub').textContent=`On held notes, the average distance from the nearest scale note is ${fmt(ei,0)} cents as sung and ${fmt(eo,0)} cents after. ${tau===0?'Every glide between notes has become a jump, and the vibrato is gone.':keep<0.5?'Fast enough to flatten most of the vibrato.':tau<150?(Math.round(eo)<Math.round(ei)?'Drift is pulled in, and most of the vibrato survives.':'Most of the vibrato survives, and held notes barely change.'):'Slow: scoops and drift come through largely untouched.'}`;
-  ms('s7Ms',[[fmt(keep*100,0)+'%','of the 5.5 Hz vibrato kept'],[fmt(3*tau)+' ms','to close 95% of a gap'],[tau?fmt(1000/(TAU*tau),1)+' Hz':'none','smoothing cutoff (−3 dB)']]);redraw('s7Svg')}
+  ms('s7Ms',[[fmt(keep*100,0)+'%','of 5.5 Hz vibrato amplitude kept'],[fmt(3*tau)+' ms','to close 95% of a gap'],[tau?fmt(1000/(TAU*tau),1)+' Hz':'none','smoothing cutoff (−3 dB)']]);redraw('s7Svg')}
 const s7u=bind('s7R',v=>{s7.tau=v;s7All()},v=>v+' ms');
 document.querySelectorAll('[data-scale]').forEach(b=>b.addEventListener('click',()=>{pressGroup('[data-scale]',b);s7.scale=b.dataset.scale;s7All()}));
 $('s7New').addEventListener('click',()=>{s7Take();s7All()});document.querySelector('[data-r]').addEventListener('click',()=>{$('s7R').value=0;s7u()});
