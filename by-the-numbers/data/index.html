@@ -221,6 +221,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
 @media(max-width:560px){.stats{grid-template-columns:minmax(0,1fr)}.ctl{grid-template-columns:minmax(0,1fr) 6.2em;gap:0 8px}.ctl label{grid-column:1/-1}.row,#gRows .row{grid-template-columns:minmax(0,1fr) auto}.row span{grid-column:1/-1}.tl li{grid-template-columns:minmax(0,1fr);gap:2px}.big{font-size:clamp(25px,7.5vw,34px)}}
 @media print{.toc{display:none}.band{break-inside:auto;padding-block:16px}.tool,.card{break-inside:avoid}}
 </style>
+<link rel="stylesheet" href="../guide.css">
 </head>
 <body>
 <header class="gutter"><div class="site-nav">
@@ -240,7 +241,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
     <div>
       <h1>Data by the Numbers: Why the Same 10 GB Costs $240 or 49 Cents to Read</h1>
       <p class="deck">Scan 10 GB on Amazon S3 200 times a day for 30 days. With 100,000 tiny files, our example makes 600,132,000 GET requests and costs <b>$240.05</b> in request fees. Compact the data into 100 files of 100 MB each and the same scans make 1,218,000 requests for <b>$0.49</b>. Would you pay $1 to rewrite the files?</p>
-  <p class="deck">Now try a cold archive. At two scans a month, a $1 rewrite takes about 13 months to pay for itself in GET savings. If the archive expires in a year, leave it alone.</p>
+      <p class="deck"><a href="#try-lakehouse">Compare the hot and cold partitions</a>. If the cold archive expires in a year and you read it twice a month, how many scans will you have to recover that dollar?</p>
     </div>
     <div class="stats">
       <div class="stat hot"><b>$240.05 vs. $0.49</b><span>Monthly S3 GET bill on the same 10 GB: 600,132,000 vs. 1,218,000 GETs across 6,000 scans</span></div>
@@ -296,55 +297,60 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
 <div>
   <p class="part">Part 1 &middot; Small-files tax &amp; compaction break-even</p>
   <h2>Why the same 10 GB costs $240.05 or $0.49 to read (and when to compact)</h2>
-  <p>Cloud object stores like Amazon S3 give nearly unlimited durability at $0.023/GB-month, but they are not POSIX filesystems. S3 has no atomic directory rename, and listing millions of objects with <code>LIST</code> calls ($0.005 per 1,000 calls, 1,000 keys per page) turns query planning into a multi-second crawl. Open lakehouse formats like <b>Apache Iceberg</b> and <b>Delta Lake</b> (Armbrust et al., VLDB 2020) solve directory listing with an immutable metadata tree beside Parquet data files: one atomic catalog pointer swaps to a new <code>metadata.json</code>, which points to a <b>Manifest List</b> (<code>.avro</code>) and <b>Manifest Files</b> (<code>.avro</code>) holding per-column min/max bounds.</p>
-  <p>Metadata trees do not repeal S3&rsquo;s per-request billing when streaming ingestion writes <b>small files</b>. In AWS us-east-1, S3 Standard charges <b>$0.005 per 1,000 PUTs</b> and <b>$0.0004 per 1,000 GETs</b>, with <b>~100&ndash;200 ms first-byte latency</b> per object. Per <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/optimizing-performance.html">AWS S3 performance guidance</a>, a single partitioned prefix supports <b>at least 11,000 GET/HEAD requests per second</b> (and 3,500 PUT/COPY/POST/DELETE per second), with automatic partitioning scaling further across prefixes.</p>
-  <p>Now run the exact bill for scanning <b>10 GB</b> 200 times a day for 30 days (<code>6,000</code> scans/month). Storing 10 GB costs <b>$0.23/month</b> either way:</p>
+<div class="experiment-links"><a class="experiment-link" href="#try-lakehouse">Test how retention changes S3 compaction savings</a></div>
+  <p>How does your query engine know which files to read? An <a href="https://iceberg.apache.org/spec/">Apache Iceberg v2</a> reader follows the table metadata to a snapshot&rsquo;s manifest list. The manifests identify the files in that snapshot and can carry column bounds that let the reader skip files. A <a href="https://github.com/delta-io/delta/blob/master/PROTOCOL.md#checkpoints">Delta Lake</a> reader reconstructs the file set from the transaction log, starting from a suitable checkpoint when one exists.</p>
+  <p>Both formats let you find the files without walking the whole data directory. You still pay for every request to read them. In AWS us-east-1, S3 Standard charges <b>$0.005 per 1,000 PUTs</b> and <b>$0.0004 per 1,000 GETs</b>, with <b>~100&ndash;200 ms first-byte latency</b> per object. Per <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/optimizing-performance.html">AWS S3 performance guidance</a>, a single partitioned prefix supports <b>at least 11,000 GET/HEAD requests per second</b> (and 3,500 PUT/COPY/POST/DELETE per second), with automatic partitioning scaling further across prefixes.</p>
+  <p>Suppose you scan <b>10 GB</b> 200 times a day for 30 days. Storing it costs <b>$0.23/month</b> either way. For this Iceberg example, assume a fresh read of the metadata file and manifest list on each scan, plus one manifest per 5,000 files. Your engine&rsquo;s caching and range reads can change these counts.</p>
   <ul>
-    <li><b>100,000 tiny 100 KB files:</b> Each scan issues <code>100,000</code> data GETs plus <code>22</code> Iceberg manifest GETs (<code>100,022</code> GETs/scan). Across 6,000 scans, that fires <b>600,132,000 S3 GET requests</b> costing <b>$240.05/month</b>: an API bill <b>1,044&times; larger than storage</b>.</li>
-    <li><b>100 compacted 100 MB files:</b> Each scan issues <code>200</code> GETs (Parquet footer + column-chunk range read per file) plus <code>3</code> manifest GETs (<code>203</code> GETs/scan). Across 6,000 scans, requests drop to <b>1,218,000 GETs</b> and <b>$0.49/month</b>: a <b>490&times; bill drop</b> (493&times; unrounded) on the exact same 10 GB.</li>
+    <li><b>100,000 tiny 100 KB files:</b> Each scan issues <code>100,000</code> data GETs plus <code>22</code> metadata GETs (<code>100,022</code> GETs/scan). Across 6,000 scans, that fires <b>600,132,000 S3 GET requests</b> costing <b>$240.05/month</b>: an API bill <b>1,044&times; larger than storage</b>.</li>
+    <li><b>100 compacted 100 MB files:</b> Each scan issues <code>200</code> GETs (Parquet footer + column-chunk range read per file) plus <code>3</code> metadata GETs (<code>203</code> GETs/scan). Across 6,000 scans, requests drop to <b>1,218,000 GETs</b> and <b>$0.49/month</b>: a <b>490&times; bill drop</b> (493&times; unrounded) on the exact same 10 GB.</li>
     <li><b>What if requests and transfers overlap?</b> At 11,000 GET/s, 100,022 requests take 9.1 seconds of request capacity. Moving 10 GB takes 4.0 seconds at 2.5 GB/s. Do those jobs in sequence and you get 13.1 seconds. Overlap them perfectly and the slower one sets the pace at 9.1 seconds. Both estimates give the same GET bill. Measure actual scan times with your client and concurrency.</li>
   </ul>
   <div class="eq">GET bill ($) = Requests &times; $0.0004 &divide; 1,000 &nbsp; | &nbsp; Break-even scans = &lceil;Rewrite $ &divide; GET saving / scan&rceil;</div>
-  <p>Compacting is not free, either: a Spark, DuckDB, or Trino rewrite job burns compute and S3 PUTs to merge files. On 10 GB of 100 KB files, compacting to 100 MB saves <code>99,819</code> GETs per full scan, or <b>$0.0399 per scan (~$0.04/scan)</b>. If one rewrite costs <b>$1.00</b>, the break-even is <code>&lceil;$1.00 / $0.03993&rceil; = 26 full scans</code> on GET savings alone. A hot partition scanned 200 times/day pays back compaction in <b>3.1 hours</b>. A cold archival partition scanned <b>2 times/month</b> takes <b>13.0 months</b> to break even and only spends $0.08/month in GETs: skip compaction and leave it alone.</p>
+  <p>Compacting saves <code>99,819</code> GETs per scan, worth <b>$0.0399276</b>. A $1 rewrite needs <b>26 full scans</b> to pay for itself. Rounding to four cents too early gives you the wrong answer. After 25 scans, you&rsquo;re still a fraction of a cent short.</p>
+  <p>At 200 scans a day, that takes about 3.1 hours. At two scans a month, the same rewrite takes 13 months. If the archive expires in a year, those 24 scans save only $0.96. Check your query history and retention policy before scheduling the rewrite.</p>
   <details class="aside">
     <summary>Derivation: how a 10-second streaming micro-batch creates 864,000 files per day</summary>
     <p>Imagine an ingestion pipeline writing Kafka events into a lakehouse table partitioned by 100 tenant buckets, committing one micro-batch every 10 seconds to keep freshness low. Each 10-second commit touches up to 100 partitions, producing <code>100 files &times; 8,640 commits/day = 864,000 new files every 24 hours</code>.</p>
-    <p>At AWS S3 Standard PUT pricing ($0.005/1,000), writing those tiny files costs <code>$4.32/day ($130/month)</code> in PUTs alone, and scanning one week of uncompacted history requires opening 6 million objects. Production lakehouses solve this by buffering writes in a low-latency write-ahead tier (or S3 Express One Zone / Kafka) and running asynchronous compaction (<code>rewrite_data_files</code> in Iceberg or <code>OPTIMIZE</code> in Delta Lake) into the <b>64 MB&ndash;256 MB</b> sweet spot.</p>
+    <p>At AWS S3 Standard PUT pricing ($0.005/1,000), writing those tiny files costs <code>$4.32/day ($130/month)</code> in PUTs alone, and scanning one week of uncompacted history requires opening 6 million objects. Production lakehouses solve this by buffering writes in a low-latency write-ahead tier (or S3 Express One Zone / Kafka) and running asynchronous compaction (<code>rewrite_data_files</code> in Iceberg or <code>OPTIMIZE</code> in Delta Lake) into larger files. Try <b>64 MB&ndash;256 MB</b> as a starting range and measure how your queries perform.</p>
   </details>
   <aside class="sidebar">
-    <p class="sb-k">Iceberg 4-level metadata tree</p>
+    <p class="sb-k">How an Iceberg v2 reader finds files</p>
     <dl>
       <div class="sb-row"><dt>1. Catalog pointer</dt><dd>Single atomic CAS swap (Glue, Nessie, Polaris, JDBC) mapping table name to latest <code>metadata.json</code>.</dd></div>
       <div class="sb-row"><dt>2. Table metadata (.json)</dt><dd>Schema evolution history, partition specs, sort orders, and snapshot log.</dd></div>
       <div class="sb-row"><dt>3. Manifest list (.avro)</dt><dd>One per snapshot; holds partition min/max summaries to prune whole manifests.</dd></div>
-      <div class="sb-row"><dt>4. Manifest files (.avro)</dt><dd>List Parquet data/delete files with per-column min/max bounds for file-level pruning.</dd></div>
+      <div class="sb-row"><dt>4. Manifest files (.avro)</dt><dd>Identify data or delete files and may include lower and upper bounds for columns.</dd></div>
     </dl>
   </aside>
 </div>
-<div class="tool">
+<div id="try-lakehouse" class="tool">
   <h3 class="ttl">Small-files bill &amp; compaction break-even calculator</h3>
-  <div class="res"><span class="big" id="lBig">$240.05/mo</span><span class="tag warn" id="lTag">600,132,000 GETs/mo (1,044&times; storage)</span></div>
-  <p class="sub" id="lSub">Scanning 10 GB across 100,000 files (100 KB avg) 6,000 times/mo fires 600,132,000 GETs ($240.05/mo) vs. 1,218,000 GETs ($0.49/mo) at 100 MB.</p>
-  <div class="verdict-box warn" id="lVerdict">
-    <b>Verdict: Compact immediately (26-scan break-even, pays back in 3.1 hrs)</b>
-    Saving $0.0399/scan on 6,000 scans/mo recovers a $1.00 rewrite right away.
-    <span class="mono">600,132,000 GETs &times; $0.0004 / 1,000 = $240.05/mo</span>
-  </div>
-  <div class="fig t"><svg id="lSvg" role="img" aria-label="Log-log chart showing query scan time and monthly S3 GET API cost dropping sharply as average Parquet file size increases from 10 KB to 1 GB"></svg></div>
-  <div class="leg"><span><i style="background:var(--c2)"></i>Serialized scan estimate (s)</span><span><i style="background:var(--c1)"></i>Monthly S3 GET cost ($)</span><span><i style="background:var(--c3)"></i>64&ndash;256 MB sweet spot</span></div>
-  <div class="ctl"><label for="lGb">Partition scanned (GB)</label><input id="lGb" type="range" min="1" max="500" step="1" value="10"><output id="lGbO">10 GB</output></div>
-  <div class="ctl"><label for="lFile">Avg file size (log)</label><input id="lFile" type="range" min="1" max="6" step="0.25" value="2"><output id="lFileO">100 KB</output></div>
-  <div class="ctl"><label for="lScans">Full scans / month</label><input id="lScans" type="range" min="0" max="16" step="1" value="13"><output id="lScansO">6,000 /mo</output></div>
-  <div class="ctl"><label for="lRate">Observed GET/s throughput</label><input id="lRate" type="range" min="1000" max="50000" step="500" value="11000"><output id="lRateO">11,000 /s</output></div>
-  <div class="ctl"><label for="lRew">Rewrite / compaction cost</label><input id="lRew" type="range" min="0.1" max="20" step="0.1" value="1.0"><output id="lRewO">$1.00</output></div>
   <div class="pre">
     <button type="button" data-l="10,2,13,11000,1.0">Hot partition (200 scans/day)</button>
     <button type="button" data-l="10,2,1,11000,1.0">Cold partition (2 scans/mo)</button>
     <button type="button" data-l="10,5,13,11000,1.0">Compacted target (100 MB)</button>
     <button type="button" data-l="10,2,13,1000,1.0">Low concurrency (1,000 GET/s)</button>
   </div>
+  <div class="ctl"><label for="lScans">Full scans / month</label><input id="lScans" type="range" min="0" max="16" step="1" value="13"><output id="lScansO">6,000 /mo</output></div>
+  <div class="ctl"><label for="lMonths">Months until expiry</label><input id="lMonths" type="range" min="1" max="60" step="1" value="12"><output id="lMonthsO">12 mo</output></div>
+  <div class="res"><span class="big" id="lBig">$240.05/mo</span><span class="tag warn" id="lTag">600,132,000 GETs/mo (1,044&times; storage)</span></div>
+  <p class="sub" id="lSub">Scanning 10 GB across 100,000 files (100 KB avg) 6,000 times/mo fires 600,132,000 GETs ($240.05/mo) vs. 1,218,000 GETs ($0.49/mo) at 100 MB.</p>
+  <div class="verdict-box ok" id="lVerdict" aria-live="polite">
+    <b>The rewrite pays off after 26 scans (3.1 hrs).</b>
+    With 72,000 scans left, you save $2,873.79 after the $1 rewrite.
+    <span class="mono">600,132,000 GETs &times; $0.0004 / 1,000 = $240.05/mo</span>
+  </div>
+  <div class="fig t"><svg id="lSvg" role="img" aria-label="Log-log chart showing query scan time and monthly S3 GET API cost dropping sharply as average Parquet file size increases from 10 KB to 1 GB"></svg></div>
+  <div class="leg"><span><i style="background:var(--c2)"></i>Serialized scan estimate (s)</span><span><i style="background:var(--c1)"></i>Monthly S3 GET cost ($)</span><span><i style="background:var(--c3)"></i>64&ndash;256 MB sweet spot</span></div>
+  <div class="ctl"><label for="lGb">Partition scanned (GB)</label><input id="lGb" type="range" min="1" max="500" step="1" value="10"><output id="lGbO">10 GB</output></div>
+  <div class="ctl"><label for="lFile">Avg file size (log)</label><input id="lFile" type="range" min="1" max="6" step="0.25" value="2"><output id="lFileO">100 KB</output></div>
+  <div class="ctl"><label for="lRate">Observed GET/s throughput</label><input id="lRate" type="range" min="1000" max="50000" step="500" value="11000"><output id="lRateO">11,000 /s</output></div>
+  <div class="ctl"><label for="lRew">Rewrite / compaction cost</label><input id="lRew" type="range" min="0.1" max="20" step="0.1" value="1.0"><output id="lRewO">$1.00</output></div>
   <dl class="kv" id="lKv"></dl>
-  <p class="note"><b>Toy assumptions:</b> AWS S3 Standard us-east-1 pricing ($0.023/GB-mo storage, $0.0004/1,000 GETs). Files &le; 512 KB fetch in 1 GET; larger files use 2 GETs (Parquet footer + column-chunk range read) plus Iceberg manifests (2 + ceil(files/5,000)). Open time divides GETs/scan by your observed GET/s throughput (default 11,000 GET/s, AWS&rsquo;s documented minimum per partitioned prefix); data transfer runs up to 2.5 GB/s across active workers, with an illustrative monolith fanout/pruning penalty above 256 MB. Break-even compares GET savings against compacting to 100 MB files. <b>Check:</b> Click &ldquo;Cold partition (2 scans/mo)&rdquo; to watch the exact same 10 GB flip from &ldquo;Compact immediately&rdquo; to &ldquo;Skip compaction.&rdquo;</p>
+  <p class="note">Try the cold partition. Move expiry from 12 to 13 months and watch the decision change. Each preset starts with a year left.</p>
+  <p class="note">This model uses S3 Standard prices in us-east-1 ($0.023/GB-month and $0.0004 per 1,000 GETs). Each scan reads each file in one GET up to 512 KB or two GETs above that size. It adds two metadata reads and one manifest per 5,000 files. The timing estimate adds request time to transfer time at up to 2.5 GB/s, with an illustrative slowdown above 256 MB per file. The decision compares GET fees through expiry against a single rewrite to 100 MB files. Include compute and PUTs in your rewrite cost.</p>
+<a class="experiment-back" href="#lakehouse">Read the explanation</a>
 </div>
 </div></section>
 
@@ -353,6 +359,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
 <div>
   <p class="part">Part 2 &middot; Columnar projection &amp; row-group pruning</p>
   <h2>Skipping 99% of bytes on the same table: Parquet + zone maps</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-columnar">Estimate how much Parquet can skip</a></div>
   <p>Compaction fixes how many HTTP requests it takes to open your table. The next lever is refusing to read bytes your query never asked for. Transactional engines like <a href="/by-the-numbers/postgres/">Postgres</a> pack all columns of a single record onto one 8 KiB heap page so looking up or updating one customer takes one disk read. Analytical queries invert that access pattern: they touch 3 columns out of 100 across 500 million rows, often filtered to last week&rsquo;s timestamps or one region.</p>
   <p>Store a 100-column table row by row (CSV, JSON, or a row heap), and <code>SUM(revenue) GROUP BY country</code> drags 97 irrelevant columns through NVMe and CPU cache. Transposing into <b>columnar files</b> (Apache Parquet on disk, Apache Arrow in RAM) stacks three multiplicative I/O cuts:</p>
   <ul>
@@ -376,7 +383,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
     </dl>
   </aside>
 </div>
-<div class="tool">
+<div id="try-columnar" class="tool">
   <h3 class="ttl">Storage I/O &amp; zone-map pruning: Row heap vs. Parquet</h3>
   <div class="res"><span class="big" id="cBig">200&times;</span><span class="tag">less data read from storage</span></div>
   <p class="sub" id="cSub">Querying 3 of 100 columns on a 1,000 GB raw table (100% row groups scanned) reads 1,000 GB in row format vs. 5.0 GB in compressed Parquet (6&times; compression).</p>
@@ -393,6 +400,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
   </div>
   <dl class="kv" id="cKv"></dl>
   <p class="note"><b>Toy assumptions:</b> Equal-width columns on a 1,000 GB uncompressed row table scanned at 5 GB/s NVMe throughput. Measures storage bytes read; end-to-end query latency also includes decompression, predicate evaluation, and aggregation CPU time. <b>Check:</b> Set columns queried to 3, width 100, compression 6&times;, and row groups 10%: <code>1,000 &times; (3/100) &times; 0.10 / 6 = 0.50 GB</code> (2,000&times; I/O reduction).</p>
+<a class="experiment-back" href="#columnar">Read the explanation</a>
 </div>
 </div></section>
 
@@ -401,6 +409,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
 <div>
   <p class="part">Part 3 &middot; Live Parquet column encoder</p>
   <h2>Why homogeneous columns compress 5&times;&ndash;30&times; before Zstd even runs</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-encoding">Encode a column and compare sizes</a></div>
   <p>Once column pruning drops irrelevant fields, encoding shrinks the bytes that remain on the wire. Columnar compression is not magic; it is the direct payoff of putting values of the same data type and statistical distribution next to each other. In a row-oriented file, an 8-byte Unix timestamp sits beside a 20-byte email string, a 2-byte country code, and an 8-byte price. A general-purpose byte compressor sees high-entropy alternating patterns and struggles to find repeating structures across wide rows.</p>
   <p>Inside a Parquet column chunk, every value shares one physical type. Before applying a generic block compressor like <b>Zstandard (RFC 8878)</b> or Snappy, Parquet runs lightweight, CPU-friendly encodings defined in <code>Encodings.md</code> that strip redundancy directly at the value level:</p>
   <ul>
@@ -425,7 +434,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
     </dl>
   </aside>
 </div>
-<div class="tool">
+<div id="try-encoding" class="tool">
   <h3 class="ttl">Live in-browser column encoder (1,024 rows)</h3>
   <div class="res"><span class="big" id="eBig">26&times;</span><span class="tag ok" id="eTag">RLE_DICTIONARY Hybrid wins</span></div>
   <p class="sub" id="eSub">Live encoding of 1,024 rows shrinks raw PLAIN bytes step by step using exact Parquet dictionary, delta miniblock, and RLE bit-packing rules.</p>
@@ -443,6 +452,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
   <pre class="codebox" id="ePreview"></pre>
   <dl class="kv" id="eKv"></dl>
   <p class="note"><b>Toy assumptions:</b> Exact byte counts computed live in JavaScript on 1,024 deterministic rows (8 miniblocks of 128 values) using Parquet <code>PLAIN</code> (4 B length prefix for strings, 8 B for INT64), <code>RLE_DICTIONARY</code>, <code>DELTA_BINARY_PACKED</code> (block min-delta + miniblock bit-width), and Parquet RLE/bit-pack hybrid headers. The final Zstd bar combines an exact Shannon byte-entropy calculation on string/dictionary bytes with an empirical bit-packed outer-codec factor plus an 18 B Zstd frame header. <b>Check:</b> Toggle Sort ON for HTTP statuses and watch RLE collapse 1,024 rows into 6 runs.</p>
+<a class="experiment-back" href="#encoding">Read the explanation</a>
 </div>
 </div></section>
 
@@ -451,6 +461,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
 <div>
   <p class="part">Part 4 &middot; Single-node NVMe vs. distributed cluster</p>
   <h2>Why &ldquo;Big Data&rdquo; shrank back onto one machine</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-single">Compare one NVMe server with a cluster</a></div>
   <p>Once your 10 GB dataset is compacted into 100 MB Parquet files and pruned down to the columns you need, ask whether you need a cluster at all. Reading 10 GB on one local NVMe box at a conservative <b>10 GB/s</b> sustained scan takes roughly <b>1.0 second</b>, while a 16-node cluster paying an illustrative <b>1.5-second</b> startup tax has not finished planning. In 2006, a datacenter server held 16 GB of RAM, four cores, and 100 MB/s SAS disks, so 500 GB demanded a Hadoop cluster. Twenty years later, one cloud instance packs <b>128+ cores, 1 TB+ of DDR5 RAM, and 12+ GB/s peak local PCIe Gen5 NVMe</b>.</p>
   <p>Meanwhile, warehouse telemetry shows most analytical queries are small. Founding Google BigQuery engineer Jordan Tigani reported that roughly <b>90% of BigQuery queries processed under 100 MB</b> among customers spending over $1,000/year. AWS and TU Munich&rsquo;s fleet study of Amazon Redshift (<i>Why TPC Is Not Enough</i>, VLDB 2024) found a <b>~100 ms median query runtime</b> and strongly long-tailed table sizes; in Amazon&rsquo;s public 0.1% <i>Redset</i> sample, median scans sit at 39 MB (provisioned) and 96 MB (serverless) across all queries, rising to 135 MB and 2,646 MB for uncached, non-aborted SELECTs with positive scan bytes (AWS cautions the 0.1% sample cannot establish fleet-wide rates).</p>
   <p>Distributed clusters pay a fixed coordination tax on every query: distributed planning, scheduling, worker warm-up, serialization, and result gathering. Below the crossover size, spreading a scan across 16 nodes makes it <b>slower</b> than running an embedded vectorized engine like <b>DuckDB</b> (Raasveldt &amp; M&uuml;hleisen, SIGMOD 2019), <b>Polars</b>, or <b>Meta Velox</b> (Pedreira et al., VLDB 2022) on one machine. Using illustrative benchmark rates of <code>BW<sub>node</sub> = 10 GB/s</code> sustained (below 12+ GB/s raw Gen5 peaks) vs. <code>T<sub>coord</sub> = 1.5 s</code> and <code>BW<sub>eff</sub> = 5 GB/s/node</code>, one box beats a 16-node cluster up to <b>17.1 GB</b>, and beats even an infinitely large cluster below <b>15.0 GB</b>:</p>
@@ -471,7 +482,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
     </dl>
   </aside>
 </div>
-<div class="tool">
+<div id="try-single" class="tool">
   <h3 class="ttl">Single NVMe node vs. distributed cluster</h3>
   <div class="res"><span class="big" id="sBig">2.8 s</span><span class="tag" id="sTag">16-node cluster wins (vs. 10.0 s single node; crossover 17.1 GB)</span></div>
   <p class="sub" id="sSub">At 100 GB scanned, a 16-node cluster (2.8 s) beats one 10 GB/s node (10.0 s). Below 17.1 GB, one box wins (infinite-node floor: 15.0 GB).</p>
@@ -489,6 +500,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
   </div>
   <dl class="kv" id="sKv"></dl>
   <p class="note"><b>Toy assumptions:</b> Illustrative pure-scan benchmark (no cross-node shuffle): one local NVMe node at 5 ms startup and a conservative 10 GB/s sustained scan (below 12+ GB/s PCIe Gen5 peak) vs. an N-node cluster with configurable startup tax (illustrative default 1.5 s; slide down to 0.2&ndash;0.3 s for warm serverless pools) and 5 GB/s/node effective scan. <b>Check:</b> At 16 nodes and 1.5 s startup, crossover is <code>1.495 / (0.1 &minus; 0.0125) = 17.1 GB</code> against a <code>14.95 &asymp; 15.0 GB</code> infinite-node floor; lowering startup to 0.3 s drops the 16-node crossover to 3.4 GB (floor 3.0 GB).</p>
+<a class="experiment-back" href="#single">Read the explanation</a>
 </div>
 </div></section>
 
@@ -497,6 +509,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
 <div>
   <p class="part">Part 5 &middot; Distributed joins &amp; the shuffle wall</p>
   <h2>When network shuffle and key skew eat every core in your cluster</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-shuffle">Try a skewed distributed join</a></div>
   <p>A single box loses once data outgrows one machine, and the moment two tables must cross the network, the byte-movement tax returns as a <b>shuffle</b>. Pure scans scale linearly across nodes, but <b>joins and high-cardinality GROUP BYs</b> break that scaling because matching keys live on different machines. From Google&rsquo;s <i>MapReduce</i> (2004) through Spark RDDs (Zaharia et al., NSDI 2012) and Snowflake (Dageville et al., SIGMOD 2016; Vuppalapati et al., NSDI 2020), the shuffle has stayed the hardest wall in distributed analytics.</p>
   <p>Planners pick between three physical join strategies:</p>
   <ul>
@@ -523,7 +536,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
     </dl>
   </aside>
 </div>
-<div class="tool">
+<div id="try-shuffle" class="tool">
   <h3 class="ttl">Distributed join &amp; shuffle network simulator</h3>
   <div class="res"><span class="big" id="jBig">7.8 s</span><span class="tag ok" id="jTag">Hash shuffle join wins</span></div>
   <p class="sub" id="jSub">Joining 100 GB R with 2.0 GB S across 16 nodes (25 Gbps NIC, 1.0&times; skew): Hash Shuffle moves 95.6 GB over the wire (straggler receives 6.0 GB).</p>
@@ -543,6 +556,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
   </div>
   <dl class="kv" id="jKv"></dl>
   <p class="note"><b>Toy assumptions:</b> Illustrative timing benchmark: single-node NVMe joins at 6 GB/s effective (spilling at 10 GB/s if <code>S &gt; 64 GB</code>); cluster uses illustrative defaults of 1.5 s startup, 5 GB/s/node scan, 4 GB/s/node build+probe (<code>(S + R/N) / 4</code> broadcast; <code>((R + S)/N) &times; skew / 4</code> shuffle), 80% TCP goodput, 0.7&times; shuffle serde factor, tree broadcast (<code>S log<sub>2</sub> N / BW</code>), and a 4 GB worker broadcast RAM cap. The byte-volume crossover <code>S &lt; R / (N &minus; 1)</code> is exact algebra independent of those rates. <b>Check:</b> At R=100, N=16, broadcast moves fewer bytes below 6.67 GB, and wins wall time on star schemas (5.2 s vs. 7.7 s at S=0.5 GB) and 8&times; skew (8.0 s vs. 42.8 s).</p>
+<a class="experiment-back" href="#shuffle">Read the explanation</a>
 </div>
 </div></section>
 
@@ -552,6 +566,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
 <div>
   <p class="part">Part 6 &middot; Storage tiers, cloud egress &amp; petabyte movement</p>
   <h2>A 100,000&times; $/GB span, Glacier restores, and the $90/TB egress trap</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-tiers">Compare cloud storage and egress costs</a></div>
   <p>Even when queries stay cheap, leaving cold bytes on hot media or pulling them across cloud borders turns the same byte-movement tax into a recurring bill. Across today&rsquo;s memory and storage hierarchy, monthly cost per gigabyte spans more than <b>five orders of magnitude</b>, tracking access latency along an unforgiving Pareto frontier:</p>
   <ul>
     <li><b>Silicon tiers (ns):</b> GPU HBM3e (~$12/GB-mo module silicon, or $200+/GB-mo inside a full GPU server) and DDR5 server RAM (~$0.15/GB-mo over 36 mo) buy 100 ns access and 200&ndash;8,000 GB/s.</li>
@@ -577,7 +592,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
     </dl>
   </aside>
 </div>
-<div class="tool">
+<div id="try-tiers" class="tool">
   <h3 class="ttl">Storage-tier Pareto frontier &amp; 90/10 egress TCO</h3>
   <div class="res"><span class="big" id="tBig">$394/mo</span><span class="tag ok" id="tTag">83% cheaper than all-S3 Standard ($2,300/mo)</span></div>
   <p class="sub" id="tSub">100 TB tiered (10% S3 Standard + 90% Glacier Deep Archive) costs $394/mo incl. restores, while 5% monthly internet egress alone adds $441/mo.</p>
@@ -596,6 +611,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
   </div>
   <dl class="kv" id="tKv"></dl>
   <p class="note"><b>Toy assumptions:</b> AWS us-east-1 S3 Standard ($0.023/GB-mo), Glacier Deep Archive ($0.00099/GB-mo, $0.02/GB standard restore), and exact tiered public Internet egress ($0.09 down to $0.05/GB after 100 GB free). Pareto chart plots amortized hardware/cloud estimates: HBM3e module silicon (~$12/GB-mo; excludes full GPU chassis), DDR5 RDIMM (~$0.15/GB-mo), enterprise NVMe (~$0.0033/GB-mo drive-only), LTO-9 bare media (~$0.00009/GB-mo over 5 yrs; excludes library/drives). <b>Check:</b> Raise cold restores to 15/yr to watch Glacier retrieval fees surpass S3 Standard.</p>
+<a class="experiment-back" href="#tiers">Read the explanation</a>
 </div>
 </div>
 
@@ -603,7 +619,8 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
 <div class="two sub-split" id="transport">
 <div>
   <p class="part">Part 6 (cont.) &middot; Global scale &amp; petabyte transport physics</p>
-  <h2>218 zettabytes of annual flow, ~13 ZB of capacity, and why FedEx beats fiber</h2>
+  <h2 id="tiers-continued">218 zettabytes of annual flow, ~13 ZB of capacity, and why FedEx beats fiber</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-tiers-2">Compare shipping disks with sending bytes</a></div>
   <p>Scale up from 100 TB to petabytes and even fiber hits a hard wall (Tanenbaum&rsquo;s station wagon full of tapes). IDC&rsquo;s <i>Global DataSphere</i> estimates worldwide data created, captured, copied, and consumed reached <b>218.4 zettabytes in 2025</b> (June 2026 forecast; 1 ZB = 10<sup>21</sup> bytes, or one billion terabytes) and projects past <b>718 ZB by 2030</b>. That headline is an <b>annual flow</b> counting video streams, duplicated TCP packets, camera loops, CDN replicas, and ephemeral logs. Installed global storage capacity (<i>StorageSphere</i>) sits near <b>13 zettabytes</b> across HDDs, flash, and tape, forecast past <b>26 ZB by 2030</b>. Because capacity is a point-in-time stock mixing archives with free space, dividing 13 ZB by 218.4 ZB is not a retention rate, but the gap settles one fact: almost all generated bytes are transient.</p>
   <p>When a durable corpus reaches petabyte scale, moving it over a WAN link stretches into weeks. An ideal 10 Gbps link moves <code>1.25 GB/s</code>; pushing 1 decimal petabyte (<code>10<sup>15</sup> bytes = 8,000,000 Gb</code>) takes <b>9.26 full days</b>, stretching to <b>11.57 days</b> at 80% WAN TCP goodput.</p>
   <p>Physical shipping bypasses the wire. Fifty 20 TB enterprise hard drives (~33.5 kg) sent overnight deliver 1 PB in 24 hours: an effective <b>92.6 Gbps</b> pipe. Five <b>AWS Snowball Edge Storage Optimized 210 TB NVMe</b> appliances (replacing the discontinued 80 TB HDD model in November 2024) hold 1.05 PB; parallel loading at 1.5 GB/s each takes 1.54 days plus 2 days of courier transit (<b>3.54 days total</b>, ~26 Gbps effective).</p>
@@ -623,7 +640,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
     </dl>
   </aside>
 </div>
-<div class="tool">
+<div id="try-tiers-2" class="tool">
   <h3 class="ttl">Petabyte transport: fiber vs. shipping drives</h3>
   <div class="res"><span class="big" id="gBig">9.26 days</span><span class="tag" id="gTag">over fiber (vs. 1.0 day FedEx)</span></div>
   <p class="sub" id="gSub">Moving 1.0 PB over a 10 Gbps link at 100% utilization takes 9.26 days; overnight shipping of 50 drives (20 TB each) delivers an effective 93 Gbps.</p>
@@ -641,6 +658,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
   </div>
   <dl class="kv" id="gKv"></dl>
   <p class="note"><b>Toy assumptions:</b> Decimal PB (10<sup>15</sup> B = 8,000,000 Gb). Overnight box assumes 24 h courier transit with 20 TB HDDs (~0.67 kg each, excluding copy time); Snowball Edge assumes 210 TB usable NVMe appliances loaded in parallel at 1.5 GB/s plus 48 h shipping/ingest handling. <b>Check:</b> At 1.0 PB and 100% utilization, fiber beats 24 h FedEx only above 92.6 Gbps.</p>
+<a class="experiment-back" href="#tiers-continued">Read the explanation</a>
 </div>
 </div>
 </div></section>
@@ -651,7 +669,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
   <h2>The query that just got 490&times; cheaper</h2>
   <p>Return to the opening bill: scanning the same 10 GB on S3 200 times a day for 30 days. Nothing about the business question changed, yet six mechanical choices decide whether your architecture burns cash or finishes in a blink:</p>
   <ul>
-    <li><b>Compact hot partitions (Part 1):</b> Packing 100,000 tiny 100 KB files into 100 files of 100 MB cuts monthly S3 GET requests from <code>600,132,000</code> to <code>1,218,000</code> and the bill from <b>$240.05 to $0.49/month</b> (paying back a $1.00 rewrite in 26 scans), while leaving cold 2-scan/month archives untouched.</li>
+    <li><b>Compact hot partitions (Part 1):</b> Packing 100,000 tiny 100 KB files into 100 files of 100 MB cuts monthly S3 GET requests from <code>600,132,000</code> to <code>1,218,000</code> and the bill from <b>$240.05 to $0.49/month</b> (paying back a $1.00 rewrite in 26 scans), while the same rewrite loses money on an archive with only 24 scans left.</li>
     <li><b>Skip unwanted columns and row groups (Part 2):</b> Columnar Parquet plus sorted min/max zone maps cut physical bytes read by <b>200&times;&ndash;2,000&times;</b>.</li>
     <li><b>Match encoding to data shape (Part 3):</b> Sorting and applying <code>RLE_DICTIONARY</code> or <code>DELTA_BINARY_PACKED</code> shrinks columns <b>5&times;&ndash;99&times;</b> before Zstd runs.</li>
     <li><b>Keep small scans on one box (Part 4):</b> Below ~17 GB, one 10 GB/s NVMe machine finishes before a 16-node cluster clears its 1.5 s startup tax.</li>
@@ -684,15 +702,15 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
       <p class="pq-fb" hidden><strong class="verdict"></strong> 100 milliseconds is 100,000,000 nanoseconds. Divide 100,000,000 seconds by 31,557,600 seconds/year and you get <b>~3.17 years</b> (compared to ~46 days on 4 ms S3 Express One Zone, or 13.9 hours on 50 &mu;s NVMe). That gap explains why chatty loops issuing tiny sequential object-store calls collapse immediately.</p>
     </div>
     <div class="pq-card" data-ans="1">
-      <h3>2. Compacting 10 GB of 100 KB S3 files to 100 MB saves ~$0.04/scan in GET fees. If one rewrite costs $1.00, how many scans pay it back, and should you compact a cold partition scanned 2 times/month?</h3>
+      <h3>2. A $1 rewrite saves $0.0399276 per scan. How many full scans pay it back? Should you rewrite an archive scanned twice a month if it expires in a year?</h3>
       <div class="pq-opts">
-        <button type="button" data-opt="0" aria-pressed="false">26 scans; compact the cold partition immediately</button>
-        <button type="button" data-opt="1" aria-pressed="false">26 scans; skip compacting the cold partition (13-month payback)</button>
-        <button type="button" data-opt="2" aria-pressed="false">250 scans; skip compacting the cold partition</button>
-        <button type="button" data-opt="3" aria-pressed="false">2,600 scans; skip compacting even a 200-scan/day table</button>
+        <button type="button" data-opt="0" aria-pressed="false">26 scans. Compact the cold partition immediately</button>
+        <button type="button" data-opt="1" aria-pressed="false">26 scans. Skip compacting the cold partition (13-month payback)</button>
+        <button type="button" data-opt="2" aria-pressed="false">250 scans. Skip compacting the cold partition</button>
+        <button type="button" data-opt="3" aria-pressed="false">2,600 scans. Skip compacting even a 200-scan/day table</button>
       </div>
       <div class="pq-actions"><button type="button" class="pq-check" disabled>Check answer</button></div>
-      <p class="pq-fb" hidden><strong class="verdict"></strong> Compacting saves <code>99,819</code> GETs per scan, or <code>$0.03993/scan</code> at $0.0004/1,000 GETs. Dividing <code>$1.00 / $0.03993 = 25.05</code>, so <b>26 full scans</b> pays back the rewrite. A hot partition (200 scans/day) pays back in 3.1 hours, while a cold archive scanned twice a month needs 13 months to break even (skip compaction).</p>
+      <p class="pq-fb" hidden><strong class="verdict"></strong> Each scan saves <code>99,819</code> GETs at $0.0004 per 1,000. Dividing $1 by $0.0399276 gives about 25.05, so you need <b>26 full scans</b>. The archive expires after just 24 scans, two short of break-even.</p>
     </div>
     <div class="pq-card" data-ans="1">
       <h3>3. You query 3 equal-width columns from a 100-column, 1 TB sorted Parquet table. Compression averages 6&times; and min/max zone maps skip 90% of row groups. How much data comes off disk?</h3>
@@ -745,7 +763,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
   <li><b>2008</b><p><strong>Abadi SIGMOD column-store study</strong>Demonstrates that columnar execution (late materialization, vectorized batches, compressed ops) matters just as much as columnar file layout.</p></li>
   <li><b>2012</b><p><strong>Apache Spark RDDs (NSDI 2012)</strong>Moves iterative distributed workflows from HDFS disk checkpoints into cluster RAM while making shuffle stages the dominant performance wall.</p></li>
   <li><b>2013&ndash;16</b><p><strong>Apache Parquet, Apache Arrow &amp; Snowflake</strong>Standardizes columnar files on object stores (dictionary/delta/RLE + zone maps), zero-copy in-memory vectors, and disaggregated cloud compute over S3.</p></li>
-  <li><b>2018&ndash;20</b><p><strong>Apache Iceberg &amp; Delta Lake</strong>Brings ACID snapshots, immutable manifest trees, and file compaction to cloud object stores, killing fragile Hive directory listings.</p></li>
+  <li><b>2018&ndash;20</b><p><strong>Apache Iceberg &amp; Delta Lake</strong>Both formats track table snapshots on object storage. Iceberg uses manifests and Delta Lake uses a transaction log.</p></li>
   <li><b>2019&ndash;22</b><p><strong>DuckDB &amp; Meta Velox</strong>Embedded C++ vectorized engines exploit 12+ GB/s local NVMe on one box, pulling most analytical workloads back off distributed clusters.</p></li>
   <li><b>2023&ndash;24</b><p><strong>&ldquo;Big Data Is Dead&rdquo;, Redshift VLDB study &amp; S3 Express One Zone</strong>Tigani&rsquo;s BigQuery telemetry (90% of queries &lt;100 MB among &gt;$1k/yr customers), Amazon Redshift&rsquo;s fleet study (~100 ms median runtime), and single-digit-ms object tiers reshape lakehouse design.</p></li>
   <li><b>2024&ndash;26</b><p><strong>210 TB NVMe Snowball Edge &amp; open lakehouse catalogs</strong>NVMe transfer appliances replace 80 TB spinning-disk Snowballs while open Iceberg REST catalogs and higher S3 prefix throughput (11,000+ GET/s) push disaggregated storage further.</p></li>
@@ -787,7 +805,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
     <li><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/optimizing-performance.html">Amazon S3 Performance Guidelines</a>, ~100&ndash;200 ms first-byte latency on S3 Standard, at least 11,000 GET/HEAD and 3,500 PUT/COPY/POST/DELETE requests/s per partitioned prefix, scaling higher automatically across prefixes.</li>
     <li><a href="https://aws.amazon.com/s3/pricing/">Amazon S3 Official Pricing (us-east-1)</a>, Standard ($0.023/GB-mo), Glacier Instant ($0.004), Glacier Flexible ($0.0036), Glacier Deep Archive ($0.00099), PUT ($0.005/1k), GET ($0.0004/1k), Internet DTO ($0.09 down to $0.05/GB).</li>
     <li><a href="https://aws.amazon.com/s3/storage-classes/express-one-zone/">Amazon S3 Express One Zone</a>, single-digit-millisecond object storage tier ($0.11/GB-month us-east-1).</li>
-    <li><a href="https://iceberg.apache.org/spec/">Apache Iceberg Table Specification</a>, immutable snapshot architecture: catalog pointer, <code>metadata.json</code>, manifest lists, manifest files, and data files.</li>
+    <li><a href="https://iceberg.apache.org/spec/">Apache Iceberg Table Specification</a>, v2 snapshot example with a catalog pointer, <code>metadata.json</code>, manifest lists, manifest files, and data files.</li>
     <li><a href="https://doi.org/10.14778/3415478.3415560">Armbrust et al. (VLDB 2020)</a>, <i>Delta Lake: High-Performance ACID Table Storage over Cloud Object Stores</i>.</li>
     <li><a href="https://parquet.apache.org/docs/">Apache Parquet Documentation</a>, columnar row groups (~128 MB), data pages, min/max zone maps, and Bloom filters.</li>
     <li><a href="https://github.com/apache/parquet-format/blob/master/Encodings.md">Apache Parquet Format Specification: Encodings.md</a>, formal byte layouts for <code>PLAIN</code>, <code>RLE_DICTIONARY</code>, <code>DELTA_BINARY_PACKED</code>, and RLE/Bit-Packing Hybrid.</li>
@@ -975,6 +993,9 @@ function drawLake(){
   const gb=+$('lGb').value,logKb=+$('lFile').value,scanIdx=+$('lScans').value,obsRate=+$('lRate').value,rewriteCost=+$('lRew').value;
   const fileKb=Math.pow(10,logKb);
   const scansMo=SCAN_RATES[scanIdx];
+  const months=Number($('lMonths').value);
+  const remaining=scansMo*months;
+  $('lMonthsO').textContent=months+' mo';
   $('lGbO').textContent=fmt(gb)+' GB';
   $('lFileO').textContent=fmtFileKb(fileKb);
   $('lScansO').textContent=fmt(scansMo)+' /mo';
@@ -1018,23 +1039,23 @@ function drawLake(){
       vBox.className='verdict-box ok';
       vBox.innerHTML=`<b>Verdict: Already compacted (no rewrite needed)</b>At ${fmtFileKb(fileKb)} per file, monthly GET spend is ${fmtDollar(m.getCostMo)}/mo (${fmt(m.monthlyGets)} GETs).<span class="mono">${formulaLine}</span>`;
     }
-  }else if(scansMo>=breakEvenScans){
-    const payback=fmtPayback(breakEvenScans,scansMo);
-    const netMo=savingPerScan*scansMo;
-    vBox.className='verdict-box warn';
-    vBox.innerHTML=`<b>Verdict: Compact immediately (${fmt(breakEvenScans)}-scan break-even, pays back in ${payback})</b>${fmt(scansMo)} scans/mo clears the ${fmt(breakEvenScans)}-scan hurdle and saves ${fmtDollar(netMo)}/mo in S3 GETs (${fmtScanDollar(savingPerScan)}/scan).<span class="mono">${formulaLine}</span>`;
   }else{
     const payback=fmtPayback(breakEvenScans,scansMo);
-    vBox.className='verdict-box ok';
-    vBox.innerHTML=`<b>Verdict: Skip compaction (${fmt(scansMo)} scans/mo &lt; ${fmt(breakEvenScans)}-scan break-even)</b>At ${fmtScanDollar(savingPerScan)}/scan saved, a $${rewriteCost.toFixed(2)} rewrite takes ${payback} to pay back on GET savings alone.<span class="mono">${formulaLine}</span>`;
+    const net=savingPerScan*remaining-rewriteCost;
+    const pays=remaining>=breakEvenScans;
+    const decision=pays?'The rewrite pays for itself':'The files expire too soon';
+    const amount=Math.abs(net)<0.01?'less than $0.01':fmtDollar(Math.abs(net));
+    const outcome=Math.abs(net)<1e-9?'break even':(pays?'save ':'lose ')+amount;
+    vBox.className='verdict-box '+(pays?'ok':'warn');
+    vBox.innerHTML=`<b>${decision} (${fmt(breakEvenScans)} scans to break even, ${payback}).</b>With ${fmt(remaining)} scans left, you ${outcome} after the $${rewriteCost.toFixed(2)} rewrite.<span class="mono">${formulaLine}</span>`;
   }
 
   kv($('lKv'),[
     ['Parquet files',fmt(m.files)+' (vs. '+fmt(target.files)+')'],
     ['Monthly S3 GETs',fmt(m.monthlyGets)],
     ['GET vs. storage',fmtDollar(m.getCostMo)+' vs. $'+m.storCostMo.toFixed(2)],
-    ['GET saving / scan',savingPerScan>0?fmtScanDollar(savingPerScan):'$0.00 (at target)'],
-    ['Break-even scans',breakEvenScans!==null?fmt(breakEvenScans)+' scans':'At target'],
+    ['GET saving / scan',savingPerScan>0?fmtScanDollar(savingPerScan):'$0.00'],
+    ['Break-even scans',breakEvenScans!==null?fmt(breakEvenScans)+' scans':'No GET savings'],
     ['Request and transfer times',m.openSec.toFixed(2)+' s and '+m.xferSec.toFixed(2)+' s'],
     ['Ideal overlap',Math.max(m.openSec,m.xferSec).toFixed(2)+' s (vs. '+Math.max(target.openSec,target.xferSec).toFixed(2)+' s)'],
     ['Serialized estimate',(m.totalSec<10?m.totalSec.toFixed(2):fmt(m.totalSec,1))+' s (vs. '+target.totalSec.toFixed(1)+' s)']
@@ -1069,10 +1090,11 @@ function drawLake(){
   s+=`<text x="${c.m.l}" y="12" style="font-size:10.5px">${narrow?'Y: sec (orange) &amp; $/mo GETs (blue)':'Y-axis: seconds (orange) &amp; $/mo GETs (blue)'}</text>`;
   lSvg.innerHTML=s;
 }
-['lGb','lFile','lScans','lRate','lRew'].forEach(id=>$(id).addEventListener('input',drawLake));
+['lGb','lFile','lScans','lMonths','lRate','lRew'].forEach(id=>$(id).addEventListener('input',drawLake));
 document.querySelectorAll('[data-l]').forEach(b=>b.addEventListener('click',()=>{
   const[g,f,sc,rt,rw]=b.dataset.l.split(',');
   $('lGb').value=g;$('lFile').value=f;$('lScans').value=sc;$('lRate').value=rt;$('lRew').value=rw;
+  $('lMonths').value=12;
   drawLake();
 }));
 observe(lSvg,drawLake);drawLake();
