@@ -237,7 +237,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="wrap">
 <p class="crumb"><a href="/by-the-numbers/">By the Numbers</a> / MIDI &middot; AI-assisted (<a href="/by-the-numbers/#verification">methods</a>)</p>
 <h1>MIDI by the Numbers</h1>
-<p class="deck">A MIDI cable carries zero audio: it sends sheet-music instructions (which key, how hard, when released) at 3,125 bytes a second, with each data byte capped at 7 bits (values 0 to 127, or 16,384 steps when two bytes pair up). Those two limits, locked in back in 1983, explain why chords turn into tiny strums, why filter sweeps stair-step ("zipper"), and why synths have sixteen channels. They also explain what MIDI 2.0 had to redesign.</p>
+<p class="deck">Press middle C. Your keyboard can tell a synth which note to play and how hard you struck it in just 0.96 ms. The synth supplies the sound. Send a second Note On on the same channel with running status and the message takes only 0.64 ms. Sending recorded samples over that same DIN cable is possible too, and painfully slow.</p>
 <p class="stamp">Covers MIDI 1.0 (1983), MIDI Polyphonic Expression (MPE, 2018), and MIDI 2.0 as revised in June 2023, plus transports through Network MIDI 2.0 (2024). Work in progress is as of November 2026. Nothing plays until you tap a control.</p>
 </div>
 </header>
@@ -250,8 +250,8 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="band" style="padding-block:22px 30px">
 <div class="wrap stats">
 <div><b>3,125 B/s</b><span>The entire cable's capacity. A late-1990s 56k dial-up modem ran nearly twice as fast.</span></div>
-<div><b>0.96 ms</b><span>One note-on message. A single keystroke feels instant, yet six notes queued single-file smear into a 3.2 ms strum.</span></div>
-<div><b>128</b><span>Steps in a standard 7-bit knob. Sweep a filter across human hearing and each notch jumps nearly a semitone.</span></div>
+<div><b>0.96 ms</b><span>One three-byte Note On. With running status, five more on the same channel add 3.2 ms.</span></div>
+<div><b>128</b><span>Values in one 7-bit data byte. Paired bytes can encode 16,384 values. </span></div>
 <div><b>45 s</b><span>How long a MIDI cable takes to transfer a single second of CD-quality mono audio.</span></div>
 </div>
 </div>
@@ -469,7 +469,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <table class="tbl stack">
 <thead><tr><th>Transport</th><th>What sets the timing</th><th>Latency, jitter</th><th>Basis</th></tr></thead>
 <tbody>
-<tr><td>5-pin DIN (or 3.5 mm TRS)</td><td data-l="Timing">Serial bytes, 320 µs each</td><td data-l="Numbers"><span class="m">0.96 ms</span> per note-on; jitter only from queueing</td><td data-l="Basis">Spec arithmetic</td></tr>
+<tr><td>5-pin DIN (or 3.5 mm TRS)</td><td data-l="Timing">Serial bytes, 320 µs each</td><td data-l="Numbers"><span class="m">0.96 ms</span> per three-byte Note On in this model</td><td data-l="Basis">Spec arithmetic</td></tr>
 <tr><td>USB MIDI 1.0, full speed</td><td data-l="Timing">1 ms frames, 4-byte event packets</td><td data-l="Numbers"><span class="m">4.1 ms ± 0.4</span> end to end (a Teensy, NIME 2019)</td><td data-l="Basis">Measured</td></tr>
 <tr><td>USB MIDI into Max or Pd, with audio</td><td data-l="Timing">Frames plus audio buffer (Max and Pure Data audio environments)</td><td data-l="Numbers">Jitter above 1 ms in every setup tested (NIME 2016)</td><td data-l="Basis">Measured</td></tr>
 <tr><td>Bluetooth LE MIDI</td><td data-l="Timing">Connection events; cited designs use 7.5–15 ms, with 13-bit ms timestamps</td><td data-l="Numbers"><span class="m">7.5 ms ± 1.8</span> minimal to <span class="m">19.1 ms ± 2.7</span> in a custom interface (NIME 2019)</td><td data-l="Basis">Measured end to end</td></tr>
@@ -972,7 +972,7 @@ function trans(){$('tBpmO').textContent=T.bpm+' BPM';$('tCiL').hidden=$('tCi').h
  const so=[...tS].sort((a,b)=>a-b),pp=so[so.length-1]-so[0];
  $('tBig').textContent=sig(m,2)+' ms';$('tTag').textContent='mean latency';
  const six=T.bpm?60000/T.bpm/4:125;
- $('tSub').textContent=pp<0.01?'No jitter from the transport itself: every note-on takes exactly 0.96 ms. Queueing behind other traffic (Timing section) is the only source.':`Jitter: standard deviation ${sig(sd,2)} ms, spread ${sig(pp,2)} ms peak to peak, ${fmt(pp/six*100,1)}% of a 16th note at this tempo.`;
+ $('tSub').textContent=pp<0.01?'No jitter from the transport itself: each modeled three-byte Note On takes 0.96 ms. Queueing behind other traffic (Timing section) is the only source.':`Jitter: standard deviation ${sig(sd,2)} ms, spread ${sig(pp,2)} ms peak to peak, ${fmt(pp/six*100,1)}% of a 16th note at this tempo.`;
  drawTrans()}
 function drawTrans(){const svg=$('tSvg');const W=svg.clientWidth,H=svg.clientHeight;if(!W||!tS.length)return;const L=12,Rr=12,top=8,bot=H-28;const mx=Math.max(4,Math.ceil(Math.max(...tS)+0.5));
  const nb=Math.min(80,Math.floor((W-L-Rr)/5)),bw=mx/nb,h=new Array(nb).fill(0);tS.forEach(v=>{h[Math.min(nb-1,Math.floor(v/bw))]++});const hm=Math.max(...h);

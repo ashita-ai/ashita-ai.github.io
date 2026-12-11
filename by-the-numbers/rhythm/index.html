@@ -285,7 +285,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <p>The percentage works on each pair of 16ths (one 8th note). The first 16th gets <i>s</i> percent of that 8th note, and the second gets whatever remains. At 50% both halves match and the beat plays straight.</p>
 <p>At 66.7%, the first 16th lasts twice as long as the second: classic triplet swing. At 75%, the first lasts three times as long. Because an 8th note is two 16ths wide (<span class="m">2d</span>), giving the first hit <span class="m">s%</span> of it (<span class="m">2d × s/100</span>) instead of a straight <span class="m">1d</span> pushes every second 16th late by:</p>
 <div class="eq">delay = (2 × s/100 − 1) × one 16th, where s is measured in percent</div>
-<p>At 120 BPM a 16th lasts 125 ms, so a light 54% swing delays the off-beats by 10 ms. Sound travels about 34 cm per millisecond, so 10 ms is the delay you get simply by stepping 3.4 m farther from a speaker. You would never spot that distance consciously, yet the pocket changes immediately.</p>
+<p>At 120 BPM a sixteenth lasts 125 ms. A 54% split puts the second hit 135 ms into a 250 ms pair. That extra 10 ms is about how long sound takes to travel 3.4 m. Step that far back from one speaker and the whole mix arrives later, with the same groove. Delay only the offbeat hats and you change where they sit against the kick.</p>
 <p>How many swing percentages a drum machine can offer depends on how finely its internal clock slices the beat. The tool lists the exact grid splits for three common clocks. Linn has said he rarely needs finer resolution than 48 pulses per quarter note (48 PPQN).</p>
 <details class="aside"><summary>Mental model: swing as a stretched rubber band</summary>
 <p>Picture each 8th note as a rubber band with a mark right in the middle. Turning up swing slides that mark to the right: the first half stretches, the second compresses, and both endpoints stay pinned to the grid. Micro timing works differently, nudging one individual trig without touching its neighbors.</p>
@@ -293,13 +293,15 @@ aside.sidebar p:last-child{margin-bottom:0}
 <h3>How small a nudge can you hear?</h3>
 <p>In 1995, Anders Friberg and Johan Sundberg asked 30 listeners to nudge a single note inside an even pulse until it sounded right. When notes came fast, less than about 240 ms apart, listeners caught shifts as small as 6 ms. On slower pulses, the smallest audible shift grew to roughly 2.5% of the gap between hits.</p>
 <p>Full musical grooves are much more forgiving. In Butterfield's tests, listeners could not reliably detect timing offsets of up to 30 ms buried inside a beat. A 54% swing at 120 BPM (10 ms) sits just above the 6 ms mark for bare tones and well below the 30 ms listeners missed in a groove. Part 7 picks up this thread with J Dilla, who turned offsets like these into an unmistakable signature.</p>
-<p>In Ableton Live's Groove Pool, presets like <code>16 Swing 54</code> through <code>16 Swing 75</code> apply this exact ratio (plus an optional <code>Random</code> jitter slider matching Part 7's Gaussian scatter). At 120 BPM (125 ms per 16th, 5.2 ms per Elektron micro step), 54% swing adds 10 ms (about 2 micro steps, just past the 6 ms bare-tone mark), 58% adds 20 ms (4 micro steps, a clear pocket lean), and 62% reaches 30 ms (Butterfield's groove ceiling).</p>
+<p>In Ableton Live's Groove Pool, presets like <code>16 Swing 54</code> through <code>16 Swing 75</code> apply this exact ratio (plus an optional <code>Random</code> jitter slider matching Part 7's Gaussian scatter). At 120 BPM (125 ms per 16th, 5.2 ms per Elektron micro step), 54% swing adds 10 ms (about 2 micro steps, just past the 6 ms bare-tone mark), 58% adds 20 ms (4 micro steps, a clear pocket lean), and 62% reaches 30 ms (the offset in Butterfield’s test).</p>
 </div>
 <div class="tool">
 <div class="thead"><span class="tname">Drum loop with swing and per-step nudges</span><button class="btn" id="swPlay" aria-pressed="false">Play</button></div>
 <div class="res"><span class="big" id="swBig">0.0 ms</span><span class="tag" id="swTag">off-16ths late</span></div>
 <div class="sub" id="swSub"></div>
 <div class="chips" id="swPre"></div>
+<div class="row"><label for="swDelay">Extra 10 ms delay</label> <select id="swDelay"><option value="none">Off</option><option value="mix">Whole mix</option><option value="hat">Offbeat hats only</option></select></div>
+<p class="note">Start straight at 120 BPM. Watch the dots move together, then delay only the offbeat hats. This delay adds to any swing or nudges above the straight grid.</p>
 <div class="ctl"><label for="swAmt">Swing</label><input type="range" id="swAmt" min="50" max="80" step="0.1" value="50"><output id="swAmtO"></output></div>
 <div class="ctl"><label for="swBpm">Tempo</label><input type="range" id="swBpm" min="60" max="160" step="1" value="96"><output id="swBpmO"></output></div>
 <div class="row"><span class="lbl">Tapping a step will</span><div class="chips" id="swMode"></div></div>
@@ -798,7 +800,12 @@ function buildSw(){const host=$('swLanes');host.innerHTML='';swCells.length=0;
       b.addEventListener('click',()=>{if(sw.mode===0){l.on[i]=!l.on[i];}else{l.on[i]=true;sw.lane=li;sw.step=i;}renderSw();});cells.appendChild(b);arr.push(b);}
     row.appendChild(cells);host.appendChild(row);swCells.push(arr);});}
 const swD=()=>60/sw.bpm/4, swUnit=()=>60/sw.bpm/96;
-const swOff=(l,i)=>(l.swing&&i%2===1?swD()*(2*sw.sw/100-1):0)+l.nudge[i]*swUnit();
+$('swDelay').addEventListener('change',renderSw);
+function swOff(l,i){
+  const delay=$('swDelay').value;
+  const shift=delay==='mix'||(delay==='hat'&&l.v==='hat'&&i%2===1);
+  return (shift?0.010:0)+(l.swing&&i%2===1?swD()*(2*sw.sw/100-1):0)+l.nudge[i]*swUnit();
+}
 on('swAmt',()=>{sw.sw=+$('swAmt').value;press(swPreB,-1);renderSw();});
 on('swBpm',()=>{sw.bpm=+$('swBpm').value;renderSw();});
 on('swNudge',()=>{sw.lanes[sw.lane].nudge[sw.step]=+$('swNudge').value;press(swPreB,-1);renderSw();});
@@ -807,8 +814,11 @@ function splits(ppq){const t=ppq/2,out=[];for(let k=t/2;k<=t*3/4;k++){const v=10
 function renderSw(){
   const d=swD()*1000,del=d*(2*sw.sw/100-1),jnd=d<240?6:0.025*d;
   $('swAmtO').textContent=fmt(sw.sw,1)+'%';$('swBpmO').textContent=sw.bpm+' BPM';
-  $('swBig').textContent=fmt(del,1)+' ms';
-  $('swSub').innerHTML=`Ratio <span class="m">${fmt(sw.sw/(100-sw.sw),2)} : 1</span> · 16th = <span class="m">${fmt(d,0)} ms</span> · the delay sound gains over <span class="m">${fmt(del*SND,1)} m</span> · smallest shift heard in the lab test ≈ <span class="m">${fmt(jnd,0)} ms</span>, so the swing is <span class="m">${fmt(del/jnd,1)}×</span> that shift`;
+  const extra=$('swDelay').value;
+  const hat=(sw.lanes[0].swing?del:0)+(extra==='hat'?10:0);
+  $('swBig').textContent=fmt(hat,1)+' ms';
+  $('swTag').textContent='offbeat hat delay relative to kick, before nudges';
+  $('swSub').textContent=`A sixteenth lasts ${fmt(d,1)} ms. Swing adds ${fmt(del,1)} ms on active lanes. ${extra==='mix'?'All three lanes move 10 ms together.':extra==='hat'?'Only offbeat hats get another 10 ms.':'No extra delay is applied.'} The offbeat hats divide each pair at ${fmt(50+50*hat/d,1)}% before nudges.`;
   const l=sw.lanes[sw.lane],n=l.nudge[sw.step];
   $('swNudgeL').textContent=`${l.name} step ${sw.step+1}`;$('swNudge').value=n;
   $('swNudgeO').textContent=(n>0?'+':'')+n+'/384';
@@ -1038,7 +1048,7 @@ function renderGr(){
   $('grAmtO').textContent=gr.amt+' ms';$('grAmt').disabled=gr.mode===0;
   $('grBig').textContent=sc;
   const desc=['Every hit on the grid.',`Each hit moves by a random amount, standard deviation ${gr.amt} ms, new every bar.`,`Offbeat 8th hats ${gr.amt} ms late, snare ${fmt(gr.amt*0.6,0)} ms late, every bar the same.`][gr.mode];
-  const reference=gr.mode?` Playing at 100 BPM (150 ms per 16th); Butterfield's groove ceiling is 30 ms, so ${gr.amt} ms sits ${gr.amt<=30?'inside':'past'} that mark.`:' Playing at 100 BPM (150 ms per 16th).';
+  const reference=gr.mode?` Playing at 100 BPM (150 ms per 16th); the offset in Butterfield’s test is 30 ms, so ${gr.amt} ms sits ${gr.amt<=30?'inside':'past'} that mark.`:' Playing at 100 BPM (150 ms per 16th).';
   $('grSub').textContent=desc+reference;
   L.forEach((l,li)=>grCells[li].forEach((b,i)=>{b.classList.toggle('on',l.on[i]);b.setAttribute('aria-pressed',String(l.on[i]));b.classList.toggle('now',gr.now===i);}));
   drawGr(sc);

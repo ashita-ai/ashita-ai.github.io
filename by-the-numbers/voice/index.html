@@ -402,6 +402,8 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div>
 <div class="tool">
 <h3>Slice speech into vocoder bands</h3>
+<details class="math"><summary>At four bands, which would you recognize best, a vowel, a consonant or a word in a sentence?</summary>
+<p>In <a href="https://www.cns.nyu.edu/events/earclub/artfiles/Shannon1995.pdf">Shannon et al., Figure 2</a>, words in simple sentences scored highest at four bands. Consonants came next and isolated vowels lagged. Sentence context gives you clues that disappear when you hear one sound on its own. Try a familiar sentence and a list of unrelated syllables with the same settings.</p></details>
 <div class="res"><span class="big" id="s5Big">16</span><span class="tag" id="s5Tag">bands</span></div>
 <p class="sub" id="s5Sub"></p>
 <div class="pre" role="group" aria-label="Talker"><button type="button" data-mod="syn" aria-pressed="true">Synthesized talker</button><button type="button" data-mod="file" aria-pressed="false" id="s5UseFile" disabled>Your recording</button><label class="filebtn">Load a recording<input type="file" id="s5File" accept="audio/*"></label><button type="button" id="s5Forget" class="hide">Forget it</button></div>
@@ -966,7 +968,7 @@ function drawS5Str(W,H){const l=34,r=8,t=10,b=24,pw=W-l-r,ph=H-t-b,X=f=>l+pw*Mat
     if(live)s+=`<rect x="${x0.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(0.5,x1-x0).toFixed(1)}" height="${(Y(-60)-y).toFixed(1)}" ${S('fill:var(--c1)')}/>`}
   if(!live)s+=tx(l+pw/2,t+ph/2,'Press Play to see each band\'s energy','','middle');return s}
 function s5All(){const N=s5.N,oc=Math.log2(80)/N;$('s5Big').textContent=N;$('s5Tag').textContent=N===1?'band':'bands';
-  $('s5Sub').textContent=`Each band spans ${fmt(oc,2)} octave, about ${fmt(oc*12,1)} semitones. ${N<=2?'Below Shannon\'s three-band threshold: speech rhythm survives, while vowels and consonants collapse into blurred noise.':N<=4?'With three or four noise bands, Shannon\'s listeners identified about 90% of words in simple CUNY sentences in quiet; this toy is not their processor.':N<=10?'Dudley\'s vocoder and SIGSALY used ten.':N<=20?'Typical of hardware music vocoders.':'Finer than most hardware vocoders.'}`;
+  $('s5Sub').textContent=`Each band spans ${fmt(oc,2)} octave, about ${fmt(oc*12,1)} semitones. ${N<=2?'Listen for the rhythm. How many words can you still pick out?':N<=4?'With three or four noise bands, Shannon\'s listeners identified about 90% of words in simple CUNY sentences in quiet; this toy is not their processor.':N<=10?'Dudley\'s vocoder and SIGSALY used ten.':N<=20?'Typical of hardware music vocoders.':'Finer than most hardware vocoders.'}`;
   const f=100*Math.pow(80,0.5/N);ms('s5Ms',[[fmt(oc,2)+' oct','width of each band'],[khz(f),'centre of the lowest band'],[s5.mod==='file'?'yours':'babble','talker']]);redraw('s5Svg')}
 bind('s5N',v=>{s5.N=v;s5All()},v=>String(v))();
 document.querySelectorAll('[data-car]').forEach(b=>b.addEventListener('click',()=>{pressGroup('[data-car]',b);s5.car=b.dataset.car}));

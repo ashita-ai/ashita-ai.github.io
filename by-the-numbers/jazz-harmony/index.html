@@ -327,12 +327,13 @@ Cmaj7: E   B</div>
 <p>Swap G7 for D♭7 right in the middle of a ii-V-I: Dm7, then D♭7, then Cmaj7. On paper it looks like a wrong turn, yet jazz musicians reach for this swap constantly. Written ♭II7 (a dominant 7th built on the lowered second note of the key), D♭7 shares only two of G7's four notes, and those two are the exact pair doing the harmonic work.</p>
 <p>G7's guide tones are B and F, sitting at <span class="m">11</span> and <span class="m">5</span> on the clock. They stand 6 keys apart, an interval called a tritone, which cuts the 12-note octave right in half. Add 6 to both numbers and they trade seats: B lands on F (<span class="m">11 + 6 = 17 → 5</span>) and F lands on B (<span class="m">5 + 6 = 11</span>).</p>
 <p>Shift G7's root up 6 keys and you get D♭7, <span class="m">{1, 5, 8, 11}</span>, holding the exact same guide tones with their roles flipped. In G7, B is the 3rd and F is the 7th. In D♭7, F becomes the 3rd and B (spelled C♭ to match D♭'s letter alphabet, though it is the same piano key) becomes the 7th. With 12 dominant chords sharing only 6 tritones, every dominant has a built-in twin.</p>
-<p>Your ear hears the swap first in the bass: D → G → C smooths into a chromatic walk down D → D♭ → C. Because B and F still resolve inward by half step to C and E regardless of the bass, you can freeze V7's guide tones in the upper hand and drop only the bass one semitone from ii to ♭II. That slashes total bass travel around the clock from 10 keys (5 + 5) to 2 (1 + 1), matching the guide tones' own economy via the same rotational symmetry <a href="/by-the-numbers/chords/#numbers">Chords</a> noted in augmented and diminished chords.</p>
+<p>Switch the bass from D → G → C to D → D♭ → C. Measured by the shortest path around the clock, it now moves two semitones instead of ten. What happens upstairs depends on the ending. For Cmaj7, hold B and move F down to E. To land on a C triad, move B up to C as well. Either bass line works under both endings.</p>
 </div>
 <div class="tool">
 <p class="tname">Toggle the substitution</p>
 <div><p class="lbl">Key</p><div class="chips" id="ttKey"></div></div>
 <div class="row"><button id="ttSub" aria-pressed="true">Substitute ♭II7 for V7</button></div>
+<label><input id="ttTriad" type="checkbox"> End on a major triad</label>
 <div class="steps3" id="ttSteps"></div>
 <div class="split">
 <svg class="clock" id="ttClock" viewBox="0 0 320 320" role="img"></svg>
@@ -341,12 +342,13 @@ Cmaj7: E   B</div>
 <div><dt>Bass line</dt><dd id="ttBass"></dd></div>
 <div><dt>Bass clock steps</dt><dd id="ttBassMv"></dd></div>
 <div><dt>Shared by V7 and ♭II7</dt><dd id="ttShared"></dd></div>
+<div><dt>Two upper voices</dt><dd id="ttTravel"></dd></div>
 </dl>
 </div>
 <div class="kbwrap"><svg class="kb" id="ttKb" role="img"></svg></div>
 <div class="legend"><span style="--c:var(--c6)">bass</span><span style="--c:var(--c1)">ii / V7 / I</span><span style="--c:var(--c3)">♭II7, 6 keys away</span><span style="--c:var(--c2)">shared tritone</span></div>
 <div class="row"><button class="go" id="ttPlay">Play with bass</button></div>
-<p class="note">Tap any chord card or press Play to watch the bass root and upper hand move live. With the substitution on, the bass walks straight down by half steps while the shared tritone stays anchored in the upper hand.</p>
+<p class="note">Play isolates the two upper voices over the bass. The clock shows the full dominant chords. The final fifth is omitted in the audio. With the substitution on, the bass walks straight down by half steps while the shared tritone stays anchored in the upper hand.</p>
 </div>
 </div></section>
 
@@ -864,6 +866,9 @@ const bassOf=pc=>36+pc;
 function renderTt(){
   press(ttK,tt.key);$('ttSub').setAttribute('aria-pressed',String(tt.sub));
   const base=iiVI(tt.key,false), subd=iiVI(tt.key,true), ch=tt.sub?subd:base;
+  const triad=$('ttTriad').checked;
+  if(triad)ch[2]={...ch[2],name:ch[2].tones[0].name,tones:ch[2].tones.slice(0,3)};
+  $('ttTravel').textContent=triad?'1 + 2 = 3 semitones':'1 + 1 = 2 semitones';
   const V=base[1],S=subd[1],tri=[V.tones[1].pc,V.tones[3].pc],triSet=new Set(tri);
   const dots=new Map();V.tones.forEach(t=>dots.set(t.pc,{color:'var(--c1)'}));
   if(tt.sub)S.tones.forEach(t=>dots.set(t.pc,{color:'var(--c3)'}));
@@ -877,7 +882,10 @@ function renderTt(){
   const s7=S.tones[3].name!==V.tones[1].name?` (${S.tones[3].name})`:'';
   const s3=S.tones[1].name!==V.tones[3].name?` (${S.tones[1].name})`:'';
   $('ttShared').textContent=`${V.tones[1].name} and ${V.tones[3].name}: ${V.name}'s 3rd and 7th are ${S.name}'s 7th${s7} and 3rd${s3}`;
-  let prev=null;ttPlan=ch.map((c,i)=>{const pcs=c.tones.map(t=>t.pc);const v=i===0?rootPos(pcs,50,76,50):nearest(prev,closedVoicings(pcs,50,76)).v;prev=v;return{c,v,b:bl[i]};});
+  // Keep both lines in the same register when changing the bass.
+  const tonic=60+mod(tt.key+5)-5;
+  const voices=[[5,12],[5,11],[4,triad?12:11]];
+  ttPlan=ch.map((c,i)=>({c,v:voices[i].map(n=>tonic+n),b:bl[i]}));
   const roles=['ii',tt.sub?'♭II7':'V7','I'];
   $('ttSteps').innerHTML=ttPlan.map((p,i)=>`<button type="button" class="${i===tt.step?'on':''}" aria-pressed="${i===tt.step}"><b>${roles[i]} · ${p.c.name}</b><span>bass ${spell(p.c.letter,p.c.pc)}</span></button>`).join('');
   const cur=ttPlan[tt.step], marks=new Map();
@@ -887,6 +895,7 @@ function renderTt(){
     marks.set(m,{fill:col,label:t?t.name:NAMES[pc]});});
   drawKb($('ttKb'),36,83,marks,null,`${cur.c.name} over bass ${spell(cur.c.letter,cur.c.pc)}`);
 }
+$('ttTriad').addEventListener('change',()=>{stopAll();tt.step=2;renderTt();});
 $('ttPlay').addEventListener('click',()=>{const a=ctx();if(!a)return;stopAll();const t0=a.currentTime+0.05;
   ttPlan.forEach((p,i)=>{chordAt(p.v,t0+i*1.2,i===2?2:1.1,p.b);later(()=>{tt.step=i;renderTt();},i*1200+40);});
   later(()=>{tt.step=1;renderTt();},3800);});

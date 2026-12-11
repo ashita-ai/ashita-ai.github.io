@@ -226,7 +226,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <p class="thesis">Every synthesizer note is a recipe of sine waves. Turn a filter knob, push frequency modulation (FM), stack detuned voices in unison, or run the sound through studio effects, and you are editing that recipe in ways you can predict with arithmetic.</p>
 <p><a href="/by-the-numbers/chords/">Chords</a> explores the space between notes. This guide zooms inside a single one. Nothing plays until you tap a control.</p>
 <div class="stats">
-<div><b>8.95%</b><span>The stubborn overshoot beside a sudden jump, no matter how many sine waves (Fourier partials) you add</span></div>
+<div><b>8.95%</b><span>Limiting overshoot as a fraction of the jump when you keep adding Fourier partials</span></div>
 <div><b>k = 4</b><span>The feedback level where a Moog ladder filter sings on its own, like a microphone howling into a PA speaker</span></div>
 <div><b>6.02 dB</b><span>Dynamic range added by each bit of audio depth. At 16 bits you get 65,536 steps: a 65-metre tape measure marked in millimetres</span></div>
 <div><b>$20M+</b><span>What FM synthesis earned Stanford from Yamaha by 1994, roughly the retail value of 10,000 DX7 synths</span></div>
@@ -245,8 +245,8 @@ aside.sidebar p:last-child{margin-bottom:0}
 <h2>Every waveform is a recipe of sine waves</h2>
 <p>Try drawing a vertical cliff, like a square wave jumping straight from −1 to +1, using only smooth, rounded sine curves stacked together. To climb that wall quickly, all the sine waves have to sprint upward together, and because smooth curves cannot turn a 90° corner on a dime, they carry momentum right past the flat top before bending back down. Those little spikes beside the edge are called <b>overshoot</b>.</p>
 <p>In 1898, the physicist Albert Michelson and his colleague Stratton built a mechanical harmonic analyser that summed 80 sine waves and plotted the result on paper. When they drew a square wave, those tiny horns kept poking out right next to the vertical cliffs. Michelson wrote to <i>Nature</i> that October expecting the horns to vanish with more terms. Josiah Willard Gibbs joined the exchange in December, then corrected himself in April: as you stack more partials (the individual sine waves in the sum), the spike beside a jump settles at a stubborn fixed height. Henry Wilbraham had actually proved the same result in 1848, in a paper almost nobody noticed.</p>
-<p>That limiting horn is 8.95% of the jump. Finite sums can land slightly below or above it. Double the number of harmonics and the spike squeezes to half its width, while its peak refuses to drop below 8.95%. In the tool opposite, drag Partials from 12 up to 64: you get about 8.18% overshoot for the saw and 8.95% for the square.</p>
-<p>In a DAW, that horn shows up on the master meter: chop upper harmonics off a full-scale square edge with a steep filter or MP3 encoder, and the 8.95% spike lifts the peak from 1.0 to 1.18 (+1.4 dB above 0 dBFS). That is why a brickwall-limited mix can clip after you remove energy with a high-pass filter, and why mastering engineers leave at least 1 dB of true-peak headroom.</p>
+<p>Set Partials to 64. The saw overshoots by about 8.18% of the jump and the square by about 8.95%. Both approach the same <b>8.95% limit</b> as the number of partials grows. The spike also gets narrower, which makes it easy to miss on a plot.</p>
+<p>For a square wave that jumps from −1 to +1, the jump is 2. The limiting peak is 1 + 2 × 0.0895 ≈ 1.18, about 1.4 dB above the original peak. A real filter or encoder can also raise peaks, but the amount depends on the signal and the processing. Check the true peak again after the last export.</p>
 <p>Each sine ingredient in a pitched waveform is a harmonic, a whole-number multiple of the note's base frequency. The three classic synth shapes differ only in which harmonics they include and how fast those harmonics fade:</p>
 <ul>
 <li><b>Saw:</b> every harmonic, with harmonic n at 1/n of the fundamental's height (harmonic 10 is a tenth as loud). That slope works out to 6 dB quieter per octave. Packed with bright upper harmonics, a saw sounds buzzy and brassy, ideal for carving with a filter.</li>
@@ -881,7 +881,7 @@ const addSvg=$('addSvg'),gibSvg=$('gibSvg');
 function drawAdd(){
   const sh=ADD.shape,N=ADD.N,hm=maxHarm(sh,N),os=overshoot(sh,N);
   $('addBig').textContent=sgn(os,2).replace(/^\+/,'')+'%';
-  $('addTag').textContent=sh==='tri'?'largest error, % of peak-to-peak':os<0?'peak still short of the target':'overshoot of the jump';
+  $('addTag').textContent=sh==='tri'?'largest error, % of peak-to-peak':os<0?'peak still short of the target':'of the jump (limit ≈ 8.95%)';
   const nyq=(AU.sr||48000)/2,above=Math.max(0,Math.ceil(nyq/ADD.f0));
   $('addSub').textContent=(sh==='tri'?'No jump, so no overshoot. The error just keeps shrinking. ':'Heads for 8.95% as you add partials. The first spike gets narrower as its height approaches the limit. ')+`Highest harmonic ${hm} = ${hz(hm*ADD.f0)}.`+(hm*ADD.f0>=nyq?` Harmonics above ${hz(nyq)} are left out of the sound.`:'');
   const W=addSvg.clientWidth,H=addSvg.clientHeight;if(W&&H){
