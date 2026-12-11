@@ -334,7 +334,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <p>The tool beside you reconstructs the Golden Gate tide from NOAA's published constants for station 9414290, one sine wave at a time, and scores your sum against NOAA's official highs and lows for the first two weeks of December 2026. M2 alone captures the twice-daily beat yet misses water heights by about a third of a meter. Switch on the two major daily waves, K1 and O1, and San Francisco's lopsided mixed tide snaps into focus. Turn on all 37 and your browser's curve lands within a few minutes and a couple of centimeters of NOAA's official table.</p>
 <details class="aside"><summary>Aside: what a Fourier sum is, without the math</summary><div>
 <p>Picture an orchestra where each instrument holds one steady note and the air reaching your ear carries their combined wave. Know every player's pitch, loudness, and starting moment, and you can rebuild the exact sound at any second. The tide is just a very slow orchestra: M2 is the cello anchoring the twice-daily pulse, K1 and O1 weave in a once-a-day swing, and S2 beats against M2 to create the fortnightly spring-neap swell. <a href="/by-the-numbers/synthesis/#recipes">Synthesis by the Numbers</a> builds square and sawtooth waves the same way.</p>
-<p>Written out, height = Σ f·H·cos(speed × t + V₀ + u − κ). The symbol Σ adds up all the constituents. H and κ are each wave's local amplitude and phase lag, speed comes from orbital mechanics, V₀ sets the starting astronomical angle, and f and u apply slow corrections for the 18.6-year wobble of the Moon's tilted orbit.</p>
+<p>In meters above mean lower low water (MLLW), height = 0.951 + Σ f·H·cos(speed × t + V₀ + u − κ). The 0.951 m offset puts local mean sea level above the chart datum. The symbol Σ adds up all the constituents. H and κ are each wave's local amplitude and phase lag, speed comes from orbital mechanics, V₀ sets the starting astronomical angle, and f and u apply slow corrections for the 18.6-year wobble of the Moon's tilted orbit.</p>
 </div></details>
 </div>
 <div class="tool" aria-live="polite">
@@ -350,6 +350,12 @@ aside.sidebar p:last-child{margin-bottom:0}
 <tbody id="f4Tbl"></tbody>
 </table></div>
 <p class="note">Constants: NOAA Center for Operational Oceanographic Products and Services (CO-OPS) harmonic constituents for station 9414290 (five-year average, retrieved December 2, 2026). Reference dots: NOAA CO-OPS high/low predictions for December 1–14, 2026 (54 highs and lows), plotted above MLLW (mean sea level sits 0.95 m, or 3.12 ft, above MLLW). Slow 18.6-year orbital corrections (node factors and starting astronomical angles) follow Schureman's standard formulas, computed live in your browser.</p>
+<h3>What did the gauge actually record?</h3>
+<p>Matching a tide table tests the arithmetic. A gauge also picks up the effects of weather and other local conditions. Compare the same 24 hourly samples on December 2, 2026, in San Francisco (PST, meters above MLLW).</p>
+<svg id="f4Observed" viewBox="0 0 390 190" style="display:block;width:100%" role="img" aria-label="Selected harmonics, NOAA prediction and provisional gauge readings by hour"></svg>
+<div class="key"><span><i style="background:var(--c1)"></i>Your sum</span><span><i style="background:var(--ink)"></i>NOAA prediction</span><span><i style="background:var(--c2)"></i>Gauge</span></div>
+<p id="f4Residual" class="note"></p>
+<p class="note">NOAA station 9414290 supplies the <a href="https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=predictions&amp;interval=h&amp;application=Ashita&amp;begin_date=20261202&amp;end_date=20261202&amp;datum=MLLW&amp;station=9414290&amp;time_zone=lst&amp;units=metric&amp;format=json">hourly predictions</a> and <a href="https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=water_level&amp;application=Ashita&amp;begin_date=20261202&amp;end_date=20261202&amp;datum=MLLW&amp;station=9414290&amp;time_zone=lst&amp;units=metric&amp;format=json">provisional observations</a>. These readings may be revised. <a href="#bay">Try adding storm surge</a> to see how the same tide can produce a different water level. Use current official products for navigation.</p>
 </div>
 </div></section>
 
@@ -1127,9 +1133,23 @@ function fmtPT(thUtc){
     }
     return s;
   }
+  // December 2 at midnight PST is 32 hours after the UTC epoch above.
+  const gauge=[0.632, 0.812, 1.07, 1.379, 1.657, 1.945, 2.106, 2.105, 1.937, 1.64, 1.296, 0.988, 0.8, 0.751, 0.827, 1.004, 1.231, 1.436, 1.581, 1.605, 1.523, 1.323, 1.027, 0.8];
+  const predicted=[0.225, 0.379, 0.638, 0.952, 1.273, 1.547, 1.71, 1.712, 1.549, 1.266, 0.943, 0.666, 0.495, 0.455, 0.542, 0.714, 0.919, 1.112, 1.239, 1.252, 1.136, 0.921, 0.674, 0.473];
+  function drawGauge(allow){
+    const model=predicted.map((_,h)=>tideMSL(32+h,allow)+MSL_MLLW);
+    const x=h=>37+14.5*h, y=m=>148-50*m;
+    const path=(a,color,dash='')=>`<polyline points="${a.map((m,h)=>x(h)+','+y(m)).join(' ')}" fill="none" stroke="var(--${color})" stroke-width="2.4" stroke-dasharray="${dash}"/>`;
+    const grid=[0,1,2].map(m=>`<path stroke="var(--line)" d="M37 ${y(m)}h334"/><text x="6" y="${y(m)+4}">${m} m</text>`).join('');
+    const labels=[0,6,12,18,23].map(h=>`<text x="${x(h)}" y="183" text-anchor="middle">${h}h</text>`).join('');
+    $('f4Observed').innerHTML=`<g fill="var(--ink)" font-size="13">${grid}${labels}</g>`+path(predicted,'ink')+path(model,'c1','5 3')+path(gauge,'c2');
+    const mae=a=>(100*a.reduce((s,m,h)=>s+Math.abs(m-predicted[h]),0)/24).toFixed(1);
+    $('f4Residual').textContent=`Mean absolute difference from the hourly prediction is ${mae(model)} cm for your sum and ${mae(gauge)} cm for the gauge.`;
+  }
 
   function draw(){
     const allow=currentSet();
+    drawGauge(allow);
     [...chipsEl.children].forEach(b=>b.setAttribute('aria-pressed',active.has(b.dataset.k)?'true':'false'));
     const err=evalErr(allow);
     const errFt=err.cm/30.48;
