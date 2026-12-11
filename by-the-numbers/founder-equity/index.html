@@ -223,7 +223,7 @@ footer.site-foot{background:transparent;color:var(--ink);font-size:14px;border-t
 </div>
 <div class="tiles">
  <div class="tile"><b>51%</b><span>left after three 20% rounds, not 40%. Stacked 20%-off coupons work the same way: you multiply 0.8 × 0.8 × 0.8.</span></div>
- <div class="tile"><b>$1.79M</b><span>Y Combinator's implied post-money valuation cap: $125k for 7%. Think of it like a 7% down payment on a $1.79M house.</span></div>
+ <div class="tile"><b>7% + 2.5%</b><span>YC’s fixed stake plus the MFN example at a later $15M cap, before the new round and pool increase.</span></div>
  <div class="tile"><b>30 days</b><span>to file an 83(b) tax election after receiving vesting stock. Weekend or holiday deadlines roll to the next business day. Late filings are rejected, outside narrow disaster or combat-zone relief.</span></div>
  <div class="tile"><b>$15M</b><span>Qualified Small Business Stock (QSBS) gain exclusion per taxpayer, per company, for original-issue stock acquired after July 4, 2025. Held five years, excluding $15M saves roughly $3.57M at the 23.8% federal rate.</span></div>
 </div>
@@ -295,8 +295,8 @@ footer.site-foot{background:transparent;color:var(--ink);font-size:14px;border-t
  <p>By 2018, founders were stacking multiple SAFEs to raise entire seed rounds. Under the original pre-money SAFE, each investor's eventual stake depended on every other SAFE plus a future Series A option pool nobody had negotiated yet. Founders routinely lost track of how much of their company they had sold. That September, YC published the post-money SAFE, which replaced the guesswork with one crisp formula:</p>
  <p class="big">Capped SAFE ownership = investment ÷ post-money cap</p>
  <p>That ratio gives the investor's exact share right after the SAFE converts, assuming the cap applies. Any Series A option pool increase and the new Series A cash dilute everyone after that conversion.</p>
- <p>Y Combinator's own standard deal shows both mechanics in action. YC puts in $125,000 for 7% of every company it accepts, which sets an implied post-money cap of $125,000 ÷ 0.07, or roughly $1.79M. Alongside that check, YC invests $375,000 on an uncapped SAFE carrying an MFN provision.</p>
- <p>Under YC's MFN, that $375,000 adopts the lowest valuation cap (or better terms, such as a discount) issued to any later SAFE investor before the priced round. Raise your next SAFE at a $15M cap, and YC's $375,000 automatically locks in 2.5% ($375,000 ÷ $15M). If you skip capped SAFEs altogether, an uncapped SAFE converts at the Series A share price, just like new money.</p>
+ <p><a href="https://www.ycombinator.com/deal">YC’s standard deal</a> splits $500,000 into two checks. The first $125,000 converts into a fixed 7% after the SAFEs convert. Dividing $125,000 by 7% gives an implied post-money value of about $1.79M for that piece alone. The other $375,000 goes into an uncapped SAFE with a most favored nation (MFN) provision.</p>
+ <p>Suppose the best eligible later SAFE has a $15M post-money cap. If that cap determines conversion, the second check adds 2.5% ($375,000 ÷ $15M). That gives YC 9.5% before the option pool increase and new money dilute both stakes. The calculator models later caps only. Other eligible terms, including discounts, can matter in an actual deal.</p>
  <p>(YC has used this $500,000 structure since January 2022. Terms were verified on ycombinator.com on November 29, 2026.)</p>
  <h3>SAFEs don't dilute each other. They dilute you.</h3>
  <p>When their caps trigger, post-money SAFEs are insulated from one another. Every capped investor gets investment ÷ cap at conversion, no matter how many more SAFEs you sign afterward. All of that extra dilution lands squarely on the founders, early employees, and the existing option pool.</p>
@@ -318,7 +318,7 @@ footer.site-foot{background:transparent;color:var(--ink);font-size:14px;border-t
   <div class="ctl"><label for="t2pool">Pool after round (%)</label><input type="number" id="t2pool" value="10" min="0" max="40" step="1"></div>
  </div>
  <div class="hero-num" id="t2big">-<small>founders after the priced round</small></div>
- <p class="lbl" style="margin:0">Just before the priced round, as if SAFEs converted at their caps</p>
+ <p class="lbl" style="margin:0">After conversion, before new money and the pool increase</p>
  <div class="bars" id="t2before"></div>
  <p class="lbl" style="margin:0">After the priced round</p>
  <div class="bars" id="t2after"></div>
@@ -760,7 +760,7 @@ const roT1=observe(t1svg,t1);
 
 /* ---------- 2 SAFEs ---------- */
 const COMMON=9e6,POOL0=1e6;
-let safes=[{name:'YC 7% SAFE',amt:125,cap:125000/0.07/1e6,mfn:false},{name:'YC MFN SAFE',amt:375,cap:0,mfn:true},{name:'Angels',amt:1500,cap:15,mfn:false},{name:'Seed fund',amt:2000,cap:20,mfn:false}];
+let safes=[{name:'YC fixed 7%',amt:125,fixed:0.07,cap:0,mfn:false},{name:'YC MFN SAFE',amt:375,cap:0,mfn:true},{name:'Angels',amt:1500,cap:15,mfn:false},{name:'Seed fund',amt:2000,cap:20,mfn:false}];
 function effCapFor(list,i){
  const s=list[i];let cap=s.cap>0?s.cap:0;
  if(s.mfn){const cands=list.slice(i+1).filter(t=>t.cap>0).map(t=>t.cap);if(cap>0)cands.push(cap);cap=cands.length?Math.min(...cands):0}
@@ -776,7 +776,7 @@ function convert(common,pool0,list,pre,raise,poolT){
   if(N<0){N=0;T=(common+pool0+sumS)/(1-r)}
   P=post/T;
   if(!Number.isFinite(P)||P<=0||!Number.isFinite(T)||T>1e15)break;
-  const nS=eff.map(s=>{const sp=s.effCap>0?s.effCap/capTot:Infinity;return s.amt/Math.min(sp,P)});
+  const nS=eff.map(s=>{if(s.fixed)return s.fixed*capTot;const sp=s.effCap>0?s.effCap/capTot:Infinity;return s.amt/Math.min(sp,P)});
   const diff=nS.reduce((a,v,i)=>a+Math.abs(v-S[i]),0);S=nS;if(diff<1e-6){converged=true;break;}
  }
  const A=P>0?raise/P:0;T=common+pool0+N+S.reduce((a,b)=>a+b,0)+A;
@@ -787,25 +787,26 @@ function renderSafes(){
  $('t2safes').innerHTML=safes.map((s,i)=>`<div class="safe-row" data-i="${i}">
   <div class="nmcell"><label for="sn${i}">Name</label><input type="text" id="sn${i}" data-k="name" value="${esc(s.name)}"></div>
   <div><button type="button" data-rm="${i}" aria-label="Remove ${esc(s.name)}" style="width:100%">×</button></div>
-  <div><label for="sa${i}">Amount ($k)</label><input type="number" id="sa${i}" data-k="amt" value="${+s.amt.toFixed(1)}" min="0" step="25"></div>
+  ${s.fixed?`<div>$125k</div><div>Fixed 7%</div><div></div>`:`<div><label for="sa${i}">Amount ($k)</label><input type="number" id="sa${i}" data-k="amt" value="${+s.amt.toFixed(1)}" min="0" step="25"></div>
   <div><label for="sc${i}">Cap ($M; 0 = none)</label><input type="number" id="sc${i}" data-k="cap" value="${+s.cap.toFixed(4)}" min="0" step="any"></div>
-  <div class="mfn"><label for="sm${i}">MFN</label><input type="checkbox" id="sm${i}" data-k="mfn" ${s.mfn?'checked':''}></div></div>`).join('');
+  <div class="mfn"><label for="sm${i}">MFN</label><input type="checkbox" id="sm${i}" data-k="mfn" ${s.mfn?'checked':''}></div>`}</div>`).join('');
 }
 function t2(){
  const pre=num('t2pre',40)*1e6,raise=num('t2raise',10)*1e6,poolT=num('t2pool',10)/100;
  const list=safes.map(s=>({...s,amt:s.amt*1e3,cap:s.cap*1e6}));
  const post=pre+raise;
- const fixedPct=list.reduce((a,s,i)=>{const cap=effCapFor(list,i);return a+(cap>0?s.amt/cap:0)},0);
- const uncappedPct=post>0?list.reduce((a,s,i)=>{const cap=effCapFor(list,i);return a+(cap===0?s.amt/post:0)},0):0;
+ const fixedPct=list.reduce((a,s,i)=>{const cap=effCapFor(list,i);return a+(s.fixed||(cap>0?s.amt/cap:0))},0);
+ const uncappedPct=post>0?list.reduce((a,s,i)=>{const cap=effCapFor(list,i);return a+(!s.fixed&&cap===0?s.amt/post:0)},0):0;
  const badInputs=pre<=0||post<=0||fixedPct>=0.95||fixedPct+uncappedPct>=0.95||poolT+raise/post+uncappedPct>=0.95;
  if(badInputs){$('t2warn').textContent=(pre<=0||post<=0)?'Enter a positive Series A pre-money valuation.':'These terms would hand out (nearly) the whole company. Lower the SAFE amounts or raise the caps.';$('t2before').innerHTML=$('t2after').innerHTML=$('t2read').innerHTML='';$('t2big').innerHTML='-<small>founders after the priced round</small>';return}
  const c=convert(COMMON,POOL0,list,pre,raise,poolT);
  if(!c.converged){$('t2warn').textContent='These terms would hand out (nearly) the whole company. Lower the SAFE amounts or raise the caps.';$('t2before').innerHTML=$('t2after').innerHTML=$('t2read').innerHTML='';$('t2big').innerHTML='-<small>founders after the priced round</small>';return}
  const cols=[css('--c2'),css('--c3'),css('--c4'),css('--c5'),css('--c6'),css('--c2')];
  // before
- let before=[];const fFrac=COMMON/(COMMON+POOL0)*(1-fixedPct),pFrac=POOL0/(COMMON+POOL0)*(1-fixedPct);
+ const preRound=COMMON+POOL0+c.S.reduce((a,b)=>a+b,0);
+ let before=[];const fFrac=COMMON/preRound,pFrac=POOL0/preRound;
  before.push(barRow('Founders',fFrac,css('--c1'),pct(fFrac)));before.push(barRow('Pool',pFrac,'var(--muted)',pct(pFrac)));
- c.eff.forEach((s,i)=>{const lab=s.effCap>0?pct(s.amt/s.effCap):'at A price';before.push(barRow(s.name,s.effCap>0?s.amt/s.effCap:0,cols[i%cols.length],lab))});
+ c.eff.forEach((s,i)=>{const share=c.S[i]/preRound;before.push(barRow(s.name,share,cols[i%cols.length],pct(share)))});
  $('t2before').innerHTML=before.join('');
  const after=[barRow('Founders',COMMON/c.T,css('--c1'),pct(COMMON/c.T)),barRow('Pool',c.pool/c.T,'var(--muted)',pct(c.pool/c.T))];
  c.eff.forEach((s,i)=>after.push(barRow(s.name,c.S[i]/c.T,cols[i%cols.length],pct(c.S[i]/c.T))));
@@ -815,8 +816,8 @@ function t2(){
  const mfns=c.eff.filter(s=>s.mfn);
  const sumS=c.S.reduce((a,b)=>a+b,0),capDenom=COMMON+POOL0+sumS;
  const atCapPct=c.eff.reduce((a,s)=>a+(s.amt>0&&s.effCap>0&&s.effCap/capDenom<=c.P?s.amt/s.effCap:0),0);
- const atRound=c.eff.filter(s=>s.amt>0&&(s.effCap===0||s.effCap/capDenom>c.P));
- $('t2read').innerHTML=`<div><dt>Series A price</dt><dd>$${c.P.toFixed(3)}/share</dd></div><div><dt>SAFEs at their caps</dt><dd>${pct(atCapPct)} of the pre-round company</dd></div>${mfns.map(s=>`<div><dt>${esc(s.name)} converts at</dt><dd>${s.effCap>0?usd(s.effCap)+' cap':'the round price'}</dd></div>`).join('')}<div><dt>New pool shares</dt><dd>${ints(c.N)}</dd></div>`;
+ const atRound=c.eff.filter(s=>!s.fixed&&s.amt>0&&(s.effCap===0||s.effCap/capDenom>c.P));
+ $('t2read').innerHTML=`<div><dt>Series A price</dt><dd>$${c.P.toFixed(3)}/share</dd></div><div><dt>SAFEs at their caps</dt><dd>${pct(atCapPct)} of the pre-round company</dd></div>${mfns.map(s=>`<div><dt>${esc(s.name)} converts at</dt><dd>${s.effCap>0&&!atRound.includes(s)?usd(s.effCap)+' cap':'the round price'}</dd></div>`).join('')}<div><dt>New pool shares</dt><dd>${ints(c.N)}</dd></div>`;
  $('t2warn').textContent=atRound.length?`${atRound.map(s=>s.name).join(', ')} convert${atRound.length==1?'s':''} at the Series A price because no cap applies or the cap sits above the round's price.`:'';
 }
 $('t2safes').addEventListener('input',e=>{const row=e.target.closest('.safe-row');if(!row)return;const i=+row.dataset.i,k=e.target.dataset.k;if(k=='mfn')safes[i].mfn=e.target.checked;else if(k=='name')safes[i].name=e.target.value;else safes[i][k]=Math.max(0,parseFloat(e.target.value)||0);t2()});
