@@ -6,12 +6,12 @@
 <title>Traffic and Routing by the Numbers | Ashita AI</title>
 <link rel="icon" href="/assets/images/favicon.ico">
 <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
-<meta name="description" content="How can a brand-new, zero-delay shortcut make every commuter's trip slower, and why can't wider highways beat congestion? Explore Braess's paradox, Pigou's 4/3 Price of Anarchy, Pigouvian tolls, phantom jams, induced demand, and internet packet routing across six live interactive labs.">
+<meta name="description" content="Try two tolls on the same road network, trace phantom traffic jams and explore how travel demand can change after a highway widens.">
 <link rel="canonical" href="https://ashita.ai/by-the-numbers/traffic-and-routing/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ashita AI">
 <meta property="og:title" content="Traffic and Routing by the Numbers | Ashita AI">
-<meta property="og:description" content="How can a brand-new, zero-delay shortcut make every commuter's trip slower, and why can't wider highways beat congestion? Explore six interactive traffic and routing labs.">
+<meta property="og:description" content="Try two tolls on the same road network, trace phantom traffic jams and explore how travel demand can change after a highway widens.">
 <meta property="og:url" content="https://ashita.ai/by-the-numbers/traffic-and-routing/">
 <meta property="og:image" content="https://ashita.ai/assets/images/og/btn-traffic-and-routing.png">
 <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
 <meta property="og:image:alt" content="Traffic and Routing by the Numbers field guide preview card">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Traffic and Routing by the Numbers | Ashita AI">
-<meta name="twitter:description" content="How can a brand-new, zero-delay shortcut make every commuter's trip slower, and why can't wider highways beat congestion? Explore six interactive traffic and routing labs.">
+<meta name="twitter:description" content="Try two tolls on the same road network, trace phantom traffic jams and explore how travel demand can change after a highway widens.">
 <meta name="twitter:image" content="https://ashita.ai/assets/images/og/btn-traffic-and-routing.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -97,7 +97,7 @@ section.alt{background:var(--card)}
 .herolab .note{color:#9AB5CE;border-top-color:#24405E;margin-top:8px}
 .herolab .kv div{border-top-color:#24405E}
 .herolab .kv dt{color:#9AB5CE}
-.herolab .kv dd{color:#FFFFFF}
+.herolab .kv dd{color:#FFFFFF;white-space:normal}
 
 /* Sticky TOC */
 nav.toc{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding-inline:max(5vw,16px)}
@@ -241,13 +241,13 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div class="htop">
 <div>
 <h1>Traffic and Routing by the Numbers</h1>
-<p class="deck q">How can building a brand-new, zero-delay shortcut make every single commuter's trip slower, and why can't wider highways beat congestion?</p>
-<p class="deck">Drivers, delivery trucks, and internet packets all make the same mistake: each picks the route that looks fastest for itself right now, ignoring the delay it dumps onto everyone behind it. Six mathematical mechanisms turn those sensible individual choices into gridlock, phantom stop-and-go waves, and billion-dollar freeway widenings that fill right back up.</p>
+<p class="deck q">A shortcut adds 15 minutes to everyone’s trip. Would you set a toll to empty the shortcut or to minimize average travel time? Try both prices below.</p>
+<p class="deck">Each driver picks the quickest route available. Together they change how fast those routes are. Start with 4,000 drivers, then see how the result changes when a larger road attracts new trips.</p>
 </div>
 <div class="stats">
 <div class="stat brick"><b>65 to 80 min</b><span>Opening a zero-minute shortcut in Braess's 4,000-car road network makes every single commuter 15 minutes slower (+1,000 person-hours lost per rush hour).</span></div>
 <div class="stat"><b>4/3 to 2.15&times;</b><span>Maximum Price of Anarchy of selfish routing: 1.333&times; under linear delay (Roughgarden &amp; Tardos, 2002) and 2.15&times; under quartic highway congestion.</span></div>
-<div class="stat brick"><b>~1.03</b><span>Long-run elasticity of urban U.S. interstate driving to lane-miles (Duranton &amp; Turner, 2011): widening an urban freeway draws roughly one-for-one new traffic.</span></div>
+<div class="stat brick"><b>~1.03</b><span>Estimated long-run elasticity of total urban interstate travel with respect to lane distance in US cities (Duranton &amp; Turner, 2011).</span></div>
 <div class="stat"><b>&minus;11% to &minus;20%</b><span>Measured drop in cordon vehicle entries after congestion pricing began in New York City (&minus;11%, 27M fewer entries in 2025, MTA) and Stockholm (&minus;20%, Eliasson et al., 2009).</span></div>
 </div>
 </div>
@@ -268,7 +268,8 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div class="pre" role="group" aria-label="Shortcut state">
   <button type="button" id="brClosed" aria-pressed="true">Shortcut B &rarr; C: CLOSED</button>
   <button type="button" id="brOpen" class="toggle-open" aria-pressed="false">Shortcut B &rarr; C: OPEN (0 min)</button>
-  <button type="button" id="brTollBtn">Set optimal deterrence toll ($12.50)</button>
+  <button type="button" data-toll="22.5">Minimize travel time ($11.25)</button>
+  <button type="button" id="brTollBtn" data-toll="25">Empty the shortcut ($12.50)</button>
 </div>
 <div class="ctl"><label for="brToll">Shortcut toll (min equiv.)</label><input type="range" id="brToll" min="0" max="30" step="0.5" value="0"><output id="brTollO"></output></div>
 <dl class="kv" id="brKv"></dl>
@@ -453,6 +454,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div class="ctl"><label for="idEta">Long-run VMT elasticity &eta;</label><input type="range" id="idEta" min="0.2" max="1.15" step="0.01" value="1.03"><output id="idEtaO"></output></div>
 <div class="rows" id="idRows"></div>
 <dl class="kv" id="idKv"></dl>
+<p class="note">The study estimates citywide vehicle travel. Applying its elasticity to this road’s peak hourly flow and choosing a 2.5-year adjustment half-life are scenario assumptions.</p>
 <p class="note"><b>Toy assumptions:</b> 20-mile urban corridor starting with 3 lanes/direction (capacity 5,400 veh/hr at 1,800 veh/hr/lane, baseline peak volume 7,830 veh/hr, V/C = 1.45) using BPR travel time t = 20[1 + 0.15(V/C)<sup>4</sup>]. Induced volume refills exponentially toward V<sub>0</sub>(C<sub>new</sub>/C<sub>0</sub>)<sup>&eta;</sup> with a 2.5-year half-life, decomposed into shifted times (25%), shifted routes (25%), mode shift (15%), and new/longer trips &amp; land use (35%).</p>
 <p class="note"><b>Check:</b> Baseline takes 33.3 min (36.1 mph). Adding +2 lanes (C = 9,000, +67%) drops Day-1 travel time to 21.7 min (55.3 mph), saving 11.5 min. With a 2.5-year half-life, Year 10 captures 93.75% of the refill: at &eta; = 1.00, Year-10 volume reaches 12,724 veh/hr (V/C = 1.41, 32.0 min) on its way to the asymptotic long-run equilibrium of 13,050 veh/hr (V/C = 1.45, 33.3 min); at Duranton &amp; Turner's &eta; = 1.03, Year 10 reaches 12,913 veh/hr (V/C = 1.43, 32.7 min), approaching 13,252 veh/hr (34.1 min) in the long run.</p>
 </div>
@@ -577,7 +579,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <li><b>1993&ndash;94</b><p><strong>Triangular fundamental diagram</strong>Gordon Newell and Carlos Daganzo show that real freeway data obey a sharp triangular flow-density curve with a ~12 to 15 mph backward shockwave speed.</p></li>
 <li><b>2002&ndash;03</b><p><strong>4/3 Price of Anarchy &amp; London/Seoul</strong>Tim Roughgarden and &Eacute;va Tardos prove the universal 4/3 bound for linear selfish routing; London launches congestion pricing and Seoul demolishes the 168,000-car/day Cheonggyecheon elevated highway.</p></li>
 <li><b>2006&ndash;09</b><p><strong>Stockholm tolls, phantom jams &amp; Broadway</strong>Stockholm cuts cordon traffic ~20%; Sugiyama et al. film phantom jam waves on a 22-car ring; Youn et al. map Braess streets in Boston, NYC, and London; NYC closes Broadway at Times Square and sees Midtown taxi speeds rise 7%.</p></li>
-<li><b>2010&ndash;11</b><p><strong>DCTCP &amp; the Fundamental Law</strong>Alizadeh et al. deploy ECN marginal-congestion feedback in data centers, while Duranton and Turner prove the ~1.03 VMT elasticity of U.S. interstate widenings.</p></li>
+<li><b>2010&ndash;11</b><p><strong>DCTCP &amp; the Fundamental Law</strong>Alizadeh et al. deploy ECN marginal-congestion feedback in data centers, while Duranton and Turner estimate the ~1.03 VMT elasticity of U.S. interstate widenings.</p></li>
 <li><b>2025</b><p><strong>New York City Congestion Relief Zone</strong>Manhattan south of 60th Street launches the first U.S. cordon congestion toll on January 5, 2025, cutting vehicle entries by 11% (27 million fewer trips in year one) and lifting internal speeds by roughly 11%.</p></li>
 </ol>
 </div></section>
@@ -709,7 +711,7 @@ function drawBr(){
   }
   const extraHrs=(r.avg-65)*4000/60;
   kv($('brKv'),[
-    ['A\u2192B / C\u2192D flow',fmt(r.fab)+' cars ('+r.tab.toFixed(1)+' m)'],
+    ['A\u2192B / C\u2192D flow',fmt(r.fab)+' cars ('+r.tab.toFixed(1)+' min)'],
     ['Shortcut B\u2192C flow',brState.open?fmt(r.w)+' cars':'Closed'],
     ['Generalized cost',r.gen.toFixed(1)+' min'],
     ['System delta vs closed',(extraHrs>=0.05?'+':extraHrs<=-0.05?'\u2212':'')+fmt(Math.abs(extraHrs),0)+' person-hrs'],
@@ -771,7 +773,13 @@ function drawBr(){
 }
 $('brClosed').addEventListener('click',()=>{brState.open=false;$('brClosed').setAttribute('aria-pressed','true');$('brOpen').setAttribute('aria-pressed','false');drawBr()});
 $('brOpen').addEventListener('click',()=>{brState.open=true;$('brClosed').setAttribute('aria-pressed','false');$('brOpen').setAttribute('aria-pressed','true');drawBr()});
-$('brTollBtn').addEventListener('click',()=>{brState.open=true;$('brClosed').setAttribute('aria-pressed','false');$('brOpen').setAttribute('aria-pressed','true');$('brToll').value='25';drawBr()});
+document.querySelectorAll('[data-toll]').forEach(button=>{
+  button.addEventListener('click',()=>{
+    $('brOpen').click();
+    $('brToll').value=button.dataset.toll;
+    drawBr();
+  });
+});
 $('brToll').addEventListener('input',drawBr);
 observe(brSvg,drawBr);drawBr();
 
