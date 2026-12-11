@@ -6,12 +6,12 @@
 <title>By the Numbers | Ashita AI</title>
 <link rel="icon" href="/assets/images/favicon.ico">
 <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
-<meta name="description" content="Field guides by the numbers. Each guide starts from a handful of numbers, explains the mechanism behind them, and hands you a small model to test it.">
+<meta name="description" content="Find an interactive field guide or jump to an experiment. Try a question about music, software, infrastructure, Earth, physics, math, startups or public systems.">
 <link rel="canonical" href="https://ashita.ai/by-the-numbers/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Ashita AI">
 <meta property="og:title" content="By the Numbers | Ashita AI">
-<meta property="og:description" content="Field guides by the numbers. Each guide starts from a handful of numbers, explains the mechanism behind them, and hands you a small model to test it.">
+<meta property="og:description" content="Find an interactive field guide or jump to an experiment. Try a question about music, software, infrastructure, Earth, physics, math, startups or public systems.">
 <meta property="og:url" content="https://ashita.ai/by-the-numbers/">
 <meta property="og:image" content="https://ashita.ai/assets/images/og/btn-index.png">
 <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
 <meta property="og:image:alt" content="By the Numbers field guide preview card">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="By the Numbers | Ashita AI">
-<meta name="twitter:description" content="Field guides by the numbers. Each guide starts from a handful of numbers, explains the mechanism behind them, and hands you a small model to test it.">
+<meta name="twitter:description" content="Find an interactive field guide or jump to an experiment. Try a question about music, software, infrastructure, Earth, physics, math, startups or public systems.">
 <meta name="twitter:image" content="https://ashita.ai/assets/images/og/btn-index.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -80,7 +80,35 @@ h1{font-family:var(--font-mono);font-weight:600;font-size:clamp(28px,5.5vw,40px)
 .sec:first-of-type{margin-top:28px}
 .sec h2.sh{font-family:var(--font-mono);font-weight:600;font-size:clamp(20px,3.4vw,24px);letter-spacing:-.02em;margin:0 0 4px}
 .sec .sd{color:var(--muted);margin:0 0 16px;max-width:62ch}
+.starter{display:flex;flex-wrap:wrap;gap:8px 22px;margin:16px 0 24px;font-size:15px}
+.starter a,.methods a,#matches a{color:var(--accent);text-underline-offset:3px}
+.methods{font-size:14px;color:var(--muted);margin:16px 0 0}
+#finder label{font:600 15px/1.5 var(--font-mono)}
+.search-row{display:flex;align-items:center;gap:10px;margin-top:6px;max-width:680px}
+.search-row input,.search-row button{min-width:0;font:inherit;color:var(--ink);border:1px solid #87918c;border-radius:8px;min-height:46px;background:var(--surface);padding:8px 12px}
+.search-row input{flex:1}
+.search-row button{cursor:pointer}
+#finder :focus-visible,.starter a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+#search-status{color:var(--muted);font-size:15px}
+#search-status:empty{margin:0}
+#matches{max-width:760px}
+#matches article{padding:14px 0;border-bottom:1px solid var(--line)}
+#matches h2{font:600 18px/1.4 var(--font-mono);margin:0}
+#matches ul{margin:6px 0 0;padding-left:1.4em}
+#matches li{padding:4px 0}
+#matches p{margin:.3em 0}
+.jump{line-height:1.4}
+.jump[hidden],.sec[hidden]{display:none}
+@media (max-width:640px){
+  .site-nav{gap:4px;padding-block:8px}
+  .site-nav img{height:48px}
+  .site-nav ul{justify-content:space-between;gap:4px 8px;width:100%}
+  .site-nav a{display:inline-flex;align-items:center;min-height:40px;font-size:clamp(11px,3.5vw,14px)}
+  header.hero{padding-block:20px}
+}
+@media print{#finder,.starter{display:none}}
 </style>
+<script defer src="finder.js"></script>
 </head>
 <body>
 <header class="gutter"><div class="site-nav">
@@ -95,10 +123,25 @@ h1{font-family:var(--font-mono);font-weight:600;font-size:clamp(28px,5.5vw,40px)
 </div></header>
 <main class="gutter"><div class="col">
 <header class="hero">
-  <div class="eyebrow">Field guides</div>
+  <div class="eyebrow">36 interactive field guides</div>
   <h1>By the Numbers</h1>
-  <p class="deck">Each guide starts with a few numbers, explains the physical or mathematical mechanism behind them, and hands you a small browser model to push around. Every model prints its assumptions. These guides were developed and audited with AI; see <a href="#verification">methods, standards, and revision history</a> below.</p>
-  <nav class="jump" aria-label="Topics"><a href="#music">Music</a><a href="#software">Software</a><a href="#infrastructure">Infrastructure</a><a href="#earth">Earth</a><a href="#physics">Physics</a><a href="#mathematics">Mathematics</a><a href="#startups">Startups</a><a href="#public-systems">Public Systems</a><a href="#verification">Standards &amp; corrections</a></nav>
+  <p class="deck">Pick a question, make a guess, then change one thing and see what happens.</p>
+  <div class="starter">
+    <a href="/by-the-numbers/data/#try-lakehouse">Is it worth rewriting 100,000 small files?</a>
+    <a href="/by-the-numbers/traffic-and-routing/#braess">Can a shortcut slow everyone down?</a>
+    <a href="/by-the-numbers/rhythm/#try-swing">Can you hear a 10 ms delay?</a>
+  </div>
+  <search id="finder" hidden>
+    <label for="find-guide">Find a guide or experiment</label>
+    <div class="search-row">
+      <input id="find-guide" type="search" placeholder="Try S3, swing or deductible" autocomplete="off" aria-controls="matches">
+      <button type="button" id="clear-search" hidden>Clear</button>
+    </div>
+    <p id="search-status" role="status"></p>
+    <div id="matches" hidden></div>
+  </search>
+  <nav class="jump" aria-label="Topics"><a href="#music">Music</a><a href="#software">Software</a><a href="#infrastructure">Infrastructure</a><a href="#earth">Earth</a><a href="#physics">Physics</a><a href="#mathematics">Mathematics</a><a href="#startups">Startups</a><a href="#public-systems">Public Systems</a></nav>
+  <p class="methods">These guides were developed with AI. <a href="#verification">How I check them and what I’ve corrected</a></p>
 </header>
 
 <section class="sec" id="music">
@@ -415,6 +458,7 @@ h1{font-family:var(--font-mono);font-weight:600;font-size:clamp(28px,5.5vw,40px)
   <p>Educational only; not financial, legal, investment, or medical advice. Facts about recent events are current as of each guide&rsquo;s <code>Last verified</code> date. Calculators run entirely in your browser: nothing you type is stored or sent. All figures and plots are generated in your browser from the models on the page, with no third-party images.</p>
   <h3>Corrections log</h3>
   <ul class="corr">
+    <li><time datetime="2026-12-11">2026-12-11</time><span><a href="/by-the-numbers/data/#lakehouse">Data</a> now compares a rewrite with all scans left before expiry. The old calculator counted only the first month. I also attributed the manifest list example to <a href="https://iceberg.apache.org/spec/">Iceberg v2</a> and explained how <a href="https://github.com/delta-io/delta/blob/master/PROTOCOL.md#checkpoints">Delta Lake</a> uses its transaction log.</span></li>
     <li><time datetime="2026-12-11">2026-12-11</time><span><a href="/by-the-numbers/game-theory/">Game Theory</a>. The old 0.50 threshold applies to Grim Trigger. Tit for Tat needs 2/3 with the stated payoffs and no noise. <a href="https://bert.stuy.edu/pbrooks/spring2015/materials/HumanReasoning-2/Axelrod_Robert_The_Evolution_of_Cooperation.pdf#page=67">Axelrod, Proposition 2</a></span></li>
     <li><time datetime="2026-12-11">2026-12-11</time><span><a href="/by-the-numbers/ai-compute/">AI Compute</a>. The 209 tokens/s figure is an ideal weight-only ceiling. The old graphic implied measured utilization. <a href="https://resources.nvidia.com/en-us-gpu-resources/h100-datasheet-24306?download=1">H100 specifications</a></span></li>
     <li><time datetime="2026-12-11">2026-12-11</time><span><a href="/by-the-numbers/data/">Data</a>. The 13.1-second scan adds two stages in sequence. Perfect overlap gives 9.1 seconds under the same assumptions. <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/optimizing-performance-design-patterns.html">AWS parallel transfers</a></span></li>
