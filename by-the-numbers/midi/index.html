@@ -220,6 +220,7 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted,#555)}
 aside.sidebar p{margin:0 0 .55em;font-size:14.5px;max-width:none;color:var(--muted,#555)}
 aside.sidebar p:last-child{margin-bottom:0}
 </style>
+<link rel="stylesheet" href="../guide.css">
 </head>
 <body>
 <header class="gutter"><div class="site-nav">
@@ -237,7 +238,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="wrap">
 <p class="crumb"><a href="/by-the-numbers/">By the Numbers</a> / MIDI &middot; AI-assisted (<a href="/by-the-numbers/#verification">methods</a>)</p>
 <h1>MIDI by the Numbers</h1>
-<p class="deck">Press middle C. Your keyboard can tell a synth which note to play and how hard you struck it in just 0.96 ms. The synth supplies the sound. Send a second Note On on the same channel with running status and the message takes only 0.64 ms. Sending recorded samples over that same DIN cable is possible too, and painfully slow.</p>
+<p class="deck">Press middle C. Your keyboard can tell a synth which note to play and how hard you struck it in just 0.96 ms. The synth supplies the sound. Send a second Note On on the same channel with running status and the message takes only 0.64 ms. <a href="#try-sizes-2">Time a sample transfer</a> on the same DIN cable.</p>
 <p class="stamp">Covers MIDI 1.0 (1983), MIDI Polyphonic Expression (MPE, 2018), and MIDI 2.0 as revised in June 2023, plus transports through Network MIDI 2.0 (2024). Work in progress is as of November 2026. Nothing plays until you tap a control.</p>
 </div>
 </header>
@@ -262,6 +263,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <section class="band" id="wire"><div class="wrap two">
 <div>
 <h2>A byte takes 320 microseconds, and its top bit is a flag</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-wire">Send a MIDI message over a cable</a></div>
 <p class="src"><a href="https://www.aes.org/wp-content/uploads/2021/12/plunkett_aes-conventions.pdf">AES convention record</a> · <a href="https://archive.computerhistory.org/resources/access/text/2013/04/102746585-05-01-acc.pdf">Dave Smith oral history, Computer History Museum</a> · <a href="https://www.muzines.co.uk/articles/midi-an-introduction/8352">Trask, Home &amp; Studio Recording (1985)</a> · <a href="https://midi.org/?p=1120">MIDI Association history, ch. 6</a> (it places the AES show in Los Angeles; the AES record says New York) · <a href="https://midi.org/wp-content/uploads/wpforo/default_attachments/1709416667-ca33-MIDI-10-Electrical-Specification-Update.pdf">CA-033 electrical update (2014)</a></p>
 <p>At the 70th Audio Engineering Society (AES) convention in New York, held October 30 to November 2, 1981, Dave Smith and Chet Wood presented the Universal Synthesizer Interface. Smith's company, Sequential Circuits, built the famed Prophet-5, and the pair wanted synths from rival brands to talk over a single inexpensive serial cable. Their initial draft sent note on and note off at 19.2 kbaud (19,200 bits per second), and little else.</p>
 <p>Three months later, rival manufacturers met at the January 1982 NAMM music-gear trade show and reshaped the draft in two ways. They raised the speed to 31.25 kbaud and added an optocoupler to every input: a miniature LED shining across a tiny gap onto a light sensor. Because no copper connects the two circuits' electrical grounds, the cable can never introduce ground-loop hum. Electrically speaking, your synth's MIDI In jack is a tiny lamp.</p>
@@ -286,7 +288,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <p><b>Sanity check</b>: a 56k dial-up modem carried 56,000 bits a second, 1.8 times MIDI's 31,250. A typed page of plain text holds about 3,000 bytes, so a MIDI cable moves roughly one page a second; transmitting this web page's HTML would take about half a minute.</p>
 </div></details>
 </div>
-<div class="tool" aria-live="polite">
+<div id="try-wire" class="tool" aria-live="polite">
 <h3>Type a message, see it on the wire</h3>
 <div class="lbl">Presets</div>
 <div class="chips" id="wPre"></div>
@@ -299,6 +301,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="bytes" id="wBytes"></div>
 <div class="pre"><button type="button" id="wSend" hidden>Send to MIDI out</button><span class="sub" id="wSendMsg"></span></div>
 <p class="note">Toy assumptions: enter hex bytes separated by spaces (multiple messages are fine). Bits appear in transmitter order, least significant bit (lowest-value bit) first, with the wire resting high between bytes. The drawing omits the ±1% clock tolerance. Sending to real gear requires the optional Web MIDI connection in the Transport section.</p>
+<a class="experiment-back" href="#wire">Read the explanation</a>
 </div>
 </div></section>
 
@@ -306,6 +309,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <section class="band alt" id="budget"><div class="wrap two">
 <div>
 <h2>Every chord you play over MIDI is a strum</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-budget">Time a chord with running status</a></div>
 <p class="src"><a href="https://midi.org/?p=132">Craig Anderton, Brief History of MIDI</a> · <a href="https://freight.cargo.site/m/H1949149285114778900366307963575/Moore-RichardF_The-Dysfunctions-of-MIDI_1988.pdf">Moore (1988), The Dysfunctions of MIDI</a> · <a href="https://web.archive.org/web/20250701170448/https://people.carleton.edu/~jellinge/m108f13/pages/00Reference/MIDIspecification.pdf">MIDI 1.0 specification text</a></p>
 <p>Not everyone was sold on 31.25 kbaud. Tom Oberheim, whose own gear already connected a drum machine, sequencer, and synth over a speedy parallel bus, worried MIDI would choke. Over dinner, E-mu co-founder Dave Rossum asked why they did not just adopt Ethernet, which already existed and cost roughly $10 to include.</p>
 <p>Smith held out for extreme simplicity: a port so cheap that no manufacturer could refuse to put it on a budget keyboard. Five years later, the computer musician F. Richard Moore published "The Dysfunctions of MIDI", placing speed right near the top of his indictment.</p>
@@ -327,7 +331,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <p>Running status resets whenever another channel status byte cuts in, so a knob message arriving mid-chord strips the next note of its one-byte discount as well. Clock and other one-byte real-time messages do not break running status.</p>
 </div></details>
 </div>
-<div class="tool" aria-live="polite">
+<div id="try-budget" class="tool" aria-live="polite">
 <h3>Strike a chord on a busy cable</h3>
 <div class="res"><span class="big" id="bBig">3.2 ms</span><span class="tag" id="bTag">smear, first note to last</span></div>
 <div class="sub" id="bSub"></div>
@@ -346,6 +350,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="fig" style="min-height:190px"><svg id="bSvg" role="img" aria-label="Timeline of bytes on the cable after the chord is struck"></svg></div>
 <div class="legend"><span style="--c:var(--c3)">chord notes</span><span style="--c:var(--c4)">clock</span><span style="--c:var(--c1)">knobs (CC)</span><span style="--c:var(--c5)">MPE expression</span></div>
 <p class="note">Toy assumptions: all notes in the chord enter the queue at the exact same instant, ordered by pitch. Each active knob sends one Control Change message per update; each held MPE finger sends pitch bend, CC74, and channel pressure on its own channel. Background streams repeat periodically with random starting offsets, and the headline figure is the median across 300 random strikes (with the 95th percentile listed just below). Clock bytes cut in between any two bytes, while all other messages queue first in, first out. Above 100% offered load, the displayed delay is a snapshot after one second of playing and keeps climbing.</p>
+<a class="experiment-back" href="#budget">Read the explanation</a>
 </div>
 </div></section>
 
@@ -353,6 +358,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <section class="band" id="res"><div class="wrap two">
 <div>
 <h2>128 steps is plenty for a key and coarse for a filter</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-res">Hear the steps in a filter sweep</a> <a class="experiment-link" href="#try-res-2">Measure pitch bend resolution</a></div>
 <p class="src"><a href="https://midi.org/summary-of-midi-1-0-messages">MIDI Association, summary of MIDI 1.0 messages</a> · <a href="https://www.muzines.co.uk/articles/running-status/457">Music Technology on controller traffic</a> · <a href="https://arxiv.org/pdf/2307.00084">The Human Auditory System and Audio (2023)</a></p>
 <p>MIDI's designers knew 7 bits would feel cramped on continuous controls, so they built in two workarounds from the start. Pitch bend received 14 bits on day one, sent as two data bytes centred at 8,192. The first 32 controllers (0 to 31) also got fine-tuning partners (32 to 63), letting a knob send 16,384 steps instead of 128.</p>
 <p>Whether 128 steps feels smooth depends entirely on what the knob controls. Stretch 128 values across full human hearing (20 Hz to 20 kHz, 9.97 octaves), and each notch jumps 0.94 semitone, nearly a full piano key. Across the 6-octave synth sweep modeled opposite (100 Hz to 6.4 kHz), each step still jumps 0.57 semitone.</p>
@@ -377,7 +383,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 </div></details>
 </div>
 <div>
-<div class="tool" aria-live="polite">
+<div id="try-res" class="tool" aria-live="polite">
 <h3>Sweep a filter with a controller</h3>
 <div class="res"><span class="big" id="zBig">0.57</span><span class="tag" id="zTag">semitone per step</span></div>
 <div class="sub" id="zSub"></div>
@@ -389,13 +395,15 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="ctl"><label for="zT">Sweep time</label><input type="range" id="zT" min="0.5" max="8" step="0.5" value="3"><output id="zTO"></output></div>
 <div class="fig" style="min-height:200px"><svg id="zSvg" role="img" aria-label="Cutoff against time for the first eighth of the sweep"></svg></div>
 <p class="note">Toy assumptions: a 110 Hz sawtooth routed through a resonant low-pass filter (resonance factor Q = 8), with cutoff mapped exponentially across six octaves (100 Hz to 6.4 kHz) and swept up then back down. Updates arrive at the full rate a DIN cable permits under running status (1,562 per second for 7-bit, 781 for a 14-bit pair). MIDI 2.0 is drawn as a smooth line for clarity, which says nothing about whether its tiny steps are audible. Smoothing uses a one-pole slew (a simple exponential glide between steps).</p>
+<a class="experiment-back" href="#res">Read the explanation</a>
 </div>
-<div class="tool" aria-live="polite">
+<div id="try-res-2" class="tool" aria-live="polite">
 <h3>Pitch bend: cents per step</h3>
 <div class="ctl"><label for="pbR">Bend range ±</label><input type="range" id="pbR" min="1" max="96" step="1" value="2"><output id="pbRO"></output></div>
 <div class="rows" id="pbRows"></div>
 <p class="sub" id="pbSub" style="margin-top:8px"></p>
 <p class="note">Bars use a logarithmic scale. The black tick marks 3 cents, the best-case JND for a steady tone near 2 kHz (another common figure for sine tones above 1 kHz is about 10 cents). "Coarse byte only" models a synth or controller that ignores the fine byte.</p>
+<a class="experiment-back" href="#res">Read the explanation</a>
 </div>
 </div>
 </div></section>
@@ -404,6 +412,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <section class="band alt" id="sizes"><div class="wrap two">
 <div>
 <h2>Sixteen channels are four leftover bits</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-sizes">Decode a MIDI byte</a> <a class="experiment-link" href="#try-sizes-2">Time a sample dump</a></div>
 <p class="src"><a href="https://midi.org/summary-of-midi-1-0-messages">MIDI 1.0 message summary</a> · <a href="https://www.muzines.co.uk/articles/the-new-standard/211">Chris Meyer on the Sample Dump Standard (1986)</a> · <a href="https://www.nosuch.com/mostly-midi/archive/sample.dump">SDS packet format</a></p>
 <p>The channel count was settled right inside the status byte. Once bit 7 is spent on the status flag, 7 bits remain. MIDI assigns 3 bits to the message type (note on, control change, pitch bend, and so on) and the remaining 4-bit half (a nibble) to the channel (one of 16 independent lanes sharing the cable). Four bits count to 16.</p>
 <p>Smith's early USI draft had only 8 channels, so he pushed for 16 because Sequential's Prophet 10 needed ten separate voices, and four bits were what the status byte could spare. Roland agreed by fax on July 23, 1982.</p>
@@ -425,15 +434,16 @@ aside.sidebar p:last-child{margin-bottom:0}
 </div></details>
 </div>
 <div>
-<div class="tool" aria-live="polite">
+<div id="try-sizes" class="tool" aria-live="polite">
 <h3>The byte map: all 256 values</h3>
 <div class="grid16" id="gMap" aria-hidden="true"></div>
 <div class="legend" style="margin-top:8px"><span style="--c:var(--c1)">data 00–7F</span><span style="--c:var(--c3)">note on/off</span><span style="--c:var(--c6)">other channel messages</span><span style="--c:var(--c4)">system common, SysEx</span><span style="--c:var(--c5)">real-time</span></div>
 <div class="ctl" style="margin-top:8px"><label for="gV">Byte value</label><input type="range" id="gV" min="0" max="255" step="1" value="144"><output id="gVO"></output></div>
 <div class="res"><span class="big" id="gBig" style="font-size:clamp(28px,4vw,40px)">90</span><span class="tag" id="gTag"></span></div>
 <div class="sub" id="gSub"></div>
+<a class="experiment-back" href="#sizes">Read the explanation</a>
 </div>
-<div class="tool" aria-live="polite">
+<div id="try-sizes-2" class="tool" aria-live="polite">
 <h3>How long does a dump take?</h3>
 <div class="lbl">What you are sending</div>
 <div class="chips" id="dKind"></div>
@@ -441,6 +451,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="res"><span class="big" id="dBig">0 s</span><span class="tag" id="dTag">on a DIN cable</span></div>
 <dl class="kv" id="dKv"></dl>
 <p class="note">Toy assumptions: an empty DIN cable with no handshake pauses, and SDS audio at 44.1 kHz, 16-bit, mono. Packed 8-bit transfers follow the standard 7-into-8 scheme, adding one extra byte of top bits for every seven data bytes.</p>
+<a class="experiment-back" href="#sizes">Read the explanation</a>
 </div>
 </div>
 </div></section>
@@ -449,6 +460,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <section class="band" id="transport"><div class="wrap two">
 <div>
 <h2>Faster cables, shakier timing</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-transport">Compare hi-hat timing across transports</a></div>
 <p class="src"><a href="http://openmuse.org/noncpl/MIDIWAVE-ICMC2001.pdf">System-Level MIDI Performance Testing, ICMC 2001</a> · <a href="https://www.nime.org/proceedings/2019/nime2019_paper006.pdf">Wang, Mulder and Wanderley, NIME 2019</a> · <a href="https://www.nime.org/proceedings/2016/nime2016_paper0005.pdf">McPherson et al., NIME 2016</a> · <a href="https://docs.silabs.com/bluetooth/2.13/bluetooth-code-examples-applications/midi-over-ble">BLE-MIDI connection interval</a> · <a href="https://midi.org/network-midi-2-0-udp-overview">MIDI Association, Network MIDI 2.0</a></p>
 <p>In 2001, researchers testing five MIDI interfaces on Windows 98 bounced timing pulses round trip through each one. Counterintuitively, the shiny new USB interfaces lost to older internal cards: delay ran 2.6 to 3.7 times longer, and jitter (note-to-note timing wobble) ran 2.1 to 2.6 times wider. On one interface, streaming USB audio at the same time shook the timing even harder.</p>
 <p>Full-speed USB pushes bits 384 times faster than a DIN cable, yet the host computer only polls it in 1 ms frames. A key press can wait anywhere from 0 to 1 ms just for the next frame, before driver or audio-buffer delays even begin. USB 2.0 high speed shrinks those polling windows eightfold to 0.125 ms (125-microsecond) microframes, cutting frame-wait wobble to a fraction of a millisecond. Bluetooth Low Energy (BLE) batches traffic on coarser intervals, waking every 7.5 to 15 ms in the setups cited here (and slower in some devices). A 1983 DIN cable uses no frames at all: a byte leaves the moment the wire goes quiet.</p>
@@ -476,7 +488,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <tr><td>Network MIDI 2.0, Wi-Fi</td><td data-l="Timing">UDP packets carrying Universal MIDI Packets (UMP, covered next), with forward error correction</td><td data-l="Numbers">Typically under <span class="m">5 ms</span> on Wi-Fi; under 1 ms on Ethernet</td><td data-l="Basis">Standards-body typical estimate</td></tr>
 </tbody></table>
 </div>
-<div class="tool" aria-live="polite">
+<div id="try-transport" class="tool" aria-live="polite">
 <h3>Hi-hats through each transport</h3>
 <div class="res"><span class="big" id="tBig">0.96 ms</span><span class="tag" id="tTag">mean latency</span></div>
 <div class="sub" id="tSub"></div>
@@ -499,6 +511,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <dl class="kv" id="mKv"></dl>
 </div>
 </div>
+<a class="experiment-back" href="#transport">Read the explanation</a>
 </div>
 </div></section>
 
@@ -506,6 +519,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <section class="band alt" id="midi2"><div class="wrap two">
 <div>
 <h2>MIDI 2.0 keeps 128 notes and widens velocity and expression</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-midi2">Compare MIDI 1.0 and 2.0 resolution</a> <a class="experiment-link" href="#try-midi2-2">Follow notes across MPE channels</a></div>
 <p class="src"><a href="https://midi.org/?p=390">MPE ratified (2018)</a> · <a href="https://midi.org/community/midi-specifications/how-midi-mpe-pitch-bend-works">MPE pitch bend defaults</a> · <a href="https://midi.org/the-state-of-midi-2-0-high-resolution-performance-and-the-rise-of-profiles-update-feb-2026">State of MIDI 2.0, Feb 2026</a> · <a href="https://midi.org/details-about-midi-2-0-midi-ci-profiles-and-property-exchange-updated-june-2023">June 2023 core updates</a> · <a href="https://blogs.windows.com/windowsexperience/2026/02/17/making-music-with-midi-just-got-a-real-boost-in-windows-11/">Windows MIDI Services (2026)</a></p>
 <p>By the 2010s, expressive surfaces like the ROLI Seaboard, Moog's Animoog, and Apple's Logic wanted each finger to bend and press independently. Their workaround was clever: assign every sounding note its own MIDI channel, turning channel-wide messages like pitch bend into per-note expression. On January 28, 2018, the MIDI Manufacturers Association (MMA) formalized that convention as MPE, MIDI Polyphonic Expression.</p>
 <p>MPE carves the 16 channels into zones, each with one manager channel (for global controls like sustain pedal) and up to 15 member channels for individual notes. Member channels default to a ±48 semitone pitch-bend range, giving 0.59 cent per step, five times finer than the best-case 3-cent steady-tone pitch JND. Both controller and synth must match that ±48 range: leave a synth at its ±2 default and every MPE slide lands 24 times too small. Brightness (CC74) and pressure remain stuck at 128 steps.</p>
@@ -531,7 +545,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 </div></details>
 </div>
 <div>
-<div class="tool" aria-live="polite">
+<div id="try-midi2" class="tool" aria-live="polite">
 <h3>The same gesture at 1.0 and 2.0 resolution</h3>
 <div class="lbl">Gesture</div>
 <div class="chips" id="gGest"></div>
@@ -542,12 +556,14 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="legend"><span style="--c:var(--c2)">MIDI 1.0 values</span><span style="--c:var(--c3)">MIDI 2.0 values</span></div>
 <dl class="kv" id="eKv"></dl>
 <p class="note">Toy assumptions: a two-second gesture sampled 100 times per second, zoomed in on the stretch where step sizes are largest. Brightness maps CC74 exponentially across 100 Hz to 6.4 kHz; pressure maps linearly to volume. Byte totals count update messages alone.</p>
+<a class="experiment-back" href="#midi2">Read the explanation</a>
 </div>
-<div class="tool" aria-live="polite">
+<div id="try-midi2-2" class="tool" aria-live="polite">
 <h3>Channel rotation in MPE</h3>
 <div class="ctl"><label for="rN">Notes held</label><input type="range" id="rN" min="1" max="20" step="1" value="6"><output id="rNO"></output></div>
 <div class="mpe" id="rCells" aria-hidden="true"></div>
 <p class="sub" id="rSub" style="margin-top:8px"></p>
+<a class="experiment-back" href="#midi2">Read the explanation</a>
 </div>
 </div>
 </div></section>

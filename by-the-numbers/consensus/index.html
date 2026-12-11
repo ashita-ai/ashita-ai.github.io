@@ -217,6 +217,7 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 @media print{.toc{display:none}.band{break-inside:auto;padding-block:16px}.tool,.card{break-inside:avoid}}
 </style>
+<link rel="stylesheet" href="../guide.css">
 </head>
 <body>
 <header class="gutter"><div class="site-nav">
@@ -238,8 +239,8 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
 <h1>Consensus by the Numbers</h1>
 </div>
 <div>
-<p class="deck">In 1990 Leslie Lamport sent a journal the story of Paxos, an imaginary Greek island whose part-time legislators wandered in and out of the chamber yet never passed contradictory laws. Inside the parable was a way for unreliable machines to agree on a sequence of decisions, and its descendants now sit under the lock services and replicated databases that modern infrastructure leans on.</p>
-<p class="deck">Five replicas run in three zones. You need to reboot one replica. If a zone goes down during that reboot, can the cluster still accept writes? <a href="#quorums">Try the placement problem</a>, then follow a write through the log.</p>
+<p class="deck">Five replicas run in three zones, split 2–2–1. You reboot the singleton. While it’s down, one of the other zones goes offline. Can you still accept writes?</p>
+<p class="deck"><a data-experiment="Reboot a replica in a five-node cluster" href="#cluster">Try it on the five-node cluster</a>. Then pick a different replica to reboot and leave the same zone offline. Count the votes you have left.</p>
 </div>
 <div class="stats">
 <div><b>&lfloor;n/2&rfloor; + 1</b><span>Votes needed out of n. Any two majorities share at least one member, the way two committees holding more than half the seats must share a person.</span></div>
@@ -249,7 +250,7 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
 </div>
 </div>
 
-<div class="herofig">
+<div class="herofig" id="cluster">
 <div class="herogrid">
 <div class="herocluster"><svg id="hSvg" viewBox="0 0 360 240" role="img" aria-label="Interactive five-node Raft cluster simulation. Click any server to crash or restart it."></svg></div>
 <div class="herolog">
@@ -286,6 +287,7 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
 <div>
 <p class="part">Part 1</p>
 <h2>Why agree at all: one log, many copies</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-smr">Replay a log on three replicas</a></div>
 <p>In the late 1970s Lamport read a note by Paul Johnson and Bob Thomas about stamping messages with times so that copies of a database could stay in step. He had studied special relativity, and it told him at once what they were up against: there is no single correct order for events that happen far apart, only a partial order in which one event comes before another if it could have caused it. Their algorithm allowed anomalies, so he wrote a short correction. That correction became "Time, Clocks, and the Ordering of Events in a Distributed System," published in July 1978, and it carried an idea larger than its title.</p>
 <p>The idea is that if every machine starts in the same state and applies the same commands in the same order, every machine ends in the same state. A bank balance, a lock table, a Postgres heap: if it is a deterministic machine, then copies of it agree as long as they agree on the sequence of inputs. Lamport later wrote that many readers who claim to know the paper think it is about causality or mutual exclusion and miss this part entirely. Fred Schneider gave the approach its standard form in a 1990 tutorial in <i>ACM Computing Surveys</i>, and the industry now calls it state machine replication.</p>
 <p>So the hard problem shrinks to a single question asked over and over: what is the next entry in the log? Everything else on this page, from quorums to Paxos to Raft, is a way of answering that question so that no two machines ever give different answers, even when some of them crash or the network splits.</p>
@@ -305,7 +307,7 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
 </div></details>
 </div>
 
-<div class="tool" aria-live="polite">
+<div id="try-smr" class="tool" aria-live="polite">
 <h3>Three replicas, one stream of commands</h3>
 <div class="res"><span class="big" id="smrBig">515</span><span class="tag ok" id="smrTag">agree</span></div>
 <div class="sub" id="smrSub"></div>
@@ -316,6 +318,7 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
   <button type="button" id="smrNew">New stream</button>
 </div>
 <p class="note">Each replica starts at a balance of 100 and applies eight commands: add, subtract or double. The swap exchanges two neighboring commands that do not commute, so replica C ends somewhere else even though it applied exactly the same commands. Seeded.</p>
+<a class="experiment-back" href="#smr">Read the explanation</a>
 </div>
 </div></section>
 
@@ -324,6 +327,7 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
 <div>
 <p class="part">Part 2</p>
 <h2>Clocks lie, by about seven seconds a day</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-clocks">Test clock skew against write order</a></div>
 <p>David Mills, who designed the Network Time Protocol, reported a survey of about 20,000 NTP-synced computers measuring how far their quartz oscillators drifted from true frequency. The median error was 78 parts per million, with some machines past 500 ppm. Multiply 78 ppm by 86,400 seconds in a day and a free-running clock gains or loses 6.7 seconds daily; Mills's rule of thumb is 12 ppm per second per day.</p>
 <p>NTP cuts that to under a millisecond on a local network and tens of milliseconds across the internet. That is fine for logs, but not for deciding which of two writes landed first on different machines a few milliseconds apart, when clock disagreement exceeds the gap between events.</p>
 <p>Lamport's 1978 answer was to stop asking what time it is and ask what could have caused what. He defined "happened before": an event comes before another if they occur in order on the same machine, or if the first sends a message that the second receives, or through any chain of those. Then he gave every machine a counter. Tick it on each event, stamp it on each message, and when a message arrives set your counter past the stamp. The numbers mean nothing as times, but they never contradict cause and effect. Think of an email thread: you can order the replies by counting the "Re:" prefixes without trusting anyone's clock.</p>
@@ -347,7 +351,7 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
 <p>That era is ending: after the 27th General Conference on Weights and Measures voted in November 2022 (Resolution 4) to phase out leap seconds by 2035, the 28th CGPM voted in October 2026 (Resolution 5) to make UTC continuous from 20 May 2027, letting |UT1 &minus; UTC| drift up to 3,600 seconds (one hour).</p>
 </div>
 
-<div class="tool" aria-live="polite">
+<div id="try-clocks" class="tool" aria-live="polite">
 <h3>Who wrote last? Ask the clocks</h3>
 <div class="res"><span class="big" id="ckBig">x = 1</span><span class="tag bad" id="ckTag">B's write lost</span></div>
 <div class="sub" id="ckSub"></div>
@@ -363,6 +367,7 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
 <div class="ctl"><label for="ckE">TrueTime uncertainty &epsilon;</label><input type="range" id="ckE" min="1" max="10" step="0.5" value="4"><output id="ckEO"></output></div>
 <div class="ms" id="ckMs"></div>
 <p class="note">Toy model: both clocks were perfect at the last sync and drift at a constant rate since. A writes x = 1 at true time 0 and sends B a message; B writes x = 2 the moment the message lands, so B's write is causally later. A last-writer-wins store keeps whichever write has the larger timestamp. In TrueTime mode each clock is trusted only to be within &epsilon; of true time.</p>
+<a class="experiment-back" href="#clocks">Read the explanation</a>
 </div>
 </div></section>
 
@@ -371,6 +376,7 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
 <div>
 <p class="part">Part 3</p>
 <h2>What can't be done, proved three ways</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-limits">Send a message between two generals</a></div>
 <p>The oldest impossibility result in networking appeared in 1975, in a paper by E. A. Akkoyunlu, K. Ekanadham and R. V. Huber about designing interprocess communication. Jim Gray is usually credited with retelling it, in 1978 lecture notes, as a story about two generals on hills either side of a valley, who win only if they attack together and can talk only by sending messengers through the enemy below.</p>
 <p>The first general sends "dawn." If the messenger gets through, the second general knows the plan, but the first does not know that, so the second sends a confirmation. Now the second does not know whether the confirmation arrived. Every successful messenger adds one more layer of "I know that you know," and whoever sent the last messenger is always left guessing.</p>
 <p>The conclusion is that no finite number of messages over a lossy link produces certainty. Logicians call the missing ingredient common knowledge: everyone knows, everyone knows that everyone knows, and so on forever. Robert Aumann built much of game theory on that idea; <a href="/by-the-numbers/game-theory/#aumann">Game Theory by the Numbers</a> follows it there. Engineers live with the result every day: a client that times out waiting for a commit acknowledgment cannot know whether the commit happened.</p>
@@ -399,7 +405,7 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
 </div></details>
 </div>
 
-<div class="tool" aria-live="polite">
+<div id="try-limits" class="tool" aria-live="polite">
 <h3>Two generals, one valley</h3>
 <div class="res"><span class="big" id="tgBig">depth 0</span><span class="tag" id="tgTag">nobody has sent anything</span></div>
 <div class="fig short"><svg id="tgSvg" viewBox="0 0 540 185" role="img" aria-label="Two generals sending messengers across an enemy valley"></svg></div>
@@ -412,6 +418,7 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
 <h3 style="margin-top:14px">Send more copies, never reach 100%</h3>
 <div class="fig short"><svg id="tgBars" viewBox="0 0 540 165" role="img" aria-label="Bar chart of 1 minus p to the n approaching 100 percent"></svg></div>
 <p class="note">Each messenger is caught independently. The upper picture follows the chain of confirmations until a messenger is lost; the general who sent it can only estimate the odds it arrived. The bars show the other strategy, sending n copies at once: the chance at least one gets through is 1 &minus; p<sup>n</sup>, which grows toward 1 but never reaches it, and the sender still never learns which case it is in. Seeded.</p>
+<a class="experiment-back" href="#limits">Read the explanation</a>
 </div>
 </div></section>
 
@@ -420,6 +427,7 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
 <div>
 <p class="part">Part 4</p>
 <h2>Quorums: why five machines survive two failures and six don't do better</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-quorums">Compare correlated and independent outages</a> <a class="experiment-link" href="#try-quorums-2">Size a quorum</a></div>
 <p>When Google described its Chubby lock service in 2006 and the Paxos engine underneath it in 2007, the typical cell had five replicas. The number is not arbitrary. A decision counts once a majority of replicas, &lfloor;n/2&rfloor; + 1, has recorded it, and the reason to insist on a majority is that any two majorities share at least one machine: two groups of three drawn from five cannot avoid each other, because six is more than five. That shared machine is the memory of the system. Whoever runs the next round must hear from a majority, so at least one of the machines it hears from knows what the last round decided.</p>
 <p>The rest is arithmetic. A cluster of n machines needs a majority alive to make progress, so it tolerates 1 crash out of three machines and 2 crashes out of five. Turned around, surviving f crashes takes 2f + 1 machines. A sixth machine raises the majority to four, so six survive two failures, exactly as five do, while adding one more machine that can fail. Even cluster sizes buy cost and nothing else, which is why operating guides for consensus systems, Consul's among them, recommend three or five servers.</p>
 <p>Reboot one member of a three-node group and you need both survivors for a majority. Five nodes buy you one more failure during maintenance. Whether you can lose an entire availability zone depends on where the replicas live.</p>
@@ -443,7 +451,7 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
 </div>
 
 <div class="stack">
-<div class="tool" aria-live="polite">
+<div id="try-quorums" class="tool" aria-live="polite">
 <h3>Availability: the textbook answer and the honest one</h3>
 <div class="res"><span class="big" id="avBig">99.9997%</span><span class="tag" id="avTag">3 nodes across 3 zones</span></div>
 <div class="ctl"><label for="avP">Each node is up</label><input type="range" id="avP" min="98.00" max="99.99" step="0.01" value="99.90"><output id="avPO"></output></div>
@@ -458,9 +466,10 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
   <tbody id="avTbl"></tbody>
 </table>
 <p class="note">Nodes are placed round-robin across zones. A node is down if its zone is down or if it fails on its own; the slider moves downtime between those two causes while each node's availability stays as set. Exact calculation over every pattern of zone failures. Fleet-wide failures such as a bad deploy hit every zone at once, and no placement helps with those.</p>
+<a class="experiment-back" href="#quorums">Read the explanation</a>
 </div>
 
-<div class="tool" aria-live="polite">
+<div id="try-quorums-2" class="tool" aria-live="polite">
 <h3>How big must a quorum be?</h3>
 <div class="res"><span class="big" id="qmBig">3 of 5</span><span class="tag" id="qmTag">tolerates 2 crashes</span></div>
 <div class="pre">
@@ -470,6 +479,7 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
 <div class="ctl"><label for="qmN">Cluster size n</label><input type="range" id="qmN" min="3" max="10" step="1" value="5"><output id="qmNO"></output></div>
 <div class="fig short"><svg id="qmSvg" viewBox="0 0 540 175" role="img" aria-label="Quorum overlap diagram for n nodes under crash or Byzantine fault models"></svg></div>
 <div class="ms" id="qmMs"></div>
+<a class="experiment-back" href="#quorums">Read the explanation</a>
 </div>
 </div>
 </div></section>
@@ -479,6 +489,7 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
 <div>
 <p class="part">Part 5</p>
 <h2>Paxos: the parliament that met part time</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-paxos">Step through a Paxos decision</a></div>
 <p>The algorithm began as an attempt to prove something impossible. In the late 1980s colleagues at Digital's Systems Research Center built a fault-tolerant file system called Echo, and Lamport set out to show that the guarantees they wanted could not be had. Instead he found a way to have them, framed as the archaeology of Paxos, an imaginary Greek island whose part-time legislators came and went yet never passed contradictory laws. Referees disliked the parable and the paper sat for eight years.</p>
 <p>Butler Lampson saw what it was worth and kept talking about it; Roberto De Prisco, Nancy Lynch and Lampson published their own proof; and in 1998 the editor of <i>ACM Transactions on Computer Systems</i> printed the original with notes by Keith Marzullo. Three years later, tired of hearing that Paxos was hard to understand, Lamport wrote "Paxos Made Simple," thirteen pages whose most complicated formula, he noted, compares two numbers.</p>
 <p>Think of single-decree Paxos as a deli counter with numbered tickets. Before you can place an order, a majority of the staff must agree to stop serving anyone holding a lower number, and if any of them has already written down an order, you are obliged to repeat that order rather than your own. Two customers can keep pulling fresh tickets and cutting each other off forever, and that is the weakness: two proposers whose prepares keep arriving between each other's accepts can livelock without ever deciding, which is FLP showing up in practice. Real deployments elect a single distinguished proposer, the leader, and add randomized backoff so the dueling stops.</p>
@@ -500,7 +511,7 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
 <p>Google's 2007 "Paxos Made Live" is the best account of the distance between the paper and a running system. The Chubby team built its replicated database on Paxos and found that the literature was silent on disk corruption, on changing group membership, on snapshots, on master leases and on how to test any of it. They reported that the work took far more effort than translating pseudocode into C++ would suggest, a sentence every team that has shipped consensus code will recognize.</p>
 </div>
 
-<div class="tool" aria-live="polite">
+<div id="try-paxos" class="tool" aria-live="polite">
 <h3>Single-decree Paxos, one message at a time</h3>
 <div class="res"><span class="big" id="pxBig">undecided</span><span class="tag" id="pxTag">tap a message below to deliver it</span></div>
 <div class="fig"><svg id="pxSvg" viewBox="0 0 540 230" role="img" aria-label="Two Paxos proposers and three acceptors showing promised ballots and accepted values"></svg></div>
@@ -516,6 +527,7 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
 <div class="pqueue" id="pxQ" aria-label="In-flight Paxos messages"></div>
 <p class="sub" id="pxLog" style="font-family:var(--font-mono);font-size:13px;margin:4px 0 0"></p>
 <p class="note">Three acceptors, so a majority is two. Message tags: <code>prep(b)</code> = Phase 1 prepare at ballot b; <code>prom(b,v)</code> = promise for b (plus previously accepted value v, if any); <code>acc(b,v)</code> = Phase 2 accept request; <code>ok(b)</code> = accepted; <code>nack(hi)</code> = rejected because an acceptor already promised higher ballot hi. Ballots are numbered so that P1 always holds odd numbers and P2 even ones, and a proposer that is outbid retries above the highest number it has seen. You choose the delivery order: tap a message to deliver it, or tick the box to lose it. The duel scenario delivers every prepare before any accept and retries immediately, the schedule FLP warns about. In 30,000 seeded random runs with drops and restarts the core never chose two values.</p>
+<a class="experiment-back" href="#paxos">Read the explanation</a>
 </div>
 </div></section>
 
@@ -524,6 +536,7 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
 <div>
 <p class="part">Part 6</p>
 <h2>Raft: consensus designed to be explained</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-raft">Test a five-node Raft cluster</a> <a class="experiment-link" href="#try-raft-2">Estimate the chance of split votes</a></div>
 <p>By 2013 Paxos had a reputation, and Diego Ongaro, working with John Ousterhout, decided the reputation was the problem. Their paper, published at USENIX ATC in 2014 under the title "In Search of an Understandable Consensus Algorithm," made understandability the primary design goal and then tried to measure it. They taught 43 students at Stanford and Berkeley both algorithms and quizzed them. On a 60-point quiz the average Raft score was 25.7 against 20.8 for Paxos, and 33 of the 43 did better on Raft. The authors listed the study's biases themselves: 15 students had seen Paxos before, and the Paxos lecture ran 14% longer.</p>
 <p>Raft gets its clarity by being opinionated. Time is divided into numbered terms, and each term has at most one leader. A follower that hears nothing from a leader for its election timeout becomes a candidate, increments the term, votes for itself and asks the others for votes; a majority makes it leader.</p>
 <p>All writes go through the leader, which appends them to its log and sends them to followers in <code>AppendEntries</code> messages that also serve as heartbeats. Each message carries the index and term of the entry just before the new ones, and a follower rejects it if its own log disagrees there, so the leader walks backward until the logs match and then overwrites the follower's tail. An entry is committed once the leader has stored it on a majority, and the commit index tells followers how far they may apply.</p>
@@ -560,7 +573,7 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
 </div>
 
 <div class="stack">
-<div class="tool" aria-live="polite">
+<div id="try-raft" class="tool" aria-live="polite">
 <h3>A five-node Raft cluster you can break</h3>
 <div class="res"><span class="big" style="font-size:28px" id="rfTerm">Term 0</span><span class="tag" id="rfTag">electing</span></div>
 <div class="fig"><svg id="rfSvg" viewBox="0 0 540 230" role="img" aria-label="Interactive five-node Raft simulator supporting crashes, restarts and 3-versus-2 network partitions"></svg></div>
@@ -576,9 +589,10 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
 <div class="logrows" id="rfLogs"></div>
 <div class="invbar" id="rfInv"></div>
 <p class="note">Tap any server to crash or restart it. Faithful to the paper's rules: terms, randomized timeouts, the vote restriction, the <code>AppendEntries</code> consistency check, commit only by counting current-term entries, and an empty entry (&empty;) from each new leader. Heartbeats every 50 ms; message delays jitter by &plusmn;25%. During a partition, clients on each side write to whichever server they believe leads, so you can watch a stale leader accept writes that never commit. Safety checks run on every frame.</p>
+<a class="experiment-back" href="#raft">Read the explanation</a>
 </div>
 
-<div class="tool" aria-live="polite">
+<div id="try-raft-2" class="tool" aria-live="polite">
 <h3>How often does an election go contested?</h3>
 <div class="res"><span class="big" id="ceBig">34%</span><span class="tag">two or more candidates in one term</span></div>
 <div class="key">
@@ -592,6 +606,7 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
 <div class="ctl"><label for="ceM">Surviving followers m</label><input type="range" id="ceM" min="2" max="6" step="1" value="4"><output id="ceMO"></output></div>
 <div class="ms" id="ceMs"></div>
 <p class="note">Line: the formula 1 &minus; (1 &minus; d/w)<sup>m</sup>. Dots: 4,000 simulated elections at each width, with each message delay drawn uniformly between half and one and a half times the setting. "No leader" counts elections in which no candidate collected a majority of the full cluster (with four survivors of five, a candidate needs three votes). Seeded.</p>
+<a class="experiment-back" href="#raft">Read the explanation</a>
 </div>
 </div>
 </div></section>
@@ -601,6 +616,7 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
 <div>
 <p class="part">Part 7</p>
 <h2>The price of agreement: 204 kilometers per millisecond</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-price">Move the leader between regions</a> <a class="experiment-link" href="#try-price-2">Compare network and processor delays</a></div>
 <p>From the late 1960s Grace Hopper carried bundles of wire about 30 cm long and handed them out at lectures. Each was a nanosecond: the farthest light can travel in a billionth of a second. She meant it as an argument for small computers, but it is also the first fact of geo-replication. In glass fiber light is slower, because the fiber's refractive index of about 1.47 divides its speed, and a nanosecond shrinks to about 20 cm. That makes 204 km per millisecond.</p>
 <p>Every committed decision needs at least one round trip from the leader to a majority, and no software can shorten a round trip below what the glass allows. San Francisco and New York are about 4,100 km apart along the Earth's surface, so a round trip through perfectly straight fiber takes 40 ms. Real cables follow rights-of-way and coastlines and pass through routers, so measured times run well above that floor.</p>
 <p>Brendan Gregg's <i>Systems Performance</i> rescales computer latencies so that one CPU cycle lasts a second. On that clock a memory access takes six minutes, an SSD read takes days, and the San Francisco to New York round trip takes four years. A consensus write across a continent costs more than a hundred million CPU cycles of waiting, which is why every serious design tries to keep the majority close to the leader.</p>
@@ -618,7 +634,7 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
 </div>
 
 <div class="stack">
-<div class="tool" aria-live="polite">
+<div id="try-price" class="tool" aria-live="polite">
 <h3>Place the replicas, pick the leader</h3>
 <div class="res"><span class="big" id="glBig">67 ms</span><span class="tag" id="glTag">majority commit floor</span></div>
 <div class="fig map"><svg id="glSvg" viewBox="0 0 540 270" role="img" aria-label="World map with clickable datacenter cities showing leader-to-quorum fiber links"></svg></div>
@@ -629,13 +645,15 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
 <div class="ctl"><label for="glBat">Writes per batch</label><input type="range" id="glBat" min="1" max="500" step="1" value="1"><output id="glBatO"></output></div>
 <div class="ms" id="glMs"></div>
 <p class="note">Round trips are great-circle distance through fiber at c / 1.4675, about 204.3 km per ms, times the route factor; no switching, queueing or disk time is added, so these are floors. Commit time is the leader's round trip to the closest followers that complete a majority. The throughput line assumes one batch in flight at a time; pipelining raises it further. City positions are approximate.</p>
+<a class="experiment-back" href="#price">Read the explanation</a>
 </div>
 
-<div class="tool" aria-live="polite">
+<div id="try-price-2" class="tool" aria-live="polite">
 <h3>The latency ladder, scaled to a human day</h3>
 <p class="sub" style="margin-bottom:8px">Gregg's scale: one CPU cycle of 0.3 ns stretched to 1 second (times multiplied by 3.33 billion, logarithmic bar scale).</p>
 <div class="rows" id="ldRows"></div>
 <p class="note">Two rungs are not from Gregg's table: the same-datacenter round trip is Jeff Dean's widely quoted 0.5 ms, and the cross-zone round trip is AWS's description of "single-digit millisecond" latency between availability zones in one region, drawn as a range.</p>
+<a class="experiment-back" href="#price">Read the explanation</a>
 </div>
 </div>
 </div></section>
@@ -645,6 +663,7 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
 <div>
 <p class="part">Part 8</p>
 <h2>When nodes lie: one traitor costs a fourth machine</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-byzantine">Compare confirmation probabilities</a></div>
 <p>While designing fault-tolerant flight computers for SRI's SIFT aircraft project, Lamport, Robert Shostak and Marshall Pease formulated agreement in the presence of arbitrary, even adversarial faults in their 1982 paper "The Byzantine Generals Problem." Unlike crash-stop machines that merely go silent, a Byzantine node can send conflicting values to different peers at the same time.</p>
 <p>Its central result is that with only spoken messages, agreement is possible if and only if more than two-thirds of the generals are loyal. With three generals and one traitor there is no solution. A loyal lieutenant who hears "attack" from the commander and "the commander told me retreat" from the other lieutenant cannot tell which of the two is lying, and the traitor can arrange things so the two loyal generals act differently. Each extra traitor needs three more generals to outvote, which gives 3f + 1. The paper also showed that unforgeable signatures allow a solution with any number of traitors, provided the network is synchronous with a known upper bound on message delay so silence can be detected as a fault. Under partial synchrony or asynchrony, signatures prevent forgery and equivocation without escaping the 3f + 1 bound, which is why systems like PBFT, Tendermint and HotStuff still require 3f + 1 replicas.</p>
 <p>For seventeen years Byzantine tolerance looked too slow to use. Then Miguel Castro and Barbara Liskov presented Practical Byzantine Fault Tolerance at OSDI in 1999. PBFT runs with 3f + 1 replicas, works in an asynchronous network for safety, and orders each request in three phases where replicas broadcast to each other, roughly 2n<sup>2</sup> messages per decision against about 2n for Raft. Their replicated NFS server ran only 3% slower than an unreplicated one. The quadratic messaging is the reason PBFT-style systems stay small. The adversary in these protocols is a player choosing the worst possible move, which is the game-theoretic way of seeing the problem in <a href="/by-the-numbers/game-theory/">Game Theory by the Numbers</a>.</p>
@@ -665,7 +684,7 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
 </div></details>
 </div>
 
-<div class="tool" aria-live="polite">
+<div id="try-byzantine" class="tool" aria-live="polite">
 <h3>Can an attacker catch up from z blocks behind?</h3>
 <div class="res"><span class="big" id="nkBig">0.059%</span><span class="tag">exact formula</span></div>
 <div class="key">
@@ -677,6 +696,7 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
 <div class="ctl"><label for="nkZ">Blocks behind z</label><input type="range" id="nkZ" min="1" max="20" step="1" value="6"><output id="nkZO"></output></div>
 <div class="ms" id="nkMs"></div>
 <p class="note">Both formulas assume a fixed attacker share and an attacker who keeps mining forever. Checked against every value in Nakamoto's published tables and against the exact paper's q = 0.1, z = 6 figure (0.059%). This is the probability model only; it says nothing about the economics of mounting an attack.</p>
+<a class="experiment-back" href="#byzantine">Read the explanation</a>
 </div>
 </div></section>
 
@@ -685,6 +705,7 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
 <div>
 <p class="part">Part 9</p>
 <h2>When it goes wrong: split brain, stale locks and honest test reports</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-wrong">Test a lock with fencing tokens</a> <a class="experiment-link" href="#try-wrong-2">Compare synchronous replication settings</a></div>
 <p>In February 2016 Martin Kleppmann published a critique of Redlock, an algorithm for distributed locks built on several independent Redis servers. His objection was not to Redis but to the assumption underneath: that a process holding a lease will notice when the lease runs out. A process can pause for longer than its lease during a stop-the-world garbage collection, a page fault or a stalled VM, and Kleppmann cited a GitHub incident in which network packets were delayed about 90 seconds. When the process wakes, it believes it still holds the lock and writes. Meanwhile someone else has acquired the lock and written too. That is split brain at the scale of a single lock.</p>
 <p>His fix is the fencing token. The lock service hands out a number that rises with every grant, and the storage system rejects any write carrying a number lower than one it has already seen. Client 1 gets token 33 and freezes; client 2 gets 34 and writes; client 1 wakes and tries to write with 33, and the storage refuses. The idea was already in Google's 2006 Chubby paper, which suggested passing the lock acquisition count along with each write. Producing a counter that never repeats, even across failover, is itself a consensus problem, which is why Kleppmann recommends a consensus-backed lock service over Redlock for anything correctness depends on. One operational catch: fencing tokens work only if the storage layer actually compares and rejects older numbers on every write (such as a SQL <code>WHERE last_token &lt; :tok</code> clause or an atomic compare-and-swap); if your lock service issues tokens that S3 or a database table ignores, split brain still corrupts data.</p>
 <p>The consistency words get used loosely, so it is worth pinning them down. Linearizability, defined by Maurice Herlihy and Jeannette Wing in 1990, is about single objects: every operation appears to take effect at one instant between its start and its finish, so anything that finishes before another starts is seen by it. Serializability, from Christos Papadimitriou's work in 1979, is about transactions: the result equals some serial order, with no promise that the order matches real time. Asking for both gets you strict serializability, which is what Spanner's commit wait buys. Eventual consistency promises only that replicas converge if writes stop.</p>
@@ -716,7 +737,7 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
 </div>
 
 <div class="stack">
-<div class="tool" aria-live="polite">
+<div id="try-wrong" class="tool" aria-live="polite">
 <h3>A paused lock holder, with and without fencing</h3>
 <div class="res"><span class="big" style="font-size:28px" id="fnBig">Data corrupted</span><span class="tag bad" id="fnTag">stale write overwrote client 2</span></div>
 <div class="pre">
@@ -728,9 +749,10 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
 <div class="ctl"><label for="fnL">Lease length</label><input type="range" id="fnL" min="4" max="20" step="1" value="10"><output id="fnLO"></output></div>
 <div class="ms" id="fnMs"></div>
 <p class="note">Kleppmann's example: client 1 acquires the lock at time 0 with token 33 and freezes at 1 s. If the pause outlasts the lease, the lock service grants client 2 token 34 just after expiry, and client 2 writes one second later. Client 1 never learns its lease expired.</p>
+<a class="experiment-back" href="#wrong">Read the explanation</a>
 </div>
 
-<div class="tool" aria-live="polite">
+<div id="try-wrong-2" class="tool" aria-live="polite">
 <h3>synchronous_standby_names, worked out</h3>
 <div class="res"><span class="big" id="pgBig">2.4 ms</span><span class="tag" id="pgTag">ANY 2 waits for s1, s3</span></div>
 <div class="pre">
@@ -742,6 +764,7 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
 <div class="sby-grid" id="pgGrid"></div>
 <div class="ms" id="pgMs"></div>
 <p class="note">Tap any standby to disconnect or reconnect it. Standbys are listed in priority order s1 to s4. Round trips are what the primary waits for the flush acknowledgment; with <code>remote_apply</code> each grows by replay time, with <code>remote_write</code> it shrinks to an OS write. Notice the placement trap in this default layout: because s1 shares the primary's AZ, an outage in that AZ kills both the primary and s1 at once; with N &minus; k + 1 = 3 standbys required for safe failover, losing s4 at the same time leaves only s2 and s3 reachable and blocks automated promotion, even though s3 holds every committed write. The failover rule (N &minus; k + 1) follows from quorum overlap and is this page's derivation, not a statement in the Postgres documentation.</p>
+<a class="experiment-back" href="#wrong">Read the explanation</a>
 </div>
 </div>
 </div></section>

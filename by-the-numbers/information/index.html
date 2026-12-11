@@ -182,6 +182,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 @media print{.toc{display:none}.band{break-inside:auto;padding-block:16px}.tool,.card{break-inside:avoid}}
 </style>
+<link rel="stylesheet" href="../guide.css">
 </head>
 <body>
 <header class="gutter"><div class="site-nav">
@@ -203,8 +204,8 @@ aside.sidebar p:last-child{margin-bottom:0}
 <h1>Information by the Numbers</h1>
 </div>
 <div>
-<p class="deck">In July and October 1948, Claude Shannon published a two-part paper in the <i>Bell System Technical Journal</i> that did for messages what thermodynamics did for heat. He threw out semantics completely. Whether a wire carries a Shakespeare sonnet, a Kafka telemetry record, or a deep-space radio ping, the engineering problem is identical: pick one message out of a set of possible messages and reconstruct it accurately at the far end.</p>
-<p class="deck">That single shift turned information into a measurable physical quantity counted in bits. Entropy counts the minimum average yes/no questions needed to identify each symbol, and Huffman coding turns those question depths into prefix-free bitstrings (Parts 1 and 2). One formula sets the floor on file compression, the ceiling on wireless throughput, the parity cost of healing flipped bits in RAM, and the cross-entropy loss that trains modern language models.</p>
+<p class="deck">Suppose half the records in a stream say “OK.” The next most common status accounts for a quarter, and two rarer codes split the rest evenly. Do you need two bits per record?</p>
+<p class="deck"><a href="#try-entropy">Change the four probabilities</a> and watch the average information per record. Claude Shannon’s 1948 work gives us a lower bound on how many bits a lossless code needs on average.</p>
 </div>
 <div class="stats">
 <div><b>~1.3 bits/letter</b><span>Upper bound Shannon estimated for printed English over 100-letter context (0.6 to 1.3 bits/letter); plain ASCII spends 8</span></div>
@@ -249,6 +250,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div>
 <p class="part">Part 1</p>
 <h2>Surprise, yes/no questions, and Shannon entropy</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-entropy">Change a probability and measure entropy</a></div>
 <p>Playing Twenty Questions against a friend only takes one yes/no question to settle a fair coin flip, and three questions to pinpoint one seat in an eight-seat row. In 1928, Ralph Hartley turned that game into a telegraph formula: picking one symbol out of <code>N</code> equally likely messages requires <code>log<sub>2</sub>(N)</code> binary choices, so 128 ASCII characters need 7 bits.</p>
 <p>Real traffic is lopsided. In English, <code>e</code> shows up roughly 160 times more often than <code>z</code>; in server logs, HTTP 200 swamps HTTP 503. Each yes/no question splits the remaining possibilities in half, so an event of probability <code>1 / 2<sup>k</sup></code> takes <code>k = &minus;log<sub>2</sub>(p)</code> questions: 1 bit for a 50% coin flip, 3 bits for a 1-in-8 outcome. Shannon's breakthrough in 1948 was weighting each outcome's surprise, <code>&minus;log<sub>2</sub>(p<sub>i</sub>)</code>, by how often it happens. A rare event carries high surprise; a near-certain event carries almost none. Multiply each surprise by its probability and sum across all outcomes to get the average minimum number of yes/no questions needed to identify one draw.</p>
 <div class="eq">H(X) = &minus;&Sigma; p<sub>i</sub> log<sub>2</sub>(p<sub>i</sub>) &nbsp; bits per symbol</div>
@@ -268,7 +270,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <p>The only continuous function that turns multiplication into addition is the logarithm. Changing the base simply rescales the unit: base 2 gives bits, base <code>e</code> gives nats (used inside PyTorch cross-entropy), and base 10 gives hartleys. Converting nats to bits multiplies by <code>1 / ln(2) &approx; 1.4427</code>.</p>
 </div></details>
 </div>
-<div class="tool" aria-live="polite">
+<div id="try-entropy" class="tool" aria-live="polite">
 <h3>Drag probabilities and watch surprise trade off</h3>
 <div class="res"><span class="big" id="t1Big">1.750 bits</span><span class="tag" id="t1Tag">out of 2.000 max (4 symbols)</span></div>
 <div class="fig"><svg id="t1Svg" viewBox="0 0 560 225" role="img" aria-label="Left panel shows probability and surprise bars for four symbols; right panel shows the binary entropy curve H2(p)"></svg></div>
@@ -291,6 +293,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="ctl"><label for="t1p">Binary coin p(H)</label><input type="range" id="t1p" min="0.5" max="99.5" step="0.5" value="50"><output id="t1pO"></output></div>
 <div class="ms" id="t1Ms"></div>
 <p class="note">Notice the dyadic preset (probabilities that are exact powers of 1/2: 50%, 25%, 12.5%, 12.5%): a 1-bit, 2-bit, 3-bit, 3-bit tree hits the exact Shannon entropy of <b>1.750 bits</b> with zero wasted code space.</p>
+<a class="experiment-back" href="#entropy">Read the explanation</a>
 </div>
 </div></section>
 
@@ -299,6 +302,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div>
 <p class="part">Part 2</p>
 <h2>Compression: Huffman, ANS, and LZ77</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-compression">Build a Huffman code</a></div>
 <p>In 1951 Shannon seated human subjects in front of unfamiliar passages of printed English and asked them to guess the next character one try at a time. When a subject needed only one guess, that letter carried almost zero surprise; when a word pivoted unexpectedly, guesses piled up. Using the distribution of guess counts, Shannon bracketed the long-range entropy of ordinary printed English between roughly 0.6 and 1.3 bits per letter (around 1.0 bit per letter over 100-character context), implying that roughly 75% of raw English text is structural redundancy. <span class="flag">depends on corpus</span></p>
 <p>Turning entropy into actual smaller files took three distinct ideas. First, David Huffman (1952) proved you can build the shortest possible prefix-free binary code for any fixed symbol table by repeatedly merging the two rarest symbols from the bottom up. Because no codeword is a prefix of another, the decoder reads bits in one pass without delimiters, and average code length always lands between <code>H(X)</code> and <code>H(X) + 1</code> bits per symbol.</p>
 <p>Second, arithmetic coding breaks that <code>+1</code> ceiling on skewed streams. Consider a binary sensor that stays <code>0</code> 90% of the time and fires <code>1</code> 10% of the time: its entropy is <code>H<sub>2</sub>(0.9) = 0.469 bits</code> per symbol, yet Huffman must emit at least 1 whole bit, wasting over half the file. Arithmetic coding maps an entire message to a shrinking subinterval of <code>[0, 1)</code>, hitting <code>0.469 bits</code> directly, while Jarek Duda's Asymmetric Numeral Systems (ANS, 2009) pack fractional bits into a single integer state at Huffman's lookup speed, powering Zstandard (Zstd) and Apple LZFSE.</p>
@@ -312,7 +316,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 </dl>
 </aside>
 </div>
-<div class="tool" aria-live="polite">
+<div id="try-compression" class="tool" aria-live="polite">
 <h3>Compare Huffman trees against LZ77 back-references</h3>
 <div class="pre">
   <button type="button" data-t2="en" aria-pressed="true">English</button>
@@ -327,6 +331,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="rows" id="t2Rows"></div>
 <div class="ms" id="t2Ms"></div>
 <p class="note">Toy LZ77 accounting: 1 flag bit per token, 8 bits per literal (9 bits total), and 15 bits per back-reference (1 flag bit + 9-bit distance + 5-bit length = 15 bits total) for matches of length &ge; 3. Try <b>Biased 90/10 binary</b> to see Huffman stall at 1.00 bit/symbol while arithmetic/ANS hits 0.47 bits/symbol.</p>
+<a class="experiment-back" href="#compression">Read the explanation</a>
 </div>
 </div></section>
 
@@ -335,6 +340,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div>
 <p class="part">Part 3</p>
 <h2>Turning waves into numbers: sampling and bit depth</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-sampling">See how undersampling changes a wave</a></div>
 <p>Before any sound wave, radio carrier, or vibration sensor enters a digital pipeline, an analog-to-digital converter slices it along two axes: time (sample rate) and amplitude (bit depth). Slice time too slowly and high frequencies do not merely vanish; they fold downward and masquerade as lower frequencies that were never there.</p>
 <p>Harry Nyquist (1928) established that a channel of bandwidth <code>W</code> carries at most <code>2W</code> independent pulses per second; Vladimir Kotelnikov (1933) and Claude Shannon (1949) proved the full continuous-time sampling theorem. If a signal contains no energy at or above <code>f<sub>max</sub></code>, snapshots spaced at <code>1 / f<sub>s</sub></code> capture the curve with zero loss whenever <code>f<sub>s</sub> &gt; 2 f<sub>max</sub></code>. Strict inequality matters because a sine wave sampled at exactly <code>2 f<sub>max</sub></code> can land on every zero crossing and vanish completely (whereas the cosine preset hits its peaks).</p>
 <p>Cross that Nyquist limit and <b>aliasing</b> folds high tones downward into phantom waves: sample a 14 kHz tone at 20 kHz, and the dots trace a 6 kHz ghost (<code>|20 &minus; 14| = 6 kHz</code>). Compact discs chose 44,100 Hz rather than 40,000 Hz both for divisibility by NTSC and PAL video-tape mastering rates and to give analog anti-aliasing filters a 2.05 kHz transition zone above 20 kHz hearing. Click <b>Play tone</b> to hear 14 kHz fold to 6 kHz (scaled 10&times; lower), and see <a href="/by-the-numbers/synthesis/">Synthesis</a> and <a href="/by-the-numbers/voice/">Voice</a> for harmonics.</p>
@@ -350,7 +356,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 </dl>
 </aside>
 </div>
-<div class="tool" aria-live="polite">
+<div id="try-sampling" class="tool" aria-live="polite">
 <h3>Fold a wave below Nyquist and quantize its amplitude</h3>
 <div class="res"><span class="big" id="t3Big">6.0 kHz</span><span class="tag" id="t3Tag">Aliased ghost wave!</span></div>
 <div class="fig"><svg id="t3Svg" viewBox="0 0 560 224" role="img" aria-label="True continuous cosine wave, quantized sample dots, and the lowest-frequency reconstructed alias wave passing through every sample"></svg></div>
@@ -372,6 +378,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 </div>
 <div class="ms" id="t3Ms"></div>
 <p class="note">Every quantized dot sits on the true wave rounded to <code>2<sup>b</sup></code> amplitude steps. When <code>f &gt; f<sub>s</sub> / 2</code>, the red curve threads the exact same unquantized sample points at a lower frequency. Audio playback scales frequencies down by 10&times; and plays the clean original wave followed by the <code>b</code>-bit quantized output (at the aliased frequency when above Nyquist) so you can hear both frequency folding and 3-bit quantization crunch.</p>
+<a class="experiment-back" href="#sampling">Read the explanation</a>
 </div>
 </div></section>
 
@@ -380,6 +387,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div>
 <p class="part">Part 4</p>
 <h2>The speed limit of a noisy wire: Shannon-Hartley</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-capacity">Compare bandwidth and signal strength</a></div>
 <p>Before 1948, radio engineers assumed that pushing more bits down a noisy wire meant accepting a rising floor of bit errors, and that driving errors toward zero meant slowing the bit rate toward zero. Shannon proved the opposite. Every channel impaired by Additive White Gaussian Noise (AWGN) with bandwidth <code>B</code> (in hertz) and signal-to-noise power ratio <code>S/N</code> (linear power ratio) has a sharp cliff called its capacity <code>C</code>.</p>
 <div class="eq">C = B log<sub>2</sub>(1 + S/N) &nbsp; bits per second</div>
 <p>At any transmission rate strictly below <code>C</code>, error-correcting codes exist that push error probability arbitrarily close to zero; above <code>C</code>, no code of any complexity can save the stream. Dividing by bandwidth yields <b>spectral efficiency</b> (<code>C / B</code>, bits per second per hertz).</p>
@@ -395,7 +403,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 </dl>
 </aside>
 </div>
-<div class="tool" aria-live="polite">
+<div id="try-capacity" class="tool" aria-live="polite">
 <h3>Compare widening a channel against boosting power</h3>
 <div class="res"><span class="big" id="t4Big">1.33 Gbps</span><span class="tag" id="t4Tag">8.31 bits/s/Hz spectral efficiency</span></div>
 <div class="fig"><svg id="t4Svg" viewBox="0 0 560 226" role="img" aria-label="Shannon-Hartley capacity versus SNR in decibels for current bandwidth B and doubled bandwidth 2B, showing the decibel jump required to match doubling bandwidth"></svg></div>
@@ -414,6 +422,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 </div>
 <div class="ms" id="t4Ms"></div>
 <p class="note">Exact arithmetic: matching <code>2B</code> at the original bandwidth requires multiplying linear power by <code>(S/N) + 2</code>. At high SNR (Wi-Fi, fiber) that factor explodes exponentially; in the low-SNR Voyager-like preset (1 kHz carrier at &minus;3 dB gives 586 bps raw capacity, framing Voyager 1's 160 bps coded telemetry), <code>(S/N) + 2 &approx; 2</code>, so power and bandwidth trade almost evenly.</p>
+<a class="experiment-back" href="#capacity">Read the explanation</a>
 </div>
 </div></section>
 
@@ -422,6 +431,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div>
 <p class="part">Part 5</p>
 <h2>Healing flipped bits: Hamming(7,4)</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-hamming">Correct a bit with a Hamming code</a></div>
 <p>In 1947, Richard Hamming ran batch jobs on an electromechanical Bell Labs relay computer over weekends. Each time the machine detected a single parity error on Saturday night, it halted and sat idle until Monday. Hamming asked the obvious engineering question: if the machine already knows an error happened, why not spend enough extra parity bits so it knows <i>which</i> bit flipped and repairs it automatically? His 1950 paper laid the geometric foundation of coding theory.</p>
 <p>The core metric is <b>Hamming distance</b> <code>d</code>: the number of bit positions where two valid codewords differ. Imagine valid codewords as islands spaced <code>d</code> bit-flips apart in binary space. A single bit flip moves a received word one step off its island. As long as every pair of islands sits at least <code>d &ge; 2t + 1</code> steps apart, up to <code>t</code> flips leave the damaged word strictly closer to its true island than to any other, allowing unique recovery.</p>
 <div class="eq">Detect t errors: d &ge; t + 1 &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp; Correct t errors: d &ge; 2t + 1</div>
@@ -436,7 +446,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 </dl>
 </aside>
 </div>
-<div class="tool" aria-live="polite">
+<div id="try-hamming" class="tool" aria-live="polite">
 <h3>Flip any bit in the Venn circles and heal it</h3>
 <div class="res"><span class="big" id="t5Big">000 (clean)</span><span class="tag" id="t5Tag">All 3 parity circles even</span></div>
 <div class="pre" id="t5Data">
@@ -455,6 +465,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 </div>
 <div class="ms" id="t5Ms"></div>
 <p class="note">Click any circle node (<code>p1..d4</code>) directly to flip that bit on the wire. Red rings mark odd-parity violations. On a 1-bit flip, the intersecting red circles isolate the exact bit; on a 2-bit flip, clicking <b>Heal bit</b> demonstrates mis-correction into a wrong codeword.</p>
+<a class="experiment-back" href="#hamming">Read the explanation</a>
 </div>
 </div></section>
 
@@ -463,6 +474,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div>
 <p class="part">Part 6</p>
 <h2>Bursts, erasures, and the waterfall cliff</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-waterfall">Send frames across a noisy channel</a></div>
 <p>Real failures rarely arrive one polite bit at a time. A radial scratch on a compact disc, a smudge across a QR code, or a dead drive in a storage array wipes out hundreds or billions of adjacent bits at once. In 1960, Irving Reed and Gustave Solomon solved burst damage by building codes over finite fields of multi-bit symbols instead of individual bits. In a Reed-Solomon <code>(n, k)</code> code, every <code>n &minus; k = 2t</code> check symbols repair up to <code>t</code> arbitrarily mangled symbols, whether one bit or every bit inside a symbol got trashed.</p>
 <p>If you know <i>where</i> the missing data sat (an erasure, like a failed SSD in RAID-6 or ZFS RAIDZ2, or a visibly smudged corner of a QR code), those same <code>2t</code> check symbols recover twice as many missing chunks: up to <code>2t</code> full erasures, letting RAID-6 survive any two dead drives and QR Level H recover up to 30% wiped-out codewords.</p>
 <p>Yet classic algebraic codes still sat several decibels short of Shannon's 1948 channel ceiling. In 1962, Robert Gallager introduced Low-Density Parity-Check (LDPC) codes using sparse parity matrices and iterative message-passing decoders, a design decades ahead of available silicon. In 1993, Claude Berrou, Alain Glavieux, and Punya Thitimajshima shocked the communications world with Turbo codes, iterating soft probabilities between two decoders until bit error rates plunged off a near-vertical "waterfall" cliff right next to Shannon's boundary.</p>
@@ -476,7 +488,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 </dl>
 </aside>
 </div>
-<div class="tool" aria-live="polite">
+<div id="try-waterfall" class="tool" aria-live="polite">
 <h3>Simulate 1,000 noisy frames across four codes</h3>
 <div class="res"><span class="big" id="t6Big">0.714 bits</span><span class="tag" id="t6Tag">Binary Symmetric Channel (BSC) capacity 1 &minus; H<sub>2</sub>(p)</span></div>
 <div class="fig"><svg id="t6Svg" viewBox="0 0 560 228" role="img" aria-label="Frame error rate curves from 0 to 30 percent bit flip probability comparing Uncoded, Repetition 3x, Hamming(7,4), and Reed-Solomon (15,11) against Shannon capacity thresholds"></svg></div>
@@ -502,6 +514,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="rows" id="t6Rows"></div>
 <div class="ms" id="t6Ms"></div>
 <p class="note">Seeded simulation of 1,000 frames carrying an identical <b>44-bit payload</b> per frame: Uncoded (44 bits), Repetition 3&times; (132 bits), 11 blocks of Hamming(7,4) (77 bits), and one Reed-Solomon(15,11) block over 4-bit symbols (60 bits, correcting up to 2 corrupted symbols). In <b>Random flips (IID)</b> mode, dashed verticals mark BSC capacity cliffs and the plum curve plots the Polyanskiy-Poor-Verd&uacute; finite-blocklength waterfall for an <code>n = 2,048</code> rate-1/2 code dropping sharply near <code>p = 11%</code>. Switch to <b>Burst errors (4-bit clusters)</b> at the same average bit-flip rate <code>p</code>: a single 4-bit burst wrecks Hamming(7,4) and Repetition 3&times;, while RS(15,11) absorbs it inside at most two 4-bit symbols.</p>
+<a class="experiment-back" href="#waterfall">Read the explanation</a>
 </div>
 </div></section>
 
@@ -510,6 +523,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div>
 <p class="part">Part 7</p>
 <h2>Wrong models pay a bit tax: cross-entropy, KL, and perplexity</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-kl">Compare cross-entropy, KL divergence and perplexity</a></div>
 <p>Suppose your weather app insists a desert town gets rain 85% of the days when it actually rains 10% of the time: you waste effort carrying an umbrella almost every morning and still get soaked when the model is blindsided elsewhere. Whenever reality draws from true distribution <code>P</code> while your compressor or neural network bets on model <code>Q</code>, every outcome <code>x</code> costs <code>&minus;log<sub>2</sub> Q(x)</code> bits instead of the optimal <code>&minus;log<sub>2</sub> P(x)</code>. Averaged over true draws from <code>P</code>, your actual bill is the <b>cross-entropy</b> <code>H(P, Q)</code>.</p>
 <div class="eq">H(P, Q) = &minus;&Sigma; P(x) log<sub>2</sub> Q(x) = H(P) + D<sub>KL</sub>(P &Vert; Q)</div>
 <p>Subtract reality's irreducible entropy <code>H(P)</code> and what remains is the <b>Kullback-Leibler (KL) divergence</b> (1951): the exact extra bits per symbol you waste by trusting model <code>Q</code> instead of reality <code>P</code>. Because nature's <code>H(P)</code> is fixed, minimizing cross-entropy during model training is mathematically identical to driving KL divergence toward zero.</p>
@@ -530,7 +544,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 </dl>
 </aside>
 </div>
-<div class="tool" aria-live="polite">
+<div id="try-kl" class="tool" aria-live="polite">
 <h3>Test cross-entropy, KL asymmetry, and perplexity</h3>
 <div class="res"><span class="big" id="t7Big">3.93 bits</span><span class="tag" id="t7Tag">Perplexity 15.21 (optimal floor 2.37)</span></div>
 <div class="fig"><svg id="t7Svg" viewBox="0 0 560 226" role="img" aria-label="Top panel compares true distribution P against model distribution Q across four outcomes; bottom bar decomposes cross-entropy into true entropy H(P) plus KL divergence bit tax"></svg></div>
@@ -559,6 +573,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 </div>
 <div class="ms" id="t7Ms"></div>
 <p class="note">Hit <b>Swap P &harr; Q</b> on the Overconfident wrong preset (bimodal <code>P</code> vs. mode-collapsed <code>Q</code>): forward <code>D<sub>KL</sub>(P &Vert; Q) = 2.684 bits</code> plunges nearly 3&times; to <code>0.915 bits</code> when reversed, because starving a common mode (B) hurts far more than ignoring half of a bimodal target.</p>
+<a class="experiment-back" href="#kl">Read the explanation</a>
 </div>
 </div></section>
 
@@ -567,6 +582,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div>
 <p class="part">Part 8</p>
 <h2>No free lunch in a pipeline: the Data-Processing Inequality</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-dpi">Pass a message through noisy hops</a></div>
 <p>Every data pipeline chains transformations: a sensor digitizes a signal <code>X</code> into raw telemetry <code>Y</code>, an extract-transform-load (ETL) batch pipeline aggregates or downsamples <code>Y</code> into features <code>Z</code>, and a downstream model predicts from <code>Z</code>. Whenever <code>Z</code> depends on <code>X</code> only through <code>Y</code> (a Markov chain <code>X &rarr; Y &rarr; Z</code>), information theory enforces a conservation law as unforgiving as the second law of thermodynamics.</p>
 <div class="eq">I(X; Y) = H(X) &minus; H(X &vert; Y) &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp; I(X; Z) &le; I(X; Y)</div>
 <p><b>Mutual information</b> <code>I(X; Y)</code> counts how many bits observing <code>Y</code> removes from your uncertainty about <code>X</code>, subtracting conditional entropy <code>H(X &vert; Y)</code> from <code>H(X)</code>. The <b>Data-Processing Inequality (DPI)</b> proves that no deterministic algorithm, neural network, or randomized filter applied to <code>Y</code> can ever increase mutual information with <code>X</code>: <code>I(X; Z) &le; I(X; Y)</code>. Reversible transforms like lossless compression or bit inversion preserve equality, and even a many-to-one lossy aggregation loses zero bits whenever <code>Z</code> is a <b>sufficient statistic</b> for <code>X</code> (for instance, keeping only the head count from i.i.d. coin flips preserves every bit about the coin's bias). Processing loses bits only when it discards information not captured by a sufficient statistic.</p>
@@ -585,7 +601,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 </dl>
 </aside>
 </div>
-<div class="tool" aria-live="polite">
+<div id="try-dpi" class="tool" aria-live="polite">
 <h3>Chain noisy hops and test downstream cleanup</h3>
 <div class="res"><span class="big" id="t8Big">0.187 bits</span><span class="tag" id="t8Tag">18.7% of source bit survives (81.3% destroyed)</span></div>
 <div class="fig"><svg id="t8Svg" viewBox="0 0 560 228" role="img" aria-label="Stage-by-stage mutual information drop across a Markov chain of noisy binary stages plus an optional post-processing stage"></svg></div>
@@ -600,6 +616,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 </div>
 <div class="ms" id="t8Ms"></div>
 <p class="note">Every noisy binary hop degrades <code>I(X; Y<sub>i</sub>)</code> when <code>0 &lt; p &lt; 0.5</code>. Reversible post-processing (<b>Invert bits</b>) preserves the exact remaining mutual information; non-sufficient lossy maps (<b>Biased clamp</b> or <b>Force all zeros</b>) can never raise <code>I(X; Z)</code> and drop bits whenever they discard information distinguishing <code>X</code>.</p>
+<a class="experiment-back" href="#dpi">Read the explanation</a>
 </div>
 </div></section>
 
@@ -608,6 +625,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div>
 <p class="part">Part 9</p>
 <h2>Shortest programs: Kolmogorov complexity vs. Shannon</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-kolmogorov">Compare randomness and compressibility</a></div>
 <p>Take the first 1,000 decimal digits of <code>&pi;</code>. Count how often each digit <code>0</code> through <code>9</code> appears: every digit turns up roughly 100 times, giving a 0th-order Shannon entropy near <code>log<sub>2</sub>(10) &approx; 3.32 bits/digit</code>. Feed those digits to gzip or Zstandard and the file refuses to shrink. Statistically, <code>&pi;</code> looks indistinguishable from ten-sided dice, though whether its digits are truly Borel normal in base 10 remains unproven. <span class="flag">open math problem</span></p>
 <p>Yet <code>&pi;</code> is almost empty of algorithmic information. Four lines of integer arithmetic (Machin's formula) generate all 1,000 digits, or a million digits, with zero stored lookup tables. Independently formulated by Ray Solomonoff (1964), Andrey Kolmogorov (1965), and Gregory Chaitin (1966), <b>Kolmogorov complexity</b> <code>K(x)</code> defines the information in an individual string <code>x</code> as the length in bits of the shortest program on a universal Turing machine that outputs <code>x</code> and halts.</p>
 <div class="eq">K(x) = min { &vert;p&vert; : U(p) = x } &nbsp;&nbsp;&nbsp; (uncomputable in general)</div>
@@ -624,7 +642,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 </aside>
 <p>Step back across all nine parts and Shannon's single logarithm governs every bound on this page. <code>&minus;log<sub>2</sub> p</code> sets the lossless compression floor (Parts 1 and 2), the sampling and capacity ceilings of physical channels (Parts 3 and 4), the parity cost of healing noise (Parts 5 and 6), the cross-entropy tax on miscalibrated models (Part 7), the non-increasing flow through data pipelines (Part 8), and the algorithmic limit where prediction and compression collapse into one quantity (Part 9).</p>
 </div>
-<div class="tool" aria-live="polite">
+<div id="try-kolmogorov" class="tool" aria-live="polite">
 <h3>Contrast statistical entropy against shortest programs</h3>
 <div class="pre">
   <button type="button" data-t9="zeros">1,000 zeros</button>
@@ -641,6 +659,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="codebox" id="t9Prog"></div>
 <div class="ms" id="t9Ms"></div>
 <p class="note">All five strings are exactly 1,000 ASCII characters (1,000 bytes). Notice <b>1,000 digits of &pi;</b> and <b>Seeded PRNG hex</b>: both defeat LZ77 and score high Shannon entropy, yet both have tiny generating programs (whereas a true cryptographic or physical random string would have <code>K(x) &approx; 500 bytes</code> for 1,000 hex digits, since two 4-bit hex digits pack into one byte).</p>
+<a class="experiment-back" href="#kolmogorov">Read the explanation</a>
 </div>
 </div></section>
 

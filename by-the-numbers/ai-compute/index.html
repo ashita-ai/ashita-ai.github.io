@@ -215,6 +215,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
 @media(max-width:640px){.stats{grid-template-columns:minmax(0,1fr)}.ctl{grid-template-columns:minmax(0,1fr) 6.2em;gap:0 8px}.ctl label{grid-column:1/-1}.tl li{grid-template-columns:minmax(0,1fr);gap:2px}.big{font-size:clamp(25px,7.5vw,34px)}}
 @media print{.toc{display:none}.band{break-inside:auto;padding-block:16px}.tool,.card{break-inside:avoid}}
 </style>
+<link rel="stylesheet" href="../guide.css">
 </head>
 <body>
 <header class="gutter"><div class="site-nav">
@@ -233,7 +234,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
   <div class="htop">
     <div>
       <h1>AI Compute &amp; Tokens by the Numbers</h1>
-<p class="deck">Even if an H100 SXM sustained peak memory bandwidth, reading 16 GB of weights alone would cap this example near 209 tokens per second. What happens if you serve 16 users together?</p>
+<p class="deck">Even if an H100 SXM sustained peak memory bandwidth, reading 16 GB of weights alone would cap this example near 209 tokens per second. <a data-experiment="Compare H100 token throughput at different batch sizes" href="#hardware-wall">Try a batch of 16</a>. Compare total tokens per second with the rate each user sees.</p>
     </div>
     <div class="stats">
       <div class="stat"><b>295.2 FLOP/B</b><span>NVIDIA H100 SXM FP16 dense ridge point (989 TF &divide; 3,350 GB/s)</span></div>
@@ -317,6 +318,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
 <div>
   <p class="part">Part 1 &middot; The memory wall</p>
   <h2>The Roofline: why GPUs wait for bytes</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-roofline">Compare GPU compute and memory limits</a></div>
   <p>A modern AI chip performs math far faster than it can feed numbers into its math units. In 1995, William Wulf and Sally McKee called this widening gap between processor arithmetic and memory speed the <b>Memory Wall</b>. Thirty years later, an NVIDIA H100 SXM5 delivers <b>989 TFLOPS</b> of dense FP16/BF16 matrix math (excluding 2:4 sparsity) but reads its 80 GB of HBM3 memory at <b>3,350 GB/s</b>. Divide the two, and the chip must perform <b>295.2 floating-point operations for every single byte</b> loaded from memory just to keep its tensor cores busy.</p>
   <p>Samuel Williams, Andrew Waterman, and David Patterson captured that trade-off in the <b>Roofline Model</b> (CACM, 2009). Plot a kernel&rsquo;s <b>Operational Intensity (I)</b>, measured in FLOPs per byte moved from DRAM or HBM, on the horizontal axis against achievable TFLOPS on the vertical axis. Every accelerator traces a two-piece ceiling:</p>
   <ul>
@@ -341,7 +343,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
     </dl>
   </aside>
 </div>
-<div class="tool">
+<div id="try-roofline" class="tool">
   <h3 class="ttl">Memory-Bandwidth Roofline Explorer</h3>
   <div class="res"><span class="big" id="rBig">295.2 FLOP/B</span><span class="tag" id="rTag">ridge point (HBM wall &rarr; compute roof)</span></div>
   <p class="sub" id="rSub">On H100 SXM (3,350 GB/s, 989 TF FP16 dense), your 1.0 FLOP/B kernel caps at 3.35 TF (0.34% of peak compute).</p>
@@ -360,6 +362,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
   </div>
   <dl class="kv" id="rKv"></dl>
   <p class="note"><b>Toy assumptions:</b> Ideal hardware upper-bound ceilings using published dense FP16/BF16 Tensor Core peak (excluding 2:4 sparsity) and peak HBM/unified memory bandwidth. Reference kernels: Vector Add / LayerNorm (0.25 FLOP/B), LLM Decode b=1 FP16 (1.0 FLOP/B), and Dense GEMM (400 FLOP/B). <b>Check:</b> On H100 (3,350 GB/s, 989 TF), ridge = <code>989,000 / 3,350 = 295.2 FLOP/B</code>; batch=1 FP16 decode caps at <code>3.35 TF</code> (0.34%). Switch to B200 for 281.3 FLOP/B or M3 Max for 35.0 FLOP/B.</p>
+<a class="experiment-back" href="#roofline">Read the explanation</a>
 </div>
 </div></section>
 
@@ -368,6 +371,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
 <div>
   <p class="part">Part 2 &middot; Concurrency &amp; the VRAM ceiling</p>
   <h2>Batching climbs the Roofline until the KV cache eats every byte of VRAM</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-kvcache">Size the KV cache for a batch</a></div>
   <p>A 70-billion-parameter FP16 model holds <b>140 GB</b> of weights, which already exceeds a single 80 GB H100. Production serving either quantizes weights to FP8 (<b>70 GB</b>, fitting on one H100 at a <b>47.9 tok/s</b> theoretical weight-read ceiling) or shards 70B FP16 across <b>4&times; H100 SXM</b> (320 GB HBM3, 13,400 GB/s aggregate bandwidth, theoretical weight-only ceiling <b>95.7 tok/s</b> before KV-cache reads and NVLink sync).</p>
   <p>Why do inference providers serve dozens of users on the same GPU? Once 140 GB of weights enter on-chip registers, multiplying them against <b>B concurrent users</b> amortizes that weight read across all B tokens at once. Operational intensity climbs linearly from 1 toward the 295.2 FLOP/B ridge, multiplying total cluster throughput nearly B-fold while keeping per-user latency nearly flat.</p>
   <p>That free lunch ends at the <b>KV cache</b>. To avoid recomputing self-attention over every previous word on every new token, the GPU pins each active user&rsquo;s past Key and Value vectors inside HBM. Unlike model weights, KV cache is <b>never shared across users</b> and grows linearly with both batch size and context length:</p>
@@ -389,7 +393,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
     </dl>
   </aside>
 </div>
-<div class="tool">
+<div id="try-kvcache" class="tool">
   <h3 class="ttl">70B Batching &amp; KV-Cache Memory Wall (4&times; H100 SXM)</h3>
   <div class="res"><span class="big" id="kBig">1,898 tok/s</span><span class="tag ok" id="kTag">59.3 tok/s/user (94.1 GB HBM free)</span></div>
   <p class="sub" id="kSub">At batch=32 and 8k context (GQA 8&times;, FP16), 140 GB weights + 85.9 GB KV cache fit inside 320 GB HBM3 (max concurrency: 67 users).</p>
@@ -413,6 +417,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
   </div>
   <dl class="kv" id="kKv"></dl>
   <p class="note"><b>Toy assumptions:</b> 70B transformer (80 layers, 64 query heads, <code>d<sub>head</sub> = 128</code>) served on 4&times; H100 SXM (320 GB total HBM3, 13,400 GB/s aggregate bandwidth, 3,956 TF FP16 / 7,912 TF FP8 dense compute), excluding ~5&ndash;10 GB activation scratchpad and ~10% NVLink AllReduce overhead. Decimal GB (10<sup>9</sup> B). Theoretical 4&times; H100 weight-only ceiling = <code>13,400 / 140 = 95.7 tok/s</code> in FP16 (before KV-cache reads and NVLink sync). <b>Check:</b> Click &ldquo;32k ctx OOM!&rdquo; to watch KV cache swell to 343.6 GB and cap concurrency at 16 users; click &ldquo;No GQA&rdquo; to see classic MHA cap 8k serving at 8 users (311.8 GB; OOM on the 9th).</p>
+<a class="experiment-back" href="#kvcache">Read the explanation</a>
 </div>
 </div></section>
 
@@ -421,6 +426,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
 <div>
   <p class="part">Part 3 &middot; Pretraining vs. serving economics</p>
   <h2>Chinchilla scaling vs. inference-optimal overtraining</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-chinchilla">Split a training budget between parameters and tokens</a></div>
   <p>Training a dense transformer burns approximately <b>6 FLOPs per parameter per token</b> (2 FLOPs on the forward pass, 4 FLOPs on the backward pass for gradients): <code>C &asymp; 6 N D</code> (Kaplan et al., 2020; Hoffmann et al., 2022). In 2022, DeepMind&rsquo;s <b>Chinchilla</b> study fixed the training compute budget <code>C</code> and asked which split of parameters <code>N</code> and training tokens <code>D</code> achieves the lowest validation loss. The answer was remarkably clean: scale parameters and tokens in equal proportion near <b>20 tokens per parameter</b> (<code>D<sub>opt</sub> &asymp; 20 N</code>). Under Chinchilla, a 70B model trains on <b>1.4 trillion tokens</b>, burning <code>5.88 &times; 10<sup>23</sup></code> FLOPs.</p>
   <p>Within two years, every major lab broke Chinchilla on purpose. Meta trained <b>Llama 3 8B</b> on <b>15 trillion tokens</b> (<b>1,875 tokens/parameter</b>, or <b>93.75&times; Chinchilla</b>), burning <code>7.20 &times; 10<sup>23</sup></code> FLOPs. Read those two numbers side by side: training the tiny 8B model consumed <b>22% more pretraining compute</b> than training a Chinchilla-optimal 70B model.</p>
   <div class="eq">C<sub>train</sub> &asymp; 6 N D &nbsp;&nbsp;|&nbsp;&nbsp; C<sub>infer</sub> &asymp; 2 N &times; T<sub>lifetime</sub> &nbsp;&nbsp;|&nbsp;&nbsp; Q* = &Delta;Cost<sub>train</sub> &divide; &Delta;Cost<sub>query</sub></div>
@@ -441,7 +447,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
     </dl>
   </aside>
 </div>
-<div class="tool">
+<div id="try-chinchilla" class="tool">
   <h3 class="ttl">Lifecycle Cost: Chinchilla 70B vs. Overtrained 8B</h3>
   <div class="res"><span class="big" id="cBig">266M queries</span><span class="tag ok" id="cTag">break-even where 8B beats 70B</span></div>
   <p class="sub" id="cSub">At 1.0B lifetime queries (1,000 tok/query, 4&times; inference MFU gap), overtrained 8B costs $1.38M total vs. $2.02M for Chinchilla 70B.</p>
@@ -459,6 +465,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
   </div>
   <dl class="kv" id="cKv"></dl>
   <p class="note"><b>Toy assumptions:</b> Assumes overtrained 8B matches target task utility of Chinchilla-optimal 70B (1.4T tokens) via massive data scaling; priced at $2.50/H100-hr with 40% pretraining MFU (<code>1.424 &times; 10<sup>18</sup></code> FLOPs/GPU-hr) and <code>40% / MFU_tax</code> effective serving MFU (dense <code>2N</code> FLOPs/token). <b>Check:</b> Set MFU tax to 1.0&times; for pure FLOP break-even (1.06B queries); at 4.0&times; MFU tax, break-even drops to 266M queries.</p>
+<a class="experiment-back" href="#chinchilla">Read the explanation</a>
 </div>
 </div></section>
 
@@ -467,6 +474,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
 <div>
   <p class="part">Part 4 &middot; The data wall</p>
   <h2>The 300-trillion-token ceiling and multi-epoch diminishing returns</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-corpus">Estimate when training data runs out</a></div>
   <p>Inference-optimal overtraining solves the serving bill by pouring 15 trillion tokens into an 8B model, which immediately collides with a finite physical resource: humanity has only written so much public text. In their ICML 2024 audit (<i>Will we run out of data?</i>), <b>Epoch AI</b> (Villalobos et al.) estimated the total indexed public web, books, papers, and code at roughly <b>300 trillion effective tokens</b> <span class="flag">90% CI: 100T&ndash;1,000T</span> after quality filtering and moderate reuse. If frontier training sets keep expanding at historical 2.5&times;&ndash;3.2&times; per year, runs exhaust public human text between <b>2026 and 2032</b> (median ~2028).</p>
   <p>Can labs simply loop over the same human text 20 times? <b>Muennighoff et al.</b> (NeurIPS 2023, <i>Scaling Data-Constrained Language Models</i>) measured multi-epoch training directly. Up to <b>~4 epochs</b>, repeated tokens deliver nearly the same loss drop as fresh text. Past 4 epochs, marginal value decays exponentially toward an asymptote governed by a reuse constant <code>R<sub>D</sub>*</code>:</p>
   <div class="eq">D<sub>effective</sub>(E) = U &times; ( 1 + R<sub>D</sub>* &times; (1 &minus; e<sup>&minus;(E&minus;1) / R<sub>D</sub>*</sup>) )</div>
@@ -486,7 +494,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
     </dl>
   </aside>
 </div>
-<div class="tool">
+<div id="try-corpus" class="tool">
   <h3 class="ttl">Human Text Ceiling &amp; Verified Synthetic Supply</h3>
   <div class="res"><span class="big" id="aBig">2028</span><span class="tag warn" id="aTag">demand overtakes human + synth</span></div>
   <p class="sub" id="aSub">At 3.2&times;/yr overtraining demand vs. 2.4&times;/yr verified synthetic supply + 290T effective human text, demand crosses supply around 2028.</p>
@@ -507,6 +515,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
   </div>
   <dl class="kv" id="aKv"></dl>
   <p class="note"><b>Toy assumptions:</b> Anchored at 15T frontier tokens in 2024 (Llama 3 / DeepSeek-V3 scale), 100T unique core public human text, and an illustrative 40T 2024 verified synthetic base. Shaded band marks Epoch AI&rsquo;s 100T&ndash;1,000T 90% CI. Toggle between conservative saturation (<code>R<sub>D</sub>* = 3</code>, 4&times; asymptote) and Muennighoff&rsquo;s empirical fit (<code>R<sub>D</sub>* = 15</code>, 16&times; asymptote). <b>Check:</b> Under &ldquo;Overtraining (3.2&times;) + synth&rdquo;, 2029 demand hits 5,033T vs. 3,475T supply (3,557T under R=15), crossing in 2028.</p>
+<a class="experiment-back" href="#corpus">Read the explanation</a>
 </div>
 </div></section>
 
@@ -515,6 +524,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
 <div>
   <p class="part">Part 5 &middot; Scaling inference instead of pretraining</p>
   <h2>Test-time compute: trading HBM bandwidth and seconds for accuracy</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-testtime">Trade inference cost for more reasoning</a></div>
   <p>Once public human text flattens pretraining gains, labs unlock a second axis: spend more compute <i>after</i> the user hits Enter. Instead of emitting a 200-token answer directly, reasoning models (OpenAI o1/o3, DeepSeek-R1) generate <b>2,000 to 16,000 hidden reasoning tokens</b> (<code>10&times;&ndash;80&times;</code> longer responses) or sample <code>K</code> parallel candidate rollouts checked by a verifier. Snell et al. (2024) and Brown et al. (2024, <i>Large Language Monkeys</i>) showed that on verifiable math and coding tasks, allocating <code>10&times;&ndash;100&times;</code> more inference compute to a smaller model often beats a 10&times; larger single-pass model.</p>
   <p>Physically, test-time compute converts the <b>Memory Wall</b> from Part 1 and the <b>KV-Cache Wall</b> from Part 2 directly into per-query latency and dollar cost. Serving an active batch of <code>B = 32</code> users, each generated token moves two distinct pools of HBM bytes per user: your <code>1/B</code> share of model weights, plus <b>100% of your own growing KV cache</b>:</p>
   <div class="eq">HBM Bytes / Query = K &times; T<sub>out</sub> &times; ( W<sub>bytes</sub> / B + (L<sub>prompt</sub> + &frac12; T<sub>out</sub>) &times; KV<sub>per_tok</sub> )</div>
@@ -534,7 +544,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
     </dl>
   </aside>
 </div>
-<div class="tool">
+<div id="try-testtime" class="tool">
   <h3 class="ttl">Test-Time Compute: Reasoning Tokens vs. Pretraining Scale</h3>
   <div class="res"><span class="big" id="tBig">0.032&cent;</span><span class="tag ok" id="tTag">14.6 s wait (34% KV-cache HBM traffic)</span></div>
   <p class="sub" id="tSub">8B FP16 generating 1,800 reasoning + 200 answer tokens (10&times; budget, K=1) uses 1.52 TB of HBM bandwidth per user vs. 2.3 s / 0.020&cent; for a single-pass 70B answer.</p>
@@ -553,6 +563,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
   </div>
   <dl class="kv" id="tKv"></dl>
   <p class="note"><b>Toy assumptions:</b> Batched serving at <code>B = 32</code> active users, 1,000-token prompt, 200-token final answer + <code>R</code> reasoning tokens, 8&times; GQA FP16 (8B: 16 GB weights, 131 KB/tok KV on 1&times; H100 at $2.50/hr; 70B: 140 GB weights, 328 KB/tok KV on 4&times; H100 at $10.00/hr). HBM traffic, KV share, latency, and $/query are exact bandwidth physics. Verifiable-task accuracy proxy (<code>8B: 38 + 13.5 log<sub>10</sub>(budget)</code>, <code>70B: 54 + 10.5 log<sub>10</sub>(budget)</code>, capped at 92%) is an illustrative log-saturation curve inspired by Snell et al. (2024), not a universal benchmark law. <b>Check:</b> Click &ldquo;8B + 80&times; (KV wall)&rdquo; to watch KV-cache reads hit 70.2% of HBM traffic and push cost up 209&times; for 80&times; tokens.</p>
+<a class="experiment-back" href="#testtime">Read the explanation</a>
 </div>
 </div></section>
 

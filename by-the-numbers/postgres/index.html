@@ -178,6 +178,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 @media(max-width:520px){.ctl{grid-template-columns:minmax(0,1fr) 6.2em}.ctl input{grid-column:1/-1;grid-row:2}.row{grid-template-columns:6.6em minmax(0,1fr) 5.6em}.deck{font-size:17.5px}}
 @media(max-width:520px){dt{overflow-wrap:anywhere}}
 </style>
+<link rel="stylesheet" href="../guide.css">
 </head>
 <body>
 <header class="gutter"><div class="site-nav">
@@ -195,7 +196,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div class="wrap">
 <p class="crumb"><a href="/by-the-numbers/">By the Numbers</a> / Postgres &middot; AI-assisted (<a href="/by-the-numbers/#verification">methods</a>)</p>
 <h1>Postgres by the Numbers</h1>
-<p class="deck">Postgres runs on a handful of hard numbers: an 8 KiB (8,192-byte) page, a 23-byte row header, a 32-bit transaction counter, and a planner price of 4.0 for a random page read. Once you know those numbers, most production surprises start making immediate sense. This guide traces each constant straight to the C source code and pairs it with a calculator so you can test your own workloads.</p>
+<p class="deck">Delete a row from a full Postgres page. Why didn’t the next insert get all that space back? <a data-experiment="Insert, delete and prune rows on a page" href="#heroFig">Pause the page below</a>, delete a row, then prune and compact. Watch the gap between the row data and the pointers.</p>
 <p class="stamp">Version: <b>PostgreSQL 19.0</b>, released 2026-11-19, the current major release. Constants read from <a href="https://github.com/postgres/postgres/tree/f53b83450196723315af4fcfb98ac39387453fcf/src/include">reviewed src/include</a> at commit <code>f53b834</code> (2026-11-25, after the 19.0 tag; no constant on this page differs). Defaults assume a 64-bit build with 8 KiB pages.</p>
 </div>
 </header>
@@ -234,6 +235,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <section class="band" id="pages"><div class="wrap two">
 <div>
 <h2>Every row costs 28 bytes before it holds anything</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-pages">Fit rows on an 8 KiB page</a></div>
 <p class="src">PG 19 · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/include/storage/bufpage.h">storage/bufpage.h</a> · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/include/storage/itemid.h">storage/itemid.h</a> · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/include/access/htup_details.h">access/htup_details.h</a> · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/include/access/heaptoast.h">access/heaptoast.h</a></p>
 <p>Picture an empty row with zero columns and zero bytes of payload. It still consumes 28 bytes on disk: a 23-byte row header padded up to 24 bytes, plus a 4-byte line pointer telling the page where the row sits.</p>
 <p>Twenty-eight bytes feels trivial until scale multiplies it. Across 10 billion rows, empty bookkeeping adds up to 261 GiB (280 GB decimal, roughly sixty single-layer DVDs of pure overhead). In a join table holding two 8-byte <code>bigint</code> IDs, the header and pointer take up more room than the 16 bytes of actual data.</p>
@@ -271,7 +273,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 </div></details>
 </div>
 <div>
-<div class="tool" aria-live="polite">
+<div id="try-pages" class="tool" aria-live="polite">
 <h3>Page and row layout calculator</h3>
 <div class="res"><span class="big" id="rpV">0</span><span class="tag">rows per page</span></div>
 <div class="sub" id="rpSub"></div>
@@ -291,6 +293,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <dl class="kv" id="toastKv"></dl>
 <dl class="kv" id="scaleKv"></dl>
 <p class="note">Toy assumptions: every column is non-null, and the page is freshly loaded with no dead rows. <code>numeric</code> is modeled as a 9-byte short varlena (a variable-length column with a 1-byte header and 8-byte payload, holding up to about 12 digits). Text and <code>jsonb</code> payloads are treated as incompressible, so TOAST moves them straight out of line.</p>
+<a class="experiment-back" href="#pages">Read the explanation</a>
 </div>
 </div>
 </div></section>
@@ -299,6 +302,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <section class="band alt" id="btree"><div class="wrap two">
 <div>
 <h2>A billion rows, four page reads</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-btree">Estimate B-tree depth and cache use</a></div>
 <p class="src">PG 19 · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/include/access/nbtree.h">access/nbtree.h</a> · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/include/access/itup.h">access/itup.h</a> · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/backend/access/nbtree/README">nbtree/README</a> · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/include/optimizer/cost.h">optimizer/cost.h</a></p>
 <p>Fetch a single row from a billion-row table by its <code>bigint</code> primary key. Postgres reads four index pages plus one table page, and usually only the last page or two even touch disk. A B-tree index is a sorted directory of keys that maps each key to a row's <code>(page, slot)</code> address on disk, letting Postgres jump straight to a row instead of scanning the table.</p>
 <h3>Fanout does the work</h3>
@@ -330,7 +334,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div class="eq">leaf fanout (int8, 90%) = ⌊(8152 − 819) / 20⌋ = 366<br>inner fanout (int8, 70%) = ⌊(8152 − 2457) / 20⌋ = 284<br>4 levels hold at most 366 × 284³ ≈ 8.4 × 10⁹ rows<br>levels = 1 + ⌈log₂₈₄(N / 366)⌉</div>
 </div></details>
 </div>
-<div class="tool" aria-live="polite">
+<div id="try-btree" class="tool" aria-live="polite">
 <h3>B-tree depth and cache footprint</h3>
 <div class="res"><span class="big" id="btV">0</span><span class="tag">levels</span></div>
 <div class="sub" id="btSub"></div>
@@ -346,6 +350,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div class="ctl"><label for="rpc">random_page_cost</label><input type="range" id="rpc" min="1" max="10" step="0.1" value="4"><output id="rpcO"></output></div>
 <div class="sub" id="xoSub"></div>
 <p class="note">Toy assumptions: one unique key column (no deduplication), evenly filled pages at each level, and ignoring each page's high key (the upper-bound key used to coordinate concurrent page splits). The break-even formula assumes 100 rows per table page, one filter condition, and an uncorrelated index where every matching row triggers a random page read, skipping the planner's adjustment for pages visited twice. In production, the planner interpolates toward sequential cost as <code>pg_stats.correlation</code> approaches ±1.</p>
+<a class="experiment-back" href="#btree">Read the explanation</a>
 </div>
 </div></section>
 
@@ -353,6 +358,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <section class="band" id="mvcc"><div class="wrap two">
 <div>
 <h2>Every update leaves a dead row behind, and the cleanup has a deadline</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-mvcc">Simulate Postgres transaction ID wraparound</a> <a class="experiment-link" href="#try-mvcc-2">Test vacuum triggers and HOT updates</a></div>
 <p class="src">PG 19 · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/backend/postmaster/autovacuum.c">postmaster/autovacuum.c</a> · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/backend/access/transam/varsup.c">access/transam/varsup.c</a> · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/include/c.h">c.h</a> · <a href="https://www.postgresql.org/docs/19/routine-vacuuming.html">docs: routine vacuuming</a> · <a href="https://www.postgresql.org/docs/19/storage-hot.html">docs: HOT</a> · <a href="https://www.postgresql.org/docs/release/19.0/">19 release notes</a></p>
 <p>On 20 July 2015, Sentry stayed offline for most of the US workday because its Postgres database ran out of transaction IDs. In February 2019 the exact same ceiling hobbled Mailchimp's Mandrill email service for about 40 hours after a hashing imbalance concentrated extra writes onto a single shard.</p>
 <p>Both outages trace straight back to the 1986 no-overwrite storage model, known as MVCC (Multi-Version Concurrency Control).</p>
@@ -403,7 +409,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 </div></details>
 </div>
 <div>
-<div class="tool" aria-live="polite">
+<div id="try-mvcc" class="tool" aria-live="polite">
 <h3>Transaction ID age and wraparound</h3>
 <div class="res"><span class="big" id="xV">0</span><span class="tag" id="xTag"></span></div>
 <div class="sub" id="xSub"></div>
@@ -415,8 +421,9 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div class="ctl"><label for="xd">aggressive vacuum takes</label><input type="range" id="xd" min="0" max="2.3" step="0.05" value="0.8"><output id="xdO"></output></div>
 <div class="pre"><button type="button" data-xp="1000,200,4,0">Busy OLTP</button><button type="button" data-xp="30000,200,24,0">Hot and huge</button><button type="button" data-xp="5000,200,6,1">Forgotten replication slot</button></div>
 <p class="note">Toy assumptions: a single table holds the cluster's oldest frozen ID, and IDs burn at a steady rate. A vacuum starting at age A finishes having frozen up to its start ID minus <code>vacuum_freeze_min_age</code> (50M), so age drops to 50M plus whatever burned while vacuum ran. "Blocked" means an open transaction or slot pins the horizon so vacuum runs without advancing it.</p>
+<a class="experiment-back" href="#mvcc">Read the explanation</a>
 </div>
-<div class="tool" aria-live="polite">
+<div id="try-mvcc-2" class="tool" aria-live="polite">
 <h3>Trigger and HOT headroom</h3>
 <div class="ctl"><label for="avN">reltuples</label><input type="range" id="avN" min="3" max="10.5" step="0.05" value="8"><output id="avNO"></output></div>
 <div class="ctl"><label for="avS">scale_factor</label><input type="range" id="avS" min="0" max="0.5" step="0.01" value="0.2"><output id="avSO"></output></div>
@@ -424,6 +431,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div class="ctl"><label for="hF">heap fillfactor</label><input type="range" id="hF" min="50" max="100" step="5" value="90"><output id="hFO"></output></div>
 <dl class="kv" id="avKv"></dl>
 <p class="note">Row size is the padded row, header included. HOT headroom counts new versions that fit in the space fillfactor left free, before the page has to be tidied; each needs its row plus a 4-byte pointer.</p>
+<a class="experiment-back" href="#mvcc">Read the explanation</a>
 </div>
 </div>
 </div></section>
@@ -432,6 +440,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <section class="band alt" id="wal"><div class="wrap two">
 <div>
 <h2>One small change, 8 KiB of log</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-wal">Estimate WAL volume and recovery time</a></div>
 <p class="src">PG 19 · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/include/access/xlogrecord.h">access/xlogrecord.h</a> · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/backend/access/transam/xlog.c">access/transam/xlog.c</a> · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/include/pg_config_manual.h">pg_config_manual.h</a> · <a href="https://www.postgresql.org/docs/19/wal-configuration.html">docs: WAL configuration</a></p>
 <p>Postgres edits table and index pages in RAM (<code>shared_buffers</code>) first because random disk writes on every transaction would cripple throughput. To guarantee committed edits survive a crash, it first appends sequential change receipts to the write-ahead log (WAL) on disk before confirming <code>COMMIT</code>.</p>
 <p>Every few minutes Postgres runs a checkpoint, flushing every modified page from RAM to disk so crash recovery (redo) only has to replay WAL records written after that moment. Right after a checkpoint, the very first change to any page writes a full 8 KiB copy of the page into WAL: editing 120 bytes emits nearly 70 times as much log. Subsequent edits to that same page log only compact 120-byte delta records, until the next checkpoint resets the cycle.</p>
@@ -462,7 +471,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <p><b>Quick check</b>: (8,192 + 120) / 120 ≈ 69.</p>
 </div></details>
 </div>
-<div class="tool" aria-live="polite">
+<div id="try-wal" class="tool" aria-live="polite">
 <h3>WAL rate and crash recovery time</h3>
 <div class="res"><span class="big" id="wV">0</span><span class="tag">log written</span></div>
 <div class="sub" id="wSub"></div>
@@ -477,6 +486,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div class="ctl"><label for="wn">committing connections</label><input type="range" id="wn" min="1" max="256" step="1" value="16"><output id="wnO"></output></div>
 <dl class="kv" id="wKv"></dl>
 <p class="note">Toy assumptions: updates hit pages across the hot set uniformly at random, one transaction per update, ignoring index pages. Each delta log record (header included) is 120 bytes, and each full-page image is counted as a full 8,192 bytes (in practice, omitting empty middle space between <code>pd_lower</code> and <code>pd_upper</code> plus <code>wal_compression</code> shrinks it). The curves plot the timer alone, while the dots mark where <code>max_wal_size</code> cuts the interval short. Actual redo speed swings by an order of magnitude depending on cache state and disks, so benchmark your own.</p>
+<a class="experiment-back" href="#wal">Read the explanation</a>
 </div>
 </div></section>
 
@@ -484,6 +494,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <section class="band" id="planner"><div class="wrap two">
 <div>
 <h2>Planner mistakes multiply, so big joins run on guesses</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-planner">Change a join estimate</a></div>
 <p class="src">PG 19 · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/include/optimizer/cost.h">optimizer/cost.h</a> · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/include/utils/selfuncs.h">utils/selfuncs.h</a> · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/backend/optimizer/path/costsize.c">optimizer/path/costsize.c</a> · <a href="https://www.postgresql.org/docs/19/row-estimation-examples.html">docs: row estimation</a></p>
 <p>Filter a table for <code>city = 'SF' AND state = 'CA'</code>. Postgres checks its per-column stats and sees 1% of rows have city SF and 2% have state CA. Assuming the two columns are independent, it multiplies them and predicts 0.02% of the table. The true answer is 1%, so the row-count estimate starts off 50× too low, and every join layered above it inherits that 50× mistake.</p>
 <h3>Guessing is an old habit</h3>
@@ -511,7 +522,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <p>Here a "qual" is a single filter condition in a <code>WHERE</code> clause. Without usable statistics (<code>selfuncs.h</code>), Postgres assumes equality keeps 0.005, inequality 1/3, range 0.005, pattern match 0.005, and 200 distinct values. With statistics collected, estimates use each column's most-common-values list and histogram, sized by <code>default_statistics_target</code> = 100. An equality join (equijoin, like <code>a.id = b.a_id</code>) estimates selectivity around 1 / max(nd<sub>1</sub>, nd<sub>2</sub>), where nd is each side's distinct value count. Past <code>join_collapse_limit</code> = 8 the planner stops reordering explicit joins, and at <code>geqo_threshold</code> = 12 <code>FROM</code> items it switches to a genetic search algorithm.</p>
 </div></details>
 </div>
-<div class="tool" aria-live="polite">
+<div id="try-planner" class="tool" aria-live="polite">
 <h3>Join cardinality error &amp; plan crossover</h3>
 <div class="res"><span class="big" id="pV">0</span><span class="tag bad" id="pTag"></span></div>
 <div class="sub" id="pSub"></div>
@@ -523,6 +534,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div class="ctl"><label for="pt">true rows at the top</label><input type="range" id="pt" min="0" max="7" step="0.1" value="5"><output id="ptO"></output></div>
 <div class="pre"><button type="button" data-pp="1.3,0">Good statistics</button><button type="button" data-pp="3,0">Default guesses</button><button type="button" data-pp="1,0,50">One correlated pair</button><button type="button" data-pp="4,1">Noisy, unbiased</button></div>
 <p class="note">Toy assumptions: each join misses by the same multiplier q ("Same direction" = q<sup>k</sup>; "Random direction" = exact one-sided 95th percentile over all 2<sup>k</sup> sign flips). The bottom panel prices joining those outer rows against a 1M-row, 10,000-page inner table using PG 19 <code>cost.h</code> defaults: Nested Loop costs <code>4.0175 × rows</code> (1 random page + index/CPU probe per outer row), while Hash Join costs <code>22,500 + 0.0125 × rows</code> (1 sequential scan + hash build/probe), crossing at ~5,618 outer rows. Hollow dot = planner's estimate; solid dot = actual cost on the plan it picked.</p>
+<a class="experiment-back" href="#planner">Read the explanation</a>
 </div>
 </div></section>
 
@@ -530,6 +542,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <section class="band alt" id="conns"><div class="wrap two">
 <div>
 <h2>Every connection is a process, and memory adds up fast</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-conns">Budget memory for database connections</a> <a class="experiment-link" href="#try-conns-2">Size a connection pool</a></div>
 <p class="src">PG 19 · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/backend/utils/misc/guc_parameters.dat">utils/misc/guc_parameters.dat</a> · <a href="https://www.postgresql.org/docs/19/runtime-config-resource.html">docs: resource consumption</a> · <a href="/by-the-numbers/queues/#servers">Queues by the Numbers: pool sizing</a></p>
 <p>Open 500 database connections and imagine each running a query with three sort steps that fill the default 4 MiB <code>work_mem</code> budget (written <code>4MB</code> in <code>postgresql.conf</code>). Those sort allocations alone eat 6,000 MiB, nearly 6 GiB (5.9 GiB), before Postgres allocates a byte for anything else.</p>
 <h3>Where the memory goes</h3>
@@ -559,7 +572,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 </div></details>
 </div>
 <div>
-<div class="tool" aria-live="polite">
+<div id="try-conns" class="tool" aria-live="polite">
 <h3>Worst-case connection memory</h3>
 <div class="res"><span class="big" id="mV">0</span><span class="tag" id="mTag"></span></div>
 <div class="sub" id="mSub"></div>
@@ -572,8 +585,9 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div class="ctl"><label for="mb">private per process</label><input type="range" id="mb" min="1" max="50" step="1" value="5"><output id="mbO"></output></div>
 <div class="ctl"><label for="mr">server RAM</label><input type="range" id="mr" min="2" max="10" step="1" value="6"><output id="mrO"></output></div>
 <p class="note">Toy assumptions: every connection runs the same query at the same moment and fills every budget. That is the worst case, not the usual one. <code>shared_buffers</code> is set to 25% of RAM. The 5 MiB private baseline is a placeholder <span class="unc">varies widely</span>.</p>
+<a class="experiment-back" href="#conns">Read the explanation</a>
 </div>
-<div class="tool" aria-live="polite">
+<div id="try-conns-2" class="tool" aria-live="polite">
 <h3>How big a pool?</h3>
 <div class="res"><span class="big" id="lV" style="font-size:clamp(28px,4vw,40px)">0</span><span class="tag">queries in flight (L = λW)</span></div>
 <div class="sub" id="lSub"></div>
@@ -585,6 +599,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div class="ctl"><label for="lc">server cores</label><input type="range" id="lc" min="2" max="128" step="2" value="8"><output id="lcO"></output></div>
 <dl class="kv" id="lKv"></dl>
 <p class="note">Toy assumptions: an M/M/c queue (random arrivals, exponential query times, with c pooled connections acting as parallel servers). It assumes query duration stays flat as concurrency climbs, an assumption that breaks down once active queries outnumber physical CPU cores. <a href="/by-the-numbers/queues/#servers">Queues by the Numbers</a> expands this model to multi-instance app fleets and p99 wait targets.</p>
+<a class="experiment-back" href="#conns">Read the explanation</a>
 </div>
 </div>
 </div></section>
@@ -593,6 +608,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <section class="band" id="branch"><div class="wrap two">
 <div>
 <h2>A branch costs only what changes after the fork</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-branch">Estimate copy-on-write storage</a></div>
 <p class="src">Generic model · <a href="https://www.postgresql.org/docs/19/runtime-config-resource.html">docs: file_copy_method</a> · <a href="https://openzfs.github.io/openzfs-docs/Performance%20and%20Tuning/Workload%20Tuning.html">OpenZFS performance tuning (recordsize)</a> · <a href="https://www.postgresql.org/docs/19/storage-page-layout.html">docs: page layout</a> · <a href="https://www.postgresql.org/docs/19/wal-reliability.html">docs: WAL reliability</a></p>
 <p>Teams branch databases the way they branch code, spinning up ephemeral clones of production data for pull-request previews, schema migrations, and load tests. Cloning a multi-terabyte database can finish in under a second. Since PostgreSQL 18, setting <code>file_copy_method = clone</code> and running <code>CREATE DATABASE</code> with <code>STRATEGY = FILE_COPY</code> does exactly that, provided the underlying filesystem supports copy-on-write cloning and nobody else holds an open connection to the source database during the copy (<a href="https://thebuild.com/blog/all-your-gucs-in-a-row-file_copy_method/">Pettus</a>). Clone time barely grows with database size because zero data blocks are duplicated upfront.</p>
 <p>That trick is copy-on-write (CoW). Right after a fork, the new branch shares every block with its parent and consumes almost no extra disk space.</p>
@@ -624,7 +640,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <p>When storage cannot snapshot the data directory, <code>pg_wal</code>, and every tablespace atomically, enable WAL archiving, call <code>pg_backup_start</code> and keep that session open, copy all required files, call <code>pg_backup_stop</code> on the same session, write out its <code>backup_label</code> and <code>tablespace_map</code> files, and retain every needed WAL segment. Calling those two functions alone never makes an inconsistent snapshot safe. See <a href="https://www.postgresql.org/docs/19/backup-file.html">file-system backup</a> and the <a href="https://www.postgresql.org/docs/19/continuous-archiving.html#BACKUP-LOWLEVEL-BASE-BACKUP">low-level base-backup procedure</a>.</p>
 </div></details>
 </div>
-<div class="tool" aria-live="polite">
+<div id="try-branch" class="tool" aria-live="polite">
 <h3>Copy-on-write branch growth</h3>
 <div class="res"><span class="big" id="bV">0</span><span class="tag" id="bTag">branch storage</span></div>
 <div class="sub" id="bSub"></div>
@@ -640,6 +656,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div class="chips" id="bPar"><button type="button" aria-pressed="false">Parent also writing</button></div>
 <dl class="kv" id="bKv"></dl>
 <p class="note">Toy assumptions: each page write hits one uniformly random page in the hot set (or a fresh page under Appends), and copy units align cleanly with page boundaries. Units smaller than 8 KiB behave like 8 KiB because PostgreSQL rewrites whole pages. The "change records only" reference line assumes 150 bytes per write and never materializes full pages. "Parent also writing" assumes an immutable base snapshot retains the pre-fork blocks while both parent and branch independently modify the same hot set at the same rate, allowing combined diverged storage to reach 2× the hot set.</p>
+<a class="experiment-back" href="#branch">Read the explanation</a>
 </div>
 </div></section>
 

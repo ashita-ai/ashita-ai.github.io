@@ -248,6 +248,7 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted,#555)}
 aside.sidebar p{margin:0 0 .55em;font-size:14.5px;max-width:none;color:var(--muted,#555)}
 aside.sidebar p:last-child{margin-bottom:0}
 </style>
+<link rel="stylesheet" href="../guide.css">
 </head>
 <body>
 <header class="gutter"><div class="site-nav">
@@ -268,10 +269,9 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div>
 <p class="series"><a href="/by-the-numbers/">By the Numbers</a> / Riemann &middot; AI-assisted (<a href="/by-the-numbers/#verification">methods</a>)</p>
 <h1>Riemann by the Numbers</h1>
-<p class="deck">In November 1859 Bernhard Riemann sent the Berlin Academy a short paper asking how many prime numbers lie below a given threshold. He revealed that the primes, erratic and unpredictable one by one, are secretly choreographed by the <b>zeros</b> of a single function: the inputs where its output lands on exactly zero.</p>
-<p class="deck">Riemann conjectured that every non-trivial zero (every zero other than the predictable "trivial" ones at −2, −4, −6, …) sits along one straight line. For 167 years, the claim resisted every proof attempt. Then in November 2026, a proof passed independent machine verification: 17 million lines of Lean, a programming language whose checker audits every logical step.</p>
-<p class="deck">Yet that proof arrived with no complete human-readable write-up, and the repository of its much shorter rewrite explicitly notes that no mathematician has read it through. Because Claude, an Anthropic model, wrote this guide and sits inside the story itself, every 2026 claim below carries both a date and a primary source.</p>
-<p class="deck"><a href="#proof">Go straight to the proof checks</a>, or start with the prime counts below to see what the theorem explains.</p>
+<p class="deck">Count the primes up to 100, then up to a million. A smooth curve can predict the broad trend. <a href="#t4">Add waves one by one</a> and watch the estimate start to follow the steps in the actual count.</p>
+<p class="deck">The frequencies come from zeros of Riemann’s zeta function. In 1859 he conjectured that every nontrivial zero sits on one vertical line. The <a href="#proof">November 2026 verification record</a> explains what independent checkers established and what remains for mathematicians to explain.</p>
+<p class="deck">Claude helped draft this guide and figures in the story. The proof section links to the original reports and the checks.</p>
 </div>
 <div class="stats">
 <div><b>167 years</b><span>From Riemann's 1859 paper to the November 2026 machine-checked proof.</span></div>
@@ -301,6 +301,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div>
 <p class="part">Part 1 · Counting primes</p>
 <h2>Lawful in bulk</h2>
+<div class="experiment-links"><a class="experiment-link" href="#t1">Count primes with a sieve</a></div>
 <p>In 1792 or 1793, armed with a printed table of primes, Carl Friedrich Gauss began tallying how many primes sat in each block of a thousand numbers. He kept the habit up for decades whenever he had a spare quarter-hour, mentioning it only late in life in a December 24, 1849 letter to the astronomer Johann Encke.</p>
 <p>What jumped out of his tally was an orderly thinning. Near a number x, roughly one integer in ln x is prime, where ln is the natural logarithm. Each tenfold jump in x adds about 2.3 to ln x (ln 10 ≈ 2.3, ln 1,000 ≈ 6.9, ln 10<sup>12</sup> ≈ 27.6). Around a thousand, roughly one number in 7 is prime; around a trillion, one in 28.</p>
 <p>Accumulate that local density 1/ln t from 0 up to x and you get the <b>logarithmic integral</b>, li(x). A simpler rough guess, x/ln x, follows the same drift. Write π(x) for the exact number of primes up to x (here π is just an old counting label, unrelated to circles).</p>
@@ -349,6 +350,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <tr><td>10<sup>29</sup></td><td>1.521 × 10²⁷</td><td>4,551,193,622,464</td></tr>
 </tbody></table></div>
 <p class="note"><b>How it works:</b> a sieve of Eratosthenes scans every integer up to 10<sup>7</sup> using 10 MB of memory, and li(x) is evaluated with Ramanujan's series. <b>Check:</b> counts at 10<sup>2</sup> through 10<sup>7</sup> match OEIS (Online Encyclopedia of Integer Sequences) entry A006880 exactly. Rows past 10<sup>7</sup> come from OEIS's published counts, with li(x) − π(x) computed for this page to 50-digit precision.</p>
+<a class="experiment-back" href="#count">Read the explanation</a>
 </div>
 </div>
 </div></section>
@@ -359,6 +361,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div>
 <p class="part">Part 2 · Euler's bridge</p>
 <h2>A sum over all numbers, a product over primes</h2>
+<div class="experiment-links"><a class="experiment-link" href="#t2">Sample pairs with a common factor</a></div>
 <p>The Basel problem looked innocent enough for a classroom chalkboard: what is 1 + 1/4 + 1/9 + 1/16 + …, the infinite sum of one over every square? Pietro Mengoli posed it in 1650, and both Jakob and Johann Bernoulli tried and failed to crack it.</p>
 <p>In 1735 Leonhard Euler presented the St Petersburg Academy with an answer nobody saw coming: π²/6, roughly 1.6449 (where π is the circle constant 3.14159…). A pure sum over whole numbers had turned out to depend on circles.</p>
 <p>Two years later, in 1737, Euler uncovered a bridge even deeper than the answer itself. Start with the geometric series 1/(1 − r) = 1 + r + r² + …, and expand the first two prime-based factors: (1 + 1/4 + 1/16 + …) × (1 + 1/9 + 1/81 + …).</p>
@@ -381,6 +384,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="ctl"><label for="s2M">Numbers up to</label><input type="range" id="s2M" min="2" max="9" step="1" value="9"><output id="s2MO"></output></div>
 <div class="ms" id="s2Ms"></div>
 <p class="note"><b>Toy assumptions:</b> both numbers are drawn uniformly from 1 up to the chosen limit using a seeded generator, and their greatest common divisor (gcd) is found with Euclid's division algorithm. Small ceilings introduce a finite-size offset from 6/π², which the slider lets you observe. The Euler-product readout multiplies (1 − 1/p²) across every prime up to 1,000.</p>
+<a class="experiment-back" href="#euler">Read the explanation</a>
 </div>
 </div>
 </div></section>
@@ -391,6 +395,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div>
 <p class="part">Part 3 · Complex numbers</p>
 <h2>Numbers that turn</h2>
+<div class="experiment-links"><a class="experiment-link" href="#tCx">Trace the zeta function in the complex plane</a></div>
 <p>Nobody sat down intending to invent complex numbers. In 1545 Gerolamo Cardano published <i>Ars Magna</i>, the first printed playbook for solving cubic equations (equations containing x³). In a passing aside, he asked for two numbers that add to 10 and multiply to 40, wrote down 5 + √−15 and 5 − √−15, verified that they worked, and dismissed the trick as subtle and useless.</p>
 <p>Still, square roots of negative numbers refused to go away, popping up as stepping stones on the road to completely ordinary real answers. Rafael Bombelli codified arithmetic rules for them in 1572, yet for two more centuries mathematicians treated them like algebraic contraband, and the mocking label "imaginary" stuck.</p>
 <p>A geometric picture finally made them click. Caspar Wessel drew them as 2D arrows in a 1797 paper, Jean-Robert Argand independently redrew them in 1806, and Gauss's 1831 work cemented both the map picture and the name "complex numbers."</p>
@@ -429,6 +434,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="pre"><button data-st="0.5,14.134725">First zero</button><button data-st="0.5,21.02204">Second zero</button><button data-st="0.5,18">Between zeros</button><button data-st="0.7,14.134725">Off the line</button><button data-st="1.5,10">Far east</button></div>
 <div class="ms" id="sCxMs"></div>
 <p class="note"><b>How it works:</b> sums the first N = max(10, ⌈t/π⌉ + 6) arrows of Σ n<sup>−s</sup> (where ⌈·⌉ rounds up to the next whole number), then appends the Euler–Maclaurin tail N<sup>1−s</sup>/(s − 1) − N<sup>−s</sup>/2 + sN<sup>−s−1</sup>/12. <b>Check:</b> the walk's endpoint matches the direct map value of ζ(s) within 0.007 across seven test points from t = 5 to 50, and within 0.016 anywhere on the sliders (the numeric readout uses the direct value). Click "Off the line" to see the same height as the first zero miss the origin.</p>
+<a class="experiment-back" href="#complex">Read the explanation</a>
 </div>
 </div>
 </div></section>
@@ -439,6 +445,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div>
 <p class="part">Part 4 · Riemann's paper</p>
 <h2>Six handwritten pages</h2>
+<div class="experiment-links"><a class="experiment-link" href="#t3">Look for zeta zeros on the critical line</a></div>
 <p>Riemann's paper, "Ueber die Anzahl der Primzahlen unter einer gegebenen Grösse" (On the Number of Primes Less Than a Given Magnitude), ran just six handwritten manuscript pages. Published in the Berlin Academy's monthly report, it was the only paper on number theory he ever wrote.</p>
 <p>His boldest move was to feed complex numbers (the spinning arrows of Part 3) into Euler's sum. Write Re(s) for the east-west real part of s. The raw infinite sum only converges east of Re(s) = 1, yet smooth complex functions are remarkably rigid: like a taut soap film stretched across a wire frame, fixing the surface over one patch locks down its shape everywhere else. Riemann proved that ζ(s) extends uniquely across the entire complex plane except for a single spike at s = 1 (see the aside below).</p>
 <p>Along the way he uncovered a hidden mirror symmetry, the <b>functional equation</b>: knowing ζ(s) automatically fixes ζ(1 − s), its exact reflection across the vertical line Re(s) = ½.</p>
@@ -473,6 +480,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="ctl"><label for="s3T">Start height</label><input type="range" id="s3T" min="0" max="250" step="1" value="0"><output id="s3TO"></output></div>
 <div class="zlist" id="s3List" aria-live="polite" tabindex="0" role="group" aria-label="Zeros found, scrollable"></div>
 <p class="note"><b>How it works:</b> the map evaluates ζ using Borwein's alternating-series algorithm on and east of Re(s) = ½, then reflects across the functional equation to the west (28,800 grid points in strip view; 33,600 in wide view). The Z strip evaluates ζ directly below height 120 and switches to the Riemann–Siegel formula with two correction terms above it. <b>Check:</b> ζ agrees with mpmath (a high-precision Python math library) to a relative accuracy of 10<sup>−12</sup> across 20 test points, and every one of the first 1,000 zeros matches the LMFDB table within 0.00001. Because sign changes alone could miss a tangent double zero, the table comparison also checks the exact zero count.</p>
+<a class="experiment-back" href="#riemann">Read the explanation</a>
 </div>
 </div>
 </div></section>
@@ -483,6 +491,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div>
 <p class="part">Part 5 · Primes made of waves</p>
 <h2>A staircase from sine waves</h2>
+<div class="experiment-links"><a class="experiment-link" href="#t4">Rebuild the prime count from zeros</a></div>
 <p>At the center of Riemann's paper sits a formula rebuilding the exact prime count straight out of zeta's zeros. Start from Euler's prime product and take its logarithm, turning multiplication across all primes into a clean sum over prime powers. Differentiating that logarithm yields −ζ'(s)/ζ(s), which puts ζ(s) in the denominator: everywhere ζ(s) lands on zero, the fraction blows up into a sharp spike (a pole). Just as Fourier analysis reads pure tones off a spectrum, integrating around each pole at ρ = β + <i>i</i>γ pulls out a wave x<sup>ρ</sup> = x<sup>β</sup>(cos(γ ln x) + <i>i</i> sin(γ ln x)); pairing each zero with its mirror twin β − <i>i</i>γ cancels the imaginary part and leaves a real cosine wave proportional to x<sup>β</sup> cos(γ ln x). Known as the <b>explicit formula</b> (its full proof was finished by Hans von Mangoldt in 1895), it decomposes the jagged staircase π(x) into a smooth rising backbone plus one oscillating wave for each mirror-image <b>conjugate pair</b> of zeros (sitting at β = ½ under RH).</p>
 <p>That smooth backbone, Riemann's R(x), starts from Gauss's li(x) and applies small adjustments for prime powers like 4, 8, and 9. The waves supply all the fine staircase structure, steered by the zeros. Use the slider to stack the first N waves one by one.</p>
 <p>Each zero's height γ sets its wave's tempo, oscillating evenly in ln x so the ripples stretch wider as x grows. The lowest zero (γ ≈ 14.13) completes one full cycle every time x multiplies by e<sup>2π/14.13</sup> ≈ 1.56 (from 10 to 15.6, then 15.6 to 24.3), naturally matching the thinning primes. Low zeros paint broad swells; high zeros carve razor-thin ripples.</p>
@@ -520,6 +529,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="seg" role="group" aria-label="Zoom"><button id="s4Full" aria-pressed="true">x from 2 to 100</button><button id="s4Zoom" aria-pressed="false">Zoom on 47 to 60</button></div>
 <div class="ms" id="s4Ms"></div>
 <p class="note"><b>How it works:</b> a background worker evaluates each zero's complex exponential integral across roughly 1,500 x-points (<span class="prog" id="s4Prog">starting</span>), using the first 1,000 zeros from the LMFDB table rounded to six decimals. <b>Check:</b> at every half-integer midpoint up to 100, the worst error against the true staircase drops from 0.93 with 0 zeros to 0.17 with 100 and 0.05 with 1,000. At 1,000 zeros, the overshoot just after 53 measures roughly 9% of a step (9.1% on a finer grid), matching the classical Gibbs constant of 8.95%.</p>
+<a class="experiment-back" href="#waves">Read the explanation</a>
 </div>
 </div>
 </div></section>
@@ -530,6 +540,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div>
 <p class="part">Part 6 · The music of the primes</p>
 <h2>Hearing primes in the zeros</h2>
+<div class="experiment-links"><a class="experiment-link" href="#tMu">Listen for the primes</a></div>
 <p>In 1966 the mathematician Mark Kac posed a catchy question as the title of a famous paper: "Can one hear the shape of a drum?" A drumhead's geometry fixes the exact frequencies it can vibrate at, so Kac asked whether listening to the complete list of frequencies uniquely reveals the drum's shape.</p>
 <p>For drums in general, the answer is no: in 1992 Carolyn Gordon, David Webb, and Scott Wolpert designed two differently shaped drums that produce the exact same pitches. For prime numbers, however, the answer is yes. The full infinite list of zeta zeros (paired with a few fixed smooth terms) pins down the prime staircase completely, though any finite list leaves ambiguity.</p>
 <p>Part 5 turned zeros into primes, yet the traffic flows both ways. In the 1940s and 1950s, A. P. Guinand and André Weil cast Riemann's bridge as a symmetric two-way duality: a sum taken over the zeros equals a sum taken over primes and their powers.</p>
@@ -555,6 +566,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="pre"><button id="sMuChord" aria-pressed="false">Play the zeros as a chord</button><button id="sMuClick" aria-pressed="false">Play this sum as sound</button><button id="sMuStop">Stop</button></div>
 <p class="sub" id="sMuAudio" aria-live="polite">Sound plays only when you press a button.</p>
 <p class="note"><b>How it works:</b> sums cos(γ<sub>k</sub> ln x) across the first N LMFDB zeros on an adaptive dense grid (up to 8,000 samples) and plots the min/max envelope per pixel column so sharp prime dips never alias even at N = 1,000. "Play the zeros as a chord" sounds the first 24 zeros as pure sine tones at 10× their heights, weighted by their wave loudness in Part 5. "Play this sum as sound" sweeps the plotted curve over 2.1 seconds as x runs from 1.5 to 100, shifted up by 260 Hz so the prime pulses sit squarely in laptop-speaker range (265 to 335 Hz at 100 zeros; 265 to 712 Hz at 1,000). <b>Check:</b> at 1,000 zeros, every local dip deeper than 40 between x = 1.5 and 110 lands within 1% of a prime or prime power, and every prime under 100 produces one.</p>
+<a class="experiment-back" href="#music">Read the explanation</a>
 </div>
 </div>
 </div></section>
@@ -565,6 +577,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div>
 <p class="part">Part 7 · What the hypothesis buys</p>
 <h2>A square-root-scale error bound</h2>
+<div class="experiment-links"><a class="experiment-link" href="#t5">Compare prime-counting errors</a></div>
 <p>In 1901 the Swedish mathematician Helge von Koch translated the wave picture into a sharp theorem. The Riemann hypothesis holds if and only if the prime-counting error |π(x) − li(x)| never outgrows a constant times √x·ln x. Put loosely, the prime count wobbles at the √x scale (give or take a logarithm), right in line with the random wobble of <a href="/by-the-numbers/randomness/#coins">tossing x fair coins</a>.</p>
 <p>Lowell Schoenfeld supplied an explicit ceiling in 1976: assuming RH, |π(x) − li(x)| &lt; √x·ln x/(8π) for every x ≥ 2,657. At one trillion, that ceiling permits an error of 1.1 million primes, whereas the true error is just 38,263, roughly 29 times smaller.</p>
 <p>The chart plots the true error against Schoenfeld's ceiling using our browser sieve up to 10 million and published OEIS counts all the way to 10<sup>29</sup>. Use the sliders to imagine what one off-line "rogue zero" would do.</p>
@@ -587,6 +600,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="ctl"><label for="s5G">Height γ</label><input type="range" id="s5G" min="1.15" max="13" step="0.05" value="12.5"><output id="s5GO"></output></div>
 <div class="ms" id="s5Ms"></div>
 <p class="note"><b>Toy assumptions:</b> the rogue zero's wave is drawn by its envelope 2x<sup>β</sup>/(γ ln x), ignoring oscillation timing (phase). Heights below 3 × 10<sup>12</sup> are allowed on the slider for exploration even though Platt and Trudgian's verification rules them out. <b>Check:</b> the sieve trace uses exact browser counts, while the dots come from OEIS A006880 paired with 50-digit values of li(x).</p>
+<a class="experiment-back" href="#buys">Read the explanation</a>
 </div>
 </div>
 </div></section>
@@ -597,6 +611,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div>
 <p class="part">Part 8 · Why primes matter</p>
 <h2>From useless to everywhere</h2>
+<div class="experiment-links"><a class="experiment-link" href="#tWh">Explore how primes are used</a></div>
 <p>In 1940, as the Second World War raged, the British mathematician G. H. Hardy published <i>A Mathematician's Apology</i>, celebrating pure math pursued strictly for its beauty. He took deep comfort that his own specialty had zero military utility. "Real mathematics has no effects on war," he wrote, holding up number theory as his exhibit A.</p>
 <p>Thirty-three years later, in 1973, Clifford Cocks at Britain's signals intelligence agency GCHQ invented the public-key cipher later called <b>RSA</b>, though his memo stayed classified until 1997. Ron Rivest, Adi Shamir, and Leonard Adleman independently invented the same scheme and announced it publicly in 1977 (publishing their paper in 1978).</p>
 <p>RSA exploits a dramatic one-way street in arithmetic. Multiplying two giant primes takes a laptop a blink of an eye, yet splitting their product back into those two primes overwhelms every known method on classical computers at real-world key sizes.</p>
@@ -633,6 +648,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="ctl" id="sWhKeyCtl"><label for="sWhB">Prime size, bits</label><input type="range" id="sWhB" min="256" max="4096" step="64" value="1024"><output id="sWhBO"></output></div>
 <div class="ms" id="sWhMs"></div>
 <p class="note"><b>How it works:</b> counts of b-bit primes use the prime number theorem estimate 2<sup>b−1</sup>/(b ln 2), whose relative error at these bit sizes is far smaller than the rounding shown. Average candidate counts include odd numbers only and skip cheap small-prime pre-filtering. Robin's ratio computes D(n)/(n ln ln n) via a divisor sieve up to 1,000,000, plotting only numbers that set a new record for D(n)/n. The vertical axis caps at 2.4 to zoom in on the ceiling, placing the earliest record-breakers (3, 4, 6, and 12) above the top edge. <b>Check:</b> all 26 integers from 3 to 5,040 that break the inequality match the published list (Choie, Lichiardopol, Moree, and Solé, 2006) exactly.</p>
+<a class="experiment-back" href="#why">Read the explanation</a>
 </div>
 </div>
 </div></section>
@@ -643,6 +659,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div>
 <p class="part">Part 9 · Evidence before proof</p>
 <h2>Two kinds of evidence, neither a proof</h2>
+<div class="experiment-links"><a class="experiment-link" href="#t6">Compare bounds on the share of zeros</a></div>
 <p>In 1914 G. H. Hardy proved that infinitely many zeros sit on the critical line. Infinitely many sounds decisive until you remember that even numbers are infinite yet make up only half the integers, and squares are infinite yet make up 0%. In 1942 Atle Selberg proved that a strictly positive percentage of zeros lie on the line, without pinning down how big that percentage was.</p>
 <p>The race for concrete percentages began in 1974, when Norman Levinson proved that more than a third (34.74%) lie on the line. Brian Conrey pushed the mark past two-fifths (40.88%) in 1989. After that, every fraction of a percent took decades of heavy lifting.</p>
 <p>Hui Bui, Conrey, and Matthew Young reached 41.05% in 2011, and Kyle Pratt, Nicolas Robles, Alexandru Zaharescu, and Dirk Zeindler edged past five-twelfths (41.7%) in 2020. Forty-six years of classical refinements had moved the needle by seven percentage points.</p>
@@ -666,6 +683,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="fig tall"><svg id="s6Svg" role="img" aria-label="Timeline of the proven proportion of zeros on the critical line, from 1942 to 2026"></svg></div>
 <div class="pre" id="s6Btns" role="group" aria-label="Milestones"></div>
 <p class="note"><b>Reading the chart:</b> every solid dot marks a proven asymptotic lower bound on the share of zeros on the critical line (Selberg's 1942 bound is positive but tiny, so it sits along the floor). The hollow November 2026 circle represents the machine-checked proof of full RH (Part 12): every single zero on the line, drawn hollow because it is a different category of theorem. <b>Sources:</b> the original papers listed in Sources.</p>
+<a class="experiment-back" href="#evidence">Read the explanation</a>
 </div>
 </div>
 </div></section>
@@ -676,6 +694,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div>
 <p class="part">Part 10 · Zeros that repel</p>
 <h2>A conversation over tea</h2>
+<div class="experiment-links"><a class="experiment-link" href="#t7">Measure the gaps between zeros</a></div>
 <details class="aside" open><summary>Aside: eigenvalues, as people on a bench</summary><div>
 <p>A matrix is a grid of numbers that stretches and rotates arrows. Certain special directions get stretched without turning at all, and the matrix's <b>eigenvalues</b> are the stretch factors along those directions. Fill a symmetric (Hermitian) matrix with random numbers and every eigenvalue lands cleanly on the real number line.</p>
 <p>Picture strangers choosing seats along a long park bench. If people sat down completely blind to one another, you would frequently see two strangers pressed shoulder to shoulder. Real strangers leave personal space, so the gaps cluster near a comfortable average and tiny gaps almost never occur. Random-matrix eigenvalues behave just like those strangers.</p>
@@ -696,6 +715,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="pre" role="group" aria-label="How many zeros"><button data-t="1000">Zeros to height 1,000</button><button data-t="3000">3,000</button><button data-t="10000" class="go">10,000</button></div>
 <div class="ms" id="s7Ms"></div>
 <p class="note"><b>How it works:</b> detects zeros as sign changes of the Riemann–Siegel Z function on a 0.02-step grid, refines each by bisection, and "unfolds" the gaps using the smooth count θ(t)/π + 1 so the local average spacing stays 1 even as zeros pack tighter higher up. The GUE (Gaussian Unitary Ensemble) line plots the exact Gaudin spacing distribution (computed via a sine-kernel Fredholm determinant and interpolated every 0.05), differing by at most ~0.006 from the popular Wigner-surmise approximation. <b>Check:</b> finds all 10,142 zeros below height 10,000, matching mpmath independently.</p>
+<a class="experiment-back" href="#repel">Read the explanation</a>
 </div>
 </div>
 </div></section>
@@ -706,6 +726,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div>
 <p class="part">Part 11 · The prize</p>
 <h2>Hilbert's eighth, Clay's million</h2>
+<div class="experiment-links"><a class="experiment-link" href="#t8">Compare proof size and verification time</a></div>
 <p>On August 8, 1900, David Hilbert addressed the International Congress of Mathematicians in Paris; his expanded written list of 23 open problems tucked the Riemann hypothesis inside the eighth. Almost a century later, on May 24, 2000, the Clay Mathematics Institute (CMI) announced seven $1 million Millennium Prize Problems. RH is the sole problem on both lists, and so far only the Poincaré conjecture has won an award (2010).</p>
 <p>Under Clay's rules (revised 2018), CMI holds sole authority and requires three gates before considering an award: publication in a qualifying refereed venue, a two-year wait after publication, and "general acceptance in the global mathematics community." History explains the two-year buffer: landmark proofs, including Andrew Wiles's initial proof of Fermat's Last Theorem, have repeatedly required months of repair for hidden gaps.</p>
 <p>As of <span class="dated">November 29, 2026</span>, CMI lists RH alongside Navier–Stokes under "Active problems" (distinct from the four still marked unsolved), with no qualifying journal publication and no acceptance announcement. Because the November release consists of a four-page personal-site note and Lean code, the two-year clock has not started.</p>
@@ -723,6 +744,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <p class="sub" id="s8Sub"></p>
 <div class="fig short" style="min-height:220px"><svg id="s8Svg" role="img" aria-label="Log-scale comparison of landmark proof sizes and verification timelines"></svg></div>
 <p class="note"><b>Scale assumptions:</b> Wiles + Taylor–Wiles (1995) totals 129 pages (~6,450 lines at 50/page). Sernau's compact and readable rewrites count code lines only; Alpöge/Claude (17,374,215) and Linux 7.0 (39,621,378) include blanks and comments. Human reading time assumes 5 s/line (8 hr/day, 250 days/yr = 24,131 hr, or ~12 work-years), versus Lean's 48-hour single-thread replay and Clay's 2-year (17,520-hour) gate. <b>Sources:</b> Clay rules (Sept 26, 2018), CMI page (checked Nov 29, 2026), Sutherland's line counts, Wiles (1995).</p>
+<a class="experiment-back" href="#prize">Read the explanation</a>
 </div>
 </div>
 </div></section>
@@ -733,6 +755,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div>
 <p class="part">Part 12 · The machine-checked proof</p>
 <h2>Seventeen million lines</h2>
+<div class="experiment-links"><a class="experiment-link" href="#t9">Inspect the Lean proof checks</a></div>
 <p>Disclosure: Claude wrote this guide and sits inside the events below; critics get the floor in Part 13.</p>
 <p>By autumn 2026, AI labs were publishing machine-checked proofs of landmark problems. On <span class="dated">September 8</span>, OpenAI announced a Navier–Stokes result (forced fluid breakdown, linked to Clay's statements C and D, not the unforced problem); NPR noted its Lean code compiled. On <span class="dated">October 6</span>, OpenAI released 377 announced results across 722 papers (by <i>Quanta</i>'s count), including a September 30 Lean manuscript claiming a <b>quasi-Riemann</b> bound (no zeros east of Re(s) = 7/8) and a shorter October 5 prose companion claiming 11/12.</p>
 <p>On <span class="dated">November 20</span>, Anthropic mathematician Levent Alpöge posted a four-page note and a Lean library built with Claude proving RH and Dirichlet-GRH, warning that it supplies only Lean code with no conventional prose proof. The next day (<span class="dated">November 21</span>), the Lean FRO and the Mathlib Initiative issued a joint statement certifying RH.</p>
@@ -758,6 +781,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="stack" id="s9Stack" role="group" aria-label="Layers of trust"></div>
 <div class="layer" id="s9Layer" aria-live="polite"></div>
 <p class="note"><b>Sources:</b> Lean community blog (November 21, 2026); Andrew Sutherland's verification reports for the original and shortened proofs (updated November 27); Michael Rubinstein's audits and guides; the lsernau/grh-lean repository; Kevin Buzzard's criteria (Xena, November 12). Line counts follow Sutherland.</p>
+<a class="experiment-back" href="#proof">Read the explanation</a>
 </div>
 </div>
 </div></section>
@@ -768,6 +792,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div>
 <p class="part">Part 13 · The reaction</p>
 <h2>Machine-certified, not yet understood</h2>
+<div class="experiment-links"><a class="experiment-link" href="#t10">Compare the claims and the evidence</a></div>
 <p>Mathematicians were already pushing back months before November. On <span class="dated">June 2, 2026</span>, sixteen researchers issued the IMU-endorsed Leiden Declaration, urging authors to disclose AI use, take personal responsibility for correctness, withhold AI authorship, and publish through peer review rather than blog posts. On <span class="dated">September 11</span>, following OpenAI's Navier–Stokes release, <i>Scientific American</i> counted 25 Fields Medalists (Terence Tao among them) signing a statement warning of misaligned lab incentives, rushed announcements, and weak attribution.</p>
 <p>November's RH proof sharpened four live fault lines (use the scorecard on the right to separate verification gates across every 2026 release):</p>
 <p><b>Understanding.</b> Kernel validity confirms logical derivation, not mathematical insight, literature ties, or teachable structure. Sernau's README warns that no mathematician has read even the shortened edition end to end; Rubinstein's 265-page guide to the original (distilling zeta to one main inequality and 13 unproved hypotheses) and 45-page guide to the rewrite outline core ideas without complete prose proofs. Defenders counter that a verified theorem gives researchers firm ground and deeper understanding often trails initial proof.</p>
@@ -785,6 +810,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 </div>
 <div class="sc-det" id="s10Det" aria-live="polite"></div>
 <p class="note"><b>How to read the columns:</b> <i>Kernel</i> = accepted by Lean's type-checker (with standard axioms unless noted); <i>Pre-vetted</i> = formal target statement existed in Mathlib prior to the release; <i>Human read</i> = complete argument read and checked end to end by mathematicians; <i>Refereed</i> = published in a peer-reviewed journal. <b>Sources:</b> Lean FRO/Mathlib statement (Nov 21), Sutherland and Rubinstein audits (Nov 27), Sernau README (Nov 25), Vakil/Conrad (Nov 20), Quanta (Oct 19), arXiv preprints.</p>
+<a class="experiment-back" href="#reaction">Read the explanation</a>
 </div>
 </div>
 </div></section>

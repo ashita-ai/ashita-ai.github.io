@@ -200,6 +200,7 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted,#555)}
 aside.sidebar p{margin:0 0 .55em;font-size:14.5px;max-width:none;color:var(--muted,#555)}
 aside.sidebar p:last-child{margin-bottom:0}
 </style>
+<link rel="stylesheet" href="../guide.css">
 </head>
 <body>
 <header class="gutter"><div class="site-nav">
@@ -219,8 +220,8 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="htop">
 <div>
 <h1>Queues by the Numbers</h1>
-<p class="thesis">Your checkout takes a minute. When the cashier is busy 80% of the time, you wait four minutes on average. At 90%, you wait nine. Try the single-server model below, then see what changes when you smooth out arrivals.</p>
-<p class="howto">This guide builds queueing intuition from a handful of formulas. Every chart plots the math in dark ink beside a live simulation running in your browser, drawn as <i></i> terracotta dots, so you can see where the clean equations match reality and where they drift apart.</p>
+<p class="thesis">A cashier takes a minute per shopper on average. In the simplest random-arrival model, going from 80% busy to 90% pushes the wait from four minutes to nine. <a href="#try-stick">Smooth out the arrivals</a> and see how much of that wait disappears.</p>
+<p class="howto">The dark lines are predictions. The dots show individual simulations. Try another run to see how much the results vary.</p>
 </div>
 <div class="stats">
 <div class="stat"><b>2.25×</b><span>More waiting at 90% busy than at 80%. With a 1-minute average checkout, a 4-minute supermarket wait jumps to 9 minutes.</span></div>
@@ -249,6 +250,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <section class="band" id="little"><div class="wrap two">
 <div>
 <h2>Little's Law: count what's inside</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-little">Apply Little’s law</a></div>
 <p>Almost any system with a line obeys one shockingly forgiving identity. Measure how fast items arrive (λ, lambda) and how long each one stays inside (W). Multiply those two numbers, and you get L, the average number of items in flight at any moment.</p>
 <div class="eq">L = λ · W</div>
 <p>Suppose a supermarket admits two shoppers a minute, and each stays for fifteen minutes. On average, thirty shoppers are walking the aisles. You could double the checkouts, rearrange the produce section, or put one slow customer at the deli counter, and the product still holds. A backend handling 2,000 queries a second, each holding a database connection for 4 ms, keeps eight connections occupied on average. Same arithmetic.</p>
@@ -270,7 +272,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <p>The system also needs to be roughly steady over the window you measure. While a backlog is actively piling up, Little's Law summarizes the past window rather than what the next incoming request will face. Try the Agents preset (50/min × 90 s): because 90-second tasks cross the ends of a 48-second measurement window, the measured time-average and λ̂ × Ŵ drift apart.</p>
 <p>Best of all, you can draw the boundary box anywhere you like. Draw it around the waiting room alone and you get average queue length. Draw it around the servers alone and you get average busy servers. Divide that busy-server count by total servers and you get utilization (ρ), the lever that governs everything else on this page.</p>
 </div>
-<div class="tool" aria-live="polite">
+<div id="try-little" class="tool" aria-live="polite">
 <h3>Little's Law calculator and sample path</h3>
 <div class="res"><span class="big" id="ltBig">8</span><span class="tag" id="ltTag">in flight on average</span></div>
 <div class="sub" id="ltSub"></div>
@@ -287,12 +289,14 @@ aside.sidebar p:last-child{margin-bottom:0}
 <dl class="kv" id="ltKv"></dl>
 <div class="pre"><button id="ltNew">New sample path</button></div>
 <p class="note">Toy assumptions: requests arrive independently at random (a Poisson process) and stay for lognormal durations (skewed right, with occasional slow outliers) at your chosen mean W and coefficient of variation 1 (standard deviation equals the mean), with unlimited concurrency. Little's Law ignores those details anyway. The window spans about 40 arrivals so boundary effects stay visible: when W is long compared to the window, bars spill across both edges and the measured values drift from the formula. Blame the short window, not the law.</p>
+<a class="experiment-back" href="#little">Read the explanation</a>
 </div>
 </div></section>
 
 <section class="band alt" id="stick"><div class="wrap two">
 <div>
 <h2>Why the line explodes near 100%</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-stick">Change utilization and waiting time</a></div>
 <p>Everyone knows the feeling at a grocery store: foot traffic ticks up a little, yet the checkout line suddenly doubles. That jump is built into the math. For a single server facing random arrivals and random service times, the average wait in line W<sub>q</sub>, measured in multiples of one average service time τ (tau), is:</p>
 <div class="eq">W<sub>q</sub> / τ = ρ / (1 − ρ)</div>
 <p>That ratio falls straight out of Little's Law. Because random Poisson arrivals sample the server at arbitrary instants (PASTA, "Poisson Arrivals See Time Averages") and exponential service times have no memory, an arriving request finds the server busy with probability ρ and still facing one full average service time τ remaining rather than τ/2. Adding the L<sub>q</sub> = (ρ/τ)·W<sub>q</sub> jobs already waiting ahead of it gives W<sub>q</sub> = ρτ + ρW<sub>q</sub>, which solves directly to W<sub>q</sub>/τ = ρ/(1 − ρ).</p>
@@ -319,7 +323,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <p>It also describes only the average wait. Total response time (wait plus service) is exponential in M/M/1, putting total p99 at ln(100) ≈ 4.6 times the mean response time; queue wait p99 is ln(100ρ)/ρ times the mean wait (5.48× at 80% busy, converging toward 4.6× near 100%) <span class="flag">heavy traffic only</span>.</p>
 </details>
 </div>
-<div class="tool" aria-live="polite">
+<div id="try-stick" class="tool" aria-live="polite">
 <h3>Utilization and variability (Kingman)</h3>
 <div class="res"><span class="big" id="hsBig">4.0τ</span><span class="tag">mean wait in queue, Kingman</span></div>
 <div class="sub" id="hsSub"></div>
@@ -331,12 +335,14 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="ctl"><label for="hsS">Service c<sub>s</sub>²</label><input type="range" id="hsS" min="0" max="4" step="0.25" value="1"><output id="hsSO"></output></div>
 <div class="pre"><button data-hs="1,1">Random (M/M/1)</button><button data-hs="1,0">Fixed-cost work (M/D/1)</button><button data-hs="1,3">Mixed query costs</button><button data-hs="4,1">Bursty clients</button><button data-hs="0,0">Clockwork (D/D/1)</button></div>
 <p class="note">Toy assumptions: one first-come-first-served server with mean service time 1. Arrival gaps and service times come from gamma distributions (a flexible family of curves tuned to your chosen c², with 0 meaning constant intervals). Each dot averages 150,000 to 400,000 simulated customers after discarding a 10% warm-up. Error bars come from splitting each run into 20 batches and measuring how much their averages vary; bars widen near saturation because queue spikes linger and correlate across long stretches of time.</p>
+<a class="experiment-back" href="#stick">Read the explanation</a>
 </div>
 </div></section>
 
 <section class="band" id="servers"><div class="wrap two">
 <div>
 <h2>One shared line beats many short ones</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-servers">Compare one shared line with separate lines</a> <a class="experiment-link" href="#try-servers-2">Size a server pool</a></div>
 <p>Stand at a three-lane grocery checkout and the other lines almost always seem to move faster. Odds are, they do: your lane has only a one-in-three shot at being the quickest.</p>
 <p>Airport security solves this with one winding snake feeding every scanner. That single line looks intimidating, yet it cuts waiting dramatically.</p>
 <p>Run the numbers for 8 lanes at 80% utilization, taking one minute per traveler. One shared snake averages about 17 seconds of waiting. Eight separate lines average four minutes, fourteen times longer. Tail latency drops almost as sharply: at 80% busy, p99 queue wait falls 9.2×, from 21.9τ on separate lanes to 2.39τ on the shared queue. With a shared queue, no scanner sits empty while three people wait behind a tangled backpack in the next lane over.</p>
@@ -358,7 +364,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 </details>
 </div>
 <div>
-<div class="tool" aria-live="polite">
+<div id="try-servers" class="tool" aria-live="polite">
 <h3>One shared line or many separate ones</h3>
 <div class="res"><span class="big" id="mcBig">14×</span><span class="tag">longer average wait with separate lines</span></div>
 <p class="cap">Mean wait in service times (log scale) against utilization</p>
@@ -368,8 +374,9 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="ctl"><label for="mcR">Utilization ρ</label><input type="range" id="mcR" min="0.3" max="0.97" step="0.01" value="0.8"><output id="mcRO"></output></div>
 <div class="tbl"><table id="mcTbl"></table></div>
 <p class="note">Formula on top, <span style="color:var(--terra)">simulated</span> underneath. Toy assumptions: random Poisson arrivals, exponential service times with mean τ, and first-come-first-served ordering. In the separate-lines case, each arrival picks a server at random, mimicking naive load balancing across per-pod pools. Each dot runs 100,000 simulated customers.</p>
+<a class="experiment-back" href="#servers">Read the explanation</a>
 </div>
-<div class="tool" aria-live="polite">
+<div id="try-servers-2" class="tool" aria-live="polite">
 <h3>Pool sizing: floor and ceiling</h3>
 <div class="nums">
 <div><label for="ps1">Queries/s, whole fleet</label><input type="number" id="ps1" min="1" step="any" value="2000"></div>
@@ -386,6 +393,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="rows" id="psRows"></div>
 <p class="verdict" id="psV"></p>
 <p class="note">Floor: Erlang C, modeling each connection as a server with exponential hold times and finding the smallest pool that meets your p99 checkout wait target. Per-instance pools assume even load balancing and at least one connection per app instance. Ceiling: (2 × cores) + spindles, the PostgreSQL wiki starting point. Typical OLTP (online transaction processing) means short, frequent queries. Both curves are simplified guides, so benchmark around them.</p>
+<a class="experiment-back" href="#servers">Read the explanation</a>
 </div>
 </div>
 </div></section>
@@ -393,6 +401,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <section class="band alt" id="tail"><div class="wrap two">
 <div>
 <h2>Fan-out turns rare slowness into the normal case</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-tail">Test fan-out and hedged requests</a></div>
 <p>Drive across town through 100 traffic lights, each red only 1% of the time. Even with those friendly odds, you still get stopped at least once on 63% of trips. Any web request that fans out to 100 backend servers and waits for all of them to reply makes the exact same commute.</p>
 <div class="eq">P(at least one slow) = 1 − (1 − p)<sup>n</sup></div>
 <p>That 63% shows up everywhere in distributed systems. Whenever the fan-out n matches the inverse of the slow rate p (100 servers at 1%, or 1,000 servers at 0.1%), the probability of hitting at least one straggler converges toward 1 − 1/e, roughly 63%.</p>
@@ -414,7 +423,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <p>Every hedging trick rests on one vital assumption: slowness comes from the server, not the request itself. A backup copy rescues a request stuck behind a garbage-collection pause (automatic memory cleanup), a cold cache miss, or a noisy neighbor sharing the same hardware. It does nothing for an inherently expensive query, like an unindexed full-table scan or a runaway regular expression, because every replica will choke on it equally. Hedge that kind of query and you double the damage at the worst possible second.</p>
 <p>Drag the bottom slider ("Slowness caused by the request") upward and watch the formula and the simulated dots split apart. Because hedges still consume real capacity, always cap them (gRPC's retry throttling counts hedges against the same budget) and cancel the losing copy as soon as the winner arrives.</p>
 </div>
-<div class="tool" aria-live="polite">
+<div id="try-tail" class="tool" aria-live="polite">
 <h3>Fan-out and hedged requests</h3>
 <div class="res"><span class="big" id="taBig">63%</span><span class="tag">of requests hit a slow server</span></div>
 <div class="sub" id="taSub"></div>
@@ -429,12 +438,14 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="tbl"><table id="taTbl"></table></div>
 <p class="verdict" id="taCliff" hidden>Hedged p99 sits right on a cliff edge here. Roughly 1% of requests hit a shard that turns out slow on both copies (n·p² when slowness is independent). That makes p99 bounce wildly between tens of milliseconds and over 500 ms based on a handful of unlucky draws. Check the "Slower than 100 ms" row instead. Percentiles perched near a sudden jump behave just as erratically on real production dashboards.</p>
 <p class="note">Formula on top, <span style="color:var(--terra)">simulated</span> underneath. Toy assumptions: a healthy shard replies in about 5 ms (lognormal with spread σ = 0.4), while a slow shard takes 0.5 to 1.5 s, echoing Dean and Barroso's one-second example. Total latency equals the slowest shard. A hedge hits an independent replica, except when "caused by the request" is above 0, in which case that fraction of slow shards stays slow on the replica too. Formula columns assume independent slowness. Each run simulates up to 5,000 requests.</p>
+<a class="experiment-back" href="#tail">Read the explanation</a>
 </div>
 </div></section>
 
 <section class="band" id="scale"><div class="wrap two">
 <div>
 <h2>Why more workers can make things slower</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-scale">Fit a scaling curve</a></div>
 <p>In 1967 Gene Amdahl made an observation that still ends architecture debates. If even a small slice of a job must execute one step at a time, throwing parallel hardware at the rest hits a hard ceiling. Picture a restaurant kitchen where every plate must pass one expediter: hire twenty extra cooks and that single inspector still caps how many meals leave the kitchen per hour.</p>
 <p>Amdahl's law levels off flat, whereas real servers often get actively slower under heavy concurrency (too many workers running at once). Performance analyst Neil Gunther extended Amdahl's model by adding a second drag: the cost of keeping workers synchronized.</p>
 <p>Think of a team where every member must stay in sync with every other member. Ten people means 45 pairwise conversations; twenty people jumps to 190. Gunther called the resulting formula for throughput X(N) (completed work per second at concurrency N) the Universal Scalability Law (USL):</p>
@@ -449,7 +460,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <p>Watch two caveats when interpreting the fit. First, if your benchmark stops before the knee, κ and the predicted peak N* are rough extrapolations, and the tool will warn you. Second, fitting N/X(N) gives high-N points the heaviest pull because their values are largest. You may also see a negative σ in real tests when warming caches make scaling briefly look better than linear. (In the readout, R² measures how closely a curve tracks your points, where 1.000 is a perfect match.)</p>
 <p>USL flags that coordination overhead is eating your throughput, though it won't hand you a stack trace. Once you see κ bending the curve downward, reach for a profiler to hunt down the hot lock or bouncing cache line.</p>
 </div>
-<div class="tool" aria-live="polite">
+<div id="try-scale" class="tool" aria-live="polite">
 <h3>Fit the Universal Scalability Law</h3>
 <div class="res"><span class="big" id="usBig">N* ≈ 30</span><span class="tag">peak concurrency</span></div>
 <div class="sub" id="usSub"></div>
@@ -462,12 +473,14 @@ aside.sidebar p:last-child{margin-bottom:0}
 <dl class="kv" id="usKv"></dl>
 <p class="verdict" id="usWarn" hidden></p>
 <p class="note">The preset datasets are synthetic samples generated from known σ and κ plus 3% noise, so you can check how well the fit recovers them. Paste your own load-test results to replace them.</p>
+<a class="experiment-back" href="#scale">Read the explanation</a>
 </div>
 </div></section>
 
 <section class="band alt" id="overload"><div class="wrap two">
 <div>
 <h2>Overload: when retries keep a system down</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-overload">Count retries across layers</a> <a class="experiment-link" href="#try-overload-2">Simulate overload and recovery</a></div>
 <p>A server can burn 100% of its CPU while completing 0% useful work. That failure mode catches even veteran teams off guard.</p>
 <p>The sequence starts innocently. A brief traffic spike or a four-second dip in capacity pushes response times past client timeouts. Timed-out clients immediately retry.</p>
 <p>Meanwhile, the server dutifully keeps processing the abandoned original requests. Every cycle goes into answering callers that have already hung up, while fresh retries pack the queue right behind them. Even after the brief capacity dip vanishes, the retry storm sustains itself indefinitely.</p>
@@ -496,7 +509,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 </ul>
 </div>
 <div>
-<div class="tool" aria-live="polite">
+<div id="try-overload" class="tool" aria-live="polite">
 <h3>Retry amplification</h3>
 <div class="res"><span class="big" id="raBig">64×</span><span class="tag">attempts at the bottom layer</span></div>
 <div class="sub" id="raSub"></div>
@@ -505,8 +518,9 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="pre"><button data-ra="3,3">SRE book: 3 layers, 4 tries</button><button data-ra="2,5">AWS: 5 layers, 3 tries</button></div>
 <div class="rows" id="raRows"></div>
 <p class="note">Worst case, when every attempt fails. The budget line shows a long-run average instead: 0.1 retry per incoming call at each layer multiplies traffic by 1.1<sup>d</sup>. A token bucket sets no worst case per request or over a short window. Calls can use their full retry allowance until the bucket runs dry.</p>
+<a class="experiment-back" href="#overload">Read the explanation</a>
 </div>
-<div class="tool" aria-live="polite">
+<div id="try-overload-2" class="tool" aria-live="polite">
 <h3>A metastable failure, simulated</h3>
 <div class="res"><span class="big sim" id="msBig">0%</span><span class="tag" id="msTag"></span></div>
 <div class="sub" id="msSub"></div>
@@ -520,6 +534,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="ctl"><label for="msC">Capacity in dip</label><input type="range" id="msC" min="0" max="0.9" step="0.05" value="0.4"><output id="msCO"></output></div>
 <div class="ctl"><label for="msU">Dip length</label><input type="range" id="msU" min="0" max="10" step="0.5" value="4"><output id="msUO"></output></div>
 <p class="note">Toy assumptions: one server capable of 1,000 requests/s (exponential service times averaging 1 ms), facing Poisson user arrivals. Clients retry 0 to 20 ms after a timeout or fast rejection, and the server finishes abandoned requests unless "Drop expired" is active. Unlike gRPC's success-refilled bucket with a 50% pause floor, this simplified retry budget starts at 10 tokens, spends 1 per retry, refills 0.1 per arriving user request (even during capacity dips), and pauses retries below 1 token. Controlled delay sheds any request waiting over 5 ms once the queue has stayed non-empty for 100 ms. The capacity dip starts at 8 s.</p>
+<a class="experiment-back" href="#overload">Read the explanation</a>
 </div>
 </div>
 </div></section>
@@ -527,6 +542,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <section class="band" id="bursts"><div class="wrap two">
 <div>
 <h2>Bursts: same average, much longer line</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-bursts">Compare batch and Poisson arrivals</a></div>
 <p>An airport security checkpoint screening 600 travelers an hour coasts through a calm morning when people trickle in one by one, and melts down when four tour buses unload at the exact same minute. Headcount per hour is identical. Most capacity spreadsheets quietly assume the gentle version: independent, steady-rate random arrivals, known in queueing theory as a Poisson process.</p>
 <p>AI agent workloads behave like tour buses by design <span class="flag">framing</span>. One reasoning step fires off a cluster of tool calls, searches, or database queries within a few milliseconds, then goes completely quiet while the model thinks.</p>
 <p>Production LLM (large language model) traces already show this lumpiness. BurstGPT recorded 10.31 million requests to Azure OpenAI services over 213 days and found that bursts triggered memory bottlenecks and failure spikes across the serving stacks it tested. ServeGen (2025) similarly found that Poisson assumptions fit production LLM traffic poorly.</p>
@@ -539,7 +555,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <p>When bursts synchronize across many agents (say, a top-of-the-minute cron job), peaks grow sharper than any single-queue equation predicts. LLM responses also vary hugely in token length, inflating service variability c<sub>s</sub>² on top of arrival bursts.</p>
 </details>
 </div>
-<div class="tool" aria-live="polite">
+<div id="try-bursts" class="tool" aria-live="polite">
 <h3>Batch bursts vs. Poisson arrivals</h3>
 <div class="res"><span class="big" id="buBig">6.0×</span><span class="tag">the wait a Poisson plan predicts</span></div>
 <div class="sub" id="buSub"></div>
@@ -552,6 +568,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="ctl"><label for="buB">Burst size b</label><input type="range" id="buB" min="1" max="32" step="1" value="8"><output id="buBO"></output></div>
 <dl class="kv" id="buKv"></dl>
 <p class="note">Toy assumptions: one first-come-first-served server with exponential service times (mean τ). Requests arrive in simultaneous batches of exact size b, with the batches themselves following a Poisson process. Each dot averages 150,000 to 600,000 simulated requests.</p>
+<a class="experiment-back" href="#bursts">Read the explanation</a>
 </div>
 </div></section>
 
