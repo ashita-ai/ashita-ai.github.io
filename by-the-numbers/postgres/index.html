@@ -176,6 +176,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 .site-foot p{margin:0;max-width:none}
 .site-foot a{color:var(--accent)}
 @media(max-width:520px){.ctl{grid-template-columns:minmax(0,1fr) 6.2em}.ctl input{grid-column:1/-1;grid-row:2}.row{grid-template-columns:6.6em minmax(0,1fr) 5.6em}.deck{font-size:17.5px}}
+@media(max-width:520px){dt{overflow-wrap:anywhere}}
 </style>
 </head>
 <body>
@@ -359,8 +360,13 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <p>In Postgres, an <code>UPDATE</code> writes a brand-new row version instead of modifying the old version's columns in place. Suppose transaction 100 inserts a row (<code>xmin</code> = 100) and transaction 105 updates it: Postgres stamps the old version with <code>xmax</code> = 105 and inserts a new copy with <code>xmin</code> = 105. Any query that started at transaction 102 keeps reading the old version undisturbed. Once every query older than 105 finishes, the old copy becomes a dead row, occupying page space until vacuum (or single-page pruning) reclaims it.</p>
 <p>The vacuum cleaner appeared in Stonebraker's 1987 POSTGRES storage paper. Originally, its job was to sweep historical row versions off magnetic disk onto write-once optical archives so users could time-travel through old data. Optical time-travel never survived into modern Postgres, yet vacuum stayed and inherited an even higher-stakes duty: keeping the transaction counter from wrapping around.</p>
 <h3>The counter that runs out</h3>
-<p>Every writing transaction claims a 32-bit transaction ID, leaving only about 2.1 billion IDs available to represent "the past" at any moment. Burn 10,000 write transactions per second and that entire horizon passes in two and a half days. Read-only queries consume zero IDs, whereas every writing transaction (and every writing subtransaction, such as a <code>SAVEPOINT</code> or PL/pgSQL exception block) burns one.</p>
-<div class="math"><b>Think of a clock face.</b> Transaction IDs march around a circular clock with 2<sup>32</sup> ticks. Relative to the current hand, the half behind it counts as the past and the half ahead counts as the future. Any row stamped more than half a turn ago would suddenly flip into the future and disappear from every query. Freezing marks an old row as unconditionally visible to everyone, taking it off the clock permanently. The yellow and red lines near the top of the chart are emergency thresholds as that half-turn approaches: the vacuum failsafe at 1.6 billion, warnings at 100 million IDs left, and a write shutdown at 3 million IDs left. <a href="/by-the-numbers/chords/#numbers">Chords by the Numbers</a> uses the same circular arithmetic with twelve musical notes.</div>
+<p>The 32-bit transaction ID (XID) counter makes a full turn in roughly 4.29 billion assignments. The trouble starts halfway around. At 10,000 assigned XIDs per second, the 2.15 billion IDs available for comparing ages span about two and a half days. A normal read-only query can use no XID, while one transaction with writing subtransactions can use several. Use the <a href="https://www.postgresql.org/docs/current/transaction-id.html">assignment rate</a> when you work out the time you have left.</p>
+<div class="math"><b>Think of a clock face.</b> Transaction IDs march around a circular clock with 2<sup>32</sup> ticks. Relative to the current hand, the half behind it counts as the past and the half ahead counts as the future. Any row stamped more than half a turn ago would suddenly flip into the future and disappear from every query. Freezing makes the row’s insertion permanently old. A later deletion can still affect visibility. The yellow and red lines near the top of the chart are emergency thresholds as that half-turn approaches: the vacuum failsafe at 1.6 billion, warnings at 100 million IDs left, and a write shutdown at 3 million IDs left. <a href="/by-the-numbers/chords/#numbers">Chords by the Numbers</a> uses the same circular arithmetic with twelve musical notes.</div>
+<details class="math"><summary>Move the counter past a row created at XID 100</summary>
+<label for="xTurns">Fraction of one turn</label>
+<input id="xTurns" type="range" min="0" max="100" value="49" step="0.01" style="width:100%">
+<output id="xTurnsOut" for="xTurns"></output>
+<p>Above the stop threshold this is a thought experiment. We keep advancing the counter with the old row unfrozen so you can see why the limit exists.</p></details>
 <p>Vacuum can freeze only rows that no active reader still needs to inspect. A transaction left open for days, an unread replication slot (a bookmark instructing the primary to retain old row versions for a disconnected replica), or a forgotten prepared transaction (an unfinished two-phase commit) pins that visibility horizon in place.</p>
 <p>When the horizon stalls, vacuum keeps running and accomplishes nothing. That is how a database with plenty of free disk and calm CPU suddenly locks out all writes. Switch the simulator to "Freezing blocked" to watch the countdown play out.</p>
 <aside class="sidebar" aria-label="Key terms">
@@ -403,7 +409,8 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div class="sub" id="xSub"></div>
 <div class="fig"><svg id="xSvg" role="img" aria-label="Oldest transaction ID age over time with wraparound limits"></svg></div>
 <div class="chips" id="xMode"></div>
-<div class="ctl"><label for="xr">IDs per second</label><input type="range" id="xr" min="0" max="6" step="0.05" value="3.3"><output id="xrO"></output></div>
+<div class="ctl"><label for="xr">Assigned XIDs/s</label><input type="range" id="xr" min="0" max="6" step="0.05" value="3.3"><output id="xrO"></output></div>
+<p class="note" id="xClock"></p>
 <div class="ctl"><label for="xf">freeze_max_age</label><input type="range" id="xf" min="100" max="2000" step="50" value="200"><output id="xfO"></output></div>
 <div class="ctl"><label for="xd">aggressive vacuum takes</label><input type="range" id="xd" min="0" max="2.3" step="0.05" value="0.8"><output id="xdO"></output></div>
 <div class="pre"><button type="button" data-xp="1000,200,4,0">Busy OLTP</button><button type="button" data-xp="30000,200,24,0">Hot and huge</button><button type="button" data-xp="5000,200,6,1">Forgotten replication slot</button></div>
@@ -808,6 +815,13 @@ K.CHUNK=K.TOAST-al(K.TH,8)-4-4-4;
 K.TPTR=2+16;
 K.BTMAX=ald((K.BLCKSZ-al(K.PH+3*K.LP,8)-al(K.BTOPQ,8))/3,8)-8;
 K.XWRAP=2**31-1;K.XWARN=K.XWRAP-100e6;K.XSTOP=K.XWRAP-3e6;K.FAILSAFE=1.6e9;K.FMIN=50e6;
+function showXidAge(){
+  const age=Math.round(Number($('xTurns').value)*2**32/100);
+  const position=age===2**32?'same label again':age===2**31?'halfway, order ambiguous':age>2**31?'old ID appears ahead':age?'old ID still behind':'just created';
+  $('xTurnsOut').textContent=`${$('xTurns').value}% · Counter ${(100+age)>>>0} · ${position}. ${age>=K.XSTOP?'New XIDs would already be blocked.':'Below the stop threshold.'}`;
+}
+$('xTurns').addEventListener('input',showXidAge);
+showXidAge();
 window.PGK=K;
 
 /* ===== shared helpers ===== */
@@ -993,6 +1007,7 @@ chipset($('xMode'),['Freezing works','Freezing blocked'],0,i=>{xBlocked=i===1;dr
 const drawX=()=>{
   const rate=10**+$('xr').value,fma=+$('xf').value*1e6,Dh=10**+$('xd').value;
   $('xrO').textContent=big(rate)+'/s';$('xfO').textContent=fmt(fma/1e6)+'M';$('xdO').textContent=Dh<10?fmt(Dh,1)+' h':fmt(Dh)+' h';
+  $('xClock').textContent=`From age zero at this rate, new IDs stop after ${dur(K.XSTOP/rate)} if freezing cannot advance. Half a turn takes ${dur(2**31/rate)} and a full turn takes ${dur((2**32-3)/rate)}.`;
   const tTrig=(fma-K.FMIN)/rate;
   const horizon=xBlocked?(K.XSTOP-K.FMIN)/rate*1.04:Math.max(tTrig*3.2+Dh*3600*3,3600);
   const r=xidSim(rate,fma,Dh,xBlocked,horizon);

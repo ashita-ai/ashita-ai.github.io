@@ -6,12 +6,12 @@
 <title>AI Compute &amp; Tokens by the Numbers | Ashita AI</title>
 <link rel="icon" href="/assets/images/favicon.ico">
 <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
-<meta name="description" content="Why does generating words pin a $30,000 GPU's memory bus at 100% while running just 0.34% of its math capacity, and what happens when training runs out of public human text? The roofline, KV-cache wall, Chinchilla overtraining, corpus limits, and test-time compute by the numbers.">
+<meta name="description" content="How fast can an H100 generate tokens? Compare ideal bandwidth and compute limits, then explore KV cache, batching and training costs.">
 <link rel="canonical" href="https://ashita.ai/by-the-numbers/ai-compute/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ashita AI">
 <meta property="og:title" content="AI Compute &amp; Tokens by the Numbers | Ashita AI">
-<meta property="og:description" content="Why does generating words pin a $30,000 GPU's memory bus at 100% while running just 0.34% of its math capacity, and what happens when training runs out of public human text? The roofline, KV-cache wall, Chinchilla overtraining, corpus limits, and test-time compute by the numbers.">
+<meta property="og:description" content="How fast can an H100 generate tokens? Compare ideal bandwidth and compute limits, then explore KV cache, batching and training costs.">
 <meta property="og:url" content="https://ashita.ai/by-the-numbers/ai-compute/">
 <meta property="og:image" content="https://ashita.ai/assets/images/og/btn-ai-compute.png">
 <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
 <meta property="og:image:alt" content="AI Compute and Tokens by the Numbers field guide preview card">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="AI Compute &amp; Tokens by the Numbers | Ashita AI">
-<meta name="twitter:description" content="Why does generating words pin a $30,000 GPU's memory bus at 100% while running 0.34% of its math capacity, and what happens when training runs out of public human text?">
+<meta name="twitter:description" content="How fast can an H100 generate tokens? Compare ideal bandwidth and compute limits, then explore KV cache, batching and training costs.">
 <meta name="twitter:image" content="https://ashita.ai/assets/images/og/btn-ai-compute.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -71,7 +71,7 @@ section.alt{background:var(--card)}
 .stat{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--c1);border-radius:10px;padding:12px 14px}
 .stat.hot{border-top-color:var(--c2)}
 .stat.ai{border-top-color:var(--c4)}
-.stat b{display:block;font:600 clamp(19px,2.1vw,24px)/1.15 var(--mono);white-space:nowrap}
+.stat b{display:block;font:600 clamp(19px,2.1vw,24px)/1.15 var(--mono);white-space:normal;overflow-wrap:anywhere}
 .stat span{display:block;font-size:13px;line-height:1.45;color:var(--muted);margin-top:4px}
 /* Hardware Wall Blueprint Hero Band */
 .hw-hero{background:linear-gradient(180deg,#0c1320 0%,#142136 100%);color:#e8eef7;padding:28px max(5vw,16px) 26px;border-block:1px solid #243854}
@@ -99,12 +99,12 @@ section.alt{background:var(--card)}
 .hw-play-meta{font:500 11.5px/1.35 var(--mono);color:#c5d1e5;text-align:right;margin-left:auto}
 .hw-play-meta b{color:#53c99b;font-weight:600}
 .hw-play-meta b.math{color:#f39c4b}
-.hw-track{position:relative;height:30px;border-radius:7px;background:#121e30;border:1px solid #2b4264;overflow:hidden}
-.hw-seg-mem{position:absolute;top:0;bottom:0;left:0;background:rgba(83,201,155,.26);border-right:1px solid rgba(83,201,155,.65)}
-.hw-seg-comp{position:absolute;top:0;bottom:0;background:#f39c4b}
+.hw-track{position:relative;height:52px;border-radius:7px;background:#121e30;border:1px solid #2b4264;overflow:hidden}
+.hw-seg-mem{position:absolute;top:0;height:50%;left:0;background:rgba(83,201,155,.26);border-right:1px solid rgba(83,201,155,.65)}
+.hw-seg-comp{position:absolute;left:0;bottom:0;height:50%;background:rgba(243,156,75,.5)}
 .hw-fill{position:absolute;top:0;bottom:0;left:0;width:0;background:rgba(123,170,240,.22);pointer-events:none}
 .hw-head{position:absolute;top:0;bottom:0;left:0;width:2px;background:#ffffff;box-shadow:0 0 8px rgba(255,255,255,.95);pointer-events:none;opacity:0}
-.hw-track-lbl{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 9px;font:600 10.5px/1 var(--mono);color:#e8eef7;pointer-events:none;white-space:nowrap;overflow:hidden;gap:8px;text-shadow:0 1px 2px rgba(8,13,23,.85)}
+.hw-track-lbl{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-around;padding:0 9px;font:600 10.5px/1 var(--mono);color:#e8eef7;pointer-events:none;white-space:nowrap;overflow:hidden;gap:8px;text-shadow:0 1px 2px rgba(8,13,23,.85)}
 .hw-play-cap{margin:6px 0 0;font:500 11.5px/1.4 var(--mono);color:#9eb0cc}
 .hw-lbl{font:600 10.5px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#8fa3c2;margin:10px 0 5px}
 .hw-lbl:first-of-type{margin-top:0}
@@ -233,11 +233,11 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
   <div class="htop">
     <div>
       <h1>AI Compute &amp; Tokens by the Numbers</h1>
-      <p class="deck">Why does generating words for a single user pin a $30,000 GPU&rsquo;s memory bus flat-out at 100% while running just 0.34% of its math capacity, and what happens when training runs out of public human text? An NVIDIA H100 SXM can execute 989 trillion FP16 operations per second, yet streaming 16 GB of Llama 3 8B weights across HBM3 for one token leaves 99.7% of its Tensor Core math capacity waiting on bytes. Follow the numbers from one silicon chip to global training runs, and the binding constraint shifts cleanly three times: memory bandwidth during decoding, VRAM capacity during long-context batching, and public human text during pretraining.</p>
+<p class="deck">Even if an H100 SXM sustained peak memory bandwidth, reading 16 GB of weights alone would cap this example near 209 tokens per second. What happens if you serve 16 users together?</p>
     </div>
     <div class="stats">
       <div class="stat"><b>295.2 FLOP/B</b><span>NVIDIA H100 SXM FP16 dense ridge point (989 TF &divide; 3,350 GB/s)</span></div>
-      <div class="stat hot"><b>0.34%</b><span>H100 peak math active at batch=1 FP16 decode (HBM3 bus 100% saturated)</span></div>
+<div class="stat hot"><b>0.34%</b><span>of peak FP16 throughput at the ideal batch-one bandwidth ceiling</span></div>
       <div class="stat ai"><b>~300T tokens</b><span>Epoch AI median effective public human text pool (90% CI: 100T&ndash;1,000T)</span></div>
     </div>
   </div>
@@ -248,9 +248,9 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
   <div class="hw-box">
     <svg id="hSvg" role="img" aria-label="Interactive GPU utilization bars comparing High Bandwidth Memory saturation against Tensor Core math utilization across decode and prefill workloads"></svg>
     <div class="hw-leg">
-      <span><i style="background:#53c99b"></i>Memory bus saturated (%)</span>
-      <span><i style="background:#f39c4b"></i>Tensor Core math active (%)</span>
-      <span><i style="background:#263854"></i>Math capacity waiting on weights</span>
+      <span><i style="background:#53c99b"></i>Modeled bandwidth (%)</span>
+      <span><i style="background:#f39c4b"></i>Throughput vs. peak (%)</span>
+      <span><i style="background:#263854"></i>Gap to peak</span>
     </div>
     <div class="hw-play" aria-live="polite">
       <div class="hw-play-top">
@@ -262,16 +262,16 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
         <div class="hw-seg-comp" id="hSegComp"></div>
         <div class="hw-fill" id="hFill"></div>
         <div class="hw-head" id="hHead"></div>
-        <div class="hw-track-lbl"><span id="hTrkL">99.7% streaming 16 GB weights</span><span id="hTrkR">0.34% math (16.2 &micro;s)</span></div>
+        <div class="hw-track-lbl"><span id="hTrkL">Weight transfer minimum</span><span id="hTrkR">Compute minimum</span></div>
       </div>
-      <p class="hw-play-cap" id="hPlayCap">One token step slowed 1,000&times;: watch the playhead spend 4.76 s streaming 16 GB of weights over HBM3 and only the final 16 ms sliver running FP16 math.</p>
+      <p class="hw-play-cap" id="hPlayCap"></p>
     </div>
   </div>
   <div>
-    <h2>Decode vs. prefill: the hardware wall live</h2>
-    <p>Reading your prompt (<b>prefill</b>) multiplies every input token against the weights at once, packing the GPU&rsquo;s math units to their ceiling. Writing the reply one word at a time (<b>decode</b>) streams the entire model across memory for a single token: the GPU is not idle, its memory bus runs flat-out at 100% while 99.7% of an H100&rsquo;s Tensor Core math capacity waits on bytes. Both models below fit on one 80 GB H100 (70B FP16 at 140 GB requires multi-GPU sharding, covered in Part 2).</p>
+    <h2>Which limit sets the pace?</h2>
+    <p>Reading a prompt (prefill) lets many tokens share the weights. Generating one token at a time (decode) gives a single request much less reuse. Compare the ideal limits below, then lower the available bandwidth.</p>
     <div class="big" id="hBig">0.34%</div>
-    <div class="lab" id="hLab">NVIDIA H100 SXM peak math active at batch=1 FP16 decode (HBM3 bus 100% saturated; 99.66% of math capacity waiting on weights)</div>
+    <div class="lab" id="hLab">of peak FP16 throughput in this model</div>
     <p class="hw-lbl">Model (fits on one 80 GB H100)</p>
     <div class="pre" id="hModPre" style="margin-bottom:6px">
       <button type="button" data-hmod="8b_fp16" aria-pressed="true">Llama 3 8B FP16 (16 GB)</button>
@@ -291,8 +291,9 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
       <button type="button" data-hm="dec64" aria-pressed="false">Decode (batch=64)</button>
       <button type="button" data-hm="prefill" aria-pressed="false">Prefill (512 tok)</button>
     </div>
+    <div class="ctl"><label for="hEfficiency">Available bandwidth</label><input id="hEfficiency" type="range" min="10" max="100" step="5" value="100"><output id="hEffO">100%</output></div>
     <p id="hSub" style="margin-top:10px;font-size:13.5px;color:#c5d1e5">NVIDIA H100 SXM (3,350 GB/s HBM3, 989 TF FP16 dense, ridge 295.2 FLOP/B): Llama 3 8B FP16 (16 GB) batch=1 decode runs at 1.0 FLOP/B -&gt; 3.35 TF. Theoretical bandwidth ceiling: 209.4 tok/s (4.78 ms/tok; FP16 math takes 16.2 &micro;s).</p>
-    <p style="margin:6px 0 0;font-size:12px;color:#8fa3c2"><b>Toy assumptions:</b> Ideal Roofline ceiling using dense specs (no 2:4 sparsity; H100 989 TF FP16 / 1,979 TF FP8, B200 2,250 TF FP16 / 4,500 TF FP8; A100 312 TF and M3 Max 14 TF run FP8 weights via W8A16 dequantization). Theoretical weight-only ceiling (<code>BW &divide; weight_bytes</code>) excludes KV-cache reads, activation traffic, and kernel launch overhead. Both 8B FP16 (16 GB) and 70B FP8 (70 GB) fit inside one 80 GB H100; 70B FP16 (140 GB) requires multi-GPU sharding (Part 2). <b>Check:</b> Press Play to feel 4.78 ms slowed 1,000&times; (99.7% weight stream, 16.2 &micro;s math); click &ldquo;Prefill (512 tok)&rdquo; to watch H100 math jump from 0.34% to 100% at 61,813 tok/s (8.28 ms / 512-tok prompt) while HBM3 drops to 57.7%.</p>
+    <p style="margin:6px 0 0;font-size:12px;color:#8fa3c2"><b>Toy assumptions:</b> Ideal Roofline ceiling using dense specs (no 2:4 sparsity; H100 989 TF FP16 / 1,979 TF FP8, B200 2,250 TF FP16 / 4,500 TF FP8; A100 312 TF and M3 Max 14 TF run FP8 weights via W8A16 dequantization). Theoretical weight-only ceiling (<code>BW &divide; weight_bytes</code>) excludes KV-cache reads, activation traffic, and kernel launch overhead. Both 8B FP16 (16 GB) and 70B FP8 (70 GB) fit inside one 80 GB H100; 70B FP16 (140 GB) requires multi-GPU sharding (Part 2). At 70% bandwidth the 8B FP16 H100 decode ceiling drops to about 147 tokens/s. At 100%, compare the 4.78 ms minimum transfer time with 16.2 µs of arithmetic at peak speed.</p>
   </div>
 </div></section>
 
@@ -560,7 +561,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
   <p class="part">Synthesis &middot; The bottom line</p>
   <h2>Three bottlenecks, one chain of physics</h2>
   <div class="bottom-box">
-    <p>During single-user word generation, a $30,000 H100 GPU is not idle: its HBM3 memory bus runs flat-out at 100% (3,350 GB/s) while 99.7% of its Tensor Core math capacity (989 TFLOPS) waits on weight bytes whenever each loaded FP16 parameter does only 1 FLOP per byte. Continuous batching climbs that Roofline by sharing weights across users, only to hand the bottleneck straight to VRAM capacity once per-user KV caches explode across long contexts. Labs respond by overtraining smaller models past Chinchilla&rsquo;s 20 tokens/parameter, which slashes serving bills after ~266 million queries but pushes frontier pretraining directly into humanity&rsquo;s ~300-trillion-token public text ceiling. Spending compute at test time trades extra HBM traffic and wall-clock seconds for accuracy, pulling the constraint right back to bandwidth and KV length. Follow the byte-movement economics upstream into storage layouts in <a href="/by-the-numbers/data/">Data by the Numbers</a>, or downstream into megawatts, liquid cooling, and gigawatt clusters in <a href="/by-the-numbers/data-centers/">Data Centers by the Numbers</a>.</p>
+    <p>Sharing weights across users lifts the ideal decode ceiling. As contexts grow, the KV cache demands more memory and bandwidth. Test those tradeoffs with your own batch size before comparing training and serving costs. Explore the same limits in <a href="/by-the-numbers/data/">Data</a> and <a href="/by-the-numbers/data-centers/">Data Centers</a>.</p>
   </div>
 </div></section>
 
@@ -573,7 +574,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
     <div class="pq-card" data-ans="0">
       <h3>1. An NVIDIA H100 SXM delivers 989 TFLOPS dense FP16 and 3,350 GB/s of HBM3 bandwidth. Where does batch=1 FP16 LLM decode (~1.0 FLOP/B) cap out on the Roofline?</h3>
       <div class="pq-opts">
-        <button type="button" data-opt="0" aria-pressed="false">3.35 TFLOPS (0.34% of peak math; HBM3 bus at 100%)</button>
+        <button type="button" data-opt="0" aria-pressed="false">3.35 TFLOPS (0.34% of peak math; assuming peak HBM3 bandwidth)</button>
         <button type="button" data-opt="1" aria-pressed="false">33.5 TFLOPS (3.4% of peak)</button>
         <button type="button" data-opt="2" aria-pressed="false">295 TFLOPS (29.8% of peak)</button>
         <button type="button" data-opt="3" aria-pressed="false">989 TFLOPS (100% of peak)</button>
@@ -770,7 +771,8 @@ function fmtCardTps(tps,narrow){
   return tps.toFixed(1)+u;
 }
 function heroMetrics(ck,mk,mdk){
-  const ch=CHIPS[ck],mod=HMODELS[mk],md=HMODES[mdk];
+  const mod=HMODELS[mk],md=HMODES[mdk];
+  const ch={...CHIPS[ck],bw:CHIPS[ck].bw*Number($('hEfficiency').value)/100};
   const peak=ch[mod.prec];
   const ridge=(peak*1000)/ch.bw;
   const flops=2*mod.params*md.batch;
@@ -806,35 +808,11 @@ function updatePlayBtnLabel(m){
   }
 }
 function setupTimeline(m){
-  const segMem=$('hSegMem'),segComp=$('hSegComp'),trkL=$('hTrkL'),trkR=$('hTrkR'),cap=$('hPlayCap');
-  const narrow=(hSvg.clientWidth||520)<420;
-  if(m.isComputeBound){
-    segComp.style.left='0';segComp.style.right='auto';segComp.style.width='100%';
-    segComp.style.background='rgba(243,156,75,.34)';
-    segMem.style.left='0';segMem.style.width=m.bwPct.toFixed(2)+'%';
-    segMem.style.background='rgba(83,201,155,.26)';
-    segMem.style.borderRight='2px dashed #53c99b';
-    trkL.textContent=narrow?`${m.ch.mem} done (${m.bwPct.toFixed(0)}%)`:`${m.ch.mem} done at ${fmtMs(m.tMemMs)} (${m.bwPct.toFixed(0)}%)`;
-    trkR.textContent=`100% ${m.mathLbl} math (${fmtMs(m.tStepMs)})`;
-    const scaleTxt=m.slowX===1?'at 1\u00d7 real time':`slowed ${fmt(m.slowX,0)}\u00d7`;
-    cap.textContent=`${m.md.isPrefill?'One 512-token prompt':'One decode step'} ${scaleTxt} (${m.durS.toFixed(1)} s): ${m.mathLbl} Tensor Cores stay 100% busy for ${fmtMs(m.tStepMs)} while ${m.ch.mem} finishes loading ${m.mod.wGb} GB at ${fmtMs(m.tMemMs)}.`;
-  }else{
-    const compFrac=m.compPct/100;
-    const waitFrac=1-compFrac;
-    segMem.style.left='0';segMem.style.width=(waitFrac*100).toFixed(3)+'%';
-    segMem.style.background='rgba(83,201,155,.24)';
-    segMem.style.borderRight='1px solid rgba(83,201,155,.55)';
-    segComp.style.left='auto';segComp.style.right='0';
-    segComp.style.width=`max(3px, ${m.compPct.toFixed(3)}%)`;
-    segComp.style.background='#f39c4b';
-    trkL.textContent=narrow?`${m.waitPct.toFixed(m.waitPct>99?1:0)}% ${m.ch.mem} stream`:`${m.waitPct.toFixed(m.waitPct>99?1:0)}% streaming ${m.mod.wGb} GB weights`;
-    trkR.textContent=narrow?`${fmtMs(m.tCompMs)} math`:`${m.compPct<10?m.compPct.toFixed(2):m.compPct.toFixed(1)}% math (${fmtMs(m.tCompMs)})`;
-    const waitDurS=((m.tStepMs-m.tCompMs)*m.slowX)/1000;
-    const compDurMs=m.tCompMs*m.slowX;
-    const compSlowLbl=compDurMs>=1000?(compDurMs/1000).toFixed(2)+' s':compDurMs.toFixed(0)+' ms';
-    const scaleTxt=m.slowX===1?'at 1\u00d7 real time':`slowed ${fmt(m.slowX,0)}\u00d7`;
-    cap.textContent=`One ${m.md.batch===1?'token':'batch='+m.md.batch} step ${scaleTxt}: playhead spends ${waitDurS.toFixed(2)} s streaming ${m.mod.wGb} GB over ${m.ch.mem} and only the final ${compSlowLbl} (${fmtMs(m.tCompMs)} real) running ${m.mathLbl} math.`;
-  }
+  $('hSegMem').style.width=m.bwPct+'%';
+  $('hSegComp').style.width=m.compPct+'%';
+  $('hTrkL').textContent=`Weight transfer ≥ ${fmtMs(m.tMemMs)}`;
+  $('hTrkR').textContent=`Arithmetic ≥ ${fmtMs(m.tCompMs)}`;
+  $('hPlayCap').textContent=`Ideal overlap gives a lower bound of ${fmtMs(m.tStepMs)} per step, the longer bar. A real trace would include other work and stalls.`;
   updatePlayBtnLabel(m);
   renderPlayhead(m,playProgress);
 }
@@ -847,22 +825,7 @@ function renderPlayhead(m,p){
   const curMs=p*m.tStepMs;
   const curTxt=m.tStepMs<10?curMs.toFixed(2):m.tStepMs<100?curMs.toFixed(1):fmt(curMs,0);
   const totTxt=fmtMs(m.tStepMs);
-  if(p<=0){
-    clk.innerHTML=`0.00 / ${totTxt} &middot; <b>Ready</b>`;
-  }else if(p>=1){
-    clk.innerHTML=m.isComputeBound
-      ?`${totTxt} &middot; <b class="math">Done: 100% math (${m.ch.mem} ${m.bwPct.toFixed(0)}%)</b>`
-      :`${totTxt} &middot; <b class="math">Done: ${m.waitPct.toFixed(1)}% weight wait, ${fmtMs(m.tCompMs)} math</b>`;
-  }else if(m.isComputeBound){
-    const bwDone=p>=(m.bwPct/100);
-    clk.innerHTML=`${curTxt} / ${totTxt} &middot; <b class="math">${bwDone?'Math 100% ('+m.ch.mem+' done)':'Math 100% + '+m.ch.mem+' streaming'}</b>`;
-  }else{
-    const mathStart=1-Math.max(m.compPct/100,0.03);
-    const inMath=p>=mathStart;
-    clk.innerHTML=inMath
-      ?`${curTxt} / ${totTxt} &middot; <b class="math">${m.mathLbl} math (${fmtMs(m.tCompMs)})!</b>`
-      :`${curTxt} / ${totTxt} &middot; <b>${m.ch.mem} 100% streaming ${m.mod.wGb} GB</b>`;
-  }
+  clk.textContent=`${curTxt} ms / ${totTxt} · ${p>=1?'Lower bound':p>0?'Ideal overlap':'Ready'}`;
 }
 function ensureRaf(){
   if(playRunning&&heroVisible&&!document.hidden){
@@ -912,19 +875,22 @@ if(heroEl&&'IntersectionObserver'in window){
   new IntersectionObserver(es=>{heroVisible=es[0].isIntersecting;ensureRaf();},{threshold:0.05}).observe(heroEl);
 }
 
+$('hEfficiency').addEventListener('input',()=>{
+  stopPlay(true);
+  drawHero();
+});
 function drawHero(){
   const m=heroMetrics(hChip,hModel,hMode);
   const {ch,mod,md,peak,ridge,oi,attTf,compPct,waitPct,bwPct,bwUsed,isComputeBound,tokPerUser,totToks,promptsPerSec,tStepMs,tCompMs,mathLbl}=m;
 
   $('hBig').textContent=compPct<10?compPct.toFixed(2)+'%':compPct.toFixed(1)+'%';
-  $('hLab').textContent=isComputeBound
-    ?`${ch.nm} peak ${mathLbl} math active during ${md.lbl} (compute-bound; ${ch.mem} bus at ${bwPct.toFixed(1)}%)`
-    :`${ch.nm} peak ${mathLbl} math active at ${md.lbl} (${ch.mem} bus 100% saturated; ${waitPct.toFixed(2)}% of math capacity waiting on weights)`;
+  $('hEffO').textContent=$('hEfficiency').value+'%';
+  $('hLab').textContent=`of peak ${mathLbl} throughput at the modeled ${isComputeBound?'compute':'bandwidth'} ceiling for ${md.lbl}`;
 
   if(md.isPrefill){
     $('hSub').textContent=`${ch.nm} (${fmt(ch.bw)} GB/s ${ch.mem}, ${fmt(peak)} TF ${mathLbl} dense, ridge ${ridge.toFixed(1)} FLOP/B): ${mod.nm} (${mod.wGb} GB) ${md.lbl} runs at ${fmt(oi,0)} FLOP/B -> ${attTf<10?attTf.toFixed(2):fmt(attTf,0)} TF. Theoretical prompt ceiling: ${fmt(totToks,0)} tok/s (${fmtMs(tStepMs)} / 512-tok prompt, ${promptsPerSec<10?promptsPerSec.toFixed(1):fmt(promptsPerSec,1)} prompts/s).`;
   }else if(md.batch===1){
-    $('hSub').textContent=`${ch.nm} (${fmt(ch.bw)} GB/s ${ch.mem}, ${fmt(peak)} TF ${mathLbl} dense, ridge ${ridge.toFixed(1)} FLOP/B): ${mod.nm} (${mod.wGb} GB) ${md.lbl} runs at ${oi.toFixed(1)} FLOP/B -> ${attTf<10?attTf.toFixed(2):fmt(attTf,0)} TF. Theoretical bandwidth ceiling: ${tokPerUser.toFixed(1)} tok/s (${fmtMs(tStepMs)}/tok; ${mathLbl} math takes ${fmtMs(tCompMs)}).`;
+    $('hSub').textContent=`${ch.nm} (${fmt(ch.bw)} GB/s ${ch.mem}, ${fmt(peak)} TF ${mathLbl} dense, ridge ${ridge.toFixed(1)} FLOP/B): ${mod.nm} (${mod.wGb} GB) ${md.lbl} modeled at ${oi.toFixed(1)} FLOP/B -> ${attTf<10?attTf.toFixed(2):fmt(attTf,0)} TF. Theoretical bandwidth ceiling: ${tokPerUser.toFixed(1)} tok/s (${fmtMs(tStepMs)}/tok; ${mathLbl} math minimum ${fmtMs(tCompMs)}).`;
   }else{
     $('hSub').textContent=`${ch.nm} (${fmt(ch.bw)} GB/s ${ch.mem}, ${fmt(peak)} TF ${mathLbl} dense, ridge ${ridge.toFixed(1)} FLOP/B): ${mod.nm} (${mod.wGb} GB) ${md.lbl} runs at ${fmt(oi,0)} FLOP/B -> ${attTf<10?attTf.toFixed(2):fmt(attTf,0)} TF. Theoretical ceiling: ${tokPerUser.toFixed(1)} tok/s/user (${fmt(totToks,0)} tok/s total; ${fmtMs(tStepMs)}/step).`;
   }
@@ -944,7 +910,7 @@ function drawHero(){
   s+=`<text x="${W-px}" y="${y1-8}" text-anchor="end" style="fill:#53c99b;stroke:none;font:600 ${narrow?10.5:12}px JetBrains Mono,monospace">${val1}</text>`;
   s+=`<rect x="${px}" y="${y1}" width="${bwW.toFixed(1)}" height="${bh}" rx="6" fill="#172438" stroke="#2c4466"/>`;
   s+=`<rect x="${px}" y="${y1}" width="${Math.max(4,(bwPct/100)*bwW).toFixed(1)}" height="${bh}" rx="6" fill="#53c99b" opacity=".9"/>`;
-  s+=`<text x="${px+10}" y="${y1+24}" style="fill:${bwPct>=28?'#08121a':'#d6e0f0'};stroke:none;font:700 ${narrow?10.5:11.5}px JetBrains Mono,monospace">${bwPct>=99.5?'BUS SATURATED (100%)':bwPct.toFixed(0)+'% BUS LOAD'}</text>`;
+  s+=`<text x="${px+10}" y="${y1+24}" style="fill:${bwPct>=28?'#08121a':'#d6e0f0'};stroke:none;font:700 ${narrow?10.5:11.5}px JetBrains Mono,monospace">${bwPct>=99.5?'BANDWIDTH LIMIT':bwPct.toFixed(0)+'% BUS LOAD'}</text>`;
 
   // Bar 2: Tensor Core Compute Utilization
   const y2=126;
@@ -956,12 +922,12 @@ function drawHero(){
   const actW=Math.max(3,(compPct/100)*bwW);
   s+=`<rect x="${px}" y="${y2}" width="${actW.toFixed(1)}" height="${bh}" rx="${compPct>5?6:2}" fill="#f39c4b"/>`;
   if(isComputeBound){
-    s+=`<text x="${(px+bwW/2).toFixed(1)}" y="${y2+24}" text-anchor="middle" style="fill:#0b111c;stroke:none;font:700 ${narrow?11:12}px JetBrains Mono,monospace">100% COMPUTE ROOF HIT</text>`;
+    s+=`<text x="${(px+bwW/2).toFixed(1)}" y="${y2+24}" text-anchor="middle" style="fill:#0b111c;stroke:none;font:700 ${narrow?11:12}px JetBrains Mono,monospace">COMPUTE LIMIT</text>`;
   }else if(compPct>=55){
-    s+=`<text x="${(px+actW/2).toFixed(1)}" y="${y2+24}" text-anchor="middle" style="fill:#0b111c;stroke:none;font:700 ${narrow?10.5:11.5}px JetBrains Mono,monospace">${compPct.toFixed(0)}% MATH ACTIVE</text>`;
+    s+=`<text x="${(px+actW/2).toFixed(1)}" y="${y2+24}" text-anchor="middle" style="fill:#0b111c;stroke:none;font:700 ${narrow?10.5:11.5}px JetBrains Mono,monospace">${compPct.toFixed(0)}% OF PEAK</text>`;
   }else{
     const waitMid=px+actW+(bwW-actW)/2;
-    const waitTxt=narrow?`${waitPct.toFixed(waitPct>99?2:1)}% WAITING ON BYTES`:`${waitPct.toFixed(waitPct>99?2:1)}% MATH WAITING ON BYTES`;
+    const waitTxt=narrow?`${waitPct.toFixed(waitPct>99?2:1)}% BELOW PEAK`:`${waitPct.toFixed(waitPct>99?2:1)}% BELOW PEAK`;
     s+=`<text x="${waitMid.toFixed(1)}" y="${y2+24}" text-anchor="middle" style="fill:#8ea4c4;stroke:none;font:600 ${narrow?10:11.5}px JetBrains Mono,monospace">${waitTxt}</text>`;
   }
 

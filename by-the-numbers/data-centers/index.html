@@ -208,14 +208,14 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="htop">
 <div>
 <h1>Data Centers by the Numbers</h1>
-<p class="thesis">A data center is an electric heater that happens to do math along the way. Every watt of electricity entering the building leaves as warmth, so nearly every design choice inside comes down to two jobs: moving that heat out, and keeping the power on.</p>
+<p class="thesis">Turn up the thermostat in a server room. The chillers ease off, the fans inside the servers spin faster, and the building can get a better efficiency score while using more electricity. The trick is where you put the meter.</p>
 <p class="howto">Each section opens with a real building or number, unpacks the physics behind it, and hands you a small interactive model with familiar benchmarks beside every big figure.</p>
 </div>
 <div class="stats">
 <div class="stat"><b>4.7%</b><span>Share of US electricity used by data centers in 2024 (192 terawatt-hours, or TWh), matching what roughly 18 million average American homes buy in a year.</span></div>
 <div class="stat"><b>~150 kW</b><span>What ENIAC (the 1946 room-sized computer) drew across a 30 by 50 foot hall. Vendors now rate a single Nvidia GB300 NVL72 AI rack at 132 to 155 kW, sitting on 0.64 m² of floor.</span></div>
 <div class="stat"><b>~3,500×</b><span>How much more heat a liter of water carries than a liter of air per degree of warming. That ratio explains why AI server racks now have plumbing.</span></div>
-<div class="stat"><b>52 W vs 9 W</b><span>Building overhead for every 100 W of computing: the industry average (PUE 1.52, Uptime 2026) against Google's 2025 fleet (1.09). PUE (Power Usage Effectiveness) is total building power divided by computing power.</span></div>
+<div class="stat"><b>52 W vs 9 W</b><span>Building overhead for every 100 W of computing: the industry average (PUE 1.52, Uptime 2026) against Google's 2025 fleet (1.09). Annual PUE (Power Usage Effectiveness) divides total facility energy by IT equipment energy over the same year.</span></div>
 </div>
 </div>
 </div>
@@ -354,6 +354,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <p>Nearly two decades later, the spread remains wide. Uptime's 2026 survey puts the simple industry average at 1.52, dropping to 1.36 when larger sites are weighted by capacity. Google reported 1.09 across its 2025 fleet, while Berkeley Lab estimates the entire US averages 1.45.</p>
 <h3>What PUE leaves out</h3>
 <p><b>It rewards hot servers.</b> Internal server fans count inside IT energy. Raise the room temperature and building chillers ease off, shrinking overhead, while tiny server fans scream faster, inflating IT energy. PUE drops even if the building's total electric bill goes up. Click Google-like in the tool and push the inlet temperature higher to watch that paradox unfold.</p>
+<details class="math"><summary>Try the same 1,000 jobs at two temperatures.</summary><p>At the cooler setting, IT draws 100 kWh and the rest of the building uses 20 kWh. That gives 1.20 PUE and 120 Wh per job. At the warmer setting, IT uses 110 kWh and overhead falls to 15 kWh. The ratio improves to 1.14, yet each job now costs 125 Wh. Compare equal workloads and track both meters over the same interval. The power sliders below show snapshots.</p></details>
 <p><b>It ignores water.</b> An evaporative cooling tower uses far less electricity than a mechanical chiller, so it makes PUE look terrific. It buys those kilowatt-hours by evaporating water, which PUE never measures.</p>
 <p><b>It ignores useful work.</b> A cavernous hall of idle servers at a PUE of 1.1 wastes more power than a packed, busy hall at 1.4. PUE grades the shell around the computers and stays completely blind to whether the chips inside accomplished anything.</p>
 </div>
@@ -361,6 +362,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <h3>Build a PUE from its parts</h3>
 <div class="res"><span class="big" id="pBig">0</span><span class="tag" id="pTag"></span></div>
 <dl class="kv" id="pKv"></dl>
+<p class="note" id="pWork"></p>
 <div class="fig s"><svg id="pSvg" role="img" aria-label="PUE and total facility energy against server inlet temperature"></svg></div>
 <div class="strip" id="pStrip"></div>
 <div class="legend" id="pLeg"></div>
@@ -793,6 +795,7 @@ const drawP=()=>{
   $('pCO').textContent=c+'%';$('pAO').textContent=a+'%';$('pUO').textContent=u+'%';$('pDO').textContent=d+'%';$('pLO').textContent=l+'%';$('pTO').textContent=t+' °C';
   const r=pueCalc(c,a,u,d,l,t),b=pueCalc(c,a,u,d,l,22);
   $('pBig').textContent=r.pue.toFixed(2);
+  $('pWork').textContent=`If this plant completes 1,000 jobs in one hour, IT uses ${fmt(r.it*1000,1)} kWh. The facility uses ${fmt(r.tot*1000,1)} kWh, or ${r.tot.toFixed(3)} kWh per job.`;
   const dt=(r.tot/b.tot-1)*100;
   $('pTag').textContent=t===22?'PUE at 22 °C inlet':`PUE at ${t} °C, ${r.pue<b.pue?'down':'up'} from ${b.pue.toFixed(2)} at 22 °C`;
   kv('pKv',[[fmt((r.pue-1)*100)+' W','overhead per 100 W of IT'],[fmt(100/r.pue,1)+'%','IT share of power (DCiE = 1/PUE)'],[fmt(r.tot*H,0)+' MWh','facility energy a year'],[(dt>=0?'+':'')+fmt(dt,1)+'%','total energy vs 22 °C']]);

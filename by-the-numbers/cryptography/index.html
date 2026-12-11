@@ -6,12 +6,12 @@
 <title>Cryptography by the Numbers | Ashita AI</title>
 <link rel="icon" href="/assets/images/favicon.ico">
 <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
-<meta name="description" content="Follow one HTTPS connection packet by packet: why a 16.2 KB post-quantum certificate chain stalls past RFC 6928's 14.6 KB initial window, how elliptic curves shrink Packet 1 by 12x, why one reused nonce shatters AES-GCM, and how lattices replace broken public-key math.">
+<meta name="description" content="What makes a TLS handshake take an extra round trip? Change the certificate chain and TCP window and watch the estimated server flight split into segments.">
 <link rel="canonical" href="https://ashita.ai/by-the-numbers/cryptography/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ashita AI">
 <meta property="og:title" content="Cryptography by the Numbers | Ashita AI">
-<meta property="og:description" content="Follow one HTTPS connection packet by packet: why a 16.2 KB post-quantum certificate chain stalls past RFC 6928's 14.6 KB initial window, how elliptic curves shrink Packet 1 by 12x, why one reused nonce shatters AES-GCM, and how lattices replace broken public-key math.">
+<meta property="og:description" content="What makes a TLS handshake take an extra round trip? Change the certificate chain and TCP window and watch the estimated server flight split into segments.">
 <meta property="og:url" content="https://ashita.ai/by-the-numbers/cryptography/">
 <meta property="og:image" content="https://ashita.ai/assets/images/og/btn-cryptography.png">
 <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
 <meta property="og:image:alt" content="Cryptography by the Numbers field guide preview card">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Cryptography by the Numbers | Ashita AI">
-<meta name="twitter:description" content="Follow one HTTPS connection packet by packet: why a 16.2 KB post-quantum certificate chain stalls past RFC 6928's 14.6 KB initial window, how elliptic curves shrink Packet 1 by 12x, why one reused nonce shatters AES-GCM, and how lattices replace broken public-key math.">
+<meta name="twitter:description" content="What makes a TLS handshake take an extra round trip? Change the certificate chain and TCP window and watch the estimated server flight split into segments.">
 <meta name="twitter:image" content="https://ashita.ai/assets/images/og/btn-cryptography.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -213,20 +213,20 @@ aside.sidebar p:last-child{margin-bottom:0}
 <h1>Cryptography by the Numbers</h1>
 </div>
 <div>
-<p class="deck">When does a larger certificate chain cost an HTTPS connection an extra round trip across the ocean? Open a TLS 1.3 connection and the answer is written in bytes on the wire. Hybrid key exchange (<code>X25519MLKEM768 + ECDSA</code>) lands the server's opening reply at <b>3,049 bytes</b>, inside RFC 6928's default initial congestion window (<b>IW10</b>: 10 &times; 1,460-byte MSS segments = <b>14.6 KB</b>). Swap a 3-cert chain to post-quantum <code>ML-DSA-44</code> and that reply hits <b>16,214 bytes</b> (12 segments): the last two packets stall on the server waiting for a client ACK, burning a full extra round trip before application JSON moves.</p>
-<p class="deck">Follow that single connection packet by packet: Packet 1 (key exchange), Packet 2 (hashes, certificates, and root custody), Packet 3 (<code>AES-GCM</code> records and nonce failure), and the quantum threat driving the 2027 lattice shift.</p>
+<p class="deck">Does a larger certificate chain cost you a round trip? Try a TLS 1.3 server with hybrid key exchange and ECDSA authentication. Our example reply fits into three TCP segments. Switch to a three-certificate ML-DSA-44 chain and the estimate jumps to 12 segments. A server starting with a ten-segment window has to wait for an acknowledgment to send the last two.</p>
+<p class="deck">Follow the connection through key exchange, server authentication and encrypted records. Each stage can span several packets.</p>
 </div>
 <div class="stats">
-<div><b>3,049 vs 16,214 B</b><span>TLS 1.3 Server Flight 1: hybrid ML-KEM + ECDSA fits IW10; 3-cert ML-DSA-44 spills past 14.6 KB</span></div>
-<div><b>256 vs 3,072 bits</b><span>Elliptic-curve key vs RSA modulus for 128-bit classical security, a 12&times; wire saving on Packet 1</span></div>
-<div><b>64 B &rarr; 2,420 B</b><span>Signature jump from ECDSA P-256 (or Ed25519) to NIST FIPS 204 ML-DSA-44, a 37.8&times; blowup on Packet 2</span></div>
+<div><b>3,077 vs 16,214 B</b><span>TLS 1.3 Server Flight 1: hybrid ML-KEM + ECDSA fits IW10; 3-cert ML-DSA-44 spills past 14.6 KB</span></div>
+<div><b>256 vs 3,072 bits</b><span>Curve size and RSA modulus size for roughly 128-bit classical security. Encoded keys also carry framing.</span></div>
+<div><b>64 B &rarr; 2,420 B</b><span>Ed25519 and ML-DSA-44 signature sizes. The P-256 example below uses a different encoding.</span></div>
 <div><b>2027</b><span>Cloudflare's accelerated target for full post-quantum authentication, pulled forward two years on Dec 3, 2026</span></div>
 </div>
 </div>
 
 <div class="herofig tool" aria-live="polite">
-<h3>Follow one TLS 1.3 handshake against RFC 6928's initial window</h3>
-<p class="sub">Before application data moves, a browser sends <b>ClientHello</b> and the server answers with <b>Server Flight 1</b> (key share, certs, and <code>CertificateVerify</code>). Under <b>RFC 6928's default initial congestion window (IW10: 10 &times; 1,460-byte MSS = 14.6 KB)</b>, tunable by servers from 4 to 16 segments, bytes past <code>IW &times; 1,460 B</code> pause until a client ACK returns (+1 RTT).</p>
+<h2>Will the server’s first flight fit?</h2>
+<p class="sub">A flight is a group of messages sent together. We split the server’s reply into TCP segments carrying up to 1,460 bytes each. <a href="https://www.rfc-editor.org/rfc/rfc6928.html#section-2">Experimental RFC 6928</a> permits an upper bound of ten segments at that size (14,600 bytes). We start there. Try other windows to see when another acknowledgment is needed. The model charges a round trip per extra burst. Real timing depends on when acknowledgments arrive.</p>
 <div class="pre" id="hProfs">
 <button type="button" data-hp="0" aria-pressed="false">Classical (X25519 + ECDSA)</button>
 <button type="button" data-hp="1" aria-pressed="false">Legacy (X25519 + RSA-2048)</button>
@@ -253,17 +253,17 @@ aside.sidebar p:last-child{margin-bottom:0}
 
 <div class="ms" id="hMs"></div>
 <p class="hro" id="hRead"></p>
-<p class="hnote">Assumptions: MSS = 1,460 B; RFC 6928 default IW10 = 14,600 B (tunable 4 to 16 segments). Slow-motion flight models a 40 ms SF&ndash;NY fiber RTT at 10&times; slower (400 ms/RTT; +1 RTT adds ~70 ms across the Atlantic) with TCP slow-start doubling. Exact NIST FIPS 203 ML-KEM-768 (1,184 B key, 1,088 B ct), FIPS 204 ML-DSA-44 (1,312 B key, 2,420 B sig) / ML-DSA-65 (1,952 B key, 3,309 B sig), X25519 (32 B), ECDSA P-256 (65 B key, 64 B sig), and RSA-2048 (256 B key/sig). Framing: 280 B ClientHello, 210 B ServerHello/EE/Finished, 420 B X.509 per cert, 8 B CertVerify header.</p>
+<p class="hnote">Assumptions: MSS = 1,460 B; example IW10 = 14,600 B (slider explores 4 to 16 segments). Slow-motion flight models a 40 ms SF&ndash;NY fiber RTT at 10&times; slower (400 ms/RTT; +1 RTT adds ~70 ms across the Atlantic) with TCP slow-start doubling. Exact NIST FIPS 203 ML-KEM-768 (1,184 B key, 1,088 B ct), FIPS 204 ML-DSA-44 (1,312 B key, 2,420 B sig) / ML-DSA-65 (1,952 B key, 3,309 B sig), X25519 (32 B), ECDSA P-256 (65 B uncompressed key, estimated 71 B DER signature), and RSA-2048 (256 B key/sig). Framing: 280 B ClientHello, 210 B ServerHello/EE/Finished, 420 B X.509 per cert, 8 B CertVerify header.</p>
 </div>
 </div>
 </header>
 
 <nav class="toc" aria-label="Sections" id="toc">
-<a href="#key-exchange">1. Packet 1: DH &amp; RSA</a>
+<a href="#key-exchange">1. Stage 1: DH &amp; RSA</a>
 <a href="#ecc">Elliptic curves</a>
-<a href="#signatures">2. Packet 2: Hashes &amp; sigs</a>
+<a href="#signatures">2. Stage 2: Hashes &amp; sigs</a>
 <a href="#custody">Root custody</a>
-<a href="#symmetric">3. Packet 3: AES &amp; Landauer</a>
+<a href="#symmetric">3. Stage 3: AES &amp; Landauer</a>
 <a href="#nonces">AEAD &amp; nonces</a>
 <a href="#quantum">4. Shor vs Grover</a>
 <a href="#lattices">Lattices &amp; PQC</a>
@@ -280,17 +280,17 @@ aside.sidebar p:last-child{margin-bottom:0}
 <!-- PART 1A: PACKET 1 (CLIENTHELLO, DIFFIE-HELLMAN & RSA) -->
 <section class="band" id="key-exchange"><div class="wrap two">
 <div>
-<p class="part">Part 1 &middot; Packet 1 (ClientHello &amp; Key Exchange)</p>
+<p class="part">Part 1 &middot; Stage 1 (ClientHello &amp; Key Exchange)</p>
 <h2>Diffie-Hellman, RSA, and why 3,072 bits equals 128 bits</h2>
-<p>Packet 1 leaves your browser carrying <code>ClientHello</code> over a wire any eavesdropper can tap. Agreeing on a shared secret in public was solved twice: secretly at GCHQ by Ellis, Cocks, and Williamson (1970 to 1974, declassified 1997), and publicly by Diffie and Hellman (1976), followed by Rivest, Shamir, and Adleman's RSA (1977 MIT memo; 1978 CACM paper).</p>
-<p>On a prime clock mod <i>p</i> with base <i>g</i>, Alice puts <i>A</i> = <i>g<sup>a</sup></i> mod <i>p</i> in Packet 1 and Bob returns <i>B</i> = <i>g<sup>b</sup></i> mod <i>p</i> in Packet 2. Both derive <i>g<sup>ab</sup></i> mod <i>p</i>, while an eavesdropper faces discrete logarithms. RSA uses a factoring trapdoor: multiplying primes <i>N</i> = <i>pq</i> is instant, yet without <i>p</i> and <i>q</i> you cannot compute &phi;(<i>N</i>) = (<i>p</i> &minus; 1)(<i>q</i> &minus; 1) to invert public exponent <i>e</i> into private exponent <i>d</i>.</p>
+<p>Stage 1 leaves your browser carrying <code>ClientHello</code> over a wire any eavesdropper can tap. Agreeing on a shared secret in public was solved twice: secretly at GCHQ by Ellis, Cocks, and Williamson (1970 to 1974, declassified 1997), and publicly by Diffie and Hellman (1976), followed by Rivest, Shamir, and Adleman's RSA (1977 MIT memo; 1978 CACM paper).</p>
+<p>On a prime clock mod <i>p</i> with base <i>g</i>, Alice puts <i>A</i> = <i>g<sup>a</sup></i> mod <i>p</i> in Stage 1 and Bob returns <i>B</i> = <i>g<sup>b</sup></i> mod <i>p</i> in Stage 2. Both derive <i>g<sup>ab</sup></i> mod <i>p</i>, while an eavesdropper faces discrete logarithms. RSA uses a factoring trapdoor: multiplying primes <i>N</i> = <i>pq</i> is instant, yet without <i>p</i> and <i>q</i> you cannot compute &phi;(<i>N</i>) = (<i>p</i> &minus; 1)(<i>q</i> &minus; 1) to invert public exponent <i>e</i> into private exponent <i>d</i>.</p>
 <div class="eq">DH shared key: B<sup>a</sup> mod p = (g<sup>b</sup>)<sup>a</sup> mod p = g<sup>ab</sup> mod p = A<sup>b</sup> mod p &nbsp;&nbsp;|&nbsp;&nbsp; RSA: e &middot; d &equiv; 1 (mod &phi;(N))</div>
 <p>Integer structure inflates wire size. Because the General Number Field Sieve (GNFS) exploits smooth prime relations (see <a href="/by-the-numbers/riemann/">Riemann</a> and <a href="/by-the-numbers/p-vs-np/">P vs NP</a>), factoring grows sub-exponentially. Per NIST SP 800-57, RSA-2048 gives only 112-bit classical security; matching 128-bit security takes 3,072 bits (384 B), and 256-bit security demands 15,360 bits (1,920 B, 60&times; X25519). Slide Alice and Bob's exponents, then click <b>Factor N and recover private d</b>.</p>
 <details class="aside"><summary>Aside: the GNFS sub-exponential complexity bound</summary><div>
 <p>GNFS factors <i>N</i> in ~<code>exp(1.923 (ln N)<sup>1/3</sup> (ln ln N)<sup>2/3</sup>)</code> ops, which is why doubling classical strength from 128 to 256 bits quintuples RSA moduli from 3,072 to 15,360 bits.</p>
 </div></details>
 <aside class="sidebar" aria-label="Key terms">
-<div class="sb-k">Packet 1 terms</div>
+<div class="sb-k">Stage 1 terms</div>
 <dl>
 <div class="sb-row"><dt>Discrete logarithm</dt><dd>Recovering <i>a</i> from <i>g<sup>a</sup></i> mod <i>p</i>; fast forward, hard backward in safe groups.</dd></div>
 <div class="sb-row"><dt>Trapdoor function</dt><dd>One-way unless you hold the secret factors <i>p</i>, <i>q</i> unlocking &phi;(<i>N</i>).</dd></div>
@@ -331,7 +331,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <!-- PART 1B: ELLIPTIC CURVES (12X SMALLER PACKET 1) -->
 <section class="band" id="ecc"><div class="wrap two">
 <div>
-<p class="part">Part 1 (continued) &middot; Shrinking Packet 1 by 12&times;</p>
+<p class="part">Part 1 (continued) &middot; Comparing curve and RSA key sizes</p>
 <h2>Elliptic curves: 32 bytes on the wire instead of 384</h2>
 <p>A classical TLS 1.3 <code>ClientHello</code> fits in <b>312 bytes</b> (1 TCP segment) because it sends a <b>32-byte X25519 key share</b> instead of a 384-byte RSA-3072 or finite-field DH key. Neal Koblitz and Victor Miller (1985) moved discrete logarithms onto elliptic curves over finite fields, and Daniel J. Bernstein designed constant-time Curve25519 (2006; X25519 in RFC 7748) to eliminate cache-timing leaks.</p>
 <p>Points (<i>x</i>, <i>y</i>) on <i>y</i><sup>2</sup> &equiv; <i>x</i><sup>3</sup> + <i>ax</i> + <i>b</i> (mod <i>p</i>), plus point at infinity <i>O</i>, form an abelian group (see <a href="/by-the-numbers/symmetry/">Symmetry</a>): draw the chord through <i>P</i> and <i>Q</i> (or tangent at <i>P</i> for doubling), find its third curve intersection mod <i>p</i>, and flip <i>y</i>.</p>
@@ -367,15 +367,15 @@ aside.sidebar p:last-child{margin-bottom:0}
 <!-- PART 2A: PACKET 2 (TRANSCRIPT HASHES, BIRTHDAY CLIFF & SIGNATURES) -->
 <section class="band" id="signatures"><div class="wrap two">
 <div>
-<p class="part">Part 2 &middot; Packet 2 (ServerHello, Certificate &amp; CertificateVerify)</p>
+<p class="part">Part 2 &middot; Stage 2 (ServerHello, Certificate &amp; CertificateVerify)</p>
 <h2>Transcript hashes, the birthday cliff, and why signatures own the wire</h2>
-<p>Packet 1 stops a passive wiretapper, not an active imposter in the middle. In Packet 2 (<b>Server Flight 1</b>), the server proves identity by hashing the handshake transcript with SHA-256 and signing that 32-byte digest in <code>CertificateVerify</code>, backed by a chain of signed X.509 certificates.</p>
+<p>Stage 1 stops a passive wiretapper, not an active imposter in the middle. In Stage 2 (<b>Server Flight 1</b>), the server proves identity by hashing the handshake transcript with SHA-256 and signing that 32-byte digest in <code>CertificateVerify</code>, backed by a chain of signed X.509 certificates.</p>
 <p>Even a flawless <i>n</i>-bit hash loses half its bits to collisions. Matching one fixed digest (preimage) takes 2<sup>n</sup> tries, whereas finding <i>any two</i> colliding inputs tests <i>m</i>(<i>m</i> &minus; 1) / 2 pairs, colliding once <i>m</i> nears 2<sup>n / 2</sup>.</p>
 <div class="eq">P(collision after m hashes) &asymp; 1 &minus; exp(&minus;m(m &minus; 1) / 2<sup>n + 1</sup>) &nbsp;&nbsp;|&nbsp;&nbsp; E[trials] &asymp; &radic;(&pi; / 2) &middot; 2<sup>n / 2</sup> &asymp; 1.2533 &middot; 2<sup>n / 2</sup></div>
 <p>That square-root cliff killed MD5 (64-bit bound; broken by Xiaoyun Wang et al. in 2004 in an hour, under a minute on a laptop by 2006) and SHA-1 (80-bit bound). In February 2017, CWI Amsterdam and Google produced two colliding SHA-1 PDFs (SHAttered) in 2<sup>63.1</sup> ops (6,500 CPU-years + 110 GPU-years), 100,000&times; faster than generic search. SHA-256 restores 2<sup>128</sup> collision work.</p>
-<p>Signatures are the true Packet 2 wire bottleneck: SHA-256 is 32 B and Ed25519 or ECDSA P-256 is <b>64 B</b>, keeping classical Server Flight 1 at <b>1,961 B</b>. Under NIST FIPS 204 <b>ML-DSA-44</b>, each signature jumps 37.8&times; to <b>2,420 B</b> (plus a 1,312 B pubkey per cert), pushing a 3-cert Flight 1 to <b>16,214 B</b> past IW10. Click <b>Find 1 collision</b> or <b>Run 20 trials</b> to see a 16-bit hash collide in ~320 tries instead of 65,536.</p>
+<p>A raw P-256 signature uses two 32-byte integers. <a href="https://www.rfc-editor.org/rfc/rfc8446.html#section-4.2.3">TLS encodes them in DER</a>, typically taking 70 to 72 bytes. We budget 71 bytes for each P-256 signature, including those on the certificates. With estimated framing, the classical server flight comes to about 1,989 bytes. ML-DSA-44 uses a 2,420-byte signature and a 1,312-byte public key, bringing the modeled three-certificate flight to 16,214 bytes.</p>
 <aside class="sidebar" aria-label="Key terms">
-<div class="sb-k">Packet 2 terms</div>
+<div class="sb-k">Stage 2 terms</div>
 <dl>
 <div class="sb-row"><dt>Preimage vs. collision</dt><dd>Inverting one digest takes ~2<sup>n</sup> work; finding any colliding pair takes ~2<sup>n / 2</sup>.</dd></div>
 <div class="sb-row"><dt>Transcript binding</dt><dd><code>CertificateVerify</code> signs the SHA-256 hash of all prior handshake messages to block downgrade tampering.</dd></div>
@@ -409,7 +409,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <h2>Threshold secret sharing and compact zero-knowledge signatures</h2>
 <p>Every certificate in Server Flight 1 chains back to a Certificate Authority root signing key held in offline HSMs. Storing that key in one vault creates a single point of failure; splitting its raw bytes leaks partial information. Adi Shamir (1979) hid each secret byte <i>s</i> as the intercept <i>f</i>(0) = <i>s</i> of a random degree-(<i>k</i> &minus; 1) polynomial over prime field <b>F</b><sub>p</sub>, issuing <i>n</i> points (<i>x<sub>i</sub></i>, <i>f</i>(<i>x<sub>i</sub></i>)) to separate custodians.</p>
 <p>Any <i>k</i> shares reconstruct <i>f</i>(0) exactly via Lagrange interpolation, while any <i>k</i> &minus; 1 shares leak strictly zero bits regardless of compute: every byte 0..255 defines a unique valid curve through those <i>k</i> &minus; 1 points (see <a href="/by-the-numbers/consensus/">Consensus</a>). Toggle three shares versus two over <b>F</b><sub>257</sub> to watch four contradictory curves pass through the same two stolen shares.</p>
-<p>Proving key possession on Packet 2 without exposing the key uses a matching compact blueprint. Schnorr (1989) proves knowledge of <i>x</i> for <i>y</i> = <i>g<sup>x</sup></i> mod <i>p</i> in 3 moves; the Fiat-Shamir transform (1986) hashes commitment and message into one pass, yielding <b>64-byte Ed25519 signatures</b> (RFC 8032). Groth16 zkSNARKs compress whole computation traces to three curve points: <b>192 bytes</b> on BLS12-381 (128 B on BN254).</p>
+<p>Proving key possession on Stage 2 without exposing the key uses a matching compact blueprint. Schnorr (1989) proves knowledge of <i>x</i> for <i>y</i> = <i>g<sup>x</sup></i> mod <i>p</i> in 3 moves; the Fiat-Shamir transform (1986) hashes commitment and message into one pass, yielding <b>64-byte Ed25519 signatures</b> (RFC 8032). Groth16 zkSNARKs compress whole computation traces to three curve points: <b>192 bytes</b> on BLS12-381 (128 B on BN254).</p>
 <details class="aside"><summary>Aside: Lagrange interpolation and Schnorr proof equations</summary><div>
 <div class="eq">f(x) = s + a<sub>1</sub>x + &hellip; + a<sub>k&minus;1</sub>x<sup>k&minus;1</sup> (mod p) &nbsp;&nbsp;|&nbsp;&nbsp; s = &Sigma;<sub>i</sub> y<sub>i</sub> &Pi;<sub>j&ne;i</sub> (&minus;x<sub>j</sub>)(x<sub>i</sub> &minus; x<sub>j</sub>)<sup>&minus;1</sup> (mod p)</div>
 <p>Schnorr: pick mask <i>r</i>, commit <i>t</i> = <i>g<sup>r</sup></i> mod <i>p</i>, compute challenge <i>c</i> = <i>H</i>(<i>t</i>, <i>y</i>, <i>m</i>), reply <i>z</i> = <i>r</i> + <i>cx</i> (mod <i>q</i>). Verifier checks <i>g<sup>z</sup></i> &equiv; <i>t</i> &middot; <i>y<sup>c</sup></i> (mod <i>p</i>).</p>
@@ -439,7 +439,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <!-- PART 3A: PACKET 3 (RECORD LAYER, AES & LANDAUER) -->
 <section class="band" id="symmetric"><div class="wrap two">
 <div>
-<p class="part">Part 3 &middot; Packet 3 (Record Layer: AES &amp; Landauer's Wall)</p>
+<p class="part">Part 3 &middot; Stage 3 (Record Layer: AES &amp; Landauer's Wall)</p>
 <h2>Switching to symmetric AES and Landauer's bit-erasure floor</h2>
 <p>Once Packets 1 and 2 finish, browser and server derive a 128- or 256-bit session key via HKDF and drop public-key math. Every kilobyte of application HTML and JSON now flies inside symmetric TLS 1.3 records at gigabytes per second. Kerckhoffs's principle (1883) requires the cipher to hold when the attacker owns the full blueprint except that short key; Shannon (1949) proved compute-independent secrecy needs a one-time pad as long as the message (see <a href="/by-the-numbers/randomness/">Randomness</a>). AES compresses secrecy into 128 or 256 bits whose best known recovery is blind search.</p>
 <p>To calibrate that exponential wall, consider an irreversible counter that erases bits as it steps. Rolf Landauer (1961) proved erasing one bit at temperature <i>T</i> dissipates at least <i>k<sub>B</sub>T</i> ln 2 joules: 2.871 &times; 10<sup>&minus;21</sup> J at 300 K (roughly <b>1/130 to 1/140</b> of a green photon's energy). Stepping an irreversible counter through half of AES-128 (2<sup>127</sup> &asymp; 1.70 &times; 10<sup>38</sup> states) burns at least 4.88 &times; 10<sup>17</sup> J, about 0.44% of 2024 world electricity (30,856 TWh = 1.11 &times; 10<sup>20</sup> J). Half of AES-256 reaches 1.66 &times; 10<sup>56</sup> J: 1.38 &times; 10<sup>22</sup> years of solar output (1.21 &times; 10<sup>34</sup> J/yr), or <b>nearly a trillion cosmic lifetimes</b> (0.997 trillion, exact 9.97 &times; 10<sup>11</sup>), dwarfing the 3.5 &times; 10<sup>27</sup> J needed to boil Earth's oceans.</p>
@@ -477,7 +477,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <!-- PART 3B: AEAD & NONCE DISASTERS -->
 <section class="band" id="nonces"><div class="wrap two">
 <div>
-<p class="part">Part 3 (continued) &middot; Shattering Packet 3 Without Touching AES</p>
+<p class="part">Part 3 (continued) &middot; Shattering Stage 3 Without Touching AES</p>
 <h2>Authenticated encryption and the catastrophic cost of a reused nonce</h2>
 <p>If AES-256 sits beyond nearly a trillion cosmic lifetimes of solar output, how do sessions break? By tampering with unauthenticated ciphertext or reusing one 96-bit nonce. Flip two bytes in unauthenticated AES-CTR for <code>PAY $00100</code> and the receiver decrypts <code>PAY $99100</code>; CBC padding errors leak plaintext byte by byte. TLS 1.3 mandates Authenticated Encryption with Associated Data (AEAD): AES-GCM (NIST SP 800-38D) or ChaCha20-Poly1305 (RFC 8439).</p>
 <p>Both modes XOR plaintext with a keystream derived from secret key <i>K</i> and public nonce <i>N</i>. Reuse (<i>K</i>, <i>N</i>) on two records and two failures hit immediately. First, the keystream cancels: <i>C</i><sub>1</sub> &oplus; <i>C</i><sub>2</sub> = <i>P</i><sub>1</sub> &oplus; <i>P</i><sub>2</sub>, turning AES into a two-time pad where one guessed prefix peels open the second message.</p>
@@ -493,7 +493,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 </dl>
 </aside>
 <details class="aside"><summary>Production takeaway: ECDSA nonce reuse steals the permanent private key</summary><div>
-<p><b>Reused signing nonces are even worse on Packet 2.</b> Signing two ECDSA messages with the same nonce <i>k</i> lets anyone solve two linear equations for the permanent private key <i>d</i> directly (the 2010 PlayStation 3 root-key break). Avoid this with deterministic nonces (RFC 6979) or <b>Ed25519</b>.</p>
+<p><b>Reused signing nonces are even worse on Stage 2.</b> Signing two ECDSA messages with the same nonce <i>k</i> lets anyone solve two linear equations for the permanent private key <i>d</i> directly (the 2010 PlayStation 3 root-key break). Avoid this with deterministic nonces (RFC 6979) or <b>Ed25519</b>.</p>
 </div></details>
 </div>
 <div class="tool" aria-live="polite">
@@ -523,9 +523,9 @@ aside.sidebar p:last-child{margin-bottom:0}
 <p class="part">Part 4 &middot; The Quantum Threat to Packets 1 and 2</p>
 <h2>Shor's cliff versus Grover's square root</h2>
 <p>Place a fault-tolerant quantum computer on the tapped fiber and it splits TLS in two. Peter Shor (1994) showed a Quantum Fourier Transform finds the period of modular exponentiation (<i>a<sup>x</sup></i> mod <i>N</i>) in polynomial time, collapsing every classical primitive on Packets 1 and 2: RSA, Diffie-Hellman, ECDSA, Ed25519, and X25519 drop to zero long-term security.</p>
-<p>Packet 3 survives. Lov Grover (1996) proved unstructured quantum search still needs O(2<sup>k / 2</sup>) sequential oracle steps, halving key bits. AES-128 falls toward 2<sup>64</sup> serial steps, while AES-256 keeps 128-bit quantum security (and SHA-256 keeps ~128-bit quantum preimage security), far past feasible circuit depth and error-correction limits.</p>
-<div class="eq">Shor (Packet 1 &amp; 2 factoring / ECDLP): O((log N)<sup>3</sup>) &nbsp;&nbsp;|&nbsp;&nbsp; Grover (Packet 3 AES search): O(2<sup>k / 2</sup>)</div>
-<p>Even Shor's hardware bill dropped 20&times;: Craig Gidney and Martin Eker&aring; (2021) estimated 20 million noisy qubits for 8 hours to factor RSA-2048; in May 2025, Gidney cut that under 1 million noisy qubits in under a week. Live authentication holds while today's chips sit in the low thousands of noisy qubits, yet Packet 1 faces <b>harvest now, decrypt later</b> (HNDL) today: recording classical handshakes to unlock later. Click <b>Highlight HNDL risk</b> or <b>Wire footprint</b> below. <span class="flag">active hardware race</span></p>
+<p>Stage 3 survives. Lov Grover (1996) proved unstructured quantum search still needs O(2<sup>k / 2</sup>) sequential oracle steps, halving key bits. AES-128 falls toward 2<sup>64</sup> serial steps, while AES-256 keeps 128-bit quantum security (and SHA-256 keeps ~128-bit quantum preimage security), far past feasible circuit depth and error-correction limits.</p>
+<div class="eq">Shor (Stage 1 &amp; 2 factoring / ECDLP): O((log N)<sup>3</sup>) &nbsp;&nbsp;|&nbsp;&nbsp; Grover (Stage 3 AES search): O(2<sup>k / 2</sup>)</div>
+<p>Even Shor's hardware bill dropped 20&times;: Craig Gidney and Martin Eker&aring; (2021) estimated 20 million noisy qubits for 8 hours to factor RSA-2048; in May 2025, Gidney cut that under 1 million noisy qubits in under a week. Live authentication holds while today's chips sit in the low thousands of noisy qubits, yet Stage 1 faces <b>harvest now, decrypt later</b> (HNDL) today: recording classical handshakes to unlock later. Click <b>Highlight HNDL risk</b> or <b>Wire footprint</b> below. <span class="flag">active hardware race</span></p>
 <aside class="sidebar" aria-label="Key terms">
 <div class="sb-k">Quantum cryptanalysis terms</div>
 <dl>
@@ -556,10 +556,10 @@ aside.sidebar p:last-child{margin-bottom:0}
 <!-- PART 4B: LATTICES & NIST PQC -->
 <section class="band" id="lattices"><div class="wrap two">
 <div>
-<p class="part">Part 4 (continued) &middot; Replacing Packet 1 &amp; Packet 2 Math</p>
+<p class="part">Part 4 (continued) &middot; Replacing Stage 1 &amp; Stage 2 Math</p>
 <h2>Lattices, noisy linear equations, and NIST's post-quantum trio</h2>
 <p>Replacing X25519 and ECDSA needs a problem with no repeating period for Shor. Gaussian elimination solves <b>As</b> = <b>b</b> in milliseconds, yet adding tiny random error <b>e</b> causes elimination to blow up noise exponentially. Oded Regev (2005) proved a <b>quantum reduction</b> from worst-case lattice geometry (GapSVP and SIVP) to average-case Learning With Errors (LWE).</p>
-<p>On August 13, 2024, NIST finalized FIPS 203 (<b>ML-KEM</b>, Packet 1 key encapsulation), FIPS 204 (<b>ML-DSA</b>, Packet 2 signatures), and FIPS 205 (<b>SLH-DSA</b>, stateless hash-based signature fallback). Module lattices over polynomial rings shrink keys from megabytes to 1&ndash;3 KB and run in microseconds.</p>
+<p>On August 13, 2024, NIST finalized FIPS 203 (<b>ML-KEM</b>, Stage 1 key encapsulation), FIPS 204 (<b>ML-DSA</b>, Stage 2 signatures), and FIPS 205 (<b>SLH-DSA</b>, stateless hash-based signature fallback). Module lattices over polynomial rings shrink keys from megabytes to 1&ndash;3 KB and run in microseconds.</p>
 <div class="eq">LWE: b = A &middot; s + e (mod q) &nbsp;&nbsp;|&nbsp;&nbsp; Bad basis: B<sub>bad</sub> = B<sub>good</sub> &middot; U, &nbsp; |det(U)| = 1</div>
 <p>To feel lattice geometry in 2D, inspect the GGH/NTRU trapdoor: the same grid has a near-orthogonal "good" basis and a skewed "bad" basis via unimodular <b>U</b> (|det(<b>U</b>)| = 1). Given noisy target <b>t</b> = <b>v</b> + <b>e</b>, <b>Babai rounding</b> (round(<b>B</b><sup>&minus;1</sup><b>t</b>)) snaps to <b>v</b> in the good basis's near-square cell while the skewed parallelogram misses. ML-KEM and ML-DSA use Module-LWE directly, yet attackers still embed LWE into a lattice and run basis reduction. Drag <b>t</b> below: Lagrange-Gauss untangles 2D instantly, whereas in ML-KEM-768's 768 dimensions, <b>BKZ reduction</b> scales exponentially even on a quantum computer.</p>
 <aside class="sidebar" aria-label="Key terms">
@@ -593,17 +593,17 @@ aside.sidebar p:last-child{margin-bottom:0}
 <p class="part">Part 4 (continued) &middot; Back to the Wire Budget</p>
 <h2>The December 2026 shift, Merkle Tree Certificates, and the full handshake</h2>
 <p>Post-quantum migration carried a 2030 to 2035 timeline until December 2, 2026, when ONCD, NSA, CISA, and nine cloud and AI vendors urged immediate NIST PQC deployment. Separate signal from rumor: the advisory noted no live emergency breaking internet encryption today, and claims of private elliptic-curve breaks remain unsubstantiated. <span class="flag">unverified rumor</span> Faster AI-assisted cryptanalysis paired with Gidney's May 2025 sub-million-qubit paper narrowed the safety margin.</p>
-<p>On December 3, Cloudflare pulled full post-quantum deployment from 2029 to 2027 (Project Quantum Leap), circling back to our opening wire question. Packet 1 confidentiality is already mostly deployed: 73% of human web traffic negotiates hybrid <code>X25519MLKEM768</code> (Server Flight 1 = <b>3,049 B</b>, inside IW10). Packet 2 authentication is the bottleneck: a 3-cert <code>ML-DSA-44</code> chain hits <b>16,214 B</b>, stalling past IW10 and amplifying tail latency (see <a href="/by-the-numbers/queues/">Queues</a>). Replacing intermediate X.509 lattice signatures with hash-based <b>Merkle Tree Certificates</b> brings full post-quantum Flight 1 down to <b>4,858 B</b> (4 MSS), back inside 1 RTT.</p>
+<p>On December 3, Cloudflare pulled full post-quantum deployment from 2029 to 2027 (Project Quantum Leap), circling back to our opening wire question. Stage 1 confidentiality is already mostly deployed: 73% of human web traffic negotiates hybrid <code>X25519MLKEM768</code> (Server Flight 1 = <b>3,077 B</b>, inside IW10). Stage 2 authentication is the bottleneck: a 3-cert <code>ML-DSA-44</code> chain hits <b>16,214 B</b>, stalling past IW10 and amplifying tail latency (see <a href="/by-the-numbers/queues/">Queues</a>). Replacing intermediate X.509 lattice signatures with hash-based <b>Merkle Tree Certificates</b> brings full post-quantum Flight 1 down to <b>4,858 B</b> (4 MSS), back inside 1 RTT.</p>
 <p>Triage splits cleanly between config flips and code audits: turn on hybrid ML-KEM at the edge and VPN layer (Node 24+ / patched 22.20+ with OpenSSL 3.5, Tailscale v1.106), build a Cryptographic Bill of Materials (CBOM) to find static <code>TLS_RSA_WITH_*</code> and hardcoded <code>RS256</code>/<code>ES256</code> verifiers, and leave symmetric <code>HS256</code> and AES-256 alone.</p>
 <aside class="sidebar" aria-label="Key terms">
 <div class="sb-k">Migration terms</div>
 <dl>
-<div class="sb-row"><dt>Hybrid key exchange</dt><dd>Pairs X25519 + ML-KEM-768 on Packet 1 so secrecy holds if either survives.</dd></div>
-<div class="sb-row"><dt>Merkle Tree Certificates</dt><dd>Compact SHA-256 inclusion proofs replacing multi-kilobyte lattice chains on Packet 2 to fit TCP IW10.</dd></div>
+<div class="sb-row"><dt>Hybrid key exchange</dt><dd>Pairs X25519 + ML-KEM-768 on Stage 1 so secrecy holds if either survives.</dd></div>
+<div class="sb-row"><dt>Merkle Tree Certificates</dt><dd>Compact SHA-256 inclusion proofs replacing multi-kilobyte lattice chains on Stage 2 to fit TCP IW10.</dd></div>
 <div class="sb-row"><dt>Crypto-agility &amp; CBOM</dt><dd>Negotiating algorithms via metadata rather than hardcoding them, backed by a full Cryptographic Bill of Materials.</dd></div>
 </dl>
 </aside>
-<p>Zoom back out to our single HTTPS connection crossing the fiber: every math choice lands directly as bytes on the wire and milliseconds on the clock. Elliptic curves shrink Packet 1 twelvefold (384 B to 32 B); hybrid ML-KEM-768 closes HNDL exposure for ~1.1 KB inside 1 RTT; SHA-256 clears the birthday cliff and Shamir polynomials guard the CA root behind Packet 2; Merkle Tree Certificates keep 2027 post-quantum authentication from spilling 16.2 KB past RFC 6928's 14.6 KB IW10; and on Packet 3, AES-256 sits behind an exponential wall where an irreversible bit-erasing counter at Landauer's floor would burn nearly a trillion cosmic lifetimes of solar output. Systems fail when a service reuses one 96-bit nonce, compares a token with <code>==</code>, hardcodes an RSA verifier, or ships a 16 KB certificate chain that stalls mid-ocean.</p>
+<p>Zoom back out to our single HTTPS connection crossing the fiber: every math choice lands directly as bytes on the wire and milliseconds on the clock. Elliptic curves shrink Stage 1 twelvefold (384 B to 32 B); hybrid ML-KEM-768 closes HNDL exposure for ~1.1 KB inside 1 RTT; SHA-256 clears the birthday cliff and Shamir polynomials guard the CA root behind Stage 2; Merkle Tree Certificates keep 2027 post-quantum authentication from spilling 16.2 KB past the example 14.6 KB IW10; and on Stage 3, AES-256 sits behind an exponential wall where an irreversible bit-erasing counter at Landauer's floor would burn nearly a trillion cosmic lifetimes of solar output. Systems fail when a service reuses one 96-bit nonce, compares a token with <code>==</code>, hardcodes an RSA verifier, or ships a 16 KB certificate chain that stalls mid-ocean.</p>
 </div>
 <div class="tool" aria-live="polite">
 <h3>Triage your stack's post-quantum migration order</h3>
@@ -646,7 +646,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="key"><span><i style="background:var(--c3)"></i>TLS Server Flight 1</span><span><i style="background:var(--c1)"></i>Auth / mTLS / VPN delta</span><span><i style="background:var(--c2)"></i>Spills IW10 (+1 RTT)</span><span><i style="background:var(--c6)"></i>MTC fits IW10</span></div>
 <div class="triage-list" id="p9List"></div>
 <div class="ms" id="p9Ms"></div>
-<p class="note">Assumptions: Server Flight 1 matches the Hero calculator (classical 1,961 B, RSA-2048 3,302 B, Hybrid 3,049 B, ML-DSA-44 16,214 B). Client 2-cert mTLS includes the 8 B CertVerify header: 1,170 B (ECDSA) vs 10,732 B (ML-DSA-44). PQ + Merkle Tree Certificates replaces the 3-cert ML-DSA chain (12,456 B) with a ~1,100 B inclusion proof + 2,428 B CertVerify + 1,330 B ServerHello = 4,858 B (4 MSS, inside IW10).</p>
+<p class="note">Assumptions: Server Flight 1 matches the Hero calculator (classical 1,989 B, RSA-2048 3,302 B, Hybrid 3,077 B, ML-DSA-44 16,214 B). Client 2-cert mTLS includes the 8 B CertVerify header: 1,191 B (ECDSA) vs 10,732 B (ML-DSA-44). PQ + Merkle Tree Certificates replaces the 3-cert ML-DSA chain (12,456 B) with a ~1,100 B inclusion proof + 2,428 B CertVerify + 1,330 B ServerHello = 4,858 B (4 MSS, inside IW10).</p>
 </div>
 </div></section>
 
@@ -679,13 +679,13 @@ aside.sidebar p:last-child{margin-bottom:0}
 
 <div class="card pq" data-ok="2">
 <h3>3. Post-quantum TLS and RFC 6928 IW10</h3>
-<p>Switching a TLS 1.3 server from <code>X25519 + ECDSA P-256</code> to <code>X25519MLKEM768 + ECDSA</code> brings Server Flight 1 to 3,049 B. What happens when you also replace a 3-cert ECDSA chain with <code>ML-DSA-44</code>?</p>
+<p>Switching a TLS 1.3 server from <code>X25519 + ECDSA P-256</code> to <code>X25519MLKEM768 + ECDSA</code> brings Server Flight 1 to 3,077 B. What happens when you also replace a 3-cert ECDSA chain with <code>ML-DSA-44</code>?</p>
 <div class="opts">
 <button type="button" data-i="0">Server Flight 1 stays under 5 KB</button>
 <button type="button" data-i="1">Only ClientHello grows</button>
 <button type="button" data-i="2">Server Flight 1 reaches 16.2 KB, spilling past IW10 (+1 RTT)</button>
 </div>
-<div class="ans" hidden><b>Server Flight 1 reaches 16,214 B (12 MSS), exceeding RFC 6928's default 14.6 KB (10 MSS) initial congestion window.</b> Each ML-DSA-44 cert carries a 1,312 B public key plus a 2,420 B signature, plus 2,428 B in CertificateVerify (2,420 B sig + 8 B header). That extra round trip is why Cloudflare and the IETF are pushing compact Merkle Tree Certificates for 2027.</div>
+<div class="ans" hidden><b>Server Flight 1 reaches 16,214 B (12 MSS), exceeding the example 14.6 KB (10 MSS) initial congestion window.</b> Each ML-DSA-44 cert carries a 1,312 B public key plus a 2,420 B signature, plus 2,428 B in CertificateVerify (2,420 B sig + 8 B header). That extra round trip is why Cloudflare and the IETF are pushing compact Merkle Tree Certificates for 2027.</div>
 </div>
 
 <div class="card pq" data-ok="1">
@@ -726,7 +726,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <section class="band" id="next"><div class="wrap">
 <h2>Open questions</h2>
 <div class="q">
-<div class="card"><h3>Can Merkle Tree Certificates ship at internet scale by 2027?</h3><p>Hybrid key exchange (<code>X25519MLKEM768</code>) already protects most modern browser traffic, yet raw ML-DSA certificate chains push TLS 1.3 past RFC 6928's 14.6 KB initial window. Standardizing and deploying Merkle Tree Certificates across CAs, browsers, and middleboxes on a 12-month clock is the hardest protocol rollout since TLS 1.3. <span class="flag">active IETF work</span></p></div>
+<div class="card"><h3>Can Merkle Tree Certificates ship at internet scale by 2027?</h3><p>Hybrid key exchange (<code>X25519MLKEM768</code>) already protects most modern browser traffic, yet raw ML-DSA certificate chains push TLS 1.3 past the example 14.6 KB initial window. Standardizing and deploying Merkle Tree Certificates across CAs, browsers, and middleboxes on a 12-month clock is the hardest protocol rollout since TLS 1.3. <span class="flag">active IETF work</span></p></div>
 <div class="card"><h3>Will AI-assisted cryptanalysis erode structured lattice margins?</h3><p>ML-KEM and ML-DSA gain their kilobyte efficiency from algebraic module structure over polynomial rings. Whether automated theorem provers and AI-guided lattice-reduction search can discover new shortcuts against structured LWE remains an active research question, which is why NIST standardized hash-based SLH-DSA as an independent fallback. <span class="flag">open research</span></p></div>
 <div class="card"><h3>When does fault-tolerant quantum hardware cross 100+ logical qubits?</h3><p>Algorithmic overhead dropped 20&times; between 2021 and 2025, yet running Shor on RSA-2048 still needs roughly a million low-error physical qubits with fast real-time decoding. Bridging the gap from today's small error-corrected demonstrations to utility-scale fault tolerance has no firm public date. <span class="flag">uncertain timeline</span></p></div>
 <div class="card"><h3>How do you migrate cryptographic state embedded in legacy firmware and HSMs?</h3><p>Web CDNs rotate TLS parameters in hours, while hardware security modules, industrial controllers, and long-lived code-signing roots stay deployed for a decade or more. Building a complete Cryptographic Bill of Materials (CBOM) without breaking downstream verifiers remains an unsolved operational slog for most enterprises.</p></div>
@@ -818,9 +818,9 @@ function sciHtml(log10val){
 
 /* ===== HERO: TLS 1.3 HANDSHAKE, RFC 6928 IW10 & 10x SLOW-MOTION FLIGHT ===== */
 const TLS_PROFS=[
-  {name:'Classical (X25519 + ECDSA)', short:'Classical ECDSA', cShare:32, sShare:32, pub:65, sig:64, why:'32 B X25519 shares and 64 B ECDSA signatures keep handshake overhead minimal.'},
+  {name:'Classical (X25519 + ECDSA)', short:'Classical ECDSA', cShare:32, sShare:32, pub:65, sig:71, why:'32 B X25519 shares and estimated 71 B DER signatures keep handshake overhead minimal.'},
   {name:'Legacy (X25519 + RSA-2048)', short:'Legacy RSA-2048', cShare:32, sShare:32, pub:256, sig:256, why:'256 B RSA-2048 keys and signatures enlarge each certificate relative to ECDSA.'},
-  {name:'Hybrid KEM (X25519MLKEM768 + ECDSA)', short:'Hybrid ML-KEM', cShare:1216, sShare:1120, pub:65, sig:64, why:'ML-KEM-768 grows key shares by ~1.1 KB while ECDSA keeps certificate chains compact.'},
+  {name:'Hybrid KEM (X25519MLKEM768 + ECDSA)', short:'Hybrid ML-KEM', cShare:1216, sShare:1120, pub:65, sig:71, why:'ML-KEM-768 grows key shares by ~1.1 KB while ECDSA keeps certificate chains compact.'},
   {name:'Full PQ (X25519MLKEM768 + ML-DSA-44)', short:'PQ ML-DSA-44', cShare:1216, sShare:1120, pub:1312, sig:2420, why:'1,312 B ML-DSA-44 public keys and 2,420 B signatures multiply with every certificate in the chain.'},
   {name:'Full PQ High (X25519MLKEM768 + ML-DSA-65)', short:'PQ ML-DSA-65', cShare:1216, sShare:1120, pub:1952, sig:3309, why:'Category-3 ML-DSA-65 (1,952 B keys, 3,309 B signatures) magnifies chain size rapidly, motivating Merkle Tree Certificates.'}
 ];
@@ -1075,7 +1075,7 @@ function drawHero(){
     [`${fmt(c.ch)} B`,`ClientHello (${chSegs} TCP ${chSegs>1?'segments':'segment'})`],
     [`${fmt(c.sh)} B`,`ServerHello + EE/Finished`],
     [`${fmt(c.certs)} B`,`${nCerts}-cert chain (${fmt(p.pub)} B key + ${fmt(p.sig)} B sig each)`],
-    [`${fmt(c.srv)} B`,`Server Flight 1 (${segs} MSS, ${over?bursts.length+' RTTs (+'+(bursts.length-1)*40+' ms)':'fits 1 RTT'})`]
+    [`${fmt(c.srv)} B`,`Estimated flight (${segs} segments, ${over?bursts.length+' RTTs (+'+(bursts.length-1)*40+' ms)':'fits 1 RTT'})`]
   ]);
   const pctUsed=100*c.srv/iwBytes;
   const freeBytes=Math.max(0,iwBytes-c.srv);
@@ -1083,8 +1083,12 @@ function drawHero(){
   const fitNote=over
     ? `spills past IW${iwSeg} (${(iwBytes/1000).toFixed(1)} KB) by ${fmt(c.srv-iwBytes)} B, stalling ${segs-iwSeg} trailing MSS segments for +${bursts.length-1} RTT`
     : `fits inside IW${iwSeg} (${(iwBytes/1000).toFixed(1)} KB) with ${fmt(freeBytes)} B (${Math.max(0,100-pctUsed).toFixed(1)}%) left for initial application data`;
-  $('hRead').innerHTML=`<b>${p.name}:</b> ${p.why} With ${nCerts} certs and IW${iwSeg}, ${chNote}, while Server Flight 1 = ${fmt(c.sh)} B (ServerHello) + ${fmt(c.certs)} B (${nCerts} certs) + ${fmt(c.cv)} B (CertVerify) = <b>${fmt(c.srv)} bytes</b> (${segs} MSS, ${pctUsed.toFixed(1)}% of IW${iwSeg}): ${fitNote}.`;
-  $('hSwap').textContent=hIdx===3?'Back to Hybrid KEM (3.0 KB)':'Load 16.2 KB spill (ML-DSA-44)';
+  $('hRead').innerHTML=`<b>${p.name}:</b> ${p.why} With ${nCerts} certs and IW${iwSeg}, ${chNote}, while estimated Server Flight 1 = ${fmt(c.sh)} B (ServerHello) + ${fmt(c.certs)} B (${nCerts} certs) + ${fmt(c.cv)} B (CertVerify) = <b>${fmt(c.srv)} bytes</b> (${segs} MSS, ${pctUsed.toFixed(1)}% of IW${iwSeg}): ${fitNote}.`;
+  const room=iwBytes-c.sh-c.cv;
+  const span=p.pub===65?nCerts+1:0;
+  $('hRead').append(room>=0?` This window leaves ${fmt(room)} B for the chain.`:' Even the other messages exceed this window.');
+  if(span)$('hRead').append(` With 70–72 B signatures, the flight ranges from ${fmt(c.srv-span)} to ${fmt(c.srv+span)} B at fixed framing.`);
+  $('hSwap').textContent=hIdx===3?'Back to Hybrid KEM (3.1 KB)':'Load 16.2 KB spill (ML-DSA-44)';
   stopFlight(true);
 }
 $('hProfs').addEventListener('click',e=>{
@@ -1963,7 +1967,7 @@ function drawP9(){
     items.push({cls:'now',t:'1. Upgrade TLS runtime immediately (OpenSSL 3.5+ / Node 24+ or patched 22.20+)',d:'Legacy OpenSSL 1.1 and EOL Node 18 cannot negotiate X25519MLKEM768. Put a modern CDN or reverse proxy in front of public ingress this week, then retire old TLS libraries.'});
   }else if(tls==='self'){
     urg+=2;
-    items.push({cls:'now',t:'1. Enable hybrid X25519MLKEM768 on ingress proxies (free win)',d:'Modern OpenSSL 3.5+, Go 1.24+, and BoringSSL support hybrid key exchange as a config toggle. Server Flight 1 stays at 3,049 B, well inside RFC 6928 IW10.'});
+    items.push({cls:'now',t:'1. Enable hybrid X25519MLKEM768 on ingress proxies (free win)',d:'Modern OpenSSL 3.5+, Go 1.24+, and BoringSSL support hybrid key exchange as a config toggle. Server Flight 1 stays at 3,077 B, well inside RFC 6928 IW10.'});
   }else{
     items.push({cls:'safe',t:'Edge TLS key exchange already covered',d:'Modern CDNs (Cloudflare, Vercel) and Node 24+ (or patched Node 22.20+) negotiate X25519MLKEM768 by default. Verify outbound HTTP clients negotiate hybrid groups too.'});
   }
@@ -2003,12 +2007,12 @@ function drawP9(){
   $('p9Tag').textContent=`${nowCnt} immediate, ${planCnt} planned, ${safeCnt} already safe`;
 
   // Wire-overhead migration budget SVG driven by exact FIPS 203/204 byte counts
-  // Consistently includes the 8-byte CertificateVerify framing header (1,170 B ECDSA & 10,732 B ML-DSA-44 2-cert mTLS)
+  // Consistently includes the 8-byte CertificateVerify framing header (1,191 B ECDSA & 10,732 B ML-DSA-44 2-cert mTLS)
   const tlsBase=tls==='legacy'?tlsCalc(TLS_PROFS[1],3).srv:tlsCalc(TLS_PROFS[0],3).srv;
   const tlsHyb=tlsCalc(TLS_PROFS[2],3).srv;
   const tlsPq=tlsCalc(TLS_PROFS[3],3).srv;
   const tlsMtc=tlsCalc(TLS_PROFS[3],0).sh+1100+tlsCalc(TLS_PROFS[3],0).cv; // 1,330 + 1,100 MTC proof + 2,428 CertVerify = 4,858 B
-  const mtlsEcdsa=2*(420+TLS_PROFS[0].pub+TLS_PROFS[0].sig)+8+TLS_PROFS[0].sig; // 1,170 B
+  const mtlsEcdsa=2*(420+TLS_PROFS[0].pub+TLS_PROFS[0].sig)+8+TLS_PROFS[0].sig; // 1,191 B
   const mtlsPq=2*(420+TLS_PROFS[3].pub+TLS_PROFS[3].sig)+8+TLS_PROFS[3].sig;    // 10,732 B
   const mtlsMtc=1100+8+TLS_PROFS[3].sig;                                        // 3,528 B
   const authBase=auth==='sym'?32:auth==='jwt'?64:mtlsEcdsa;

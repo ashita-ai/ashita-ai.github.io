@@ -73,7 +73,7 @@ section.alt{background:var(--card)}
 .stat.hot{border-top-color:var(--c2)}
 .stat.ai{border-top-color:var(--c4)}
 .stat.em{border-top-color:var(--c3)}
-.stat b{display:block;font:600 clamp(19px,2.2vw,24px)/1.15 var(--mono);white-space:nowrap}
+.stat b{display:block;font:600 clamp(19px,2.2vw,24px)/1.15 var(--mono);white-space:normal;overflow-wrap:anywhere}
 .stat span{display:block;font-size:13.5px;line-height:1.45;color:var(--muted);margin-top:4px}
 /* Bus Telemetry Hero Band */
 .bus-hero{background:linear-gradient(180deg,#0f111a 0%,#171a2b 100%);color:#e8eaf6;padding:26px max(5vw,16px) 24px;border-block:1px solid #282d4a}
@@ -239,7 +239,8 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
   <div class="htop">
     <div>
       <h1>Data by the Numbers: Why the Same 10 GB Costs $240 or 49 Cents to Read</h1>
-      <p class="deck">Scan the same 10 GB on Amazon S3 200 times a day for 30 days (<code>6,000</code> scans/month). Stored as 100,000 tiny 100 KB files, those scans fire <code>600,132,000</code> S3 GET requests and cost <b>$240.05/mo</b>. Compacted into 100 files of 100 MB each, the exact same 10 GB drops to <code>1,218,000</code> requests and <b>$0.49/mo</b>: a <b>490&times;</b> bill cliff on identical bytes. One physical rule connects every part below: storing bytes is cheap and arithmetic is nearly free, while moving bytes across request boundaries, disk formats, networks, and cloud borders creates every bottleneck in data engineering.</p>
+      <p class="deck">Scan 10 GB on Amazon S3 200 times a day for 30 days. With 100,000 tiny files, our example makes 600,132,000 GET requests and costs <b>$240.05</b> in request fees. Compact the data into 100 files of 100 MB each and the same scans make 1,218,000 requests for <b>$0.49</b>. Would you pay $1 to rewrite the files?</p>
+  <p class="deck">Now try a cold archive. At two scans a month, a $1 rewrite takes about 13 months to pay for itself in GET savings. If the archive expires in a year, leave it alone.</p>
     </div>
     <div class="stats">
       <div class="stat hot"><b>$240.05 vs. $0.49</b><span>Monthly S3 GET bill on the same 10 GB: 600,132,000 vs. 1,218,000 GETs across 6,000 scans</span></div>
@@ -301,7 +302,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
   <ul>
     <li><b>100,000 tiny 100 KB files:</b> Each scan issues <code>100,000</code> data GETs plus <code>22</code> Iceberg manifest GETs (<code>100,022</code> GETs/scan). Across 6,000 scans, that fires <b>600,132,000 S3 GET requests</b> costing <b>$240.05/month</b>: an API bill <b>1,044&times; larger than storage</b>.</li>
     <li><b>100 compacted 100 MB files:</b> Each scan issues <code>200</code> GETs (Parquet footer + column-chunk range read per file) plus <code>3</code> manifest GETs (<code>203</code> GETs/scan). Across 6,000 scans, requests drop to <b>1,218,000 GETs</b> and <b>$0.49/month</b>: a <b>490&times; bill drop</b> (493&times; unrounded) on the exact same 10 GB.</li>
-    <li><b>Throughput vs. request count:</b> Even at AWS&rsquo;s <code>11,000 GET/s</code> single-prefix baseline, opening 100,022 objects adds <b>9.1 seconds</b> of pure request overhead on top of 4.0 seconds of transfer (<b>13.1 s</b> total vs. <b>4.0 s</b> compacted). Under modest client concurrency (<code>1,000 GET/s</code>), scan time stretches to <b>104 seconds</b>. Yet scaling prefixes to 50,000 GET/s never saves a penny on the <b>$240.05</b> bill, because S3 bills per request.</li>
+    <li><b>What if requests and transfers overlap?</b> At 11,000 GET/s, 100,022 requests take 9.1 seconds of request capacity. Moving 10 GB takes 4.0 seconds at 2.5 GB/s. Do those jobs in sequence and you get 13.1 seconds. Overlap them perfectly and the slower one sets the pace at 9.1 seconds. Both estimates give the same GET bill. Measure actual scan times with your client and concurrency.</li>
   </ul>
   <div class="eq">GET bill ($) = Requests &times; $0.0004 &divide; 1,000 &nbsp; | &nbsp; Break-even scans = &lceil;Rewrite $ &divide; GET saving / scan&rceil;</div>
   <p>Compacting is not free, either: a Spark, DuckDB, or Trino rewrite job burns compute and S3 PUTs to merge files. On 10 GB of 100 KB files, compacting to 100 MB saves <code>99,819</code> GETs per full scan, or <b>$0.0399 per scan (~$0.04/scan)</b>. If one rewrite costs <b>$1.00</b>, the break-even is <code>&lceil;$1.00 / $0.03993&rceil; = 26 full scans</code> on GET savings alone. A hot partition scanned 200 times/day pays back compaction in <b>3.1 hours</b>. A cold archival partition scanned <b>2 times/month</b> takes <b>13.0 months</b> to break even and only spends $0.08/month in GETs: skip compaction and leave it alone.</p>
@@ -330,7 +331,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
     <span class="mono">600,132,000 GETs &times; $0.0004 / 1,000 = $240.05/mo</span>
   </div>
   <div class="fig t"><svg id="lSvg" role="img" aria-label="Log-log chart showing query scan time and monthly S3 GET API cost dropping sharply as average Parquet file size increases from 10 KB to 1 GB"></svg></div>
-  <div class="leg"><span><i style="background:var(--c2)"></i>Query scan time (s)</span><span><i style="background:var(--c1)"></i>Monthly S3 GET cost ($)</span><span><i style="background:var(--c3)"></i>64&ndash;256 MB sweet spot</span></div>
+  <div class="leg"><span><i style="background:var(--c2)"></i>Serialized scan estimate (s)</span><span><i style="background:var(--c1)"></i>Monthly S3 GET cost ($)</span><span><i style="background:var(--c3)"></i>64&ndash;256 MB sweet spot</span></div>
   <div class="ctl"><label for="lGb">Partition scanned (GB)</label><input id="lGb" type="range" min="1" max="500" step="1" value="10"><output id="lGbO">10 GB</output></div>
   <div class="ctl"><label for="lFile">Avg file size (log)</label><input id="lFile" type="range" min="1" max="6" step="0.25" value="2"><output id="lFileO">100 KB</output></div>
   <div class="ctl"><label for="lScans">Full scans / month</label><input id="lScans" type="range" min="0" max="16" step="1" value="13"><output id="lScansO">6,000 /mo</output></div>
@@ -1034,7 +1035,9 @@ function drawLake(){
     ['GET vs. storage',fmtDollar(m.getCostMo)+' vs. $'+m.storCostMo.toFixed(2)],
     ['GET saving / scan',savingPerScan>0?fmtScanDollar(savingPerScan):'$0.00 (at target)'],
     ['Break-even scans',breakEvenScans!==null?fmt(breakEvenScans)+' scans':'At target'],
-    ['Scan wall time',(m.totalSec<10?m.totalSec.toFixed(2):fmt(m.totalSec,1))+' s (vs. '+target.totalSec.toFixed(1)+' s)']
+    ['Request and transfer times',m.openSec.toFixed(2)+' s and '+m.xferSec.toFixed(2)+' s'],
+    ['Ideal overlap',Math.max(m.openSec,m.xferSec).toFixed(2)+' s (vs. '+Math.max(target.openSec,target.xferSec).toFixed(2)+' s)'],
+    ['Serialized estimate',(m.totalSec<10?m.totalSec.toFixed(2):fmt(m.totalSec,1))+' s (vs. '+target.totalSec.toFixed(1)+' s)']
   ]);
 
   const c=chart(lSvg,{
