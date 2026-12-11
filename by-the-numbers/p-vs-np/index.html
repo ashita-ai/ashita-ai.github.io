@@ -212,6 +212,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 @media print{.toc{display:none}.band{break-inside:auto;padding-block:16px}.tool,.card{break-inside:avoid}}
 </style>
+<link rel="stylesheet" href="../guide.css">
 </head>
 <body>
 <header class="gutter"><div class="site-nav">
@@ -233,9 +234,8 @@ aside.sidebar p:last-child{margin-bottom:0}
 <h1>P vs NP by the Numbers</h1>
 </div>
 <div>
-<p class="deck">In March 1956 Kurt Gödel wrote to John von Neumann with a strange question: could a machine find a mathematical proof roughly as fast as it could check one? Von Neumann never answered. Seventy years later the question has a name, a million-dollar prize and no answer, and you meet it every time a scheduler decides which server gets the next workload.</p>
-<p class="deck">Three jobs each need 60% of a server. Add them up and you get 1.8 servers. Round up and you still come up short. No two jobs fit together, so even the best scheduler needs three. Before you blame the algorithm for missing a target by 50%, ask whether the target was possible.</p>
-<p class="deck">In one dimension, a polynomial-time algorithm that always uses strictly less than 1.5 times the optimum would imply P = NP. That leaves room for much tighter guarantees on large packings with a small additive allowance. Give each job both CPU and memory requirements and the guarantees change again.</p>
+<p class="deck">Three jobs each need 60% of a server. Add them up and you get 1.8 servers. Round up to two and you still come up short. Can a scheduler do better than three?</p>
+<p class="deck"><a href="#try-offline">Pack the three jobs</a>, then shrink one to 40%. Watch what happens to the optimum even though the rounded estimate stays at two.</p>
 </div>
 <div class="stats">
 <div><b>8 × 10<sup>67</sup></b><span>Orderings of a shuffled deck, 52!. Shuffle once a second since the Big Bang and you have tried 1 in 10<sup>50</sup> of them.</span></div>
@@ -274,6 +274,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div>
 <p class="part">Part 1 · Combinatorial explosion</p>
 <h2>Some problems get harder slowly. Some explode.</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-explode">Race exponential and factorial growth</a></div>
 <p>In 1954 three mathematicians at the RAND Corporation, George Dantzig, Ray Fulkerson and Selmer Johnson, solved a 49-city tour of the United States, one city in each of the 48 states plus Washington, D.C., with a linear program (optimizing a score over linear inequalities) worked largely by hand, and proved that nobody could find a shorter one. What they did not do was check every route. Nobody could, then or now, and the reason is the first number on this page.</p>
 <p>Count the ways to visit <i>n</i> cities and come home. Pick a starting city; the next stop has <i>n</i> − 1 choices, the one after <i>n</i> − 2, and so on, and each loop can be driven in either direction, so there are (<i>n</i> − 1)!/2 distinct tours. Fifteen cities give 43,589,145,600 of them. A laptop core checking a billion tours a second gets through that in 44 seconds, which feels fine.</p>
 <p>Add five cities and the count grows 1.4 million times, to 6.1 × 10<sup>16</sup>; the same core now needs 1.9 years. At thirty cities it is 4.4 × 10<sup>30</sup> tours, and the core would need about 10,000 times the age of the universe. Buying the fastest machine on the planet does not rescue you. LineShine, at the top of November's TOP500 list, runs 2.2 × 10<sup>18</sup> floating-point operations a second. Even if one operation checked a whole tour, which is generous by a factor of a hundred or so, thirty cities would take it about 64,000 years.</p>
@@ -290,7 +291,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <p>Call an algorithm polynomial if its running time is at most some fixed power of the input size, <i>n</i><sup>2</sup> or <i>n</i><sup>3</sup> or even <i>n</i><sup>10</sup>. Exponential means a fixed number raised to the input size, like 2<sup><i>n</i></sup>. The economist's version: a polynomial is simple interest on the size of your problem, an exponential is compound interest. Compound interest at any positive rate eventually beats simple interest at any rate. The line is drawn at polynomial, rather than at "fast", because it survives changes of hardware and programming language: anything polynomial on one reasonable machine is polynomial on all of them.</p>
 </div></details>
 </div>
-<div class="tool" aria-live="polite">
+<div id="try-explode" class="tool" aria-live="polite">
 <h3>The growth race: pick n and watch each count</h3>
 <div class="ctl"><label for="p1N">n (items or cities)</label><input type="range" id="p1N" min="5" max="35" step="1" value="20"><output id="p1NO">20</output></div>
 <div class="pre" id="p1Hw">
@@ -309,6 +310,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 </div>
 <div class="ms" id="p1Ms"></div>
 <p class="note"><b>Toy assumptions:</b> one check per tour or subset per tick, no cleverness. Age of the universe 13.8 billion years (4.4 × 10<sup>17</sup> s). Counts are computed with logarithms, so they stay exact to 3 figures past 10<sup>300</sup>.</p>
+<a class="experiment-back" href="#explode">Read the explanation</a>
 </div>
 </div></section>
 
@@ -317,6 +319,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div>
 <p class="part">Part 2 · Easy to check, hard to find</p>
 <h2>Checking a Sudoku takes 243 glances. Finding one is another matter.</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-check">Check a proposed solution</a></div>
 <p>Gödel's letter, dated 20 March 1956, came to light only around 1989. In it he imagines a machine that, given a statement and a number <i>n</i>, decides whether the statement has a proof of length <i>n</i>. Checking a proposed proof is mechanical. The question was how fast the machine could <i>find</i> one, and he noted that if the time grew only like <i>n</i> or <i>n</i><sup>2</sup>, the mental work of a mathematician on yes-or-no questions "could be completely replaced by a machine".</p>
 <p>The question got its modern form fifteen years later, twice. Stephen Cook presented "The complexity of theorem-proving procedures" at the STOC conference in May 1971. Leonid Levin reached the same idea independently and published a two-page paper in 1973. In between, Richard Karp showed in 1972 that 21 everyday problems, from scheduling to graph coloring, were all equally hard in a precise sense. That paper is why a scheduler author should care.</p>
 <p>Here is the idea in plain words. <b>P</b> is the set of yes-or-no questions a computer can answer in polynomial time. <b>NP</b> is the set where, if the answer is yes, there is a short certificate you can check in polynomial time: a filled-in Sudoku, a proposed tour under some length, a placement of workloads that fits. The N stands for <i>nondeterministic</i>, not "non-polynomial": picture a machine that guesses a certificate and verifies it fast. To fit optimization questions like "fewest bins" or "shortest tour" into NP, you turn them into yes-or-no thresholds: "do these items fit into at most <i>k</i> bins?" Every problem in P is in NP, because you can ignore the certificate and solve it. The open question is whether the reverse holds: whether every problem whose answer is easy to check is also easy to solve.</p>
@@ -333,7 +336,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 </div></details>
 <p>The tool shows the asymmetry. Fill in the grid and the page checks you instantly, because a full grid needs only 27 rows, columns and boxes each glanced at nine times. Leave cells empty and count what a naive search faces: nine choices per empty cell, multiplied.</p>
 </div>
-<div class="tool" aria-live="polite">
+<div id="try-check" class="tool" aria-live="polite">
 <h3>Fill it in; the page checks as you type</h3>
 <div class="pre" id="p2Pre">
   <button type="button" data-puz="std" aria-pressed="true">Standard (51 empty)</button>
@@ -345,6 +348,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="sgrid" id="p2Grid" role="grid" aria-label="Interactive 9 by 9 Sudoku board"></div>
 <div class="ms" id="p2Ms"></div>
 <p class="note"><b>Toy assumptions:</b> "blind search" tries every digit in every empty cell; "pencil marks" removes digits already used in the same row, column or box, once, without chaining. For scale, Bertram Felgenhauer and Frazer Jarvis counted all valid completed grids in 2005: 6,670,903,752,021,072,936,960, about 6.7 × 10<sup>21</sup>. Part 7 solves both puzzles with a SAT solver.</p>
+<a class="experiment-back" href="#check">Read the explanation</a>
 </div>
 </div></section>
 
@@ -353,6 +357,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div>
 <p class="part">Part 3 · Reductions and NP-completeness</p>
 <h2>Solve one, solve them all: the translation trick</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-reduce">Turn a partition into a packing problem</a></div>
 <p>Cook's insight was that one problem, Boolean satisfiability or SAT, sits underneath everything in NP. Give SAT a formula made of variables joined by AND, OR and NOT, and ask whether some true-false setting makes it true. Cook showed, and Levin independently, that any NP problem can be rewritten as a SAT formula in polynomial time, so a fast SAT solver would be a fast solver for all of NP. A problem with that property is called NP-complete. Karp's 21 were the first crowd through the door; Michael Garey and David Johnson's 1979 book <i>Computers and Intractability</i> catalogued over 300 more, and it is still on the shelf of anyone who writes schedulers.</p>
 <p>The tool of the trade is the <b>reduction</b>: a fast translation from problem A into problem B that preserves the answer. If you can translate any instance of a known hard problem A into B in polynomial time, then B must be at least as hard as A, because a fast solver for B would immediately solve A too. Bin packing makes a clean example. Partition asks whether a list of numbers can be split into two halves with equal sums. Treat the numbers as item sizes and half the total as the bin capacity. The items fit into two bins exactly when the split exists.</p>
 <p>That two-line translation does a lot of work. Suppose some fast algorithm promised to use fewer than 3/2 of the optimal number of bins. On a translated Partition instance the optimum is 2 when the split exists, and the promise forces the algorithm to answer 2, since 3 would already be 3/2 of 2. When the split doesn't exist, it must answer 3 or more. So the algorithm would decide Partition, an NP-complete problem, and P would equal NP. Hence the 3/2 barrier in the hero: not a limit anyone has failed to beat, but one nobody can beat without collapsing the whole question.</p>
@@ -370,7 +375,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <p>Write A ≤<sub>p</sub> B when there is a polynomial-time function <i>f</i> with <i>x</i> ∈ A exactly when <i>f</i>(<i>x</i>) ∈ B. Like a currency converter, <i>f</i> lets you spend B's solver on A's problems, at a fixed and modest fee. NP-hard means every NP problem converts into yours; NP-complete means NP-hard and in NP yourself. Approximation ratio: an algorithm has absolute ratio <i>r</i> if it never uses more than <i>r</i> × OPT bins, and asymptotic ratio <i>r</i> if the guarantee holds up to lower-order terms once OPT is large. The 3/2 barrier is about the absolute ratio; asymptotically, Part 4 shows you can get as close to 1 as you like.</p>
 </div></details>
 </div>
-<div class="tool" aria-live="polite">
+<div id="try-reduce" class="tool" aria-live="polite">
 <h3>Partition becomes a 2-bin packing</h3>
 <label for="p3In" style="display:block;font-size:14.5px;margin-bottom:4px">Numbers, separated by commas</label>
 <input type="text" id="p3In" value="11, 7, 5, 4, 3" autocomplete="off">
@@ -382,6 +387,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="ms" id="p3Ms"></div>
 <div class="fig short"><svg id="p3Svg" viewBox="0 0 560 185" role="img" aria-label="Two-bin packing diagram illustrating Partition reduction"></svg></div>
 <p class="note"><b>How to read it:</b> each number is an item, scaled to the bin. The page finds a split, or proves none exists, with the subset-sum table, then draws the packing. A green bin is filled exactly; with no split, whatever goes into two bins overflows one of them. <b>Toy assumptions:</b> positive integers; the table is capped at 2 million columns, which the big-number example blows past on purpose.</p>
+<a class="experiment-back" href="#reduce">Read the explanation</a>
 </div>
 </div></section>
 
@@ -390,6 +396,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div>
 <p class="part">Part 4 · Bin packing, offline</p>
 <h2>Greedy rules, and the 34 years it took to prove how greedy</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-offline">Pack jobs on servers and compare greedy algorithms</a></div>
 <p>In 1973 David S. Johnson finished his MIT thesis, <i>Near-optimal bin packing algorithms</i>. Six years later he would co-write the NP-completeness catalogue with Garey. The thesis did something more modest and more useful: it took the rules that warehouse clerks and operating systems already used and proved how badly each could do.</p>
 <p>Start with the floor. However clever the packing, it needs at least the total size of the items divided by the bin capacity, rounded up. Call that the <b>lower bound</b>. With CPU alone, a fleet carrying 900 cores of requests on 64-core hosts needs at least 15 hosts. Every rule below is measured against the true optimum, which can sit above the lower bound but never below it.</p>
 <p>Three simple greedy rules mark out the spectrum. <b>Next Fit</b> keeps one bin open and starts a new one whenever the next item doesn't fit, using at most 2 × OPT − 1 bins. <b>First Fit</b> (first open bin with room) and <b>Best Fit</b> (fullest open bin with room) both stay within ⌊1.7 × OPT⌋ bins. Sorting largest-first helps most: <b>First Fit Decreasing</b> (FFD) puts awkward pieces in while there is still room to work around them, never exceeding 11/9 × OPT + 6/9 bins.</p>
@@ -410,28 +417,31 @@ aside.sidebar p:last-child{margin-bottom:0}
 <p>Anyone who has loaded a van knows the rule: sofa and wardrobe first, boxes after, cushions in the gaps. Big items can't share a bin with each other, so their bins are fixed early; small items are flexible and fill what is left. FFD's worst case, 11/9, needs a carefully balanced mix of items just over 1/2, just over 1/4 and just under 1/4 of a bin, so that the greedy order fills bins to three-quarters and leaves gaps one sliver too small. The preset below is that mix with 30 items.</p>
 </div></details>
 </div>
-<div class="tool" aria-live="polite">
-<h3>Packing playground: drag items, compare rules with the exact optimum</h3>
+<div id="try-offline" class="tool" aria-live="polite">
+<h3>Which packing rule uses the fewest bins?</h3>
 <div class="pre" id="p4Pre">
-  <button type="button" data-p4="rand" aria-pressed="true">Random 18</button>
+  <button type="button" data-p4="three" aria-pressed="true">Three jobs at 60%</button>
+  <button type="button" data-p4="smaller" aria-pressed="false">Two at 60%, one at 40%</button>
+  <button type="button" data-p4="rand" aria-pressed="false">Random jobs</button>
   <button type="button" data-p4="ffd119" aria-pressed="false">FFD 11/9 worst case (30 items)</button>
   <button type="button" data-p4="nftrap" aria-pressed="false">Next Fit trap</button>
   <button type="button" id="p4Roll">New random set</button>
 </div>
 <div class="ctl"><label for="p4Cnt">Items (random sets)</label><input type="range" id="p4Cnt" min="8" max="28" step="1" value="18"><output id="p4CntO">18</output></div>
-<p class="sub">Items in arrival order, bin capacity 100. Drag a bar vertically to resize it; focus and press arrow keys to nudge.</p>
+<p class="sub">Each bin is a server with 100 units of capacity. The bars show jobs in arrival order. Drag a bar vertically or use its arrow keys to change the size.</p>
 <div class="bar-ed" id="p4Ed" aria-label="Interactive item size bars"></div>
-<div class="res"><span class="big" id="p4Big">+0</span><span class="tag" id="p4Tag">bins wasted by the worst rule, against the optimum</span></div>
+<div class="res"><span class="big" id="p4Big">3 servers</span><span class="tag" id="p4Tag">Minimum needed. Total size alone suggests 2.</span></div>
 <div class="ms" id="p4Ms"></div>
-<div class="fig tall"><svg id="p4Svg" viewBox="0 0 560 275" role="img" aria-label="Stacked bin packing comparison for Next Fit, First Fit, Best Fit, First Fit Decreasing, and exact optimum"></svg></div>
+<div class="fig tall"><svg id="p4Svg" viewBox="0 0 560 275" role="img" aria-label="Stacked bin packing comparison for Next Fit, First Fit, Best Fit, First Fit Decreasing, and the best known packing"></svg></div>
 <div class="key">
   <span><i style="background:var(--c2)"></i>Next Fit</span>
   <span><i style="background:var(--c4)"></i>First Fit</span>
   <span><i style="background:var(--c5)"></i>Best Fit</span>
   <span><i style="background:var(--c1)"></i>FFD</span>
-  <span><i style="background:var(--c3)"></i>Exact OPT</span>
+  <span><i style="background:var(--c3)"></i>Best packing found</span>
 </div>
-<p class="note"><b>Toy assumptions:</b> integer sizes, one dimension. The exact optimum comes from a branch-and-bound search with dead-space pruning, capped at 37 items and 400,000 search nodes so the page stays snappy; past the cap it reports the bracket it proved. Each rule keeps one color everywhere on the page. Random runs are seeded.</p>
+<p class="note"><b>Toy assumptions:</b> integer sizes, one dimension. The exact optimum comes from a branch-and-bound search with dead-space pruning, capped at 37 items and 400,000 search nodes so the page stays snappy; if the search stops early, compare the lower bound with the best packing found so far. Each rule keeps one color everywhere on the page. Random runs are seeded.</p>
+<a class="experiment-back" href="#offline">Read the explanation</a>
 </div>
 </div></section>
 
@@ -440,6 +450,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div>
 <p class="part">Part 5 · Bin packing, online</p>
 <h2>When items arrive one at a time, an adversary is always waiting</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-online">Place jobs without knowing what arrives next</a></div>
 <p>A scheduler doesn't get the whole list. Workloads arrive one at a time, each must be placed before the next shows up, and moving one later costs a live migration, a drained connection pool and someone's pager. That is <b>online</b> bin packing, and in 1980 Andrew Yao proved that it is fundamentally worse than the offline kind: no online rule, however clever, can promise better than 1.5 × OPT on long inputs.</p>
 <p>The argument is a game against an adversary who watches your choices. Send a batch of small items. If you pack them tightly, send items just over half a bin, none of which can join them, and you've wasted the room you didn't save. If you leave room, stop the sequence there, and you've opened too many bins. Later authors refined the trap with three batches, of items just over 1/7, 1/3 and 1/2 of a bin. The best lower bound today, from János Balogh, József Békési, György Dósa, Leah Epstein and Asaf Levin (published in 2021), is just above 1.54278.</p>
 <p>The best online algorithm known, their Advanced Harmonic of 2018, guarantees at most 1.57829. So after more than 45 years the true answer is trapped in a gap of 0.035, and nobody knows where in it. First Fit, which any of us would write in an afternoon, achieves 1.7, and Dósa and Sgall showed in 2013 that this is tight even for small instances: the preset below makes it use 17 bins where 10 suffice. Harmonic, from C. C. Lee and D. T. Lee in 1985, sorts items into size classes and packs each class separately with only a fixed number of bins open; it approaches 1.691, and no algorithm with a bounded number of open bins can do better.</p>
@@ -456,7 +467,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <p>An online algorithm <i>A</i> is <i>c</i>-competitive if <i>A</i>(<i>I</i>) ≤ <i>c</i> × OPT(<i>I</i>) + <i>k</i> for every input sequence <i>I</i>, where OPT is the offline optimum that sees the whole sequence in advance and <i>k</i> is a constant. It is a worst-case regret bound: whatever the future brings, you will never regret your choices by more than a factor <i>c</i>. Economists will recognize it as a minimax criterion, not an expected-value one, which is why it is pessimistic about sequences that never happen.</p>
 </div></details>
 </div>
-<div class="tool" aria-live="polite">
+<div id="try-online" class="tool" aria-live="polite">
 <h3>Adversary mode: the page feeds the sequence that hurts your rule most</h3>
 <div class="pre" id="p5Rule">
   <button type="button" data-r="ff" aria-pressed="true">First Fit</button>
@@ -475,6 +486,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="ms" id="p5Ms"></div>
 <div class="fig tall"><svg id="p5Svg" viewBox="0 0 560 250" role="img" aria-label="Online bin packing bins filling item by item under adversarial or random arrivals"></svg></div>
 <p class="note"><b>Toy assumptions:</b> worst sequences are the published ones for each rule: alternating halves and slivers for Next Fit (16 vs 9); the capacity-101 instance with 7 items of 6, 7 of 10, 3 of 16, 10 of 34 and 10 of 51 for First Fit and Best Fit (17 vs 10); growing thirds of 1/7, 1/3 and 1/2 for Harmonic, which reach 5/3 here (1.691 needs much smaller pieces). Optimum for each prefix by the exact solver. Random arrivals are seeded, sizes 5 to 60 of 100.</p>
+<a class="experiment-back" href="#online">Read the explanation</a>
 </div>
 </div></section>
 
@@ -483,6 +495,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div>
 <p class="part">Part 6 · Servers are many-dimensional bins</p>
 <h2>A host with idle CPU and no memory left is a full host</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-servers">Pack CPU and memory on servers</a></div>
 <p>In April 2015 Abhishek Verma, John Wilkes and four Google colleagues published the first detailed account of Borg, the company's cluster manager for more than a decade. Buried in its evaluation are numbers anyone who runs a fleet should know. Packing every machine as tightly as possible, which the paper calls best fit, hurt bursty jobs that had underestimated their needs; spreading load, worst fit, left every machine a little empty and fragmented. Borg settled on a hybrid whose main job is to reduce <b>stranded</b> resources, capacity that sits free because another resource on the same machine is used up. It packed 3 to 5% better than best fit.</p>
 <p>Stranding is what makes servers harder than the bins in Parts 4 and 5. A workload needs CPU and memory at once, plus disk and network, so each host is a bin with several walls, and an item fits only if it clears every one. This is <b>vector bin packing</b>, and it is harder still: already with two resources there is no asymptotic approximation scheme unless P = NP. Gerhard Woeginger claimed this result in 1997. <a href="https://arxiv.org/abs/2104.13362">Arka Ray</a> identified a gap in the argument and supplied a revised proof.</p>
 <p>The useful habit is to think in dominant resources. A job asking for 16 of 64 cores and 32 of 256 GiB is CPU-heavy: a quarter of the CPU against an eighth of the memory. Placing it on a host whose free space has the same shape strands little; placing it on a host that is short of CPU strands memory. Ali Ghodsi and colleagues used the dominant share to divide clusters fairly in 2011, and the Tetris scheduler of 2014 used the same shape-matching idea to pack. The Kubernetes scheduler exposes the choice as a setting: its NodeResourcesFit plugin scores nodes with LeastAllocated by default, which spreads, or with MostAllocated or RequestedToCapacityRatio, which pack.</p>
@@ -498,7 +511,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 </dl>
 </aside>
 </div>
-<div class="tool" aria-live="polite">
+<div id="try-servers" class="tool" aria-live="polite">
 <h3>Cluster simulator: same arrivals, five placement policies</h3>
 <div class="pre" id="p6Pol">
   <button type="button" data-p6="least" aria-pressed="false">LeastAllocated</button>
@@ -531,6 +544,7 @@ aside.sidebar p:last-child{margin-bottom:0}
   <span><i class="ln" style="background:var(--c2)"></i>worst-host delay (right scale)</span>
 </div>
 <p class="note"><b>Toy assumptions:</b> 40 hosts of 64 cores and 256 GiB, simulated over 300 s (steady-state metrics averaged over the final 180 s). Workloads arrive at random and live an average of 60 s; requests span balanced (4 GiB per core), CPU-heavy (1 GiB per core) or memory-heavy (14 to 22 GiB per core). A workload uses 35 to 85% of the CPU it requests. Stranded: free cores on a host with under 8 GiB left, and free memory on a host with under 1 core left. The delay treats each host's CPU as one queue at its actual use, as in Queues' formula, clamping utilization ρ at 0.98 (49× cap) and tracking the worst-loaded active host across the ≤40-host cluster; real multi-core hosts sit lower on the curve but have the same hockey stick. FFD rebalance repacks everything every 120 s, largest dominant share first, rolling back to the prior placement if greedy repacking cannot fit every active workload. Dominant-resource fit places each workload where the shape of the free space best matches its own, preferring hosts already in use. Vendor-neutral, seeded.</p>
+<a class="experiment-back" href="#servers">Read the explanation</a>
 </div>
 </div></section>
 
@@ -539,6 +553,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div>
 <p class="part">Part 7 · Hard in theory, routine in practice</p>
 <h2>The worst case is rare, and solvers have learned to dodge it</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-routine">Solve Sudoku with SAT</a> <a class="experiment-link" href="#try-routine-2">Look for hard random 3-SAT instances</a></div>
 <p>In 1962 Martin Davis, George Logemann and Donald Loveland published a SAT procedure for an IBM 704 that could hold about 1,300 clauses. It guessed a variable, followed every forced consequence, and backed up when it hit a contradiction. That procedure, DPLL, is what the tool on this page runs. For thirty years it improved slowly. Then two changes made SAT solving an industry.</p>
 <p>The first came from João Marques-Silva and Karem Sakallah, whose GRASP solver (1996) treated every contradiction as a lesson: it worked out which earlier guesses caused the conflict, wrote that down as a new clause so the mistake could never recur, and jumped straight back to the guess responsible. The second was Chaff, built at Princeton by Matthew Moskewicz, Conor Madigan, Ying Zhao, Lintao Zhang and Sharad Malik and presented in June 2001, which made the bookkeeping cheap and ran one to two orders of magnitude faster than GRASP on hard benchmarks. Modern SMT solvers such as Z3 pair CDCL with theory rules for bitvectors and arithmetic to verify cloud IAM policies, compilers, software dependencies and chip logic on industrial formulas with millions of variables. Those real formulas evade random worst cases because they carry modular structure and redundant constraints that trigger unit propagation immediately, just as switching the Sudoku tool beside you from Minimal to Full encoding cuts Inkala's search from 7,765 guesses down to 430 with only 243 extra clauses.</p>
 <p>Integer programming, the other workhorse of scheduling, had the same quiet revolution. Robert Bixby measured CPLEX's mixed-integer solver from its first release, in 1991, to version 11 in 2007, on the same machine, and found the algorithms alone had become more than 29,000 times faster. That is the difference between eight hours and one second, before counting any hardware. Gurobi's first five versions added another factor of 16.</p>
@@ -558,7 +573,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 </div></details>
 </div>
 <div>
-<div class="tool" aria-live="polite">
+<div id="try-routine" class="tool" aria-live="polite">
 <h3>A SAT solver in your browser, solving a Sudoku as 729 true-or-false variables</h3>
 <div class="pre" id="p7Puz">
   <button type="button" data-sp="std" aria-pressed="true">Standard (51 empty)</button>
@@ -574,8 +589,9 @@ aside.sidebar p:last-child{margin-bottom:0}
   <div class="sgrid mini" id="p7Grid" role="grid" aria-label="SAT solver Sudoku output"></div>
   <p class="sstat" id="p7Stat" style="flex:1;min-width:180px;margin-top:10px">Press Solve with DPLL. The answer is checked against all 243 row, column and box constraints.</p>
 </div>
+<a class="experiment-back" href="#routine">Read the explanation</a>
 </div>
-<div class="tool" aria-live="polite">
+<div id="try-routine-2" class="tool" aria-live="polite">
 <h3>Where the hard instances live: random 3-SAT, computed live</h3>
 <div class="ctl"><label for="p7N">Variables n</label><input type="range" id="p7N" min="30" max="60" step="5" value="45"><output id="p7NO">45</output></div>
 <div class="pre"><button type="button" id="p7Run" class="pri">Re-run 520 formulas</button></div>
@@ -587,6 +603,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 </div>
 <div class="ms" id="p7PtMs"></div>
 <p class="note"><b>Toy assumptions:</b> plain DPLL with unit propagation, shortest-clause branching, no clause learning. "Full encoding" adds the redundant rule that every row, column and box contains each digit, which forces far more; "minimal" states only that each cell holds one digit and no group repeats one. Phase plot: 13 ratios from 3.0 to 6.0, 40 random formulas each, 3 distinct variables per clause; search steps are decisions. At <i>n</i> this small the peak wanders between about 4.2 and 4.6, and the 50% point sits a little above 4.27; both converge as <i>n</i> grows.</p>
+<a class="experiment-back" href="#routine">Read the explanation</a>
 </div>
 </div>
 </div></section>
@@ -596,6 +613,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div>
 <p class="part">Part 8 · What a proof would mean</p>
 <h2>Five possible worlds, and why the proof is so hard to find</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-proof">Explore what a proof would imply</a></div>
 <p>In 1995 Russell Impagliazzo gave a talk at a complexity conference that is still the best map of the stakes. He described five worlds we might live in. In <b>Algorithmica</b>, P = NP in a practical way: scheduling is exact, proofs are found as easily as checked, and almost all of today's cryptography is gone. In <b>Heuristica</b>, NP problems are hard in the worst case but easy on any distribution you can actually produce. <b>Pessiland</b> has hard problems but no way to turn hardness into secrets: the worst of both. In <b>Minicrypt</b> one-way functions exist, so private-key encryption and signatures work but public-key encryption may not. <b>Cryptomania</b> has it all. Most researchers think we live in Cryptomania or Minicrypt.</p>
 <p>Two common beliefs about the stakes are wrong. Factoring, which RSA's security rests on, is in NP but is not known to be NP-complete, and most researchers doubt it is, since that would collapse NP into coNP (the class where "no" answers have short proofs, which almost nobody believes happens). So a proof that P ≠ NP would not by itself guarantee that RSA is safe. Peter Shor's 1994 quantum algorithm breaks RSA by exploiting factoring's special arithmetic structure, not by solving NP-complete problems, and nobody expects quantum computers to do the latter efficiently.</p>
 <p>Why has nobody proved P ≠ NP? Three landmark meta-theorems (Baker, Gill and Solovay's <i>relativization</i> in 1975, Razborov and Rudich's <i>natural proofs</i> in 1994, and Aaronson and Wigderson's <i>algebrization</i> in 2008) prove that diagonalization, simple circuit properties, and polynomial-extension tricks cannot separate P from NP (see the one-line summary of each barrier in the aside below).</p>
@@ -613,7 +631,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <p><b>Relativization</b> (1975): a proof that still works when every machine gets the same magic subroutine can't separate P from NP, because some subroutines make them equal. <b>Natural proofs</b> (1994): a lower-bound proof that recognizes hard functions by an easily computed, widely shared property would also expose pseudorandom functions, contradicting standard cryptography. <b>Algebrization</b> (2008): even proofs that extend Boolean functions to polynomials, the trick behind IP = PSPACE, are blocked in the same way. Any proof of P ≠ NP must be unnatural, non-relativizing and non-algebrizing, which rules out nearly everything in the standard toolkit.</p>
 </div></details>
 </div>
-<div class="tool" aria-live="polite">
+<div id="try-proof" class="tool" aria-live="polite">
 <h3>Pick a world; see what changes for a scheduler, a cryptographer and a mathematician</h3>
 <div class="pre" id="p8W">
   <button type="button" data-w="alg" aria-pressed="false">Algorithmica</button>
@@ -625,6 +643,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="wmat"><svg id="p8Svg" viewBox="0 0 560 194" role="img" aria-label="Capability matrix across Impagliazzo's five worlds showing which of four foundational primitives survive or collapse"></svg></div>
 <div class="wcard" id="p8Card"></div>
 <p class="note"><b>How to read it:</b> each world is a statement about which hardness assumptions hold, from Impagliazzo (1995). The rows paraphrase his descriptions and their standard consequences; none of the five has been ruled in or out. The ETH refutation claimed in October 2026 (Part 9) moves nothing here, because a 2<sup>o(n)</sup> algorithm is still far from polynomial.</p>
+<a class="experiment-back" href="#proof">Read the explanation</a>
 </div>
 </div></section>
 
@@ -633,6 +652,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div>
 <p class="part">Part 9 · Recent progress around the edges</p>
 <h2>Nobody has touched the center. The edges moved a lot.</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-recent">Check recent complexity claims</a></div>
 <p>On 10 November 2015 László Babai announced that graph isomorphism, deciding whether two networks are the same network with the nodes relabeled, could be solved in quasi-polynomial time, 2 to the power of a polynomial in log <i>n</i>. It was hailed as the theory result of the decade.</p>
 <p>On 4 January 2017 Harald Helfgott, checking the proof line by line, found a subtle error that left only a weaker, subexponential bound, and Babai said so publicly. Five days later Babai posted a fix, and Helfgott confirmed it. Graph isomorphism is one of the few natural problems not known to be in P and not believed to be NP-complete, and it now sits very near P.</p>
 <p>Meanwhile a new field asked sharper questions than "polynomial or not". <b>Fine-grained complexity</b> asks for exact exponents: whether edit distance needs about <i>n</i><sup>2</sup> time, or all-pairs shortest paths <i>n</i><sup>3</sup>. Its main tools were hypotheses, the Exponential Time Hypothesis (ETH) of Impagliazzo and Ramamohan Paturi, which says 3-SAT needs 2<sup>δn</sup> time for some fixed δ &gt; 0, and its strong version SETH. In 2015 Arturs Backurs and Piotr Indyk showed that edit distance can't be solved in <i>n</i><sup>2 − ε</sup> time unless SETH is false. Hundreds of such conditional results followed.</p>
@@ -648,7 +668,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 </dl>
 </aside>
 </div>
-<div class="tool" aria-live="polite">
+<div id="try-recent" class="tool" aria-live="polite">
 <h3>Claim tracker: results near P vs NP, by status</h3>
 <div class="pre" id="p9Filt">
   <button type="button" data-f="all" aria-pressed="true">All</button>
@@ -663,6 +683,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 </table>
 </div>
 <p class="note"><b>How to read it:</b> "machine-checked" means a Lean proof compiles; Lean cannot confirm that the formal statement says what the paper says, which is why human review still matters. Statuses are as of the last-verified date below. Dates are when each result was posted or announced.</p>
+<a class="experiment-back" href="#recent">Read the explanation</a>
 </div>
 </div></section>
 
@@ -1488,14 +1509,17 @@ $('p3Pre').addEventListener('click',e=>{
 runP3();
 
 /* ===== PART 4: OFFLINE BIN PACKING PLAYGROUND ===== */
-let p4Items=[],p4Mode='rand',p4Seed=7;
+let p4Items=[],p4Seed=7;
 function genP4Random(n,seed){
   const rng=mulberry32(4400+seed*31+n);
   return Array.from({length:n},()=>10+Math.floor(rng()*58));
 }
 function loadP4Preset(mode){
-  p4Mode=mode;
-  if(mode==='rand'){
+  if(mode==='three'){
+    p4Items=[60,60,60];
+  }else if(mode==='smaller'){
+    p4Items=[60,60,40];
+  }else if(mode==='rand'){
     p4Items=genP4Random(+$('p4Cnt').value,p4Seed);
   }else if(mode==='ffd119'){
     // Exact 30-item 11/9 worst case: OPT=9, FFD=11 (cap 100)
@@ -1528,6 +1552,8 @@ function buildP4Editor(){
       const cl=Math.max(2,Math.min(98,Math.round(nv)));
       if(cl===p4Items[idx])return;
       p4Items[idx]=cl;
+      const selected=$('p4Pre').querySelector('[aria-pressed="true"]');
+      if(selected)selected.setAttribute('aria-pressed','false');
       d.setAttribute('aria-valuenow',String(cl));
       d.querySelector('i').style.height=cl+'%';
       d.querySelector('em').textContent=cl;
@@ -1558,12 +1584,12 @@ function renderP4(){
   const bf=packBestFit(p4Items,cap);
   const ffd=packFFD(p4Items,cap);
   const ex=exactBinPack(p4Items,cap,400000);
-  const worst=Math.max(nf.length,ff.length,bf.length,ffd.length);
-  const waste=worst-ex.opt;
-  $('p4Big').textContent=`+${waste}`;
-  $('p4Tag').textContent=`bin${waste===1?'':'s'} wasted by the worst rule, against the optimum`;
+  $('p4Big').textContent=`${ex.opt} server${ex.opt===1?'':'s'}`;
+  const result=ex.exact?'Minimum needed':'Best found so far';
+  $('p4Tag').textContent=`${result}. Total size alone suggests ${ex.lb}.`;
   ms('p4Ms',[
-    [`${ex.opt}${ex.exact?'':' (≤)'}`,`exact OPT (LB ${ex.lb})`],
+    [String(ex.opt),ex.exact?'proven optimum':'best found (upper bound)'],
+    [String(ex.lb),'lower bound from total size'],
     [String(ffd.length),'First Fit Decreasing'],
     [String(bf.length),'Best Fit'],
     [String(ff.length),'First Fit'],
@@ -1574,7 +1600,7 @@ function renderP4(){
     {name:'First Fit',bins:ff.map(b=>b.items),col:'var(--c4)'},
     {name:'Best Fit',bins:bf.map(b=>b.items),col:'var(--c5)'},
     {name:'FFD',bins:ffd.map(b=>b.items),col:'var(--c1)'},
-    {name:'Exact OPT',bins:ex.bins,col:'var(--c3)'}
+    {name:ex.exact?'Optimum':'Best found',bins:ex.bins,col:'var(--c3)'}
   ];
   const maxBins=Math.max(8,...rows.map(r=>r.bins.length));
   const W=560,H=275,padL=76,padR=42,padT=14,padB=16;
@@ -1622,7 +1648,7 @@ $('p4Cnt').addEventListener('input',()=>{
   $('p4Pre').querySelectorAll('button[data-p4]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.p4==='rand'?'true':'false'));
   loadP4Preset('rand');
 });
-loadP4Preset('rand');
+loadP4Preset('three');
 
 /* ===== PART 5: ONLINE ADVERSARY SIMULATOR ===== */
 const P5_CFG={
