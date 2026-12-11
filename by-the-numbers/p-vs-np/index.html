@@ -6,12 +6,12 @@
 <title>P vs NP by the Numbers | Ashita AI</title>
 <link rel="icon" href="/assets/images/favicon.ico">
 <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
-<meta name="description" content="Packing workloads onto servers is provably NP-hard, yet greedy rules come within a few percent of optimal every day. Explore combinatorial explosion, reductions, bin packing, cluster stranding, a live SAT solver and Impagliazzo's five worlds.">
+<meta name="description" content="Three jobs each need 60% of a server. Can you fit them on two? Test greedy scheduling, approximation bounds, online packing and a Sudoku SAT solver.">
 <link rel="canonical" href="https://ashita.ai/by-the-numbers/p-vs-np/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ashita AI">
 <meta property="og:title" content="P vs NP by the Numbers | Ashita AI">
-<meta property="og:description" content="Packing workloads onto servers is provably NP-hard, yet greedy rules come within a few percent of optimal every day. Explore combinatorial explosion, reductions, bin packing, cluster stranding, a live SAT solver and Impagliazzo&#x27;s five worlds.">
+<meta property="og:description" content="Three jobs each need 60% of a server. Can you fit them on two? Test greedy scheduling, approximation bounds, online packing and a Sudoku SAT solver.">
 <meta property="og:url" content="https://ashita.ai/by-the-numbers/p-vs-np/">
 <meta property="og:image" content="https://ashita.ai/assets/images/og/btn-p-vs-np.png">
 <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
 <meta property="og:image:alt" content="P vs NP by the Numbers field guide preview card">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="P vs NP by the Numbers | Ashita AI">
-<meta name="twitter:description" content="Packing workloads onto servers is provably NP-hard, yet greedy rules come within a few percent of optimal every day. Explore combinatorial explosion, reductions, bin packing, cluster stranding, a live SAT solver and Impagliazzo&#x27;s five worlds.">
+<meta name="twitter:description" content="Three jobs each need 60% of a server. Can you fit them on two? Test greedy scheduling, approximation bounds, online packing and a Sudoku SAT solver.">
 <meta name="twitter:image" content="https://ashita.ai/assets/images/og/btn-p-vs-np.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -234,7 +234,8 @@ aside.sidebar p:last-child{margin-bottom:0}
 </div>
 <div>
 <p class="deck">In March 1956 Kurt Gödel wrote to John von Neumann with a strange question: could a machine find a mathematical proof roughly as fast as it could check one? Von Neumann never answered. Seventy years later the question has a name, a million-dollar prize and no answer, and you meet it every time a scheduler decides which server gets the next workload.</p>
-<p class="deck">Packing workloads onto machines is provably hard, so hard that no fast algorithm can even promise to come close unless finding solutions turns out to be as easy as checking them (the P = NP question). And yet simple greedy rules do it within a few percent of perfect, every day. This page is about both halves of that.</p>
+<p class="deck">Three jobs each need 60% of a server. Add them up and you get 1.8 servers. Round up and you still come up short. No two jobs fit together, so even the best scheduler needs three. Before you blame the algorithm for missing a target by 50%, ask whether the target was possible.</p>
+<p class="deck">In one dimension, a polynomial-time algorithm that always uses strictly less than 1.5 times the optimum would imply P = NP. That leaves room for much tighter guarantees on large packings with a small additive allowance. Give each job both CPU and memory requirements and the guarantees change again.</p>
 </div>
 <div class="stats">
 <div><b>8 × 10<sup>67</sup></b><span>Orderings of a shuffled deck, 52!. Shuffle once a second since the Big Bang and you have tried 1 in 10<sup>50</sup> of them.</span></div>
@@ -402,7 +403,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <dl>
 <div class="sb-row"><dt>Lower bound</dt><dd>Total item size divided by bin capacity, rounded up. No feasible packing can use fewer bins, though the true optimum OPT may sit higher.</dd></div>
 <div class="sb-row"><dt>Approximation ratio</dt><dd>Worst-case ratio of an algorithm's bin count to OPT across all inputs.</dd></div>
-<div class="sb-row"><dt>Asymptotic vs absolute</dt><dd>Absolute bounds apply for every OPT (capped at 3/2 unless P = NP); asymptotic bounds allow small additive slack so large instances can approach 1 × OPT.</dd></div>
+<div class="sb-row"><dt>Asymptotic vs absolute</dt><dd>Absolute bounds apply for every OPT (no ratio below 3/2 unless P = NP); asymptotic bounds allow small additive slack so large instances can approach 1 × OPT.</dd></div>
 </dl>
 </aside>
 <details class="aside"><summary>Aside: why sorting helps, with a moving van</summary><div>
@@ -442,7 +443,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <p>A scheduler doesn't get the whole list. Workloads arrive one at a time, each must be placed before the next shows up, and moving one later costs a live migration, a drained connection pool and someone's pager. That is <b>online</b> bin packing, and in 1980 Andrew Yao proved that it is fundamentally worse than the offline kind: no online rule, however clever, can promise better than 1.5 × OPT on long inputs.</p>
 <p>The argument is a game against an adversary who watches your choices. Send a batch of small items. If you pack them tightly, send items just over half a bin, none of which can join them, and you've wasted the room you didn't save. If you leave room, stop the sequence there, and you've opened too many bins. Later authors refined the trap with three batches, of items just over 1/7, 1/3 and 1/2 of a bin. The best lower bound today, from János Balogh, József Békési, György Dósa, Leah Epstein and Asaf Levin (published in 2021), is just above 1.54278.</p>
 <p>The best online algorithm known, their Advanced Harmonic of 2018, guarantees at most 1.57829. So after more than 45 years the true answer is trapped in a gap of 0.035, and nobody knows where in it. First Fit, which any of us would write in an afternoon, achieves 1.7, and Dósa and Sgall showed in 2013 that this is tight even for small instances: the preset below makes it use 17 bins where 10 suffice. Harmonic, from C. C. Lee and D. T. Lee in 1985, sorts items into size classes and packs each class separately with only a fixed number of bins open; it approaches 1.691, and no algorithm with a bounded number of open bins can do better.</p>
-<p>Two caveats from production. The worst cases are carefully built and rarely seen: on random sequences First Fit typically lands within a few percent of the lower bound. And real schedulers cheat the model, a little, by migrating, by batching arrivals, or by keeping headroom. Each cheat costs something the model doesn't count.</p>
+<p>Replay your workload in arrival order. Compare the machine count with both a lower bound and, for small batches, an exact solution. Then try batching arrivals or allowing migrations. Record the queueing delay or migration cost alongside the number of machines saved.</p>
 <aside class="sidebar" aria-label="Key terms">
 <div class="sb-k">Online decisions</div>
 <dl>
@@ -483,7 +484,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <p class="part">Part 6 · Servers are many-dimensional bins</p>
 <h2>A host with idle CPU and no memory left is a full host</h2>
 <p>In April 2015 Abhishek Verma, John Wilkes and four Google colleagues published the first detailed account of Borg, the company's cluster manager for more than a decade. Buried in its evaluation are numbers anyone who runs a fleet should know. Packing every machine as tightly as possible, which the paper calls best fit, hurt bursty jobs that had underestimated their needs; spreading load, worst fit, left every machine a little empty and fragmented. Borg settled on a hybrid whose main job is to reduce <b>stranded</b> resources, capacity that sits free because another resource on the same machine is used up. It packed 3 to 5% better than best fit.</p>
-<p>Stranding is what makes servers harder than the bins in Parts 4 and 5. A workload needs CPU and memory at once, plus disk and network, so each host is a bin with several walls, and an item fits only if it clears every one. This is <b>vector bin packing</b>, and it is harder still: Gerhard Woeginger showed in 1997 that already with two resources there is no asymptotic approximation scheme unless P = NP, so the "as close as you like" of Part 4 is gone.</p>
+<p>Stranding is what makes servers harder than the bins in Parts 4 and 5. A workload needs CPU and memory at once, plus disk and network, so each host is a bin with several walls, and an item fits only if it clears every one. This is <b>vector bin packing</b>, and it is harder still: already with two resources there is no asymptotic approximation scheme unless P = NP. Gerhard Woeginger claimed this result in 1997. <a href="https://arxiv.org/abs/2104.13362">Arka Ray</a> identified a gap in the argument and supplied a revised proof.</p>
 <p>The useful habit is to think in dominant resources. A job asking for 16 of 64 cores and 32 of 256 GiB is CPU-heavy: a quarter of the CPU against an eighth of the memory. Placing it on a host whose free space has the same shape strands little; placing it on a host that is short of CPU strands memory. Ali Ghodsi and colleagues used the dominant share to divide clusters fairly in 2011, and the Tetris scheduler of 2014 used the same shape-matching idea to pack. The Kubernetes scheduler exposes the choice as a setting: its NodeResourcesFit plugin scores nodes with LeastAllocated by default, which spreads, or with MostAllocated or RequestedToCapacityRatio, which pack.</p>
 <p>Packing tighter has a cost the bin count doesn't show. Each host is a queue, and the hockey-stick section of <a href="/by-the-numbers/queues/">Queues by the Numbers</a> showed that waiting grows as ρ/(1 − ρ) with utilization ρ: 1.5 service times at 60% busy, 9 at 90%. Pack more work per host and every host's ρ rises, so the most efficient packing can produce the worst tail latency. Overcommit, scheduling against what jobs use rather than what they reserve, makes the trade sharper. Borg runs about 20% of its workload in reclaimed headroom, and when a prediction is wrong it kills or throttles the non-production work, never the production jobs.</p>
 <p>The prize for packing tight is that empty hosts can sleep. Luiz Barroso and Urs Hölzle pointed out in 2007 that a typical server, doing almost nothing, still drew about half its peak power, and spent most of its life between 10 and 50% busy. Consolidating onto fewer, busier hosts recovers that idle half, which is the power side of <a href="/by-the-numbers/data-centers/">Data Centers by the Numbers</a>. The art is choosing how close to the hockey stick you are willing to stand.</p>
@@ -549,7 +550,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="sb-row"><dt>SAT / 3-SAT</dt><dd>Deciding whether a Boolean formula in conjunctive normal form has a true/false assignment; 3-SAT restricts every clause to 3 literals.</dd></div>
 <div class="sb-row"><dt>DPLL</dt><dd>Backtracking search paired with unit propagation: make one guess, follow every forced consequence, backtrack on conflict.</dd></div>
 <div class="sb-row"><dt>CDCL</dt><dd>Conflict-Driven Clause Learning: turns each dead end into a learned clause that prunes huge regions of future search.</dd></div>
-<div class="sb-row"><dt>Phase transition</dt><dd>The sharp clause-to-variable ratio (around 4.267 for random 3-SAT) where satisfiability drops from 100% to 0% and search effort spikes.</dd></div>
+<div class="sb-row"><dt>Phase transition</dt><dd>The sharp clause-to-variable ratio (estimated at 4.267 for random 3-SAT) where satisfiability drops from 100% to 0% and search effort spikes.</dd></div>
 </dl>
 </aside>
 <details class="aside"><summary>Aside: unit propagation, as a jigsaw</summary><div>

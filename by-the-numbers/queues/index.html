@@ -6,12 +6,12 @@
 <title>Queues by the Numbers | Ashita AI</title>
 <link rel="icon" href="/assets/images/favicon.ico">
 <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
-<meta name="description" content="Systems do not fall over when they are full. They fall over when they are busy. Work out queueing from a few formulas and watch simulations agree.">
+<meta name="description" content="Why does a one-minute checkout produce a nine-minute wait? Explore queueing, correlated delays, fan-out, retries and hedged requests.">
 <link rel="canonical" href="https://ashita.ai/by-the-numbers/queues/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ashita AI">
 <meta property="og:title" content="Queues by the Numbers | Ashita AI">
-<meta property="og:description" content="Systems do not fall over when they are full. They fall over when they are busy. Work out queueing from a few formulas and watch simulations agree.">
+<meta property="og:description" content="Why does a one-minute checkout produce a nine-minute wait? Explore queueing, correlated delays, fan-out, retries and hedged requests.">
 <meta property="og:url" content="https://ashita.ai/by-the-numbers/queues/">
 <meta property="og:image" content="https://ashita.ai/assets/images/og/btn-queues.png">
 <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
 <meta property="og:image:alt" content="Queues by the Numbers field guide preview card">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Queues by the Numbers | Ashita AI">
-<meta name="twitter:description" content="Systems do not fall over when they are full. They fall over when they are busy. Work out queueing from a few formulas and watch simulations agree.">
+<meta name="twitter:description" content="Why does a one-minute checkout produce a nine-minute wait? Explore queueing, correlated delays, fan-out, retries and hedged requests.">
 <meta name="twitter:image" content="https://ashita.ai/assets/images/og/btn-queues.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -219,12 +219,12 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="htop">
 <div>
 <h1>Queues by the Numbers</h1>
-<p class="thesis">Most systems break well before they hit 100% capacity. Wait times turn vertical while servers still look like they have breathing room, and the cliff starts earlier than intuition expects.</p>
+<p class="thesis">Your checkout takes a minute. When the cashier is busy 80% of the time, you wait four minutes on average. At 90%, you wait nine. Try the single-server model below, then see what changes when you smooth out arrivals.</p>
 <p class="howto">This guide builds queueing intuition from a handful of formulas. Every chart plots the math in dark ink beside a live simulation running in your browser, drawn as <i></i> terracotta dots, so you can see where the clean equations match reality and where they drift apart.</p>
 </div>
 <div class="stats">
 <div class="stat"><b>2.25×</b><span>More waiting at 90% busy than at 80%. With a 1-minute average checkout, a 4-minute supermarket wait jumps to 9 minutes.</span></div>
-<div class="stat"><b>63%</b><span>Requests that hit at least one slow backend when fanning out across 100 servers that are each slow 1% of the time.</span></div>
+<div class="stat"><b>63%</b><span>Requests that hit at least one slow backend when fanning out across 100 independent servers that are each slow 1% of the time.</span></div>
 <div class="stat"><b>64×</b><span>Database attempts triggered by a single click when 3 layers each try 4 times, like a chain letter forwarded three deep.</span></div>
 <div class="stat"><b>24×</b><span>Faster p99.9 (the slowest 1 in 1,000 requests) for Google's Bigtable storage system after sending backup requests at 10 ms: 1,800 ms down to 74 ms, for 2% more traffic (Dean and Barroso, 2013).</span></div>
 </div>
@@ -297,7 +297,8 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="eq">W<sub>q</sub> / τ = ρ / (1 − ρ)</div>
 <p>That ratio falls straight out of Little's Law. Because random Poisson arrivals sample the server at arbitrary instants (PASTA, "Poisson Arrivals See Time Averages") and exponential service times have no memory, an arriving request finds the server busy with probability ρ and still facing one full average service time τ remaining rather than τ/2. Adding the L<sub>q</sub> = (ρ/τ)·W<sub>q</sub> jobs already waiting ahead of it gives W<sub>q</sub> = ρτ + ρW<sub>q</sub>, which solves directly to W<sub>q</sub>/τ = ρ/(1 − ρ).</p>
 <p>Plug in a few values of utilization ρ (rho). At 50% busy, you wait 1 service time. At 80%, you wait 4. At 90%, you wait 9. Push to 99%, and the average wait rockets to 99 service times.</p>
-<p>The villain is the denominator, (1 − ρ), which represents spare capacity. Idle moments are the only time a queue can shrink. At 80% busy the cashier has 20% breathing room; at 90% busy, that margin drops in half to 10%. Every random clump of shoppers now takes twice as long to clear, and fresh arrivals keep landing behind them while it drains.</p>
+<p>A cashier completes three checkouts while one new shopper arrives. The backlog shrinks by two, even though the cashier never stops working. Spare capacity tells you how fast the system can catch up on average. Going from 80% to 90% busy cuts that margin in half.</p>
+<p>For Poisson arrivals and exponential service times with a one-minute mean, the average wait in line (W<sub>q</sub>) rises from 4 to 9 minutes. Add the minute at the register and total time (W) goes from 5 to 10 minutes.</p>
 <p>That single step from 80% to 90% adds five service times of waiting, more than the entire climb from 0% to 80% combined (four). Running a production database at 95% utilization looks frugal on a cloud bill, right up until one lumpy minute turns a snappy service into a parking lot. Operational headroom pays twice: for SLOs and for failure lag. In M/M/1, total p99 response time is 4.6τ/(1 − ρ), so stepping from 80% to 90% busy pushes p99 from 23τ to 46τ. Worse, if 1 of 3 availability zones drops, a cluster at 70% jumps to 105% (instant saturation), and a 20% traffic surge during a 3-minute autoscale pushes 80% to 96% (multiplying mean wait 6×, from 4τ to 24τ, before new nodes warm up).</p>
 <aside class="sidebar" aria-label="Key terms">
 <div class="sb-k">Decoding queue notation</div>
@@ -417,6 +418,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <h3>Fan-out and hedged requests</h3>
 <div class="res"><span class="big" id="taBig">63%</span><span class="tag">of requests hit a slow server</span></div>
 <div class="sub" id="taSub"></div>
+<p class="note" id="taTogether"></p>
 <p class="cap">Share of requests touching at least one slow shard, against fan-out (shards, log scale)</p>
 <div class="fig" id="taFig"><svg id="taSvg" role="img" aria-label="Probability of at least one slow shard versus fan-out"></svg></div>
 <div class="key"><span><i></i>no hedging</span><span><i class="d"></i>with hedging, independent slowness</span><span><i class="o"></i>simulated, no hedge</span><span><i class="oh"></i>simulated, hedged</span></div>
@@ -918,6 +920,7 @@ const taDraw=()=>{
   $('taNO').textContent=fmt(n);$('taPO').textContent=fmt(p*100,p<0.01?2:1)+'%';$('taDO').textContent=d?d+' ms':'off';$('taFO').textContent=pct(f);
   $('taBig').textContent=fmt(pf*100,pf<0.1?1:0)+'%';
   $('taSub').innerHTML=`1 − (1 − ${fmt(p*100,2)}%)<sup>${n}</sup>. Simulated: ${sm?fmt(sm.any*100,1)+'% unhedged'+(d?' ('+fmt(sm.anyH*100,1)+'% hedged)':'')+' of '+fmt(sm.R)+' requests':'running'}.`;
+  $('taTogether').textContent=`If all ${n} shards slow down together, ${fmt(p*100,2)}% of requests hit a slow shard. The calculation above assumes independent slowdowns.`;
   const G=t=>Math.pow(F(t,p),n),Gh=t=>Math.pow(Fh(t,p,d),n),ms=x=>x>=1000?fmt(x/1000,2)+' s':fmt(x,x<10?1:0)+' ms',sv=x=>sm?ms(x):'…';
   const P1=x=>fmt(x*100,x<0.1?2:1)+'%',cl=(f,v)=>`${f}<br><small>${v||'…'}</small>`;
   const rows=[['Median',[ms(quant(G,.5)),sm&&sv(sm.p50)],[ms(quant(Gh,.5)),sm&&sv(sm.h50)]],['p99',[ms(quant(G,.99)),sm&&sv(sm.p99)],[ms(quant(Gh,.99)),sm&&sv(sm.h99)]],

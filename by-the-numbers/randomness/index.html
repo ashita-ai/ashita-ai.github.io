@@ -383,7 +383,8 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="two">
 <div>
 <h3>The surprise: the theorem has fine print</h3>
-<p>The central limit theorem requires every piece to have a finite <b>variance</b>. Heavy tails cross two thresholds. When variance is infinite but the mean stays finite (1 &lt; <i>α</i> ≤ 2, like <a href="#cauchy">Part 7</a>'s Pareto <i>α</i> = 1.5), sums converge to a heavy-tailed stable law instead of a Gaussian bell, though the running average still settles slowly toward its true mean. Only when the <b>mean itself</b> is infinite (<i>α</i> ≤ 1, like Part 7's Cauchy lighthouse) do running averages never settle at all.</p>
+<p>Two questions matter for heavy tails. Does the average settle? How fast do the fluctuations shrink? For independent Pareto draws with 1 &lt; α &lt; 2, the mean exists. Centered sums approach a non-Gaussian stable law after rescaling by n<sup>1/α</sup>.</p>
+<p>At <b>α = 2</b>, variance is still infinite. The centered sum can approach a Gaussian after division by a factor of order √(n log n). Above 2, finite variance brings back the usual √n scaling. Try all three cases in <a href="#cauchy">the running-average experiment</a>. A positive Pareto with α ≤ 1 has infinite mean, while the Cauchy lighthouse has an undefined mean. <a href="https://mspace.lib.umanitoba.ca/server/api/core/bitstreams/b623ca97-9d0c-4e15-872c-354646b86bea/content#page=12">Pareto boundary example</a></p>
 <p>That fine print bites hardest in finance. In August 2007, as quant funds bled, Goldman Sachs CFO David Viniar told the <i>Financial Times</i> they were seeing "25-standard deviation moves, several days in a row." Under a normal curve, one 25-sigma loss arrives every 10<sup>135</sup> years, against a 1.4 × 10<sup>10</sup>-year-old universe, pointing straight at a thin-tailed model.</p>
 <p>Kevin Dowd, John Cotter, Chris Humphrey, and Margaret Woods ran the numbers in "How Unlucky is 25-Sigma?" Against a heavy-tailed rival in the tool, 5 sigma drops from once in 13,800 years to 2.5 years, and 25 sigma drops from 10<sup>135</sup> years to ~290 years.</p>
 </div>
@@ -646,7 +647,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <h2>A distribution with no average: the Cauchy</h2>
 <p>In 1853 Augustin-Louis Cauchy and Irénée-Jules Bienaymé sparred in the French Academy's <i>Comptes rendus</i> over fitting lines to noisy data. To undercut least squares, Cauchy unveiled a tidy curve that breaks averaging altogether (Siméon-Denis Poisson had spotted it in 1824 as a counterexample to Laplace's central limit theorem, as Stephen Stigler traced, yet Cauchy's name stuck).</p>
 <p>Picture a lighthouse one mile offshore from a straight beach, firing flashes in uniformly random directions while sensors log where beams hit sand. Most land near dead ahead, yet grazing beams shoot wildly far: 1 mile at 45°, 57 at 89°, 573 at 89.9°, with angles past 89° firing once every 90 flashes. That shore position is the tangent of a uniform angle: the <b>Cauchy distribution</b>.</p>
-<p>Averaging flashes fails completely: 1,000 flashes wander as wildly as one, because a single grazing beam yanks the running mean off course. Unlike the middle panel's Pareto (<i>α</i> = 1.5, infinite variance yet finite mean 3, whose running average still creeps toward 3), the Cauchy (<i>α</i> = 1) has no defined mean at all. The <b>median</b>, by contrast, locks onto the lighthouse effortlessly, since one distant flash shifts the middle value by at most a single rank.</p>
+<p>Averaging flashes fails completely: 1,000 flashes wander as wildly as one, because a single grazing beam yanks the running mean off course. Unlike the default Pareto case (<i>α</i> = 1.5, infinite variance yet finite mean 3, whose running average still creeps toward 3), the Cauchy (<i>α</i> = 1) has no defined mean at all. The <b>median</b>, by contrast, locks onto the lighthouse effortlessly, since one distant flash shifts the middle value by at most a single rank.</p>
 <details class="formula"><summary>The formula, read aloud: the Cauchy curve</summary><div>
 <div class="eq"><i>f</i>(<i>x</i>) = 1 ⁄ (π (1 + <i>x</i>²))</div>
 <p>Far from center, height decays like 1/<i>x</i>², so a spot 10 miles out is roughly a hundredth as likely as the spot dead ahead, mimicking a broad bell. To compute an average, however, you weight each distance <i>x</i> by probability 1/<i>x</i>², leaving terms like 1/<i>x</i> whose sum (1 + 1/2 + 1/3 + 1/4 + …) climbs past every bound.</p></div></details>
@@ -656,11 +657,12 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="res"><span class="big" id="s7Big"></span><span class="tag">miles, running average of the flashes</span></div>
 <p class="sub" id="s7Sub"></p>
 <div class="fig strip"><svg id="s7Light" role="img" aria-label="A lighthouse a mile offshore with its recent flashes marked on the shore"></svg></div>
+<label for="s7Alpha">Pareto exponent </label><select id="s7Alpha"><option>1.5</option><option>2</option><option>3</option></select><p class="sub" id="s7Rate"></p>
 <div class="fig tall"><svg id="s7Svg" role="img" aria-label="Running means of normal, Pareto and Cauchy samples against the number of draws, on a log scale"></svg></div>
 <div class="key"><span class="s"><i></i>running average, simulated</span><span class="e"><i></i>true center or mean</span><span class="d"><i></i>±2 standard errors (normal only)</span></div>
 <div class="ms" id="s7Ms"></div>
 <div class="pre"><button class="go" id="s7Go">Run 100,000 flashes</button><button id="s7New">New sample</button></div>
-<p class="note"><b>Toy assumptions:</b> top panel draws normal(0, 1); middle draws Pareto(<i>α</i> = 1.5, minimum 1; mean 3, infinite variance); bottom is the uniform-angle lighthouse, sampled at 205 log-spaced checkpoints. <b>Check:</b> simulated flashes pass KS against Cauchy, and 3,000 averages of 1,000 flashes still pass as standard Cauchy at 0.001, while 1,000-draw normal averages tighten to standard deviation 0.032. <span class="seed" id="s7Seed"></span></p>
+<p class="note"><b>Toy assumptions:</b> top panel draws normal(0, 1); middle draws Pareto with minimum 1 and mean α/(α − 1); bottom is the uniform-angle lighthouse, sampled at 205 log-spaced checkpoints. <b>Check:</b> simulated flashes pass KS against Cauchy, and 3,000 averages of 1,000 flashes still pass as standard Cauchy at 0.001, while 1,000-draw normal averages tighten to standard deviation 0.032. <span class="seed" id="s7Seed"></span></p>
 </div>
 </div>
 <div class="seen">
@@ -1089,8 +1091,8 @@ function simon(seed,al,steps){const S=M.sampler(seed);const owner=new Int32Array
   for(let t=1;t<steps;t++){if(S.r()<al){size.push(1);owner[t]=size.length-1}else{const j=owner[S.int(t)];size[j]++;owner[t]=j}}return size}
 function ccdfPts(sizes){const b=Float64Array.from(sizes).sort();const n=b.length;const pts=[];let i=0;while(i<n){const v=b[i];pts.push([v,(n-i)/n]);while(i<n&&b[i]===v)i++}return pts}
 /* 7 running means */
-function running(seed,kind,N){const S=M.sampler(seed);const out=[];let s=0;const marks=[];for(let e=0;e<=Math.log10(N)+1e-9;e+=0.02)marks.push(Math.round(pow(10,e)));let mi=0;
-  for(let i=1;i<=N;i++){s+=kind==='normal'?S.n():kind==='cauchy'?S.cauchy():S.pareto(1,1.5);while(mi<marks.length&&marks[mi]<i)mi++;if(marks[mi]===i){out.push([i,s/i]);while(marks[mi]===i)mi++}}return out}
+function running(seed,kind,N,alpha=1.5){const S=M.sampler(seed);const out=[];let s=0;const marks=[];for(let e=0;e<=Math.log10(N)+1e-9;e+=0.02)marks.push(Math.round(pow(10,e)));let mi=0;
+  for(let i=1;i<=N;i++){s+=kind==='normal'?S.n():kind==='cauchy'?S.cauchy():S.pareto(1,alpha);while(mi<marks.length&&marks[mi]<i)mi++;if(marks[mi]===i){out.push([i,s/i]);while(marks[mi]===i)mi++}}return out}
 function meansOf(seed,kind,n,reps){const S=M.sampler(seed);const a=new Float64Array(reps);for(let r=0;r<reps;r++){let s=0;for(let i=0;i<n;i++)s+=kind==='normal'?S.n():S.cauchy();a[r]=s/n}return a}
 function lighthouse(seed,n){const S=M.sampler(seed);const th=[],x=[];for(let i=0;i<n;i++){const t=PI*(S.r()-0.5);th.push(t);x.push(Math.tan(t))}return{th,x}}
 /* 8 t statistics from samples of size n */
@@ -1419,18 +1421,25 @@ const press=(btns,on)=>btns.forEach(b=>b.setAttribute('aria-pressed',String(b===
 /* ================= 7. Cauchy ================= */
 {
   const N=100000;let RN={},shown=1,lh=null,spread=1;SEED.s7=8;/* a sample with a late jump, chosen for the default view; New sample moves on */
-  function run(anim){showSeed('s7Seed','s7',701);const sd=seedOf('s7',701);RN={normal:D.running(sd,'normal',N),pareto:D.running(sd+1,'pareto',N),cauchy:D.running(sd+2,'cauchy',N)};lh=D.lighthouse(sd+2,40);
+  let alpha=1.5,mean=3;
+  $('s7Alpha').onchange=()=>run(false);
+  function run(anim){
+    alpha=Number($('s7Alpha').value);
+    mean=alpha/(alpha-1);
+    const scale=alpha===2?'√(log n / n)':alpha>2?'1/√n':'n^(−1/3)';
+    $('s7Rate').textContent=`All three Pareto averages converge. At this exponent, typical fluctuations shrink on the scale ${scale}.`;
+    showSeed('s7Seed','s7',701);const sd=seedOf('s7',701);RN={normal:D.running(sd,'normal',N),pareto:D.running(sd+1,'pareto',N,alpha),cauchy:D.running(sd+2,'cauchy',N)};lh=D.lighthouse(sd+2,40);
     const mo=D.meansOf(sd+3,'cauchy',1000,2000);spread=(M.quantile(mo,0.75)-M.quantile(mo,0.25))/2;
     const S=M.sampler(sd+2);const xs=new Float64Array(N);for(let i=0;i<N;i++)xs[i]=S.cauchy();const med=M.median(xs);
     const L=RN.normal.length;const fin=()=>{const c=RN.cauchy[RN.cauchy.length-1][1];$('s7Big').textContent=fmt(c,2);$('s7Sub').textContent='The lighthouse is at 0. Run it again and the average lands somewhere else entirely.';
-      setMs('s7Ms',[[fmt(RN.normal[L-1][1],3),'normal average (truth 0)'],[fmt(RN.pareto[RN.pareto.length-1][1],2),'Pareto average (truth 3)'],[fmt(med,3),'median of the flashes (lighthouse at 0)'],['±'+fmt(spread,2),'middle half of 1,000-flash averages (one flash: ±1)']])};
+      setMs('s7Ms',[[fmt(RN.normal[L-1][1],3),'normal average (truth 0)'],[fmt(RN.pareto[RN.pareto.length-1][1],2),`Pareto average (truth ${mean})`],[fmt(med,3),'median of the flashes (lighthouse at 0)'],['±'+fmt(spread,2),'middle half of 1,000-flash averages (one flash: ±1)']])};
     if(!anim){shown=L;redraw('s7Svg');redraw('s7Light');fin();return}
     shown=1;animate(90,i=>{shown=max(1,Math.round(L*i/90));redraw('s7Svg');const c=RN.cauchy[min(shown,RN.cauchy.length)-1];$('s7Big').textContent=fmt(c[1],2)},()=>{redraw('s7Light');fin()})}
   function drawLight(W,H){const cx=W/2,shore=H-30,ly=22,scale=(W/2-14)/10;let s=`<line class="ax" x1="0" x2="${W}" y1="${shore}" y2="${shore}"/>`;
     s+=`<text class="n" x="${cx}" y="${shore+18}" text-anchor="middle">0</text><text class="n" x="${cx-5*scale}" y="${shore+18}" text-anchor="middle">−5</text><text class="n" x="${cx+5*scale}" y="${shore+18}" text-anchor="middle">+5</text><text x="${W-4}" y="${shore+18}" text-anchor="end">miles</text>`;
     lh.x.forEach((x,i)=>{const X=cx+max(-10.5,min(10.5,x))*scale;const far=abs(x)>10.5;if(i>=lh.x.length-6)s+=`<line x1="${cx}" y1="${ly}" x2="${X}" y2="${shore}" style="stroke:var(--fam);stroke-width:1;opacity:.45"/>`;s+=`<line x1="${X}" x2="${X}" y1="${shore-8}" y2="${shore}" style="stroke:var(--fam);stroke-width:${far?3:2}"/>`;if(far&&(x===Math.min(...lh.x)||x===Math.max(...lh.x)))s+=`<text class="f" x="${x<0?6:W-6}" y="${shore-12}" text-anchor="${x<0?'start':'end'}">${x<0?'←':'→'} ${fmt(abs(x),0)} mi</text>`});
     s+=`<polygon points="${cx-6},${ly+14} ${cx+6},${ly+14} ${cx+3},${ly-8} ${cx-3},${ly-8}" style="fill:var(--ink)"/><circle cx="${cx}" cy="${ly-10}" r="4" style="fill:var(--c4)"/><text class="k" x="${cx+12}" y="${ly+4}">lighthouse, 1 mile out</text>`;return s}
-  function draw(W,H){const gap=10,ph=(H-34-2*gap)/3;let s='';const kinds=[['normal','Normal: settles',-1,1,0],['pareto','Pareto, α = 1.5: mean 3, infinite variance',0.5,6,3],['cauchy','Lighthouse (Cauchy): never settles',null,null,0]];
+  function draw(W,H){const gap=10,ph=(H-34-2*gap)/3;let s='';const kinds=[['normal','Normal: settles',-1,1,0],['pareto',`Pareto α = ${alpha}, mean ${mean}, ${alpha>2?'finite':'infinite'} variance`,0.5,6,mean],['cauchy','Lighthouse (Cauchy): never settles',null,null,0]];
     kinds.forEach(([k,lab,lo,hi,truth],i)=>{const pts=RN[k].slice(0,max(1,min(shown,RN[k].length)));let y0=lo,y1=hi;if(lo===null){let m=1;for(const [n,v] of RN[k])if(n>=20)m=max(m,abs(v));m=min(m*1.1,200);y0=-m;y1=m}
       const top=i*(ph+gap);const F=frame(W,ph+(i===2?34:0),{x0:1,x1:N,y0,y1,logx:true,pt:16,pb:i===2?34:4,xt:i===2?undefined:[],yt:[y0<0?y0:Math.ceil(y0),truth,y1].filter((v,j,a)=>a.indexOf(v)===j),yf:v=>fmt(v,abs(v)<10&&v%1?1:0),xl:i===2?'number of draws (log)':''});
       let g=F.s;g+=`<line x1="${F.pl}" x2="${W-F.pr}" y1="${F.sy(truth)}" y2="${F.sy(truth)}" style="stroke:var(--ink);stroke-width:1.5"/>`;
