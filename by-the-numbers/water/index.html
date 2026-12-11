@@ -207,6 +207,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 @media(max-width:560px){.ctl{grid-template-columns:minmax(0,1fr) 6.2em}.ctl input{grid-column:1/-1;grid-row:2}.stats{grid-template-columns:minmax(0,1fr);gap:12px}.stat b{font-size:19px}.row{grid-template-columns:minmax(0,7.8em) minmax(0,1fr) 4.8em;font-size:12.5px}.tl li{grid-template-columns:1fr;gap:2px}.kv dd{white-space:normal}}
 @media print{nav.toc{display:none}.band{padding-block:16px}.tool,.card{break-inside:avoid}}
 </style>
+<link rel="stylesheet" href="../guide.css">
 </head>
 <body>
 <header class="gutter"><div class="site-nav">
@@ -226,8 +227,8 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div class="htop">
 <div>
 <h1>Water by the Numbers</h1>
-<p class="deck">Take a million acre-feet out of Lake Mead. Does the surface fall six feet or more than twenty? Start the lake at two different levels and try it. The canyon gets narrower as you go down.</p>
-<p class="deck">The river has three different sets of numbers. Gauges measure flow, agreements allocate rights, and cities and farms consume water. Each covers a different place or period.</p>
+<p class="deck">Remove a million acre-feet from Lake Mead. How far does the surface drop? Try a starting level of 1,200 feet, then 950. The narrower the canyon gets, the farther the waterline falls.</p>
+<p class="deck"><a data-experiment="Lower Lake Mead by a million acre-feet" href="#mead">Compare the two starting levels</a>, then see how evaporation changes the result over a decade.</p>
 </div>
 <div class="stats">
 <div class="stat"><b>75 MAF</b><span>Lee Ferry nondepletion provision over ten consecutive years (million acre-feet, Compact Article III(d))</span></div>
@@ -245,8 +246,10 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <svg id="dSvg" role="img" aria-label="Cross-section of Lake Mead behind Hoover Dam showing water elevation relative to full pool at 1,221 feet, Tier 1 shortage at 1,075 feet, Tier 2 at 1,050 feet, minimum power pool at 950 feet, and dead pool at 895 feet"></svg>
 </div>
 <div>
-<h2>Lake Mead behind Hoover Dam: a canyon ledger in feet</h2>
-<p>Lake Mead holds ~26.7 million acre-feet (MAF) of active storage above dead pool (895 ft) inside a steep V-shaped canyon. Because the walls narrow toward the riverbed, the top 100 feet hold slightly over three times as much water as the bottom 100 feet, and reservoir evaporation shrinks as surface area drops. Simulate 10 years of Colorado River balance with live surface-area evaporation feedback.</p>
+<h2>How far does the waterline fall?</h2>
+<p>Change the starting elevation to see the immediate effect of removing one million acre-feet (MAF). The ten-year projection starts at the same elevation and uses only the annual flows below.</p>
+<div class="ctl"><label for="dStart">Starting elevation</label><input type="range" id="dStart" min="950" max="1221" step="1" value="1060"><output id="dStartO">1,060 ft</output></div>
+<p id="dDrop" aria-live="polite"></p>
 <div class="big mono" id="dBig">960 ft</div>
 <div class="lab" id="dLab">after 10 years: TIER 3 SHORTAGE (&lt; 1,025 ft)</div>
 <div class="ctl"><label for="dIn">River inflow (MAF/yr)</label><input type="range" id="dIn" min="8" max="17" step="0.1" value="12.3"><output id="dInO">12.3 MAF</output></div>
@@ -259,7 +262,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 </div>
 <p id="dSub" style="margin-top:10px;color:#e8f2f5">Starting near 1,060 ft (8.4 MAF active), annual flow and Lake Mead evaporation shift storage over 10 years.</p>
 <div class="hkv" id="dKv"></div>
-<p class="note" style="margin-top:12px;border-top-color:#214557;color:#9bbac6"><b style="color:#e8f2f5">Toy assumptions:</b> Integrates USBR Lake Mead bathymetry (dV/dh = A(h), 26.7 MAF active capacity above 895 ft) from 1,060 ft (~8.4 MAF) with live surface-area evaporation at 6.4 ft/yr. Lumping whole-basin inflow minus use onto Lake Mead alone is a single-bucket simplification: it omits Lake Powell's ~24 MAF parallel storage buffer and statutory Tier 1/2/3 shortage cuts that trim Lower Basin deliveries as elevation falls. <b style="color:#e8f2f5">Check:</b> At 12.3 MAF inflow and 12.5 MAF use, the structural deficit plus Lake Mead evaporation drains 5.95 MAF over 10 years, dropping elevation to 960 ft (2.5 MAF active).</p>
+<p class="note" style="margin-top:12px;border-top-color:#214557;color:#9bbac6">The model integrates the lake’s surface area over depth to estimate volume. It applies a basin-wide water balance to Mead alone, with evaporation of 6.4 feet per year. It omits Lake Powell, operating rules and changes in deliveries. The colored thresholds are reference elevations. At the default 1,060 feet, try 12.3 MAF of inflow and 12.5 MAF of use per year.</p>
 </div>
 </div>
 </div>
@@ -287,6 +290,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div>
 <p class="part">Part 1 · Allocation</p>
 <h2>Who actually uses Western water: lawns, showers, and alfalfa</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-uses">Compare farm and city water use</a></div>
 <p>When the federal government declared its first official Colorado River shortage in August 2021, Western utilities rolled out familiar campaigns: shorter showers, low-flow fixtures, and turf rebates. Urban conservation matters for local pipes and treatment plants, yet it barely moves a continental river basin's ledger.</p>
 <p>Nationally, USGS Circular 1441 recorded <b>322 billion gallons per day</b> of U.S. water withdrawals in 2015: thermoelectric power plants took 133 Bgal/d (mostly cooling water returned immediately downstream), irrigation took 118 Bgal/d, and all public supply combined took <b>39.0 Bgal/d</b> (12%). Switching from gross <i>withdrawals</i> to <i>consumptive use</i> (water lost to evaporation or transpiration) widens the gap: power plants consume only a few percent of what they borrow, whereas irrigation consumes <b>62%</b> (73.2 Bgal/d).</p>
 <p>In the Colorado River Basin, serving roughly <b>40 million people</b> across the Southwest, Richter et al. (2024, <i>Communications Earth &amp; Environment</i>, 2000&ndash;2019) found <b>irrigated agriculture takes 74% of direct human consumption</b> (<b>52%</b> of overall basin use including reservoir evaporation and riparian vegetation), while cities, commerce, and industry take <b>26% of direct human use</b> (~<b>18%</b> overall).</p>
@@ -303,7 +307,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 </dl>
 </aside>
 </div>
-<div class="tool" aria-live="polite">
+<div id="try-uses" class="tool" aria-live="polite">
 <h3 class="ttl">Direct human basin budget: cities vs. forage crops</h3>
 <div class="res"><span class="big" id="uBig">1.57 MAF</span><span class="tag">annual water saved by your cuts</span></div>
 <p class="sub" id="uSub">Cutting urban/industrial use 20% saves 0.68 MAF; cutting alfalfa/hay 15% saves 0.90 MAF (1.3&times; larger).</p>
@@ -318,6 +322,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 </div>
 <dl class="kv" id="uKv"></dl>
 <p class="note"><b>Toy assumptions:</b> The 2D treemap models 100% of direct human consumption in the Colorado River Basin (~13.0 MAF/yr, calibrated to Richter et al. 2024): 46% alfalfa and grass hay (5.98 MAF), 28% other irrigated crops (3.64 MAF), and 26% municipal, commercial, and industrial use (3.38 MAF; 74% agriculture vs. 26% cities and industry). Open-water reservoir evaporation (~1.5 MAF/yr, bringing managed human plus reservoir losses to ~14.5 MAF/yr) is plotted as a separate non-human loss bar outside the 100% direct-use rectangle (natural riparian vegetation is excluded). Translucent white dashed rectangles inside each tile show the exact fraction saved by your cuts. <b>Check:</b> Cutting urban/industrial use 20% saves 0.68 MAF (20% of 3.38 MAF), whereas cutting alfalfa/hay 15% saves 0.90 MAF (15% of 5.98 MAF), 1.3&times; larger; cutting both by 20% saves 1.20 MAF from hay vs. 0.68 MAF from cities (1.8&times; larger).</p>
+<a class="experiment-back" href="#uses">Read the explanation</a>
 </div>
 </div></section>
 
@@ -326,6 +331,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div>
 <p class="part">Part 2 · Hydrology</p>
 <h2>What exactly does the compact count?</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-compact">Adjust warming and river flow</a></div>
 <p><b>Natural flow.</b> The <a href="https://pubs.usgs.gov/pp/pp1677/">USGS Lees Ferry gauge record</a> begins on May 8, 1921. Earlier flows require reconstruction. Natural flow estimates remove the effects of upstream water management. The 2000–2024 estimate near 12.3 million acre-feet (MAF) per year describes one period at one location.</p>
 <p><b>Legal provisions.</b> The 1922 compact apportions 7.5 MAF of annual beneficial consumptive use to each basin. Article III(b) also gives the Lower Basin a right to increase use by 1 MAF annually. Under III(d), the Upper Division states agree to keep their actions from depleting flow at Lee Ferry below 75 MAF in any rolling ten-year period. The 1944 treaty separately addresses deliveries to Mexico. <a href="https://www.azleg.gov/ars/45/01311.htm">Compact, Article III</a></p>
 <p><b>Basin consumption.</b> The basin includes tributaries downstream of Lee Ferry. In the basin-wide accounting above, irrigated crops take 74% of direct human consumption and 52% when the denominator includes evaporation and natural vegetation. <a href="https://www.nature.com/articles/s43247-024-01291-0">Richter et al., Tables 1 and 2</a></p>
@@ -336,7 +342,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <p>When winter snow finally melts onto parched soil, the ground absorbs a larger fraction of the meltwater like a dry sponge before a single drop enters tributary creeks. In Milly and Dunne's (2020) energy-budget calculation, snow-loss albedo amplification roughly doubles the runoff penalty compared to temperature-driven evapotranspiration alone.</p>
 </details>
 </div>
-<div class="tool" aria-live="polite">
+<div id="try-compact" class="tool" aria-live="polite">
 <h3 class="ttl">How warming changes river flow</h3>
 <div class="res"><span class="big" id="cBig">−1.8 MAF/yr</span><span class="tag" id="cTag">change from the 14 MAF/yr baseline</span></div>
 <p class="sub" id="cSub"></p>
@@ -351,6 +357,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 </div>
 <dl class="kv" id="cKv"></dl>
 <p class="note"><b>Toy assumptions:</b> Applies Milly &amp; Dunne's (2020, <i>Science</i>) &minus;9.3%/&deg;C temperature elasticity and a 1.8&times; precipitation-to-runoff elasticity (arid basins amplify rainfall swings nonlinearly because soil moisture absorbs a fixed slice first) to a 14.0 MAF natural baseline at Lees Ferry. <b>Check:</b> At +1.4 &deg;C and 0% precipitation change, 14.0 &times; 0.907<sup>1.4</sup> = 12.2 MAF, matching the observed 2000–2024 mean near 12.3 MAF.</p>
+<a class="experiment-back" href="#compact">Read the explanation</a>
 </div>
 </div></section>
 
@@ -359,6 +366,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div>
 <p class="part">Part 3 · Reservoir physics</p>
 <h2>Bathtub geometry, desert evaporation, and Hoover Dam's shrinking head</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-reservoirs">Compare Lake Mead elevation and power</a></div>
 <p>Dams look like rectangular water tanks in policy diagrams, yet canyon reservoirs are inverted pyramids. When Hoover Dam impounded Black Canyon in 1935, Lake Mead filled a steep V-shaped gorge that fans out across wide desert valleys near its rim. That geometry produces two physical traps that rarely show up in headline water-level reports.</p>
 <p>First, <b>elevation is strongly nonlinear in volume</b>. Based on U.S. Bureau of Reclamation bathymetric surveys, Lake Mead's surface area expands more than fivefold from bottom to top: from roughly <b>30,100 acres</b> at dead pool (895 ft above mean sea level) to <b>84,800 acres</b> at Tier 1 shortage (1,075 ft), and <b>158,500 acres</b> at the top of the raised spillway gates (1,221.4 ft). Because each vertical foot of reservoir holds an acre-foot for every acre of surface area (dV/dh = A), losing 1 million acre-feet when Lake Mead is near full drops the shoreline by just <b>6.3 feet</b>. Losing that same 1 million acre-feet near the 950-foot minimum power pool plunges the lake by <b>23 feet</b>, nearly four times faster.</p>
 <p>Second, <b>open-water evaporation scales with surface area</b>. Eddy-covariance instruments deployed on floating rafts by the USGS Nevada Water Science Center (Moreo &amp; Swancar 2013; Earp &amp; Moreo 2021) measured Lake Mead's annual open-water evaporation at roughly <b>6.0 to 6.5 feet per year</b> (about 1.8 to 2.0 meters of vertical water vanishing into dry Mojave air every twelve months). At full pool (158,500 acres), Lake Mead alone evaporates roughly <b>1.0 MAF/year</b>, more than triple Nevada's entire state allocation. Combined with Lakes Mohave and Havasu plus riparian losses downstream, Lower Basin evaporative losses average roughly <b>1.3 to 1.5 MAF/year</b>. As Lake Mead falls to 1,050 ft (~73,600 acres), its evaporation drops nearly in half to ~0.47 MAF/year, providing a modest physical brake on drawdown.</p>
@@ -380,7 +388,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 </table>
 </div>
 </div>
-<div class="tool" aria-live="polite">
+<div id="try-reservoirs" class="tool" aria-live="polite">
 <h3 class="ttl">Hoover Dam elevation, bathtub storage, evaporation, and megawatts</h3>
 <div class="res"><span class="big" id="rBig">1,397 MW</span><span class="tag" id="rTag">67% of 2,078 MW rated capacity</span></div>
 <p class="sub" id="rSub">At 1,075 ft (428 ft head), Lake Mead holds 9.6 MAF active, loses 0.54 MAF/yr to evaporation, and releasing 9.0 MAF/yr generates 3,472 GWh/yr (386 kWh/AF).</p>
@@ -398,6 +406,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 </div>
 <dl class="kv" id="rKv"></dl>
 <p class="note"><b>Toy assumptions:</b> Elevation-area-capacity curve integrates USBR bathymetric survey milestones (30.1k ac at 895 ft to 158.5k ac at 1,221.4 ft; ~26.4 MAF in USBR's 2009 survey, 26.7 MAF under this piecewise-linear bathymetry) so dV/dh = A(h) exactly. Tailwater held at 647 ft; turbine efficiency &eta; = 88%; peak power scales as (H / 574.4)<sup>1.35</sup> &times; 2,078 MW above 950 ft (accounting for head plus Torricelli discharge derating) and drops to 0 MW below 950 ft. <b>Check:</b> At 1,041 ft, peak capacity falls ~40% to 1,249 MW, aligning with USBR summer-2022 operating derates.</p>
+<a class="experiment-back" href="#reservoirs">Read the explanation</a>
 </div>
 </div></section>
 
@@ -406,6 +415,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div>
 <p class="part">Part 4 · Water law</p>
 <h2>Prior appropriation: why senior farms take 100% while newer cities hit zero</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-rights">Explore priority under a shortage</a></div>
 <p>East of the 100th meridian, where rain falls reliably, water law follows <b>riparian doctrine</b>: everyone owning riverbank land shares shortages proportionally. In the arid American West, gold miners and frontier irrigators invented an opposite rule called <b>prior appropriation</b>, summarized in six words: <i>first in time, first in right</i>. Whoever diverted water first and put it to "beneficial use" holds a senior property right. Everyone who arrived later holds a junior right. When the river runs dry, senior users do not take a haircut; junior users are cut all the way to zero before the next seniority tier loses a single drop.</p>
 <p>Nowhere do those seniority queues collide harder than in the Lower Colorado River Basin. Under the 1928 Boulder Canyon Project Act and the 1963 Supreme Court decree in <i>Arizona v. California</i>, the Lower Basin's <b>7.5 MAF</b> US share divides into <b>4.4 MAF</b> for California, <b>2.8 MAF</b> for Arizona, and <b>0.3 MAF</b> for Nevada. Within California, the 1931 Seven-Party Agreement locked in ironclad agricultural seniority: the <b>Imperial Irrigation District (IID)</b>, whose canals date to 1901 filings, holds roughly <b>3.1 MAF/year</b> (over 70% of California's entire Colorado River entitlement), ahead of Palo Verde and Coachella agricultural districts and ahead of the Metropolitan Water District (MWD) serving 19 million Southern Californians.</p>
 <p>Then came the 1968 political bargain that still dictates every drought headline today. To persuade California's congressional delegation to approve federal funding for the 336-mile <b>Central Arizona Project (CAP)</b> canal serving Phoenix and Tucson, Arizona agreed to write a fateful clause into the <b>Colorado River Basin Project Act of 1968</b>: CAP's roughly <b>1.55 MAF</b> allocation would be legally <i>subordinate</i> (junior) to California's entire 4.4 MAF basic apportionment.</p>
@@ -423,7 +433,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 </dl>
 </aside>
 </div>
-<div class="tool" aria-live="polite">
+<div id="try-rights" class="tool" aria-live="polite">
 <h3 class="ttl">Lower Basin priority stack: strict seniority vs. shared cuts</h3>
 <div class="res"><span class="big" id="pBig">0%</span><span class="tag" id="pTag">Central Arizona Project (CAP) delivery</span></div>
 <p class="sub" id="pSub">A 21% basin cut (1.55 MAF) zeroes out junior CAP under strict 1968 priority while senior 1901–1931 rights take 100%.</p>
@@ -440,6 +450,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 </div>
 <dl class="kv" id="pKv"></dl>
 <p class="note"><b>Toy assumptions:</b> Models the exact 7.50 MAF US Lower Basin apportionment (CA 4.40 + AZ 2.80 + NV 0.30 MAF) ordered by Law of the River seniority: Pre-1929 Perfected &amp; Tribal Rights (AZ mainstream/tribes 1.25 MAF), Imperial Irrigation District (CA 3.10 MAF), Palo Verde &amp; Coachella (CA 0.75 MAF), MWD Southern CA (CA Priority 4, 0.55 MAF), Nevada SNWA (0.30 MAF), and Central Arizona Project (AZ 1968 junior, 1.55 MAF). Mexico's 1.50 MAF treaty share (Minute 323) is separate. Toggle Proportional Sharing to see why post-2026 negotiations are so fiercely contested. <b>Check:</b> At 5.95 MAF available (&minus;1.55 MAF, a 21% cut), strict priority cuts CAP from 1.55 MAF to 0% while IID holds 100% (3.10 MAF); proportional sharing trims every user evenly to 79%.</p>
+<a class="experiment-back" href="#rights">Read the explanation</a>
 </div>
 </div></section>
 
@@ -448,6 +459,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div>
 <p class="part">Part 5 · Timing</p>
 <h2>Snowpack is the West's largest free reservoir</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-snow">Shift snowmelt timing</a></div>
 <p>Concrete dams get the headlines, yet the largest water-storage system in the American West costs zero dollars to build and zero megawatts to pump: mountain snowpack. In an average winter, the Sierra Nevada alone holds roughly <b>15 million acre-feet</b> of water locked as snow on April 1, exceeding the combined capacity of California's three largest human-built reservoirs (Shasta, Oroville, and Trinity, ~10.5 MAF total) by more than 40% and supplying roughly one-third of the entire state's annual water. Across the Upper Colorado Rockies, winter snow drives roughly 70% to 85% of annual river runoff.</p>
 <p>Snowpack solves the West's fundamental seasonal mismatch. Pacific storms arrive between November and March, whereas crops transpire and cities peak between May and September. Cold mountain elevations freeze winter moisture on high ridges and release it slowly over four months of spring melt, feeding rivers right when downstream demand peaks.</p>
 <p>You cannot simply replace lost snowpack with existing dams because every major Western reservoir serves two conflicting missions: <b>winter flood control</b> and <b>summer water supply</b>. Federal Army Corps of Engineers rule curves require dam operators to keep the upper third or more of a reservoir strictly empty during winter as a flood-control buffer in case a warm Category 5 atmospheric river dumps 10 inches of rain on the watershed in 48 hours. When warming shifts winter storms from snow to rain (Siirila-Woodburn et al. 2021, <i>Nature Reviews Earth &amp; Environment</i>), runoff crashes into reservoirs in January and February instead of melting gently in May. Flood rules force operators to open the spillways and flush that water straight to the ocean, leaving far less water behind the dam in August even when total annual precipitation is <b>100% unchanged</b>.</p>
@@ -458,7 +470,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <p>Because mountain ridges taper toward narrow peaks, lifting the freezing line by 1,000 feet can convert 30% to 50% of a Sierra watershed's snow-accumulating area into rain-receiving area overnight. That is why coastal ranges like the Sierra lose snowpack far faster per degree of warming than the colder, higher Colorado Rockies (where major basins sit above 9,000 to 11,000 feet).</p>
 </details>
 </div>
-<div class="tool" aria-live="polite">
+<div id="try-snow" class="tool" aria-live="polite">
 <h3 class="ttl">Snow-to-rain shift and Forecast-Informed Reservoir Operations (FIRO)</h3>
 <div class="res"><span class="big" id="sBig">&minus;24%</span><span class="tag" id="sTag">net change in usable May&ndash;Aug water</span></div>
 <p class="sub" id="sSub">Same 100 units of annual precipitation: 45% snow-to-rain shift creates +15.3 winter flood surge; FIRO recovers 5.4 units for May&ndash;Aug.</p>
@@ -474,6 +486,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 </div>
 <dl class="kv" id="sKv"></dl>
 <p class="note"><b>Toy assumptions:</b> Total 12-month precipitation is held strictly constant at 100 units while shifting between a cold Sierra snowmelt hydrograph (peak May–June, 63 units in May–Aug) and a rain-dominated winter hydrograph (peak Jan–Feb, 18 units in May–Aug). Extra Jan–Mar runoff above the cold flood rule is spilled to the ocean unless retained by FIRO forecasts (modeled up to 60% of excess winter surge) and released evenly across May–Aug. <b>Check:</b> At 45% snow-to-rain shift and 0% FIRO, May&ndash;Aug usable water drops 32%; turning FIRO to 35% recovers 5.4 units of the +15.3 winter surge, narrowing the summer deficit to &minus;24%.</p>
+<a class="experiment-back" href="#snow">Read the explanation</a>
 </div>
 </div></section>
 
@@ -482,6 +495,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div>
 <p class="part">Part 6 · Subsurface savings</p>
 <h2>Groundwater: mining fossil water and collapsing the sponge underground</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-aquifer">Follow an aquifer for 30 years</a></div>
 <p>When surface rivers run short, farmers and cities reach underground. Aquifers act as vast natural savings accounts filled over millennia by infiltrating rain, snowmelt, and leaky riverbeds. Across the United States, two agricultural basins tell the entire story of groundwater physics: the <b>High Plains (Ogallala) Aquifer</b> beneath eight Great Plains states and <b>California's Central Valley</b>.</p>
 <p>USGS Scientific Investigations Report 2017-5040 (Virginia McGuire) documented that pumping since ~1950 drained <b>273.2 million acre-feet</b> from the High Plains Aquifer by 2015 (~9% of recoverable volume), with declines exceeding 150 feet in the Texas Panhandle and western Kansas where recharge is barely half an inch per year. In California's Central Valley, NASA's <b>GRACE</b> and GRACE-FO gravity satellites weigh underground water from orbit: Liu, Famiglietti et al. (2022, <i>Nature Communications</i>) measured depletion averaging <b>1.86 km³/year (~1.51 MAF/yr)</b> from 1961 to 2021, accelerating to <b>2.41 km³/year</b> from 2003 to 2021, and spiking to <b>8.58 km³/year (~7.0 MAF/yr)</b> during the 2019–2021 drought, continuing the rapid depletion trajectory documented by Scanlon et al. (2012, <i>PNAS</i>).</p>
 <p>Chronic groundwater <b>overdraft</b> (pumping faster than recharge) triggers three physical consequences that do not reverse when wet winters return:</p>
@@ -492,7 +506,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 </ul>
 <div class="eq">lift energy = m &middot; g &middot; h / &eta; = (1,233,482 kg &times; 9.807 m/s² &times; 0.3048 m) / (3.6&times;10⁶ J/kWh &times; &eta;) = 1.024 / &eta; kWh/(AF&middot;ft)</div>
 </div>
-<div class="tool" aria-live="polite">
+<div id="try-aquifer" class="tool" aria-live="polite">
 <h3 class="ttl">30-year aquifer cross-section: water table, dry wells, and subsidence</h3>
 <div class="res"><span class="big" id="aBig">310 ft</span><span class="tag" id="aTag">water-table depth after 30 years</span></div>
 <p class="sub" id="aSub">40 kAF/yr overdraft drops the water table 210 ft, dries out 200-ft home wells, compacts clay by 11.8 ft, and permanently erases 17% of pore storage.</p>
@@ -508,6 +522,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 </div>
 <dl class="kv" id="aKv"></dl>
 <p class="note"><b>Toy assumptions:</b> Starts at 100 ft water-table depth across a 50,000-acre agricultural subbasin with effective specific yield S<sub>y</sub> = 0.115 (each 10 kAF/yr of net overdraft lowers head ~1.75 ft/yr, or ~52.5 ft over 30 years). Clay compaction modeled at 0.08 ft of irreversible land subsidence per foot of head drop beyond 100 ft, scaled by clay fraction; permanent pore-storage loss scales as subsidence divided by a 70-ft representative compactible aquitard thickness (capped at 45%). Pumping energy uses 1.60 kWh/(AF&middot;ft) (~64% wire-to-water efficiency) at $0.15/kWh. <b>Check:</b> At 140 kAF/yr pumping vs. 100 kAF/yr recharge (40 kAF/yr overdraft) and 70% clay, depth drops 210 ft to 310 ft over 30 years, drying 200-ft domestic wells and compacting clay by 11.8 ft (17% permanent storage loss).</p>
+<a class="experiment-back" href="#aquifer">Read the explanation</a>
 </div>
 </div></section>
 
@@ -516,6 +531,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div>
 <p class="part">Part 7 · Mass &amp; virtual water</p>
 <h2>Water is brutally heavy: pumping over mountains vs. shipping crops</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-transport">Estimate the energy to lift water</a></div>
 <p>Oil pipelines cross continents effortlessly because a barrel of crude packs 1,700 kWh of chemical energy into 136 kilograms. Water packs zero fuel value and weighs <b>1,000 kilograms per cubic meter</b>, or <b>1,233.5 metric tons per acre-foot</b> (roughly 1,360 US short tons, the mass of 15 to 16 fully loaded Boeing 737-800 jets). Moving water horizontally in a flat canal is cheap; lifting it over mountains is one of the largest electricity loads in modern civilization.</p>
 <p>At the southern foot of California's San Joaquin Valley stands the <b>A.D. Edmonston Pumping Plant</b>, the centerpiece of the California State Water Project (SWP). Fourteen four-stage centrifugal pumps, each driven by an 80,000-horsepower electric motor (roughly <b>835 MW</b> at full tilt, nearly the output of a nuclear reactor), hurl Northern California water <b>1,926 feet (587 meters)</b> straight up the Tehachapi Mountains in a single lift, the highest single water lift in the world.</p>
 <p>By basic potential energy alone, lifting 1 AF by 1,926 ft takes 1,926 &times; 1.024 = <b>1,972 kWh/AF</b> at 100% perfection. Including real pump efficiency and tunnel friction, California DWR records Edmonston's energy factor at <b>2,256 kWh/AF</b>. Add upstream pumps from the Sacramento-San Joaquin Delta minus downhill hydropower recovered at Devil Canyon and Castaic, and net SWP electricity to Southern California averages roughly <b>2,500 to 3,200 kWh/AF</b>, making the State Water Project the single largest consumer of electricity in California.</p>
@@ -528,7 +544,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <p>At $0.10/kWh, electricity alone would exceed $700/AF before paying for $50+ billion of steel pipe, right-of-way, and pumping stations. Desalinating the Pacific Ocean on the beach beats pumping freshwater across the Rockies by a wide margin.</p>
 </details>
 </div>
-<div class="tool" aria-live="polite">
+<div id="try-transport" class="tool" aria-live="polite">
 <h3 class="ttl">Inter-basin pumping energy and virtual-water comparison</h3>
 <div class="res"><span class="big" id="tBig">2,267 kWh/AF</span><span class="tag" id="tTag">net pumping electricity</span></div>
 <p class="sub" id="tSub">Lifting 1,233.5 metric tons of water 1,926 ft at 87% efficiency takes 2,267 kWh/AF ($272/AF at $0.12/kWh), ~37&times; the rail energy to ship 1 ton of hay 500 mi.</p>
@@ -545,6 +561,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 </div>
 <dl class="kv" id="tKv"></dl>
 <p class="note"><b>Toy assumptions:</b> Theoretical minimum lift = 1.0242 kWh/(AF&middot;ft). Gross pumping energy = (lift &times; 1.0242) / &eta;<sub>pump</sub>. Downhill physical drop (shown on the profile as a share of vertical lift) drives recovery turbines at &eta;<sub>turb</sub> = 85%, crediting drop &times; 1.0242 &times; 0.85 kWh/AF back to the grid; round-trip pump-plus-turbine losses mean energy recovery % is always smaller than elevation drop %. Electricity priced at $0.12/kWh. Virtual water ratio compares pumping 0.65 AF (irrigation water for 1 short ton of desert alfalfa hay) against 40 kWh thermal energy to haul 1 short ton of hay 500 miles by Class I freight rail (~480 ton-mi/gal diesel). <b>Check:</b> Edmonston preset (1,926 ft, 87% efficiency, 0% drop) yields 2,267 kWh/AF, within 0.5% of CA DWR's published 2,256 kWh/AF; Full SWP (3,100 ft, 82% pump, 35% / 1,085 ft downhill drop) recovers 945 kWh/AF (24.4% of gross) for 2,927 kWh/AF net.</p>
+<a class="experiment-back" href="#transport">Read the explanation</a>
 </div>
 </div></section>
 
@@ -553,6 +570,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div>
 <p class="part">Part 8 · Thermodynamics</p>
 <h2>Desalination: why physics sets a 1.06 kWh/m³ floor</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-desal">Compare desalination energy with the theoretical floor</a></div>
 <p>"Why not just desalinate the Pacific Ocean and end drought forever?" The bottleneck is not red tape or lack of imagination; it is the second law of thermodynamics. Mixing salt into pure water increases entropy spontaneously, so unmixing them requires doing at least as much work as the Gibbs free energy of mixing.</p>
 <p>Standard ocean seawater carries roughly <b>35,000 mg/L (35 g/L)</b> of dissolved salts, creating an <b>osmotic pressure (&Pi;<sub>0</sub>) of roughly 27 bar</b> (about 400 psi, the hydrostatic pressure 270 meters beneath the sea). To push pure water molecules through a semi-permeable reverse-osmosis (RO) membrane while leaving salt ions behind, high-pressure pumps must overcome that osmotic pressure. Moreover, as freshwater leaves the feed channel, the leftover brine grows saltier and its osmotic pressure climbs continuously. If a plant recovers <b>50%</b> of incoming seawater as fresh water, the exiting brine doubles to 70 g/L and its osmotic pressure doubles to roughly <b>55 bar</b>.</p>
 <div class="eq">W<sub>min</sub>(R) = (&Pi;<sub>0</sub> / R) &middot; ln(1 / (1 &minus; R)) &nbsp;&nbsp;&rarr;&nbsp;&nbsp; 0.76 kWh/m³ (R&rarr;0) &nbsp;&middot;&nbsp; 1.06 kWh/m³ (R = 50%)</div>
@@ -568,7 +586,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <p>If raising recovery R cuts the volume of seawater you have to pump through intake screens and pretreatment, why do ocean SWRO plants stop near 45% to 50% recovery while brackish groundwater plants run at 75% to 85%? Two hard walls intervene. First, exit brine osmotic pressure explodes as &Pi;<sub>0</sub> / (1 &minus; R): at 70% recovery on 35 g/L seawater, osmotic pressure hits <b>92 bar (1,330 psi)</b>, exceeding standard 80-bar fiberglass RO pressure vessels and demanding expensive duplex-steel hardware. Second, gypsum and calcium carbonate precipitate out of hypersaline brine, scaling membranes solid.</p>
 </details>
 </div>
-<div class="tool" aria-live="polite">
+<div id="try-desal" class="tool" aria-live="polite">
 <h3 class="ttl">Osmotic floor, recovery ratio, and desalination cost per AF</h3>
 <div class="res"><span class="big" id="eBig">$3,521 / AF</span><span class="tag" id="eTag">1.08¢ per gallon</span></div>
 <p class="sub" id="eSub">At 35 g/L and 50% recovery: 1.06 kWh/m³ physics floor, 3.60 kWh/m³ real plant (4,434 kWh/AF): ~$32/mo for a home vs. ~$17,604/acre for alfalfa.</p>
@@ -586,6 +604,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <p class="verdict" id="eVerd">Standard fiberglass RO pressure vessels handle up to ~80 bar; exit brine pressure here is well within operating limits.</p>
 <dl class="kv" id="eKv"></dl>
 <p class="note"><b>Toy assumptions:</b> Osmotic pressure &Pi;<sub>0</sub> = 0.785 &times; S (bar for S in g/L, matching 27.5 bar at 35 g/L); thermodynamic floor W<sub>min</sub> = (&Pi;<sub>0</sub> &times; 0.02778 / R) &times; ln(1/(1 &minus; R)). Real plant energy adds pump/ERD inefficiency, pretreatment, and UV/AOP (~0.95 kWh/m³ baseline + 2.5&times; W<sub>min</sub>, calibrating to ~3.6 kWh/m³ for ocean SWRO and ~1.2 kWh/m³ for GWRS potable reuse). Fixed capital + O&amp;M scales smoothly from $1,250/AF (low-pressure reuse) to $2,900/AF (ocean intake/outfall SWRO) plus variable electricity. <b>Check:</b> At 35 g/L and 50% recovery, W<sub>min</sub> = 1.06 kWh/m³, matching Elimelech &amp; Phillip (2011).</p>
+<a class="experiment-back" href="#desal">Read the explanation</a>
 </div>
 </div></section>
 
@@ -594,6 +613,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div>
 <p class="part">Part 9 · Economics &amp; reuse</p>
 <h2>The water supply ladder: conservation, fallowing, potable reuse, and ocean RO</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-ladder">Build a drought budget</a></div>
 <p>Cities rarely solve water shortages with a single silver bullet; they climb a <b>marginal cost ladder</b>, buying the cheapest reliable acre-feet first and saving ocean desalination for last. Ordering every real-world Western supply option by cost per acre-foot and kilowatt-hours per acre-foot reveals why modern water agencies look so different from 1950s dam builders.</p>
 <p>At the bottom of the ladder sit <b>demand reduction and voluntary agricultural transfers</b>. Fixing leaking urban mains, replacing turf with xeriscape, and installing smart irrigation controllers routinely save water for <b>$300 to $700 per acre-foot</b> while consuming <i>zero</i> electricity (in fact, saving all the pumping and treatment energy those gallons would have used). Voluntary seasonal fallowing agreements with senior irrigation districts (paying farmers to leave a fraction of alfalfa fields unplanted during drought years) have transferred hundreds of thousands of acre-feet into Lake Mead and Southern California at roughly <b>$250 to $550 per acre-foot</b> plus canal conveyance.</p>
 <p>On the supply side, the breakout star of the 21st century is <b>potable water reuse</b>. Coastal cities like Los Angeles, Orange County, and San Diego currently treat hundreds of millions of gallons of municipal wastewater every day and pump it out to the Pacific Ocean through submarine outfalls. That effluent contains roughly <b>1,000 mg/L</b> of dissolved solids, 35 times fresher than the seawater right next to the pipe. Putting that water through a three-step Advanced Water Purification train (microfiltration, low-pressure reverse osmosis, and ultraviolet light with hydrogen-peroxide advanced oxidation, UV/AOP) produces water purer than bottled water for roughly <b>1,200 to 1,500 kWh/AF (~1.0 to 1.2 kWh/m³)</b>, less than one-third the electricity of ocean desalination and half the electricity of pumping Northern California water over the Tehachapi Mountains.</p>
@@ -614,7 +634,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 </div>
 <p>Come back to Lake Mead. A foot of elevation represents less water as the lake falls, while each acre-foot delivers less energy at the turbines. That changes what you can promise downstream even if demand stays level.</p>
 </div>
-<div class="tool" aria-live="polite">
+<div id="try-ladder" class="tool" aria-live="polite">
 <h3 class="ttl">Build a 500,000 AF drought-proof regional water portfolio</h3>
 <div class="res"><span class="big" id="lBig">$1,048 / AF</span><span class="tag" id="lTag">blended cost (500 kAF assembled)</span></div>
 <p class="sub" id="lSub">Annual cost $524M/yr and 502 GWh/yr electricity (hits 500 kAF target exactly).</p>
@@ -631,6 +651,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 </div>
 <dl class="kv" id="lKv"></dl>
 <p class="note"><b>Toy assumptions:</b> All-in levelized cost ($/AF) and electricity intensity (kWh/AF): Ag fallowing $350 / 300 kWh (conveyance), Urban turf/leaks $450 / 0 kWh, Brackish RO $1,300 / 1,200 kWh, Potable reuse (IPR/DPR) $1,450 / 1,500 kWh, Ocean SWRO $3,500 / 4,440 kWh. Household impact assumes 3,000 gal/month (~0.11 AF/yr) per home. <b>Check:</b> Compare the Balanced ladder ($524M/yr, 502 GWh) against Ocean-desal heavy ($1,126M/yr, 1,332 GWh): the exact same 500,000 AF costs more than twice as much in dollars and 2.7&times; as much electricity.</p>
+<a class="experiment-back" href="#ladder">Read the explanation</a>
 </div>
 </div></section>
 
@@ -844,10 +865,13 @@ function drawDam(){
   const inn=+$('dIn').value,use=+$('dUse').value;
   $('dInO').textContent=inn.toFixed(1)+' MAF';
   $('dUseO').textContent=use.toFixed(1)+' MAF';
-  // Start at 1,060 ft (~8.40 MAF active) and step 10 years with live area-based Lake Mead evaporation (6.4 ft/yr)
-  let st=meadFromEl(1060).v;
-  const startV=st;
-  const path=[{y:0,e:1060,v:st}];
+  const start=Number($('dStart').value);
+  $('dStartO').textContent=fmt(start)+' ft';
+  const startV=meadFromEl(start).v;
+  const lower=meadFromStor(startV-1).e;
+  $('dDrop').textContent=`Removing 1 MAF lowers the surface by ${(start-lower).toFixed(1)} ft, to ${lower.toFixed(1)} ft.`;
+  let st=startV;
+  const path=[{y:0,e:start,v:st}];
   let evapLast=0;
   for(let yr=1;yr<=10;yr++){
     const cur=meadFromStor(st);
@@ -864,11 +888,11 @@ function drawDam(){
     :el<1025?'TIER 3 SHORTAGE (< 1,025 ft)'
     :el<1050?'TIER 2 SHORTAGE (< 1,050 ft)'
     :el<1075?'TIER 1 SHORTAGE (< 1,075 ft)'
-    :'Normal operations (>= 1,075 ft)';
+    :'At or above 1,075 ft';
   $('dBig').textContent=fmt(el)+' ft';
   $('dLab').textContent='after 10 years: '+status;
   const net0=inn-use-evapLast;
-  $('dSub').textContent=`Starting near 1,060 ft (${startV.toFixed(1)} MAF active), ending net flux ${net0>=0?'+':'\u2212'}${Math.abs(net0).toFixed(2)} MAF/yr (after ${evEnd.toFixed(2)} MAF/yr Mead evap) moves storage to ${st.toFixed(1)} MAF (of ${MEAD_MAX_V.toFixed(1)} MAF max).`;
+  $('dSub').textContent=`Starting at ${fmt(start)} ft (${startV.toFixed(2)} MAF), the lake finishes with ${st.toFixed(2)} MAF of active storage. In year ten, evaporation is ${evapLast.toFixed(2)} MAF and the net balance before storage limits is ${net0>=0?'+':'−'}${Math.abs(net0).toFixed(2)} MAF.`;
   $('dKv').innerHTML=[
     [st.toFixed(1)+' MAF','Active storage'],
     [fmt(mw)+' MW','Hoover peak power'],
@@ -908,7 +932,7 @@ function drawDam(){
   // Small 10-year trajectory sparkline in top-left of water canyon
   const sx0=narrow?10:W*0.14,sy0=24,sw=narrow?Math.max(120,damX-22):W*0.46,sh=44;
   s+=`<rect x="${(sx0-6).toFixed(1)}" y="${(sy0-14).toFixed(1)}" width="${(sw+12).toFixed(1)}" height="${(sh+24).toFixed(1)}" rx="6" fill="#071620" fill-opacity=".75" stroke="#214557"/>`;
-  const trkTxt=narrow?`10-yr: 1,060 \u2192 ${fmt(el)} ft`:`10-year elevation track (start 1,060 ft \u2192 ${fmt(el)} ft)`;
+  const trkTxt=narrow?`10-yr: ${fmt(start)} \u2192 ${fmt(el)} ft`:`10-year elevation track (start ${fmt(start)} ft \u2192 ${fmt(el)} ft)`;
   s+=`<text x="${sx0.toFixed(1)}" y="${(sy0-3).toFixed(1)}" style="fill:#9bbac6;stroke:none;font:500 ${narrow?'9.5':'10'}px JetBrains Mono,monospace">${trkTxt}</text>`;
   const px=y=>sx0+(y/10)*sw,py=e=>sy0+sh-(e-895)/(1221.4-895)*sh;
   const sp=path.map((p,i)=>(i?'L':'M')+px(p.y).toFixed(1)+','+py(p.e).toFixed(1)).join('');
@@ -927,7 +951,7 @@ function drawDam(){
     b.setAttribute('aria-pressed',match?'true':'false');
   });
 }
-['dIn','dUse'].forEach(id=>$(id).addEventListener('input',drawDam));
+['dStart','dIn','dUse'].forEach(id=>$(id).addEventListener('input',drawDam));
 document.querySelectorAll('[data-d]').forEach(b=>b.addEventListener('click',()=>{
   const[i,u]=b.dataset.d.split(',');$('dIn').value=i;$('dUse').value=u;drawDam();
 }));
