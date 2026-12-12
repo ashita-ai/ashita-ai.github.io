@@ -3,13 +3,72 @@
 # ///
 """Run with uv run scripts/check_guide_navigation.py and a local Chrome install."""
 
-import json
 import threading
+from html.parser import HTMLParser
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
 
-from index_experiments import CATALOG, ROOT, catalog
+ROOT = Path(__file__).resolve().parents[1] / "by-the-numbers"
+
+
+class Guide(HTMLParser):
+    def __init__(self, path):
+        super().__init__()
+        self.ids = set()
+        self.links = []
+        self.cards = []
+        self.labels = {}
+        self.current = None
+        self.feed(path.read_text(encoding="utf-8"))
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if "id" in attrs:
+            self.ids.add(attrs["id"])
+        if tag != "a":
+            return
+        href = attrs.get("href", "")
+        self.links.append(href)
+        classes = attrs.get("class", "").split()
+        if "entry" in classes:
+            self.cards.append(href)
+        if "data-experiment" in attrs:
+            self.labels[href] = attrs["data-experiment"]
+        if "experiment-link" in classes:
+            self.current = href
+            self.labels[href] = ""
+
+    def handle_data(self, text):
+        if self.current:
+            self.labels[self.current] += text
+
+    def handle_endtag(self, tag):
+        if tag == "a":
+            self.current = None
+
+
+def collect_guides():
+    pages = {path.parent.name: Guide(path) for path in sorted(ROOT.glob("*/index.html"))}
+    hub = Guide(ROOT / "index.html")
+    expected = {f"/by-the-numbers/{slug}/" for slug in pages}
+    if set(hub.cards) != expected or len(hub.cards) != len(expected):
+        raise ValueError(f"Expected one card per guide. Check {expected ^ set(hub.cards)} and duplicates.")
+    for slug, page in [("", hub), *pages.items()]:
+        for href in page.links:
+            path, _, fragment = href.partition("#")
+            if path.startswith("/by-the-numbers/"):
+                target = path[len("/by-the-numbers/"):].strip("/")
+                dest = pages[target] if target else hub
+            elif not path:
+                dest = page
+            else:
+                continue
+            if fragment and fragment not in dest.ids:
+                raise ValueError(f"{slug or 'hub'} has a broken link to {href}")
+    return {slug: page.labels for slug, page in pages.items()}
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -22,28 +81,8 @@ class Handler(SimpleHTTPRequestHandler):
 
 def check_hub(page, hub, guides):
     page.goto(hub)
-    field = page.locator("#find-guide")
-    expect(field).to_be_visible()
     expect(page.locator(".entry:visible")).to_have_count(len(guides))
-    for term, path in [
-        ("Drop D", "guitar-and-bass/#t4"),
-        ("10 ms", "rhythm/#try-swing"),
-        ("deductible", "healthcare-spending/#concentration"),
-        ("Lake Mead", "water/#mead"),
-        ("PostgreSQL", "postgres/#try-mvcc"),
-        ("Tit for Tat", "game-theory/#try-future"),
-        ("S3", "data/#try-lakehouse"),
-    ]:
-        field.fill(term)
-        expect(page.locator(f'#matches a[href$="{path}"]')).to_be_visible()
-        if term == "Drop D":
-            expect(page.locator("#matches article")).to_have_count(1)
-    field.fill("zzzzzzzzz")
-    expect(page.locator("#search-status")).to_contain_text("No matches")
-    field.press("Escape")
-    expect(page.locator(".entry:visible")).to_have_count(len(guides))
-    field.fill("S3")
-    page.locator('#matches a[href$="#try-lakehouse"]').click()
+    page.locator('.starter a[href$="#try-lakehouse"]').click()
     expect(page.locator("#try-lakehouse:target")).to_be_in_viewport()
     page.locator("#try-lakehouse > .experiment-back").click()
     expect(page.locator("#lakehouse h2").first).to_be_in_viewport()
@@ -102,18 +141,13 @@ def check_width(browser, origin, guides, width):
         }""", list(links))
         assert not bad, (slug, width, bad)
         check_examples(page, slug)
-    page.route("**/experiments.json", lambda r: r.abort())
-    page.goto(hub)
-    expect(page.locator("#finder")).to_be_hidden()
-    expect(page.locator(".entry:visible")).to_have_count(len(guides))
     assert not errors, errors
     page.close()
     print(f"{width}px passed for the hub and {len(guides)} guides", flush=True)
 
 
 if __name__ == "__main__":
-    guides = catalog()
-    assert guides == json.loads(CATALOG.read_text(encoding="utf-8")), "Rebuild the search catalog"
+    guides = collect_guides()
     with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server, sync_playwright() as playwright:
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
