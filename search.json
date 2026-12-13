@@ -1,0 +1,48 @@
+---
+layout: null
+permalink: /search.json
+---
+{% assign searchable_posts = site.posts | where_exp: "p", "p.sitemap != false" -%}
+{% assign listed_projects = site.projects | where_exp: "p", "p.listed != false" -%}
+{
+  "posts": [
+    {%- for post in searchable_posts -%}
+    {%- assign words = post.content | number_of_words -%}
+    {%- assign mins = words | plus: 110 | divided_by: 220 -%}
+    {%- if mins < 1 -%}{%- assign mins = 1 -%}{%- endif -%}
+    {
+      "title": {{ post.title | jsonify }},
+      "url": {{ post.url | relative_url | jsonify }},
+      "date": {{ post.date | date: "%Y-%m-%d" | jsonify }},
+      "category": {{ post.category | default: "" | jsonify }},
+      "tags": {{ post.tags | jsonify }},
+      "series": {{ post.series | default: "" | jsonify }},
+      "description": {{ post.description | default: "" | jsonify }},
+      "reading_time": {{ mins }},
+      "excerpt": {{ post.content | strip_html | normalize_whitespace | truncate: 600 | jsonify }}
+    }{% unless forloop.last %},{% endunless %}
+    {%- endfor -%}
+  ],
+  "projects": [
+    {%- for project in listed_projects -%}
+    {
+      "title": {{ project.title | jsonify }},
+      "url": {{ project.url | relative_url | jsonify }},
+      "description": {{ project.description | default: "" | jsonify }}
+    }{% unless forloop.last %},{% endunless %}
+    {%- endfor -%}
+  ],
+  "guides": [
+    {%- for guide in site.data.by_the_numbers -%}
+    {
+      "slug": {{ guide.slug | jsonify }},
+      "title": {{ guide.title | jsonify }},
+      "url": {{ guide.url | relative_url | jsonify }},
+      "topic": {{ guide.topic | jsonify }},
+      "tag": {{ guide.tag | jsonify }},
+      "description": {{ guide.description | jsonify }},
+      "experiments": {{ guide.experiments | jsonify }}
+    }{% unless forloop.last %},{% endunless %}
+    {%- endfor -%}
+  ]
+}

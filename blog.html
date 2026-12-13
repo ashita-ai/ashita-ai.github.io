@@ -10,11 +10,24 @@ image:
   alt: "Ashita AI Blog: Engineering essays by Evan Volgas"
 ---
 
-<nav class="category-filter">
-  <a href="#" class="category-tag category-all active" data-category="">All</a>
-  {% assign all_categories = site.posts | map: "category" | compact | uniq | sort %}
+{% assign blog_posts = site.posts | where_exp: "p", "p.sitemap != false" %}
+
+<h1 class="sr-only">Blog</h1>
+
+<div class="blog-search-bar">
+  <label for="blog-search" class="sr-only">Filter essays</label>
+  <div class="search-input-wrap">
+    <input type="search" id="blog-search" class="search-input" placeholder="Filter {{ blog_posts.size }} essays by title, topic, tag, or series..." autocomplete="off" spellcheck="false">
+    <button type="button" id="blog-search-clear" class="search-clear" hidden aria-label="Clear filter">Clear</button>
+  </div>
+  <p class="search-count" id="blog-search-count" aria-live="polite"></p>
+</div>
+
+<nav class="category-filter" aria-label="Filter by category">
+  <a href="{{ '/blog/' | relative_url }}" class="category-tag category-all active" data-category="">All</a>
+  {% assign all_categories = blog_posts | map: "category" | compact | uniq | sort %}
   {% for cat in all_categories %}
-    <a href="#" class="category-tag" data-category="{{ cat }}">{{ cat | replace: "-", " " }}</a>
+    <a href="{{ '/blog/?category=' | append: cat | relative_url }}" class="category-tag" data-category="{{ cat }}">{{ cat | replace: "-", " " }}</a>
   {% endfor %}
 </nav>
 
@@ -24,12 +37,32 @@ image:
 </div>
 
 <ul class="post-list" id="post-list">
-  {% for post in site.posts %}
-  <li class="post-item" data-category="{{ post.category }}" data-tags="{{ post.tags | join: ',' }}">
-    <p class="post-meta">{{ post.date | date: "%B %d, %Y" }}</p>
-    <h3 class="post-title">
+  {% for post in blog_posts %}
+  {% assign words = post.content | number_of_words %}
+  {% assign mins = words | plus: 110 | divided_by: 220 %}
+  {% if mins < 1 %}{% assign mins = 1 %}{% endif %}
+  {% assign series_label = "" %}
+  {% if post.series %}
+    {% case post.series %}
+      {% when "the-properties-that-survive" %}{% assign series_label = "The Properties That Survive" %}
+      {% when "second-place" %}{% assign series_label = "Second Place" %}
+      {% else %}{% assign series_label = post.series | replace: "-", " " | capitalize %}
+    {% endcase %}
+  {% endif %}
+  {% capture search_blob %}{{ post.title }} {{ post.seo_title }} {{ post.description }} {{ post.tags | join: ' ' }} {{ post.category | replace: '-', ' ' }} {{ post.category }} {{ post.series | replace: '-', ' ' }} {{ series_label }} {% for g in post.related_guides %}{{ g.slug }} {{ g.title }} {% endfor %}{{ post.content | strip_html | normalize_whitespace | truncate: 600, '' }}{% endcapture %}
+  <li class="post-item" data-category="{{ post.category }}" data-tags="{{ post.tags | join: ',' }}" data-series="{{ post.series }}" data-search="{{ search_blob | downcase | strip_newlines | escape }}">
+    <div class="post-meta-row">
+      <p class="post-meta">{{ post.date | date: "%B %d, %Y" }} &middot; {{ mins }} min read</p>
+      {% if series_label != "" %}
+      <span class="series-badge">{{ series_label }}</span>
+      {% endif %}
+    </div>
+    <h2 class="post-title">
       <a href="{{ post.url | relative_url }}">{{ post.title }}</a>
-    </h3>
+    </h2>
+    {% if post.description and post.description != "" %}
+    <p class="post-excerpt">{{ post.description }}</p>
+    {% endif %}
     {% if post.tags.size > 0 %}
     <div class="post-tags">
       {% for tag in post.tags %}
@@ -41,79 +74,76 @@ image:
   {% endfor %}
 </ul>
 
-<p class="empty-state" id="empty-state" hidden>No posts match this filter yet.</p>
+<p class="empty-state" id="empty-state" hidden>No posts match this filter. <a href="{{ '/search/' | relative_url }}">Try full-site search &rarr;</a></p>
 
-<nav class="pagination" id="pagination" hidden>
-  <a href="#" class="prev" id="prev-page">Previous</a>
-  <span class="page-info" id="page-info"></span>
-  <a href="#" class="next" id="next-page">Next</a>
+<nav class="pagination" id="pagination" aria-label="Pagination" hidden>
+  <button type="button" class="show-all-btn" id="show-all-btn">Show all</button>
+  <div class="pagination-controls" id="pagination-controls">
+    <a href="#" class="prev" id="prev-page">&larr; Previous</a>
+    <span class="page-info" id="page-info"></span>
+    <a href="#" class="next" id="next-page">Next &rarr;</a>
+  </div>
 </nav>
 
 <p class="git-blame"><code>$ git blame OPINIONS.md</code><br><code>a1b2c3d (Evan Volgas) These opinions are mine, not my employer's.</code></p>
 
-<style>
-.git-blame {
-  font-size: 0.8rem;
-  color: #666;
-  margin-top: 3rem;
-  padding-top: 1rem;
-  border-top: 1px solid #e0e0e0;
-}
-.git-blame code {
-  background: none;
-  padding: 0;
-  font-family: 'SF Mono', Monaco, 'Courier New', monospace;
-}
-.empty-state {
-  color: #666;
-  font-style: italic;
-  margin-top: 1.5rem;
-}
-.pagination {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 1.5rem;
-  margin-top: 2rem;
-}
-.pagination a {
-  color: #2c4a6e;
-}
-.pagination .page-info {
-  color: #666;
-  font-size: 0.9rem;
-}
-</style>
-
 <script>
 (function() {
-  var PER_PAGE = 5;
+  var PER_PAGE = 15;
   var items = Array.prototype.slice.call(document.querySelectorAll('.post-item'));
   var catLinks = Array.prototype.slice.call(document.querySelectorAll('.category-tag'));
   var postTagLinks = Array.prototype.slice.call(document.querySelectorAll('.post-tag'));
+  var searchInput = document.getElementById('blog-search');
+  var searchClear = document.getElementById('blog-search-clear');
+  var searchCount = document.getElementById('blog-search-count');
   var activeTagBar = document.getElementById('active-tag-bar');
   var activeTagName = document.getElementById('active-tag-name');
   var clearTagBtn = document.getElementById('clear-tag');
   var pagination = document.getElementById('pagination');
+  var paginationControls = document.getElementById('pagination-controls');
+  var showAllBtn = document.getElementById('show-all-btn');
   var prevBtn = document.getElementById('prev-page');
   var nextBtn = document.getElementById('next-page');
   var pageInfo = document.getElementById('page-info');
   var emptyState = document.getElementById('empty-state');
 
   var params = new URLSearchParams(window.location.search);
-  var state = { category: '', tag: params.get('tag') || '', page: 1 };
+  var initialPage = parseInt(params.get('page'), 10);
+  var state = {
+    q: (params.get('q') || '').trim(),
+    category: params.get('category') || '',
+    tag: params.get('tag') || '',
+    page: (!isNaN(initialPage) && initialPage > 0) ? initialPage : 1,
+    showAll: params.get('all') === '1'
+  };
+
+  searchInput.value = state.q;
 
   function syncUrl() {
     var url = new URL(window.location.href);
-    if (state.tag) {
-      url.searchParams.set('tag', state.tag);
+    if (state.q) url.searchParams.set('q', state.q);
+    else url.searchParams.delete('q');
+
+    if (state.category) url.searchParams.set('category', state.category);
+    else url.searchParams.delete('category');
+
+    if (state.tag) url.searchParams.set('tag', state.tag);
+    else url.searchParams.delete('tag');
+
+    if (state.showAll) {
+      url.searchParams.set('all', '1');
+      url.searchParams.delete('page');
     } else {
-      url.searchParams.delete('tag');
+      url.searchParams.delete('all');
+      if (state.page > 1) url.searchParams.set('page', String(state.page));
+      else url.searchParams.delete('page');
     }
+
     window.history.replaceState({}, '', url.pathname + url.search);
   }
 
   function filtered() {
+    var tokens = state.q ? state.q.toLowerCase().split(/\s+/).filter(Boolean) : [];
     return items.filter(function(item) {
       if (state.category && item.getAttribute('data-category') !== state.category) {
         return false;
@@ -122,15 +152,35 @@ image:
         var itemTags = (item.getAttribute('data-tags') || '').split(',');
         if (itemTags.indexOf(state.tag) === -1) return false;
       }
+      if (tokens.length > 0) {
+        var haystack = item.getAttribute('data-search') || '';
+        for (var i = 0; i < tokens.length; i++) {
+          if (haystack.indexOf(tokens[i]) === -1) return false;
+        }
+      }
       return true;
     });
   }
 
   function render() {
     var visible = filtered();
-    var totalPages = Math.max(1, Math.ceil(visible.length / PER_PAGE));
+    var total = visible.length;
+    var totalPages = Math.max(1, Math.ceil(total / PER_PAGE));
     if (state.page > totalPages) state.page = totalPages;
     if (state.page < 1) state.page = 1;
+
+    searchClear.hidden = !state.q;
+
+    if (state.q || state.category || state.tag) {
+      searchCount.textContent = total + (total === 1 ? ' essay' : ' essays') + ' matching';
+    } else {
+      searchCount.textContent = items.length + ' essays';
+    }
+
+    catLinks.forEach(function(link) {
+      var cat = link.getAttribute('data-category') || '';
+      link.classList.toggle('active', cat === state.category);
+    });
 
     if (state.tag) {
       activeTagName.textContent = state.tag;
@@ -143,36 +193,72 @@ image:
       link.classList.toggle('active', link.getAttribute('data-tag') === state.tag);
     });
 
-    var start = (state.page - 1) * PER_PAGE;
-    var end = start + PER_PAGE;
-
     items.forEach(function(item) { item.hidden = true; });
-    visible.slice(start, end).forEach(function(item) { item.hidden = false; });
+    if (state.showAll) {
+      visible.forEach(function(item) { item.hidden = false; });
+    } else {
+      var start = (state.page - 1) * PER_PAGE;
+      var end = start + PER_PAGE;
+      visible.slice(start, end).forEach(function(item) { item.hidden = false; });
+    }
 
-    if (visible.length === 0) {
+    if (total === 0) {
       emptyState.hidden = false;
       pagination.hidden = true;
       return;
     }
     emptyState.hidden = true;
 
-    if (totalPages <= 1) {
+    if (total <= PER_PAGE) {
       pagination.hidden = true;
     } else {
       pagination.hidden = false;
-      pageInfo.textContent = state.page + ' of ' + totalPages;
-      prevBtn.hidden = state.page <= 1;
-      nextBtn.hidden = state.page >= totalPages;
+      if (state.showAll) {
+        showAllBtn.textContent = 'Show paginated';
+        paginationControls.hidden = true;
+      } else {
+        showAllBtn.textContent = 'Show all (' + total + ')';
+        paginationControls.hidden = false;
+        pageInfo.textContent = 'Page ' + state.page + ' of ' + totalPages;
+        prevBtn.hidden = state.page <= 1;
+        nextBtn.hidden = state.page >= totalPages;
+      }
     }
   }
+
+  searchInput.addEventListener('input', function() {
+    state.q = this.value.trim();
+    state.page = 1;
+    syncUrl();
+    render();
+  });
+
+  searchInput.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && this.value) {
+      e.preventDefault();
+      this.value = '';
+      state.q = '';
+      state.page = 1;
+      syncUrl();
+      render();
+    }
+  });
+
+  searchClear.addEventListener('click', function() {
+    searchInput.value = '';
+    state.q = '';
+    state.page = 1;
+    syncUrl();
+    render();
+    searchInput.focus();
+  });
 
   catLinks.forEach(function(tag) {
     tag.addEventListener('click', function(e) {
       e.preventDefault();
-      catLinks.forEach(function(t) { t.classList.remove('active'); });
-      this.classList.add('active');
       state.category = this.getAttribute('data-category') || '';
       state.page = 1;
+      syncUrl();
       render();
     });
   });
@@ -196,9 +282,17 @@ image:
     render();
   });
 
+  showAllBtn.addEventListener('click', function() {
+    state.showAll = !state.showAll;
+    state.page = 1;
+    syncUrl();
+    render();
+  });
+
   prevBtn.addEventListener('click', function(e) {
     e.preventDefault();
     state.page--;
+    syncUrl();
     render();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
@@ -206,6 +300,7 @@ image:
   nextBtn.addEventListener('click', function(e) {
     e.preventDefault();
     state.page++;
+    syncUrl();
     render();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });

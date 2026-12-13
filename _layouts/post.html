@@ -2,10 +2,17 @@
 layout: default
 ---
 
+{% assign words = content | number_of_words %}
+{% assign mins = words | plus: 110 | divided_by: 220 %}
+{% if mins < 1 %}{% assign mins = 1 %}{% endif %}
+
 <article class="post">
   <header class="page-header">
-    <p class="post-meta">{{ page.date | date: "%B %d, %Y" }}</p>
+    <p class="post-meta">{{ page.date | date: "%B %d, %Y" }} &middot; {{ mins }} min read</p>
     <h1>{{ page.title }}</h1>
+    {% if page.description and page.description != "" %}
+    <p class="post-deck">{{ page.description }}</p>
+    {% endif %}
     {% if page.tags.size > 0 %}
     <div class="post-tags">
       {% for tag in page.tags %}
@@ -15,15 +22,43 @@ layout: default
     {% endif %}
   </header>
 
+  {% if words >= 1500 %}
+  <details class="post-toc" id="post-toc" hidden>
+    <summary>In this essay</summary>
+    <ol id="post-toc-list"></ol>
+  </details>
+  {% endif %}
+
   <div class="post-content">
     {{ content }}
   </div>
 
+  {% if page.related_guides.size > 0 %}
+  <aside class="related-guides" aria-label="Interactive field guides">
+    <p class="related-guides-label">Explore the math interactively</p>
+    <ul class="related-guides-list">
+      {% for g in page.related_guides %}
+      <li>
+        <a href="{{ '/by-the-numbers/' | append: g.slug | append: '/' | relative_url }}" class="related-guide-link">
+          <span class="related-guide-title">{{ g.title }} &rarr;</span>
+          {% if g.prompt %}<span class="related-guide-prompt">{{ g.prompt }}</span>{% endif %}
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+  </aside>
+  {% endif %}
+
   {% if page.series %}
   {% assign series_posts = site.posts | where: "series", page.series | sort: "date" %}
   {% if series_posts.size > 1 %}
-  <nav class="series-nav">
-    <p class="series-label">Part of <strong>{{ page.series | replace: "-", " " | capitalize }}</strong></p>
+  {% case page.series %}
+    {% when "the-properties-that-survive" %}{% assign series_title = "The Properties That Survive" %}
+    {% when "second-place" %}{% assign series_title = "Second Place" %}
+    {% else %}{% assign series_title = page.series | replace: "-", " " | capitalize %}
+  {% endcase %}
+  <nav class="series-nav" aria-label="Series navigation">
+    <p class="series-label">Part of <strong>{{ series_title }}</strong></p>
     <ol class="series-list">
       {% for s in series_posts %}
       <li{% if s.url == page.url %} class="series-current"{% endif %}>
@@ -53,4 +88,90 @@ layout: default
   </nav>
   {% endif %}
   {% endif %}
+
+  {% assign candidates = site.posts | where_exp: "p", "p.url != page.url and p.sitemap != false" %}
+  {% assign scored_entries = "" | split: "" %}
+  {% for post in candidates %}
+    {% assign score = 0 %}
+    {% if page.category and post.category == page.category %}
+      {% assign score = score | plus: 1 %}
+    {% endif %}
+    {% if page.tags.size > 0 and post.tags.size > 0 %}
+      {% for t in page.tags %}
+        {% if post.tags contains t %}
+          {% assign score = score | plus: 2 %}
+        {% endif %}
+      {% endfor %}
+    {% endif %}
+    {% assign padded_score = score | prepend: "00" | slice: -2, 2 %}
+    {% assign date_key = post.date | date: "%Y%m%d" %}
+    {% assign entry = padded_score | append: "|" | append: date_key | append: "|" | append: post.url %}
+    {% assign scored_entries = scored_entries | push: entry %}
+  {% endfor %}
+  {% assign top_entries = scored_entries | sort | reverse | slice: 0, 3 %}
+
+  {% if top_entries.size > 0 %}
+  <section class="related-posts" aria-label="Related posts">
+    <h2 class="related-posts-heading">Related Posts</h2>
+    <ul class="related-posts-list">
+      {% for entry in top_entries %}
+        {% assign parts = entry | split: "|" %}
+        {% assign rel_url = parts[2] %}
+        {% assign rel_post = site.posts | where: "url", rel_url | first %}
+        {% if rel_post %}
+        <li class="related-post-item">
+          <p class="post-meta">{{ rel_post.date | date: "%B %d, %Y" }}</p>
+          <h3 class="related-post-title"><a href="{{ rel_post.url | relative_url }}">{{ rel_post.title }}</a></h3>
+          {% if rel_post.description %}<p class="related-post-desc">{{ rel_post.description }}</p>{% endif %}
+        </li>
+        {% endif %}
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  <nav class="post-subscribe-bar" aria-label="Follow and browse">
+    <span class="subscribe-label">Keep reading</span>
+    <ul class="subscribe-links">
+      <li><a href="{{ '/feed.xml' | relative_url }}">RSS feed</a></li>
+      <li><a href="{{ '/by-the-numbers/' | relative_url }}">By the Numbers</a></li>
+      <li><a href="{{ '/blog/' | relative_url }}">All essays</a></li>
+      <li><a href="{{ '/search/' | relative_url }}">Search</a></li>
+    </ul>
+  </nav>
 </article>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  var content = document.querySelector('.post-content');
+  if (!content) return;
+
+  var toc = document.getElementById('post-toc');
+  var tocList = document.getElementById('post-toc-list');
+  if (toc && tocList) {
+    var h2s = Array.prototype.slice.call(content.querySelectorAll('h2[id]'));
+    if (h2s.length >= 3) {
+      h2s.forEach(function(h) {
+        var li = document.createElement('li');
+        var a = document.createElement('a');
+        a.href = '#' + h.id;
+        a.textContent = h.textContent.trim();
+        li.appendChild(a);
+        tocList.appendChild(li);
+      });
+      toc.hidden = false;
+    }
+  }
+
+  var headings = content.querySelectorAll('h2[id], h3[id]');
+  Array.prototype.forEach.call(headings, function(h) {
+    var text = h.textContent.trim();
+    var anchor = document.createElement('a');
+    anchor.className = 'heading-anchor';
+    anchor.href = '#' + h.id;
+    anchor.setAttribute('aria-label', 'Link to section: ' + text);
+    anchor.textContent = '#';
+    h.appendChild(anchor);
+  });
+});
+</script>

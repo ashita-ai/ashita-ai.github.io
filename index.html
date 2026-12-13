@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Home
-description: "Data systems that survive contact with production. Engineering essays on AI agents, databases, and reliability, plus 31 interactive By the Numbers field guides."
+description: "Data systems that survive contact with production. Engineering essays on AI agents, databases, and reliability, plus 36 interactive By the Numbers field guides."
 image:
   path: /assets/images/og/default.png
   width: 1200
@@ -9,16 +9,104 @@ image:
   alt: "Ashita AI: Data systems that survive contact with production"
 ---
 
-<section class="blog-section">
-  <h2>Recent Writing</h2>
-  <ul class="blog-list">
-    {% assign recent = site.posts | slice: 0, 5 %}
+{% assign published_posts = site.posts | where_exp: "p", "p.sitemap != false" %}
+{% assign total_experiments = 0 %}
+{% for g in site.data.by_the_numbers %}
+  {% assign total_experiments = total_experiments | plus: g.experiment_count %}
+{% endfor %}
+
+<section class="home-intro">
+  <h1>Data systems that survive contact with production.</h1>
+  <p>Evan Volgas's engineering notebook on AI agents, databases, and production reliability. Alongside the essays, {{ site.data.by_the_numbers.size }} interactive <a href="{{ '/by-the-numbers/' | relative_url }}">By the Numbers</a> field guides let you test the math directly in the browser.</p>
+</section>
+
+<section class="home-section">
+  <div class="home-section-header">
+    <h2>Recent Writing</h2>
+    <a href="{{ '/blog/' | relative_url }}" class="section-link">All {{ published_posts.size }} posts &rarr;</a>
+  </div>
+  <ul class="home-post-list">
+    {% assign recent = published_posts | slice: 0, 5 %}
     {% for post in recent %}
-    <li>
-      <a href="{{ post.url | relative_url }}">{{ post.title }}</a>
-      <span class="post-date">{{ post.date | date: "%b %d, %Y" }}</span>
+    <li class="home-post-item">
+      <div class="home-post-row">
+        <a href="{{ post.url | relative_url }}" class="home-post-title">{{ post.title }}</a>
+        <span class="post-date">{{ post.date | date: "%b %d, %Y" }}</span>
+      </div>
+      {% if post.description %}
+      <p class="home-post-desc">{{ post.description }}</p>
+      {% endif %}
     </li>
     {% endfor %}
   </ul>
-  <a href="{{ '/blog/' | relative_url }}" class="section-link">All posts &rarr;</a>
+</section>
+
+<section class="home-section">
+  <h2>Start Here</h2>
+  <p class="home-section-intro">Four essays that lay out the recurring arguments, plus the two multi-part series.</p>
+  {% assign flagship_urls = "/blog/the-ai-pilot-graveyard/,/blog/the-seeing-problem/,/blog/the-week-long-transaction/,/blog/review-was-never-the-gate/" | split: "," %}
+  <ul class="start-here-list">
+    {% for furl in flagship_urls %}
+      {% assign fpost = site.posts | where: "url", furl | first %}
+      {% if fpost %}
+      <li class="start-here-item">
+        <a href="{{ fpost.url | relative_url }}" class="start-here-title">{{ fpost.title }}</a>
+        {% if fpost.description %}
+        <p class="home-post-desc">{{ fpost.description }}</p>
+        {% endif %}
+      </li>
+      {% endif %}
+    {% endfor %}
+  </ul>
+
+  {% assign prop_series = site.posts | where: "series", "the-properties-that-survive" %}
+  {% assign second_series = site.posts | where: "series", "second-place" %}
+  <div class="series-strip">
+    <a href="{{ '/blog/building-for-tomorrow/' | relative_url }}" class="series-card">
+      <span class="series-card-eyebrow">Series &middot; {{ prop_series.size }} parts</span>
+      <span class="series-card-title">The Properties That Survive &rarr;</span>
+      <span class="series-card-desc">Structural data properties that outlast model shifts: ground truth, provenance, contracts, and reversibility.</span>
+    </a>
+    <a href="{{ '/blog/the-supervisor-was-supposed-to-be-smarter/' | relative_url }}" class="series-card">
+      <span class="series-card-eyebrow">Series &middot; {{ second_series.size }} parts</span>
+      <span class="series-card-title">Second Place &rarr;</span>
+      <span class="series-card-desc">What changes when the system you supervise stops being the junior in the room.</span>
+    </a>
+  </div>
+</section>
+
+<section class="home-section">
+  <div class="home-section-header">
+    <h2>By the Numbers</h2>
+    <a href="{{ '/by-the-numbers/' | relative_url }}" class="section-link">Explore all {{ site.data.by_the_numbers.size }} guides &rarr;</a>
+  </div>
+  <p class="home-section-intro">{{ site.data.by_the_numbers.size }} interactive field guides with {{ total_experiments }} browser experiments across software, infrastructure, mathematics, physics, Earth, and music.</p>
+  {% assign featured_slugs = "ai-compute,postgres,riemann,cryptography" | split: "," %}
+  <div class="guide-grid">
+    {% for slug in featured_slugs %}
+      {% assign guide = site.data.by_the_numbers | where: "slug", slug | first %}
+      {% if guide %}
+      <a href="{{ guide.url | relative_url }}" class="guide-card">
+        <span class="guide-card-meta">{{ guide.topic }} &middot; {{ guide.experiment_count }} experiments</span>
+        <span class="guide-card-title">{{ guide.title }}</span>
+        <span class="guide-card-desc">{{ guide.description }}</span>
+      </a>
+      {% endif %}
+    {% endfor %}
+  </div>
+</section>
+
+<section class="home-section home-section-last">
+  <div class="home-section-header">
+    <h2>Open Source</h2>
+    <a href="{{ '/projects/' | relative_url }}" class="section-link">All projects &rarr;</a>
+  </div>
+  <div class="home-projects-grid">
+    {% for project in site.projects %}{% unless project.listed == false %}
+    <a href="{{ project.url | relative_url }}" class="home-project-card">
+      <span class="home-project-title">{{ project.title }} &rarr;</span>
+      <span class="home-project-desc">{{ project.description }}</span>
+    </a>
+    {% endunless %}{% endfor %}
+  </div>
 </section>
