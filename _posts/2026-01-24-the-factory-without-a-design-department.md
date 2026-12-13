@@ -1,9 +1,10 @@
 ---
 layout: post
 title: "The Factory Without a Design Department"
+seo_title: "The Factory Without a Design Department: AI Agent Specs"
 date: 2026-01-24
 category: "architecture"
-description: "Teams keep scaling agent orchestration while one agent in a bash loop with a tight spec outperforms them. The constraint in agentic engineering moved upstream to the design department."
+description: "Teams keep scaling agent orchestration while one agent with a tight spec outperforms them. The real constraint moved upstream to design."
 tags: [agents, architecture, comprehension]
 image:
   path: /assets/images/og/blog-the-factory-without-a-design-department.png

@@ -1,9 +1,10 @@
 ---
 layout: post
 title: "Hollow Codebases"
+seo_title: "Hollow Codebases: AI Code Volume vs. Review Capacity"
 date: 2026-02-10
 category: "ai-failures"
-description: "AI coding tools doubled pull request volume while review times rose 91%, turning comprehension into the real bottleneck and hollowing out who still understands the system."
+description: "AI coding tools doubled pull request volume while review times rose 91%, turning comprehension into the bottleneck and hollowing out ownership."
 tags: [agents, comprehension, review]
 image:
   path: /assets/images/og/blog-the-hollow-codebase.png

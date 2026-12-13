@@ -1,9 +1,10 @@
 ---
 layout: post
 title: "When AI Actually Works"
+seo_title: "When AI Actually Works: Production Rollout Patterns"
 date: 2026-02-02
 category: "architecture"
-description: "Wendy's spent a year in one store before scaling, while McDonald's scaled early and shut down. Production AI succeeds through shadow deployments, narrow scope, and automatic rollback."
+description: "Wendy's spent a year in one store before scaling, while McDonald's scaled early and shut down. Production AI wins on shadow runs and rollback."
 tags: [production, architecture, evals]
 image:
   path: /assets/images/og/blog-when-ai-actually-works.png

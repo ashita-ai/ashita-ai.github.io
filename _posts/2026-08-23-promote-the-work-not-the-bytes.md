@@ -1,15 +1,20 @@
 ---
 layout: post
 title: "Promote the Work, Not the Bytes"
+seo_title: "Promote the Work, Not the Bytes: Database Branch Promotion"
 date: 2026-08-23
 category: "architecture"
-description: "Databases got the cheap branch and kept the merge. Here is the model I am working from instead, built on the instinct every engineer already has about long-lived branches, and the two places that instinct stops being enough."
+description: "Databases adopted cheap copy-on-write branching but kept file-style merges. Promoting validated work beats merging stale bytes from old branches."
 image:
   path: /assets/images/promote-the-work-not-the-bytes.jpg
   width: 1200
   height: 630
   alt: "Bare tree branches forking against a pale sky"
 tags: [branching, data, reversibility]
+related_guides:
+  - slug: postgres
+    title: "Postgres by the Numbers"
+    prompt: "Estimate copy-on-write branch storage, WAL replay, and MVCC behavior under long-running work."
 ---
 
 In May I [wrote about Alice](/blog/the-week-long-transaction/), who forked production, worked on the branch for four weeks, and wanted her work folded back in. I could not answer which of her answers were still true.

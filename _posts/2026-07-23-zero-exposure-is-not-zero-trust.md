@@ -1,9 +1,10 @@
 ---
 layout: post
 title: "Zero Exposure Is Not Zero Trust"
+seo_title: "Zero Exposure Is Not Zero Trust: AI Agent Permissions"
 date: 2026-07-23
 category: "architecture"
-description: "1Password for Claude is the right primitive: credential access granted at runtime, scoped to a task, kept out of the model. The uncomfortable part is what it proves. The password was never the boundary. Authority is."
+description: "1Password for Claude keeps credentials out of the model at runtime, which exposes the harder truth: the password was never the boundary, authority is."
 tags: [security, agents, governance]
 image:
   path: /assets/images/og/blog-zero-exposure-is-not-zero-trust.png

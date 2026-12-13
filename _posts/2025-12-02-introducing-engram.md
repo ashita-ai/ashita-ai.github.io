@@ -1,15 +1,20 @@
 ---
 layout: post
 title: "Building a Memory System That Does Not Lie to You"
+seo_title: "Building a Memory System That Does Not Lie to You: AI Memory"
 date: 2025-12-02
 category: "data-infrastructure"
-description: "Most AI memory systems discard raw conversations for extracted summaries that compound errors. Engram stores immutable episodes, tracks confidence, and preserves ground truth."
+description: "Most AI memory systems discard raw chats for lossy summaries that compound errors. Engram stores immutable episodes and tracks confidence."
 tags: [agents, data, open-source]
 image:
   path: /assets/images/og/blog-introducing-engram.png
   width: 1200
   height: 630
   alt: "Building a Memory System That Does Not Lie to You"
+related_guides:
+  - slug: information
+    title: "Information by the Numbers"
+    prompt: "Pass a message through noisy hops and test how the data-processing inequality bounds information loss."
 ---
 
 I have been thinking about memory systems for AI applications. Not the kind that store everything forever, but the kind that actually work.

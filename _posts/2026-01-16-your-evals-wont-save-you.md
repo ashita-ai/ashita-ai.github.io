@@ -1,9 +1,10 @@
 ---
 layout: post
 title: "Your Evals Won't Save You"
+seo_title: "Your Evals Won't Save You: Production LLM Evaluation"
 date: 2026-01-16
 category: "architecture"
-description: "Benchmark scores collapse on real codebases and custom evals miss production edge cases. Build evaluatable systems that enforce structure and learn from real feedback after launch."
+description: "Benchmarks collapse on real codebases and custom evals miss edge cases. Build evaluatable systems that enforce structure and learn in production."
 tags: [evals, production, architecture]
 image:
   path: /assets/images/og/blog-your-evals-wont-save-you.png

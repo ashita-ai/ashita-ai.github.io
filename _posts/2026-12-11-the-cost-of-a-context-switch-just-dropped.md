@@ -1,9 +1,10 @@
 ---
 layout: post
 title: "The Cost of a Context Switch Just Dropped"
+seo_title: "The Cost of a Context Switch Just Dropped: Coding Agents"
 date: 2026-12-11
 category: "building-with-agents"
-description: "Working with coding agents shortened my concentration more than my phone ever did. Context switching feels cheaper because agents hold my working memory for me, yet the Jevons paradox kicks in, attention residue maxes out across open loops, and changing the cadence takes deliberate harness design."
+description: "Parallel coding agents make context switching feel cheap by holding working memory, triggering Jevons paradox and eroding deep focus unless bounded."
 series: "second-place"
 tags: [attention, agents, comprehension]
 image:

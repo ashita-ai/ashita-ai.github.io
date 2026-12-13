@@ -1,9 +1,10 @@
 ---
 layout: post
 title: "Bonded Experts"
+seo_title: "Bonded Experts: Surety Bonds and Liability for AI Systems"
 date: 2026-12-07
 category: "architecture"
-description: "We already operate high-stakes machines we do not independently understand, backed by bounded scope, reversibility, and someone you can hold financially liable. When nobody understands the bottom of an AI stack, a surety bond lets insurers price the loss distribution and shifts real value to external validation."
+description: "When nobody understands the bottom of an AI stack, surety bonds let insurers price loss distributions and shift value to external verification."
 series: "second-place"
 tags: [agents, governance, reversibility, architecture]
 image:
@@ -11,6 +12,10 @@ image:
   width: 1200
   height: 630
   alt: "Bonded Experts"
+related_guides:
+  - slug: randomness
+    title: "Randomness by the Numbers"
+    prompt: "Compare heavy-tailed loss distributions against bell curves and see when averages break down."
 ---
 
 How well does an MRI technician understand the superconducting magnets or embedded radio-frequency firmware inside a multi-million-dollar scanner? Not deeply, and they do not need to. They know the operating envelope, the safety checklist, and when to hit stop, while the manufacturer, hospital, and regulators carry the engineering and legal liability underneath.

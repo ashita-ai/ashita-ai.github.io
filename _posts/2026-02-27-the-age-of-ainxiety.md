@@ -1,9 +1,10 @@
 ---
 layout: post
 title: "The Age of A(I)nxiety"
+seo_title: "The Age of A(I)nxiety: AI Layoffs and Junior Engineering"
 date: 2026-02-27
 category: "economics"
-description: "Block cut 4,000 jobs citing AI and gained 24% in stock, while junior tech postings dropped 35%. Anxiety targets mid-career workers, yet entry-level roles are absorbing the actual cut."
+description: "Block cut 4,000 jobs citing AI and gained 24% in stock as junior tech postings fell 35%. Anxiety hits mid-career workers, but entry roles take the cut."
 tags: [economics, agents]
 image:
   path: /assets/images/og/blog-the-age-of-ainxiety.png

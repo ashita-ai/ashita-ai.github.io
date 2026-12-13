@@ -1,9 +1,10 @@
 ---
 layout: post
 title: "Building for Tomorrow"
+seo_title: "Building for Tomorrow: Data Architecture That Outlasts AI"
 date: 2026-03-10
 category: "properties-series"
-description: "Airbnb's ML models changed three times while its feature platform Zipline survived every shift. Tooling built for today's models expires; structural data properties outlast paradigms."
+description: "Airbnb's ML models changed three times while its Zipline feature platform survived every shift. Model tooling expires; data properties endure."
 series: "the-properties-that-survive"
 tags: [architecture, data, production]
 image:

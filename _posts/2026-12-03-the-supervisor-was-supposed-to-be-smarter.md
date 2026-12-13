@@ -1,9 +1,10 @@
 ---
 layout: post
 title: "The Supervisor Was Supposed to Be Smarter"
+seo_title: "The Supervisor Was Supposed to Be Smarter: AI Oversight"
 date: 2026-12-03
 category: "architecture"
-description: "All year I wrote about supervising fast, careless agents by moving human attention upstream. Then math started falling to AI, encryption moved onto a software clock, and the quiet assumption underneath that playbook broke."
+description: "The agent-supervision playbook assumed humans still held the judgment ceiling. Formal AI math proofs and new encryption timelines broke it."
 series: "second-place"
 tags: [agents, comprehension, review, cryptography]
 image:
@@ -11,6 +12,13 @@ image:
   width: 1200
   height: 630
   alt: "The Supervisor Was Supposed to Be Smarter"
+related_guides:
+  - slug: riemann
+    title: "Riemann by the Numbers"
+    prompt: "Compute zeta zeros, inspect the 2026 Lean proof checks, and compare proof size with verification time."
+  - slug: cryptography
+    title: "Cryptography by the Numbers"
+    prompt: "Compare elliptic curves, lattice bases, quantum costs, and post-quantum TLS certificate sizes."
 ---
 
 In October I wrote that [my attention had moved upstream](/blog/all-the-attention-in-the-world/). First I read diffs. Then I read summaries. Then I wrote rules. Then I approved designs.

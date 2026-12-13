@@ -1,9 +1,10 @@
 ---
 layout: post
 title: "Review Was Never the Gate"
+seo_title: "Review Was Never the Gate: Verification Over Code Review"
 date: 2026-07-12
 category: "architecture"
-description: "The xz backdoor passed every reading it would ever face and failed its first measurement. I spent this year prescribing more code review: scheduled hours, funded doubt, calibrated bots. I now think I was funding the wrong instrument."
+description: "The xz backdoor passed every human reading and failed its first benchmark. Doubling down on code review funds the wrong verification instrument."
 tags: [review, security, evals, reversibility]
 image:
   path: /assets/images/og/blog-review-was-never-the-gate.png

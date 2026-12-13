@@ -1,9 +1,10 @@
 ---
 layout: post
 title: "The Properties That Survive"
+seo_title: "The Properties That Survive: Durable AI Infrastructure"
 date: 2026-03-17
 category: "properties-series"
-description: "OSI had the formal spec, yet TCP/IP survived because it embodied durable properties rather than rigid patterns. Most AI stacks today are paradigm-bound patterns waiting to expire."
+description: "OSI had the formal spec, yet TCP/IP won because it embodied durable properties over rigid patterns. Most AI stacks today are built to expire."
 series: "the-properties-that-survive"
 tags: [architecture, data, reversibility]
 image:

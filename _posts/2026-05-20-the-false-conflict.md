@@ -1,15 +1,20 @@
 ---
 layout: post
 title: "The False Conflict"
+seo_title: "The False Conflict: Triage in Database Branch Promotes"
 date: 2026-05-20
 category: "architecture"
-description: "A data-branch promote is not a merge but a triage: an address that drifted, which a system can relocate, or a meaning that changed, which it must escalate. The line patch drew in 1985."
+description: "Database branch promotion is triage, not a merge: relocate an address that drifted, escalate a meaning that changed, just as patch did in 1985."
 tags: [branching, data, architecture]
 image:
   path: /assets/images/og/blog-the-false-conflict.png
   width: 1200
   height: 630
   alt: "The False Conflict"
+related_guides:
+  - slug: postgres
+    title: "Postgres by the Numbers"
+    prompt: "Explore Postgres page layout, HOT updates, vacuum pruning, and copy-on-write branch storage."
 ---
 
 *Promoting a data branch onto a production that has moved on is not a merge. It is triage. Every mismatch is either an address that drifted, which a system can relocate on its own, or a meaning that changed, which it must hand to a human. Telling those apart is the whole problem; `patch` has been drawing that line since 1985, and a database promote still has to.*

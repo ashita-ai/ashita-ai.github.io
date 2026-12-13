@@ -1,9 +1,10 @@
 ---
 layout: post
 title: "Ground Truth as Foundation"
+seo_title: "Ground Truth as Foundation: Preventing Drift in AI Data"
 date: 2026-03-24
 category: "properties-series"
-description: "When the physical kilogram drifted, physicists anchored mass to the Planck constant. Today's AI decisions in hiring, medicine, and finance rest on unmeasured, drifting ground truth."
+description: "When the physical kilogram drifted, physicists anchored mass to the Planck constant. Today's AI decisions still rest on drifting ground truth."
 series: "the-properties-that-survive"
 tags: [data, architecture, governance]
 image:
@@ -11,6 +12,10 @@ image:
   width: 1200
   height: 630
   alt: "Ground Truth as Foundation"
+related_guides:
+  - slug: consensus
+    title: "Consensus by the Numbers"
+    prompt: "Test clock skew, quorum agreement, and log replay to see what maintaining shared state costs."
 ---
 
 On November 16, 2018, representatives from sixty nations [voted](https://en.wikipedia.org/wiki/2019_redefinition_of_the_SI_base_units) to redefine the kilogram. For 130 years, the kilogram had been a platinum-iridium cylinder in a vault outside Paris: Le Grand K. Not a reference for the kilogram. The kilogram itself.

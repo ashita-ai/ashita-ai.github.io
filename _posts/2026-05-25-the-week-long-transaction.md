@@ -1,15 +1,20 @@
 ---
 layout: post
 title: "The Week-Long Transaction"
+seo_title: "The Week-Long Transaction: Long-Lived Database Branches"
 date: 2026-05-25
 category: "architecture"
-description: "Alice forked the database four weeks ago and ran a hundred queries. Today she wants to fold her work back in, and the system has to know which of her answers are still true. The pieces of an answer are mostly old. The composition is the work, and the part of the composition I do not know how to ship is duration."
+description: "When an analyst forks a database for four weeks and runs a hundred queries, folding that work back in requires knowing which answers still hold."
 tags: [branching, data, architecture]
 image:
   path: /assets/images/og/blog-the-week-long-transaction.png
   width: 1200
   height: 630
   alt: "The Week-Long Transaction"
+related_guides:
+  - slug: postgres
+    title: "Postgres by the Numbers"
+    prompt: "Simulate MVCC transaction ID wraparound, vacuum pressure, and copy-on-write storage over time."
 ---
 
 *Update (August 2026): Three months after writing this open-problems sketch, I published the design direction that came out of it in [Promote the Work, Not the Bytes](/blog/promote-the-work-not-the-bytes/).*

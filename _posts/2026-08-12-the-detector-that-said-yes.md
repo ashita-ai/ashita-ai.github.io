@@ -1,15 +1,20 @@
 ---
 layout: post
 title: "The Detector That Said Yes to Everything"
+seo_title: "The Detector That Said Yes to Everything: LLM Judge Base Rates"
 date: 2026-08-12
 category: "architecture"
-description: "For months I added suppressors to a conflict detector that said yes to everything. Then I blind-labelled its scored corpus. The result was a constant function, and the labels graded my judgment too."
+description: "After months of tuning a conflict detector, blind labeling showed it was a constant function. Base rates, not prompt tweaks, expose broken judges."
 tags: [evals, agents, review]
 image:
   path: /assets/images/og/blog-the-detector-that-said-yes.png
   width: 1200
   height: 630
   alt: "The Detector That Said Yes to Everything"
+related_guides:
+  - slug: randomness
+    title: "Randomness by the Numbers"
+    prompt: "Update a prior with new observations and test how small samples distort rate estimates."
 ---
 
 In 1955, Paul Meehl and Albert Rosen [published a paper](https://meehl.umn.edu/sites/meehl.umn.edu/files/files/035antecedentprobability.pdf) about screening tests that look good and are not. Their example was an Army inventory meant to find the inductees who would wash out of basic training. It caught 55 percent of the men who did wash out and flagged 19 percent of the men who did not.

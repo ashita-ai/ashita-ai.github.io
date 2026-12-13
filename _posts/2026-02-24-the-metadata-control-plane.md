@@ -1,9 +1,10 @@
 ---
 layout: post
 title: "Metadata as Control Plane"
+seo_title: "Metadata as Control Plane: Lineage and AI Governance"
 date: 2026-02-24
 category: "regulation"
-description: "Two Sigma paid a $90 million fine after live models changed unnoticed for years. Lineage, versioning, and approval gates are not busywork; they are your AI control plane."
+description: "Two Sigma paid a $90 million fine after live models changed unnoticed for years. Lineage, versioning, and approval gates are your AI control plane."
 tags: [governance, data, architecture]
 image:
   path: /assets/images/og/blog-the-metadata-control-plane.png

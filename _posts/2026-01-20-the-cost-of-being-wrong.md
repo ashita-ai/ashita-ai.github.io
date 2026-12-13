@@ -1,9 +1,10 @@
 ---
 layout: post
 title: "The Cost of Being Wrong"
+seo_title: "The Cost of Being Wrong: Silent AI Failures in Production"
 date: 2026-01-20
 category: "ai-failures"
-description: "Traditional software crashes on failure, while AI systems hallucinate with 93% confidence and keep running for months. The real cost is the detection gap between error and discovery."
+description: "Traditional software crashes on failure, while AI hallucinates with high confidence for months. The real cost is the gap before detection."
 tags: [production, economics, governance]
 image:
   path: /assets/images/og/blog-the-cost-of-being-wrong.png

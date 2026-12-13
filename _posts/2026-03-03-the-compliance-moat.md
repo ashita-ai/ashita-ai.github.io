@@ -1,9 +1,10 @@
 ---
 layout: post
 title: "The Compliance Moat"
+seo_title: "The Compliance Moat: Audit Trails in Regulated AI"
 date: 2026-03-03
 category: "regulation"
-description: "AWS built GovCloud in 2011 before contracts existed and won intelligence deals rivals could not bid on. In regulated AI, audit trails and lineage form a durable competitive moat."
+description: "AWS built GovCloud in 2011 before contracts existed and won deals rivals could not bid on. In regulated AI, audit trails and lineage are a moat."
 tags: [governance, economics, architecture]
 image:
   path: /assets/images/og/blog-the-compliance-moat.png

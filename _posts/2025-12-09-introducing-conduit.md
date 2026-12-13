@@ -1,9 +1,10 @@
 ---
 layout: post
 title: "Route Smarter, Not Harder"
+seo_title: "Route Smarter, Not Harder: Bandit LLM Model Routing"
 date: 2025-12-09
 category: "architecture"
-description: "Sending every query to a frontier model wastes budget on work smaller models handle well. Conduit uses contextual bandits to learn your workload and balance quality, cost, and latency."
+description: "Sending every query to a frontier LLM wastes budget on simple tasks. Conduit uses contextual bandits to balance model quality, cost, and latency."
 tags: [architecture, economics, open-source]
 image:
   path: /assets/images/og/blog-introducing-conduit.png

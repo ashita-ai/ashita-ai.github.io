@@ -1,9 +1,10 @@
 ---
 layout: post
 title: "The Attention Economy of Engineering"
+seo_title: "The Attention Economy of Engineering: AI and Product Focus"
 date: 2026-02-12
 category: "economics"
-description: "Startups rarely fail because they cannot build; 42% fail because they build something nobody wants. AI amplifies the trap of polishing backend elegance instead of validating user value."
+description: "42% of startups fail because they build something nobody wants. AI amplifies the trap of polishing backend infrastructure over user value."
 tags: [attention, economics, architecture]
 image:
   path: /assets/images/og/blog-the-attention-economy-of-engineering.png

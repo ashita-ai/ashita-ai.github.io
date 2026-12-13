@@ -1,9 +1,10 @@
 ---
 layout: post
 title: "Healthy Metrics, Broken Agent"
+seo_title: "Healthy Metrics, Broken Agent: AI Agent Observability"
 date: 2025-12-23
 category: "ai-failures"
-description: "An infinite agent loop burned $47,000 in weeks while latency and error dashboards stayed green. Traditional infrastructure metrics monitor whether AI runs, not whether it works."
+description: "An infinite agent loop burned $47,000 while latency and error dashboards stayed green. Infrastructure metrics show AI runs, not that it works."
 tags: [agents, production, evals]
 image:
   path: /assets/images/og/blog-healthy-metrics-broken-agent.png

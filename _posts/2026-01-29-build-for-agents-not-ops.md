@@ -1,9 +1,10 @@
 ---
 layout: post
 title: "Build for Agents, Not Ops"
+seo_title: "Build for Agents, Not Ops: Cutting AI Operations Costs"
 date: 2026-01-29
 category: "building-with-agents"
-description: "Enterprises spend four to six times more operating AI than building it, yet ops toil keeps climbing. Systems must be structured so agents can inspect, verify, and remediate failures."
+description: "Enterprises spend four to six times more operating AI than building it. Structure systems so agents can inspect, verify, and remediate failures."
 tags: [agents, economics, production]
 image:
   path: /assets/images/og/blog-build-for-agents-not-ops.png

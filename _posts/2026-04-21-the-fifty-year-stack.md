@@ -1,9 +1,10 @@
 ---
 layout: post
 title: "The Fifty-Year Stack"
+seo_title: "The Fifty-Year Stack: How Postgres and Linux Absorb AI"
 date: 2026-04-21
 category: "properties-series"
-description: "SQL absorbed NoSQL, Linux absorbed containers, and TCP/IP absorbed ATM by keeping what worked and dropping hype. The fifty-year stack sits under AI tooling, ready to absorb what lasts."
+description: "SQL absorbed NoSQL, Linux absorbed containers, and TCP/IP absorbed ATM by keeping what worked. The fifty-year stack will absorb lasting AI tools."
 series: "the-properties-that-survive"
 tags: [architecture, data]
 image:
@@ -11,6 +12,13 @@ image:
   width: 1200
   height: 630
   alt: "The Fifty-Year Stack"
+related_guides:
+  - slug: postgres
+    title: "Postgres by the Numbers"
+    prompt: "Inspect Postgres 8 KiB pages, B-tree depth, MVCC wraparound, and WAL recovery from first principles."
+  - slug: data
+    title: "Data by the Numbers"
+    prompt: "Compare single-node NVMe throughput against distributed clusters and cloud storage tiers."
 ---
 
 On June 11, 2009, a developer named Johan Oskarsson organized a meetup in San Francisco to discuss open-source, distributed, non-relational databases. He needed a Twitter hashtag. Eric Evans at Rackspace [suggested](https://martinfowler.com/bliki/NosqlDefinition.html) "#NoSQL." The term, Evans later said, did not have a deep meaning. It was supposed to be used for one meeting.

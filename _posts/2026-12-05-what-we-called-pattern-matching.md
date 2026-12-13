@@ -1,9 +1,10 @@
 ---
 layout: post
 title: "What We Called Pattern Matching"
+seo_title: "What We Called Pattern Matching: AI Verification Limits"
 date: 2026-12-05
 category: "architecture"
-description: "Brains are pattern-detection machines that organize noise into something actionable or insightful. Large language models are pattern machines too, with real structural limits. Wherever answers can be checked, individual humans are already in second place, and the checkable territory keeps growing."
+description: "Both brains and LLMs are pattern machines with real limits. Wherever answers can be checked, humans are already in second place as that territory grows."
 series: "second-place"
 tags: [agents, comprehension, evals, architecture]
 image:
@@ -11,6 +12,13 @@ image:
   width: 1200
   height: 630
   alt: "What We Called Pattern Matching"
+related_guides:
+  - slug: p-vs-np
+    title: "P vs NP by the Numbers"
+    prompt: "Compare checking a proposed solution against finding one across packing and SAT problems."
+  - slug: information
+    title: "Information by the Numbers"
+    prompt: "Compare compressibility, cross-entropy, and perplexity to see what pattern models optimize."
 ---
 
 Two years ago, working with coding agents felt like babysitting a fast, forgetful contractor. I hand-wrote memory files so they would remember what we had tried, hand-wrote crash-recovery files so a dropped session would not erase an afternoon, kept a dozen terminal windows open, and hand-held models through work I could finish nearly as fast myself.

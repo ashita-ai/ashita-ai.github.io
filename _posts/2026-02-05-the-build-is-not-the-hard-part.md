@@ -1,9 +1,10 @@
 ---
 layout: post
 title: "The Build Is Not the Hard Part"
+seo_title: "The Build Is Not the Hard Part: AI Coding Productivity"
 date: 2026-02-05
 category: "architecture"
-description: "Experienced developers using AI thought they saved 20% of their time while actually taking 19% longer. AI cuts routine typing costs, not the cost of building the right system."
+description: "Experienced developers using AI thought they saved 20% of their time while taking 19% longer. AI cuts typing cost, not system design cost."
 tags: [agents, production, architecture]
 image:
   path: /assets/images/og/blog-the-build-is-not-the-hard-part.png

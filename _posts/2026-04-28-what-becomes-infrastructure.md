@@ -1,9 +1,11 @@
 ---
 layout: post
 title: "What Becomes Infrastructure"
+seo_title: "What Becomes Infrastructure: AI Data Contracts & Rollback"
 date: 2026-04-28
 category: "properties-series"
-description: "Deployment reversibility is already platform default, while data contracts, ground truth, and provenance still require deliberate investment. Winning infrastructure eventually vanishes."
+description: "Deployment rollback is already a platform default, while data contracts, ground truth, and provenance still need work before they become invisible."
+series: "the-properties-that-survive"
 tags: [architecture, data, production]
 image:
   path: /assets/images/og/blog-what-becomes-infrastructure.png

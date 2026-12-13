@@ -1,9 +1,10 @@
 ---
 layout: post
 title: "Catching Up to Riemann"
+seo_title: "Catching Up to Riemann: AI Formal Proofs & Comprehension"
 date: 2026-12-09
 category: "architecture"
-description: "Ashita holds a tension down its middle: By the Numbers tries to make complex systems legible to humans, while Second Place accepts that machines are outrunning human comprehension. When Riemann's six pages return 167 years later as 17 million lines of Lean nobody has read, catching up starts a new round."
+description: "Machines now outrun human comprehension on checkable proofs, turning Riemann's six pages into 17 million lines of Lean. Here is how to stay awake."
 series: "second-place"
 tags: [comprehension, agents, attention, architecture]
 image:
@@ -11,6 +12,13 @@ image:
   width: 1200
   height: 630
   alt: "Catching Up to Riemann"
+related_guides:
+  - slug: riemann
+    title: "Riemann by the Numbers"
+    prompt: "Compute zeta zeros, rebuild the prime staircase, and inspect proof size versus verification time."
+  - slug: p-vs-np
+    title: "P vs NP by the Numbers"
+    prompt: "Test the gap between fast verification and hard search that machine-checked proofs exploit."
 ---
 
 There is a contradiction running down the middle of this site. [By the Numbers](/by-the-numbers/) tries to make complex systems legible to a curious human; the *Second Place* essays (starting with [The Supervisor Was Supposed to Be Smarter](/blog/the-supervisor-was-supposed-to-be-smarter/) and [What We Called Pattern Matching](/blog/what-we-called-pattern-matching/)) accept that machines are already outrunning human comprehension on checkable problems.

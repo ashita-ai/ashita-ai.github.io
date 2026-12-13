@@ -3,13 +3,17 @@ layout: post
 title: "Why RAG Fails at Seven Points"
 date: 2026-01-17
 category: "ai-failures"
-description: "Most RAG failures trace to chunking, retrieval, and stale documents rather than the LLM. Insufficient retrieval context makes models hallucinate more confidently instead of abstaining."
+description: "Most RAG failures start with chunking, retrieval, and stale documents, not the LLM. Weak retrieval makes models hallucinate more confidently."
 tags: [data, production, architecture]
 image:
   path: /assets/images/og/blog-the-rag-trap.png
   width: 1200
   height: 630
   alt: "Why RAG Fails at Seven Points"
+related_guides:
+  - slug: information
+    title: "Information by the Numbers"
+    prompt: "Trace information loss across noisy processing hops and see how distribution mismatch drives cross-entropy up."
 ---
 
 In February 2024, Jake Moffatt's grandmother died. He went to Air Canada's website to book a flight for the funeral. The airline's chatbot told him he could book a full-fare ticket now and apply for the bereavement discount retroactively within 90 days.

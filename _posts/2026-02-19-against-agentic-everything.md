@@ -1,9 +1,10 @@
 ---
 layout: post
 title: "Against Agentic Everything"
+seo_title: "Against Agentic Everything: Where Autonomous Agents Fail"
 date: 2026-02-19
 category: "ai-failures"
-description: "Compounding error rates, prompt injection, messy data, and agent-washing show why broad autonomous agents fail in production while narrow, supervised workflows hold up."
+description: "Compounding error rates, prompt injection, and messy data show why broad autonomous agents fail in production while narrow supervised loops hold."
 tags: [agents, production, architecture]
 image:
   path: /assets/images/og/blog-against-agentic-everything.png

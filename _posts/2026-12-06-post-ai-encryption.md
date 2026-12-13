@@ -1,9 +1,10 @@
 ---
 layout: post
 title: "Post-AI Encryption"
+seo_title: "Post-AI Encryption: Post-Quantum Cryptography on a Math Clock"
 date: 2026-12-06
 category: "architecture"
-description: "For a decade, post-quantum cryptography ran on a quantum-hardware schedule. This week's government, browser, and industry actions moved it onto a math schedule. Here is what is on the record, what the P-256 signals mean, and what an engineering team can do this week."
+description: "Post-quantum cryptography just moved from a hardware schedule to a math schedule. Here is what P-256 signals mean and what teams can do this week."
 series: "second-place"
 tags: [cryptography, security, architecture, production]
 image:
@@ -11,6 +12,10 @@ image:
   width: 1200
   height: 630
   alt: "Post-AI Encryption"
+related_guides:
+  - slug: cryptography
+    title: "Cryptography by the Numbers"
+    prompt: "Compare elliptic curves, lattice bases, quantum costs, and post-quantum TLS certificate sizes."
 ---
 
 For ten years, "post-quantum cryptography" was a hardware schedule. You checked in on qubit counts, read about error correction, and figured the real migration belonged to the 2030s.

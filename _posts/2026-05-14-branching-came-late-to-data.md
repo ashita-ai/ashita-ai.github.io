@@ -1,9 +1,10 @@
 ---
 layout: post
 title: "Branching Came Late to Data"
+seo_title: "Branching Came Late to Data: Copy-on-Write Database Branches"
 date: 2026-05-14
 category: "properties-series"
-description: "Git made code branching free in 2005, while data branching waited decades for copy-on-write storage. Yet making a branch useful depends on a contract layer harder than the storage."
+description: "Git made code branching free in 2005, while data waited decades for copy-on-write storage. Useful branches still need a contract layer on top."
 series: "the-properties-that-survive"
 tags: [branching, data, reversibility]
 image:
@@ -11,6 +12,10 @@ image:
   width: 1200
   height: 630
   alt: "Branching Came Late to Data"
+related_guides:
+  - slug: postgres
+    title: "Postgres by the Numbers"
+    prompt: "Model copy-on-write storage overhead for a database branch alongside Postgres MVCC and WAL behavior."
 ---
 
 On April 3, 2005, Linus Torvalds began writing a new version-control system. The free-use license for BitKeeper, the proprietary tool the Linux kernel had used since 2002, was being withdrawn, and no replacement worked at kernel scale. Four days later, Torvalds had a first working version of [Git](https://en.wikipedia.org/wiki/Git), with its own source tree committed into itself. The design goal he set was that applying a patch should take no more than three seconds, fast enough to absorb the hundreds of operations a kernel maintainer needed each day. Branching, for the same reason, had to be free. A branch in git is a label on a commit. The commit is content-addressed. The tree exists once. Creating a branch costs the bytes of a forty-character hash.

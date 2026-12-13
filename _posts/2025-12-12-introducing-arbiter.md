@@ -3,7 +3,7 @@ layout: post
 title: "LLM Evals Should Not Be a Black Box"
 date: 2025-12-12
 category: "architecture"
-description: "Running an LLM evaluation suite should not produce a surprise API bill. Arbiter tracks cost per evaluator and test case natively, with zero lock-in and extensible Python evaluators."
+description: "LLM evaluation suites should not deliver surprise API bills. Arbiter tracks cost per evaluator and test case natively in extensible Python."
 tags: [evals, architecture, open-source]
 image:
   path: /assets/images/og/blog-introducing-arbiter.png

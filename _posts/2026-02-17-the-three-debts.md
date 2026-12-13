@@ -1,9 +1,10 @@
 ---
 layout: post
 title: "Three Debts You Already Have"
+seo_title: "Three Debts You Already Have: Technical, Comprehension, Decision"
 date: 2026-02-17
 category: "data-infrastructure"
-description: "Teams track technical debt while ignoring comprehension debt in opaque code and decision debt on unvalidated roadmaps. Only the first gets named, though the others sink projects."
+description: "Teams track technical debt while ignoring comprehension debt in opaque code and decision debt on unvalidated roadmaps that sink projects."
 tags: [data, comprehension, economics]
 image:
   path: /assets/images/og/blog-the-three-debts.png

@@ -1,15 +1,20 @@
 ---
 layout: post
 title: "Confidence Is Not a Signal"
+seo_title: "Confidence Is Not a Signal: Calibrating AI Agent Scores"
 date: 2026-06-18
 category: "architecture"
-description: "Jennifer Thompson was certain, and she was wrong, and a jury treated her certainty as evidence about someone else. We are now wiring machine certainty into the same role. I went looking for when a stated confidence actually means something, and found that my own agent fleet had been reporting itself 'calibrated' on a sample I never scored."
+description: "Stated certainty misled juries and now gets wired into AI workflows. Here is when confidence actually carries signal and how uncalibrated fleets fail."
 tags: [evals, agents, review]
 image:
   path: /assets/images/og/blog-confidence-is-not-a-signal.png
   width: 1200
   height: 630
   alt: "Confidence Is Not a Signal"
+related_guides:
+  - slug: randomness
+    title: "Randomness by the Numbers"
+    prompt: "Test small-sample uncertainty, prior updates, and why uncalibrated averages mislead."
 ---
 
 On July 29, 1984, a man broke into Jennifer Thompson's apartment in Burlington, North Carolina, and raped her at knifepoint. During the assault she made herself memorize his face. Afterward she picked Ronald Cotton from a photo array, picked him again from a live lineup, and told two juries she was certain. Cotton served [more than ten years](https://www.innocenceproject.org/cases/ronald-cotton/) before DNA matched Bobbie Poole, a convict who had reportedly bragged about the crime and whom Thompson did not recognize at all.
