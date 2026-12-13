@@ -224,11 +224,6 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
 <link rel="stylesheet" href="../guide.css">
 <!-- ashita:chrome-css:start -->
 <style>
-.skip-link{position:absolute;top:-9999px;left:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.skip-link:focus{position:fixed;top:12px;left:12px;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal;z-index:1000;padding:10px 14px;background:#000;color:#fff;font-family:var(--font-mono,var(--mono,"JetBrains Mono",ui-monospace,monospace));font-size:14px;font-weight:600;text-decoration:none;border-radius:6px;outline:2px solid var(--accent,var(--indigo,#2C4A6E));outline-offset:2px}
-.site-nav a[aria-current="page"]{color:var(--accent,var(--indigo,#2C4A6E));font-weight:700;text-decoration-thickness:2px;text-underline-offset:3px}
-@media (max-width:640px){.site-nav ul{gap:.5rem 1rem}}
-@media print{.skip-link{display:none}}
 .related-essays{border-top:1px solid var(--line,#D8DAD0);padding-block:clamp(28px,4vw,44px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));background:var(--paper,var(--bg,#F5F6F0));color:var(--ink,#141824)}
 .related-essays .related-essays-inner{max-width:1240px;margin:0 auto}
 .related-essays .related-essays-eyebrow{font-family:var(--font-mono,var(--mono,"JetBrains Mono",ui-monospace,monospace));font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--accent,var(--indigo,#2C4A6E));margin:0 0 6px;max-width:none}
@@ -304,6 +299,10 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
 }
 </script>
 <!-- ashita:schema:end -->
+<!-- ashita:chrome-assets:start -->
+<script>(function(){var r=document.documentElement,p={};try{var raw=localStorage.getItem('ashita-prefs');if(raw){var parsed=JSON.parse(raw);if(parsed&&typeof parsed==='object')p=parsed;}}catch(e){}try{if(p.theme&&p.theme!=='system'&&p.theme!=='auto'){r.setAttribute('data-theme',String(p.theme));}else if(window.matchMedia&&window.matchMedia('(prefers-contrast: more)').matches){r.setAttribute('data-theme','high-contrast');}var sz=p.textSize||p.text_size;if(sz){r.setAttribute('data-text-size',String(sz));}if(p.dyslexia===true||p.dyslexia==='true'||p.dyslexia==='on'){r.setAttribute('data-dyslexia','on');if(!document.getElementById('ashita-dyslexia-font')){var l=document.createElement('link');l.id='ashita-dyslexia-font';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&display=swap';document.head.appendChild(l);}}}catch(e){}})();</script>
+<link rel="stylesheet" href="/assets/css/chrome.css">
+<!-- ashita:chrome-assets:end -->
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -312,11 +311,13 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
   <ul>
     <li><a href="/">Home</a></li>
     <li><a href="/blog/">Blog</a></li>
+    <li><a href="/topics/">Topics</a></li>
     <li><a href="/by-the-numbers/">By the Numbers</a></li>
     <li><a href="/projects/">Projects</a></li>
     <li><a href="/search/">Search</a></li>
     <li><a href="/about/">About</a></li>
     <li><a href="/contact/">Contact</a></li>
+    <li class="nav-prefs-item"><button type="button" class="prefs-toggle" id="reading-prefs-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="reading-prefs-panel" aria-label="Reading and display preferences">Aa</button></li>
   </ul>
 </nav></header>
 
@@ -351,7 +352,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
     <p>Reading one tiny value from S3 Standard (AWS general guidance: ~100&ndash;200 ms first byte; S3 Express One Zone reaches single-digit ms) takes roughly 100,000,000&times; longer than an L1 cache hit. Scale 1 nanosecond to 1 human second, and a 100 ms S3 Standard request takes 3.17 years. Drag the payload size up from 64 B to 1 TB to watch sequential bandwidth overtake fixed latency across every tier.</p>
     <div class="big" id="hBig">3.17 yrs</div>
     <div class="lab" id="hLab">S3 Standard read wait when 1 ns = 1 human second (100 ms real)</div>
-    <div class="ctl"><label for="hSize">Payload read size</label><input id="hSize" type="range" min="0" max="9" step="1" value="0"><output id="hSizeO">64 B</output></div>
+    <div class="ctl"><label for="hSize">Payload read size</label><input id="hSize" type="range" min="0" max="9" step="1" value="0"><output id="hSizeO" aria-live="polite">64 B</output></div>
     <div class="pre" style="margin-top:8px">
       <button type="button" data-h="human" aria-pressed="true">Human scale (1 ns = 1 s)</button>
       <button type="button" data-h="real" aria-pressed="false">Real hardware time</button>
@@ -417,8 +418,8 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
     <button type="button" data-l="10,5,13,11000,1.0">Compacted target (100 MB)</button>
     <button type="button" data-l="10,2,13,1000,1.0">Low concurrency (1,000 GET/s)</button>
   </div>
-  <div class="ctl"><label for="lScans">Full scans / month</label><input id="lScans" type="range" min="0" max="16" step="1" value="13"><output id="lScansO">6,000 /mo</output></div>
-  <div class="ctl"><label for="lMonths">Months until expiry</label><input id="lMonths" type="range" min="1" max="60" step="1" value="12"><output id="lMonthsO">12 mo</output></div>
+  <div class="ctl"><label for="lScans">Full scans / month</label><input id="lScans" type="range" min="0" max="16" step="1" value="13"><output id="lScansO" aria-live="polite">6,000 /mo</output></div>
+  <div class="ctl"><label for="lMonths">Months until expiry</label><input id="lMonths" type="range" min="1" max="60" step="1" value="12"><output id="lMonthsO" aria-live="polite">12 mo</output></div>
   <div class="res"><span class="big" id="lBig">$240.05/mo</span><span class="tag warn" id="lTag">600,132,000 GETs/mo (1,044&times; storage)</span></div>
   <p class="sub" id="lSub">Scanning 10 GB across 100,000 files (100 KB avg) 6,000 times/mo fires 600,132,000 GETs ($240.05/mo) vs. 1,218,000 GETs ($0.49/mo) at 100 MB.</p>
   <div class="verdict-box ok" id="lVerdict" aria-live="polite">
@@ -428,10 +429,10 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
   </div>
   <div class="fig t"><svg id="lSvg" role="img" aria-label="Log-log chart showing query scan time and monthly S3 GET API cost dropping sharply as average Parquet file size increases from 10 KB to 1 GB"></svg></div>
   <div class="leg"><span><i style="background:var(--c2)"></i>Serialized scan estimate (s)</span><span><i style="background:var(--c1)"></i>Monthly S3 GET cost ($)</span><span><i style="background:var(--c3)"></i>64&ndash;256 MB sweet spot</span></div>
-  <div class="ctl"><label for="lGb">Partition scanned (GB)</label><input id="lGb" type="range" min="1" max="500" step="1" value="10"><output id="lGbO">10 GB</output></div>
-  <div class="ctl"><label for="lFile">Avg file size (log)</label><input id="lFile" type="range" min="1" max="6" step="0.25" value="2"><output id="lFileO">100 KB</output></div>
-  <div class="ctl"><label for="lRate">Observed GET/s throughput</label><input id="lRate" type="range" min="1000" max="50000" step="500" value="11000"><output id="lRateO">11,000 /s</output></div>
-  <div class="ctl"><label for="lRew">Rewrite / compaction cost</label><input id="lRew" type="range" min="0.1" max="20" step="0.1" value="1.0"><output id="lRewO">$1.00</output></div>
+  <div class="ctl"><label for="lGb">Partition scanned (GB)</label><input id="lGb" type="range" min="1" max="500" step="1" value="10"><output id="lGbO" aria-live="polite">10 GB</output></div>
+  <div class="ctl"><label for="lFile">Avg file size (log)</label><input id="lFile" type="range" min="1" max="6" step="0.25" value="2"><output id="lFileO" aria-live="polite">100 KB</output></div>
+  <div class="ctl"><label for="lRate">Observed GET/s throughput</label><input id="lRate" type="range" min="1000" max="50000" step="500" value="11000"><output id="lRateO" aria-live="polite">11,000 /s</output></div>
+  <div class="ctl"><label for="lRew">Rewrite / compaction cost</label><input id="lRew" type="range" min="0.1" max="20" step="0.1" value="1.0"><output id="lRewO" aria-live="polite">$1.00</output></div>
   <dl class="kv" id="lKv"></dl>
   <p class="note">Try the cold partition. Move expiry from 12 to 13 months and watch the decision change. Each preset starts with a year left.</p>
   <p class="note">This model uses S3 Standard prices in us-east-1 ($0.023/GB-month and $0.0004 per 1,000 GETs). Each scan reads each file in one GET up to 512 KB or two GETs above that size. It adds two metadata reads and one manifest per 5,000 files. The timing estimate adds request time to transfer time at up to 2.5 GB/s, with an illustrative slowdown above 256 MB per file. The decision compares GET fees through expiry against a single rewrite to 100 MB files. Include compute and PUTs in your rewrite cost.</p>
@@ -473,10 +474,10 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
   <div class="res"><span class="big" id="cBig">200&times;</span><span class="tag">less data read from storage</span></div>
   <p class="sub" id="cSub">Querying 3 of 100 columns on a 1,000 GB raw table (100% row groups scanned) reads 1,000 GB in row format vs. 5.0 GB in compressed Parquet (6&times; compression).</p>
   <div class="fig s"><svg id="cSvg" role="img" aria-label="Visual comparison of physical storage blocks read in row-major layout versus columnar Parquet layout with row-group zone-map skipping"></svg></div>
-  <div class="ctl"><label for="cTot">Table width (columns)</label><input id="cTot" type="range" min="10" max="200" step="10" value="100"><output id="cTotO">100 cols</output></div>
-  <div class="ctl"><label for="cNeed">Columns queried</label><input id="cNeed" type="range" min="1" max="20" step="1" value="3"><output id="cNeedO">3 cols</output></div>
-  <div class="ctl"><label for="cComp">Parquet compression</label><input id="cComp" type="range" min="2" max="15" step="1" value="6"><output id="cCompO">6&times;</output></div>
-  <div class="ctl"><label for="cZone">Row groups passing filter</label><input id="cZone" type="range" min="5" max="100" step="5" value="100"><output id="cZoneO">100%</output></div>
+  <div class="ctl"><label for="cTot">Table width (columns)</label><input id="cTot" type="range" min="10" max="200" step="10" value="100"><output id="cTotO" aria-live="polite">100 cols</output></div>
+  <div class="ctl"><label for="cNeed">Columns queried</label><input id="cNeed" type="range" min="1" max="20" step="1" value="3"><output id="cNeedO" aria-live="polite">3 cols</output></div>
+  <div class="ctl"><label for="cComp">Parquet compression</label><input id="cComp" type="range" min="2" max="15" step="1" value="6"><output id="cCompO" aria-live="polite">6&times;</output></div>
+  <div class="ctl"><label for="cZone">Row groups passing filter</label><input id="cZone" type="range" min="5" max="100" step="5" value="100"><output id="cZoneO" aria-live="polite">100%</output></div>
   <div class="pre">
     <button type="button" data-c="100,3,6,100">Full scan (200&times;)</button>
     <button type="button" data-c="100,3,6,10">Sorted date filter (2,000&times;)</button>
@@ -573,9 +574,9 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
   <p class="sub" id="sSub">At 100 GB scanned, a 16-node cluster (2.8 s) beats one 10 GB/s node (10.0 s). Below 17.1 GB, one box wins (infinite-node floor: 15.0 GB).</p>
   <div class="fig"><svg id="sSvg" role="img" aria-label="Log-log runtime crossover chart comparing a single NVMe node against a distributed cluster across dataset sizes"></svg></div>
   <div class="leg"><span><i style="background:var(--c3)"></i>Single NVMe node (10 GB/s)</span><span><i style="background:var(--c1)"></i>Distributed cluster</span></div>
-  <div class="ctl"><label for="sGb">Data scanned (log)</label><input id="sGb" type="range" min="-1" max="4" step="0.25" value="2"><output id="sGbO">100 GB</output></div>
-  <div class="ctl"><label for="sNodes">Cluster nodes</label><input id="sNodes" type="range" min="4" max="64" step="4" value="16"><output id="sNodesO">16 nodes</output></div>
-  <div class="ctl"><label for="sCoord">Cluster startup tax</label><input id="sCoord" type="range" min="0.2" max="5.0" step="0.1" value="1.5"><output id="sCoordO">1.5 s</output></div>
+  <div class="ctl"><label for="sGb">Data scanned (log)</label><input id="sGb" type="range" min="-1" max="4" step="0.25" value="2"><output id="sGbO" aria-live="polite">100 GB</output></div>
+  <div class="ctl"><label for="sNodes">Cluster nodes</label><input id="sNodes" type="range" min="4" max="64" step="4" value="16"><output id="sNodesO" aria-live="polite">16 nodes</output></div>
+  <div class="ctl"><label for="sCoord">Cluster startup tax</label><input id="sCoord" type="range" min="0.2" max="5.0" step="0.1" value="1.5"><output id="sCoordO" aria-live="polite">1.5 s</output></div>
   <div class="pre">
     <button type="button" data-s="-1,16,1.5">Small scan (100 MB)</button>
     <button type="button" data-s="1,16,1.5">Dashboard (10 GB)</button>
@@ -627,11 +628,11 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
   <p class="sub" id="jSub">Joining 100 GB R with 2.0 GB S across 16 nodes (25 Gbps NIC, 1.0&times; skew): Hash Shuffle moves 95.6 GB over the wire (straggler receives 6.0 GB).</p>
   <div class="fig m"><svg id="jSvg" role="img" aria-label="Horizontal stacked runtime breakdown comparing Single-node NVMe local join, Cluster Broadcast join, and Cluster Hash Shuffle join across startup, read, network shuffle, and join phases"></svg></div>
   <div class="leg"><span><i style="background:#8c91a6"></i>Startup</span><span><i style="background:var(--c3)"></i>Local read</span><span><i style="background:var(--c2)"></i>Network shuffle / broadcast</span><span><i style="background:var(--c1)"></i>Hash build / probe / spill</span></div>
-  <div class="ctl"><label for="jR">Probe table R (GB)</label><input id="jR" type="range" min="5" max="500" step="5" value="100"><output id="jRO">100 GB</output></div>
-  <div class="ctl"><label for="jS">Build table S (GB)</label><input id="jS" type="range" min="0.2" max="100" step="0.1" value="2.0"><output id="jSO">2.0 GB</output></div>
-  <div class="ctl"><label for="jN">Cluster nodes (N)</label><input id="jN" type="range" min="4" max="64" step="4" value="16"><output id="jNO">16 nodes</output></div>
-  <div class="ctl"><label for="jNic">Per-node NIC (Gbps)</label><input id="jNic" type="range" min="10" max="100" step="5" value="25"><output id="jNicO">25 Gbps</output></div>
-  <div class="ctl"><label for="jSkew">Hot-key skew (straggler)</label><input id="jSkew" type="range" min="1" max="10" step="0.5" value="1"><output id="jSkewO">1.0&times;</output></div>
+  <div class="ctl"><label for="jR">Probe table R (GB)</label><input id="jR" type="range" min="5" max="500" step="5" value="100"><output id="jRO" aria-live="polite">100 GB</output></div>
+  <div class="ctl"><label for="jS">Build table S (GB)</label><input id="jS" type="range" min="0.2" max="100" step="0.1" value="2.0"><output id="jSO" aria-live="polite">2.0 GB</output></div>
+  <div class="ctl"><label for="jN">Cluster nodes (N)</label><input id="jN" type="range" min="4" max="64" step="4" value="16"><output id="jNO" aria-live="polite">16 nodes</output></div>
+  <div class="ctl"><label for="jNic">Per-node NIC (Gbps)</label><input id="jNic" type="range" min="10" max="100" step="5" value="25"><output id="jNicO" aria-live="polite">25 Gbps</output></div>
+  <div class="ctl"><label for="jSkew">Hot-key skew (straggler)</label><input id="jSkew" type="range" min="1" max="10" step="0.5" value="1"><output id="jSkewO" aria-live="polite">1.0&times;</output></div>
   <div class="pre">
     <button type="button" data-j="100,0.5,16,25,1">Star-schema dim (0.5G)</button>
     <button type="button" data-j="200,50,16,25,1">Fact-to-fact (200G &times; 50G)</button>
@@ -683,10 +684,10 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
   <p class="sub" id="tSub">100 TB tiered (10% S3 Standard + 90% Glacier Deep Archive) costs $394/mo incl. restores, while 5% monthly internet egress alone adds $441/mo.</p>
   <div class="fig t"><svg id="tSvg" role="img" aria-label="Interactive log-log storage-tier Pareto frontier showing eight hardware and cloud tiers, the S3 Standard break-even boundary, your live tiered mix, restore-adjusted Glacier Deep Archive cost, and monthly internet egress TCO"></svg></div>
   <div class="leg"><span><i style="background:var(--c3)"></i>Your tiered mix</span><span><i style="background:var(--c6)"></i>+ Egress TCO / over-read shift</span><span><i style="background:var(--c2)"></i>S3 Std break-even ($0.023)</span></div>
-  <div class="ctl"><label for="tTb">Total corpus (TB)</label><input id="tTb" type="range" min="10" max="1000" step="10" value="100"><output id="tTbO">100 TB</output></div>
-  <div class="ctl"><label for="tHot">Hot S3 Standard (%)</label><input id="tHot" type="range" min="1" max="100" step="1" value="10"><output id="tHotO">10%</output></div>
-  <div class="ctl"><label for="tReads">Cold full restores / yr</label><input id="tReads" type="range" min="0" max="18" step="0.5" value="0.5"><output id="tReadsO">0.5 /yr</output></div>
-  <div class="ctl"><label for="tEgress">Monthly internet egress</label><input id="tEgress" type="range" min="0" max="50" step="1" value="5"><output id="tEgressO">5% /mo</output></div>
+  <div class="ctl"><label for="tTb">Total corpus (TB)</label><input id="tTb" type="range" min="10" max="1000" step="10" value="100"><output id="tTbO" aria-live="polite">100 TB</output></div>
+  <div class="ctl"><label for="tHot">Hot S3 Standard (%)</label><input id="tHot" type="range" min="1" max="100" step="1" value="10"><output id="tHotO" aria-live="polite">10%</output></div>
+  <div class="ctl"><label for="tReads">Cold full restores / yr</label><input id="tReads" type="range" min="0" max="18" step="0.5" value="0.5"><output id="tReadsO" aria-live="polite">0.5 /yr</output></div>
+  <div class="ctl"><label for="tEgress">Monthly internet egress</label><input id="tEgress" type="range" min="0" max="50" step="1" value="5"><output id="tEgressO" aria-live="polite">5% /mo</output></div>
   <div class="pre">
     <button type="button" data-t="100,10,0.5,5">90/10 lakehouse (100 TB)</button>
     <button type="button" data-t="100,100,0,0">All S3 Standard (100 TB)</button>
@@ -732,9 +733,9 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
   <div class="fig m"><svg id="gSvg" role="img" aria-label="Log-log transfer-time crossover chart comparing fiber link duration against overnight 20 TB HDD shipping and AWS Snowball Edge across link bandwidths from 1 to 200 Gbps"></svg></div>
   <div class="leg"><span><i style="background:var(--c1)"></i>Fiber link</span><span><i style="background:var(--c3)"></i>Overnight HDD box (1.0 d)</span><span><i style="background:var(--c5)"></i>Snowball Edge (210 TB)</span></div>
   <div class="rows" id="gRows"></div>
-  <div class="ctl"><label for="gPb">Dataset size (PB)</label><input id="gPb" type="range" min="0.1" max="5.0" step="0.1" value="1.0"><output id="gPbO">1.0 PB</output></div>
-  <div class="ctl"><label for="gGbps">Network link (Gbps)</label><input id="gGbps" type="range" min="1" max="200" step="1" value="10"><output id="gGbpsO">10 Gbps</output></div>
-  <div class="ctl"><label for="gUtil">Link goodput (%)</label><input id="gUtil" type="range" min="50" max="100" step="5" value="100"><output id="gUtilO">100%</output></div>
+  <div class="ctl"><label for="gPb">Dataset size (PB)</label><input id="gPb" type="range" min="0.1" max="5.0" step="0.1" value="1.0"><output id="gPbO" aria-live="polite">1.0 PB</output></div>
+  <div class="ctl"><label for="gGbps">Network link (Gbps)</label><input id="gGbps" type="range" min="1" max="200" step="1" value="10"><output id="gGbpsO" aria-live="polite">10 Gbps</output></div>
+  <div class="ctl"><label for="gUtil">Link goodput (%)</label><input id="gUtil" type="range" min="50" max="100" step="5" value="100"><output id="gUtilO" aria-live="polite">100%</output></div>
   <div class="pre">
     <button type="button" data-g="1.0,10,100">1 PB @ 10G ideal</button>
     <button type="button" data-g="1.0,10,80">1 PB @ 10G real WAN</button>
@@ -956,7 +957,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
 
 <footer class="site-foot gutter"><div class="wrap">
   <p>&copy; 2026 Ashita AI</p>
-  <p><a href="https://github.com/ashita-ai" target="_blank" rel="noopener">GitHub</a> &middot; <a href="/feed.xml">RSS</a> &middot; <a href="/search/">Search</a> &middot; <a href="/projects/">Projects</a> &middot; <a href="/contact/">Contact</a></p>
+  <p><a href="https://github.com/ashita-ai" target="_blank" rel="noopener">GitHub</a> &middot; <a href="/follow/">Follow</a> &middot; <a href="/feed.xml">RSS</a> &middot; <a href="/topics/">Topics</a> &middot; <a href="/search/">Search</a> &middot; <a href="/projects/">Projects</a> &middot; <a href="/contact/">Contact</a></p>
 </div></footer>
 
 <script>
@@ -1899,5 +1900,8 @@ const navIO=new IntersectionObserver(es=>{
 navMap.forEach((_,id)=>{const el=$(id);if(el)navIO.observe(el);});
 }
 </script>
+<!-- ashita:prefs-script:start -->
+<script src="/assets/js/reading-prefs.js" defer></script>
+<!-- ashita:prefs-script:end -->
 </body>
 </html>

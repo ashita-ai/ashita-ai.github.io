@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Sync shared site chrome, accessibility landmarks, JSON-LD schema, and related
-essay cross-links across the By the Numbers hub and all 36 interactive guides.
+"""Sync shared site chrome, reading preferences, accessibility landmarks & ARIA,
+JSON-LD schema, and related essay cross-links across the By the Numbers hub and
+all 36 interactive guides.
 
 Usage:
     python3 scripts/sync_btn_chrome_and_schema.py          # write/sync all 37 files
@@ -13,6 +14,7 @@ import argparse
 import html
 import json
 import re
+from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -39,12 +41,33 @@ COLLECTION_REF = {
 NAV_ITEMS = [
     ("Home", "/"),
     ("Blog", "/blog/"),
+    ("Topics", "/topics/"),
     ("By the Numbers", "/by-the-numbers/"),
     ("Projects", "/projects/"),
     ("Search", "/search/"),
     ("About", "/about/"),
     ("Contact", "/contact/"),
 ]
+
+NAV_PREFS_ITEM = (
+    '    <li class="nav-prefs-item"><button type="button" class="prefs-toggle" '
+    'id="reading-prefs-btn" aria-haspopup="dialog" aria-expanded="false" '
+    'aria-controls="reading-prefs-panel" '
+    'aria-label="Reading and display preferences">Aa</button></li>'
+)
+
+# Accurate aria-labels for guide <canvas> elements missing an explicit aria-label,
+# derived from each canvas's surrounding widget title and paired figure.
+CANVAS_ARIA_LABELS: dict[tuple[str, str], str] = {
+    (
+        "game-theory",
+        "p2Can",
+    ): "Replicator outcome shading across the 2x2 S-T game map",
+    (
+        "voice",
+        "heroCv",
+    ): "Spectrogram of a synthesized voice gliding through five vowels",
+}
 
 # Curated high-relevance pairings between By the Numbers guides and Ashita AI essays.
 # Every slug is verified against _posts/YYYY-MM-DD-<slug>.md on every run.
@@ -106,19 +129,34 @@ CHROME_CSS_START = "<!-- ashita:chrome-css:start -->"
 CHROME_CSS_END = "<!-- ashita:chrome-css:end -->"
 SCHEMA_START = "<!-- ashita:schema:start -->"
 SCHEMA_END = "<!-- ashita:schema:end -->"
+CHROME_ASSETS_START = "<!-- ashita:chrome-assets:start -->"
+CHROME_ASSETS_END = "<!-- ashita:chrome-assets:end -->"
+PREFS_SCRIPT_START = "<!-- ashita:prefs-script:start -->"
+PREFS_SCRIPT_END = "<!-- ashita:prefs-script:end -->"
 RELATED_START = "<!-- ashita:related-essays:start -->"
 RELATED_END = "<!-- ashita:related-essays:end -->"
 
-BASE_CHROME_CSS = (
-    ".skip-link{position:absolute;top:-9999px;left:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}\n"
-    ".skip-link:focus{position:fixed;top:12px;left:12px;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal;z-index:1000;padding:10px 14px;background:#000;color:#fff;font-family:var(--font-mono,var(--mono,\"JetBrains Mono\",ui-monospace,monospace));font-size:14px;font-weight:600;text-decoration:none;border-radius:6px;outline:2px solid var(--accent,var(--indigo,#2C4A6E));outline-offset:2px}\n"
-    ".site-nav a[aria-current=\"page\"]{color:var(--accent,var(--indigo,#2C4A6E));font-weight:700;text-decoration-thickness:2px;text-underline-offset:3px}\n"
-    "@media (max-width:640px){.site-nav ul{gap:.5rem 1rem}}\n"
-    "@media print{.skip-link{display:none}}"
-)
-
-HUB_NAV_MOBILE_CSS = (
-    "@media (max-width:640px){.site-nav ul{justify-content:flex-start;gap:4px 12px}}"
+FOUC_PREFS_JS = (
+    "(function(){"
+    "var r=document.documentElement,p={};"
+    "try{var raw=localStorage.getItem('ashita-prefs');"
+    "if(raw){var parsed=JSON.parse(raw);if(parsed&&typeof parsed==='object')p=parsed;}}catch(e){}"
+    "try{"
+    "if(p.theme&&p.theme!=='system'&&p.theme!=='auto'){r.setAttribute('data-theme',String(p.theme));}"
+    "else if(window.matchMedia&&window.matchMedia('(prefers-contrast: more)').matches){r.setAttribute('data-theme','high-contrast');}"
+    "var sz=p.textSize||p.text_size;"
+    "if(sz){r.setAttribute('data-text-size',String(sz));}"
+    "if(p.dyslexia===true||p.dyslexia==='true'||p.dyslexia==='on'){"
+    "r.setAttribute('data-dyslexia','on');"
+    "if(!document.getElementById('ashita-dyslexia-font')){"
+    "var l=document.createElement('link');"
+    "l.id='ashita-dyslexia-font';"
+    "l.rel='stylesheet';"
+    "l.href='https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&display=swap';"
+    "document.head.appendChild(l);"
+    "}}"
+    "}catch(e){}"
+    "})();"
 )
 
 RELATED_ESSAYS_CSS = (
@@ -211,6 +249,7 @@ def render_nav(is_hub: bool) -> str:
     for label, href in NAV_ITEMS:
         current = ' aria-current="page"' if is_hub and href == "/by-the-numbers/" else ""
         items_html.append(f'    <li><a href="{href}"{current}>{label}</a></li>')
+    items_html.append(NAV_PREFS_ITEM)
     return (
         '<header class="gutter"><nav class="site-nav" aria-label="Primary">\n'
         '  <a href="/" style="border:none"><img src="/assets/images/ashita.jpg" alt="Ashita AI"></a>\n'
@@ -226,7 +265,9 @@ def render_footer(inner_class: str) -> str:
         f'<footer class="site-foot gutter"><div class="{inner_class}">\n'
         "  <p>&copy; 2026 Ashita AI</p>\n"
         '  <p><a href="https://github.com/ashita-ai" target="_blank" rel="noopener">GitHub</a>'
+        ' &middot; <a href="/follow/">Follow</a>'
         ' &middot; <a href="/feed.xml">RSS</a>'
+        ' &middot; <a href="/topics/">Topics</a>'
         ' &middot; <a href="/search/">Search</a>'
         ' &middot; <a href="/projects/">Projects</a>'
         ' &middot; <a href="/contact/">Contact</a></p>\n'
@@ -234,14 +275,27 @@ def render_footer(inner_class: str) -> str:
     )
 
 
-def render_chrome_css_block(is_hub: bool, has_related: bool) -> str:
-    parts = [BASE_CHROME_CSS]
-    if is_hub:
-        parts.append(HUB_NAV_MOBILE_CSS)
-    if has_related:
-        parts.append(RELATED_ESSAYS_CSS)
-    css = "\n".join(parts)
-    return f"{CHROME_CSS_START}\n<style>\n{css}\n</style>\n{CHROME_CSS_END}"
+def render_chrome_css_block(has_related: bool) -> str | None:
+    if not has_related:
+        return None
+    return f"{CHROME_CSS_START}\n<style>\n{RELATED_ESSAYS_CSS}\n</style>\n{CHROME_CSS_END}"
+
+
+def render_chrome_assets_block() -> str:
+    return (
+        f"{CHROME_ASSETS_START}\n"
+        f"<script>{FOUC_PREFS_JS}</script>\n"
+        '<link rel="stylesheet" href="/assets/css/chrome.css">\n'
+        f"{CHROME_ASSETS_END}"
+    )
+
+
+def render_prefs_script_block() -> str:
+    return (
+        f"{PREFS_SCRIPT_START}\n"
+        '<script src="/assets/js/reading-prefs.js" defer></script>\n'
+        f"{PREFS_SCRIPT_END}"
+    )
 
 
 def render_schema_block(data: dict) -> str:
@@ -394,16 +448,41 @@ def render_related_essays_block(slugs: list[str], posts: dict[str, dict[str, str
     )
 
 
+def remove_block(text: str, start_marker: str, end_marker: str) -> str:
+    pattern = re.compile(
+        rf"\n*{re.escape(start_marker)}.*?{re.escape(end_marker)}\n*", re.S
+    )
+    if pattern.search(text):
+        return pattern.sub("\n", text, count=1)
+    return text
+
+
 def upsert_head_block(text: str, start_marker: str, end_marker: str, block: str) -> str:
     pattern = re.compile(
         rf"\n*{re.escape(start_marker)}.*?{re.escape(end_marker)}\n*", re.S
     )
     if pattern.search(text):
-        return pattern.sub(f"\n{block}\n", text, count=1)
+        return pattern.sub(lambda _m: f"\n{block}\n", text, count=1)
     head_close = re.search(r"</head>", text, re.I)
     if not head_close:
         raise ValueError("Missing </head> tag")
     idx = head_close.start()
+    prefix = text[:idx].rstrip("\n")
+    return f"{prefix}\n{block}\n{text[idx:]}"
+
+
+def upsert_body_end_block(
+    text: str, start_marker: str, end_marker: str, block: str
+) -> str:
+    pattern = re.compile(
+        rf"\n*{re.escape(start_marker)}.*?{re.escape(end_marker)}\n*", re.S
+    )
+    if pattern.search(text):
+        return pattern.sub(lambda _m: f"\n{block}\n", text, count=1)
+    body_close = re.search(r"</body>", text, re.I)
+    if not body_close:
+        raise ValueError("Missing </body> tag")
+    idx = body_close.start()
     prefix = text[:idx].rstrip("\n")
     return f"{prefix}\n{block}\n{text[idx:]}"
 
@@ -434,7 +513,7 @@ def sync_nav(text: str, is_hub: bool) -> str:
     )
     if not pattern.search(text):
         raise ValueError("Could not find site-nav header block")
-    return pattern.sub(nav_html, text, count=1)
+    return pattern.sub(lambda _m: nav_html, text, count=1)
 
 
 def sync_main_landmark(text: str) -> str:
@@ -480,7 +559,7 @@ def sync_related_essays(
 
     block = render_related_essays_block(post_slugs, posts)
     if existing.search(text):
-        return existing.sub(f"\n\n{block}\n\n", text, count=1)
+        return existing.sub(lambda _m: f"\n\n{block}\n\n", text, count=1)
 
     m_foot = re.search(r'<footer\s+class="site-foot', text)
     if not m_foot:
@@ -498,7 +577,107 @@ def sync_footer(text: str) -> str:
     if not m:
         raise ValueError("Could not find <footer class=\"site-foot gutter\">")
     inner_class = m.group(1)
-    return pattern.sub(render_footer(inner_class), text, count=1)
+    return pattern.sub(lambda _m: render_footer(inner_class), text, count=1)
+
+
+class _RangeLabelAudit(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.labels_by_for: dict[str, str] = {}
+        self.in_label = False
+        self.cur_for: str | None = None
+        self.cur_buf: list[str] = []
+        self.cur_wrapped: list[dict[str, str | None]] = []
+        self.ranges: list[dict[str, str | None]] = []
+        self.wrapped_ranges: list[tuple[dict[str, str | None], str]] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        d = dict(attrs)
+        if tag == "label":
+            self.in_label = True
+            self.cur_for = d.get("for")
+            self.cur_buf = []
+            self.cur_wrapped = []
+        elif tag == "input" and (d.get("type") or "").lower() == "range":
+            if self.in_label:
+                self.cur_wrapped.append(d)
+            else:
+                self.ranges.append(d)
+
+    def handle_data(self, data: str) -> None:
+        if self.in_label:
+            self.cur_buf.append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "label" and self.in_label:
+            txt = " ".join("".join(self.cur_buf).split())
+            if self.cur_for:
+                self.labels_by_for[self.cur_for] = txt
+            for r in self.cur_wrapped:
+                self.wrapped_ranges.append((r, txt))
+            self.in_label = False
+
+
+def sync_guide_aria(text: str, slug: str) -> str:
+    # 1. Ensure every <output ...> tag has aria-live="polite" without altering existing attrs
+    def _ensure_output_aria_live(match: re.Match[str]) -> str:
+        tag = match.group(0)
+        if re.search(r"\baria-live\s*=", tag, re.I):
+            return tag
+        return f'{tag[:-1]} aria-live="polite">'
+
+    text = re.sub(r"<output\b[^>]*>", _ensure_output_aria_live, text, flags=re.I)
+
+    # 2. Ensure every <canvas ...> tag has role="img" and an accurate aria-label
+    def _ensure_canvas_aria(match: re.Match[str]) -> str:
+        tag = match.group(0)
+        inner = tag[:-1]
+        id_m = re.search(r'\bid="([^"]+)"', inner)
+        canvas_id = id_m.group(1) if id_m else ""
+
+        if not re.search(r"\brole\s*=", inner, re.I):
+            inner = f'{inner} role="img"'
+        if not re.search(r"\baria-label(?:ledby)?\s*=", inner, re.I):
+            label = CANVAS_ARIA_LABELS.get((slug, canvas_id))
+            if not label:
+                raise ValueError(
+                    f"{slug}: <canvas id={canvas_id!r}> is missing aria-label; "
+                    "add an accurate description to CANVAS_ARIA_LABELS"
+                )
+            inner = f'{inner} aria-label="{html.escape(label, quote=True)}"'
+        return f"{inner}>"
+
+    text = re.sub(r"<canvas\b[^>]*>", _ensure_canvas_aria, text, flags=re.I)
+
+    # 3. Ensure dynamically populated range label in randomness has non-empty static fallback text
+    if slug == "randomness":
+        text = text.replace(
+            '<label for="s10P" id="s10PL"></label>',
+            '<label for="s10P" id="s10PL">Distribution parameter</label>',
+        )
+
+    # Verify 100% of static HTML <input type="range"> controls have an accessible label
+    audit = _RangeLabelAudit()
+    audit.feed(text)
+    audit.close()
+    for r in audit.ranges:
+        rid = r.get("id") or ""
+        has_label = bool(
+            (rid and audit.labels_by_for.get(rid, "").strip())
+            or (r.get("aria-label") or "").strip()
+            or (r.get("aria-labelledby") or "").strip()
+        )
+        if not has_label:
+            raise ValueError(
+                f"{slug}: <input type=\"range\" id={rid!r}> is missing an accessible label"
+            )
+    for r, label_txt in audit.wrapped_ranges:
+        if not (label_txt.strip() or (r.get("aria-label") or "").strip()):
+            raise ValueError(
+                f"{slug}: wrapped <input type=\"range\" id={r.get('id')!r}> has an empty label"
+            )
+
+    return text
 
 
 def parse_hub_order(hub_text: str) -> list[str]:
@@ -521,16 +700,31 @@ def sync_page(
     text = path.read_text(encoding="utf-8")
     has_related = bool(slug and slug in RELATED_ESSAYS)
 
-    chrome_block = render_chrome_css_block(is_hub=is_hub, has_related=has_related)
+    chrome_block = render_chrome_css_block(has_related=has_related)
     schema_block = render_schema_block(schema_data)
+    chrome_assets_block = render_chrome_assets_block()
+    prefs_script_block = render_prefs_script_block()
 
-    text = upsert_head_block(text, CHROME_CSS_START, CHROME_CSS_END, chrome_block)
+    if chrome_block is not None:
+        text = upsert_head_block(text, CHROME_CSS_START, CHROME_CSS_END, chrome_block)
+    else:
+        text = remove_block(text, CHROME_CSS_START, CHROME_CSS_END)
     text = upsert_head_block(text, SCHEMA_START, SCHEMA_END, schema_block)
+    # Keep chrome-assets last right before </head> so chrome.css wins the cascade
+    text = remove_block(text, CHROME_ASSETS_START, CHROME_ASSETS_END)
+    text = upsert_head_block(
+        text, CHROME_ASSETS_START, CHROME_ASSETS_END, chrome_assets_block
+    )
     text = sync_skip_link(text)
     text = sync_nav(text, is_hub=is_hub)
     text = sync_main_landmark(text)
     text = sync_related_essays(text, slug=slug, posts=posts)
     text = sync_footer(text)
+    if slug:
+        text = sync_guide_aria(text, slug)
+    text = upsert_body_end_block(
+        text, PREFS_SCRIPT_START, PREFS_SCRIPT_END, prefs_script_block
+    )
     return text
 
 

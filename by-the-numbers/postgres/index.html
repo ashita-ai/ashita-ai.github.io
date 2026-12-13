@@ -181,11 +181,6 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <link rel="stylesheet" href="../guide.css">
 <!-- ashita:chrome-css:start -->
 <style>
-.skip-link{position:absolute;top:-9999px;left:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.skip-link:focus{position:fixed;top:12px;left:12px;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal;z-index:1000;padding:10px 14px;background:#000;color:#fff;font-family:var(--font-mono,var(--mono,"JetBrains Mono",ui-monospace,monospace));font-size:14px;font-weight:600;text-decoration:none;border-radius:6px;outline:2px solid var(--accent,var(--indigo,#2C4A6E));outline-offset:2px}
-.site-nav a[aria-current="page"]{color:var(--accent,var(--indigo,#2C4A6E));font-weight:700;text-decoration-thickness:2px;text-underline-offset:3px}
-@media (max-width:640px){.site-nav ul{gap:.5rem 1rem}}
-@media print{.skip-link{display:none}}
 .related-essays{border-top:1px solid var(--line,#D8DAD0);padding-block:clamp(28px,4vw,44px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));background:var(--paper,var(--bg,#F5F6F0));color:var(--ink,#141824)}
 .related-essays .related-essays-inner{max-width:1240px;margin:0 auto}
 .related-essays .related-essays-eyebrow{font-family:var(--font-mono,var(--mono,"JetBrains Mono",ui-monospace,monospace));font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--accent,var(--indigo,#2C4A6E));margin:0 0 6px;max-width:none}
@@ -261,6 +256,10 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 }
 </script>
 <!-- ashita:schema:end -->
+<!-- ashita:chrome-assets:start -->
+<script>(function(){var r=document.documentElement,p={};try{var raw=localStorage.getItem('ashita-prefs');if(raw){var parsed=JSON.parse(raw);if(parsed&&typeof parsed==='object')p=parsed;}}catch(e){}try{if(p.theme&&p.theme!=='system'&&p.theme!=='auto'){r.setAttribute('data-theme',String(p.theme));}else if(window.matchMedia&&window.matchMedia('(prefers-contrast: more)').matches){r.setAttribute('data-theme','high-contrast');}var sz=p.textSize||p.text_size;if(sz){r.setAttribute('data-text-size',String(sz));}if(p.dyslexia===true||p.dyslexia==='true'||p.dyslexia==='on'){r.setAttribute('data-dyslexia','on');if(!document.getElementById('ashita-dyslexia-font')){var l=document.createElement('link');l.id='ashita-dyslexia-font';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&display=swap';document.head.appendChild(l);}}}catch(e){}})();</script>
+<link rel="stylesheet" href="/assets/css/chrome.css">
+<!-- ashita:chrome-assets:end -->
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -269,11 +268,13 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
   <ul>
     <li><a href="/">Home</a></li>
     <li><a href="/blog/">Blog</a></li>
+    <li><a href="/topics/">Topics</a></li>
     <li><a href="/by-the-numbers/">By the Numbers</a></li>
     <li><a href="/projects/">Projects</a></li>
     <li><a href="/search/">Search</a></li>
     <li><a href="/about/">About</a></li>
     <li><a href="/contact/">Contact</a></li>
+    <li class="nav-prefs-item"><button type="button" class="prefs-toggle" id="reading-prefs-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="reading-prefs-panel" aria-label="Reading and display preferences">Aa</button></li>
   </ul>
 </nav></header>
 
@@ -366,9 +367,9 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div class="cols" id="colList"></div>
 <div class="lbl">Add a column</div>
 <div class="chips" id="addCols"></div>
-<div class="ctl"><label for="txLen">text payload</label><input type="range" id="txLen" min="0" max="400" step="1" value="24"><output id="txLenO"></output></div>
-<div class="ctl"><label for="jsLen">jsonb payload</label><input type="range" id="jsLen" min="0" max="12000" step="50" value="300"><output id="jsLenO"></output></div>
-<div class="ctl"><label for="ff">fillfactor</label><input type="range" id="ff" min="10" max="100" step="5" value="100"><output id="ffO"></output></div>
+<div class="ctl"><label for="txLen">text payload</label><input type="range" id="txLen" min="0" max="400" step="1" value="24"><output id="txLenO" aria-live="polite"></output></div>
+<div class="ctl"><label for="jsLen">jsonb payload</label><input type="range" id="jsLen" min="0" max="12000" step="50" value="300"><output id="jsLenO" aria-live="polite"></output></div>
+<div class="ctl"><label for="ff">fillfactor</label><input type="range" id="ff" min="10" max="100" step="5" value="100"><output id="ffO" aria-live="polite"></output></div>
 <div class="pre"><button type="button" data-tp="0">Badly ordered events</button><button type="button" data-tp="1">Join table</button><button type="button" data-tp="2">Fat jsonb row</button><button type="button" id="reorder">Reorder for alignment</button></div>
 <div class="lbl">One row, byte by byte</div>
 <div class="strip" id="tupStrip" role="img" aria-label="Row byte layout"></div>
@@ -427,12 +428,12 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div class="chips" id="btKeys"></div>
 <div class="lbl">Page fill</div>
 <div class="chips" id="btFill"></div>
-<div class="ctl"><label for="btN">rows</label><input type="range" id="btN" min="3" max="12" step="0.1" value="9"><output id="btNO"></output></div>
-<div class="ctl"><label for="btC">cache for this index</label><input type="range" id="btC" min="-2" max="3" step="0.05" value="0"><output id="btCO"></output></div>
+<div class="ctl"><label for="btN">rows</label><input type="range" id="btN" min="3" max="12" step="0.1" value="9"><output id="btNO" aria-live="polite"></output></div>
+<div class="ctl"><label for="btC">cache for this index</label><input type="range" id="btC" min="-2" max="3" step="0.05" value="0"><output id="btCO" aria-live="polite"></output></div>
 <div class="rows" id="btRows"></div>
 <h3 style="margin-top:22px">Index scan or full scan?</h3>
 <div class="res"><span class="big" id="xoV" style="font-size:clamp(28px,4vw,40px)">0</span><span class="tag">of rows: break-even selectivity</span></div>
-<div class="ctl"><label for="rpc">random_page_cost</label><input type="range" id="rpc" min="1" max="10" step="0.1" value="4"><output id="rpcO"></output></div>
+<div class="ctl"><label for="rpc">random_page_cost</label><input type="range" id="rpc" min="1" max="10" step="0.1" value="4"><output id="rpcO" aria-live="polite"></output></div>
 <div class="sub" id="xoSub"></div>
 <p class="note">Toy assumptions: one unique key column (no deduplication), evenly filled pages at each level, and ignoring each page's high key (the upper-bound key used to coordinate concurrent page splits). The break-even formula assumes 100 rows per table page, one filter condition, and an uncorrelated index where every matching row triggers a random page read, skipping the planner's adjustment for pages visited twice. In production, the planner interpolates toward sequential cost as <code>pg_stats.correlation</code> approaches ±1.</p>
 <a class="experiment-back" href="#btree">Read the explanation</a>
@@ -456,7 +457,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <details class="math"><summary>Move the counter past a row created at XID 100</summary>
 <label for="xTurns">Fraction of one turn</label>
 <input id="xTurns" type="range" min="0" max="100" value="49" step="0.01" style="width:100%">
-<output id="xTurnsOut" for="xTurns"></output>
+<output id="xTurnsOut" for="xTurns" aria-live="polite"></output>
 <p>Above the stop threshold this is a thought experiment. We keep advancing the counter with the old row unfrozen so you can see why the limit exists.</p></details>
 <p>Vacuum can freeze only rows that no active reader still needs to inspect. A transaction left open for days, an unread replication slot (a bookmark instructing the primary to retain old row versions for a disconnected replica), or a forgotten prepared transaction (an unfinished two-phase commit) pins that visibility horizon in place.</p>
 <p>When the horizon stalls, vacuum keeps running and accomplishes nothing. That is how a database with plenty of free disk and calm CPU suddenly locks out all writes. Switch the simulator to "Freezing blocked" to watch the countdown play out.</p>
@@ -500,20 +501,20 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div class="sub" id="xSub"></div>
 <div class="fig"><svg id="xSvg" role="img" aria-label="Oldest transaction ID age over time with wraparound limits"></svg></div>
 <div class="chips" id="xMode"></div>
-<div class="ctl"><label for="xr">Assigned XIDs/s</label><input type="range" id="xr" min="0" max="6" step="0.05" value="3.3"><output id="xrO"></output></div>
+<div class="ctl"><label for="xr">Assigned XIDs/s</label><input type="range" id="xr" min="0" max="6" step="0.05" value="3.3"><output id="xrO" aria-live="polite"></output></div>
 <p class="note" id="xClock"></p>
-<div class="ctl"><label for="xf">freeze_max_age</label><input type="range" id="xf" min="100" max="2000" step="50" value="200"><output id="xfO"></output></div>
-<div class="ctl"><label for="xd">aggressive vacuum takes</label><input type="range" id="xd" min="0" max="2.3" step="0.05" value="0.8"><output id="xdO"></output></div>
+<div class="ctl"><label for="xf">freeze_max_age</label><input type="range" id="xf" min="100" max="2000" step="50" value="200"><output id="xfO" aria-live="polite"></output></div>
+<div class="ctl"><label for="xd">aggressive vacuum takes</label><input type="range" id="xd" min="0" max="2.3" step="0.05" value="0.8"><output id="xdO" aria-live="polite"></output></div>
 <div class="pre"><button type="button" data-xp="1000,200,4,0">Busy OLTP</button><button type="button" data-xp="30000,200,24,0">Hot and huge</button><button type="button" data-xp="5000,200,6,1">Forgotten replication slot</button></div>
 <p class="note">Toy assumptions: a single table holds the cluster's oldest frozen ID, and IDs burn at a steady rate. A vacuum starting at age A finishes having frozen up to its start ID minus <code>vacuum_freeze_min_age</code> (50M), so age drops to 50M plus whatever burned while vacuum ran. "Blocked" means an open transaction or slot pins the horizon so vacuum runs without advancing it.</p>
 <a class="experiment-back" href="#mvcc">Read the explanation</a>
 </div>
 <div id="try-mvcc-2" class="tool" aria-live="polite">
 <h3>Trigger and HOT headroom</h3>
-<div class="ctl"><label for="avN">reltuples</label><input type="range" id="avN" min="3" max="10.5" step="0.05" value="8"><output id="avNO"></output></div>
-<div class="ctl"><label for="avS">scale_factor</label><input type="range" id="avS" min="0" max="0.5" step="0.01" value="0.2"><output id="avSO"></output></div>
-<div class="ctl"><label for="hR">row size on page</label><input type="range" id="hR" min="32" max="1000" step="8" value="120"><output id="hRO"></output></div>
-<div class="ctl"><label for="hF">heap fillfactor</label><input type="range" id="hF" min="50" max="100" step="5" value="90"><output id="hFO"></output></div>
+<div class="ctl"><label for="avN">reltuples</label><input type="range" id="avN" min="3" max="10.5" step="0.05" value="8"><output id="avNO" aria-live="polite"></output></div>
+<div class="ctl"><label for="avS">scale_factor</label><input type="range" id="avS" min="0" max="0.5" step="0.01" value="0.2"><output id="avSO" aria-live="polite"></output></div>
+<div class="ctl"><label for="hR">row size on page</label><input type="range" id="hR" min="32" max="1000" step="8" value="120"><output id="hRO" aria-live="polite"></output></div>
+<div class="ctl"><label for="hF">heap fillfactor</label><input type="range" id="hF" min="50" max="100" step="5" value="90"><output id="hFO" aria-live="polite"></output></div>
 <dl class="kv" id="avKv"></dl>
 <p class="note">Row size is the padded row, header included. HOT headroom counts new versions that fit in the space fillfactor left free, before the page has to be tidied; each needs its row plus a 4-byte pointer.</p>
 <a class="experiment-back" href="#mvcc">Read the explanation</a>
@@ -562,13 +563,13 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div class="sub" id="wSub"></div>
 <div class="fig" style="min-height:300px"><svg id="wSvg" role="img" aria-label="Log rate and worst-case recovery time against checkpoint interval"></svg></div>
 <div class="legend"><span style="--c:var(--c6)">log rate (top)</span><span style="--c:var(--c2)">worst-case redo time (bottom)</span><span style="--c:var(--muted)">dots: the effective checkpoint interval</span></div>
-<div class="ctl"><label for="wr">updates per second</label><input type="range" id="wr" min="1" max="5" step="0.05" value="3.7"><output id="wrO"></output></div>
-<div class="ctl"><label for="wh">hot set</label><input type="range" id="wh" min="-1" max="3.3" step="0.05" value="1.7"><output id="whO"></output></div>
-<div class="ctl"><label for="wt">checkpoint_timeout</label><input type="range" id="wt" min="0" max="7" step="1" value="3"><output id="wtO"></output></div>
-<div class="ctl"><label for="wm">max_wal_size</label><input type="range" id="wm" min="0" max="8" step="1" value="0"><output id="wmO"></output></div>
-<div class="ctl"><label for="wy">redo speed</label><input type="range" id="wy" min="20" max="1000" step="10" value="150"><output id="wyO"></output></div>
-<div class="ctl"><label for="wl">flush latency</label><input type="range" id="wl" min="-1.7" max="1.3" step="0.05" value="0"><output id="wlO"></output></div>
-<div class="ctl"><label for="wn">committing connections</label><input type="range" id="wn" min="1" max="256" step="1" value="16"><output id="wnO"></output></div>
+<div class="ctl"><label for="wr">updates per second</label><input type="range" id="wr" min="1" max="5" step="0.05" value="3.7"><output id="wrO" aria-live="polite"></output></div>
+<div class="ctl"><label for="wh">hot set</label><input type="range" id="wh" min="-1" max="3.3" step="0.05" value="1.7"><output id="whO" aria-live="polite"></output></div>
+<div class="ctl"><label for="wt">checkpoint_timeout</label><input type="range" id="wt" min="0" max="7" step="1" value="3"><output id="wtO" aria-live="polite"></output></div>
+<div class="ctl"><label for="wm">max_wal_size</label><input type="range" id="wm" min="0" max="8" step="1" value="0"><output id="wmO" aria-live="polite"></output></div>
+<div class="ctl"><label for="wy">redo speed</label><input type="range" id="wy" min="20" max="1000" step="10" value="150"><output id="wyO" aria-live="polite"></output></div>
+<div class="ctl"><label for="wl">flush latency</label><input type="range" id="wl" min="-1.7" max="1.3" step="0.05" value="0"><output id="wlO" aria-live="polite"></output></div>
+<div class="ctl"><label for="wn">committing connections</label><input type="range" id="wn" min="1" max="256" step="1" value="16"><output id="wnO" aria-live="polite"></output></div>
 <dl class="kv" id="wKv"></dl>
 <p class="note">Toy assumptions: updates hit pages across the hot set uniformly at random, one transaction per update, ignoring index pages. Each delta log record (header included) is 120 bytes, and each full-page image is counted as a full 8,192 bytes (in practice, omitting empty middle space between <code>pd_lower</code> and <code>pd_upper</code> plus <code>wal_compression</code> shrinks it). The curves plot the timer alone, while the dots mark where <code>max_wal_size</code> cuts the interval short. Actual redo speed swings by an order of magnitude depending on cache state and disks, so benchmark your own.</p>
 <a class="experiment-back" href="#wal">Read the explanation</a>
@@ -614,9 +615,9 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div class="fig" style="min-height:330px"><svg id="pSvg" role="img" aria-label="Two-panel chart: top plots cardinality estimate error across joins; bottom plots Nested Loop versus Hash Join cost crossover showing where underestimation tricks the planner"></svg></div>
 <div class="legend"><span style="--c:var(--c2)">same-dir error / Nested Loop cost</span><span style="--c:var(--c1)">random-dir 95th pct</span><span style="--c:var(--c6)">Hash Join cost</span></div>
 <div class="chips" id="pMode"></div>
-<div class="ctl"><label for="pk">joins</label><input type="range" id="pk" min="0" max="12" step="1" value="5"><output id="pkO"></output></div>
-<div class="ctl"><label for="pq">error per estimate</label><input type="range" id="pq" min="1" max="10" step="0.1" value="2"><output id="pqO"></output></div>
-<div class="ctl"><label for="pt">true rows at the top</label><input type="range" id="pt" min="0" max="7" step="0.1" value="5"><output id="ptO"></output></div>
+<div class="ctl"><label for="pk">joins</label><input type="range" id="pk" min="0" max="12" step="1" value="5"><output id="pkO" aria-live="polite"></output></div>
+<div class="ctl"><label for="pq">error per estimate</label><input type="range" id="pq" min="1" max="10" step="0.1" value="2"><output id="pqO" aria-live="polite"></output></div>
+<div class="ctl"><label for="pt">true rows at the top</label><input type="range" id="pt" min="0" max="7" step="0.1" value="5"><output id="ptO" aria-live="polite"></output></div>
 <div class="pre"><button type="button" data-pp="1.3,0">Good statistics</button><button type="button" data-pp="3,0">Default guesses</button><button type="button" data-pp="1,0,50">One correlated pair</button><button type="button" data-pp="4,1">Noisy, unbiased</button></div>
 <p class="note">Toy assumptions: each join misses by the same multiplier q ("Same direction" = q<sup>k</sup>; "Random direction" = exact one-sided 95th percentile over all 2<sup>k</sup> sign flips). The bottom panel prices joining those outer rows against a 1M-row, 10,000-page inner table using PG 19 <code>cost.h</code> defaults: Nested Loop costs <code>4.0175 × rows</code> (1 random page + index/CPU probe per outer row), while Hash Join costs <code>22,500 + 0.0125 × rows</code> (1 sequential scan + hash build/probe), crossing at ~5,618 outer rows. Hollow dot = planner's estimate; solid dot = actual cost on the plan it picked.</p>
 <a class="experiment-back" href="#planner">Read the explanation</a>
@@ -662,13 +663,13 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div class="res"><span class="big" id="mV">0</span><span class="tag" id="mTag"></span></div>
 <div class="sub" id="mSub"></div>
 <div class="rows" id="mRows"></div>
-<div class="ctl"><label for="mc">connections</label><input type="range" id="mc" min="1" max="3.7" step="0.05" value="2.3"><output id="mcO"></output></div>
-<div class="ctl"><label for="mw">work_mem</label><input type="range" id="mw" min="0" max="10" step="1" value="2"><output id="mwO"></output></div>
-<div class="ctl"><label for="ms">sort steps per query</label><input type="range" id="ms" min="0" max="8" step="1" value="2"><output id="msO"></output></div>
-<div class="ctl"><label for="mh">hash steps per query</label><input type="range" id="mh" min="0" max="8" step="1" value="1"><output id="mhO"></output></div>
-<div class="ctl"><label for="mp">parallel workers</label><input type="range" id="mp" min="0" max="8" step="1" value="0"><output id="mpO"></output></div>
-<div class="ctl"><label for="mb">private per process</label><input type="range" id="mb" min="1" max="50" step="1" value="5"><output id="mbO"></output></div>
-<div class="ctl"><label for="mr">server RAM</label><input type="range" id="mr" min="2" max="10" step="1" value="6"><output id="mrO"></output></div>
+<div class="ctl"><label for="mc">connections</label><input type="range" id="mc" min="1" max="3.7" step="0.05" value="2.3"><output id="mcO" aria-live="polite"></output></div>
+<div class="ctl"><label for="mw">work_mem</label><input type="range" id="mw" min="0" max="10" step="1" value="2"><output id="mwO" aria-live="polite"></output></div>
+<div class="ctl"><label for="ms">sort steps per query</label><input type="range" id="ms" min="0" max="8" step="1" value="2"><output id="msO" aria-live="polite"></output></div>
+<div class="ctl"><label for="mh">hash steps per query</label><input type="range" id="mh" min="0" max="8" step="1" value="1"><output id="mhO" aria-live="polite"></output></div>
+<div class="ctl"><label for="mp">parallel workers</label><input type="range" id="mp" min="0" max="8" step="1" value="0"><output id="mpO" aria-live="polite"></output></div>
+<div class="ctl"><label for="mb">private per process</label><input type="range" id="mb" min="1" max="50" step="1" value="5"><output id="mbO" aria-live="polite"></output></div>
+<div class="ctl"><label for="mr">server RAM</label><input type="range" id="mr" min="2" max="10" step="1" value="6"><output id="mrO" aria-live="polite"></output></div>
 <p class="note">Toy assumptions: every connection runs the same query at the same moment and fills every budget. That is the worst case, not the usual one. <code>shared_buffers</code> is set to 25% of RAM. The 5 MiB private baseline is a placeholder <span class="unc">varies widely</span>.</p>
 <a class="experiment-back" href="#conns">Read the explanation</a>
 </div>
@@ -678,10 +679,10 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div class="sub" id="lSub"></div>
 <div class="fig" style="min-height:220px"><svg id="lSvg" role="img" aria-label="M/M/c queueing wait curve showing mean connection wait time rising sharply as pool size drops toward Little's Law saturation"></svg></div>
 <div class="legend"><span style="--c:var(--c2)">mean wait W<sub>q</sub> &amp; saturation zone (c &le; L)</span><span style="--c:var(--c6)">5% wait floor</span><span style="--c:var(--c1)">2&times; cores ceiling</span></div>
-<div class="ctl"><label for="lq">queries per second</label><input type="range" id="lq" min="1" max="5" step="0.05" value="3.3"><output id="lqO"></output></div>
-<div class="ctl"><label for="lw">time in database</label><input type="range" id="lw" min="-1" max="3" step="0.05" value="0.7"><output id="lwO"></output></div>
-<div class="ctl"><label for="lp">pool size</label><input type="range" id="lp" min="1" max="200" step="1" value="16"><output id="lpO"></output></div>
-<div class="ctl"><label for="lc">server cores</label><input type="range" id="lc" min="2" max="128" step="2" value="8"><output id="lcO"></output></div>
+<div class="ctl"><label for="lq">queries per second</label><input type="range" id="lq" min="1" max="5" step="0.05" value="3.3"><output id="lqO" aria-live="polite"></output></div>
+<div class="ctl"><label for="lw">time in database</label><input type="range" id="lw" min="-1" max="3" step="0.05" value="0.7"><output id="lwO" aria-live="polite"></output></div>
+<div class="ctl"><label for="lp">pool size</label><input type="range" id="lp" min="1" max="200" step="1" value="16"><output id="lpO" aria-live="polite"></output></div>
+<div class="ctl"><label for="lc">server cores</label><input type="range" id="lc" min="2" max="128" step="2" value="8"><output id="lcO" aria-live="polite"></output></div>
 <dl class="kv" id="lKv"></dl>
 <p class="note">Toy assumptions: an M/M/c queue (random arrivals, exponential query times, with c pooled connections acting as parallel servers). It assumes query duration stays flat as concurrency climbs, an assumption that breaks down once active queries outnumber physical CPU cores. <a href="/by-the-numbers/queues/#servers">Queues by the Numbers</a> expands this model to multi-instance app fleets and p99 wait targets.</p>
 <a class="experiment-back" href="#conns">Read the explanation</a>
@@ -735,9 +736,9 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div class="chips" id="bGran"></div>
 <div class="lbl">Write pattern</div>
 <div class="chips" id="bPat"></div>
-<div class="ctl"><label for="bh">hot set</label><input type="range" id="bh" min="0" max="4" step="0.05" value="2"><output id="bhO"></output></div>
-<div class="ctl"><label for="bw">page writes per second</label><input type="range" id="bw" min="0" max="5" step="0.05" value="2.7"><output id="bwO"></output></div>
-<div class="ctl"><label for="bt">time since fork</label><input type="range" id="bt" min="0" max="5.113" step="0.01" value="3.16"><output id="btO"></output></div>
+<div class="ctl"><label for="bh">hot set</label><input type="range" id="bh" min="0" max="4" step="0.05" value="2"><output id="bhO" aria-live="polite"></output></div>
+<div class="ctl"><label for="bw">page writes per second</label><input type="range" id="bw" min="0" max="5" step="0.05" value="2.7"><output id="bwO" aria-live="polite"></output></div>
+<div class="ctl"><label for="bt">time since fork</label><input type="range" id="bt" min="0" max="5.113" step="0.01" value="3.16"><output id="btO" aria-live="polite"></output></div>
 <div class="chips" id="bPar"><button type="button" aria-pressed="false">Parent also writing</button></div>
 <dl class="kv" id="bKv"></dl>
 <p class="note">Toy assumptions: each page write hits one uniformly random page in the hot set (or a fresh page under Appends), and copy units align cleanly with page boundaries. Units smaller than 8 KiB behave like 8 KiB because PostgreSQL rewrites whole pages. The "change records only" reference line assumes 150 bytes per write and never materializes full pages. "Parent also writing" assumes an immutable base snapshot retains the pre-fork blocks while both parent and branch independently modify the same hot set at the same rate, allowing combined diverged storage to reach 2× the hot set.</p>
@@ -926,7 +927,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 
 <footer class="site-foot gutter"><div class="wrap">
   <p>&copy; 2026 Ashita AI</p>
-  <p><a href="https://github.com/ashita-ai" target="_blank" rel="noopener">GitHub</a> &middot; <a href="/feed.xml">RSS</a> &middot; <a href="/search/">Search</a> &middot; <a href="/projects/">Projects</a> &middot; <a href="/contact/">Contact</a></p>
+  <p><a href="https://github.com/ashita-ai" target="_blank" rel="noopener">GitHub</a> &middot; <a href="/follow/">Follow</a> &middot; <a href="/feed.xml">RSS</a> &middot; <a href="/topics/">Topics</a> &middot; <a href="/search/">Search</a> &middot; <a href="/projects/">Projects</a> &middot; <a href="/contact/">Contact</a></p>
 </div></footer>
 
 <script>
@@ -1476,6 +1477,8 @@ if('IntersectionObserver' in window){
 drawHero();drawT();drawB();drawAV();drawM();drawL();
 }
 </script>
-
+<!-- ashita:prefs-script:start -->
+<script src="/assets/js/reading-prefs.js" defer></script>
+<!-- ashita:prefs-script:end -->
 </body>
 </html>

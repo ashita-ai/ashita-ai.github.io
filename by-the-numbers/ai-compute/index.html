@@ -218,11 +218,6 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
 <link rel="stylesheet" href="../guide.css">
 <!-- ashita:chrome-css:start -->
 <style>
-.skip-link{position:absolute;top:-9999px;left:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.skip-link:focus{position:fixed;top:12px;left:12px;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal;z-index:1000;padding:10px 14px;background:#000;color:#fff;font-family:var(--font-mono,var(--mono,"JetBrains Mono",ui-monospace,monospace));font-size:14px;font-weight:600;text-decoration:none;border-radius:6px;outline:2px solid var(--accent,var(--indigo,#2C4A6E));outline-offset:2px}
-.site-nav a[aria-current="page"]{color:var(--accent,var(--indigo,#2C4A6E));font-weight:700;text-decoration-thickness:2px;text-underline-offset:3px}
-@media (max-width:640px){.site-nav ul{gap:.5rem 1rem}}
-@media print{.skip-link{display:none}}
 .related-essays{border-top:1px solid var(--line,#D8DAD0);padding-block:clamp(28px,4vw,44px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));background:var(--paper,var(--bg,#F5F6F0));color:var(--ink,#141824)}
 .related-essays .related-essays-inner{max-width:1240px;margin:0 auto}
 .related-essays .related-essays-eyebrow{font-family:var(--font-mono,var(--mono,"JetBrains Mono",ui-monospace,monospace));font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--accent,var(--indigo,#2C4A6E));margin:0 0 6px;max-width:none}
@@ -298,6 +293,10 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
 }
 </script>
 <!-- ashita:schema:end -->
+<!-- ashita:chrome-assets:start -->
+<script>(function(){var r=document.documentElement,p={};try{var raw=localStorage.getItem('ashita-prefs');if(raw){var parsed=JSON.parse(raw);if(parsed&&typeof parsed==='object')p=parsed;}}catch(e){}try{if(p.theme&&p.theme!=='system'&&p.theme!=='auto'){r.setAttribute('data-theme',String(p.theme));}else if(window.matchMedia&&window.matchMedia('(prefers-contrast: more)').matches){r.setAttribute('data-theme','high-contrast');}var sz=p.textSize||p.text_size;if(sz){r.setAttribute('data-text-size',String(sz));}if(p.dyslexia===true||p.dyslexia==='true'||p.dyslexia==='on'){r.setAttribute('data-dyslexia','on');if(!document.getElementById('ashita-dyslexia-font')){var l=document.createElement('link');l.id='ashita-dyslexia-font';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&display=swap';document.head.appendChild(l);}}}catch(e){}})();</script>
+<link rel="stylesheet" href="/assets/css/chrome.css">
+<!-- ashita:chrome-assets:end -->
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -306,11 +305,13 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
   <ul>
     <li><a href="/">Home</a></li>
     <li><a href="/blog/">Blog</a></li>
+    <li><a href="/topics/">Topics</a></li>
     <li><a href="/by-the-numbers/">By the Numbers</a></li>
     <li><a href="/projects/">Projects</a></li>
     <li><a href="/search/">Search</a></li>
     <li><a href="/about/">About</a></li>
     <li><a href="/contact/">Contact</a></li>
+    <li class="nav-prefs-item"><button type="button" class="prefs-toggle" id="reading-prefs-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="reading-prefs-panel" aria-label="Reading and display preferences">Aa</button></li>
   </ul>
 </nav></header>
 
@@ -377,7 +378,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
       <button type="button" data-hm="dec64" aria-pressed="false">Decode (batch=64)</button>
       <button type="button" data-hm="prefill" aria-pressed="false">Prefill (512 tok)</button>
     </div>
-    <div class="ctl"><label for="hEfficiency">Available bandwidth</label><input id="hEfficiency" type="range" min="10" max="100" step="5" value="100"><output id="hEffO">100%</output></div>
+    <div class="ctl"><label for="hEfficiency">Available bandwidth</label><input id="hEfficiency" type="range" min="10" max="100" step="5" value="100"><output id="hEffO" aria-live="polite">100%</output></div>
     <p id="hSub" style="margin-top:10px;font-size:13.5px;color:#c5d1e5">NVIDIA H100 SXM (3,350 GB/s HBM3, 989 TF FP16 dense, ridge 295.2 FLOP/B): Llama 3 8B FP16 (16 GB) batch=1 decode runs at 1.0 FLOP/B -&gt; 3.35 TF. Theoretical bandwidth ceiling: 209.4 tok/s (4.78 ms/tok; FP16 math takes 16.2 &micro;s).</p>
     <p style="margin:6px 0 0;font-size:12px;color:#8fa3c2"><b>Toy assumptions:</b> Ideal Roofline ceiling using dense specs (no 2:4 sparsity; H100 989 TF FP16 / 1,979 TF FP8, B200 2,250 TF FP16 / 4,500 TF FP8; A100 312 TF and M3 Max 14 TF run FP8 weights via W8A16 dequantization). Theoretical weight-only ceiling (<code>BW &divide; weight_bytes</code>) excludes KV-cache reads, activation traffic, and kernel launch overhead. Both 8B FP16 (16 GB) and 70B FP8 (70 GB) fit inside one 80 GB H100; 70B FP16 (140 GB) requires multi-GPU sharding (Part 2). At 70% bandwidth the 8B FP16 H100 decode ceiling drops to about 147 tokens/s. At 100%, compare the 4.78 ms minimum transfer time with 16.2 µs of arithmetic at peak speed.</p>
   </div>
@@ -434,9 +435,9 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
   <p class="sub" id="rSub">On H100 SXM (3,350 GB/s, 989 TF FP16 dense), your 1.0 FLOP/B kernel caps at 3.35 TF (0.34% of peak compute).</p>
   <div class="fig t"><svg id="rSvg" role="img" aria-label="Log-log Memory-Bandwidth Roofline plotting H100, B200, A100, and Apple M3 Max ceilings with Vector Add, LLM Decode, Dense GEMM, and custom kernel markers"></svg></div>
   <div class="leg"><span><i style="background:var(--ink)"></i>Active chip roofline</span><span><i style="background:#b4bcc8"></i>Comparison chips</span><span><i style="background:var(--c4)"></i>Your custom kernel</span></div>
-  <div class="ctl"><label for="rBw">Memory bandwidth</label><input id="rBw" type="range" min="100" max="8000" step="1" value="3350"><output id="rBwO">3,350 GB/s</output></div>
-  <div class="ctl"><label for="rPeak">Peak compute (TF)</label><input id="rPeak" type="range" min="14" max="2500" step="1" value="989"><output id="rPeakO">989 TF</output></div>
-  <div class="ctl"><label for="rOi">Your kernel (log)</label><input id="rOi" type="range" min="-0.6" max="3.0" step="0.0001" value="0.0000"><output id="rOiO">1.0 FLOP/B</output></div>
+  <div class="ctl"><label for="rBw">Memory bandwidth</label><input id="rBw" type="range" min="100" max="8000" step="1" value="3350"><output id="rBwO" aria-live="polite">3,350 GB/s</output></div>
+  <div class="ctl"><label for="rPeak">Peak compute (TF)</label><input id="rPeak" type="range" min="14" max="2500" step="1" value="989"><output id="rPeakO" aria-live="polite">989 TF</output></div>
+  <div class="ctl"><label for="rOi">Your kernel (log)</label><input id="rOi" type="range" min="-0.6" max="3.0" step="0.0001" value="0.0000"><output id="rOiO" aria-live="polite">1.0 FLOP/B</output></div>
   <div class="pre">
     <button type="button" data-r="3350,989,0.0000" aria-pressed="true">H100 SXM</button>
     <button type="button" data-r="8000,2250,0.0000" aria-pressed="false">B200</button>
@@ -484,8 +485,8 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
   <p class="sub" id="kSub">At batch=32 and 8k context (GQA 8&times;, FP16), 140 GB weights + 85.9 GB KV cache fit inside 320 GB HBM3 (max concurrency: 67 users).</p>
   <div class="fig xl"><svg id="kSvg" role="img" aria-label="VRAM breakdown bar for weights, KV cache, and free HBM above a log-scale throughput chart showing total tokens per second and per-user speed versus batch size up to the OOM wall"></svg></div>
   <div class="leg"><span><i style="background:var(--c1)"></i>Weights / Total tok/s</span><span><i style="background:var(--c2)"></i>KV cache</span><span><i style="background:var(--c3)"></i>Per-user tok/s</span><span><i style="background:var(--c6)"></i>VRAM OOM cap</span></div>
-  <div class="ctl"><label for="kBatch">Active batch size (B)</label><input id="kBatch" type="range" min="1" max="256" step="1" value="32"><output id="kBatchO">32 users</output></div>
-  <div class="ctl"><label for="kCtx">Context length (log)</label><input id="kCtx" type="range" min="0" max="7" step="1" value="3"><output id="kCtxO">8k tok</output></div>
+  <div class="ctl"><label for="kBatch">Active batch size (B)</label><input id="kBatch" type="range" min="1" max="256" step="1" value="32"><output id="kBatchO" aria-live="polite">32 users</output></div>
+  <div class="ctl"><label for="kCtx">Context length (log)</label><input id="kCtx" type="range" min="0" max="7" step="1" value="3"><output id="kCtxO" aria-live="polite">8k tok</output></div>
   <div class="pre" id="kGqaPre">
     <button type="button" data-kg="1" aria-pressed="false">MHA (1&times; GQA)</button>
     <button type="button" data-kg="4" aria-pressed="false">GQA 4&times;</button>
@@ -538,10 +539,10 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
   <p class="sub" id="cSub">At 1.0B lifetime queries (1,000 tok/query, 4&times; inference MFU gap), overtrained 8B costs $1.38M total vs. $2.02M for Chinchilla 70B.</p>
   <div class="fig t"><svg id="cSvg" role="img" aria-label="Log-log lifecycle cost curve from 10 million to 100 billion lifetime queries comparing Chinchilla-optimal 70B against inference-optimal overtrained 8B with exact break-even marker"></svg></div>
   <div class="leg"><span><i style="background:var(--c2)"></i>Chinchilla 70B (1.4T tok)</span><span><i style="background:var(--c1)"></i>Overtrained 8B</span><span><i style="background:var(--c3)"></i>Break-even crossover</span></div>
-  <div class="ctl"><label for="cQ">Lifetime queries (log)</label><input id="cQ" type="range" min="7" max="11" step="0.1" value="9.0"><output id="cQO">1.0B queries</output></div>
-  <div class="ctl"><label for="cTok">Tokens per query</label><input id="cTok" type="range" min="200" max="4000" step="100" value="1000"><output id="cTokO">1,000 tok</output></div>
-  <div class="ctl"><label for="cD8">8B training corpus</label><input id="cD8" type="range" min="2" max="30" step="1" value="15"><output id="cD8O">15T (94&times;)</output></div>
-  <div class="ctl"><label for="cGap">Inference MFU tax</label><input id="cGap" type="range" min="1" max="8" step="0.5" value="4"><output id="cGapO">4.0&times;</output></div>
+  <div class="ctl"><label for="cQ">Lifetime queries (log)</label><input id="cQ" type="range" min="7" max="11" step="0.1" value="9.0"><output id="cQO" aria-live="polite">1.0B queries</output></div>
+  <div class="ctl"><label for="cTok">Tokens per query</label><input id="cTok" type="range" min="200" max="4000" step="100" value="1000"><output id="cTokO" aria-live="polite">1,000 tok</output></div>
+  <div class="ctl"><label for="cD8">8B training corpus</label><input id="cD8" type="range" min="2" max="30" step="1" value="15"><output id="cD8O" aria-live="polite">15T (94&times;)</output></div>
+  <div class="ctl"><label for="cGap">Inference MFU tax</label><input id="cGap" type="range" min="1" max="8" step="0.5" value="4"><output id="cGapO" aria-live="polite">4.0&times;</output></div>
   <div class="pre">
     <button type="button" data-c="9.0,1000,15,4">Llama 3 8B (15T, 4&times; MFU)</button>
     <button type="button" data-c="9.0,1000,15,1">Pure FLOPs (1&times; MFU)</button>
@@ -585,9 +586,9 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
   <p class="sub" id="aSub">At 3.2&times;/yr overtraining demand vs. 2.4&times;/yr verified synthetic supply + 290T effective human text, demand crosses supply around 2028.</p>
   <div class="fig t"><svg id="aSvg" role="img" aria-label="Log-scale projection from 2022 to 2032 comparing frontier training token demand against Epoch AI's 100T to 1,000T human text confidence band and verified synthetic supply"></svg></div>
   <div class="leg"><span><i style="background:var(--c4)"></i>Frontier demand</span><span><i style="background:var(--c2)"></i>Effective human pool</span><span><i style="background:var(--c3)"></i>Human + verified synth</span></div>
-  <div class="ctl"><label for="aGrow">Demand growth / yr</label><input id="aGrow" type="range" min="1.5" max="4.0" step="0.1" value="3.2"><output id="aGrowO">3.2&times;/yr</output></div>
-  <div class="ctl"><label for="aEp">Human data epochs</label><input id="aEp" type="range" min="1" max="16" step="1" value="4"><output id="aEpO">4 epochs</output></div>
-  <div class="ctl"><label for="aSynR">Synthetic growth / yr</label><input id="aSynR" type="range" min="1.5" max="3.5" step="0.1" value="2.4"><output id="aSynRO">2.4&times;/yr</output></div>
+  <div class="ctl"><label for="aGrow">Demand growth / yr</label><input id="aGrow" type="range" min="1.5" max="4.0" step="0.1" value="3.2"><output id="aGrowO" aria-live="polite">3.2&times;/yr</output></div>
+  <div class="ctl"><label for="aEp">Human data epochs</label><input id="aEp" type="range" min="1" max="16" step="1" value="4"><output id="aEpO" aria-live="polite">4 epochs</output></div>
+  <div class="ctl"><label for="aSynR">Synthetic growth / yr</label><input id="aSynR" type="range" min="1.5" max="3.5" step="0.1" value="2.4"><output id="aSynRO" aria-live="polite">2.4&times;/yr</output></div>
   <div class="pre">
     <button type="button" id="aSynBtn" aria-pressed="true">Verified synthetic: ON</button>
     <button type="button" id="aRdBtn" aria-pressed="true">Reuse fit: Conservative (R=3)</button>
@@ -635,8 +636,8 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
   <p class="sub" id="tSub">8B FP16 generating 1,800 reasoning + 200 answer tokens (10&times; budget, K=1) uses 1.52 TB of HBM bandwidth per user vs. 2.3 s / 0.020&cent; for a single-pass 70B answer.</p>
   <div class="fig t"><svg id="tSvg" role="img" aria-label="Log-scale chart showing query dollar cost climbing superlinearly alongside an illustrative verifiable-task accuracy curve as reasoning tokens scale from 1x to 80x, compared against a 70B single-pass baseline"></svg></div>
   <div class="leg"><span><i style="background:var(--c2)"></i>Cost / query (&cent;, log)</span><span><i style="background:var(--c3)"></i>Verifiable accuracy proxy (%)</span><span><i style="background:var(--c1)"></i>70B single-pass baseline</span></div>
-  <div class="ctl"><label for="tReas">Reasoning tokens (R)</label><input id="tReas" type="range" min="0" max="15800" step="200" value="1800"><output id="tReasO">1,800 tok (10&times;)</output></div>
-  <div class="ctl"><label for="tK">Parallel rollouts (K)</label><input id="tK" type="range" min="1" max="16" step="1" value="1"><output id="tKO">1 trace</output></div>
+  <div class="ctl"><label for="tReas">Reasoning tokens (R)</label><input id="tReas" type="range" min="0" max="15800" step="200" value="1800"><output id="tReasO" aria-live="polite">1,800 tok (10&times;)</output></div>
+  <div class="ctl"><label for="tK">Parallel rollouts (K)</label><input id="tK" type="range" min="1" max="16" step="1" value="1"><output id="tKO" aria-live="polite">1 trace</output></div>
   <div class="pre">
     <button type="button" id="tModBtn" aria-pressed="true">Model: 8B FP16 (1&times; H100)</button>
     <button type="button" data-t="0,1,8">Instant 8B (1&times;)</button>
@@ -823,7 +824,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
     <li>
       <a class="related-essays-card" href="/blog/context-windows-are-not-free/">
         <span class="related-essays-title">Context Windows Are Not Free</span>
-      <p class="related-essays-desc">Stuffing everything into a million-token context window degrades accuracy, inflates compute, and hides middle failures. Curate context strictly.</p>
+      <p class="related-essays-desc">Dumping everything into a million-token context window inflates compute, degrades accuracy, and hides failures in the middle. Spec-sheet sizes are marketing.</p>
         <span class="related-essays-cta">Read essay &rarr;</span>
       </a>
     </li>
@@ -841,7 +842,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
 
 <footer class="site-foot gutter"><div class="wrap">
   <p>&copy; 2026 Ashita AI</p>
-  <p><a href="https://github.com/ashita-ai" target="_blank" rel="noopener">GitHub</a> &middot; <a href="/feed.xml">RSS</a> &middot; <a href="/search/">Search</a> &middot; <a href="/projects/">Projects</a> &middot; <a href="/contact/">Contact</a></p>
+  <p><a href="https://github.com/ashita-ai" target="_blank" rel="noopener">GitHub</a> &middot; <a href="/follow/">Follow</a> &middot; <a href="/feed.xml">RSS</a> &middot; <a href="/topics/">Topics</a> &middot; <a href="/search/">Search</a> &middot; <a href="/projects/">Projects</a> &middot; <a href="/contact/">Contact</a></p>
 </div></footer>
 
 <script>
@@ -1677,5 +1678,8 @@ const navIO=new IntersectionObserver(es=>{
 navMap.forEach((_,id)=>{const el=$(id);if(el)navIO.observe(el);});
 }
 </script>
+<!-- ashita:prefs-script:start -->
+<script src="/assets/js/reading-prefs.js" defer></script>
+<!-- ashita:prefs-script:end -->
 </body>
 </html>

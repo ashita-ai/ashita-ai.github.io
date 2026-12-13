@@ -206,15 +206,6 @@ aside.sidebar p:last-child{margin-bottom:0}
 .fx-readout dd{margin:2px 0 0;font:500 14px var(--font-mono);color:var(--ink)}
 </style>
 <link rel="stylesheet" href="../guide.css">
-<!-- ashita:chrome-css:start -->
-<style>
-.skip-link{position:absolute;top:-9999px;left:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.skip-link:focus{position:fixed;top:12px;left:12px;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal;z-index:1000;padding:10px 14px;background:#000;color:#fff;font-family:var(--font-mono,var(--mono,"JetBrains Mono",ui-monospace,monospace));font-size:14px;font-weight:600;text-decoration:none;border-radius:6px;outline:2px solid var(--accent,var(--indigo,#2C4A6E));outline-offset:2px}
-.site-nav a[aria-current="page"]{color:var(--accent,var(--indigo,#2C4A6E));font-weight:700;text-decoration-thickness:2px;text-underline-offset:3px}
-@media (max-width:640px){.site-nav ul{gap:.5rem 1rem}}
-@media print{.skip-link{display:none}}
-</style>
-<!-- ashita:chrome-css:end -->
 <!-- ashita:schema:start -->
 <script type="application/ld+json">
 {
@@ -274,6 +265,10 @@ aside.sidebar p:last-child{margin-bottom:0}
 }
 </script>
 <!-- ashita:schema:end -->
+<!-- ashita:chrome-assets:start -->
+<script>(function(){var r=document.documentElement,p={};try{var raw=localStorage.getItem('ashita-prefs');if(raw){var parsed=JSON.parse(raw);if(parsed&&typeof parsed==='object')p=parsed;}}catch(e){}try{if(p.theme&&p.theme!=='system'&&p.theme!=='auto'){r.setAttribute('data-theme',String(p.theme));}else if(window.matchMedia&&window.matchMedia('(prefers-contrast: more)').matches){r.setAttribute('data-theme','high-contrast');}var sz=p.textSize||p.text_size;if(sz){r.setAttribute('data-text-size',String(sz));}if(p.dyslexia===true||p.dyslexia==='true'||p.dyslexia==='on'){r.setAttribute('data-dyslexia','on');if(!document.getElementById('ashita-dyslexia-font')){var l=document.createElement('link');l.id='ashita-dyslexia-font';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&display=swap';document.head.appendChild(l);}}}catch(e){}})();</script>
+<link rel="stylesheet" href="/assets/css/chrome.css">
+<!-- ashita:chrome-assets:end -->
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -282,11 +277,13 @@ aside.sidebar p:last-child{margin-bottom:0}
   <ul>
     <li><a href="/">Home</a></li>
     <li><a href="/blog/">Blog</a></li>
+    <li><a href="/topics/">Topics</a></li>
     <li><a href="/by-the-numbers/">By the Numbers</a></li>
     <li><a href="/projects/">Projects</a></li>
     <li><a href="/search/">Search</a></li>
     <li><a href="/about/">About</a></li>
     <li><a href="/contact/">Contact</a></li>
+    <li class="nav-prefs-item"><button type="button" class="prefs-toggle" id="reading-prefs-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="reading-prefs-panel" aria-label="Reading and display preferences">Aa</button></li>
   </ul>
 </nav></header>
 
@@ -354,8 +351,8 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="sub" id="addSub"></div>
 <div class="pre" role="group" aria-label="Waveform"><button type="button" data-shape="saw" aria-pressed="true">Saw</button><button type="button" data-shape="square" aria-pressed="false">Square</button><button type="button" data-shape="tri" aria-pressed="false">Triangle</button><button type="button" class="play" data-play="add" aria-pressed="false">Play</button></div>
 <div class="fig"><svg id="addSvg" role="img" aria-label="Two periods of the partial sum against the ideal wave, with harmonic amplitudes below"></svg></div>
-<div class="ctl"><label for="addN">Partials</label><input type="range" id="addN" min="1" max="64" step="1" value="12"><output id="addNO"></output></div>
-<div class="ctl"><label for="addF">Pitch</label><input type="range" id="addF"><output id="addFO"></output></div>
+<div class="ctl"><label for="addN">Partials</label><input type="range" id="addN" min="1" max="64" step="1" value="12"><output id="addNO" aria-live="polite"></output></div>
+<div class="ctl"><label for="addF">Pitch</label><input type="range" id="addF"><output id="addFO" aria-live="polite"></output></div>
 <h3 style="margin-top:12px">Overshoot as you add partials</h3>
 <div class="fig s"><svg id="gibSvg" role="img" aria-label="Overshoot percentage versus number of partials, levelling at 8.95 percent"></svg></div>
 <p class="note"><b>Toy assumptions.</b> Audio plays from a wavetable (one precomputed cycle of the wave) built directly from the partials shown. Any partial above half the sample rate is omitted from the sound and greyed out in the bars so it cannot fold back as aliasing. Overshoot is measured on a 4,000-point grid next to the jump.</p>
@@ -406,9 +403,9 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="pre" role="group" aria-label="Filter type"><button type="button" data-fmode="1" aria-pressed="false">One-pole, 6 dB/oct</button><button type="button" data-fmode="4" aria-pressed="true">Ladder, 24 dB/oct</button><button type="button" class="play" data-play="fil" aria-pressed="false">Play</button></div>
 <div class="fig"><svg id="bodeSvg" role="img" aria-label="Bode magnitude plot of the filter, gain in decibels against frequency"></svg></div>
 <div class="fig xs"><svg id="phaseSvg" role="img" aria-label="Bode phase plot of the filter"></svg></div>
-<div class="ctl"><label for="filFc">Cutoff</label><input type="range" id="filFc"><output id="filFcO"></output></div>
-<div class="ctl"><label for="filK">Resonance k</label><input type="range" id="filK"><output id="filKO"></output></div>
-<div class="ctl"><label for="filDr">Drive</label><input type="range" id="filDr"><output id="filDrO"></output></div>
+<div class="ctl"><label for="filFc">Cutoff</label><input type="range" id="filFc"><output id="filFcO" aria-live="polite"></output></div>
+<div class="ctl"><label for="filK">Resonance k</label><input type="range" id="filK"><output id="filKO" aria-live="polite"></output></div>
+<div class="ctl"><label for="filDr">Drive</label><input type="range" id="filDr"><output id="filDrO" aria-live="polite"></output></div>
 <label class="chk"><input type="checkbox" id="filComp"> Passband makeup gain, × (1 + k)</label>
 <div class="pre" role="group" aria-label="Filter presets"><button type="button" data-fpre="300,1.5,1">Warm bass</button><button type="button" data-fpre="900,3.6,1.6">Squelch</button><button type="button" data-fpre="660,4.15,1">Self-oscillate</button><button type="button" data-fpre="1800,2.4,4">Overdriven</button></div>
 <h3 style="margin-top:10px">The tanh at the ladder input</h3>
@@ -457,12 +454,12 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="fig s"><svg id="envLin" role="img" aria-label="Envelope amplitude over time"></svg></div>
 <div class="fig s"><svg id="envDb" role="img" aria-label="Envelope level in decibels over time"></svg></div>
 <div class="legend"><span><i style="background:var(--c2)"></i>Chosen curve</span><span><i style="background:var(--muted)"></i>Linear ramps, same times</span></div>
-<div class="ctl"><label for="envA">Attack</label><input type="range" id="envA"><output id="envAO"></output></div>
-<div class="ctl"><label for="envD">Decay</label><input type="range" id="envD"><output id="envDO"></output></div>
-<div class="ctl"><label for="envS">Sustain</label><input type="range" id="envS"><output id="envSO"></output></div>
-<div class="ctl"><label for="envR">Release</label><input type="range" id="envR"><output id="envRO"></output></div>
-<div class="ctl"><label for="lfoR">LFO rate</label><input type="range" id="lfoR"><output id="lfoRO"></output></div>
-<div class="ctl"><label for="lfoD">Vibrato depth</label><input type="range" id="lfoD"><output id="lfoDO"></output></div>
+<div class="ctl"><label for="envA">Attack</label><input type="range" id="envA"><output id="envAO" aria-live="polite"></output></div>
+<div class="ctl"><label for="envD">Decay</label><input type="range" id="envD"><output id="envDO" aria-live="polite"></output></div>
+<div class="ctl"><label for="envS">Sustain</label><input type="range" id="envS"><output id="envSO" aria-live="polite"></output></div>
+<div class="ctl"><label for="envR">Release</label><input type="range" id="envR"><output id="envRO" aria-live="polite"></output></div>
+<div class="ctl"><label for="lfoR">LFO rate</label><input type="range" id="lfoR"><output id="lfoRO" aria-live="polite"></output></div>
+<div class="ctl"><label for="lfoD">Vibrato depth</label><input type="range" id="lfoD"><output id="lfoDO" aria-live="polite"></output></div>
 <div class="pre"><button type="button" class="play" id="envGate" aria-pressed="false">Hold to play</button><button type="button" data-epre="10,300,0.6,400">Pluck-ish</button><button type="button" data-epre="400,800,0.8,1500">Pad</button><button type="button" data-epre="2,80,0,80">Click</button></div>
 <p class="note"><b>Toy assumptions.</b> Each stage uses a single resistor-capacitor (RC) curve. Decay and release follow the chosen convention, except "Boosted ceiling (1.5×)", which aims attack at 1.5× the peak and stops right at 100% (making the stated attack time equal to 1.1τ) while decay and release use time = τ. Hold the play button (or press Space while it has focus) to gate a 220 Hz saw, then let go to hear the release.</p>
 <a class="experiment-back" href="#envelopes">Read the explanation</a>
@@ -508,9 +505,9 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="fig"><svg id="fmSvg" role="img" aria-label="FM sideband spectrum with the Carson bandwidth shaded"></svg></div>
 <div class="legend"><span><i style="background:var(--c2)"></i>In phase</span><span><i style="background:var(--c1)"></i>Inverted phase</span><span><i style="background:color-mix(in srgb,var(--c4) 55%,transparent)"></i>Carson band</span></div>
 <div class="pre" role="group" aria-label="C to M ratio presets"><button type="button" data-cm="1,1,3">1:1 brassy</button><button type="button" data-cm="1,2,2">1:2 hollow</button><button type="button" data-cm="1,3,1.5">1:3</button><button type="button" data-cm="1,1.4142,4">1:√2 clang</button><button type="button" data-cm="1,1.4,8">1:1.4 bell</button></div>
-<div class="ctl"><label for="fmI">Index I</label><input type="range" id="fmI"><output id="fmIO"></output></div>
-<div class="ctl"><label for="fmM">M ratio</label><input type="range" id="fmM"><output id="fmMO"></output></div>
-<div class="ctl"><label for="fmC">Carrier</label><input type="range" id="fmC"><output id="fmCO"></output></div>
+<div class="ctl"><label for="fmI">Index I</label><input type="range" id="fmI"><output id="fmIO" aria-live="polite"></output></div>
+<div class="ctl"><label for="fmM">M ratio</label><input type="range" id="fmM"><output id="fmMO" aria-live="polite"></output></div>
+<div class="ctl"><label for="fmC">Carrier</label><input type="range" id="fmC"><output id="fmCO" aria-live="polite"></output></div>
 <label class="chk"><input type="checkbox" id="fmEnv" checked> Index follows the amplitude envelope (Chowning's brass trick)</label>
 <div class="pre" role="group" aria-label="Note shape"><button type="button" data-fshape="strike" aria-pressed="true">Strike</button><button type="button" data-fshape="hold" aria-pressed="false">Sustain</button><button type="button" class="play" data-play="fm" aria-pressed="false">Play</button></div>
 <h3 style="margin-top:10px">Sideband levels Jₙ(I)</h3>
@@ -565,8 +562,8 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="legend"><span><i style="background:var(--c1)"></i>True harmonics</span><span><i style="background:var(--c2)"></i>Predicted aliases (naive)</span><span><i style="background:var(--muted)"></i>Measured spectrum</span></div>
 <div class="pre" role="group" aria-label="Oscillator method"><button type="button" data-meth="naive" aria-pressed="true">Naive</button><button type="button" data-meth="blep" aria-pressed="false">polyBLEP</button><button type="button" data-meth="os2" aria-pressed="false">2× oversampled</button><button type="button" data-meth="os4" aria-pressed="false">4× oversampled</button></div>
 <div class="pre" role="group" aria-label="Sample rate"><button type="button" data-fs="44100" aria-pressed="false">44.1 kHz</button><button type="button" data-fs="48000" aria-pressed="true">48 kHz</button><button type="button" class="play" data-play="dig" aria-pressed="false">Play</button><label class="chk"><input type="checkbox" id="digSweep"> Sweep pitch</label></div>
-<div class="ctl"><label for="digF">Pitch</label><input type="range" id="digF"><output id="digFO"></output></div>
-<div class="ctl"><label for="digB">Bit depth</label><input type="range" id="digB" min="3" max="24" step="1" value="24"><output id="digBO"></output></div>
+<div class="ctl"><label for="digF">Pitch</label><input type="range" id="digF"><output id="digFO" aria-live="polite"></output></div>
+<div class="ctl"><label for="digB">Bit depth</label><input type="range" id="digB" min="3" max="24" step="1" value="24"><output id="digBO" aria-live="polite"></output></div>
 <p class="note"><b>Toy assumptions.</b> The spectrum comes from an 8,192-point Fast Fourier Transform (FFT) smoothed with a Blackman-Harris window. Narrow ±4-bin masks carve out each true harmonic; everything outside those masks counts as stray energy (aliases, quantization noise, window leakage, and filter leftovers, including folded copies above 20 kHz). That total is separate from the ideal full-scale-sine SQNR formula. Oversampling downsamples through a 64-tap windowed-sinc lowpass filter (decimator), so a small amount of aliasing leaks through its gentle cutoff slope. Audio plays at your device's native sample rate (<span id="ctxRate">set on first tap</span>).</p>
 <a class="experiment-back" href="#digital">Read the explanation</a>
 </div>
@@ -574,9 +571,9 @@ aside.sidebar p:last-child{margin-bottom:0}
 <h3>Model analog VCO thermal drift</h3>
 <div class="res"><span class="big" id="drBig">0¢</span><span class="tag">pitch error from warm-up (flat = −)</span></div>
 <div class="sub" id="drSub"></div>
-<div class="ctl"><label for="drT">Warm-up</label><input type="range" id="drT"><output id="drTO"></output></div>
-<div class="ctl"><label for="drO">Octaves from tuning point</label><input type="range" id="drO"><output id="drOO"></output></div>
-<div class="ctl"><label for="drC">Compensation</label><input type="range" id="drC"><output id="drCO"></output></div>
+<div class="ctl"><label for="drT">Warm-up</label><input type="range" id="drT"><output id="drTO" aria-live="polite"></output></div>
+<div class="ctl"><label for="drO">Octaves from tuning point</label><input type="range" id="drO"><output id="drOO" aria-live="polite"></output></div>
+<div class="ctl"><label for="drC">Compensation</label><input type="range" id="drC"><output id="drCO" aria-live="polite"></output></div>
 <div class="pre"><button type="button" class="play" data-play="drift" aria-pressed="false">Play vs. reference</button></div>
 <p class="note"><b>Toy assumptions.</b> Models an uncompensated exponential converter at 300 K where only the thermal voltage drifts (a matched transistor pair cancels out saturation-current drift). Compensation simply scales the modelled error down by a fixed percentage rather than simulating a physical tempco resistor or heated chip. Real VCOs also wander due to capacitor drift and op-amp (operational amplifier) voltage offsets. Audio plays an ideal reference saw beside the drifted one so you hear the error as beating.</p>
 <a class="experiment-back" href="#digital">Read the explanation</a>
@@ -616,10 +613,10 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="fig s"><svg id="uniSvg" role="img" aria-label="RMS amplitude of the stacked voices over two seconds showing the beating"></svg></div>
 <div class="rows" id="uniRows"></div>
 <div class="pre" role="group" aria-label="Spread pattern"><button type="button" data-spread="even" aria-pressed="false">Even spread</button><button type="button" data-spread="szabo" aria-pressed="true">JP-8000 pattern</button><button type="button" class="play" data-play="uni" aria-pressed="false">Play</button></div>
-<div class="ctl"><label for="uniN">Voices</label><input type="range" id="uniN" min="1" max="7" step="1" value="7"><output id="uniNO"></output></div>
-<div class="ctl"><label for="uniD">Spread</label><input type="range" id="uniD"><output id="uniDO"></output></div>
-<div class="ctl"><label for="uniM">Side level</label><input type="range" id="uniM"><output id="uniMO"></output></div>
-<div class="ctl"><label for="uniF">Pitch</label><input type="range" id="uniF"><output id="uniFO"></output></div>
+<div class="ctl"><label for="uniN">Voices</label><input type="range" id="uniN" min="1" max="7" step="1" value="7"><output id="uniNO" aria-live="polite"></output></div>
+<div class="ctl"><label for="uniD">Spread</label><input type="range" id="uniD"><output id="uniDO" aria-live="polite"></output></div>
+<div class="ctl"><label for="uniM">Side level</label><input type="range" id="uniM"><output id="uniMO" aria-live="polite"></output></div>
+<div class="ctl"><label for="uniF">Pitch</label><input type="range" id="uniF"><output id="uniFO" aria-live="polite"></output></div>
 <div class="pre"><button type="button" data-upre="2,3.5,100,440,even">Two VCOs, 7¢ apart</button><button type="button" data-upre="3,12,80,220,even">Three, ±12¢</button><button type="button" data-upre="7,30,70,220,szabo">Supersaw, light</button><button type="button" data-upre="7,177,80,220,szabo">Supersaw, max</button></div>
 <p class="note"><b>Toy assumptions.</b> Spread sets the detune of the highest voice in cents. The JP-8000 mode scales Szabo's seven measured offsets linearly up to that spread (the hardware's real Detune fader uses a nonlinear curve). Choosing fewer than seven voices keeps the inner ones first. Audio uses anti-aliased saws with random starting phases and no highpass filter; the loudness trace sums their first 8 harmonics.</p>
 <a class="experiment-back" href="#unison">Read the explanation</a>
@@ -656,7 +653,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="fx-field"><label for="fxType">Chord type</label><select id="fxType"></select></div>
 </div>
 <div class="fx-field"><span class="fx-lbl">Effect</span><div class="fx-chips" id="fxChips" role="group" aria-label="Effect"></div></div>
-<div class="ctl" style="margin-top:8px"><label for="fxAmt">Amount</label><input id="fxAmt" type="range" min="0" max="100" value="60"><output id="fxAmtV"></output></div>
+<div class="ctl" style="margin-top:8px"><label for="fxAmt">Amount</label><input id="fxAmt" type="range" min="0" max="100" value="60"><output id="fxAmtV" aria-live="polite"></output></div>
 <div class="pre" style="align-items:center"><button class="play" type="button" id="fxPlay" aria-pressed="false">Play</button><span class="sub" id="fxState" style="margin:0"></span></div>
 <canvas class="fxcv" id="fxCv" role="img" aria-label="Frequency graph of the sound before and after the effect"></canvas>
 <canvas class="fxcv" id="fxLv" hidden style="height:130px" role="img" aria-label="Loudness over the last few seconds"></canvas>
@@ -804,7 +801,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 
 <footer class="site-foot gutter"><div class="wrap">
   <p>&copy; 2026 Ashita AI</p>
-  <p><a href="https://github.com/ashita-ai" target="_blank" rel="noopener">GitHub</a> &middot; <a href="/feed.xml">RSS</a> &middot; <a href="/search/">Search</a> &middot; <a href="/projects/">Projects</a> &middot; <a href="/contact/">Contact</a></p>
+  <p><a href="https://github.com/ashita-ai" target="_blank" rel="noopener">GitHub</a> &middot; <a href="/follow/">Follow</a> &middot; <a href="/feed.xml">RSS</a> &middot; <a href="/topics/">Topics</a> &middot; <a href="/search/">Search</a> &middot; <a href="/projects/">Projects</a> &middot; <a href="/contact/">Contact</a></p>
 </div></footer>
 
 <script>
@@ -1668,6 +1665,8 @@ document.querySelectorAll('section[id]').forEach(s=>navIO.observe(s));
 drawAdd();drawFil();drawEnv();drawFM();drawDig();drawDrift();drawUni();
 }
 </script>
-
+<!-- ashita:prefs-script:start -->
+<script src="/assets/js/reading-prefs.js" defer></script>
+<!-- ashita:prefs-script:end -->
 </body>
 </html>

@@ -203,11 +203,6 @@ aside.sidebar p:last-child{margin-bottom:0}
 <link rel="stylesheet" href="../guide.css">
 <!-- ashita:chrome-css:start -->
 <style>
-.skip-link{position:absolute;top:-9999px;left:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.skip-link:focus{position:fixed;top:12px;left:12px;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal;z-index:1000;padding:10px 14px;background:#000;color:#fff;font-family:var(--font-mono,var(--mono,"JetBrains Mono",ui-monospace,monospace));font-size:14px;font-weight:600;text-decoration:none;border-radius:6px;outline:2px solid var(--accent,var(--indigo,#2C4A6E));outline-offset:2px}
-.site-nav a[aria-current="page"]{color:var(--accent,var(--indigo,#2C4A6E));font-weight:700;text-decoration-thickness:2px;text-underline-offset:3px}
-@media (max-width:640px){.site-nav ul{gap:.5rem 1rem}}
-@media print{.skip-link{display:none}}
 .related-essays{border-top:1px solid var(--line,#D8DAD0);padding-block:clamp(28px,4vw,44px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));background:var(--paper,var(--bg,#F5F6F0));color:var(--ink,#141824)}
 .related-essays .related-essays-inner{max-width:1240px;margin:0 auto}
 .related-essays .related-essays-eyebrow{font-family:var(--font-mono,var(--mono,"JetBrains Mono",ui-monospace,monospace));font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--accent,var(--indigo,#2C4A6E));margin:0 0 6px;max-width:none}
@@ -283,6 +278,10 @@ aside.sidebar p:last-child{margin-bottom:0}
 }
 </script>
 <!-- ashita:schema:end -->
+<!-- ashita:chrome-assets:start -->
+<script>(function(){var r=document.documentElement,p={};try{var raw=localStorage.getItem('ashita-prefs');if(raw){var parsed=JSON.parse(raw);if(parsed&&typeof parsed==='object')p=parsed;}}catch(e){}try{if(p.theme&&p.theme!=='system'&&p.theme!=='auto'){r.setAttribute('data-theme',String(p.theme));}else if(window.matchMedia&&window.matchMedia('(prefers-contrast: more)').matches){r.setAttribute('data-theme','high-contrast');}var sz=p.textSize||p.text_size;if(sz){r.setAttribute('data-text-size',String(sz));}if(p.dyslexia===true||p.dyslexia==='true'||p.dyslexia==='on'){r.setAttribute('data-dyslexia','on');if(!document.getElementById('ashita-dyslexia-font')){var l=document.createElement('link');l.id='ashita-dyslexia-font';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&display=swap';document.head.appendChild(l);}}}catch(e){}})();</script>
+<link rel="stylesheet" href="/assets/css/chrome.css">
+<!-- ashita:chrome-assets:end -->
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -291,11 +290,13 @@ aside.sidebar p:last-child{margin-bottom:0}
   <ul>
     <li><a href="/">Home</a></li>
     <li><a href="/blog/">Blog</a></li>
+    <li><a href="/topics/">Topics</a></li>
     <li><a href="/by-the-numbers/">By the Numbers</a></li>
     <li><a href="/projects/">Projects</a></li>
     <li><a href="/search/">Search</a></li>
     <li><a href="/about/">About</a></li>
     <li><a href="/contact/">Contact</a></li>
+    <li class="nav-prefs-item"><button type="button" class="prefs-toggle" id="reading-prefs-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="reading-prefs-panel" aria-label="Reading and display preferences">Aa</button></li>
   </ul>
 </nav></header>
 
@@ -323,7 +324,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <canvas id="qcv" role="img" aria-label="Animated single-server queue with a trace of queue length over the last 30 seconds"></canvas>
 <div class="ilab"><span>Arrivals</span><span id="hNow"></span><span>Server</span></div>
 <div class="dial">
-<label for="hrho" style="font-size:14px;color:#a5aabb">Utilization ρ: <output id="hrhoO" style="color:#fff"></output></label>
+<label for="hrho" style="font-size:14px;color:#a5aabb">Utilization ρ: <output id="hrhoO" style="color:#fff" aria-live="polite"></output></label>
 <input type="range" id="hrho" min="0.1" max="0.97" step="0.01" value="0.8">
 <div class="ticks" id="hticks"></div>
 </div>
@@ -415,9 +416,9 @@ aside.sidebar p:last-child{margin-bottom:0}
 <p class="cap">Mean wait in queue, in service times, against utilization</p>
 <div class="fig" id="hsFig"><svg id="hsSvg" role="img" aria-label="Mean queueing delay versus utilization: Kingman curve, M/M/1 reference and simulated points"></svg></div>
 <div class="key"><span><i></i>Kingman</span><span><i class="d"></i>M/M/1 reference</span><span><i class="o"></i>simulated, ±2 s.e.</span></div>
-<div class="ctl"><label for="hsR">Utilization ρ</label><input type="range" id="hsR" min="0.1" max="0.97" step="0.01" value="0.8"><output id="hsRO"></output></div>
-<div class="ctl"><label for="hsA">Arrival c<sub>a</sub>²</label><input type="range" id="hsA" min="0" max="4" step="0.25" value="1"><output id="hsAO"></output></div>
-<div class="ctl"><label for="hsS">Service c<sub>s</sub>²</label><input type="range" id="hsS" min="0" max="4" step="0.25" value="1"><output id="hsSO"></output></div>
+<div class="ctl"><label for="hsR">Utilization ρ</label><input type="range" id="hsR" min="0.1" max="0.97" step="0.01" value="0.8"><output id="hsRO" aria-live="polite"></output></div>
+<div class="ctl"><label for="hsA">Arrival c<sub>a</sub>²</label><input type="range" id="hsA" min="0" max="4" step="0.25" value="1"><output id="hsAO" aria-live="polite"></output></div>
+<div class="ctl"><label for="hsS">Service c<sub>s</sub>²</label><input type="range" id="hsS" min="0" max="4" step="0.25" value="1"><output id="hsSO" aria-live="polite"></output></div>
 <div class="pre"><button data-hs="1,1">Random (M/M/1)</button><button data-hs="1,0">Fixed-cost work (M/D/1)</button><button data-hs="1,3">Mixed query costs</button><button data-hs="4,1">Bursty clients</button><button data-hs="0,0">Clockwork (D/D/1)</button></div>
 <p class="note">Toy assumptions: one first-come-first-served server with mean service time 1. Arrival gaps and service times come from gamma distributions (a flexible family of curves tuned to your chosen c², with 0 meaning constant intervals). Each dot averages 150,000 to 400,000 simulated customers after discarding a 10% warm-up. Error bars come from splitting each run into 20 batches and measuring how much their averages vary; bars widen near saturation because queue spikes linger and correlate across long stretches of time.</p>
 <a class="experiment-back" href="#stick">Read the explanation</a>
@@ -455,8 +456,8 @@ aside.sidebar p:last-child{margin-bottom:0}
 <p class="cap">Mean wait in service times (log scale) against utilization</p>
 <div class="fig" id="mcFig"><svg id="mcSvg" role="img" aria-label="Mean wait for one shared queue versus separate queues, against utilization"></svg></div>
 <div class="key"><span><i></i>shared, Erlang C</span><span><i class="d"></i>separate, one M/M/1 each</span><span><i class="o"></i>simulated</span></div>
-<div class="ctl"><label for="mcC">Servers c</label><input type="range" id="mcC" min="1" max="32" step="1" value="8"><output id="mcCO"></output></div>
-<div class="ctl"><label for="mcR">Utilization ρ</label><input type="range" id="mcR" min="0.3" max="0.97" step="0.01" value="0.8"><output id="mcRO"></output></div>
+<div class="ctl"><label for="mcC">Servers c</label><input type="range" id="mcC" min="1" max="32" step="1" value="8"><output id="mcCO" aria-live="polite"></output></div>
+<div class="ctl"><label for="mcR">Utilization ρ</label><input type="range" id="mcR" min="0.3" max="0.97" step="0.01" value="0.8"><output id="mcRO" aria-live="polite"></output></div>
 <div class="tbl"><table id="mcTbl"></table></div>
 <p class="note">Formula on top, <span style="color:var(--terra)">simulated</span> underneath. Toy assumptions: random Poisson arrivals, exponential service times with mean τ, and first-come-first-served ordering. In the separate-lines case, each arrival picks a server at random, mimicking naive load balancing across per-pod pools. Each dot runs 100,000 simulated customers.</p>
 <a class="experiment-back" href="#servers">Read the explanation</a>
@@ -516,10 +517,10 @@ aside.sidebar p:last-child{margin-bottom:0}
 <p class="cap">Share of requests touching at least one slow shard, against fan-out (shards, log scale)</p>
 <div class="fig" id="taFig"><svg id="taSvg" role="img" aria-label="Probability of at least one slow shard versus fan-out"></svg></div>
 <div class="key"><span><i></i>no hedging</span><span><i class="d"></i>with hedging, independent slowness</span><span><i class="o"></i>simulated, no hedge</span><span><i class="oh"></i>simulated, hedged</span></div>
-<div class="ctl"><label for="taN">Fan-out n</label><input type="range" id="taN" min="0" max="3" step="0.01" value="2"><output id="taNO"></output></div>
-<div class="ctl"><label for="taP">Shard slow, p</label><input type="range" id="taP" min="-3" max="-1" step="0.01" value="-2"><output id="taPO"></output></div>
-<div class="ctl"><label for="taD">Hedge after</label><input type="range" id="taD" min="0" max="60" step="1" value="10"><output id="taDO"></output></div>
-<div class="ctl"><label for="taF">Slowness caused by the request</label><input type="range" id="taF" min="0" max="1" step="0.05" value="0"><output id="taFO"></output></div>
+<div class="ctl"><label for="taN">Fan-out n</label><input type="range" id="taN" min="0" max="3" step="0.01" value="2"><output id="taNO" aria-live="polite"></output></div>
+<div class="ctl"><label for="taP">Shard slow, p</label><input type="range" id="taP" min="-3" max="-1" step="0.01" value="-2"><output id="taPO" aria-live="polite"></output></div>
+<div class="ctl"><label for="taD">Hedge after</label><input type="range" id="taD" min="0" max="60" step="1" value="10"><output id="taDO" aria-live="polite"></output></div>
+<div class="ctl"><label for="taF">Slowness caused by the request</label><input type="range" id="taF" min="0" max="1" step="0.05" value="0"><output id="taFO" aria-live="polite"></output></div>
 <div class="tbl"><table id="taTbl"></table></div>
 <p class="verdict" id="taCliff" hidden>Hedged p99 sits right on a cliff edge here. Roughly 1% of requests hit a shard that turns out slow on both copies (n·p² when slowness is independent). That makes p99 bounce wildly between tens of milliseconds and over 500 ms based on a handful of unlucky draws. Check the "Slower than 100 ms" row instead. Percentiles perched near a sudden jump behave just as erratically on real production dashboards.</p>
 <p class="note">Formula on top, <span style="color:var(--terra)">simulated</span> underneath. Toy assumptions: a healthy shard replies in about 5 ms (lognormal with spread σ = 0.4), while a slow shard takes 0.5 to 1.5 s, echoing Dean and Barroso's one-second example. Total latency equals the slowest shard. A hedge hits an independent replica, except when "caused by the request" is above 0, in which case that fraction of slow shards stays slow on the replica too. Formula columns assume independent slowness. Each run simulates up to 5,000 requests.</p>
@@ -598,8 +599,8 @@ aside.sidebar p:last-child{margin-bottom:0}
 <h3>Retry amplification</h3>
 <div class="res"><span class="big" id="raBig">64×</span><span class="tag">attempts at the bottom layer</span></div>
 <div class="sub" id="raSub"></div>
-<div class="ctl"><label for="raR">Retries per layer r</label><input type="range" id="raR" min="0" max="5" step="1" value="3"><output id="raRO"></output></div>
-<div class="ctl"><label for="raD">Layers d</label><input type="range" id="raD" min="1" max="8" step="1" value="3"><output id="raDO"></output></div>
+<div class="ctl"><label for="raR">Retries per layer r</label><input type="range" id="raR" min="0" max="5" step="1" value="3"><output id="raRO" aria-live="polite"></output></div>
+<div class="ctl"><label for="raD">Layers d</label><input type="range" id="raD" min="1" max="8" step="1" value="3"><output id="raDO" aria-live="polite"></output></div>
 <div class="pre"><button data-ra="3,3">SRE book: 3 layers, 4 tries</button><button data-ra="2,5">AWS: 5 layers, 3 tries</button></div>
 <div class="rows" id="raRows"></div>
 <p class="note">Worst case, when every attempt fails. The budget line shows a long-run average instead: 0.1 retry per incoming call at each layer multiplies traffic by 1.1<sup>d</sup>. A token bucket sets no worst case per request or over a short window. Calls can use their full retry allowance until the bucket runs dry.</p>
@@ -613,11 +614,11 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="fig" id="msFig"><svg id="msSvg" role="img" aria-label="Offered attempts and goodput over time, with a capacity dip"></svg></div>
 <div class="key"><span><i class="y"></i>goodput, simulated (answered before timeout)</span><span><i class="d"></i>attempts offered</span><span><i></i>capacity</span><span><i class="q"></i>queue depth (right axis)</span></div>
 <div class="pre" role="group" aria-label="Defences"><button data-ms="budget" aria-pressed="false">Retry budget</button><button data-ms="expire" aria-pressed="false">Drop expired</button><button data-ms="codel" aria-pressed="false">Controlled delay</button><button data-ms="lifo" aria-pressed="false">Adaptive LIFO</button></div>
-<div class="ctl"><label for="msL">Load</label><input type="range" id="msL" min="0.5" max="0.95" step="0.05" value="0.8"><output id="msLO"></output></div>
-<div class="ctl"><label for="msR">Retries</label><input type="range" id="msR" min="0" max="4" step="1" value="2"><output id="msRO"></output></div>
-<div class="ctl"><label for="msT">Client timeout</label><input type="range" id="msT" min="50" max="1000" step="50" value="200"><output id="msTO"></output></div>
-<div class="ctl"><label for="msC">Capacity in dip</label><input type="range" id="msC" min="0" max="0.9" step="0.05" value="0.4"><output id="msCO"></output></div>
-<div class="ctl"><label for="msU">Dip length</label><input type="range" id="msU" min="0" max="10" step="0.5" value="4"><output id="msUO"></output></div>
+<div class="ctl"><label for="msL">Load</label><input type="range" id="msL" min="0.5" max="0.95" step="0.05" value="0.8"><output id="msLO" aria-live="polite"></output></div>
+<div class="ctl"><label for="msR">Retries</label><input type="range" id="msR" min="0" max="4" step="1" value="2"><output id="msRO" aria-live="polite"></output></div>
+<div class="ctl"><label for="msT">Client timeout</label><input type="range" id="msT" min="50" max="1000" step="50" value="200"><output id="msTO" aria-live="polite"></output></div>
+<div class="ctl"><label for="msC">Capacity in dip</label><input type="range" id="msC" min="0" max="0.9" step="0.05" value="0.4"><output id="msCO" aria-live="polite"></output></div>
+<div class="ctl"><label for="msU">Dip length</label><input type="range" id="msU" min="0" max="10" step="0.5" value="4"><output id="msUO" aria-live="polite"></output></div>
 <p class="note">Toy assumptions: one server capable of 1,000 requests/s (exponential service times averaging 1 ms), facing Poisson user arrivals. Clients retry 0 to 20 ms after a timeout or fast rejection, and the server finishes abandoned requests unless "Drop expired" is active. Unlike gRPC's success-refilled bucket with a 50% pause floor, this simplified retry budget starts at 10 tokens, spends 1 per retry, refills 0.1 per arriving user request (even during capacity dips), and pauses retries below 1 token. Controlled delay sheds any request waiting over 5 ms once the queue has stayed non-empty for 100 ms. The capacity dip starts at 8 s.</p>
 <a class="experiment-back" href="#overload">Read the explanation</a>
 </div>
@@ -649,8 +650,8 @@ aside.sidebar p:last-child{margin-bottom:0}
 <p class="cap">Mean wait in queue, in service times, against utilization</p>
 <div class="fig" id="buFig"><svg id="buSvg" role="img" aria-label="Mean queueing delay for Poisson and batch arrivals versus utilization"></svg></div>
 <div class="key"><span><i></i>batches, exact</span><span><i class="d"></i>Poisson reference (M/M/1)</span><span><i class="o"></i>simulated</span></div>
-<div class="ctl"><label for="buR">Utilization ρ</label><input type="range" id="buR" min="0.1" max="0.95" step="0.01" value="0.7"><output id="buRO"></output></div>
-<div class="ctl"><label for="buB">Burst size b</label><input type="range" id="buB" min="1" max="32" step="1" value="8"><output id="buBO"></output></div>
+<div class="ctl"><label for="buR">Utilization ρ</label><input type="range" id="buR" min="0.1" max="0.95" step="0.01" value="0.7"><output id="buRO" aria-live="polite"></output></div>
+<div class="ctl"><label for="buB">Burst size b</label><input type="range" id="buB" min="1" max="32" step="1" value="8"><output id="buBO" aria-live="polite"></output></div>
 <dl class="kv" id="buKv"></dl>
 <p class="note">Toy assumptions: one first-come-first-served server with exponential service times (mean τ). Requests arrive in simultaneous batches of exact size b, with the batches themselves following a Poisson process. Each dot averages 150,000 to 600,000 simulated requests.</p>
 <a class="experiment-back" href="#bursts">Read the explanation</a>
@@ -800,7 +801,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 
 <footer class="site-foot gutter"><div class="wrap">
   <p>&copy; 2026 Ashita AI</p>
-  <p><a href="https://github.com/ashita-ai" target="_blank" rel="noopener">GitHub</a> &middot; <a href="/feed.xml">RSS</a> &middot; <a href="/search/">Search</a> &middot; <a href="/projects/">Projects</a> &middot; <a href="/contact/">Contact</a></p>
+  <p><a href="https://github.com/ashita-ai" target="_blank" rel="noopener">GitHub</a> &middot; <a href="/follow/">Follow</a> &middot; <a href="/feed.xml">RSS</a> &middot; <a href="/topics/">Topics</a> &middot; <a href="/search/">Search</a> &middot; <a href="/projects/">Projects</a> &middot; <a href="/contact/">Contact</a></p>
 </div></footer>
 <script>
 {
@@ -1263,6 +1264,8 @@ const nio=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){l
 links.forEach(a=>{const s=document.querySelector(a.getAttribute('href'));if(s)nio.observe(s)});
 }
 </script>
-
+<!-- ashita:prefs-script:start -->
+<script src="/assets/js/reading-prefs.js" defer></script>
+<!-- ashita:prefs-script:end -->
 </body>
 </html>
