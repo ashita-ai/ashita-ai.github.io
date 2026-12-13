@@ -1,0 +1,53 @@
+---
+layout: null
+permalink: /llms.txt
+---
+# Ashita AI
+
+> Engineering essays on AI agents, databases, and data systems that survive contact with production by Evan Volgas, plus interactive By the Numbers field guides.
+
+## Core Pages
+
+- [Home]({{ site.url }}/): Overview of Ashita AI essays, interactive field guides, and open source projects.
+- [Blog]({{ site.url }}/blog/): Engineering essays on AI agents, database branching, comprehension debt, and production data systems.
+- [By the Numbers]({{ site.url }}/by-the-numbers/): {{ site.data.by_the_numbers | size }} interactive field guides built around working models across music, software, infrastructure, earth science, physics, mathematics, startups, and public systems.
+- [Projects]({{ site.url }}/projects/): Open source coordination and provenance primitives built for production agent systems.
+- [About]({{ site.url }}/about/): Background on Evan Volgas, CTO at Ardent.
+- [RSS Feed]({{ site.url }}/feed.xml): Atom feed of recent engineering essays.
+- [Sitemap]({{ site.url }}/sitemap.xml): XML sitemap of published pages, essays, projects, and field guides.
+
+## Series
+
+### The Properties That Survive
+
+{% assign pts_posts = site.posts | where: "series", "the-properties-that-survive" | sort: "date" -%}
+{% for post in pts_posts -%}
+- [{{ post.title }}]({{ site.url }}{{ post.url }}){% if post.description %}: {{ post.description | strip_newlines }}{% endif %}
+{% endfor %}
+### Second Place
+
+{% assign sp_posts = site.posts | where: "series", "second-place" | sort: "date" -%}
+{% for post in sp_posts -%}
+- [{{ post.title }}]({{ site.url }}{{ post.url }}){% if post.description %}: {{ post.description | strip_newlines }}{% endif %}
+{% endfor %}
+## Open Source Projects
+
+{% for project in site.projects %}{% unless project.listed == false -%}
+- [{{ project.title }}]({{ site.url }}{{ project.url }}): {{ project.description | strip_newlines }}
+{% endunless %}{% endfor %}
+## Essays
+
+{% for post in site.posts %}{% unless post.sitemap == false -%}
+{%- assign post_desc = post.description | default: post.excerpt | strip_html | normalize_whitespace | truncate: 220 -%}
+- [{{ post.title }}]({{ site.url }}{{ post.url }}): {{ post_desc }}
+{% endunless %}{% endfor %}
+## By the Numbers Field Guides
+{% assign btn_topics = site.data.by_the_numbers | map: "topic" | uniq -%}
+{% for topic in btn_topics %}
+### {{ topic }}
+
+{% assign guides = site.data.by_the_numbers | where: "topic", topic -%}
+{% for guide in guides -%}
+- [{{ guide.title }}]({{ site.url }}{{ guide.url }}): {{ guide.description | strip_newlines }}
+{% endfor -%}
+{% endfor -%}
