@@ -3,7 +3,7 @@ title: Tessera
 layout: project
 logo: /assets/images/tessera.png
 github: https://github.com/ashita-ai/tessera
-description: Data contract coordination. No more 3am surprises when someone upstream drops a column.
+description: Service topology mapping and protocol-native contract coordination in a single static Go binary, with OTLP auto-discovery and an embedded MCP server.
 image:
   path: /assets/images/og/project-tessera.png
   width: 1200
@@ -11,27 +11,25 @@ image:
   alt: "Tessera open source project"
 ---
 
-Tessera coordinates breaking changes between data producers and consumers.
+Breaking changes across services fail silently when nobody knows who is actually calling what.
 
-Someone upstream wants to drop a column. Downstream, three teams are using it. Without coordination, someone discovers broken pipelines at 3am. These are the [data platform decisions that haunt you](/blog/the-data-platform-decisions-that-haunt-you/). Tessera prevents them.
+A service team tightens a request field, renumbers a Protobuf wire tag, or drops a response property. Three downstream teams depend on it, and one of them is not even listed in a spreadsheet. Without live topology and explicit coordination, the break lands in production at 3am. Tessera maps your live service graph and coordinates breaking changes before they ship.
 
 ## What it does
 
-Tessera is a data contract coordination platform for data warehouses:
+Tessera v2 ships as a single static Go binary (`CGO_ENABLED=0`, ~24 MB) with zero runtime dependencies, an embedded React + D3 topology UI, and SQLite or PostgreSQL storage:
 
-- **Breaking change detection** to identify incompatible schema modifications
-- **Consumer dependency tracking** to map which teams rely on specific contracts
-- **Proposal workflow system** enabling cross-team coordination on changes
-- **Multi-source import** from dbt manifests, API specifications, and schema registries
+- **Three-layer auto-discovery**: ingests live OpenTelemetry traces over OTLP/gRPC (`:4317`) and OTLP/HTTP (`/v1/traces`), scans Git repositories and local directories (`tessera.yaml`, Docker Compose, Kubernetes manifests, OpenAPI, `.proto`, `.graphql`, `CODEOWNERS`), and reconciles published contracts against live traffic
+- **Drift and shadow API detection**: surfaces undocumented `shadow_operation` traffic, zero-traffic `zombie_operation` endpoints, `undeclared_consumer` callers, `stale_dependency` edges, and live `slo_breach` alerts
+- **Protocol-native contract engines**: diffs **OpenAPI 3.0/3.1** (contravariant request tightening vs. covariant response regressions), **gRPC/Protobuf** via `protocompile` (wire tag reuse/renumbering and binary incompatibilities, no `protoc` required), **GraphQL SDL** via `gqlparser/v2`, and **operational SLO guarantees** without lossy JSON Schema flattening
+- **Consumer-aware atomic ChangeSets**: groups all modified interfaces for a PR into one atomic ChangeSet, filters out false-positive blocks using consumer `used_fields`, tracks per-consumer acknowledgments (`approved`, `migrating`, `blocked`), auto-publishes atomically once blocking consumers sign off, and sends HMAC-SHA256 webhooks and Slack Block Kit notifications
 
-## Schema support
+## CLI and MCP for AI agents
 
-Works with JSON Schema, Avro, OpenAPI, and GraphQL specifications. Import existing contracts or define new ones through the web interface.
+Tessera includes a standalone CLI (`serve`, `diff`, `check`, `publish`, `map`, `mcp`) for offline diffs and CI/PR blast-radius gates, plus an embedded **MCP server** over both `stdio` and HTTP (`POST /mcp`).
 
-## The workflow
-
-When a producer proposes a breaking change, Tessera identifies all dependent consumers, notifies them, and blocks the modification until those teams confirm they've migrated. No surprises.
+AI coding agents (Claude Code, Cursor, Antigravity) can query live topology (`tessera_service_map`), trace direct and transitive downstream impact (`tessera_blast_radius`), dry-run proposed OpenAPI, `.proto`, or GraphQL edits before touching code (`tessera_check_contract`), inspect live drift (`tessera_drift_report`), and check open breaking-change proposals (`tessera_pending_changesets`).
 
 ## Status
 
-Tessera is in active development. Built with Python and PostgreSQL, deployable via Docker.
+Tessera v2 is open source under the Apache 2.0 license. Try it locally in 60 seconds with an in-memory SQLite database and seeded microservice topology (`tessera serve --db sqlite://:memory: --seed-demo`), deploy via Docker with PostgreSQL, or browse the [full documentation](https://ashita-ai.github.io/tessera).
