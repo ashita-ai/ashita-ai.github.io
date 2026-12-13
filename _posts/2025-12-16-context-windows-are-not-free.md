@@ -3,7 +3,7 @@ layout: post
 title: "Context Windows Are Not Free"
 date: 2025-12-16
 category: "ai-failures"
-description: "Stuffing everything into a million-token context window degrades accuracy, inflates compute, and hides middle failures. Curate context strictly."
+description: "Dumping everything into a million-token context window inflates compute, degrades accuracy, and hides failures in the middle. Spec-sheet sizes are marketing."
 tags: [architecture, economics, production]
 image:
   path: /assets/images/og/blog-context-windows-are-not-free.png

@@ -1,0 +1,201 @@
+---
+layout: default
+title: Follow
+permalink: /follow/
+description: "Follow Ashita AI via RSS, browse the open source repos on GitHub, or send a note directly."
+image:
+  path: /assets/images/og/default.png
+  width: 1200
+  height: 630
+  alt: "Follow Ashita AI"
+---
+
+<div class="follow-page">
+  <header class="page-header">
+    <h1>Follow</h1>
+    <p class="post-deck">New essays publish here first, without an algorithmic feed in the middle. Subscribe via RSS, browse the code, or write directly.</p>
+  </header>
+
+  <section class="home-section" aria-labelledby="rss-heading">
+    <h2 id="rss-heading">RSS / Atom Feed</h2>
+    <p class="home-section-intro">Every new essay goes straight to the Atom feed. Copy the address below into any feed reader.</p>
+
+    <div class="follow-feed-box">
+      <label for="feed-url-input" class="sr-only">RSS feed URL</label>
+      <div class="follow-feed-row">
+        <input type="text" id="feed-url-input" class="search-input follow-feed-input" value="{{ site.url }}/feed.xml" readonly aria-readonly="true">
+        <button type="button" id="copy-feed-btn" class="btn follow-copy-btn">Copy feed URL</button>
+      </div>
+      <div class="follow-feed-meta">
+        <a href="{{ '/feed.xml' | relative_url }}" class="section-link">Open raw feed &rarr;</a>
+        <span id="copy-feed-status" class="follow-copy-status" role="status" aria-live="polite"></span>
+      </div>
+    </div>
+
+    <div class="follow-readers">
+      <p>New to RSS? Paste <code>{{ site.url }}/feed.xml</code> into whichever reader you prefer:</p>
+      <ul>
+        <li><strong>NetNewsWire</strong> (free, open source on macOS and iOS): choose <em>File &rarr; New Feed</em> and paste the URL.</li>
+        <li><strong>Feedly</strong> or <strong>Inoreader</strong> (web and mobile): select <em>Follow Sources</em> or <em>Add Feed</em> and paste the URL.</li>
+        <li><strong>Readwise Reader</strong>: open <em>Feed</em>, click <em>Add Feed</em>, and paste the URL to read alongside saved articles.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="home-section" aria-labelledby="code-heading">
+    <h2 id="code-heading">Code &amp; Work</h2>
+    <p class="home-section-intro">Open source repositories behind the essays and the company where I work on database infrastructure.</p>
+
+    <div class="home-projects-grid follow-links-grid">
+      <a href="https://github.com/ashita-ai" class="home-project-card" target="_blank" rel="noopener">
+        <span class="series-card-eyebrow">GitHub Organization</span>
+        <span class="home-project-title">github.com/ashita-ai &rarr;</span>
+        <span class="home-project-desc">Open source coordination and data contract tools including Akashi and Tessera.</span>
+      </a>
+      <a href="https://github.com/evanvolgas" class="home-project-card" target="_blank" rel="noopener">
+        <span class="series-card-eyebrow">Personal GitHub</span>
+        <span class="home-project-title">github.com/evanvolgas &rarr;</span>
+        <span class="home-project-desc">Personal experiments, prototypes, and site source.</span>
+      </a>
+      <a href="https://tryardent.com" class="home-project-card" target="_blank" rel="noopener">
+        <span class="series-card-eyebrow">Day Job</span>
+        <span class="home-project-title">Ardent (tryardent.com) &rarr;</span>
+        <span class="home-project-desc">Copy-on-write database branching and data infrastructure built for agents and teams.</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="home-section home-section-last" aria-labelledby="contact-heading">
+    <h2 id="contact-heading">Direct Contact</h2>
+    <p class="follow-contact-text">Have a correction, a production war story, or a question about one of the essays or interactive models? Send a note directly via the <a href="{{ '/contact/' | relative_url }}">contact page</a>.</p>
+  </section>
+</div>
+
+<style>
+.follow-feed-box {
+  padding: 1.15rem 1.25rem;
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  margin-bottom: 1.25rem;
+}
+
+.follow-feed-row {
+  display: flex;
+  gap: 0.65rem;
+  align-items: stretch;
+}
+
+.follow-feed-input {
+  padding-right: 0.85rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.follow-copy-btn {
+  padding: 0.6rem 1.1rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.follow-feed-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-top: 0.75rem;
+}
+
+.follow-copy-status {
+  font-family: var(--font-mono);
+  font-size: 0.78125rem;
+  color: var(--color-accent);
+  min-height: 1.2em;
+}
+
+.follow-readers {
+  font-size: 0.9rem;
+  color: var(--color-gray);
+}
+
+.follow-readers p {
+  margin-bottom: 0.65rem;
+}
+
+.follow-readers ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.follow-readers li {
+  margin-bottom: 0.4rem;
+}
+
+.follow-readers li:last-child {
+  margin-bottom: 0;
+}
+
+.follow-contact-text {
+  margin: 0;
+  color: var(--color-gray);
+}
+
+@media (max-width: 640px) {
+  .follow-feed-row {
+    flex-direction: column;
+  }
+
+  .follow-copy-btn {
+    width: 100%;
+  }
+}
+</style>
+
+<script>
+(function() {
+  var input = document.getElementById('feed-url-input');
+  var btn = document.getElementById('copy-feed-btn');
+  var status = document.getElementById('copy-feed-status');
+  if (!input || !btn || !status) return;
+
+  var resetTimer = null;
+
+  function showCopied() {
+    status.textContent = 'Copied feed URL to clipboard.';
+    btn.textContent = 'Copied';
+    if (resetTimer) clearTimeout(resetTimer);
+    resetTimer = setTimeout(function() {
+      btn.textContent = 'Copy feed URL';
+    }, 2200);
+  }
+
+  function fallbackCopy() {
+    input.focus();
+    input.select();
+    try {
+      var ok = document.execCommand('copy');
+      if (ok) {
+        showCopied();
+      } else {
+        status.textContent = 'Selected feed URL. Press Ctrl+C or Cmd+C to copy.';
+      }
+    } catch (err) {
+      status.textContent = 'Selected feed URL. Press Ctrl+C or Cmd+C to copy.';
+    }
+  }
+
+  btn.addEventListener('click', function() {
+    var url = input.value;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(showCopied, fallbackCopy);
+    } else {
+      fallbackCopy();
+    }
+  });
+
+  input.addEventListener('click', function() {
+    this.select();
+  });
+})();
+</script>

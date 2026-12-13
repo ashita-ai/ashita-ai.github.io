@@ -4,7 +4,7 @@ title: "Catching Up to Riemann"
 seo_title: "Catching Up to Riemann: AI Formal Proofs & Comprehension"
 date: 2026-12-09
 category: "architecture"
-description: "Machines now outrun human comprehension on checkable proofs, turning Riemann's six pages into 17 million lines of Lean. Here is how to stay awake."
+description: "Riemann's six pages came back as 17 million lines of Lean nobody has read. Staying technically awake when machines outrun you takes deliberate friction."
 series: "second-place"
 tags: [comprehension, agents, attention, architecture]
 image:

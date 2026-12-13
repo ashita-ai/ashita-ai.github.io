@@ -4,7 +4,7 @@ title: "Reversibility as Default"
 seo_title: "Reversibility as Default: Safe Rollback for AI Systems"
 date: 2026-04-14
 category: "properties-series"
-description: "Delaying Challenger was reversible while launching was not, and Three Mile Island worsened without state visibility. Make reversibility default."
+description: "Delaying Challenger was reversible; launching was not. When systems act faster than humans can inspect them, reversibility has to be the default."
 series: "the-properties-that-survive"
 tags: [reversibility, architecture, production]
 image:

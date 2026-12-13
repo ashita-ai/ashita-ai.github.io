@@ -4,7 +4,7 @@ title: "Confidence Is Not a Signal"
 seo_title: "Confidence Is Not a Signal: Calibrating AI Agent Scores"
 date: 2026-06-18
 category: "architecture"
-description: "Stated certainty misled juries and now gets wired into AI workflows. Here is when confidence actually carries signal and how uncalibrated fleets fail."
+description: "Stated certainty misled juries and now gets wired into agent fleets. Across 2,804 logged decisions, confidence clustered near 0.80 across tasks."
 tags: [evals, agents, review]
 image:
   path: /assets/images/og/blog-confidence-is-not-a-signal.png

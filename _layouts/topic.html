@@ -1,0 +1,189 @@
+---
+layout: default
+---
+
+{% assign essay_count = 0 %}
+{% for section in page.sections %}
+  {% for post_url in section.posts %}
+    {% assign found_post = site.posts | where: "url", post_url | first %}
+    {% if found_post %}
+      {% assign essay_count = essay_count | plus: 1 %}
+    {% endif %}
+  {% endfor %}
+{% endfor %}
+{% assign guide_count = page.guides | size %}
+{% assign project_count = page.projects | size %}
+
+<article class="topic-hub">
+  <header class="page-header">
+    <nav class="topic-breadcrumb" aria-label="Breadcrumb">
+      <a href="{{ '/' | relative_url }}">Home</a>
+      <span aria-hidden="true">/</span>
+      <a href="{{ '/topics/' | relative_url }}">Topics</a>
+    </nav>
+    <h1>{{ page.title }}</h1>
+    {% if page.description and page.description != "" %}
+    <p class="post-deck">{{ page.description }}</p>
+    {% endif %}
+    <p class="topic-summary-meta">
+      {{ essay_count }} {% if essay_count == 1 %}essay{% else %}essays{% endif %}
+      {% if guide_count > 0 %} &middot; {{ guide_count }} interactive {% if guide_count == 1 %}guide{% else %}guides{% endif %}{% endif %}
+      {% if project_count > 0 %} &middot; {{ project_count }} open source {% if project_count == 1 %}tool{% else %}tools{% endif %}{% endif %}
+    </p>
+  </header>
+
+  <div class="topic-intro">
+    {{ content }}
+  </div>
+
+  {% if page.sections.size > 0 %}
+  <div class="topic-reading-paths">
+    {% for section in page.sections %}
+    <section class="home-section topic-section">
+      <h2>{{ section.title }}</h2>
+      {% if section.intro and section.intro != "" %}
+      <p class="home-section-intro">{{ section.intro }}</p>
+      {% endif %}
+      <ol class="topic-post-list">
+        {% for post_url in section.posts %}
+          {% assign post = site.posts | where: "url", post_url | first %}
+          {% if post %}
+            {% assign words = post.content | number_of_words %}
+            {% assign mins = words | plus: 110 | divided_by: 220 %}
+            {% if mins < 1 %}{% assign mins = 1 %}{% endif %}
+          <li class="home-post-item">
+            <div class="home-post-row">
+              <a href="{{ post.url | relative_url }}" class="home-post-title">{{ post.title }}</a>
+              <span class="post-date">
+                <time datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: "%b %d, %Y" }}</time> &middot; {{ mins }} min read
+              </span>
+            </div>
+            {% if post.description and post.description != "" %}
+            <p class="home-post-desc">{{ post.description }}</p>
+            {% endif %}
+          </li>
+          {% endif %}
+        {% endfor %}
+      </ol>
+    </section>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if page.guides.size > 0 %}
+  <section class="home-section topic-section" aria-label="Interactive models">
+    <div class="home-section-header">
+      <h2>Interactive Models (<em>By the Numbers</em>)</h2>
+      <a href="{{ '/by-the-numbers/' | relative_url }}" class="section-link">All {{ site.data.by_the_numbers.size }} guides &rarr;</a>
+    </div>
+    <p class="home-section-intro">Working browser models to test the underlying arithmetic behind these essays.</p>
+    <div class="guide-grid">
+      {% for g in page.guides %}
+        {% assign guide = site.data.by_the_numbers | where: "slug", g.slug | first %}
+        {% if guide %}
+        <a href="{{ '/by-the-numbers/' | append: guide.slug | append: '/' | relative_url }}" class="guide-card">
+          <span class="guide-card-meta">{{ guide.topic }} &middot; {{ guide.experiment_count }} experiments</span>
+          <span class="guide-card-title">{{ guide.title }} &rarr;</span>
+          <span class="guide-card-desc">{{ g.note | default: guide.description }}</span>
+        </a>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if page.projects.size > 0 %}
+  <section class="home-section topic-section" aria-label="Open source tools">
+    <div class="home-section-header">
+      <h2>Open Source Tools</h2>
+      <a href="{{ '/projects/' | relative_url }}" class="section-link">All projects &rarr;</a>
+    </div>
+    <div class="home-projects-grid">
+      {% for proj_slug in page.projects %}
+        {% assign proj_url = '/projects/' | append: proj_slug | append: '/' %}
+        {% assign proj = site.projects | where: "url", proj_url | first %}
+        {% if proj %}
+        <a href="{{ proj.url | relative_url }}" class="home-project-card">
+          <span class="series-card-eyebrow">Open Source</span>
+          <span class="home-project-title">{{ proj.title }} &rarr;</span>
+          <span class="home-project-desc">{{ proj.description }}</span>
+        </a>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% assign other_topics = site.topics | sort: "order" %}
+  <section class="home-section home-section-last topic-more" aria-label="Other topic hubs">
+    <h2>More Topic Hubs</h2>
+    <div class="series-strip topic-other-grid">
+      {% for t in other_topics %}
+        {% unless t.url == page.url %}
+        <a href="{{ t.url | relative_url }}" class="series-card">
+          <span class="series-card-eyebrow">Topic Hub</span>
+          <span class="series-card-title">{{ t.title }} &rarr;</span>
+          <span class="series-card-desc">{{ t.description }}</span>
+        </a>
+        {% endunless %}
+      {% endfor %}
+    </div>
+  </section>
+
+  <nav class="post-subscribe-bar" aria-label="Continue reading">
+    <span class="subscribe-label">Keep reading</span>
+    <ul class="subscribe-links">
+      <li><a href="{{ '/topics/' | relative_url }}">All topics</a></li>
+      <li><a href="{{ '/blog/' | relative_url }}">All essays</a></li>
+      <li><a href="{{ '/by-the-numbers/' | relative_url }}">By the Numbers</a></li>
+      <li><a href="{{ '/follow/' | relative_url }}">Follow</a></li>
+    </ul>
+  </nav>
+</article>
+
+<style>
+.topic-breadcrumb {
+  font-family: var(--font-mono);
+  font-size: 0.78125rem;
+  color: var(--color-gray);
+  margin-bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.topic-breadcrumb a {
+  color: var(--color-gray);
+}
+
+.topic-breadcrumb a:hover {
+  color: var(--color-accent);
+}
+
+.topic-summary-meta {
+  font-family: var(--font-mono);
+  font-size: 0.78125rem;
+  color: var(--color-gray);
+  margin: 0.85rem 0 0 0;
+}
+
+.topic-intro {
+  margin-bottom: 2.25rem;
+  padding-bottom: 1.75rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.topic-intro p:last-child {
+  margin-bottom: 0;
+}
+
+.topic-post-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.topic-other-grid {
+  margin-top: 1rem;
+}
+</style>

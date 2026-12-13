@@ -14,7 +14,7 @@ image:
 related_guides:
   - slug: postgres
     title: "Postgres by the Numbers"
-    prompt: "Explore Postgres page layout, HOT updates, vacuum pruning, and copy-on-write branch storage."
+    prompt: "Inspect Postgres 8 KiB pages, HOT updates, vacuum pruning, and copy-on-write branch storage."
 ---
 
 *Promoting a data branch onto a production that has moved on is not a merge. It is triage. Every mismatch is either an address that drifted, which a system can relocate on its own, or a meaning that changed, which it must hand to a human. Telling those apart is the whole problem; `patch` has been drawing that line since 1985, and a database promote still has to.*

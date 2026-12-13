@@ -4,7 +4,7 @@ title: "What We Called Pattern Matching"
 seo_title: "What We Called Pattern Matching: AI Verification Limits"
 date: 2026-12-05
 category: "architecture"
-description: "Both brains and LLMs are pattern machines with real limits. Wherever answers can be checked, humans are already in second place as that territory grows."
+description: "Both brains and LLMs are pattern machines. Wherever answers can be checked, humans are already in second place, and the checkable territory keeps growing."
 series: "second-place"
 tags: [agents, comprehension, evals, architecture]
 image:

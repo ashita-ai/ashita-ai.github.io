@@ -18,7 +18,7 @@ related_guides:
     prompt: "Compute zeta zeros, inspect the 2026 Lean proof checks, and compare proof size with verification time."
   - slug: cryptography
     title: "Cryptography by the Numbers"
-    prompt: "Compare elliptic curves, lattice bases, quantum costs, and post-quantum TLS certificate sizes."
+    prompt: "Compare elliptic-curve margins, lattice bases, and what shorter cryptanalysis timelines do to TLS."
 ---
 
 In October I wrote that [my attention had moved upstream](/blog/all-the-attention-in-the-world/). First I read diffs. Then I read summaries. Then I wrote rules. Then I approved designs.

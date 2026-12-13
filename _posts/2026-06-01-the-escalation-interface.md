@@ -4,7 +4,7 @@ title: "The Escalation Interface"
 seo_title: "The Escalation Interface: Honest Alerts for AI Agents"
 date: 2026-06-01
 category: "architecture"
-description: "FirstEnergy's alarm processor froze in 2003 and silence looked like calm before fifty million lost power. Here is what an honest agent signal needs."
+description: "FirstEnergy's alarm processor froze in 2003, turning silence into a lie before fifty million lost power. An honest escalation interface never fails quiet."
 tags: [attention, agents, production]
 image:
   path: /assets/images/og/blog-the-escalation-interface.png
@@ -14,7 +14,7 @@ image:
 related_guides:
   - slug: the-grid
     title: "The Grid by the Numbers"
-    prompt: "Trip a power plant, watch grid frequency drop, and explore how cascading network failures propagate."
+    prompt: "Trip a power plant, watch grid frequency drop, and trace how a local fault turns into a cascade."
 ---
 
 At 14:14 EDT on August 14, 2003, the alarm and event processor in FirstEnergy's Akron control center stopped processing alarms. The XA21 Energy Management System, built by General Electric, had hit a race condition that caused the alarm subsystem to hang in a way that did not propagate to the operator console. (GE's own post-incident code audit, not the Task Force report, identified the race condition.) No alarms were declared. The display was calm. The [U.S.–Canada Power System Outage Task Force](https://www.energy.gov/sites/default/files/oeprod/DocumentsandMedia/BlackoutFinal-Web.pdf), reporting eight months later, would spend most of a chapter on what happened in the next two hours.

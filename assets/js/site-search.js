@@ -12,8 +12,8 @@
   var resultsEl = document.getElementById('site-search-results');
   var chipBtns = Array.prototype.slice.call(document.querySelectorAll('.search-chip'));
 
-  var VALID_TYPES = { all: true, posts: true, guides: true, projects: true };
-  var BASE_LABELS = { all: 'All', posts: 'Essays', guides: 'By the Numbers', projects: 'Projects' };
+  var VALID_TYPES = { all: true, posts: true, guides: true, projects: true, topics: true };
+  var BASE_LABELS = { all: 'All', posts: 'Essays', guides: 'By the Numbers', projects: 'Projects', topics: 'Topics' };
 
   var params = new URLSearchParams(window.location.search);
   var initialType = params.get('type') || 'all';
@@ -190,6 +190,37 @@
     };
   }
 
+  function scoreTopic(topic, phrase, tokens) {
+    var title = (topic.title || '').toLowerCase();
+    var desc = (topic.description || '').toLowerCase();
+    var excerpt = (topic.excerpt || '').toLowerCase();
+    var combined = title + ' ' + desc + ' ' + excerpt;
+
+    for (var i = 0; i < tokens.length; i++) {
+      if (combined.indexOf(tokens[i]) === -1) return null;
+    }
+
+    var score = 0;
+    if (title === phrase) score += 130;
+    else if (title.indexOf(phrase) !== -1) score += 80;
+    if (desc.indexOf(phrase) !== -1) score += 35;
+
+    var matchedOnlyExcerpt = true;
+    tokens.forEach(function(tok) {
+      if (title.indexOf(tok) !== -1) { score += 35; matchedOnlyExcerpt = false; }
+      if (desc.indexOf(tok) !== -1) { score += 18; matchedOnlyExcerpt = false; }
+      if (excerpt.indexOf(tok) !== -1) { score += 8; }
+    });
+
+    return {
+      kind: 'topics',
+      score: score,
+      date: '',
+      item: topic,
+      showExcerpt: matchedOnlyExcerpt
+    };
+  }
+
   function scoreProject(project, phrase, tokens) {
     var title = (project.title || '').toLowerCase();
     var desc = (project.description || '').toLowerCase();
@@ -286,6 +317,27 @@
       );
     }
 
+    if (res.kind === 'topics') {
+      var topicDesc = item.description ? highlight(item.description, tokens) : '';
+      var topicSnippet = '';
+      if (res.showExcerpt && item.excerpt) {
+        var tSnip = snippetFor(item.excerpt, tokens);
+        if (tSnip) {
+          topicSnippet = '<p class="search-result-snippet">' + highlight(tSnip, tokens) + '</p>';
+        }
+      }
+      return (
+        '<article class="search-result search-result-topic">' +
+          '<div class="search-result-meta">' +
+            '<span class="search-result-type">Topic Hub</span>' +
+          '</div>' +
+          '<h2 class="search-result-title"><a href="' + escapeHtml(item.url) + '">' + highlight(item.title, tokens) + '</a></h2>' +
+          (topicDesc ? '<p class="search-result-desc">' + topicDesc + '</p>' : '') +
+          topicSnippet +
+        '</article>'
+      );
+    }
+
     return (
       '<article class="search-result">' +
         '<div class="search-result-meta">' +
@@ -321,7 +373,8 @@
 
     if (!state.q) {
       updateFilterButtons(null);
-      statusEl.textContent = state.data.posts.length + ' essays · ' + state.data.guides.length + ' guides (' + totalExp + ' experiments) · ' + state.data.projects.length + ' projects indexed.';
+      var topicSummary = state.data.topics.length ? state.data.topics.length + ' topic hubs · ' : '';
+      statusEl.textContent = state.data.posts.length + ' essays · ' + state.data.guides.length + ' guides (' + totalExp + ' experiments) · ' + topicSummary + state.data.projects.length + ' projects indexed.';
       suggestionsEl.hidden = false;
       resultsEl.innerHTML = '';
       return;
@@ -331,10 +384,15 @@
     var phrase = state.q.toLowerCase();
     var tokens = tokenize(state.q);
 
+    var topicMatches = [];
     var postMatches = [];
     var guideMatches = [];
     var projectMatches = [];
 
+    state.data.topics.forEach(function(t) {
+      var m = scoreTopic(t, phrase, tokens);
+      if (m) topicMatches.push(m);
+    });
     state.data.posts.forEach(function(p) {
       var m = scorePost(p, phrase, tokens);
       if (m) postMatches.push(m);
@@ -349,7 +407,8 @@
     });
 
     var counts = {
-      all: postMatches.length + guideMatches.length + projectMatches.length,
+      all: topicMatches.length + postMatches.length + guideMatches.length + projectMatches.length,
+      topics: topicMatches.length,
       posts: postMatches.length,
       guides: guideMatches.length,
       projects: projectMatches.length
@@ -357,10 +416,11 @@
     updateFilterButtons(counts);
 
     var pool;
-    if (state.type === 'posts') pool = postMatches;
+    if (state.type === 'topics') pool = topicMatches;
+    else if (state.type === 'posts') pool = postMatches;
     else if (state.type === 'guides') pool = guideMatches;
     else if (state.type === 'projects') pool = projectMatches;
-    else pool = postMatches.concat(guideMatches, projectMatches);
+    else pool = topicMatches.concat(postMatches, guideMatches, projectMatches);
 
     pool.sort(function(a, b) {
       if (b.score !== a.score) return b.score - a.score;
@@ -439,6 +499,7 @@
     })
     .then(function(json) {
       state.data = {
+        topics: json.topics || [],
         posts: json.posts || [],
         guides: json.guides || [],
         projects: json.projects || []

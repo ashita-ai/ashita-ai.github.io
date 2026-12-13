@@ -4,7 +4,7 @@ title: "The Trust Gap"
 seo_title: "The Trust Gap: Why Developers Distrust AI-Generated Code"
 date: 2026-01-27
 category: "economics"
-description: "Ninety percent of developers use AI at work, yet thirty percent distrust the code they ship. Closing that gap takes verification infrastructure."
+description: "90% of developers use AI at work, yet 30% distrust the code they ship. After a decade of AI-washing, closing that gap takes verification, not messaging."
 tags: [agents, economics, comprehension]
 image:
   path: /assets/images/og/blog-the-trust-gap.png

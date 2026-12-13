@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "Three Debts You Already Have"
-seo_title: "Three Debts You Already Have: Technical, Comprehension, Decision"
+seo_title: "Three Debts You Already Have: Technical & Comprehension Debt"
 date: 2026-02-17
 category: "data-infrastructure"
 description: "Teams track technical debt while ignoring comprehension debt in opaque code and decision debt on unvalidated roadmaps that sink projects."

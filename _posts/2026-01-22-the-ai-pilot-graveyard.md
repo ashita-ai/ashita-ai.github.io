@@ -4,7 +4,7 @@ title: "The AI Pilot Graveyard"
 seo_title: "The AI Pilot Graveyard: Why Enterprise AI Pilots Fail"
 date: 2026-01-22
 category: "ai-failures"
-description: "Enterprise AI pilots fail because isolated demos with friendly users hide real edge cases. Winning teams skip pilots and ship narrow with rollback."
+description: "Enterprise AI pilots fail because friendly demos hide real edge cases and stall without a ship date. Teams that reach production start narrow with rollback."
 tags: [production, economics, data]
 image:
   path: /assets/images/og/blog-the-ai-pilot-graveyard.png

@@ -1,0 +1,190 @@
+---
+layout: default
+title: Topics
+permalink: /topics/
+description: "Topic-by-topic reading paths across Ashita AI essays, By the Numbers field guides, and open source tools."
+image:
+  path: /assets/images/og/default.png
+  width: 1200
+  height: 630
+  alt: "Ashita AI Topics"
+---
+
+{% assign sorted_topics = site.topics | sort: "order" %}
+{% assign pts_posts = site.posts | where: "series", "the-properties-that-survive" | sort: "date" %}
+{% assign sp_posts = site.posts | where: "series", "second-place" | sort: "date" %}
+
+<div class="topics-page">
+  <header class="page-header">
+    <h1>Topics</h1>
+    <p class="post-deck">Essays, <em>By the Numbers</em> models, and open source tools grouped by problem rather than publish date.</p>
+  </header>
+
+  <section class="home-section" aria-label="Topic hubs">
+    <h2>Reading Paths</h2>
+    <p class="home-section-intro">Start here if you want a guided sequence instead of reading the archive in reverse chronological order.</p>
+
+    <div class="topics-grid">
+      {% for topic in sorted_topics %}
+        {% assign essay_count = 0 %}
+        {% for section in topic.sections %}
+          {% for post_url in section.posts %}
+            {% assign found_post = site.posts | where: "url", post_url | first %}
+            {% if found_post %}
+              {% assign essay_count = essay_count | plus: 1 %}
+            {% endif %}
+          {% endfor %}
+        {% endfor %}
+        {% assign guide_count = topic.guides | size %}
+        {% assign project_count = topic.projects | size %}
+
+        <a href="{{ topic.url | relative_url }}" class="topic-card">
+          <span class="series-card-eyebrow">
+            {{ essay_count }} {% if essay_count == 1 %}essay{% else %}essays{% endif %}
+            {% if guide_count > 0 %} &middot; {{ guide_count }} {% if guide_count == 1 %}guide{% else %}guides{% endif %}{% endif %}
+            {% if project_count > 0 %} &middot; {{ project_count }} {% if project_count == 1 %}tool{% else %}tools{% endif %}{% endif %}
+          </span>
+          <h3 class="topic-card-title">{{ topic.title }}</h3>
+          <p class="topic-card-desc">{{ topic.description }}</p>
+          <span class="topic-card-cta">Open reading path &rarr;</span>
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="home-section home-section-last" aria-label="Chronological essay series">
+    <h2>Chronological Series</h2>
+    <p class="home-section-intro">Two multi-part sequences designed to be read in order from start to finish.</p>
+
+    <div class="topics-series-list">
+      <div class="topic-series-box">
+        <div class="home-section-header">
+          <div>
+            <span class="series-card-eyebrow">Series &middot; {{ pts_posts.size }} parts</span>
+            <h3 class="topic-series-title">The Properties That Survive</h3>
+          </div>
+          {% if pts_posts.size > 0 %}
+          <a href="{{ pts_posts.first.url | relative_url }}" class="section-link">Start at part 1 &rarr;</a>
+          {% endif %}
+        </div>
+        <p class="topic-series-desc">Structural data properties that outlast model shifts: ground truth, provenance, contracts, reversibility, and database branching.</p>
+        <ol class="series-list topic-series-ol">
+          {% for post in pts_posts %}
+          <li><a href="{{ post.url | relative_url }}">{{ post.title }}</a></li>
+          {% endfor %}
+        </ol>
+      </div>
+
+      <div class="topic-series-box">
+        <div class="home-section-header">
+          <div>
+            <span class="series-card-eyebrow">Series &middot; {{ sp_posts.size }} parts</span>
+            <h3 class="topic-series-title">Second Place</h3>
+          </div>
+          {% if sp_posts.size > 0 %}
+          <a href="{{ sp_posts.first.url | relative_url }}" class="section-link">Start at part 1 &rarr;</a>
+          {% endif %}
+        </div>
+        <p class="topic-series-desc">What changes when the system you supervise stops being the junior in the room, from checkable proofs to bonded experts and context-switch cost.</p>
+        <ol class="series-list topic-series-ol">
+          {% for post in sp_posts %}
+          <li><a href="{{ post.url | relative_url }}">{{ post.title }}</a></li>
+          {% endfor %}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <nav class="post-subscribe-bar" aria-label="Browse the archive">
+    <span class="subscribe-label">Browse everything</span>
+    <ul class="subscribe-links">
+      <li><a href="{{ '/blog/' | relative_url }}">All essays</a></li>
+      <li><a href="{{ '/by-the-numbers/' | relative_url }}">By the Numbers</a></li>
+      <li><a href="{{ '/projects/' | relative_url }}">Projects</a></li>
+      <li><a href="{{ '/search/' | relative_url }}">Search</a></li>
+    </ul>
+  </nav>
+</div>
+
+<style>
+.topics-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.topic-card {
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem 1.35rem;
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.15s;
+}
+
+.topic-card:hover {
+  border-color: var(--color-accent);
+}
+
+.topic-card-title {
+  font-family: var(--font-mono);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: var(--color-black);
+  margin: 0 0 0.45rem 0;
+}
+
+.topic-card:hover .topic-card-title {
+  color: var(--color-accent);
+}
+
+.topic-card-desc {
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--color-gray);
+  margin: 0 0 0.85rem 0;
+}
+
+.topic-card-cta {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-accent);
+}
+
+.topics-series-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.topic-series-box {
+  padding: 1.25rem 1.35rem;
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+}
+
+.topic-series-box .home-section-header {
+  margin-bottom: 0.5rem;
+}
+
+.topic-series-title {
+  font-size: 1.0625rem;
+  margin: 0.2rem 0 0 0;
+}
+
+.topic-series-desc {
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--color-gray);
+  margin: 0 0 0.85rem 0;
+}
+
+.topic-series-ol {
+  margin-bottom: 0;
+}
+</style>
