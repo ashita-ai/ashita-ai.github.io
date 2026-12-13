@@ -3,10 +3,37 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+  (function() {
+    try {
+      var d = document.documentElement;
+      var raw = localStorage.getItem('ashita-prefs');
+      var prefs = raw ? JSON.parse(raw) : {};
+      var theme = prefs.theme || '';
+      if (!theme && window.matchMedia && window.matchMedia('(prefers-contrast: more)').matches) {
+        theme = 'high-contrast';
+      }
+      if (theme) d.setAttribute('data-theme', theme);
+      var size = prefs.textSize || prefs.text_size || '';
+      if (size) d.setAttribute('data-text-size', size);
+      if (prefs.dyslexia) {
+        d.setAttribute('data-dyslexia', 'on');
+        if (!document.getElementById('ashita-dyslexia-font')) {
+          var l = document.createElement('link');
+          l.id = 'ashita-dyslexia-font';
+          l.rel = 'stylesheet';
+          l.href = 'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&display=swap';
+          document.head.appendChild(l);
+        }
+      }
+    } catch (e) {}
+  })();
+  </script>
   <title>{% if page.seo_title %}{{ page.seo_title | escape }} | {{ site.title | escape }}{% elsif page.title and page.url != "/" %}{{ page.title | escape }} | {{ site.title | escape }}{% else %}{{ site.title | escape }} | {{ site.description | escape }}{% endif %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ '/assets/css/chrome.css' | relative_url }}">
   <link rel="stylesheet" href="{{ '/assets/css/main.css' | relative_url }}">
   <link rel="icon" type="image/x-icon" href="{{ '/assets/images/favicon.ico' | relative_url }}">
   <link rel="apple-touch-icon" href="{{ '/assets/images/apple-touch-icon.png' | relative_url }}">
@@ -38,5 +65,6 @@
     }
   });
   </script>
+  <script src="{{ '/assets/js/reading-prefs.js' | relative_url }}" defer></script>
 </body>
 </html>
