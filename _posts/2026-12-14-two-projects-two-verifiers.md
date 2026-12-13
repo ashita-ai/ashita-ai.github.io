@@ -1,15 +1,26 @@
 ---
 layout: post
 title: "Two Projects, Two Verifiers"
+seo_title: "Two Projects, Two Verifiers: AI Creation vs Verification"
 date: 2026-12-14
 category: "building-with-agents"
-description: "An album where AI writes and revises MIDI parts while my ear judges every bounce, and 36 interactive field guides where I own the method yet had to engineer an external verification pipeline. Creation got cheap. Verification did not."
+description: "An album judged by ear and 36 field guides audited in code. Creation got cheap overnight; only an external verifier keeps fluent errors out."
 tags: [agents, verification, provenance, creativity]
 image:
   path: /assets/images/og/blog-two-projects-two-verifiers.png
   width: 1200
   height: 630
   alt: "Two Projects, Two Verifiers"
+related_guides:
+  - slug: midi
+    title: "MIDI by the Numbers"
+    prompt: "Hear a six-note chord smear across 3.2 ms on a 3,125 B/s wire, and try the 10x slow-play model."
+  - slug: data
+    title: "Data by the Numbers"
+    prompt: "Compare $240.05 vs. $0.49 S3 GET bills on the same 10 GB and test compaction payback."
+  - slug: game-theory
+    title: "Game Theory by the Numbers"
+    prompt: "Play round 99 of RAND's 1950 experiment and test the Grim Trigger vs. Tit for Tat thresholds."
 ---
 
 I have been working on two projects that sit at exact opposite ends of collaborating with AI, and working on both at once stopped me from treating "AI collaboration" as a single question.
