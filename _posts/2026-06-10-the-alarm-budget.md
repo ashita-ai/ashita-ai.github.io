@@ -1,7 +1,10 @@
 ---
 last_modified_at: 2026-12-13
+correction_summary: "I counted 274 alerts as confirmed conflicts. I don’t know how many were real."
 correction: "The 274 entries were detector flags. I treated them as confirmed conflicts and overstated how well the severity score ranked them. The August audit tested a separate sample."
 layout: post
+follow_up: /blog/the-detector-that-said-yes/
+follow_up_note: "In a separate August audit, I found that the detector had flagged 2,711 of the 2,772 pairs it scored."
 title: "The Alarm Budget"
 seo_title: "The Alarm Budget: Preventing Alert Fatigue in AI Agents"
 date: 2026-06-10
@@ -100,5 +103,3 @@ The budget then has to push back on the producer, just as pager budgets and the 
 The two operators at Milford Haven were not incompetent. They faced 275 claims on their attention in eleven minutes, behind displays that hid the plant's state, and fell back on the mental picture they already held, which said the unit could keep running. The guidance from their worst morning is unusual because of where it points. It does not say *make the plant safer*. It states that the receiver has finite capacity, writes that capacity down as a number, and makes everything upstream answerable to it.
 
 The first question I’d ask about those 274 entries now is how many belonged in the queue at all. Only then would I ask which five to read before breakfast.
-
-*What happened next.* In August I finally checked [what was filling the queue](/blog/the-detector-that-said-yes/). The old detector had flagged 2,711 of 2,772 pairs.

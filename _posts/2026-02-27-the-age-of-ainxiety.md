@@ -1,7 +1,10 @@
 ---
 layout: post
-last_modified_at: 2026-12-13
-correction: "I mislabeled the gap between two survey answers as a psychological effect. The questions covered different outcomes and populations."
+last_modified_at: 2026-12-14
+correction: "I inferred that developers shipped code they distrusted. The survey figures I cited cannot tell us that."
+earlier_corrections:
+  - date: 2026-12-13
+    note: "I mislabeled the gap between two survey answers as a psychological effect. The questions covered different outcomes and populations."
 title: "The Age of A(I)nxiety"
 seo_title: "The Age of A(I)nxiety: AI Layoffs and Junior Engineering"
 date: 2026-02-27
@@ -47,9 +50,9 @@ The executives making these decisions and the workers living with them are exper
 
 BCG and Columbia Business School [surveyed 1,400 U.S.-based employees](https://hbr.org/2025/11/leaders-assume-employees-are-excited-about-ai-theyre-wrong) in November 2025 and found that 76% of executives believe their employees feel enthusiastic about AI adoption. Only 31% of individual contributors actually feel that way. Executives are more than twice as optimistic as the people they lead.
 
-The behavioral paradox runs deepest among workers most native to AI tools. [Forty-seven percent of Gen Z workers](https://hrexecutive.com/why-gen-z-hides-their-ai-use-the-anxiety-behind-adoption/) conceal their AI use from colleagues out of fear of judgment. The same generation that says AI [makes people lazier and less smart](https://fortune.com/2026/01/30/gen-z-believes-ai-making-colleagues-dumb-and-lazy-critical-thinking-wharton-led-survey/) (79% and 62% respectively) uses it daily and hides that it does. They are performing both halves of the contradiction simultaneously.
+[Some younger workers say they hide their AI use](https://hrexecutive.com/why-gen-z-hides-their-ai-use-the-anxiety-behind-adoption/). I’d want to ask what they expected to happen if a manager found out.
 
-This is what [the DORA data looked like from the developer side](/blog/the-trust-gap/): 30% of developers actively distrust the AI they are shipping, and yet it ships. The distrust does not stop the deployment. The anxiety does not stop the adoption. The coercion is structural.
+I caught myself filling in the blanks when I read [the DORA survey](/blog/the-trust-gap/). I pictured a developer shipping code they distrusted. The same answers could have come from someone who tried an assistant, read the patch and threw it away. A hiring manager counting both people as AI users still has to decide whether the team can get by with one fewer opening.
 
 ## The historical reflex
 

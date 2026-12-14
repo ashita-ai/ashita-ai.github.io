@@ -1,7 +1,8 @@
 ---
 last_modified_at: 2026-12-13
-correction: "The July follow-up revises my prescription for paid review time after a canary caught a failure the review missed."
 layout: post
+follow_up: /blog/review-was-never-the-gate/
+follow_up_note: "A canary caught a failure that review missed. I changed what I wanted that review time to buy."
 title: "The Cost of Doubt"
 seo_title: "The Cost of Doubt: Human Code Review in the AI Era"
 date: 2026-05-12
@@ -14,8 +15,6 @@ image:
   height: 630
   alt: "The Cost of Doubt"
 ---
-
-*July follow-up. I still want teams to budget reviewer time. After a canary caught a failure review missed, I [changed what I’d spend that time on](/blog/review-was-never-the-gate/).*
 
 On March 6, 1665, Henry Oldenburg published the first issue of *Philosophical Transactions of the Royal Society*. He was the Society's first Secretary; the journal was the second of its kind in the world and is the longest-running scientific journal still publishing today. Oldenburg did not write the papers that appeared in it. His job was to read them, decide which were worth publishing, and steward the process by which the Society's Council vetted the work before it went to print.
 
@@ -68,5 +67,3 @@ Whether bot review changes the answer. At a hypothetical limit, a bot reviewer t
 In 1665, the Royal Society's Council vetted manuscripts before publication because someone had to. The Society was small, the work was small, the people doing the doubting were the same people who had something at stake in the canon. By the 1830s that arrangement could no longer hold; the volume had outgrown what the Council could absorb, and named referees formally took on the job for the first time. Software is at a structurally similar moment, on a much faster clock. Generation got cheap. Verification did not. The cost of doubt is now visible.
 
 Acceptance and doubt are different in kind. A producer cannot doubt their own work the way a reviewer can. The institution that wants both has to pay both. The institutions that have lasted — journals, standards bodies, peer-reviewed software ecosystems — have all paid this cost, sometimes badly, sometimes well, but always. The institutions that have not paid it have produced canons that contained things they should not have. The price of acceptance is doubt, paid out of someone's time, and there is no era in which it has been free. Ours is the era when it stopped being hidden.
-
-*What happened next.* [In July a canary caught a failure that review missed](/blog/review-was-never-the-gate/). I changed what I wanted that review time to buy.

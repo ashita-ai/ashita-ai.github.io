@@ -1,6 +1,7 @@
 ---
 layout: post
 last_modified_at: 2026-12-13
+correction_summary: "I described an entire report as fabricated. The errors concerned citations."
 correction: "I misidentified Deloitte’s Australian assurance review and described the entire report as fabricated. The corrections concerned citations. I also mistook workplace AI use for deploying untrusted code."
 title: "The Cost of Being Wrong"
 seo_title: "The Cost of Being Wrong: Silent AI Failures in Production"

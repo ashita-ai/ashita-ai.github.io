@@ -1,5 +1,7 @@
 ---
 layout: post
+follow_up: /blog/the-supervisor-was-supposed-to-be-smarter/
+follow_up_note: "I assumed I could catch up with the work I was supervising. What if I could only check the result?"
 last_modified_at: 2026-12-13
 correction: "I described benchmark failure rates as production rates. The study analyzed task traces from different systems and tasks."
 previous_date: 2025-12-19
@@ -21,8 +23,6 @@ related_guides:
     title: "Consensus by the Numbers"
     prompt: "Test fencing tokens, replicated logs, and quorum rules that bound distributed failure cascades."
 ---
-
-*Update (December 2026): Eleven months later, I revisited the core assumption of this post after formal verifiers and stronger models inverted the supervisor relationship in [The Supervisor Was Supposed to Be Smarter](/blog/the-supervisor-was-supposed-to-be-smarter/).*
 
 Researchers looking at [multi-agent systems on benchmark tasks](https://arxiv.org/abs/2503.13657) found failures in how agents divided the work, communicated and checked the result. Their traces tell us what went wrong on those tasks. I can’t turn them into odds for your production system.
 

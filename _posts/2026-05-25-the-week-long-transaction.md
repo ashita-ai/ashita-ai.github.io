@@ -2,6 +2,8 @@
 last_modified_at: 2026-12-13
 correction: "I described an Iceberg fork’s prototype as shipped functionality and conflated remapping a delete with reconciling two layouts. I also separated design questions from product commitments."
 layout: post
+follow_up: /blog/promote-the-work-not-the-bytes/
+follow_up_note: "What if we rerun the query on fresh data? A refund makes the answer depend on what the reviewer approved."
 title: "The Week-Long Transaction"
 seo_title: "The Week-Long Transaction: Long-Lived Database Branches"
 date: 2026-05-25
@@ -20,8 +22,6 @@ related_guides:
 ---
 
 *I’m CTO at [Ardent](https://tryardent.com). This essay explores a design question. For current product capabilities, see Ardent’s documentation.*
-
-*Update (August 2026): Three months after writing this open-problems sketch, I published the design direction that came out of it in [Promote the Work, Not the Bytes](/blog/promote-the-work-not-the-bytes/).*
 
 Four weeks ago, Alice forked the production database to investigate something. Over those weeks she ran hundreds of queries — *who has not ordered in 90 days, what was last quarter's revenue, how many orders are over a hundred dollars* — and made decisions on each answer. Production has been moving the whole time. Today she wants to fold her work back in. The question that has to be answered before any byte moves: which of Alice's answers are still true? Rerunning every query may be expensive, and a result alone won’t tell her which decision depended on it. The system has to know which ones matter, and check those. I do not yet know how to build that system. This post is what I have so far.
 

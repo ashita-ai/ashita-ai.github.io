@@ -1,5 +1,7 @@
 ---
 layout: post
+follow_up: /blog/the-cost-of-a-context-switch-just-dropped/
+follow_up_note: "I could pick up a thread in seconds. Staying with one problem for an hour was getting harder."
 last_modified_at: 2026-12-13
 correction: "The workload counts measured requests for my attention. They did not measure shipped code or establish how a team reviewed it. I also overstated what reversibility alone can tell us."
 title: "All the Attention in the World"

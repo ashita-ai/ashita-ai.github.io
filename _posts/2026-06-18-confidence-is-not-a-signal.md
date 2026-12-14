@@ -1,6 +1,7 @@
 ---
 layout: post
 last_modified_at: 2026-12-13
+correction_summary: "I removed a chart that presented illustrative points as weather observations."
 correction: "I removed illustrative points from a weather chart presented as observations. The study counted forecasts, not distinct days. The recorded outcomes cover only 141 decisions. I withdrew a claim that sampling multiple answers always wins. Consistent errors can survive that check."
 title: "Confidence Is Not a Signal"
 seo_title: "Confidence Is Not a Signal: Calibrating AI Agent Scores"

@@ -1,6 +1,7 @@
 ---
 layout: post
 last_modified_at: 2026-12-13
+correction_summary: "I reversed the finding in Cursor’s experiment. Separating planning from execution improved coordination."
 correction: "I reversed what worked in Cursor’s experiments. Clear planning and execution roles improved coordination. I also overlooked existing specification tools and removed an unsupported adoption estimate."
 title: "The Factory Without a Design Department"
 seo_title: "The Factory Without a Design Department: AI Agent Specs"

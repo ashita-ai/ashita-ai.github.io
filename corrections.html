@@ -2,29 +2,39 @@
 layout: page
 title: Essay corrections
 permalink: /corrections/
-description: "Changes to published essays, including earlier claims, corrected measurements and primary sources."
+description: "Changes to published essays, including corrected measurements, sources and publication dates."
 ---
-<p>These notes explain material changes to published essays. Each essay keeps its date unless the date itself was wrong. The interactive guides have their own <a href="/by-the-numbers/#corrections">corrections log</a>.</p>
-<section class="revision-note" id="withdrawal">
-  <h2>Conflict detector data</h2>
-  <time datetime="2026-12-13">December 13, 2026</time>
-  <p>I withdrew the text of 192 pairs of decisions pending a review of publication permissions. The <a href="/assets/data/conflict-detection/">data page</a> explains what readers can still reproduce.</p>
-</section>
-<section class="revision-note" id="publication-dates">
-  <h2>Eight essays dated December 2025</h2>
-  <time datetime="2026-12-13">December 13, 2026</time>
-  <p>On March 29 I <a href="https://github.com/ashita-ai/ashita-ai.github.io/commit/6a4b5e0">backdated eight January posts</a> to spread them across December. That gave readers the wrong impression about when the work was public. The dates below now use the day each essay first appeared on the main branch, in Pacific time. The exact deployment times are unknown.</p>
-  <ul>
-  {% for post in site.posts %}{% if post.previous_date %}
-    <li><a href="{{ post.url | relative_url }}">{{ post.title }}</a> moved from {{ post.previous_date | date: "%B %-d, %Y" }} to {{ post.date | date: "%B %-d, %Y" }}.</li>
-  {% endif %}{% endfor %}
-  </ul>
-</section>
+<p>Open an essay title to see what changed. The interactive guides have their own <a href="/by-the-numbers/#corrections">corrections log</a>.</p>
+
 {% assign revisions = site.posts | where_exp: "post", "post.correction != nil" | sort: "last_modified_at" | reverse %}
-{% for post in revisions %}
-<section class="revision-note" id="{{ post.slug }}">
-  <h2><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h2>
-  <time datetime="{{ post.last_modified_at | date_to_xmlschema }}">{{ post.last_modified_at | date: "%B %d, %Y" }}</time>
-  <p>{{ post.correction | escape }}</p>
-</section>
+{% assign reviews = revisions | group_by_exp: "post", "post.last_modified_at | date: '%Y-%m-%d'" %}
+{% for review in reviews %}
+  <h2><time datetime="{{ review.name }}">{{ review.name | date: "%B %-d, %Y" }}</time></h2>
+  {% if review.name == "2026-12-13" %}
+  <section class="revision-note" id="withdrawal">
+    <h3>Conflict detector data</h3>
+    <p>I withdrew the text of 192 pairs of decisions pending a review of publication permissions. The <a href="/assets/data/conflict-detection/">data page</a> explains what readers can still reproduce.</p>
+  </section>
+  <p id="publication-dates">I restored the original January 2026 dates on <a href="https://github.com/ashita-ai/ashita-ai.github.io/commit/6a4b5e0">eight essays I had backdated</a> to December 2025.</p>
+  <p id="the-cost-of-doubt">I added a <a href="/blog/review-was-never-the-gate/">follow-up to The Cost of Doubt</a> about how a failed rollout changed my approach to code review.</p>
+  {% endif %}
+  {% assign essays = review.items | sort: "title" %}
+  {% for post in essays %}
+  <details class="revision-note" id="{{ post.slug }}">
+    <summary>{{ post.title | escape }}</summary>
+    <p>{{ post.correction | escape }}</p>
+    {% for earlier in post.earlier_corrections %}
+    <p><time datetime="{{ earlier.date | date: '%F' }}">{{ earlier.date | date: "%B %-d, %Y" }}</time> &middot; {{ earlier.note | escape }}</p>
+    {% endfor %}
+    <p><a href="{{ post.url }}">Read the revised essay <span aria-hidden="true">→</span></a></p>
+  </details>
+  {% endfor %}
 {% endfor %}
+<script>
+  function showRevision() {
+    const entry = document.getElementById(location.hash.slice(1));
+    if (entry && entry.tagName === 'DETAILS') entry.open = true;
+  }
+  window.addEventListener('hashchange', showRevision);
+  showRevision();
+</script>

@@ -1,10 +1,12 @@
 ---
 layout: post
+last_modified_at: 2026-12-14
+correction: "I generalized a finding from a sample of startup postmortems to all startups. I removed the statistic."
 title: "The Attention Economy of Engineering"
 seo_title: "The Attention Economy of Engineering: AI and Product Focus"
 date: 2026-02-12
 category: "economics"
-description: "42% of startups fail because they build something nobody wants. AI amplifies the trap of polishing backend infrastructure over user value."
+description: "At a startup we built for Netflix scale. At Netflix, a few hundred rows helped executives make production decisions. Where was the engineering time worth spending?"
 tags: [attention, economics, architecture]
 image:
   path: /assets/images/og/blog-the-attention-economy-of-engineering.png
@@ -21,7 +23,7 @@ One of these showed up in the boardroom. The other showed up in an acqui-hire.
 
 ## Building for ourselves
 
-[CB Insights analyzed 101 startup post-mortems](https://www.cbinsights.com/research/report/startup-failure-reasons-top/) and found that 42% failed because they built something nobody wanted. The founders of eCrowds put it bluntly: "We spent way too much time building it for ourselves and not getting feedback from prospects."
+Suppose we made the scraper twice as fast. What could a customer do with the results that they couldn’t do yesterday?
 
 There is a name for this pattern when it happens in engineering: [resume-driven development](https://dev.to/hotfixhero/the-resume-driven-development-epidemic-building-for-your-next-job-not-the-business-4e1). Engineers choosing technologies based on what looks good on LinkedIn rather than what solves the problem. Kubernetes for five users. [Microservices maintained by two developers](/blog/technical-debt-as-strategy/). Machine learning where an if-statement would work.
 
@@ -63,8 +65,4 @@ The line between resume-driven development and legitimate technical investment i
 
 ---
 
-That startup's impressive infrastructure showed up in an acqui-hire. Less than a million dollars. The Netflix pipeline (hundreds of rows, technically boring) compounded into executive trust, better decisions, and shows that got made because the data was right.
-
-42% of startups fail because they built something nobody wanted. Not because they could not build it. Because they built the wrong thing well.
-
-Engineering attention is finite. Where you direct it determines what gets built well. What gets built well determines what decisions your company can make. And those decisions compound.
+The scraper was the harder engineering problem. The studio data had a question attached to it that I could answer. Who was going to make a different decision once the next row arrived?

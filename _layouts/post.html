@@ -9,7 +9,7 @@ layout: default
 <article class="post">
   <header class="page-header">
     <div class="post-header-meta">
-      <p class="post-meta"><time datetime="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: "%B %d, %Y" }}</time> &middot; {{ mins }} min read</p>
+      <p class="post-meta">By <a href="/about/" rel="author">{{ site.author.name }}</a> &middot; <time datetime="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: "%B %-d, %Y" }}</time> &middot; {{ mins }} min read</p>
     </div>
     <h1>{{ page.title }}</h1>
     {% if page.description and page.description != "" %}
@@ -31,17 +31,27 @@ layout: default
   </details>
   {% endif %}
 
-  {% if page.previous_date %}
-  <p class="revision-note"><a href="/corrections/#publication-dates">Date corrected</a> from {{ page.previous_date | date: "%B %-d, %Y" }} to the day this essay first appeared on the main branch.</p>
-  {% endif %}
-  {% if page.correction %}
+  {% if page.correction_summary %}
   <aside class="revision-note" aria-label="Correction">
-    <a href="/corrections/#{{ page.slug }}">Revised {{ page.last_modified_at | date: "%B %d, %Y" }}</a>. {{ page.correction | escape }}
+    <a href="/corrections/#{{ page.slug }}">Correction, {{ page.last_modified_at | date: "%B %-d, %Y" }}</a>. {{ page.correction_summary | escape }}
   </aside>
   {% endif %}
   <div class="post-content">
     {{ content }}
   </div>
+
+  {% if page.follow_up %}
+  {% assign next_essay = site.posts | where: "url", page.follow_up | first %}
+  {% if next_essay %}
+  <aside class="essay-follow-up" aria-label="Follow-up essay">
+    <strong>What happened next</strong>
+    <p>{{ page.follow_up_note | escape }} <a href="{{ next_essay.url }}">{{ next_essay.title | escape }}</a></p>
+  </aside>
+  {% endif %}
+  {% endif %}
+  {% if page.correction and page.correction_summary == nil %}
+  <p class="post-meta"><a href="/corrections/#{{ page.slug }}">Revision history</a> &middot; Updated {{ page.last_modified_at | date: "%B %-d, %Y" }}</p>
+  {% endif %}
 
   {% if page.related_guides.size > 0 %}
   <aside class="related-guides" aria-label="Interactive field guides">
@@ -101,7 +111,7 @@ layout: default
   {% endif %}
   {% endif %}
 
-  {% assign candidates = site.posts | where_exp: "p", "p.url != page.url and p.sitemap != false" %}
+  {% assign candidates = site.posts | where_exp: "p", "p.url != page.url and p.url != page.follow_up and p.sitemap != false" %}
   {% assign scored_entries = "" | split: "" %}
   {% for post in candidates %}
     {% assign score = 0 %}

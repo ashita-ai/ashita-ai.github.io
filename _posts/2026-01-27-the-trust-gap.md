@@ -1,6 +1,7 @@
 ---
 layout: post
 last_modified_at: 2026-12-13
+correction_summary: "I inferred what developers shipped from a survey about usage and trust."
 correction: "The percentages I quoted added up to 103%. I also inferred deployment behavior that the survey did not measure."
 title: "The Trust Gap"
 seo_title: "The Trust Gap: Why Developers Distrust AI-Generated Code"
