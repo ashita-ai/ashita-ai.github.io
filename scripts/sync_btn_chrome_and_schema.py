@@ -39,14 +39,12 @@ COLLECTION_REF = {
 }
 
 NAV_ITEMS = [
-    ("Home", "/"),
-    ("Blog", "/blog/"),
+    ("Essays", "/blog/"),
     ("Topics", "/topics/"),
     ("By the Numbers", "/by-the-numbers/"),
     ("Projects", "/projects/"),
     ("Search", "/search/"),
     ("About", "/about/"),
-    ("Contact", "/contact/"),
 ]
 
 NAV_PREFS_ITEM = (
@@ -104,6 +102,7 @@ RELATED_ESSAYS = {
         "the-supervisor-was-supposed-to-be-smarter",
     ],
     "queues": [
+        "the-implicit-operator",
         "the-alarm-budget",
         "the-attention-economy-of-engineering",
     ],
@@ -252,7 +251,7 @@ def render_nav(is_hub: bool) -> str:
     items_html.append(NAV_PREFS_ITEM)
     return (
         '<header class="gutter"><nav class="site-nav" aria-label="Primary">\n'
-        '  <a href="/" style="border:none"><img src="/assets/images/ashita.jpg" alt="Ashita AI"></a>\n'
+        '  <a href="/" style="border:none"><img src="/assets/images/ashita-mark.png" alt="Ashita AI"></a>\n'
         "  <ul>\n"
         + "\n".join(items_html)
         + "\n  </ul>\n"
@@ -270,6 +269,7 @@ def render_footer(inner_class: str) -> str:
         ' &middot; <a href="/topics/">Topics</a>'
         ' &middot; <a href="/search/">Search</a>'
         ' &middot; <a href="/projects/">Projects</a>'
+        ' &middot; <a href="/corrections/">Corrections</a>'
         ' &middot; <a href="/contact/">Contact</a></p>\n'
         "</div></footer>"
     )

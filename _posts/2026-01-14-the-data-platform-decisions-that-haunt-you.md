@@ -1,7 +1,10 @@
 ---
 layout: post
+last_modified_at: 2026-12-13
+correction: "I described a survey estimate of the cost of poor data quality as stable over time. I removed that unsupported trend claim."
+previous_date: 2025-12-30
 title: "The Data Platform Decisions That Haunt You in Year 3"
-date: 2025-12-30
+date: 2026-01-14
 category: "data-infrastructure"
 description: "Teams rarely regret their warehouse or orchestrator. Three years in, failures trace to missing data contracts, absent lineage, and unclear owners."
 tags: [data, architecture, production]
@@ -36,13 +39,13 @@ The pipeline was designed to be shipped, not maintained. [The metrics look fine]
 
 ## The cost
 
-Gartner estimates poor data quality costs [$12.9 million per year](https://www.gartner.com/smarterwithgartner/how-to-stop-data-quality-undermining-your-business) on average. That number has been stable for years. Companies are not getting better at this.
+Count the hours it took to reconcile last month’s revenue number. Include the analysts, the platform team and the person who had to explain why the number moved after the close.
 
-But the direct cost is not the problem. The problem is trust.
+That gives you a direct cost. Trust is harder to put in a spreadsheet.
 
-When stakeholders stop trusting the data, they stop using it. [KPMG found](https://www.marketing-interactive.com/ceos-still-trust-intuition-over-data-driven-insights-says-kpmg-study) 67% of CEOs have ignored data-driven insights in favor of their own intuition. They have been burned before.
+The next time finance wants a number, do they use the report or start another spreadsheet?
 
-You cannot measure the cost of decisions made on bad data or decisions not made because no one trusted the data enough to act.
+I can count the hours spent rebuilding the report. I have a harder time counting the decisions people put off while they waited.
 
 ## What compounds badly
 
@@ -86,7 +89,7 @@ For brownfield platforms, the [strangler fig pattern](https://martinfowler.com/b
 
 The trap is perfectionism. "We will add data quality once we have time" means never. "We will add it to this one pipeline this sprint" means progress.
 
-## What I am still figuring out
+## What happens during a growth spurt?
 
 Whether the Critical Data Elements approach scales during fast growth. Identifying 50-100 critical elements works for a company with known data flows. Companies adding data sources faster than they can assess criticality face a moving target. The strangler fig pattern assumes you can identify which pipeline to fix next. When everything is partially broken, prioritization becomes the bottleneck, not execution.
 

@@ -1,5 +1,7 @@
 ---
 layout: post
+last_modified_at: 2026-12-13
+correction: "I conflated privacy enforcement with EU AI Act obligations and gave a single high-risk deadline. The updated timeline separates the two main categories."
 title: "I Read ISO 42001 So You Don't Have To"
 date: 2026-02-11
 category: "regulation"
@@ -38,26 +40,14 @@ The controls are vague where they should be specific. "The organization should d
 
 The standard says nothing about model evaluation methodology, bias detection techniques, or specific testing approaches. It tells you to assess your AI systems. It does not tell you how. For an engineer looking for technical guidance, this is a framework-shaped hole. You still need to decide what [your evals actually measure](/blog/your-evals-wont-save-you/).
 
-And critically: ISO 42001 certification does not equal EU AI Act compliance. Freshfields Bruckhaus Deringer [analyzed the gap](https://technologyquotient.freshfields.com/post/102jcog/eu-ai-act-unpacked-10-iso-42001-a-tool-to-achieve-ai-act-compliance) and concluded that "ISO-compliance does not equal AI Act-compliance, even to the extent there are overlapping requirements." The AI Act requires public registration of high-risk systems, CE marking, EU Declarations of Conformity, and prohibitions on specific practices like social scoring. ISO 42001 addresses none of these. It is not a harmonized standard under the AI Act. Certifying against it does not create a legal presumption of conformity with the regulation.
+## What the certificate leaves open
 
-## Why companies are certifying anyway
+[Freshfields compared the standard with the EU AI Act](https://technologyquotient.freshfields.com/post/102jcog/eu-ai-act-unpacked-10-iso-42001-a-tool-to-achieve-ai-act-compliance). A certificate tells me something about the management system covered by the audit. I still need to establish what role the company plays under the Act, how the particular use is classified and which evidence is required.
 
-Because the alternative is worse.
+The [European Commission’s timeline](https://digital-strategy.ec.europa.eu/en/faqs/navigating-ai-act) lists December 2, 2027 for Annex III high-risk uses and August 2, 2028 for systems covered through the regulated product rules.
 
-Italy [fined OpenAI EUR 15 million](https://www.euronews.com/next/2024/12/20/italys-privacy-watchdog-fines-openai-15-million-after-probe-into-chatgpt-data-collection) in December 2024. The Dutch DPA [fined Clearview AI EUR 30.5 million](https://www.autoriteitpersoonsgegevens.nl/en/current/dutch-dpa-imposes-a-fine-on-clearview-because-of-illegal-data-collection-for-facial-recognition) in September 2024. The EU AI Act has been enforcing prohibited AI practices since February 2025, with GPAI obligations live since August 2025. High-risk AI system requirements take effect in August 2026. Fines reach [€35 million or 7% of global turnover for prohibited practices, €15 million or 3% for high-risk violations](https://artificialintelligenceact.eu/article/99/). Enforcement is already underway.
+## When does the paperwork change a decision?
 
-ISO 42001 is the closest thing to a certifiable AI governance framework that exists. It is imperfect. It is also what procurement teams are starting to require. AWS, Google, Microsoft, and Anthropic did not certify because the standard is brilliant. They certified because enterprise sales increasingly require demonstrable AI governance, and right now this is the only auditable framework on the market.
+Imagine the team adds a tool that lets a customer support agent issue refunds. The previous assessment covered an agent that could only draft replies. Who has authority to decide whether the new permission fits the existing scope?
 
-## What I am still figuring out
-
-Whether the standard produces real governance or expensive paperwork. ISO 27001 has a well-documented problem with checkbox compliance: companies certify, hang the certificate on the wall, and continue operating as before. ISO 42001 has the same vulnerability. An impact assessment template that nobody reads is not governance. It is documentation.
-
-Whether the EU AI Act gap is closeable. Companies treating ISO 42001 as a compliance pathway will discover the gap as high-risk enforcement phases in through 2026 and 2027. Harmonized European standards are being developed by CEN/CENELEC, but they are not ready. Either ISO 42001 evolves fast enough to close the gap, or a parallel European standard replaces it.
-
-Whether the standard's abstraction is a feature or a failure mode. ISO 42001 does not mention agents, RAG, fine-tuning, or prompt engineering. That abstraction let it stay relevant through two years of rapid capability shifts. But it also means the hardest governance questions (how do you audit a system that rewrites its own tool use? what does "human oversight" mean for an autonomous agent?) live entirely in the gap between what the standard requires and what an organization chooses to implement.
-
----
-
-A hundred companies certified against ISO 42001 within a year of AWS going first. Most of them will discover that the certificate is a starting point, not a finish line, especially as EU AI Act high-risk obligations start landing in August 2026 and the gaps between the standard and the regulation become audit findings.
-
-The 53 pages are worth reading anyway. Not because they solve AI governance, but because they force you to write down what you are actually doing: where your data comes from, who your systems affect, what happens when something goes wrong, and who is responsible. Most organizations cannot answer those questions today. The standard does not give you the answers. It gives you a structure for discovering that you do not have them yet.
+I’d ask for the last change that someone delayed because of the assessment. Show me the risk they found, the change to the system and how they decided it was safe to proceed. A team that can answer has given me something more useful than a logo on a procurement form.

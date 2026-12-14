@@ -1,10 +1,13 @@
 ---
 layout: post
+previous_date: 2025-12-02
+last_modified_at: 2026-12-13
+correction: "I generalized benchmark scores to all memory systems. The revised passage explains which stages the study tested and what keeping the original can establish."
 title: "Building a Memory System That Does Not Lie to You"
 seo_title: "Building a Memory System That Does Not Lie to You: AI Memory"
-date: 2025-12-02
+date: 2026-01-04
 category: "data-infrastructure"
-description: "Most AI memory systems discard raw chats for lossy summaries that compound errors. Engram stores immutable episodes and tracks confidence."
+description: "An AI memory can turn a tentative plan into an accomplished fact. Engram keeps the original conversation so you can check the summary."
 tags: [agents, data, open-source]
 image:
   path: /assets/images/og/blog-introducing-engram.png
@@ -17,27 +20,19 @@ related_guides:
     prompt: "Pass a message through noisy hops and test how the data-processing inequality bounds information loss."
 ---
 
-I have been thinking about memory systems for AI applications. Not the kind that store everything forever, but the kind that actually work.
+*December 2026 update. I archived [the Engram repository](https://github.com/ashita-ai/engram). This article describes the original release.*
 
-The problem is harder than it looks.
+Suppose I say “I might move in March.” A memory system extracts “Evan is moving in March.” In April, a second summary says I moved. Where would I look for the mistake?
 
-## The accuracy crisis
+## Three chances to get it wrong
 
-Recent benchmarks paint a grim picture. The [HaluMem study](https://arxiv.org/abs/2511.03506) tested leading memory systems and found answer accuracies below 56%. Hallucination rates were high. Omission rates (failing to recall information that was actually stored) exceeded 50%.
-
-These are not edge cases. This is the baseline. If your memory system were a student, it would be failing the class and somehow also forgetting it enrolled.
-
-Most systems follow a straightforward pattern: the user says something, the LLM extracts important facts, the facts go into a vector database. The extracted facts become the source of truth. The original conversation is summarized or discarded.
-
-This compounds errors. Every extraction pass can introduce mistakes. Every summarization loses detail. After a few iterations, you are querying a game of telephone.
+[HaluMem](https://arxiv.org/abs/2511.03506) evaluates extraction, updates and question answering separately. A memory system can make a mistake at the first step, carry it through the second and retrieve the wrong answer perfectly at the third. Its final score alone won’t tell you where to intervene.
 
 ## Ground truth preservation
 
-The fix is conceptually simple: do not throw away the original.
+Engram stores the original conversation and links extracted facts and summaries to it. I can check the word “might” and rerun the extraction. The transcript tells me what I said. It can’t establish whether I actually moved.
 
-Store raw conversations verbatim, as immutable episodic memories. These are the ground truth. All derived knowledge (facts, preferences, semantic connections) traces back to specific episodes. If the system believes something incorrect, you can find where that belief came from and correct it.
-
-This seems obvious in retrospect. It is how you would design any system where accuracy matters. But it is not how most AI memory systems work. They optimize for storage efficiency over correctness, which is a choice that compounds poorly over time.
+Saving raw messages also means keeping private details that a summary could omit. I’d set a retention period, restrict access and make sure a deletion reaches derived records before adopting that design.
 
 ## Confidence as a first-class concept
 
@@ -71,15 +66,13 @@ Semantic inference runs as a background job. This has two benefits: it does not 
 
 ## What comes next
 
-The architecture is settled. The code is catching up.
+The design is preserved in the archived repository.
 
 The stack includes [Pydantic AI](https://ai.pydantic.dev/) for structured LLM interactions, [Qdrant](https://qdrant.tech/) for vector storage, and either [DBOS](https://www.dbos.dev/) or [Temporal](https://temporal.io/) for durable execution of background jobs.
 
-I am building this because I need it. The AI applications I want to build require memory that works: memory that does not hallucinate, that can be verified, that degrades gracefully when something has to give.
+I built it because I wanted to check a remembered fact against the conversation that produced it. When the system gets a move wrong, I want to see the word “might.”
 
-If this problem interests you, [the repo is on GitHub](https://github.com/ashita-ai/engram). It is early, but the architecture docs explain the reasoning.
-
-## What I am still figuring out
+## How confident should a memory have to be?
 
 The optimal confidence thresholds for filtering queries. Too strict and the system is useless for exploratory questions. Too lenient and it returns inferences it should not trust. I do not have a principled way to set the boundary.
 

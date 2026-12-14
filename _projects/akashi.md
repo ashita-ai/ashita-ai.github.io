@@ -3,7 +3,7 @@ title: Akashi
 layout: project
 logo: /assets/images/akashi.png
 github: https://github.com/ashita-ai/akashi
-description: Version control for AI decisions. Coordinate multi-agent systems before contradictions become incidents.
+description: "A decision log for AI agents. Look up earlier choices, record their rationale and review possible conflicts."
 image:
   path: /assets/images/og/project-akashi.png
   width: 1200
@@ -13,7 +13,7 @@ image:
 
 Multi-agent systems have a coordination problem.
 
-Agents contradict each other. They re-litigate decisions that were already made. They have no shared memory of what was settled and why. The result is drift: two agents, running independently, converging on incompatible conclusions with no record of how either got there. Akashi is the coordination layer that prevents it.
+Agents contradict each other. They re-litigate decisions that were already made. They have no shared memory of what was settled and why. The result is drift: two agents, running independently, converging on incompatible conclusions with no record of how either got there. Akashi gives the team a record to consult when that happens.
 
 ## What it does
 
@@ -21,13 +21,15 @@ Agents check in before deciding and record their reasoning after. Over time, tha
 
 - **Check before deciding**: query for precedents, known conflicts, and prior reasoning before committing to an approach
 - **Trace after deciding**: record what you chose, why, what alternatives you considered, and how confident you are
-- **Conflict detection**: semantic similarity matching flags contradictions between agents before they cause incidents
-- **Integrity guarantees**: SHA-256 content hashes and Merkle proofs mean the record can't be quietly altered
+- **Conflict detection**: review candidate disagreements and distinguish a contradiction from a later decision replacing an earlier one
+- **Integrity guarantees**: SHA-256 content hashes and Merkle proofs help detect changes to recorded decisions
 - **Assessment loop**: agents mark past decisions correct or incorrect, closing the feedback loop
 
 ## The conflict detection pipeline
 
-When a new decision arrives, Akashi embeds it, runs approximate nearest-neighbor search against prior decisions, scores claim-level overlap, validates via LLM, classifies the relationship, and pushes a notification in real time. Contradictions surface immediately.
+Akashi can compare decisions using semantic search, explicit parameter bindings and model judgments. An alert asks for investigation. [The original detector](/blog/the-detector-that-said-yes/) shows why I wouldn’t give it veto power.
+
+[Recent changes](https://github.com/ashita-ai/akashi/pull/776) add a check for recent decisions while the search index catches up. The interface distinguishes extracted bindings from declared ones and lets a reviewer reconcile a conflict, explain a false positive or confirm that a later decision superseded an earlier one.
 
 ## Three ways to run it
 

@@ -1,10 +1,12 @@
 ---
 layout: post
+last_modified_at: 2026-12-13
+correction: "I generalized from particular benchmark results to all checkable work. The revised claim depends on the checker, budget and human involvement."
 title: "What We Called Pattern Matching"
 seo_title: "What We Called Pattern Matching: AI Verification Limits"
 date: 2026-12-05
 category: "architecture"
-description: "Both brains and LLMs are pattern machines. Wherever answers can be checked, humans are already in second place, and the checkable territory keeps growing."
+description: "Proof assistants, puzzles and coding agents changed where I spend my time. How much does a machine gain when it can check its own attempts?"
 series: "second-place"
 tags: [agents, comprehension, evals, architecture]
 image:
@@ -25,7 +27,7 @@ Two years ago, working with coding agents felt like babysitting a fast, forgetfu
 
 Over those two years, the scaffolding peeled off. Hallucinations dropped, independence grew, and the models crossed an uncomfortable line: they started writing complex software faster than I can. Then came the last few weeks, when machine-checked mathematics outran human reading speed and government advisories put encryption on an AI-accelerated clock ([The Supervisor Was Supposed to Be Smarter](/blog/the-supervisor-was-supposed-to-be-smarter/)).
 
-Looking as fairly as I can at what these models do well and where they still fail, I think the answer to the obvious question is already here. On general problem-solving wherever answers can be checked, individual human minds are already in second place, and the checkable territory keeps expanding.
+My bet is that when a cheap, reliable checker can score thousands of attempts, the person who defines the check can get further with a search system than by working the problem alone. The interesting words there are *cheap* and *reliable*.
 
 ## What intelligence actually does
 
@@ -57,26 +59,26 @@ Then there is the poker problem: hidden state, physical reality, and messy unver
 
 Those concessions trace the exact territory where humans still lead: efficiency, embodiment, continual lived memory, and unverified judgment.
 
-## Why second place does not wait for human-like
+## What a checker buys
 
 Proving that a machine is not human, or trains inefficiently, does not settle who solves the harder problem when it lands on the desk. In 1984 ([EWD898](https://www.cs.utexas.edu/~EWD/transcriptions/EWD08xx/EWD898.html)), Edsger Dijkstra wrote that asking whether machines can think is "about as relevant as the question of whether Submarines Can Swim." Different machinery and different failure modes do not disqualify a capability from counting as the real thing.
 
 What changed between 2024 and late 2026 is that labs coupled single-pass pattern recognition to test-time search, reinforcement learning ([DeepSeek-R1](https://doi.org/10.1038/s41586-025-09422-z)), and objective verifiers (compilers, unit tests, proof assistants like Lean), generalizing the [AlphaGo](https://doi.org/10.1038/nature16961) loop to code, math, and science. Skeptics sometimes object that relying on a verifier does not count. Humans rely on chalkboards, compilers, lab experiments, and Lean too; the difference is what happens when you hand both of us the same checker.
 
-Rank minds by what they can organize and solve at inference time across unrelated domains (breadth, depth on novel problems, and speed of search), and the last eighteen months moved the standings decisively wherever answers can be checked:
+Here are four results that made me change how I work. They involve different systems, allowances for search and amounts of human help.
 
 - In May 2025, DeepMind's [AlphaEvolve](https://arxiv.org/abs/2506.13131) paired Gemini with evolutionary search to find a 48-multiplication algorithm for 4x4 complex matrices, beating Volker Strassen's 1969 record of 49 for the first time in 56 years and surpassing human records on roughly a fifth of over 50 open benchmarks. You cannot copy a 56-year-old record breaker out of training data.
-- In mathematics, AI went from a [28/42 silver](https://deepmind.google/discover/blog/ai-solves-imo-problems-at-silver-medal-level/) at the 2024 IMO to an official [35/42 gold](https://deepmind.google/discover/blog/advanced-version-of-gemini-with-deep-think-officially-achieves-gold-medal-standard-at-the-international-mathematical-olympiad/) in 2025 and verified 42/42 scores in 2026, while pushing Epoch AI's private [FrontierMath Tier 4](https://epoch.ai/benchmarks/frontiermath-tier-4-v2) research suite near saturation.
+- At the International Mathematical Olympiad, DeepMind reported [28 of 42 points in 2024](https://deepmind.google/discover/blog/ai-solves-imo-problems-at-silver-medal-level/) and [35 of 42 in 2025](https://deepmind.google/discover/blog/advanced-version-of-gemini-with-deep-think-officially-achieves-gold-medal-standard-at-the-international-mathematical-olympiad/). The systems and allowed workflows changed between those two results.
 - On Chollet's zero-instruction interactive [ARC-AGI-3](https://arxiv.org/abs/2603.24621) benchmark, frontier AI jumped from below 1% at its March 2026 launch to [near-perfect scores](https://arcprize.org/blog/arc-prize-2026-results-analysis) across ARC-AGI-1, 2, and 3 eight months later by building explicit symbolic models in context (while strict Kaggle compute limits topped out at 72.56%, keeping Chollet's efficiency critique alive even as the adaptability critique fell).
 - In software, [METR](https://metr.org/blog/2026-11-20-q4-2026-capability-update/) measured 50%-success engineering horizons doubling roughly every 3.6 months, reaching around 40 human hours across pooled suites in November 2026 (up to 27 hours on its newer verifiable tasks alone), while noting models still show worse judgment than human experts on hard-to-verify work.
 
-Add the operational asymmetry. Human attention is serial, slow to read, impossible to copy, and foggy after dinner. A frontier system reads an entire repository in seconds, draws across every published field at once, branches into a hundred parallel hypotheses, and runs at three in the morning without losing focus.
+The Lean proof involved a mathematician, a model, libraries, and people checking the formal statement. A competition entry has its own rules and compute budget. I can’t give one machine credit for every result in that list or rank it against every human being.
 
-Some earlier dismissals of AI were fair. Deep Blue really was a narrow chess engine, and AlphaFold really was a single-purpose protein tool; calling them narrow tools rather than general intelligence was accurate, not [Tesler's Theorem](https://www.nomodes.com/larry-tesler-consulting/adages-and-coinages) ("Intelligence is whatever machines haven't done yet"). What changed this year is generality. One substrate now matches or beats specialists across research math, algorithm design, zero-instruction rule induction, and multi-day software engineering at once.
+I can make a narrower prediction about a job I know. Give an engineer and an agent the same migration, the same two-hour window and a disposable database. I expect the agent to try more approaches. I expect an advantage in correct migrations only if the acceptance test actually captures the customer’s intent.
 
-Skeptics still compare that single system against a composite of all humanity (Terence Tao's math, a staff engineer's code, a great musician's taste, and a toddler's hands) or against a human already armed with AI tools. No individual person has all of those skills. On general problem-solving wherever answers can be checked, any individual human is already in second place, and every time we turn another craft into a simulator, test suite, or formal spec, another slice of work crosses the line.
+Change the test from “the row counts match” to “the same customers still qualify.” Hold some examples back and score both solutions against them. If the extra attempts keep producing plausible migrations that fail the hidden examples, I’d lower my estimate of what the checker buys me.
 
-## What I am still figuring out
+## Where I’d still hesitate
 
 **Where taste and unverified coherence live.** Models already find non-obvious, coherent leaps wherever a formal verifier exists. In music, product design, and architecture, coherence is felt by people long before anyone can write a test suite for it, and the poker cards stay face down. I do not know whether that gap is a lasting human edge or just harder to score.
 
@@ -88,4 +90,4 @@ Skeptics still compare that single system against a composite of all humanity (T
 
 Two years ago, managing twelve terminal windows and hand-writing crash-recovery files made it easy to call these models "just pattern matching." The scaffolding proved who was doing the thinking.
 
-The scaffolding is mostly gone now. Brains were pattern-detection machines all along, turning noise into bets, proofs, and music. We built a different kind of pattern machine, louder, hungrier, jagged, still clumsy at things a cat does without trying, and wired it to search and verification. You can keep a strict definition of intelligence and still argue, fairly, that humans hold first place on efficiency, embodiment, and unverified judgment. On general problem-solving wherever answers can be checked, the standings have already flipped, and that border is moving one way.
+I used to spend the afternoon writing instructions that would keep a session alive. Now I can spend it figuring out what would count as a correct answer. That’s a change in my job I can defend without settling who’s smarter.

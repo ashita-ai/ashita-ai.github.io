@@ -1,10 +1,12 @@
 ---
 layout: post
+last_modified_at: 2026-12-13
+correction: "I treated every AI output as a regulated communication and FINRA monitoring examples as blanket requirements. I also confused years of known vulnerability with the period of unauthorized changes."
 title: "Metadata as Control Plane"
 seo_title: "Metadata as Control Plane: Lineage and AI Governance"
 date: 2026-02-24
 category: "regulation"
-description: "Two Sigma paid a $90 million fine after live models changed unnoticed for years. Lineage, versioning, and approval gates are your AI control plane."
+description: "Two Sigma’s model controls failed to catch unauthorized changes for nearly two years. What can your team reconstruct from its records?"
 tags: [governance, data, architecture]
 image:
   path: /assets/images/og/blog-the-metadata-control-plane.png
@@ -13,11 +15,11 @@ image:
   alt: "Metadata as Control Plane"
 ---
 
-In January 2025, the SEC [fined Two Sigma $90 million](https://www.sec.gov/files/litigation/admin/2025/34-102207.pdf) for failing to address security vulnerabilities in its algorithmic trading models. An employee modified live-trading models without approval for nearly two years. Some funds overperformed by $400 million. Others underperformed by $165 million.
+In January 2025, [Two Sigma Investments and Two Sigma Advisers agreed to pay $90 million in civil penalties](https://www.sec.gov/newsroom/press-releases/2025-15) to settle SEC charges, without admitting or denying the findings. The SEC said an employee made unauthorized changes to live trading models from November 2021 through August 2023.
 
-The models worked. The governance did not.
+According to the [SEC order](https://www.sec.gov/files/litigation/admin/2025/34-102207.pdf), some funds and accounts outperformed by more than $400 million and others underperformed by about $165 million. Two Sigma voluntarily repaid affected funds and accounts about $165 million.
 
-Two Sigma's problem was not AI capability. It was the absence of a control plane: the infrastructure to track who changed what, when, with what authorization. The vulnerability was identified in March 2019. It was not addressed until August 2023. Four years of invisible modification in a system managing billions of dollars.
+There are two clocks here. Employees had identified vulnerabilities by March 2019. The SEC says the firm failed to address them adequately until October 2023. The unauthorized changes went undetected for about 21 months.
 
 Every complex system that operates at scale has a control plane. TCP/IP has BGP and routing tables: the control plane decides where packets go, the data plane moves them. Kubernetes has etcd and the scheduler: the control plane decides where pods run, the data plane runs them. Power grids have SCADA: the control plane monitors load and adjusts dispatch, the data plane delivers electricity.
 
@@ -27,11 +29,9 @@ AI systems are being deployed without one.
 
 ## What regulators have already decided
 
-Regulators are not waiting for the industry to sort this out. The SEC [fined 26 firms a combined $392.75 million](https://www.sec.gov/newsroom/press-releases/2024-98) in 2024 for failing to preserve electronic communications. AI outputs are communications. If you cannot prove what your agent told a client, you have a recordkeeping violation.
+The [SEC’s 2024 recordkeeping cases](https://www.sec.gov/newsroom/press-releases/2024-98) involved failures to preserve particular business communications. Whether a client message must be preserved depends on the firm, the business and the applicable rule. The fact that a model generated text does not settle that question.
 
-[FINRA's 2026 oversight report](https://www.finra.org/rules-guidance/guidance/reports/2026-finra-annual-regulatory-oversight-report/gen-ai) expects prompt and output logging, model version tracking, and human-in-the-loop oversight. OCC's model risk management framework requires comprehensive model inventories with standardized metadata. ISO 42001 codifies 38 auditable controls covering data provenance, event logging, and documentation by audience.
-
-The question is not whether regulators will ask. It is whether you can answer.
+[FINRA’s 2026 report](https://www.finra.org/rules-guidance/guidance/reports/2026-finra-annual-regulatory-oversight-report/gen-ai) discusses prompt logs, version tracking and human review as possible monitoring practices. I’d start with one concrete question. If a client disputes a message, can we recover the text actually delivered and identify who approved it?
 
 ## What a control plane actually does
 
@@ -45,11 +45,11 @@ A metadata control plane gives you three capabilities that governance requires: 
 
 ## What happens without it
 
-On August 1, 2012, Knight Capital [deployed a routine software update](https://www.sec.gov/newsroom/press-releases/2013-222) to participate in the NYSE's new Retail Liquidity Program. The update accidentally reactivated dormant code. In 45 minutes: 4 million erroneous trades across 154 stocks, $460 million in losses, Knight's stock down roughly 75%. The company was acquired within months.
+On August 1, 2012, Knight Capital’s trading system activated dormant code after a deployment missed a server. [The SEC’s order](https://www.sec.gov/files/litigation/admin/2013/34-70694.pdf) records over four million executions in 154 stocks in about 45 minutes and losses of more than $460 million.
 
-Knight's trading system had the raw data. It had no control plane. There was no kill switch, no incident classification, no lineage to trace what the dormant code was doing. A control plane would have flagged the unvalidated code before deployment. It would have detected anomalous order volume within seconds and triggered a circuit breaker. Instead, 45 minutes of invisible operation destroyed a 17-year-old firm.
+Knight’s system had sent 97 error emails before the market opened. Could the person receiving one connect it to the deployed version and stop the rollout?
 
-The mechanism is always the same: the system acts, the damage accumulates, and nobody knows what happened until it is too late to stop it.
+Logging an event and getting it to someone who can act are separate jobs.
 
 ## How much you actually need
 
@@ -63,7 +63,7 @@ For regulated deployments, every component above needs to survive examination: l
 
 The question is not whether you need metadata infrastructure. It is whether you understand your blast radius before or after your first ungovernable incident.
 
-## What I am still figuring out
+## Who pays for the record?
 
 The ROI calculation for regulated industries is straightforward. For everyone else it is genuinely hard. The investment is real and front-loaded. The payoff is counterfactual: nobody knows what incidents did not happen, and nobody celebrates the production problem that a classification tag blocked at 2am on a Tuesday.
 
@@ -73,6 +73,6 @@ The companies that get this right seem to share one trait: they treat metadata i
 
 ---
 
-Two Sigma's $90 million penalty was not about AI capability. It was about four years of invisible modification in a system managing billions of dollars.
+For Two Sigma the vulnerability was known for years. The unauthorized changes went undetected for about 21 months. I’d ask who owns each clock.
 
 The metadata layer is your AI control plane. Build it before the incident that proves you needed it.

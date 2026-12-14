@@ -290,16 +290,14 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <body>
 <a class="skip-link" href="#main-content">Skip to content</a>
 <header class="gutter"><nav class="site-nav" aria-label="Primary">
-  <a href="/" style="border:none"><img src="/assets/images/ashita.jpg" alt="Ashita AI"></a>
+  <a href="/" style="border:none"><img src="/assets/images/ashita-mark.png" alt="Ashita AI"></a>
   <ul>
-    <li><a href="/">Home</a></li>
-    <li><a href="/blog/">Blog</a></li>
+    <li><a href="/blog/">Essays</a></li>
     <li><a href="/topics/">Topics</a></li>
     <li><a href="/by-the-numbers/">By the Numbers</a></li>
     <li><a href="/projects/">Projects</a></li>
     <li><a href="/search/">Search</a></li>
     <li><a href="/about/">About</a></li>
-    <li><a href="/contact/">Contact</a></li>
     <li class="nav-prefs-item"><button type="button" class="prefs-toggle" id="reading-prefs-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="reading-prefs-panel" aria-label="Reading and display preferences">Aa</button></li>
   </ul>
 </nav></header>
@@ -543,34 +541,34 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <p class="part">Part 5 &middot; Packets, fiber, and servers</p>
 <h2>Selfish routing in data networks: BGP, ECMP, and marginal delay</h2>
 <div class="experiment-links"><a class="experiment-link" href="#try-packets">Compare packet routing strategies</a></div>
-<p>Every theorem on this page reappears verbatim inside internet routers and cloud load balancers. Instead of cars on asphalt, autonomous systems and microservice proxies split packets across parallel fiber trunks and server pools. Each link behaves like an M/M/1 queue (derived in <a href="/by-the-numbers/queues/#stick">Queues by the Numbers</a>) sitting behind a fixed speed-of-light propagation delay:</p>
-<div class="eq">d<sub>i</sub>(x<sub>i</sub>) = prop<sub>i</sub> + 1 / (&mu;<sub>i</sub> &minus; x<sub>i</sub>) &nbsp;&nbsp;&rArr;&nbsp;&nbsp; m<sub>i</sub>(x<sub>i</sub>) = prop<sub>i</sub> + &mu;<sub>i</sub> / (&mu;<sub>i</sub> &minus; x<sub>i</sub>)<sup>2</sup></div>
-<p>Look at how three real-world internet routing policies diverge on two asymmetric links: a fast direct fiber path (<code>prop = 4 ms</code>, capacity <code>100k pkt/s</code>) and a longer backup path (<code>prop = 40 ms</code>, capacity <code>100k pkt/s</code>) carrying <code>98k pkt/s</code> total load.</p>
+<p>Picture two slow links with different propagation delays. Model each as an <a href="/by-the-numbers/queues/#stick">M/M/1 queue</a>. Each takes an average of 10 ms to serve a packet, or 100 packets per second. The propagation times are 4 ms and 40 ms. Where should we send 98 packets per second?</p>
+<div class="eq">d<sub>i</sub>(x<sub>i</sub>) = prop<sub>i</sub> + 1,000 / (&mu;<sub>i</sub> &minus; x<sub>i</sub>) &nbsp;&nbsp;&rArr;&nbsp;&nbsp; m<sub>i</sub>(x<sub>i</sub>) = prop<sub>i</sub> + 1,000 &mu;<sub>i</sub> / (&mu;<sub>i</sub> &minus; x<sub>i</sub>)<sup>2</sup></div>
+<p>Here <i>x</i> and &mu; are packets per second. The factor of 1,000 converts seconds to milliseconds. The first expression gives total delay including propagation, waiting and service. The second gives the added delay across all traffic when we send one more unit of flow.</p>
 <ul>
-<li><b>Shortest-hop BGP (greedy static):</b> Standard Border Gateway Protocol routes by AS-hop count and local preference, ignoring live queueing delay. Sending all 98k pkt/s onto the 4 ms direct link pushes utilization to 98%, exploding queueing delay to <b>504 ms</b> while the backup fiber sits completely idle.</li>
-<li><b>Naive ECMP (50/50 hash split):</b> Equal-Cost Multi-Path hashing splits flows evenly across equal-hop paths without measuring latency asymmetry. That avoids saturation (average <b>41.6 ms</b>), yet still puts half the traffic onto a 40 ms detour when the fast link has plenty of headroom.</li>
-<li><b>Selfish latency routing (Wardrop equilibrium):</b> Clients or overlay networks (like game-routing relays and DNS latency steering) shift traffic until both paths report identical latency. At <code>79.3k pkt/s</code> on Link 1 and <code>18.7k pkt/s</code> on Link 2, both paths tie at <b>52.3 ms</b>. Because queueing delay explodes like <code>1/(&mu; &minus; x)</code>, selfish latency chasing actually performs <b>worse</b> than blind 50/50 ECMP!</li>
-<li><b>Marginal-delay routing (Gallager optimum / ECN):</b> In 1977, MIT's Robert Gallager proved that minimum-delay network routing equalizes <b>marginal delay</b> <code>m<sub>i</sub>(x<sub>i</sub>) = prop<sub>i</sub> + &mu;<sub>i</sub> / (&mu;<sub>i</sub> &minus; x<sub>i</sub>)<sup>2</sup></code> rather than average delay. Shifting just 19.4k pkt/s off the hot link (to <code>59.9k / 38.1k</code>) drops mean packet latency from 52.3 ms down to <b>39.5 ms</b> (a <b>1.32&times;</b> Price of Anarchy gap). Modern data-center transports like <b>DCTCP</b> (Alizadeh et al., SIGCOMM 2010) approximate this Pigouvian signal in hardware via Explicit Congestion Notification (ECN) marks whenever a switch queue crosses a shallow threshold.</li>
+<li><b>Prefer the shorter path.</b> Send all 98 packets/s down the 4 ms link. With only two packets/s of spare capacity, total delay is 4 + 1,000/2 = <b>504 ms</b>. This is a simplified static preference. Actual <a href="https://www.rfc-editor.org/rfc/rfc4271#section-9.1">BGP route selection</a> depends on policy and several path attributes.</li>
+<li><b>Split evenly.</b> A 50/50 split like an idealized equal-cost multipath hash gives an average of <b>41.6 ms</b>. In practice different flows carry different volumes.</li>
+<li><b>Let senders minimize their own latency.</b> At 79.3 packets/s on Link 1 and 18.7 on Link 2, both paths take <b>52.3 ms</b>. Nobody benefits from switching alone, yet both groups would be better off on average with the even split.</li>
+<li><b>Minimize mean delay.</b> Equalize the marginal delay on the paths in use. Robert Gallager described this approach in 1977. Redirecting 19.4 packets/s from the first path to the second gives 59.9 and 38.1 packets/s. Average latency drops to <b>39.5 ms</b>, a price of anarchy of <b>1.32&times;</b>.</li>
 </ul>
 <p>Braess's paradox strikes packet queues too. Joel Cohen and Frank Kelly (1990) and Yannis Korilis, Aurel Lazar, and Ariel Orda (1999) proved that adding a zero-latency cross-link between two server clusters lets selfish flows pile onto shared bottleneck queues, raising mean response time for every user. The strategic structure is identical to a multi-player congestion game, explored from the payoff-matrix angle in <a href="/by-the-numbers/game-theory/">Game Theory by the Numbers</a>.</p>
 </div>
 <div id="try-packets" class="tool" aria-live="polite">
-<h3 class="ttl">Packet routing: BGP, ECMP, Wardrop vs. Gallager</h3>
+<h3 class="ttl">Packet routing with two queues</h3>
 <div class="res"><span class="big" id="pkBig">39.5 ms</span><span class="tag" id="pkTag">Gallager marginal optimum (vs. 52.3 ms Wardrop)</span></div>
 <p class="sub" id="pkSub"></p>
-<div class="fig"><svg id="pkSvg" role="img" aria-label="Average network latency versus fraction of traffic sent to the fast link, comparing naive BGP, 50/50 ECMP, selfish Wardrop equilibrium, and Gallager social optimum"></svg></div>
+<div class="fig"><svg id="pkSvg" role="img" aria-label="Average network latency versus fraction of traffic sent to the fast link, comparing a static preference, 50/50 ECMP, selfish Wardrop equilibrium, and Gallager social optimum"></svg></div>
 <div class="key"><span><i style="border-color:var(--c1)"></i>Mean latency vs. Link-1 share</span><span><i class="sq" style="background:var(--c6)"></i>Gallager optimum</span><span><i class="sq" style="background:var(--c2)"></i>Wardrop selfish eq.</span><span><i class="sq" style="background:var(--c4)"></i>50/50 ECMP</span></div>
 <div class="pre">
-  <button type="button" data-pk="98,4,40,100,100" aria-pressed="true">Asymmetric fiber (4 vs 40 ms)</button>
+  <button type="button" data-pk="98,4,40,100,100" aria-pressed="true">Two links (4 vs 40 ms)</button>
   <button type="button" data-pk="115,5,22,100,80">Heterogeneous pools</button>
   <button type="button" data-pk="135,5,15,100,100">Heavy peak load</button>
 </div>
-<div class="ctl"><label for="pkLam">Total load &lambda; (k pkt/s)</label><input type="range" id="pkLam" min="40" max="155" step="1" value="98"><output id="pkLamO" aria-live="polite"></output></div>
-<div class="ctl"><label for="pkP2">Backup link prop (ms)</label><input type="range" id="pkP2" min="8" max="60" step="2" value="40"><output id="pkP2O" aria-live="polite"></output></div>
+<div class="ctl"><label for="pkLam">Total load &lambda; (pkt/s)</label><input type="range" id="pkLam" min="40" max="155" step="1" value="98"><output id="pkLamO" aria-live="polite"></output></div>
+<div class="ctl"><label for="pkP2">Backup link prop (ms)</label><input type="range" id="pkP2" min="8" max="60" step="1" value="40"><output id="pkP2O" aria-live="polite"></output></div>
 <div class="rows" id="pkRows"></div>
 <dl class="kv" id="pkKv"></dl>
-<p class="note"><b>Toy assumptions:</b> Two parallel M/M/1 network paths with capacities &mu;<sub>1</sub>, &mu;<sub>2</sub> (in k pkt/s) and fixed propagation delays prop<sub>1</sub>, prop<sub>2</sub> (ms); link latency is prop<sub>i</sub> + 1,000/(&mu;<sub>i</sub> &minus; x<sub>i</sub>) ms (1 ms mean service time at 1k pkt/s scale). Greedy BGP clamps Link 1 at 99% capacity if &lambda; &ge; &mu;<sub>1</sub>.</p>
-<p class="note"><b>Check:</b> At &lambda; = 98, Link 1 (4 ms, &mu; = 100) vs. Link 2 (40 ms, &mu; = 100): greedy BGP hits 504 ms; 50/50 ECMP gets 41.6 ms; selfish Wardrop puts 79.3k on Link 1 for 52.3 ms (both paths equal); Gallager marginal optimum puts 59.9k on Link 1 for 39.5 ms (PoA = 1.323&times;).</p>
+<p class="note"><b>Toy assumptions:</b> Two parallel M/M/1 network paths with capacities &mu;<sub>1</sub>, &mu;<sub>2</sub> (pkt/s) and fixed propagation delays prop<sub>1</sub>, prop<sub>2</sub> (ms); link latency is prop<sub>i</sub> + 1,000/(&mu;<sub>i</sub> &minus; x<sub>i</sub>) ms for arrival rates below capacity. The static preference sends at most 99 packets/s to Link 1 to keep the queue stable.</p>
+<p class="note"><b>Check:</b> At &lambda; = 98, Link 1 (4 ms, &mu; = 100) vs. Link 2 (40 ms, &mu; = 100): the static preference gives 504 ms; 50/50 ECMP gets 41.6 ms; selfish Wardrop puts 79.3 packets/s on Link 1 for 52.3 ms (both paths equal); Gallager marginal optimum puts 59.9 packets/s on Link 1 for 39.5 ms (PoA = 1.323&times;).</p>
 <a class="experiment-back" href="#packets">Read the explanation</a>
 </div>
 </div>
@@ -717,7 +715,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <li><a href="https://doi.org/10.1239/jap/1032374242">Yannis A. Korilis, Aurel A. Lazar &amp; Ariel Orda (1999), <i>Journal of Applied Probability</i> 36(1)</a>, <i>Avoiding the Braess Paradox in Non-Cooperative Networks</i></li>
 <li><a href="https://doi.org/10.1145/1851182.1851192">Mohammad Alizadeh et al. (2010), <i>ACM SIGCOMM</i></a>, <i>Data Center TCP (DCTCP)</i> (ECN queue-threshold congestion signaling)</li>
 </ul>
-<p class="verified">Last verified: December 9, 2026. Developed and audited with AI (<a href="/by-the-numbers/#verification">methods, standards &amp; corrections</a>).</p>
+<p class="verified">Last verified: December 13, 2026. Checked the packet rates, queue delays and routing splits for the two-link example. Developed and audited with AI (<a href="/by-the-numbers/#verification">methods, standards &amp; corrections</a>).</p>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -728,7 +726,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 
 <footer class="site-foot gutter"><div class="wrap">
   <p>&copy; 2026 Ashita AI</p>
-  <p><a href="https://github.com/ashita-ai" target="_blank" rel="noopener">GitHub</a> &middot; <a href="/follow/">Follow</a> &middot; <a href="/feed.xml">RSS</a> &middot; <a href="/topics/">Topics</a> &middot; <a href="/search/">Search</a> &middot; <a href="/projects/">Projects</a> &middot; <a href="/contact/">Contact</a></p>
+  <p><a href="https://github.com/ashita-ai" target="_blank" rel="noopener">GitHub</a> &middot; <a href="/follow/">Follow</a> &middot; <a href="/feed.xml">RSS</a> &middot; <a href="/topics/">Topics</a> &middot; <a href="/search/">Search</a> &middot; <a href="/projects/">Projects</a> &middot; <a href="/corrections/">Corrections</a> &middot; <a href="/contact/">Contact</a></p>
 </div></footer>
 
 <script>
@@ -1192,13 +1190,13 @@ observe(idSvg,drawId);drawId();
 /* ---------- 5. PACKET ROUTING: BGP, ECMP, WARDROP VS GALLAGER ---------- */
 const pkSvg=$('pkSvg');
 const pkState={p1:4,m1:100,m2:100};
-const lkD=(x,pr,mu)=>pr+1000/Math.max(0.5,mu-x);
-const lkM=(x,pr,mu)=>pr+1000*mu/Math.pow(Math.max(0.5,mu-x),2);
+const lkD=(x,pr,mu)=>pr+1000/(mu-x);
+const lkM=(x,pr,mu)=>pr+1000*mu/Math.pow((mu-x),2);
 function drawPk(){
   const lam=+$('pkLam').value,p2=+$('pkP2').value;
   const p1=pkState.p1,m1=pkState.m1,m2=pkState.m2;
-  $('pkLamO').textContent=lam+'k / s';$('pkP2O').textContent=p2+' ms';
-  const xMin=Math.max(0.5,lam-m2+1),xMax=Math.min(lam-0.5,m1-1);
+  $('pkLamO').textContent=lam+' pkt/s';$('pkP2O').textContent=p2+' ms';
+  const xMin=Math.max(0,lam-m2+1e-6),xMax=Math.min(lam,m1-1e-6);
   // Bisect Wardrop (d1 = d2)
   let lo=xMin,hi=xMax;
   for(let k=0;k<60;k++){const m=(lo+hi)/2;if(lkD(m,p1,m1)<lkD(lam-m,p2,m2))lo=m;else hi=m}
@@ -1209,23 +1207,23 @@ function drawPk(){
   const xO=(lo+hi)/2,dO=(xO*lkD(xO,p1,m1)+(lam-xO)*lkD(lam-xO,p2,m2))/lam;
   // 50/50 ECMP (clamped inside stable region if needed)
   const xE=Math.min(xMax,Math.max(xMin,lam/2)),dE=(xE*lkD(xE,p1,m1)+(lam-xE)*lkD(lam-xE,p2,m2))/lam;
-  // Greedy BGP (sends as much as possible to low-prop Link 1, up to 99% cap)
+  // Static preference (sends as much as possible to low-prop Link 1, up to 99% cap)
   const xB=Math.min(lam,m1-1),dB=(xB*lkD(xB,p1,m1)+(lam-xB)*(lam>xB?lkD(lam-xB,p2,m2):0))/lam;
   const poa=dW/dO;
   $('pkBig').textContent=dO.toFixed(1)+' ms';
   $('pkTag').textContent=`Gallager marginal optimum (vs. ${dW.toFixed(1)} ms Wardrop)`;
-  $('pkSub').textContent=`Sending ${pct(xO/lam,1)} onto Link 1 (${p1} ms, \u03bc=${m1}k) beats selfish latency routing (${pct(xW/lam,1)} on Link 1, ${dW.toFixed(1)} ms) by ${((1-dO/dW)*100).toFixed(1)}% (PoA = ${poa.toFixed(3)}\u00d7).`;
+  $('pkSub').textContent=`Sending ${pct(xO/lam,1)} onto Link 1 (${p1} ms, \u03bc=${m1} pkt/s) reduces mean delay relative to selfish routing (${pct(xW/lam,1)} on Link 1, ${dW.toFixed(1)} ms) by ${((1-dO/dW)*100).toFixed(1)}% (PoA = ${poa.toFixed(3)}\u00d7).`;
   const mxBar=Math.min(250,Math.max(dB,dW,dE,dO));
   const rList=[
     ['Gallager marginal opt.',dO,'var(--c6)'],
     ['50/50 ECMP hash',dE,'var(--c4)'],
     ['Wardrop selfish eq.',dW,'var(--c2)'],
-    ['Greedy BGP (min-hop)',dB,'var(--ink)']
+    ['Static preference',dB,'var(--ink)']
   ];
   $('pkRows').innerHTML=rList.map(([l,v,col])=>`<div class="row"><span>${l}</span><div class="bar"><i style="width:${Math.min(100,v/mxBar*100).toFixed(1)}%;background:${col}"></i></div><em>${v>=100?fmt(v,0):v.toFixed(1)} ms</em></div>`).join('');
   kv($('pkKv'),[
-    ['Gallager Link-1 share',pct(xO/lam,1)+' ('+xO.toFixed(1)+'k)'],
-    ['Wardrop Link-1 share',pct(xW/lam,1)+' ('+xW.toFixed(1)+'k)'],
+    ['Gallager Link-1 share',pct(xO/lam,1)+' ('+xO.toFixed(1)+' pkt/s)'],
+    ['Wardrop Link-1 share',pct(xW/lam,1)+' ('+xW.toFixed(1)+' pkt/s)'],
     ['Wardrop / Gallager PoA',poa.toFixed(3)+'\u00d7'],
     ['Link 1 util (opt / eq)',pct(xO/m1,0)+' / '+pct(xW/m1,0)]
   ]);

@@ -303,16 +303,14 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
 <body>
 <a class="skip-link" href="#main-content">Skip to content</a>
 <header class="gutter"><nav class="site-nav" aria-label="Primary">
-  <a href="/" style="border:none"><img src="/assets/images/ashita.jpg" alt="Ashita AI"></a>
+  <a href="/" style="border:none"><img src="/assets/images/ashita-mark.png" alt="Ashita AI"></a>
   <ul>
-    <li><a href="/">Home</a></li>
-    <li><a href="/blog/">Blog</a></li>
+    <li><a href="/blog/">Essays</a></li>
     <li><a href="/topics/">Topics</a></li>
     <li><a href="/by-the-numbers/">By the Numbers</a></li>
     <li><a href="/projects/">Projects</a></li>
     <li><a href="/search/">Search</a></li>
     <li><a href="/about/">About</a></li>
-    <li><a href="/contact/">Contact</a></li>
     <li class="nav-prefs-item"><button type="button" class="prefs-toggle" id="reading-prefs-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="reading-prefs-panel" aria-label="Reading and display preferences">Aa</button></li>
   </ul>
 </nav></header>
@@ -467,7 +465,7 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
 <p>The first general sends "dawn." If the messenger gets through, the second general knows the plan, but the first does not know that, so the second sends a confirmation. Now the second does not know whether the confirmation arrived. Every successful messenger adds one more layer of "I know that you know," and whoever sent the last messenger is always left guessing.</p>
 <p>The conclusion is that no finite number of messages over a lossy link produces certainty. Logicians call the missing ingredient common knowledge: everyone knows, everyone knows that everyone knows, and so on forever. Robert Aumann built much of game theory on that idea; <a href="/by-the-numbers/game-theory/#aumann">Game Theory by the Numbers</a> follows it there. Engineers live with the result every day: a client that times out waiting for a commit acknowledgment cannot know whether the commit happened.</p>
 <p>The deepest result came in 1985, when Michael Fischer, Nancy Lynch and Michael Paterson proved that no deterministic algorithm can guarantee consensus in a fully asynchronous system if even one process may crash. Asynchronous here means no bound on how long a message or a step may take, and the trouble is that a crashed machine and a slow one look identical. A protocol that waits for the slow one may wait forever; a protocol that moves on without it may move on in two different directions. The paper, known as FLP after its authors, won the PODC Influential Paper Award in 2001, later renamed the Dijkstra Prize.</p>
-<p>FLP does not say consensus is impossible in practice. It says you must give something up, and real systems give up guaranteed progress under worst-case timing. Paxos and Raft are always safe, meaning they never decide two different things, and they make progress whenever the network behaves for long enough to elect a leader. Google's 2006 Chubby lock-service paper put it in one line: Paxos keeps safety without timing assumptions, and clocks are introduced only for liveness. Randomized algorithms, starting with Michael Ben-Or's in 1983, escape differently, by terminating with probability 1.</p>
+<p>FLP does not say consensus is impossible in practice. It says you must give something up, and real systems give up guaranteed progress under worst-case timing. Under their crash-failure models, Paxos and Raft preserve safety even through arbitrary delays. With the protocol rules and persistent state intact, two replicas cannot decide different values for the same log slot. Progress needs a stable leader that can communicate with a quorum. Google's 2006 Chubby lock-service paper put it in one line: Paxos keeps safety without timing assumptions, and clocks are introduced only for liveness. Randomized algorithms, starting with Michael Ben-Or's in 1983, escape differently, by terminating with probability 1.</p>
 
 <aside class="sidebar" aria-label="Key terms">
 <div class="sb-k">Impossibility terms</div>
@@ -520,7 +518,7 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
 <details class="math"><summary>Five replicas sit in three zones, split 2–2–1. Reboot the singleton. Can you still lose either other zone?</summary><p>You need three votes. Removing the singleton leaves four, then losing two more leaves only two. Writes stop. Previously committed entries remain safe under the crash model. If you reboot one member of a pair instead, losing the singleton leaves three votes, while losing the untouched pair still stops writes.</p></details>
 <p>Majorities turn out to be stronger than necessary. In 2016 Heidi Howard, Dahlia Malkhi and Alexander Spiegelman showed in "Flexible Paxos" that the quorum used to elect a leader and the quorum used to replicate each entry only need to overlap each other, not themselves. With ten machines you could replicate each write to any 3 and require 8 to elect a leader, because 3 + 8 is more than 10. Writes get cheaper and leader changes get harder, a trade that suits clusters where leaders rarely change.</p>
 <p>Availability is a binomial problem, the same coin-flip arithmetic that opens <a href="/by-the-numbers/randomness/#coins">Randomness by the Numbers</a>. If each machine is up a fraction p of the time and failures are independent, a cluster is up when at least a majority of its coins land heads. Three machines at 99.9% give a cluster at 99.9997%, about 1.6 minutes of downtime a year instead of 8.8 hours.</p>
-<p>That calculation is the one that gets people hurt, because failures are not independent. Machines in one rack share a switch and a power feed; machines in one zone share a building; every machine in a fleet shares the bad config push that went out at 2 a.m. Correlation turns the binomial's tiny tail into the plain probability of the shared failure. Put three nodes in one zone and the cluster can be no more available than the zone. The calculator separates each node's downtime into a part it suffers alone and a part it shares with its zone, keeping each node's overall availability fixed.</p>
+<p>That calculation is the one that gets people hurt, because failures are not independent. Machines in one rack share a switch and a power feed; machines in one zone can share infrastructure; every machine in a fleet shares the bad config push that went out at 2 a.m. Correlation turns the binomial's tiny tail into the plain probability of the shared failure. Put three nodes in one zone and the cluster can be no more available than the zone. The calculator separates each node's downtime into a part it suffers alone and a part it shares with its zone, keeping each node's overall availability fixed.</p>
 
 <aside class="sidebar" aria-label="Key terms">
 <div class="sb-k">Quorum terms</div>
@@ -633,7 +631,7 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
 <div class="sb-k">Raft terms</div>
 <dl>
 <div class="sb-row"><dt>Term</dt><dd>A logical election epoch numbered monotonically; Raft guarantees at most one leader can be elected in any given term.</dd></div>
-<div class="sb-row"><dt>Commit index</dt><dd>The highest log index known to be replicated on a majority of servers and safe to apply to every replica's state machine.</dd></div>
+<div class="sb-row"><dt>Commit index</dt><dd>The highest log index a server knows is committed. A Raft leader advances it by counting replicas of a current-term entry. Committing that entry also commits the preceding prefix.</dd></div>
 <div class="sb-row"><dt>Split vote</dt><dd>An election where multiple followers time out together and divide the votes so no candidate wins a majority, forcing a new term after a randomized timeout.</dd></div>
 </dl>
 </aside>
@@ -646,11 +644,11 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
 <p>Raft spread fast. etcd, the store behind Kubernetes, uses it, and so does HashiCorp's Consul. CockroachDB and TiKV split their data into ranges and run a separate Raft group for each; Cockroach Labs has written that a single node may take part in hundreds of thousands of groups. CockroachDB built on etcd's Raft library, and TiKV ported it to Rust. The simulator lets you break a five-node cluster in every way the paper worries about.</p>
 
 <details class="aside"><summary>Practitioner note: tuning timeouts, WAL fsync, and Pre-Vote</summary><div>
-<p>The paper's 150 to 300 ms election timeout assumes local-datacenter round trips and fast NVMe flushes. Every Raft append must fsync to the write-ahead log before acknowledging, and cloud block storage (such as EBS) routinely exhibits 1 to 10 ms tail stalls; cross-region links add 40 to 80 ms per RTT. Production defaults therefore scale timeouts up (etcd defaults to a 100 ms heartbeat and 1,000 ms election timeout) to avoid spurious elections. Real deployments also enable <b>Pre-Vote</b>: without it, an isolated minority node keeps incrementing its term on every timeout (as you can observe in the simulator beside you) and forces the healthy majority leader to step down as soon as the partition heals.</p>
+<p>The paper gives 150 to 300 ms as an example election timeout. Raft replicas persist new log entries before acknowledging successful replication, so broadcast time includes storage latency as well as network delay. A single flush can cover a batch. Choose a timeout comfortably above broadcast time to avoid spurious elections. For example, etcd defaults to a 100 ms heartbeat and 1,000 ms election timeout. Many deployments also enable <b>Pre-Vote</b>. Without it, an isolated node can keep incrementing its term on each timeout. A higher term can force a healthy leader to step down when the partition heals.</p>
 </div></details>
 
 <details class="aside"><summary>Practitioner note: why linearizable reads are not free</summary><div>
-<p>Reading from a leader's local memory is unsafe by default: a partitioned leader (like the isolated leader on the minority side in the simulator) does not yet know a new majority deposed it and will serve stale state. Production Raft stores pay one of two prices for linearizable reads. First, <b>ReadIndex</b> (the etcd default): the leader records its commit index and confirms via one heartbeat round trip to a majority that it still holds office, costing a network RTT but no disk log write. Second, <b>leader leases</b> (CockroachDB, Spanner, Chubby): followers promise not to elect a rival for a fixed lease window so the leader can read locally at zero network RTT, trading a bounded clock-drift assumption for read speed. Reading directly from a follower or Postgres read replica skips both checks and returns sub-millisecond reads that may lag the latest commit.</p>
+<p>An isolated leader may serve stale data because it has yet to learn of its replacement. With <b>ReadIndex</b>, a leader must first have committed an entry in its current term. It records the commit index for a read, confirms its authority with a quorum and waits for its state machine to apply through that index before answering. This avoids a separate log write per read. A <b>leader lease</b> can avoid the network round trip while the lease is valid, at the cost of timing assumptions such as bounded clock drift. Uncoordinated reads from a follower or an asynchronous Postgres replica can lag the latest commit.</p>
 </div></details>
 
 <details class="aside"><summary>Aside: where 1 &minus; (1 &minus; d/w)<sup>m</sup> comes from</summary><div>
@@ -950,7 +948,7 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
 <li><a href="https://doi.org/10.1145/800221.806707">Ben-Or (1983), Another Advantage of Free Choice, PODC</a>; <a href="https://doi.org/10.1145/2517349.2517350">Moraru, Andersen and Kaminsky (2013), There Is More Consensus in Egalitarian Parliaments, SOSP</a>; <a href="https://doi.org/10.1145/2699417">Newcombe et al. (2015), How Amazon Web Services Uses Formal Methods, <i>CACM</i> 58(4)</a>; <a href="https://doi.org/10.1145/2737924.2737958">Wilcox et al. (2015), Verdi, PLDI</a>; <a href="https://doi.org/10.1145/2815400.2815428">Hawblitzel et al. (2015), IronFleet, SOSP</a></li>
 <li><a href="https://www.oreilly.com/library/view/designing-data-intensive/9781098119058/">Kleppmann and Riccomini (2026), Designing Data-Intensive Applications, 2nd edition</a></li>
 </ol>
-<p class="verified">Last verified: December 9, 2026. Every tool runs in your browser from a fixed random seed, so the same settings give the same results. The math was checked in code before publishing: Nakamoto's formula against his published tables, the exact Grunspan&ndash;P&eacute;rez-Marco formula against the paper, availability against exact zone-failure sums, the split-vote formula against simulation, the single-decree Paxos core against thousands of random schedules with drops and restarts (never two values chosen), and the Raft core against randomized runs with crashes, restarts, partitions and message loss (zero safety violations). Contested or uncertain claims carry a flag. Developed and audited with AI (<a href="/by-the-numbers/#verification">methods, standards &amp; corrections</a>).</p>
+<p class="verified">Last verified: December 13, 2026. Compared the commit and read rules with the Raft paper and recomputed three- and five-node availability for independent failures. The simulator illustrates selected schedules. Developed and audited with AI (<a href="/by-the-numbers/#verification">methods, standards &amp; corrections</a>).</p>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -986,7 +984,7 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
 
 <footer class="site-foot gutter"><div class="wrap">
   <p>&copy; 2026 Ashita AI</p>
-  <p><a href="https://github.com/ashita-ai" target="_blank" rel="noopener">GitHub</a> &middot; <a href="/follow/">Follow</a> &middot; <a href="/feed.xml">RSS</a> &middot; <a href="/topics/">Topics</a> &middot; <a href="/search/">Search</a> &middot; <a href="/projects/">Projects</a> &middot; <a href="/contact/">Contact</a></p>
+  <p><a href="https://github.com/ashita-ai" target="_blank" rel="noopener">GitHub</a> &middot; <a href="/follow/">Follow</a> &middot; <a href="/feed.xml">RSS</a> &middot; <a href="/topics/">Topics</a> &middot; <a href="/search/">Search</a> &middot; <a href="/projects/">Projects</a> &middot; <a href="/corrections/">Corrections</a> &middot; <a href="/contact/">Contact</a></p>
 </div></footer>
 
 <script>
@@ -1725,7 +1723,7 @@ function renderRaftCluster(svgEl,logsEl,sim,W,H){
       const h=prob*(bot-top);
       const x=left+i*bw+12, w=bw-24;
       b+=`<rect x="${x.toFixed(1)}" y="${(bot-h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="${C.c1}" rx="4" opacity="0.85"/>`;
-      const pct=prob>0.9999?prob*100>99.9999?'99.9999%':(prob*100).toFixed(4)+'%':prob>0.99?(prob*100).toFixed(2)+'%':(prob*100).toFixed(1)+'%';
+      const pct=prob>0.9999?prob*100>99.9999?'&gt;99.9999%':(prob*100).toFixed(4)+'%':prob>0.99?(prob*100).toFixed(2)+'%':(prob*100).toFixed(1)+'%';
       b+=`<text x="${(x+w/2).toFixed(1)}" y="${Math.max(top+14,bot-h-5).toFixed(1)}" text-anchor="middle" class="n" fill="${C.ink}">${pct}</text>`;
       b+=`<text x="${(x+w/2).toFixed(1)}" y="${bot+16}" text-anchor="middle" class="n">n=${n}</text>`;
     });

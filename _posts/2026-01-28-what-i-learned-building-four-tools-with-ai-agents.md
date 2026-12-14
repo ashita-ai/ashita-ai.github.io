@@ -1,5 +1,7 @@
 ---
 layout: post
+last_modified_at: 2026-12-13
+correction: "The public repositories span about eleven weeks up to this post. I removed a commit total and percentage I couldn’t reproduce."
 title: "What I Learned Building Four Tools With AI Agents"
 date: 2026-01-28
 category: "building-with-agents"
@@ -12,9 +14,11 @@ image:
   alt: "What I Learned Building Four Tools With AI Agents"
 ---
 
-Over the past year, I built four open-source tools almost entirely with AI coding agents: [Engram](https://github.com/ashita-ai/engram) (a memory system for AI applications that preserves ground truth and tracks confidence), [Tessera](https://github.com/ashita-ai/tessera) (data contract coordination for warehouses), [Conduit](https://github.com/ashita-ai/conduit) (ML-powered LLM routing using contextual bandits), and [Arbiter](https://github.com/ashita-ai/arbiter) (a provider-agnostic LLM evaluation framework). Combined: 1,016 commits, tens of thousands of lines of code.
+In the eleven weeks leading up to this post, I built four open-source tools almost entirely with AI coding agents. [Arbiter](https://github.com/ashita-ai/arbiter) evaluated model outputs, [Conduit](https://github.com/ashita-ai/conduit) routed requests, [Tessera](https://github.com/ashita-ai/tessera) coordinated data contracts and [Engram](https://github.com/ashita-ai/engram) kept the conversations behind an AI’s memories.
 
-This is what I learned about designing systems that agents can actually build.
+Here’s what I learned about designing systems that agents can build.
+
+*December 2026 update. I’ve since archived Arbiter, Conduit and Engram. [Tessera](/projects/tessera/) has changed substantially.*
 
 ## The workflow
 
@@ -38,7 +42,7 @@ Across the four projects, 20-30% of agent-written code was eventually removed. N
 
 ### 2. Security cannot be retrofitted
 
-In all four projects, security improvements came late. Path traversal protection, input validation, authentication hardening. These arrived in the final 20% of commits. The pattern was consistent: build functionality first, realize it is exposed, add protection.
+I kept coming back to input validation and authentication after I had basic functionality working. I should have put those requirements in the first issues.
 
 This was my fault, not the agent's. I did not specify security requirements upfront. The agent built exactly what I asked for.
 
@@ -64,7 +68,7 @@ Agents do not refactor toward better abstractions on their own. They add code wh
 
 ### 6. Decomposition is the specification
 
-The quality of agent output is directly proportional to how well you decompose the work. Vague issues produce vague code. "Implement authentication" gets you something. "Implement JWT token generation with refresh tokens, 15-minute access token expiry, 7-day refresh token expiry, and token rotation on refresh" gets you what you want.
+“Implement authentication” leaves a lot for the agent to decide. When I spelled out token lifetimes and what should happen on refresh, I had something I could test.
 
 **Implication:** Spend more time writing issues than you think you need to. The issue *is* the spec. This is [the design department problem](/blog/the-factory-without-a-design-department/) at the individual practitioner level.
 
@@ -90,7 +94,7 @@ Agents forget. Context windows fill up. Sessions end. GitHub Issues persist. Eve
 
 **Define module structure upfront.** Before writing any code, sketch the folder structure and tell the agent where each type of code belongs.
 
-## What I am still figuring out
+## The second engineer
 
 Whether this workflow scales beyond solo development. One person reviewing AI-generated PRs works because the reviewer holds the full mental model. Two people reviewing introduces coordination: who owns which modules, what conventions matter, how to resolve disagreements about the CLAUDE.md. The document becomes a shared governance artifact rather than a personal operating guide. I have not tested this with a team and do not know where it breaks.
 
@@ -103,3 +107,5 @@ The agents did most of the typing. The architecture was still my job.
 ---
 
 *Thanks to the contributors who helped with these projects: [SoulSniper-V2](https://github.com/SoulSniper-V2), [ChanfeiLi](https://github.com/ChanfeiLi), [MukeshK17](https://github.com/MukeshK17), [JithinBathula](https://github.com/JithinBathula), [nicoleman0](https://github.com/nicoleman0), [Aditya-Singh-008](https://github.com/Aditya-Singh-008), [Nikhita-14](https://github.com/Nikhita-14), [harshit-69](https://github.com/harshit-69), [hhayan](https://github.com/hhayan), [DAShaikh10](https://github.com/DAShaikh10), [MeghanBao](https://github.com/MeghanBao), and [jskrable](https://github.com/jskrable).*
+
+*What happened next.* By December three of these repositories were archived. The fourth, [Tessera](/projects/tessera/), had been rewritten in Go.

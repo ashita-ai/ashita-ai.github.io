@@ -1,144 +1,82 @@
 ---
 layout: default
 title: Home
-description: "Data systems that survive contact with production. Engineering essays on AI agents, databases, and reliability, plus 36 interactive By the Numbers field guides."
+home: true
+description: "Evan Volgas writes about the judgment behind AI agents and production databases. Read the essays or try the interactive By the Numbers guides."
 image:
   path: /assets/images/og/default.png
   width: 1200
   height: 630
-  alt: "Ashita AI: Data systems that survive contact with production"
+  alt: "Ashita AI by Evan Volgas"
 ---
-
-{% assign published_posts = site.posts | where_exp: "p", "p.sitemap != false" %}
-{% assign total_experiments = 0 %}
-{% for g in site.data.by_the_numbers %}
-  {% assign total_experiments = total_experiments | plus: g.experiment_count %}
-{% endfor %}
-
-<section class="home-intro">
-  <h1>Data systems that survive contact with production.</h1>
-  <p>Engineering notes on AI agents, databases, and production reliability, alongside {{ site.data.by_the_numbers.size }} interactive <a href="{{ '/by-the-numbers/' | relative_url }}">By the Numbers</a> field guides where you can test the math in the browser.</p>
-</section>
-
-<section class="home-section">
-  <div class="home-section-header">
-    <h2>Recent Writing</h2>
-    <a href="{{ '/blog/' | relative_url }}" class="section-link">All {{ published_posts.size }} essays <span aria-hidden="true">&rarr;</span></a>
+{% assign essays = site.posts | where_exp: "p", "p.sitemap != false" %}
+{% assign featured = "the-detector-that-said-yes,the-implicit-operator,promote-the-work-not-the-bytes,the-alarm-budget,review-was-never-the-gate" | split: "," %}
+<section class="opening">
+  <div>
+    <h1>When agents do the work, what still needs <em>human judgment?</em></h1>
+    <p>I’m <a href="/about/">Evan Volgas</a>, CTO at Ardent. I write about databases, AI agents, and the mistakes that got past my tests.</p>
   </div>
-  <ul class="home-post-list">
-    {% assign recent = published_posts | slice: 0, 5 %}
-    {% for post in recent %}
-    <li class="home-post-item">
-      <div class="home-post-row">
-        <a href="{{ post.url | relative_url }}" class="home-post-title">{{ post.title }}</a>
-        <time datetime="{{ post.date | date: '%Y-%m-%d' }}" class="post-date">{{ post.date | date: "%b %d, %Y" }}</time>
-      </div>
-      {% if post.description %}
-      <p class="home-post-desc">{{ post.description }}</p>
-      {% endif %}
-    </li>
-    {% endfor %}
-  </ul>
+  <img src="/assets/images/ashita-dawn.webp" width="1040" height="616" fetchpriority="high" alt="">
 </section>
 
-<section class="home-section">
-  <h2>Start Here</h2>
-  <p class="home-section-intro">Four essays that lay out the recurring arguments, plus the two multi-part series.</p>
-  {% assign flagship_urls = "/blog/the-ai-pilot-graveyard/,/blog/the-seeing-problem/,/blog/the-week-long-transaction/,/blog/review-was-never-the-gate/" | split: "," %}
-  <ul class="start-here-list">
-    {% for furl in flagship_urls %}
-      {% assign fpost = site.posts | where: "url", furl | first %}
-      {% if fpost %}
-      <li class="start-here-item">
-        <a href="{{ fpost.url | relative_url }}" class="start-here-title">{{ fpost.title }}</a>
-        {% if fpost.description %}
-        <p class="home-post-desc">{{ fpost.description }}</p>
-        {% endif %}
+<div class="home-columns">
+  <section aria-labelledby="start-heading">
+    <h2 class="desk-label" id="start-heading">Start here</h2>
+    <ol class="selections">
+      {% for slug in featured %}
+      {% assign url = '/blog/' | append: slug | append: '/' %}
+      {% assign essay = site.posts | where: 'url', url | first %}
+      <li>
+        <h3><a href="{{ essay.url }}">{{ essay.title }}</a></h3>
+        <p>{{ essay.description | escape }}</p>
       </li>
-      {% endif %}
-    {% endfor %}
-  </ul>
-
-  {% assign prop_series = site.posts | where: "series", "the-properties-that-survive" %}
-  {% assign second_series = site.posts | where: "series", "second-place" %}
-  <div class="series-strip">
-    <a href="{{ '/blog/building-for-tomorrow/' | relative_url }}" class="series-card">
-      <span class="series-card-eyebrow">Series &middot; {{ prop_series.size }} parts</span>
-      <span class="series-card-title">The Properties That Survive <span aria-hidden="true">&rarr;</span></span>
-      <span class="series-card-desc">Structural data properties that outlast model shifts: ground truth, provenance, contracts, and reversibility.</span>
-    </a>
-    <a href="{{ '/blog/the-supervisor-was-supposed-to-be-smarter/' | relative_url }}" class="series-card">
-      <span class="series-card-eyebrow">Series &middot; {{ second_series.size }} parts</span>
-      <span class="series-card-title">Second Place <span aria-hidden="true">&rarr;</span></span>
-      <span class="series-card-desc">What changes when the system you supervise stops being the junior in the room.</span>
-    </a>
-  </div>
-</section>
-
-<section class="home-section">
-  <div class="home-section-header">
-    <h2>Topic Hubs</h2>
-    <a href="{{ '/topics/' | relative_url }}" class="section-link">All topic hubs <span aria-hidden="true">&rarr;</span></a>
-  </div>
-  <p class="home-section-intro">Grouped reading sequences pairing essays with interactive field guides.</p>
-  <div class="topic-hub-grid">
-    {% if site.topics.size > 0 %}
-      {% assign sorted_topics = site.topics | sort: "order" %}
-      {% for topic in sorted_topics %}
-      <a href="{{ topic.url | relative_url }}" class="topic-card">
-        <span class="topic-card-title">{{ topic.title }} <span aria-hidden="true">&rarr;</span></span>
-        {% if topic.description %}<span class="topic-card-desc">{{ topic.description }}</span>{% endif %}
-      </a>
       {% endfor %}
-    {% else %}
-      <a href="{{ '/topics/database-branching/' | relative_url }}" class="topic-card">
-        <span class="topic-card-title">Database Branching &amp; Data Infrastructure <span aria-hidden="true">&rarr;</span></span>
-        <span class="topic-card-desc">Copy-on-write state, isolation, Postgres internals, and pipelines that survive contact with agents.</span>
-      </a>
-      <a href="{{ '/topics/ai-supervision-and-evals/' | relative_url }}" class="topic-card">
-        <span class="topic-card-title">AI Supervision, Evals &amp; Verification <span aria-hidden="true">&rarr;</span></span>
-        <span class="topic-card-desc">Comprehension debt, review gates, ground truth, and verifying systems faster than you can inspect them.</span>
-      </a>
-      <a href="{{ '/topics/ai-economics-and-attention/' | relative_url }}" class="topic-card">
-        <span class="topic-card-title">AI Compute, Economics &amp; Attention <span aria-hidden="true">&rarr;</span></span>
-        <span class="topic-card-desc">Inference unit economics, token budgets, context degradation, and where human attention becomes the bottleneck.</span>
-      </a>
-    {% endif %}
-  </div>
+    </ol>
+  </section>
+  <aside aria-label="More writing">
+    <section>
+      <h2 class="desk-label">Recent essays</h2>
+      <ul class="recent-list">
+        {% for essay in essays limit:4 %}
+        <li><time datetime="{{ essay.date | date: '%F' }}">{{ essay.date | date: "%b %-d, %Y" }}</time>
+          <a href="{{ essay.url }}">{{ essay.title }}</a></li>
+        {% endfor %}
+      </ul>
+      <a class="more-writing" href="/blog/">All {{ essays.size }} essays <span aria-hidden="true">→</span></a>
+    </section>
+    <section>
+      <h2 class="desk-label">Reading paths</h2>
+      <ul class="path-list">
+        <li><a href="/topics/what-i-changed-my-mind-about/">What changed my mind</a></li>
+        <li><a href="/topics/database-branching/">Branching a database</a></li>
+        <li><a href="/topics/ai-supervision-and-evals/">How to supervise an agent</a></li>
+        <li><a href="/topics/ai-economics-and-attention/">The cost of attention</a></li>
+      </ul>
+    </section>
+  </aside>
+</div>
+
+<section class="experiments">
+  <h2 class="desk-label">By the Numbers</h2>
+  <p>Change one assumption and see what happens.</p>
+  <ul>
+    <li><a href="/by-the-numbers/postgres/#try-branch"><span>Postgres</span>What does a database fork cost?</a></li>
+    <li><a href="/by-the-numbers/queues/#try-overload"><span>Queues</span>How many retries reach the database?</a></li>
+    <li><a href="/by-the-numbers/consensus/#try-quorums"><span>Consensus</span>What if two replicas fail together?</a></li>
+    <li><a href="/by-the-numbers/ai-compute/#try-roofline"><span>AI Compute</span>What limits tokens per second?</a></li>
+    <li><a href="/by-the-numbers/cryptography/#try-custody"><span>Cryptography</span>How many shares recover a secret?</a></li>
+  </ul>
+  <a class="more-writing" href="/by-the-numbers/">All {{ site.data.by_the_numbers.size }} interactive guides <span aria-hidden="true">→</span></a>
 </section>
 
-<section class="home-section">
-  <div class="home-section-header">
-    <h2>By the Numbers</h2>
-    <a href="{{ '/by-the-numbers/' | relative_url }}" class="section-link">All {{ site.data.by_the_numbers.size }} guides <span aria-hidden="true">&rarr;</span></a>
+<section class="reading-notes">
+  <div>
+    <h2 class="desk-label">Series</h2>
+    <p><a href="/blog/building-for-tomorrow/">The Properties That Survive</a> follows four ideas through decades of database design. <a href="/blog/the-supervisor-was-supposed-to-be-smarter/">Second Place</a> asks what I can verify when I can’t do the work myself.</p>
   </div>
-  <p class="home-section-intro">{{ site.data.by_the_numbers.size }} interactive field guides with {{ total_experiments }} browser experiments across software, infrastructure, mathematics, physics, Earth, and music.</p>
-  {% assign featured_slugs = "ai-compute,postgres,riemann,cryptography" | split: "," %}
-  <div class="guide-grid">
-    {% for slug in featured_slugs %}
-      {% assign guide = site.data.by_the_numbers | where: "slug", slug | first %}
-      {% if guide %}
-      <a href="{{ guide.url | relative_url }}" class="guide-card">
-        <span class="guide-card-meta">{{ guide.topic }} &middot; {{ guide.experiment_count }} experiments</span>
-        <span class="guide-card-title">{{ guide.title }}</span>
-        <span class="guide-card-desc">{{ guide.description }}</span>
-      </a>
-      {% endif %}
-    {% endfor %}
+  <div>
+    <h2 class="desk-label">Open source</h2>
+    <p><a href="/projects/akashi/">Akashi</a> records the decisions agents make. <a href="/projects/tessera/">Tessera</a> shows who depends on a service before you change it.</p>
   </div>
 </section>
-
-<section class="home-section home-section-last">
-  <div class="home-section-header">
-    <h2>Open Source</h2>
-    <a href="{{ '/projects/' | relative_url }}" class="section-link">All projects <span aria-hidden="true">&rarr;</span></a>
-  </div>
-  <div class="home-projects-grid">
-    {% for project in site.projects %}{% unless project.listed == false %}
-    <a href="{{ project.url | relative_url }}" class="home-project-card">
-      <span class="home-project-title">{{ project.title }} <span aria-hidden="true">&rarr;</span></span>
-      <span class="home-project-desc">{{ project.description }}</span>
-    </a>
-    {% endunless %}{% endfor %}
-  </div>
-</section>
+{% include follow-note.html %}

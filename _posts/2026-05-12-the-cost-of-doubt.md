@@ -1,4 +1,6 @@
 ---
+last_modified_at: 2026-12-13
+correction: "The July follow-up revises my prescription for paid review time after a canary caught a failure the review missed."
 layout: post
 title: "The Cost of Doubt"
 seo_title: "The Cost of Doubt: Human Code Review in the AI Era"
@@ -12,6 +14,8 @@ image:
   height: 630
   alt: "The Cost of Doubt"
 ---
+
+*July follow-up. I still want teams to budget reviewer time. After a canary caught a failure review missed, I [changed what I’d spend that time on](/blog/review-was-never-the-gate/).*
 
 On March 6, 1665, Henry Oldenburg published the first issue of *Philosophical Transactions of the Royal Society*. He was the Society's first Secretary; the journal was the second of its kind in the world and is the longest-running scientific journal still publishing today. Oldenburg did not write the papers that appeared in it. His job was to read them, decide which were worth publishing, and steward the process by which the Society's Council vetted the work before it went to print.
 
@@ -45,7 +49,7 @@ This is true at the granular level — the reviewer who is too busy to engage wi
 
 Three things follow.
 
-The first is that [reviewer attention has to be allocated, not assumed](/blog/the-attention-economy-of-engineering/). The reviewer who is also a senior engineer cannot be the residual catch for everything that ships, because their time is finite and their other obligations are not optional. Some organizations have started rotating senior engineers through dedicated review weeks; others have created reviewer roles that exist as their own job, the way scientific journals have professional editors. The shape will vary, but the underlying move is the same: doubt is a paid position now, not a tax on whoever happens to be CC'd.
+The first is that [reviewer attention has to be allocated, not assumed](/blog/the-attention-economy-of-engineering/). If a senior engineer spends Thursday testing a rollback path or challenging the assumptions behind a migration, that time has to come out of Thursday’s other commitments. Budget for the work before deciding whether it calls for a dedicated reviewer.
 
 The second is that bot review needs continuous calibration to be worth running at all. A bot reviewer that is not calibrated drifts into noise, which trains reviewers to ignore findings, including the next real one. A bot reviewer that is calibrated produces the kind of findings the human reviewer can use to extend their attention. Calibration costs human time, in the form of reading the bot's output critically, marking false positives, escalating false negatives, and feeding the result back into the configuration that drives the next pass. A bot review system shipped without this loop is the cheap half of the system, and most teams will deploy it. The expensive half is what makes the cheap half useful.
 
@@ -53,7 +57,7 @@ The third is that some kinds of doubt cannot be delegated. Architectural doubt �
 
 [Mimir](https://github.com/Mimir-Review/mimir), an open-source bot reviewer [Dan Getz](https://www.linkedin.com/in/dangetzjr/) is designing, applies this discipline to its own pipeline. Findings persist to the database before they are posted, so an API failure does not erase them. Every lifecycle transition becomes an append-only event row. Confidence adjustments and suppressions carry their reasons in the same log. The semantic index reports `IsApproximate()`, and that signal propagates to confidence ceilings, to prompt annotations the model itself reads, and to coverage disclosure on the summary comment. Reactions on inline comments become labeled events that feed the system's evaluation of itself. The design is largely his; we have been thinking through it together. If the design problem is interesting, reach out to him, or me.
 
-## What I am still figuring out
+## Who can afford to disagree?
 
 Whether the cultural commitment to doubt scales the way I am arguing it does. The history of peer review in science is also a history of underinvestment: reviewers underpaid, their work unattributed, the system held together by a small number of people who care more than the system rewards. Software has the same shape. I do not know whether the AI generation rate will force organizational reinvestment in doubt, or whether the cost will compound invisibly until something breaks badly enough that someone reinvests after the fact. The latter is how most institutions discover that doubt was load-bearing.
 
@@ -64,3 +68,5 @@ Whether bot review changes the answer. At a hypothetical limit, a bot reviewer t
 In 1665, the Royal Society's Council vetted manuscripts before publication because someone had to. The Society was small, the work was small, the people doing the doubting were the same people who had something at stake in the canon. By the 1830s that arrangement could no longer hold; the volume had outgrown what the Council could absorb, and named referees formally took on the job for the first time. Software is at a structurally similar moment, on a much faster clock. Generation got cheap. Verification did not. The cost of doubt is now visible.
 
 Acceptance and doubt are different in kind. A producer cannot doubt their own work the way a reviewer can. The institution that wants both has to pay both. The institutions that have lasted — journals, standards bodies, peer-reviewed software ecosystems — have all paid this cost, sometimes badly, sometimes well, but always. The institutions that have not paid it have produced canons that contained things they should not have. The price of acceptance is doubt, paid out of someone's time, and there is no era in which it has been free. Ours is the era when it stopped being hidden.
+
+*What happened next.* [In July a canary caught a failure that review missed](/blog/review-was-never-the-gate/). I changed what I wanted that review time to buy.

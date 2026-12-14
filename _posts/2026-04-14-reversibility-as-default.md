@@ -1,4 +1,6 @@
 ---
+last_modified_at: 2026-12-13
+correction: "A flag can stop future work without reversing earlier effects. I also corrected the account of the Tempe crash and removed an unsupported inference from insurance appeals."
 layout: post
 title: "Reversibility as Default"
 seo_title: "Reversibility as Default: Safe Rollback for AI Systems"
@@ -40,7 +42,7 @@ In 1971, Warren Teitelman at Bolt, Beranek, and Newman implemented the first kno
 
 Jim Gray formalized it for databases. His 1981 paper "[The Transaction Concept](https://jimgray.azurewebsites.net/papers/thetransactionconcept.pdf)" defined the transaction as an atomic unit of work that either completes entirely or is rolled back entirely. [ACID](https://en.wikipedia.org/wiki/ACID) properties (atomicity, consistency, isolation, durability, named by Härder and Reuter in 1983) encode reversibility into the foundation of data systems. A transaction is not committed until its commit record is in the log. If the system crashes before the commit, the transaction is rolled back. Reversibility as a first-class property.
 
-Blue-green deployments and canary releases apply the same principle to production systems. Dan North and Jez Humble [encountered the blue-green pattern](https://openpracticelibrary.com/practice/blue-green-deployments/) around 2005: deploy the new version alongside the live system, switch traffic, and if anything goes wrong, switch back. Netflix and Google collaborated on [Kayenta](https://netflixtechblog.com/automated-canary-analysis-at-netflix-with-kayenta-3260bc7acc69), an automated canary analysis tool that uses statistical tests to compare canary metrics against baselines and automatically promotes or rolls back. [Feature flags](https://launchdarkly.com/blog/what-are-feature-flags/) decouple deployment from release: code is deployed to production but not exposed to users until the flag is turned on. If the feature fails, flipping the flag off takes milliseconds. No deployment is ever irreversible.
+Blue-green deployments and canary releases apply the same principle to production systems. Dan North and Jez Humble [encountered the blue-green pattern](https://openpracticelibrary.com/practice/blue-green-deployments/) around 2005: deploy the new version alongside the live system, switch traffic, and if anything goes wrong, switch back. Netflix and Google collaborated on [Kayenta](https://netflixtechblog.com/automated-canary-analysis-at-netflix-with-kayenta-3260bc7acc69), an automated canary analysis tool that uses statistical tests to compare canary metrics against baselines and automatically promotes or rolls back. [Feature flags](https://launchdarkly.com/blog/what-are-feature-flags/) decouple deployment from release: code is deployed to production but not exposed to users until the flag is turned on. Switching a flag off can stop new requests from taking a bad path. It leaves yesterday’s schema migration, the rows already written and the emails already delivered. Those need their own recovery plan.
 
 Every surviving system encodes the same assumption: things will go wrong. The question is whether you can recover.
 
@@ -50,9 +52,9 @@ The cost of reversibility is always finite. Maintaining two production environme
 
 The cost of irreversibility is unbounded.
 
-Uber's self-driving test vehicle [detected Elaine Herzberg](https://en.wikipedia.org/wiki/Death_of_Elaine_Herzberg) 5.6 seconds before impact. The system could not determine what she was, alternating between classifying her as a vehicle, a bicycle, and an unknown object. At 1.2 seconds before impact, the system finally identified her as a bicycle in its path. But a feature called "action suppression," engineered to prevent false-alarm braking, [suppressed emergency braking](https://spectrum.ieee.org/ntsb-investigation-into-deadly-uber-selfdriving-car-crash-reveals-lax-attitude-toward-safety) for a full second. Uber had also disabled the Volvo's built-in emergency braking system. The system had a reversibility mechanism (emergency brakes) and a human fallback (the safety driver). Both were disabled. Herzberg died.
+Uber’s test vehicle struck and killed Elaine Herzberg in Tempe in 2018. The [NTSB investigation](https://www.ntsb.gov/investigations/pages/HWY18MH010.aspx) distinguished the disabled collision-avoidance functions from the human fallback. The operator was distracted. The board also identified shortcomings in Uber’s safety risk assessment and oversight. A fallback only helps if someone can recognize the failure and intervene in time.
 
-Health insurance is the clearest case. Cigna used an algorithm called PXDX to screen claims for diagnosis-procedure mismatches. ProPublica found Cigna [denied 300,000 claims in two months](https://www.propublica.org/article/cigna-pxdx-medical-health-insurance-rejection-claims) at 1.2 seconds per claim. Technically, patients could appeal. In practice, roughly [80% of appealed Cigna denials were overturned](https://www.pbs.org/newshour/show/how-algorithms-are-being-used-to-deny-health-insurance-claims-in-bulk), suggesting most were inappropriate. But only about one in five patients appealed at all. The system exploited the asymmetry between the cost of denying (near zero for the insurer) and the cost of appealing (substantial for a sick patient). For most patients, the denial was irreversible in practice.
+There’s a slower version of this problem in insurance. [ProPublica reported](https://www.propublica.org/article/cigna-pxdx-medical-health-insurance-rejection-claims) that Cigna doctors rejected more than 300,000 claims over two months at an average of 1.2 seconds per case. How long does it take a patient to contest one? Even a successful appeal costs the patient time the approval process never budgeted for.
 
 In February 2024, a Canadian civil tribunal ruled that Air Canada was liable for misinformation its chatbot had given a passenger about bereavement fares. The chatbot told him a discounted fare could be applied retroactively after purchase. It could not. Air Canada's defense was that the chatbot was "a separate legal entity" responsible for its own statements. The tribunal rejected this. The passenger had acted on the output. The output could not be recalled. Air Canada could have built a rollback: a process by which disputed chatbot claims trigger human review and potential fare adjustment before the customer acts. Instead, the system generated outputs with no mechanism for correcting them after the fact. The irreversibility was not technological. It was architectural.
 
@@ -66,11 +68,11 @@ Clinical trial phases offer a model: graduated reversibility gates where each ph
 
 AI deployment should work the same way. Not "deploy and see what happens." Deploy to 1% of traffic. Monitor. Expand or roll back. Feature flags, canary releases, automated monitoring, and kill switches are not overhead. They are the infrastructure that determines whether a failure is recoverable or permanent.
 
-## What I am still figuring out
+## The cost of keeping an exit open
 
 Where the boundary is between reversibility and paralysis. Requiring rollback capability for every system means some systems never ship. Startups that build perfect reversibility infrastructure before they have users are solving the wrong problem. The question is which decisions warrant reversibility engineering and which do not. Nassim Taleb [argues](https://arxiv.org/abs/1410.5787) the precautionary principle applies only to systemic, potentially irreversible risks, but determining which risks qualify is itself a judgment call.
 
-Whether speed and reversibility are fundamentally in tension. Feature flags add latency. Canary releases slow deployment. Shadow deployments double infrastructure costs. The systems making the fastest, most consequential decisions (autonomous vehicles, algorithmic trading, real-time content moderation) are the ones where reversibility is hardest to engineer and most important to have.
+Where does the cost of a second path outweigh its value? A canary needs time to produce a signal. A shadow deployment needs spare capacity. Both are easier to justify when a bad decision is expensive to undo.
 
 ---
 

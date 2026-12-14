@@ -307,16 +307,14 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
 <body>
 <a class="skip-link" href="#main-content">Skip to content</a>
 <header class="gutter"><nav class="site-nav" aria-label="Primary">
-  <a href="/" style="border:none"><img src="/assets/images/ashita.jpg" alt="Ashita AI"></a>
+  <a href="/" style="border:none"><img src="/assets/images/ashita-mark.png" alt="Ashita AI"></a>
   <ul>
-    <li><a href="/">Home</a></li>
-    <li><a href="/blog/">Blog</a></li>
+    <li><a href="/blog/">Essays</a></li>
     <li><a href="/topics/">Topics</a></li>
     <li><a href="/by-the-numbers/">By the Numbers</a></li>
     <li><a href="/projects/">Projects</a></li>
     <li><a href="/search/">Search</a></li>
     <li><a href="/about/">About</a></li>
-    <li><a href="/contact/">Contact</a></li>
     <li class="nav-prefs-item"><button type="button" class="prefs-toggle" id="reading-prefs-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="reading-prefs-panel" aria-label="Reading and display preferences">Aa</button></li>
   </ul>
 </nav></header>
@@ -333,7 +331,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
       <div class="stat hot"><b>$240.05 vs. $0.49</b><span>Monthly S3 GET bill on the same 10 GB: 600,132,000 vs. 1,218,000 GETs across 6,000 scans</span></div>
       <div class="stat"><b>1 ns &rarr; 100 ms</b><span>100,000,000&times; latency gap from L1 cache to S3 Standard (S3 Express reaches single-digit ms)</span></div>
       <div class="stat em"><b>90% &lt; 100 MB</b><span>BigQuery queries among &gt;$1k/yr customers (Tigani, 2023); Redshift fleet median ~100 ms</span></div>
-      <div class="stat ai"><b>6.6 yrs in 1 exit</b><span>One-time AWS Internet egress of 100 TB ($7,791) equals 6.6 years of Glacier Deep Archive</span></div>
+      <div class="stat ai"><b>6.6 yrs in 1 exit</b><span>Modeled Internet egress of 100 TB ($7,791) equals 6.6 years of Glacier Deep Archive</span></div>
     </div>
   </div>
 </div></header>
@@ -499,22 +497,22 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
   <p>Once column pruning drops irrelevant fields, encoding shrinks the bytes that remain on the wire. Columnar compression is not magic; it is the direct payoff of putting values of the same data type and statistical distribution next to each other. In a row-oriented file, an 8-byte Unix timestamp sits beside a 20-byte email string, a 2-byte country code, and an 8-byte price. A general-purpose byte compressor sees high-entropy alternating patterns and struggles to find repeating structures across wide rows.</p>
   <p>Inside a Parquet column chunk, every value shares one physical type. Before applying a generic block compressor like <b>Zstandard (RFC 8878)</b> or Snappy, Parquet runs lightweight, CPU-friendly encodings defined in <code>Encodings.md</code> that strip redundancy directly at the value level:</p>
   <ul>
-    <li><b>Dictionary + Bit-Packing (<code>RLE_DICTIONARY</code>):</b> Replaces repeating values (HTTP status strings, country codes, product prices) with tiny integer IDs. Six distinct HTTP statuses require only <code>&lceil;log<sub>2</sub>(6)&rceil; = 3 bits</code> per row instead of 10&ndash;25 bytes of ASCII text. If cardinality grows too high and the dictionary bloats past raw size, Parquet writers fall back automatically to <code>PLAIN</code>.</li>
-    <li><b>Delta Binary Packing (<code>DELTA_BINARY_PACKED</code>):</b> Adapted from Daniel Lemire and Leonid Boytsov&rsquo;s SIMD integer packing work (2015), this stores consecutive differences <code>&Delta;<sub>i</sub> = x<sub>i</sub> &minus; x<sub>i&minus;1</sub></code> inside 128-value miniblocks, subtracts the block minimum delta (frame of reference), and packs each miniblock at its tightest bit-width. Eight-byte millisecond timestamps (64 bits/row) shrink to ~8&ndash;10 bits/row; auto-increment IDs shrink to 1&ndash;2 bits/row.</li>
-    <li><b>Run-Length Encoding Hybrid (<code>RLE</code>):</b> Collapses consecutive identical values into <code>(run_length, value)</code> pairs. On unsorted rows, RLE helps only when one dominant value repeats in streaks; <b>sorting the table on a low-cardinality column</b> collapses thousands of rows into a handful of runs, cutting 1,024 rows down to a few dozen bytes.</li>
+    <li><b>Dictionary + Bit-Packing (<code>RLE_DICTIONARY</code>):</b> Replaces repeating values (HTTP status strings, country codes, product prices) with tiny integer IDs. Six distinct HTTP statuses require only <code>&lceil;log<sub>2</sub>(6)&rceil; = 3 bits</code> per row instead of 10&ndash;25 bytes of ASCII text. If cardinality grows too high and the dictionary bloats past raw size, this model falls back to <code>PLAIN</code>. Actual thresholds vary by writer.</li>
+    <li><b>Delta Binary Packing (<code>DELTA_BINARY_PACKED</code>):</b> Adapted from Daniel Lemire and Leonid Boytsov&rsquo;s SIMD integer packing work (2015), this stores consecutive differences <code>&Delta;<sub>i</sub> = x<sub>i</sub> &minus; x<sub>i&minus;1</sub></code> in blocks of 128 deltas, subtracts the block minimum delta (frame of reference), and packs each miniblock at its tightest bit-width. Constant increments need zero payload bits after subtraction. The block header still costs bytes.</li>
+    <li><b>Run-Length Encoding Hybrid (<code>RLE</code>):</b> Collapses consecutive identical values into <code>(run_length, value)</code> pairs. RLE helps when values repeat in streaks, and <b>sorting the table on a low-cardinality column</b> collapses thousands of rows into a handful of runs, cutting 1,024 rows down to a few dozen bytes.</li>
   </ul>
-  <div class="eq">Dict bytes = &Sigma;(dictionary entries) + &lceil;N &times; &lceil;log<sub>2</sub>(D)&rceil; / 8&rceil; &nbsp; | &nbsp; Delta bits/row = max<sub>block</sub> &lceil;log<sub>2</sub>(&Delta;<sub>i</sub> &minus; &Delta;<sub>min</sub> + 1)&rceil;</div>
-  <p>Test the adversarial case in the live encoder beside you: click <b>Random UUIDv4</b>. Every row is unique, so dictionary encoding fails and falls back to <code>PLAIN</code> (40,960 bytes for 1,024 length-prefixed ASCII strings). Neither delta nor RLE saves a byte. Only outer Zstd recovers roughly 2&times; because ASCII hexadecimal wastes 4 of every 8 bits per character (storing UUIDs as 16-byte <code>FIXED_LEN_BYTE_ARRAY</code> binaries saves 2.5&times; upfront without compression).</p>
+  <div class="eq">Dictionary payload = entries + bit-width byte + run headers + packed IDs &nbsp; | &nbsp; Bits per delta in a miniblock = &lceil;log<sub>2</sub>(1 + max<sub>mini</sub> &Delta; &minus; min<sub>block</sub> &Delta;)&rceil;</div>
+  <p>Test the adversarial case in the live encoder beside you: click <b>Random UUIDv4</b>. Every row is unique, so dictionary encoding fails and falls back to <code>PLAIN</code> (40,960 bytes for 1,024 length-prefixed ASCII strings). Neither delta nor RLE saves a byte. The model estimates about 2&times; compression from Zstd because ASCII hexadecimal wastes 4 of every 8 bits per character (storing UUIDs as 16-byte <code>FIXED_LEN_BYTE_ARRAY</code> binaries saves 2.5&times; upfront without compression).</p>
   <details class="aside">
     <summary>Derivation: why sorting turns RLE from mediocre into 100&times; compression</summary>
-    <p>Consider 1,024 HTTP log rows drawn from 6 status codes where <code>"200 OK"</code> appears 82% of the time (11,580 bytes in raw Parquet <code>PLAIN</code>). Unsorted, the expected run length of <code>"200 OK"</code> is <code>1 / (1 &minus; 0.82) = 5.6</code> consecutive rows. Pure 3-bit dictionary bit-packing shrinks the column to <b>488 bytes</b> (23.7&times;), and adding Parquet&rsquo;s RLE hybrid captures occasional 8+ streaks to reach <b>449 bytes</b> (25.8&times;).</p>
+    <p>Consider 1,024 HTTP log rows drawn from 6 status codes where <code>"200 OK"</code> appears 82% of the time (11,580 bytes in raw Parquet <code>PLAIN</code>). Unsorted, the expected run length of <code>"200 OK"</code> is <code>1 / (1 &minus; 0.82) = 5.6</code> consecutive rows. Pure 3-bit dictionary bit-packing shrinks the column to <b>490 bytes</b> (23.6&times;, including a 2-byte run header), and adding Parquet&rsquo;s RLE hybrid captures occasional 8+ streaks to reach <b>449 bytes</b> (25.8&times;).</p>
     <p>Click <b>Sort column before encoding: ON</b>. Now all 6 status codes collapse into exactly 6 contiguous RLE runs. Each run needs just 1&ndash;2 bytes for its ULEB128 length header plus 1 byte for the dictionary ID: 117 bytes total including the dictionary page (<b>99.0&times; smaller than raw PLAIN</b>) before Zstd touches a single byte.</p>
   </details>
   <aside class="sidebar">
     <p class="sb-k">Parquet encoding cheatsheet</p>
     <dl>
       <div class="sb-row"><dt>PLAIN</dt><dd>Raw fixed-width values or 4-byte-length-prefixed byte arrays. Baseline fallback for high-entropy columns.</dd></div>
-      <div class="sb-row"><dt>RLE_DICTIONARY</dt><dd>Default in Parquet v2 for strings, enums, and repeating numbers; pairs a PLAIN dictionary page with RLE/bit-packed IDs.</dd></div>
+      <div class="sb-row"><dt>RLE_DICTIONARY</dt><dd>Common for strings, enums, and repeating numbers. It pairs a PLAIN dictionary page with RLE/bit-packed IDs.</dd></div>
       <div class="sb-row"><dt>DELTA_BINARY_PACKED</dt><dd>Miniblock frame-of-reference delta encoding for INT32/INT64 timestamps, sequence IDs, and sorted counters.</dd></div>
       <div class="sb-row"><dt>ZSTD page codec</dt><dd>Outer byte-level LZ77 + Finite State Entropy pass (RFC 8878) wrapped around already-encoded 1 MB Parquet pages.</dd></div>
     </dl>
@@ -523,7 +521,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
 <div id="try-encoding" class="tool">
   <h3 class="ttl">Live in-browser column encoder (1,024 rows)</h3>
   <div class="res"><span class="big" id="eBig">26&times;</span><span class="tag ok" id="eTag">RLE_DICTIONARY Hybrid wins</span></div>
-  <p class="sub" id="eSub">Live encoding of 1,024 rows shrinks raw PLAIN bytes step by step using exact Parquet dictionary, delta miniblock, and RLE bit-packing rules.</p>
+  <p class="sub" id="eSub">Live encoding of 1,024 rows shrinks raw PLAIN bytes step by step using the modeled Parquet dictionary, delta and RLE layouts.</p>
   <div class="pre">
     <button type="button" data-e="status" aria-pressed="true">HTTP status enums</button>
     <button type="button" data-e="ts" aria-pressed="false">Event timestamps (ms)</button>
@@ -537,7 +535,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
   <div class="rows" id="eRows"></div>
   <pre class="codebox" id="ePreview"></pre>
   <dl class="kv" id="eKv"></dl>
-  <p class="note"><b>Toy assumptions:</b> Exact byte counts computed live in JavaScript on 1,024 deterministic rows (8 miniblocks of 128 values) using Parquet <code>PLAIN</code> (4 B length prefix for strings, 8 B for INT64), <code>RLE_DICTIONARY</code>, <code>DELTA_BINARY_PACKED</code> (block min-delta + miniblock bit-width), and Parquet RLE/bit-pack hybrid headers. The final Zstd bar combines an exact Shannon byte-entropy calculation on string/dictionary bytes with an empirical bit-packed outer-codec factor plus an 18 B Zstd frame header. <b>Check:</b> Toggle Sort ON for HTTP statuses and watch RLE collapse 1,024 rows into 6 runs.</p>
+  <p class="note"><b>Toy assumptions:</b> Encoded payload sizes for 1,024 deterministic rows, excluding page headers, levels and file metadata. Each delta block holds up to 128 deltas in four 32-value miniblocks. The model uses Parquet <code>PLAIN</code> (4 B length prefix for strings, 8 B for INT64), <code>RLE_DICTIONARY</code>, <code>DELTA_BINARY_PACKED</code> (block min-delta + miniblock bit-width), and Parquet RLE/bit-pack hybrid headers. The final Zstd bar combines an exact Shannon byte-entropy calculation on string/dictionary bytes with an empirical bit-packed outer-codec factor plus an assumed 18 B of framing overhead. The tool estimates compressed size without running Zstd. <b>Check:</b> Toggle Sort ON for HTTP statuses and watch RLE collapse 1,024 rows into 6 runs.</p>
 <a class="experiment-back" href="#encoding">Read the explanation</a>
 </div>
 </div></section>
@@ -660,11 +658,11 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
     <li><b>Standard &amp; archival object (100 ms&ndash;12 h):</b> In AWS us-east-1, S3 Standard costs <b>$0.023/GB-mo</b>, Glacier Instant Retrieval <b>$0.004</b> ($0.03/GB restore), Glacier Flexible <b>$0.0036</b>, and Glacier Deep Archive <b>$0.00099/GB-mo</b> ($0.02/GB standard / $0.0025/GB bulk restore, 180-day min). Bare LTO-9 tape media (18 TB native, ~$100/cartridge) amortizes near <b>$0.0001/GB-mo</b> over 5 years before library robotics.</li>
   </ul>
   <p>Jim Gray and Gianfranco Putzolu&rsquo;s <b>Five-Minute Rule</b> (SIGMOD 1987) sets the break-even: keep data on a hotter tier only when re-fetch I/O would cost more than the extra storage rent. Comparing S3 Standard ($0.023/GB-mo) to Glacier Deep Archive ($0.00099/GB-mo + $0.02/GB standard restore), Deep Archive saves <b>$0.02201/month</b> per GB and stays cheaper up to <b>1.10 full reads/month (13.2/year)</b> whenever 12-hour restore latency is acceptable.</p>
-  <p>In most enterprise lakes, ~<b>90% of bytes sit untouched</b> after 30&ndash;90 days. Tiering 100 TB (10% S3 Standard, 90% Deep Archive) cuts storage from <b>$2,300 to $319.10/month</b> (an 86% drop). Pull bytes <i>out</i> of AWS to the Internet, however, and Data Transfer Out charges <b>$0.09/GB ($90/TB)</b> (&le;10 TB after 100 GB free), stepping down to $0.085 (10&ndash;50 TB), $0.07 (50&ndash;150 TB), and $0.05 (&gt;150 TB). Egressing just <b>5% of a 100 TB lake per month (5 TB) costs $441/month</b>, beating the entire 100 TB tiered storage and restore bill ($394/month at 0.5 restores/year). Pulling all 100 TB out once costs <b>$7,791</b>: equal to <b>6.6 years</b> of storing all 100 TB in Glacier Deep Archive.</p>
+  <p>Suppose <b>90% of a lake</b> can tolerate a long restore delay. Tiering 100 TB (10% S3 Standard, 90% Deep Archive) cuts storage from <b>$2,300 to $319.10/month</b> (an 86% drop). Pull bytes <i>out</i> of AWS to the Internet, however, and Data Transfer Out charges <b>$0.09/GB ($90/TB)</b> (&le;10 TB after 100 GB free), stepping down to $0.085 (10&ndash;50 TB), $0.07 (50&ndash;150 TB), and $0.05 (&gt;150 TB). Egressing just <b>5% of a 100 TB lake per month (5 TB) costs $441/month</b>, beating the entire 100 TB tiered storage and restore bill ($394/month at 0.5 restores/year). Pulling all 100 TB out once costs <b>$7,791</b>: equal to <b>6.6 years</b> of storing all 100 TB in Glacier Deep Archive.</p>
   <div class="eq">Break-even cold restores/yr = 12 &times; (Price<sub>hot</sub> &minus; Price<sub>cold</sub>) &divide; Retrieval<sub>$/GB</sub> &asymp; 13.2 / yr</div>
   <details class="aside">
     <summary>Derivation: why one-time cloud egress equals 6.6 years of archival storage</summary>
-    <p>Using AWS us-east-1 tiered public Internet egress rates for a 100 TB (100,000 GB) migration out of S3:</p>
+    <p>This illustration uses decimal TB, a single Standard storage rate and a 100 GB free allowance inside the first 10 TB band. Actual invoices depend on billing units, tier boundaries, other account traffic and discounts. For 100,000 modeled GB the transfer alone costs</p>
     <p><code>0.1 TB free + 9.9 TB &times; $90/TB ($891) + 40 TB &times; $85/TB ($3,400) + 50 TB &times; $70/TB ($3,500) = $7,791</code>.</p>
     <p>Storing 100 TB in S3 Glacier Deep Archive at $0.00099/GB-month costs <code>$99.00/month</code>. Dividing <code>$7,791 / $99</code> yields <b>78.7 months (6.56 years)</b> of storage paid in a single outbound transfer. That asymmetry is data gravity in raw dollars: compute moves to the bucket far more cheaply than the bucket moves to compute.</p>
   </details>
@@ -696,7 +694,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
     <button type="button" data-t="100,10,15,0">Over-read archive (15/yr)</button>
   </div>
   <dl class="kv" id="tKv"></dl>
-  <p class="note"><b>Toy assumptions:</b> AWS us-east-1 S3 Standard ($0.023/GB-mo), Glacier Deep Archive ($0.00099/GB-mo, $0.02/GB standard restore), and exact tiered public Internet egress ($0.09 down to $0.05/GB after 100 GB free). Pareto chart plots amortized hardware/cloud estimates: HBM3e module silicon (~$12/GB-mo; excludes full GPU chassis), DDR5 RDIMM (~$0.15/GB-mo), enterprise NVMe (~$0.0033/GB-mo drive-only), LTO-9 bare media (~$0.00009/GB-mo over 5 yrs; excludes library/drives). <b>Check:</b> Raise cold restores to 15/yr to watch Glacier retrieval fees surpass S3 Standard.</p>
+  <p class="note"><b>Toy assumptions:</b> AWS us-east-1 S3 Standard ($0.023/GB-mo), Glacier Deep Archive ($0.00099/GB-mo, $0.02/GB standard restore), and a simplified public Internet egress schedule ($0.09 down to $0.05/GB after 100 GB free). Pareto chart plots amortized hardware/cloud estimates: HBM3e module silicon (~$12/GB-mo; excludes full GPU chassis), DDR5 RDIMM (~$0.15/GB-mo), enterprise NVMe (~$0.0033/GB-mo drive-only), LTO-9 bare media (~$0.00009/GB-mo over 5 yrs; excludes library/drives). <b>Check:</b> Raise cold restores to 15/yr to watch Glacier retrieval fees surpass S3 Standard.</p>
 <a class="experiment-back" href="#tiers">Read the explanation</a>
 </div>
 </div>
@@ -752,15 +750,15 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
 <!-- CLOSING SYNTHESIS -->
 <section class="band" id="synthesis"><div class="wrap">
   <p class="part">Closing Synthesis</p>
-  <h2>The query that just got 490&times; cheaper</h2>
+  <h2>How compaction cut GET charges by about 99.8%</h2>
   <p>Return to the opening bill: scanning the same 10 GB on S3 200 times a day for 30 days. Nothing about the business question changed, yet six mechanical choices decide whether your architecture burns cash or finishes in a blink:</p>
   <ul>
     <li><b>Compact hot partitions (Part 1):</b> Packing 100,000 tiny 100 KB files into 100 files of 100 MB cuts monthly S3 GET requests from <code>600,132,000</code> to <code>1,218,000</code> and the bill from <b>$240.05 to $0.49/month</b> (paying back a $1.00 rewrite in 26 scans), while the same rewrite loses money on an archive with only 24 scans left.</li>
     <li><b>Skip unwanted columns and row groups (Part 2):</b> Columnar Parquet plus sorted min/max zone maps cut physical bytes read by <b>200&times;&ndash;2,000&times;</b>.</li>
-    <li><b>Match encoding to data shape (Part 3):</b> Sorting and applying <code>RLE_DICTIONARY</code> or <code>DELTA_BINARY_PACKED</code> shrinks columns <b>5&times;&ndash;99&times;</b> before Zstd runs.</li>
+    <li><b>Match encoding to data shape (Part 3):</b> Sorting and applying <code>RLE_DICTIONARY</code> or <code>DELTA_BINARY_PACKED</code> can shrink the example columns by as much as <b>99&times;</b> before Zstd runs. High-cardinality text can see little benefit.</li>
     <li><b>Keep small scans on one box (Part 4):</b> Below ~17 GB, one 10 GB/s NVMe machine finishes before a 16-node cluster clears its 1.5 s startup tax.</li>
     <li><b>Guard distributed joins against shuffles and skew (Part 5):</b> Broadcast when <code>S &lt; R / (N &minus; 1)</code> and memory allows; salt skewed hot keys before one straggler turns 16 nodes into 1.</li>
-    <li><b>Tier cold data and keep compute near the bucket (Part 6):</b> Move cold history to Glacier Deep Archive whenever restores stay under 13.2/year, avoid $90/TB cloud egress, and remember that at petabyte scale a box of drives still outruns a 10 Gbps wire.</li>
+    <li><b>Tier cold data and keep compute near the bucket (Part 6):</b> Move cold history to Glacier Deep Archive when long restores are acceptable and retrieval, request, retention and temporary copy charges still leave a saving, avoid $90/TB cloud egress, and remember that at petabyte scale a box of drives still outruns a 10 Gbps wire.</li>
   </ul>
   <p>Every cliff in data engineering is the same physical tax: crossing a boundary costs orders of magnitude more than computing on bytes already in cache. Compact, prune, encode, stay local, and move compute to the data so you pay every boundary once.</p>
   <div class="companion">
@@ -821,7 +819,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
       <p class="pq-fb" hidden><strong class="verdict"></strong> Broadcast sends <code>(N &minus; 1) &times; S</code> bytes; Hash Shuffle sends <code>((N &minus; 1)/N) &times; (R + S)</code> bytes. Setting them equal yields <code>S = R / (N &minus; 1) = 100 / 15 = 6.67 GB</code>. Above 6.67 GB, hash shuffle moves less total cluster bandwidth even before worker memory limits force a spill.</p>
     </div>
     <div class="pq-card" data-ans="2">
-      <h3>5. Pulling 100 TB out of AWS S3 us-east-1 to the public Internet costs $7,791 in tiered egress fees. Roughly how many years of storing that entire 100 TB in Glacier Deep Archive ($0.00099/GB-mo) does one exit buy?</h3>
+      <h3>5. In the simplified transfer model, sending 100 TB to the public Internet costs $7,791 in tiered egress fees. Roughly how many years of storing that entire 100 TB in Glacier Deep Archive ($0.00099/GB-mo) does one exit buy?</h3>
       <div class="pq-opts">
         <button type="button" data-opt="0" aria-pressed="false">~6 months</button>
         <button type="button" data-opt="1" aria-pressed="false">~1.5 years</button>
@@ -914,7 +912,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
     <li><a href="https://www.idc.com/">IDC Global DataSphere &amp; Global StorageSphere (June 2026 forecast)</a>, ~218.4 ZB annual data flow in 2025 (&gt;718 ZB projected by 2030) vs. ~13 ZB installed storage capacity snapshot (&gt;26 ZB by 2030).</li>
     <li><a href="https://aws.amazon.com/snowball/">AWS Snowball Edge Storage Optimized</a>, 210 TB usable NVMe physical transfer appliance (up to 1.5 GB/s ingest; replaced the discontinued 80 TB HDD model on Nov 12, 2024).</li>
   </ol>
-  <p class="verified">Last verified: December 9, 2026. Developed and audited with AI (<a href="/by-the-numbers/#verification">methods, standards &amp; corrections</a>).</p>
+  <p class="verified">Last verified: December 13, 2026. Checked Parquet payload accounting for the status, ID and timestamp examples and recomputed the GET charges. Compression and billing projections depend on the stated assumptions. Developed and audited with AI (<a href="/by-the-numbers/#verification">methods, standards &amp; corrections</a>).</p>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -939,14 +937,14 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
     <li>
       <a class="related-essays-card" href="/blog/promote-the-work-not-the-bytes/">
         <span class="related-essays-title">Promote the Work, Not the Bytes</span>
-      <p class="related-essays-desc">Databases adopted cheap copy-on-write branching but kept file-style merges. Promoting validated work beats merging stale bytes from old branches.</p>
+      <p class="related-essays-desc">A refund arrives between rehearsal and commit. Whether the database should proceed depends on what you approved. Was it a rule or a list?</p>
         <span class="related-essays-cta">Read essay &rarr;</span>
       </a>
     </li>
     <li>
       <a class="related-essays-card" href="/blog/the-metadata-control-plane/">
         <span class="related-essays-title">Metadata as Control Plane</span>
-      <p class="related-essays-desc">Two Sigma paid a $90 million fine after live models changed unnoticed for years. Lineage, versioning, and approval gates are your AI control plane.</p>
+      <p class="related-essays-desc">Two Sigma’s model controls failed to catch unauthorized changes for nearly two years. What can your team reconstruct from its records?</p>
         <span class="related-essays-cta">Read essay &rarr;</span>
       </a>
     </li>
@@ -957,7 +955,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
 
 <footer class="site-foot gutter"><div class="wrap">
   <p>&copy; 2026 Ashita AI</p>
-  <p><a href="https://github.com/ashita-ai" target="_blank" rel="noopener">GitHub</a> &middot; <a href="/follow/">Follow</a> &middot; <a href="/feed.xml">RSS</a> &middot; <a href="/topics/">Topics</a> &middot; <a href="/search/">Search</a> &middot; <a href="/projects/">Projects</a> &middot; <a href="/contact/">Contact</a></p>
+  <p><a href="https://github.com/ashita-ai" target="_blank" rel="noopener">GitHub</a> &middot; <a href="/follow/">Follow</a> &middot; <a href="/feed.xml">RSS</a> &middot; <a href="/topics/">Topics</a> &middot; <a href="/search/">Search</a> &middot; <a href="/projects/">Projects</a> &middot; <a href="/corrections/">Corrections</a> &middot; <a href="/contact/">Contact</a></p>
 </div></footer>
 
 <script>
@@ -1322,6 +1320,7 @@ observe(cSvg,drawCol);drawCol();
         for(let k=0;k<36;k++){
           if(k===8||k===13||k===18||k===23)u+='-';
           else if(k===14)u+='4';
+          else if(k===19)u+='89ab'[Math.floor(rng()*4)];
           else u+=hex[Math.floor(rng()*16)];
         }
         vals.push(u);
@@ -1332,7 +1331,9 @@ observe(cSvg,drawCol);drawCol();
   }
 
   const bitLen=v=>{if(v<=0)return 0;return Math.floor(Math.log2(v))+1;};
-  const varintBytes=v=>{let n=1,x=v>>>0;while(x>=128){n++;x>>>=7;}return n;};
+  // Largest value in these presets is a millisecond timestamp (>32 bits).
+  const varintBytes=v=>{let n=1;while(v>=128){n++;v=Math.floor(v/128);}return n;};
+  const zigZag=v=>v<0?-2*v-1:2*v;
 
   function encodeColumn(vals,type){
     const plainBytes=type==='int64'?vals.length*8:vals.reduce((a,s)=>a+4+s.length,0);
@@ -1349,7 +1350,8 @@ observe(cSvg,drawCol);drawCol();
     }
     const unique=map.size;
     const dictBw=unique<=1?0:Math.ceil(Math.log2(unique));
-    const dictDataBytes=1+Math.ceil((vals.length*dictBw)/8);
+    const literalGroups=Math.ceil(ids.length/8);
+    const dictDataBytes=1+varintBytes(2*literalGroups+1)+literalGroups*dictBw;
     const dictTotal=dictPageBytes+dictDataBytes;
     const dictFallback=dictTotal>=plainBytes;
 
@@ -1383,21 +1385,22 @@ observe(cSvg,drawCol);drawCol();
 
     let deltaBytes=null,deltaAvgBw=0,sampleDeltas=[];
     if(type==='int64'){
-      let totalB=16;
-      const deltas=[];
-      for(let k=1;k<vals.length;k++)deltas.push(vals[k]-vals[k-1]);
+      const blockSize=128, miniCount=4, mbSize=blockSize/miniCount;
+      let totalB=varintBytes(blockSize)+varintBytes(miniCount)
+        +varintBytes(vals.length)+varintBytes(zigZag(vals[0]));
+      const deltas=vals.slice(1).map((v,i)=>v-vals[i]);
       sampleDeltas=deltas.slice(0,8);
-      const minD=Math.min(...deltas);
-      totalB+=varintBytes(Math.abs(minD)*2);
-      const mbSize=128;
       let bwSum=0,mbCount=0;
-      for(let s=0;s<deltas.length;s+=mbSize){
-        const slice=deltas.slice(s,s+mbSize);
-        let maxAdj=0;
-        for(const d of slice){const adj=d-minD;if(adj>maxAdj)maxAdj=adj;}
-        const bw=bitLen(maxAdj);
-        bwSum+=bw;mbCount++;
-        totalB+=1+Math.ceil((mbSize*bw)/8);
+      for(let s=0;s<deltas.length;s+=blockSize){
+        const block=deltas.slice(s,s+blockSize);
+        const minD=Math.min(...block);
+        totalB+=varintBytes(zigZag(minD))+miniCount;
+        for(let m=0;m<block.length;m+=mbSize){
+          const bw=bitLen(Math.max(...block.slice(m,m+mbSize))-minD);
+          bwSum+=bw;mbCount++;
+          // The last nonempty miniblock pads its data to a full 32 deltas.
+          totalB+=mbSize*bw/8;
+        }
       }
       deltaBytes=totalB;
       deltaAvgBw=bwSum/mbCount;
@@ -1447,7 +1450,7 @@ observe(cSvg,drawCol);drawCol();
       $('eTag').textContent='All lightweight encodings fall back to PLAIN (1.0\u00d7)';
       $('eTag').className='tag warn';
     }else{
-      $('eTag').textContent=`${r.bestName} wins (${zRatio.toFixed(1)}\u00d7 with Zstd)`;
+      $('eTag').textContent=`${r.bestName} wins (${zRatio.toFixed(1)}\u00d7 with estimated Zstd)`;
       $('eTag').className='tag ok';
     }
     $('eSub').textContent=`1,024 ${eSorted?'sorted':'unsorted'} rows (${fmt(r.unique)} distinct values): raw PLAIN takes ${fmt(r.plainBytes)} B; ${r.bestName} packs it to ${fmt(r.bestBytes)} B (${(r.bestBytes*8/N).toFixed(2)} bits/row).`;

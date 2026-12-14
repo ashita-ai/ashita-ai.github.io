@@ -1,10 +1,12 @@
 ---
+last_modified_at: 2026-12-13
+correction: "I overstated what native PostgreSQL logical replication copies and when subscriber triggers fire. I also overlooked existing three-way merge implementations."
 layout: post
 title: "Branching Came Late to Data"
 seo_title: "Branching Came Late to Data: Copy-on-Write Database Branches"
 date: 2026-05-14
 category: "properties-series"
-description: "Git made code branching free in 2005, while data waited decades for copy-on-write storage. Useful branches still need a contract layer on top."
+description: "A writable database branch needs a contract for everything a storage snapshot can miss, from sequence values to triggers that send real email."
 series: "the-properties-that-survive"
 tags: [branching, data, reversibility]
 image:
@@ -18,19 +20,21 @@ related_guides:
     prompt: "Model copy-on-write storage overhead for a database branch alongside Postgres MVCC and WAL behavior."
 ---
 
+*I’m CTO at [Ardent](https://tryardent.com). This essay explores a design question. For current product capabilities, see Ardent’s documentation.*
+
 On April 3, 2005, Linus Torvalds began writing a new version-control system. The free-use license for BitKeeper, the proprietary tool the Linux kernel had used since 2002, was being withdrawn, and no replacement worked at kernel scale. Four days later, Torvalds had a first working version of [Git](https://en.wikipedia.org/wiki/Git), with its own source tree committed into itself. The design goal he set was that applying a patch should take no more than three seconds, fast enough to absorb the hundreds of operations a kernel maintainer needed each day. Branching, for the same reason, had to be free. A branch in git is a label on a commit. The commit is content-addressed. The tree exists once. Creating a branch costs the bytes of a forty-character hash.
 
-Twenty-one years later, branching code is effectively free and branching data is mostly not. The storage primitives that close the gap arrived in two layers separated by two decades. The contract layer that decides whether a branch is *useful* is still being written, and most of the industry has not noticed it is a separate problem.
+What would it take to give a migration the same cheap second try? Copy-on-write storage solves part of the problem. The harder part is deciding what the copy is allowed to do.
 
 I argued [earlier this month](/blog/why-i-joined-ardent/) that branching is what gives AI agents a substrate to do real work on production data. This post is about the layer underneath that argument: what a branch contractually means, and why the contract is harder than the storage primitive that took thirty years to engineer.
 
 ## The asymmetry
 
-A working software engineer in 2026 branches dozens of times a day. Feature branches, hotfix branches, release branches, throwaway experiment branches. The unit cost is zero.
+A developer can create a Git branch for a ten-minute experiment and delete it before lunch. The new branch starts as [a pointer to a commit](https://git-scm.com/book/en/v2/Git-Branching-Branches-in-a-Nutshell).
 
-A working data engineer in 2026 still treats a clone of production as a project. Setting up a copy of the production database is paperwork: open a ticket, schedule a window, pick an off-hours snapshot, restore to a staging cluster, anonymize the PII, hope the schema is current, accept that the data is stale the moment it lands. Teams that need to verify a migration against production-shaped data often forgo the verification entirely because the cost of producing the environment is higher than the perceived risk of the migration. The result is a class of Friday-night incidents where the migration ran against prod because nobody could afford to run it anywhere else.
+A team without database branching may have to request a snapshot, restore it to a staging cluster and mask personal data before the first test.
 
-The asymmetry is not about willingness. Data engineers would happily branch their production databases hundreds of times a day if they could. The asymmetry is physical. Code is small, mostly text, mostly append-only, and addressable by hash. Data is large, mutable, transactionally consistent, and referentially entangled. A 200 GB database does not branch by labeling a commit. A naive copy is a dump and a restore. Two hundred gigabytes at a generous 200 MB/s is seventeen minutes, and the copy is stale before it finishes landing.
+Even moving the bytes takes time. At a sustained 200 MB/s, copying 200 GB takes about seventeen minutes before any indexing or masking. Production can change in the meantime.
 
 ## The storage primitives
 
@@ -38,31 +42,31 @@ The first primitive that mattered shipped before git did. In 1993, the [Write An
 
 WAFL was proprietary and tied to NetApp hardware. The same architecture became broadly available with [ZFS](https://en.wikipedia.org/wiki/ZFS), released as part of OpenSolaris build 27 on November 16, 2005, designed by Jeff Bonwick, Bill Moore, and Matthew Ahrens. ZFS shipped snapshots and writable clones as first-class operations. The clones were copy-on-write at the block layer: the clone shared blocks with the parent until either side wrote, at which point only the changed blocks diverged. A multi-terabyte clone cost the time to update a few pointers.
 
-For application databases, the copy-on-write primitive took another twelve years to arrive in a form that engineers could actually use without administering their own ZFS pool. [Heroku Postgres](https://blog.heroku.com/announcing_follow) shipped fork-and-follow in 2012, but fork was a snapshot-based copy: faster than a dump-and-restore, but still O(database size). [Amazon Aurora database cloning](https://aws.amazon.com/about-aws/whats-new/2017/06/amazon-aurora-introduces-database-cloning-capabilities/), announced on June 12, 2017, was the first widely-used cloud database with a true page-level copy-on-write clone. AWS engineered the storage layer to share pages between source and clone until one side wrote. Clone time became independent of database size. A 10 TB Aurora cluster could be cloned in roughly the same time as a 10 GB cluster. The clone was writable, isolated, and disposable. The blue-green pattern Dan North and Jez Humble had named for application deployments around 2005, and would later codify in *Continuous Delivery*, now had a database-layer analogue.
+[Heroku Postgres](https://blog.heroku.com/announcing_follow) offered managed database copies in 2012. By 2017, [Amazon Aurora](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Managing.Clone.html) let a source and a writable clone share storage pages until a write made them diverge. You could start a test without first copying every page of a multi-terabyte database.
 
-Aurora's clones were locked to Aurora. The next move was to build the same primitive in a form that lived outside any one cloud provider's storage architecture. [Neon](https://neon.com/blog/hello-world) launched publicly on June 15, 2022, with a separated storage-and-compute architecture in which the storage layer was a log-structured copy-on-write substrate. Branches were labels on the log. Semantically, the branch became what git had made it on April 7, 2005: a cheap pointer into shared underlying state.
+[Neon](https://neon.com/branching) also shares storage between a branch and its parent. Both services can make the initial fork cheap for databases they already host. What if the source lives elsewhere?
 
 ## The change primitive
 
-A storage clone is a frozen moment. If the source database keeps writing, the clone drifts. For a clone to be useful for "what would happen if I ran this migration against current production," you also need a way to apply the source's ongoing changes to the clone, or to a parent the clone is taken from. That primitive is logical replication.
+A snapshot captures one moment. If the source keeps taking writes, the snapshot ages. One option is to feed changes into a mirror and take each fresh branch from there.
 
 PostgreSQL's [logical decoding](https://www.postgresql.org/docs/release/9.4.0/) shipped in 9.4 on December 18, 2014. For the first time, the WAL could be streamed out of a Postgres instance in a customizable format, row by row, without the receiver having to be another Postgres of the same major version. Logical decoding was the substrate. Built-in publish/subscribe [logical replication](https://www.postgresql.org/docs/release/10.0/) arrived in PostgreSQL 10 on October 5, 2017. Debezium, pgstream, and the change-data-capture ecosystem grew up around logical decoding to give the same capability to teams whose source databases were managed services that did not let them install replication subscriptions.
 
-Combining the two layers is what produces a branch that behaves like a clone of production rather than a clone of last Tuesday. CDC streams source changes into a parent mirror; copy-on-write at the parent makes child branches free. The parent stays current; the child stays isolated. The clone is cheap, fresh, and disposable. The architecture is more than a decade younger than git and has roughly the same shape: an immutable substrate, cheap labels, and a way to converge or diverge.
+One possible design combines the two. Stream changes into a parent mirror, measure how far it lags production, then fork a writable child from a known position. The child shares unchanged pages. It still needs compute, storage for its writes and a decision about when to discard it.
 
 ## The honesty cost
 
 Cheap branches make the storage problem solvable. They do not make the *contract* problem solvable, and the contract is what determines whether a branch is useful or a footgun.
 
-A database is not one thing. It is a heterogeneous collection of objects: tables, indexes, views, triggers, functions, sequences, extensions, row-level security policies, grants, materialized views, foreign tables. PostgreSQL replicates each category at a different fidelity, and the divergences are not minor.
+A database is a heterogeneous collection of tables, indexes, views, triggers, functions, sequences, extensions, grants and jobs. A physical copy and a logical subscriber give you different answers about which of those come along for the ride.
 
-Trigger definitions replicate, but the *enabled state* is dangerous. A trigger that calls a Resend webhook or a Supabase Edge Function on insert, enabled on a parent mirror while logical replication is catching up, fires the webhook again for every row replication replays. A migration that touches a million rows fires the webhook a million times from the mirror. The customer-facing system thinks a million users just signed up. Sequences replicate as definitions; the running `last_value` does not. The first insert against a fresh branch collides with an existing primary key unless the counter is advanced after the snapshot. pg_cron jobs replicate as rows in `cron.job`, and unless the target filters the `cron.*` schema out of the WAL, the same nightly billing run fires from production and from the branch within milliseconds of each other. Extensions depend on what the target supports: a source with pg_cron, pg_partman, or pgvector is not a branch on a target that lacks them, no matter how page-level the copy-on-write underneath is. Row-level security policies, GRANTs, materialized view contents, tables without a replica identity — each is a separate contract.
+Take a trigger that sends a welcome email. PostgreSQL’s [logical replication worker](https://www.postgresql.org/docs/current/logical-replication-architecture.html) runs with `session_replication_role` set to `replica`. Ordinary triggers stay quiet during apply. A row trigger explicitly enabled for replicas or always enabled can fire. An ordinary application insert on the writable child can fire the default trigger too. Which mail server is it pointing at?
 
-The honest engineering move is to write the divergences down per category and let users make informed decisions. The dishonest move is to call the result "a clone" and let the corner cases surface at 2 AM. The honest version looks like a [parity contract](/blog/contracts-as-infrastructure/): triggers default-disabled on the parent mirror and re-enabled on the child at the moment of branch cut; sequences advanced once post-snapshot; `cron.*` excluded from WAL replay by default, with an explicit opt-in symmetric strategy for customers who want it; extensions filtered through the target's allowlist and unsupported ones either failing the branch loudly or dropped with explicit consent. Defaults are full-clone; divergences are flags. A branching *product* is not its storage architecture. The storage architecture is the substrate. The product is the contract: a per-category statement of what a branch faithfully mirrors of source, where it intentionally diverges, and why.
+[Native logical replication](https://www.postgresql.org/docs/current/logical-replication-restrictions.html) also leaves schema changes to you. Copying the IDs in a table doesn’t keep its sequence counter current. Before the child takes writes, check the next value against the rows you just copied.
 
-This is the work that is mostly still ahead, and the conversation in the industry has not caught up to it.
+That’s the [parity contract](/blog/contracts-as-infrastructure/) I want to read. How fresh is the copy? Which extensions are available? Can scheduled jobs run? Can the branch reach a payment provider? A row count won’t answer any of those questions.
 
-Most of the writing about data branching is about the storage primitive, which is the part that is now solved. Aurora's clone is a property of Aurora. It does not extend to a database whose storage is not Aurora. Neon's branching is a property of Neon. It does not extend to a database whose storage is not Neon. Branching across providers, where production sits on RDS or Cloud SQL or self-managed Postgres and the branch sits on a copy-on-write substrate somewhere else, requires a CDC pipeline whose parity is documented per object category, not assumed. The teams that are actually writing the per-category contracts down are the ones that will be remembered for this generation of data infrastructure. The teams that ship "a clone" and let customers discover the corner cases will not.
+On Aurora or Neon the provider controls the storage. A team building a mirror elsewhere has to document how each object crosses the boundary. I’d start with a test that inserts one user and verifies both the resulting rows and where the welcome email went.
 
 ## What this unlocks
 
@@ -70,28 +74,28 @@ When a branch is genuinely cheap and the contract is genuinely written down, sev
 
 Pre-migration verification stops being a project. A migration that an engineer is nervous about gets run against a branch first. If it succeeds against production-shaped data, that is a better signal than success against an empty test fixture. If it fails, it fails against a copy that nobody depends on.
 
-CI runs against production-shaped data. Most application test suites today run against an empty Postgres with a handful of seed rows. The bugs that production-shaped data triggers — query plans that depend on table statistics, locks that depend on concurrent writers, constraints that fire only on the data shape that exists in prod — go undiscovered until the change reaches the production cluster.
+A CI run against a realistic copy can expose an unexpected distribution of values or a constraint violation that seed rows missed. A snapshot alone won’t reproduce the lock contention of a busy afternoon. For that you need concurrent writers.
 
-Coding agents stop being purely advisory. An agent that can run destructive queries against a branch can verify its own work. The blast radius is the branch. This is not a hypothetical. In the run-up to its acquisition by Databricks, Neon [reported internal telemetry](https://www.databricks.com/company/newsroom/press-releases/databricks-agrees-acquire-neon-help-developers-deliver-ai-systems) showing more than 80% of databases provisioned on the platform were created automatically by AI agents rather than by humans. The agents are choosing the substrate that gives them disposable environments, because an environment that costs nothing to spin up and nothing to throw away is the only environment in which an autonomous process can take an action that might be wrong.
+A coding agent can run a destructive query on a branch and inspect the result. For that to be safe, the agent’s credentials have to stop at the branch and the branch’s external effects have to be contained.
 
-The unifying frame is that reversibility is [becoming infrastructure](/blog/what-becomes-infrastructure/) one layer at a time. The editor got it in the 1970s with undo. The database got it in the 1980s with transactions. Deployment got it in the 2000s with blue-green and feature flags, and by the late 2010s every major cloud platform shipped it as the default. The data layer is the one that has not commoditized yet. Cheap branching is what that commoditization looks like when it arrives.
+That’s the part of [reversibility](/blog/what-becomes-infrastructure/) I’d expect a platform to document. What exactly disappears when I discard the branch?
 
-## What I am still figuring out
+## The defaults a branch inherits
 
 **Default safety.** A branch that is by default a full clone of production is the most useful version and the most dangerous version. The most-useful argument is that branches are for testing the change you would otherwise have made against prod, and a branch that strips the data shape of production is not testing the same thing. The most-dangerous argument is that production data inside a non-production environment is a perimeter problem regardless of intent. Anonymization-by-default has its own corner cases: timestamps that are themselves sensitive, foreign keys whose values reveal identity, free-text columns that contain PII without a schema declaring them PII. My answer is that the customer owns the data classification, not the branching layer. Defaults stay production-faithful; masking is a deliberate action the customer takes, not a hidden behavior the platform applies. The perimeter argument is upstream of that. It is not a question a branching primitive should be trying to answer.
 
-**Promote vs. merge.** Git's three-way merge works because most code conflicts are line-local and most lines do not depend on each other transactionally. Row data with foreign keys, triggers, constraints, and partial uniqueness does not. The closest existing analogue, conflict-free replicated data types, works for a narrow class of values and does not generalize to arbitrary schema. The instinct from a decade of git is that the merge primitive is what data branching is reaching toward. I think that instinct is wrong.
+**Promote vs. merge.** [Dolt already merges SQL tables](https://docs.dolthub.com/concepts/dolt/git/conflicts) using a common ancestor. [lakeFS](https://docs.lakefs.io/concepts/internals/) branches and merges objects in a data lake. My question is narrower. What should happen if the rows combine cleanly but a number you used to make a decision has changed?
 
-The better primitive is *promote*, in the sense Terraform uses *apply*. A branch is not a sibling of `main`; it is a plan against the current state of production. Conflicts surface at plan time, when they are reviewable, not at apply time, when they are irreversible. The plan is the [operator's eyeball](/blog/the-implicit-operator/) encoded in the wire: what an attentive engineer used to do before clicking apply, the system now does as a first-class step. Schema migrations have always worked this way. You do not three-way-merge `001_add_users.sql` and `002_add_orgs.sql`; you apply `N+1` to whatever prod is now. Blue-green deployments work this way too: you do not merge the green environment into blue, you swap the pointer. The asymmetry that git pretends does not exist between `main` and every other branch is the asymmetry that promote codifies. Prod is special. The branch is a proposed change to it. The operation is unidirectional.
+I prefer *promote* for that case. Treat the branch as a plan against current production. Show the operator which assumptions still hold and which need a new decision. Check again at commit, since production can change while the operator reads the plan.
 
-Promote does not solve every workflow. Two branches that have independently diverged from prod still cannot be combined cleanly; you promote one, and then promote the other against the new prod. That is a real limitation. But it is a smaller limitation than the one you accept by trying to make three-way row-level merge work for arbitrary schema, which is that it does not work. The question is not "how do we build merge for data." The question is "what is the right primitive for applying a tested branch back to production," and the honest answer is the one that ships, not the one that copies git uncritically.
+That buys a chance to catch a stale assumption and costs another validation pass. If two branches are ready, promoting the first can invalidate the second. I’d pay that cost for a migration whose safety depends on the current contents of a table.
 
-**Whether the primitive belongs in the provider or in a layer.** Aurora's clone is a feature of Aurora. Neon's branching is a feature of Neon. A CDC-based branching layer can run on top of any source database but pays a latency and parity tax that a native implementation does not. Both have working implementations and real customer bases. I do not have a strong view on which shape dominates at scale.
+**Whether the primitive belongs in the provider or in a layer.** Should a team move its database to get native branching? Is a mirror on another service worth the lag, operational cost and second copy of sensitive data? The answer depends on how much of production the test needs.
 
 ---
 
-On April 3, 2005, Linus Torvalds began writing a new version-control system because BitKeeper's free-use license was being withdrawn and there was nothing to replace it with. By April 7, he had a working tool, committed its source to itself, and made branching what kernel work required at that scale: a cheap pointer into shared, content-addressed history. The Linux kernel community switched. The rest of the software industry followed over the next five years. The substrate that made it possible — content-addressed storage, cheap pointers, an immutable history — was thirty years old by the time git put a usable interface on it.
+In Git, a branch name tells me where to look in the history. A database branch name leaves me with more questions.
 
-The substrate for data branching is now roughly as old. WAFL was 1993. ZFS was 2005. Aurora's clone was 2017. Logical decoding was 2014. What is missing is not the storage primitive. What is missing is the contract: a per-category statement of what a branch means, written down honestly enough that an engineer can read it before 2 AM and know what they can and cannot rely on. The next twenty years of data infrastructure are about that contract, not about whether copy-on-write exists.
+At what point did the mirror stop applying changes? Which jobs are running? If I insert a row now, who gets the email?
 
-The reason branching came late to data is that the physical asymmetry between code and data was real, and it took thirty years to engineer it away. The reason branching is still arriving is that the contract layer is harder than the storage layer. The storage layer is what got most of the attention.
+I want those answers before I run the migration.

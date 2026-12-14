@@ -4,7 +4,7 @@ title: "The Cost of a Context Switch Just Dropped"
 seo_title: "The Cost of a Context Switch Just Dropped: Coding Agents"
 date: 2026-12-11
 category: "building-with-agents"
-description: "Parallel coding agents make context switching feel cheap by holding working memory, triggering Jevons paradox and eroding deep focus unless bounded."
+description: "Switching between four coding sessions feels nearly free. I’m more interested in what happens to the problem I left behind."
 series: "second-place"
 tags: [attention, agents, comprehension]
 image:
@@ -14,7 +14,9 @@ image:
   alt: "The Cost of a Context Switch Just Dropped"
 ---
 
-It crept up on me. Over the last year, my concentration on any single problem got noticeably shorter, and not because of my phone. My attention quietly adapted to the thirty-second feedback loop of interacting with coding agents.
+I tried going back to one coding agent at a time. I missed the parallelism. I also missed being able to stay with a problem for an hour.
+
+Over the last year, I’ve found it harder to stay with one problem. I suspect I’ve trained myself to expect the next small result every thirty seconds. I haven’t timed it.
 
 You can put a cell phone in another room and sink into two hours of uninterrupted thought. With parallel agents, the interruption cadence is the work itself.
 
@@ -28,7 +30,7 @@ Lower reload friction is real. It is not the same thing as free focus.
 
 In a 2008 study on [interrupted work](https://doi.org/10.1145/1357054.1357072), Gloria Mark and colleagues found a counterintuitive pattern: interrupted knowledge workers actually worked **faster** to compensate, while paying for it in higher stress, frustration, and mental strain. A year later, [Sophie Leroy](https://doi.org/10.1016/j.obhdp.2009.04.002) named the drag left behind when you leave a task unfinished **attention residue**. Part of your mind stays parked on the open loop you just walked away from.
 
-An agent session waiting on tool calls or a diff review is an unfinished task by definition. Parallel agents do not merely leave attention residue intact; they maximize it, turning every open terminal into a live open loop. And because each switch feels cheap, I make far more of them. It is the Jevons paradox applied to attention: when the perceived cost of an action drops, total consumption climbs.
+An agent session waiting on tool calls or a diff review is an unfinished task by definition. I suspect every open terminal leaves a little of that residue behind. And because each switch feels cheap, I make far more of them. It is the Jevons paradox applied to attention: when the perceived cost of an action drops, total consumption climbs.
 
 ## What gets lost in translation
 
@@ -42,13 +44,11 @@ Two separate forces are at work here. Delegation alone introduces drift from you
 
 Once I noticed my concentration shrinking, the obvious fix was to throttle back: run one agent at a time, close the extra terminals, and protect long stretches of single-threaded focus.
 
-I tried. I just could not move fast enough.
-
 Once you have felt the throughput of parallel agents shipping code, tests, and research across multiple worktrees at once, dropping back to single-threaded speed feels intolerable. You feel the slowdown immediately, long before you feel the payoff of deeper focus. So you open the second session again, and then the third.
 
 Still, the thirty-second cadence is partly a choice about how you use the harness, not a law of physics. If throttling back to one thread is a non-starter, the real lever is stretching the task horizon so the interruption interval changes from thirty seconds to thirty minutes.
 
-That is the concrete experiment I am starting to test: before entering a two-hour focus block, give every open agent session a self-contained twenty-to-thirty-minute specification with clear completion criteria and compressed check-ins, close the terminal panes, and sit with one hard design problem until the block ends. Same parallel throughput, ten times fewer open-loop pings.
+That is the concrete experiment I am starting to test: before entering a two-hour focus block, give every open agent session a self-contained twenty-to-thirty-minute specification with clear completion criteria and compressed check-ins, close the terminal panes, and sit with one hard design problem until the block ends. I want to know whether batching interruptions costs me throughput and whether I catch more mistakes. I haven’t measured either yet.
 
 ## What happens to problems that take days
 
@@ -58,7 +58,7 @@ I know how easily that sounds like every past moral panic about a new medium, fr
 
 The hardest problems in engineering, mathematics, and design do not surrender inside a thirty-second prompt loop. They ask you to sit inside hours or days of unresolved confusion, holding awkward, half-formed pieces together until a non-obvious structure finally clicks. If an entire generation trains its nervous system on rapid agent feedback loops where every moment of friction can be sidestepped by nudging another tab, we will not lose the ability to ship fast. We risk losing the patience to stay confused long enough to discover anything genuinely new.
 
-## What I am still figuring out
+## What would change my mind?
 
 **Whether stretching the task horizon actually holds under pressure.** Giving agents twenty-minute specs works cleanly on well-defined engineering work. The moment an agent hits an unexpected edge case or asks a clarifying question five minutes in, the thirty-second slot machine starts pulling you back.
 

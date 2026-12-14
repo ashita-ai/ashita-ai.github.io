@@ -3,7 +3,8 @@ title: Conduit
 layout: project
 logo: /assets/images/conduit.jpg
 github: https://github.com/ashita-ai/conduit
-description: LLM routing that learns which model works best for each query. Stop overpaying for simple tasks.
+description: A router that learned which model to use from feedback on earlier requests.
+archived: true
 listed: false
 image:
   path: /assets/images/og/project-conduit.png
@@ -11,6 +12,8 @@ image:
   height: 630
   alt: "Conduit open source project"
 ---
+
+*December 2026 update. I archived [the Conduit repository](https://github.com/ashita-ai/conduit). This page describes the original release.*
 
 Conduit learns which LLM works best for each type of query.
 
@@ -27,12 +30,8 @@ Conduit includes 11 routing algorithms, from simple baselines to Bayesian bandit
 
 ## How it works
 
-Each model maintains a probability distribution of expected performance. Conduit samples from these distributions and picks the winner. After a few hundred queries, it has learned your workload patterns and routes accordingly.
+In the Thompson sampling strategy, the router samples a possible reward for each model and selects the highest draw. Feedback updates the estimates. How quickly they improve depends on the traffic and the quality of the feedback.
 
 ## Preliminary results
 
-On MMLU (1000 queries), Dueling Bandit achieved 93.2% quality vs 82.0% for always routing to a fixed high-quality model. On GSM8K (1319 queries), Hybrid UCB1+LinUCB hit 95.3% vs 87.0% for static routing. Learning algorithms consistently beat static model selection because no single model dominates all query types. Convergence happens within 16-30 queries.
-
-## Status
-
-Conduit is alpha software. The API will change. Clone the repo and install with `uv sync`.
+The [launch essay](/blog/introducing-conduit/) compares two workloads. Random routing beat the selected fixed model on both. I withdrew the cost comparisons after finding a pricing mismatch in the benchmark. Without a reliable price table and results for every fixed model, I can’t say how much a customer would save.

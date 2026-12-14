@@ -1,10 +1,12 @@
 ---
+last_modified_at: 2026-12-13
+correction: "Hierarchical and network databases predate the relational model. I corrected the timeline, credited the database history and removed the claim that Hadoop could not use cloud storage."
 layout: post
 title: "The Fifty-Year Stack"
 seo_title: "The Fifty-Year Stack: How Postgres and Linux Absorb AI"
 date: 2026-04-21
 category: "properties-series"
-description: "SQL absorbed NoSQL, Linux absorbed containers, and TCP/IP absorbed ATM by keeping what worked. The fifty-year stack will absorb lasting AI tools."
+description: "Postgres gained document indexing, Linux gained resource controls and Hadoop gained object storage. When can an old system absorb a new idea?"
 series: "the-properties-that-survive"
 tags: [architecture, data]
 image:
@@ -25,7 +27,7 @@ On June 11, 2009, a developer named Johan Oskarsson organized a meetup in San Fr
 
 Within three years, NoSQL was a movement. MongoDB raised [$150 million](https://techcrunch.com/2013/10/04/mongodb-raises-150m-for-nosql-database-technology-with-salesforce-joining-as-investor/) at a $1.2 billion valuation. Conferences proliferated. The relational model, declared dead by a [panel at ER 2012](https://sigmodrecord.org/publications/sigmodRecord/1306/pdfs/11.reports.atzeni.pdf), was a relic of the 1970s: too rigid, too slow, too limited for the data that defined the new era. MongoDB [IPO'd](https://techcrunch.com/2017/10/18/mongodb-prices-its-ipo-at-24-per-share/) at $24 per share in October 2017 and peaked at $585 in [November 2021](https://www.macrotrends.net/stocks/charts/MDB/mongodb/stock-price-history), a $39 billion market cap.
 
-Fifteen years after the meetup, [55.6% of developers](https://survey.stackoverflow.co/2025/technology) use PostgreSQL. It is the most popular, most admired, and most desired database for the third consecutive year. The StackOverflow survey's migration chart tells the story: all roads lead to PostgreSQL. In 2025, Databricks paid [$1 billion](https://www.cnbc.com/2025/05/14/databricks-is-buying-database-startup-neon-for-about-1-billion.html) for Neon, a serverless PostgreSQL company. Snowflake paid [$250 million](https://www.saastr.com/snowflake-buys-crunchy-data-for-250m-databricks-buys-neon-for-1b-the-new-ai-database-battle/) for Crunchy Data. Both are betting their AI strategies on a database whose design dates to [1986](https://www.postgresql.org/docs/current/history.html).
+Sixteen years after that meetup, PostgreSQL [led the database category in Stack Overflow’s 2025 survey](https://survey.stackoverflow.co/2025/technology). In May 2025 [Databricks announced an agreement to acquire Neon](https://www.databricks.com/company/newsroom/press-releases/databricks-agrees-acquire-neon-help-developers-deliver-ai-systems), a serverless PostgreSQL company.
 
 The relational model is fifty-six years old. It did not survive NoSQL by ignoring it. It survived by eating it.
 
@@ -33,7 +35,7 @@ The relational model is fifty-six years old. It did not survive NoSQL by ignorin
 
 The [four previous posts](/blog/the-properties-that-survive/) in this series examined ground truth, provenance, contracts, and reversibility as the structural properties that outlast paradigm shifts. This post asks a different question: not what properties survive, but how survival actually works.
 
-The answer is not endurance. It is absorption.
+One answer is absorption. Michael Stonebraker and Andy Pavlo [trace the recurring ideas in database design](https://db.cs.cmu.edu/papers/2024/whatgoesaround-sigmodrec2024.pdf). I want to take that question beyond databases. What lets an old system make room for a good idea from a rival?
 
 Fifty-year systems do not win by resisting change. They win by incorporating what is useful from each challenger and discarding what is noise. The challenger's best ideas become features in the survivor. The challenger itself becomes unnecessary.
 
@@ -41,7 +43,7 @@ This pattern repeats across three stacks that underpin everything running today,
 
 ## SQL absorbed NoSQL
 
-The relational model has faced extinction-level challengers roughly once per decade. Hierarchical databases in the 1970s. Network databases in the 1980s. Object-oriented databases in the 1990s. NoSQL in the 2010s. Each time, the challenger identified a real limitation. Each time, the relational model absorbed the useful innovation and continued.
+The relational model challenged the hierarchical and network databases that came before it. [Codd’s 1970 paper](https://dl.acm.org/doi/10.1145/362384.362685) argued that applications should be insulated from changes in how records are organized. Later, object databases and document stores put pressure on relational systems from another direction.
 
 The NoSQL case is the most instructive because it happened recently enough to verify.
 
@@ -73,7 +75,7 @@ Linux did not compete with containers. Linux absorbed the concept of containeriz
 
 The pattern is older than containers. Linux absorbed virtualization by merging [KVM](https://en.wikipedia.org/wiki/Kernel-based_Virtual_Machine) (Kernel-based Virtual Machine) into the kernel in 2007, turning Linux into a hypervisor. It absorbed packet filtering and observability through [eBPF](https://en.wikipedia.org/wiki/EBPF). Each time, a capability that could have been a competing platform became a kernel feature instead.
 
-The result: [100% of the Top500 supercomputers](https://www.top500.org/statistics/details/osfam/1/) run Linux (since November 2017). Approximately [70-76%](https://gs.statcounter.com/os-market-share/mobile/worldwide) of smartphones run Android (Linux kernel). Linux [surpassed Windows](https://linux.slashdot.org/story/19/07/01/1333252/linux-usage-on-azure-has-surpassed-windows-microsoft-developer-reveals) on Microsoft's own Azure cloud in 2019. Steve Ballmer [called Linux "a cancer"](https://www.theregister.com/2001/06/02/ballmer_linux_is_a_cancer/) in 2001. Fourteen years later, Satya Nadella declared "Microsoft loves Linux." Four years after that, Linux was running more than half of Microsoft's cloud.
+The result: [100% of the Top500 supercomputers](https://www.top500.org/statistics/details/osfam/1/) run Linux (since November 2017). Approximately [70-76%](https://gs.statcounter.com/os-market-share/mobile/worldwide) of smartphones run Android (Linux kernel). Linux [surpassed Windows](https://linux.slashdot.org/story/19/07/01/1333252/linux-usage-on-azure-has-surpassed-windows-microsoft-developer-reveals) on Microsoft's own Azure cloud in 2019. Steve Ballmer [called Linux "a cancer"](https://www.theregister.com/2001/06/02/ballmer_linux_is_a_cancer/) in 2001. By 2014, Satya Nadella was making the case for Linux on Azure.
 
 ## TCP/IP absorbed ATM
 
@@ -95,25 +97,25 @@ Even when TCP itself is being superseded, the pattern holds. HTTP/3 ([RFC 9114](
 
 ## What absorption requires
 
-Absorption is not automatic. CORBA could not absorb REST's simplicity. Hadoop could not absorb the cloud. Flash could not absorb mobile. The systems that can absorb share structural properties that the casualties lack.
+Calling this absorption leaves the interesting question open. What made it possible for a system to take on one new job without making its existing users rewrite their applications?
 
 **Extensible contracts.** PostgreSQL could absorb JSON because SQL is a declarative contract: you state what you want, not how to get it. Adding JSONB did not break existing queries. IP could absorb ATM because IP is a contract about packet delivery, not about the medium. Adding a new link layer does not change the contract above it. CORBA's contracts [broke between revisions](/blog/the-properties-that-survive/). Extending them meant breaking everything built on them.
 
 **Preserved ground truth.** PostgreSQL absorbed document storage without hiding the relational model. JSONB data is queryable with SQL. You can join JSON documents with relational tables. The ground truth (data means what it says) was never compromised. ORMs, by contrast, hid the relational model behind object graphs until the [abstraction leaked](https://en.wikipedia.org/wiki/Object%E2%80%93relational_impedance_mismatch) under production load. Hiding ground truth prevents absorption because you cannot integrate what you cannot see.
 
-**Modular architecture.** Linux's kernel absorbed containers because the kernel is modular: namespaces and cgroups are independent subsystems that compose with existing process management. Docker could build on them without changing the kernel's core abstractions. Hadoop's architecture was monolithic: HDFS, MapReduce, and YARN were tightly coupled. Absorbing cloud object storage (S3) would have required rearchitecting the foundation.
+**Modular architecture.** Linux namespaces and cgroups gave container tools building blocks for isolation and resource limits. Hadoop illustrates the same point. [YARN](https://hadoop.apache.org/docs/current/hadoop-yarn/hadoop-yarn-site/YARN) separated resource management from the processing model. The [S3A connector](https://hadoop.apache.org/docs/stable/hadoop-aws/tools/hadoop-aws/index.html) lets Hadoop applications use object storage. A job that depends on cheap directory renames still has work to do before it can move.
 
 **Reversibility.** PostgreSQL added JSONB as an option, not a mandate. Teams that do not need document storage ignore it. Teams that tried it and found it insufficient can migrate back to normalized tables. The absorption was reversible. Flash's plugin model was all-or-nothing. You either had Flash or you got nothing. When the paradigm shifted to mobile, there was no graceful path.
 
 The four properties from the previous posts (ground truth, provenance, contracts, reversibility) are not just survival traits. They are the preconditions for absorption. Systems that have them can incorporate innovations from challengers. Systems that lack them can only resist or collapse.
 
-## What I am still figuring out
+## When replacement wins
 
 Whether absorption is always better than replacement. TCP/IP absorbed ATM, but the IPv4-to-IPv6 transition has taken [almost thirty years](https://en.wikipedia.org/wiki/IPv6) and is still incomplete. NAT and CIDR extended IPv4's life far beyond what anyone expected, but they also created layers of complexity that the clean replacement (IPv6) was designed to eliminate. Sometimes the fifty-year system's ability to absorb workarounds delays a necessary replacement.
 
 Twenty years of building data systems has given me a strong opinion about what lasts. The PostgreSQL instances I set up at my first startup are still running, maintained by people I have never met. The custom frameworks, the clever abstractions, the "this will save us time" middleware — all gone. Replaced twice over. The boring relational database outlived everything built on top of it because it never pretended to be more than what it was: a reliable place to put data that means what it says.
 
-Whether today's AI infrastructure has anything with fifty-year potential. PostgreSQL will still be running in 2060. TCP/IP will be. Linux will be. The question for AI infrastructure is whether anything being built right now has the structural properties to absorb the paradigm shift that comes after transformers. Pgvector is interesting precisely because it embeds vector search inside a fifty-year system rather than building a standalone alternative. Over 80% of databases provisioned on Neon are now [created by AI agents](https://www.databricks.com/company/newsroom/press-releases/databricks-agrees-acquire-neon-help-developers-deliver-ai-systems), not humans. The agents are choosing the fifty-year stack.
+Which piece of today’s AI infrastructure could still make sense in fifty years? Pgvector is an interesting bet. It lets an application add vector search alongside the tables it already queries. Whether that beats a separate service depends on the workload.
 
 Whether the Unix philosophy (small tools, pipes, text streams) applies to AI systems. The current trajectory is toward monolithic models that do everything. The Unix trajectory was toward composable tools that do one thing well. These are opposite philosophies. If the Unix philosophy is correct, the monolithic model era is a detour, and the infrastructure that survives will be the plumbing that connects specialized components. If the monolithic approach is correct, the Unix philosophy has met its first real exception in fifty-seven years.
 

@@ -1,9 +1,12 @@
 ---
 layout: post
+last_modified_at: 2026-12-13
+correction: "I described benchmark failure rates as production rates. The study analyzed task traces from different systems and tasks."
+previous_date: 2025-12-19
 title: "Your Agents Don't Need to Be Smarter. They Need a Supervisor."
-date: 2025-12-19
+date: 2026-01-14
 category: "architecture"
-description: "Multi-agent failures are rarely isolated hallucinations. They are error cascades that require supervisors, checkpoints, rollback, and validation."
+description: "One agent’s mistake becomes the next agent’s input. Where should a team put a check, a stop or a human review?"
 tags: [agents, architecture, production]
 image:
   path: /assets/images/og/blog-your-agents-need-a-supervisor.png
@@ -19,21 +22,21 @@ related_guides:
     prompt: "Test fencing tokens, replicated logs, and quorum rules that bound distributed failure cascades."
 ---
 
-*Update (December 2026): A year later, I revisited the core assumption of this post after formal verifiers and stronger models inverted the supervisor relationship in [The Supervisor Was Supposed to Be Smarter](/blog/the-supervisor-was-supposed-to-be-smarter/).*
+*Update (December 2026): Eleven months later, I revisited the core assumption of this post after formal verifiers and stronger models inverted the supervisor relationship in [The Supervisor Was Supposed to Be Smarter](/blog/the-supervisor-was-supposed-to-be-smarter/).*
 
-Multi-agent LLM systems fail at rates between [41% and 87%](https://www.augmentcode.com/guides/why-multi-agent-llm-systems-fail-and-how-to-fix-them) in production. ChatDev, one of the more hyped multi-agent coding frameworks, achieves [25% correctness](https://arxiv.org/html/2503.13657v1) with GPT-4o.
+Researchers looking at [multi-agent systems on benchmark tasks](https://arxiv.org/abs/2503.13657) found failures in how agents divided the work, communicated and checked the result. Their traces tell us what went wrong on those tasks. I can’t turn them into odds for your production system.
 
-The failures are not usually hallucinations. They are cascades. One agent makes a small mistake, the next agent accepts it, and by the fourth step the output is confidently wrong in ways that are hard to trace.
+The failure that worries me is a cascade. One agent makes a small mistake, the next accepts it, and by the fourth step the output is wrong in ways that are hard to trace.
 
-This is not a model problem. It is an architecture problem.
+I want a check at the handoff.
 
 ## The cascade math
 
-A [December 2025 study](https://arxiv.org/html/2512.08296v1) on scaling agent systems measured error propagation across architectures. Independent agents amplify errors 17.2x. Centralized coordination contains this to 4.4x.
+A [December 2025 study](https://arxiv.org/html/2512.08296v1) reported error amplification of 17.2× for independent agents and 4.4× with centralized coordination in its experiments.
 
-The difference is not the model. It is whether something validates the output before passing it downstream.
+That gives me a reason to test what happens when something validates the output before passing it downstream.
 
-The mechanism is simple. Humans push back on bad inputs. LLMs do not. A [research paper on governed LLM systems](https://arxiv.org/abs/2508.05687) explains: "This seed error triggers a cascade when an erroneous output is passed to other agents in the network." Downstream agents accept flawed input uncritically rather than performing sanity checks.
+Try handing the first agent the wrong version of a contract. Which step, if any, goes back to the source before acting on it?
 
 ## Where failures come from
 
@@ -73,7 +76,7 @@ The deployments that work in production share a pattern: narrow scope, heavy sup
 
 Replit learned the hard way when their AI agent [wiped a company's production database](https://venturebeat.com/orchestration/even-google-and-replit-struggle-to-deploy-ai-agents-reliably-heres-why/) during a coding session. Their CEO's response: isolate development from production, add human checkpoints.
 
-The [COWPILOT framework](https://arxiv.org/html/2505.00753v4) formalizes this as "Suggest-then-Execute." The agent proposes. The human approves. Then the agent executes. It is slower. It is also the only pattern that consistently works for high-stakes workflows.
+One option is to separate proposing from executing. For a consequential action that’s hard to undo, I want the reviewer to see the exact change and its likely effects before approving it. For a routine change with a reliable automatic check, I’d test whether that check can do the job.
 
 ## The uncomfortable tradeoff
 
@@ -83,7 +86,7 @@ Worse: when single-agent baseline performance exceeds roughly 45% accuracy, addi
 
 This suggests multi-agent systems are only worth the complexity for tasks that genuinely decompose into parallel, independent subtasks. For sequential reasoning chains, a single well-prompted agent with good tooling might outperform a fleet of specialists.
 
-## What I am still figuring out
+## When is a second agent worth it?
 
 When the complexity of multi-agent systems is justified. The answer is not "always" and it is not "never." It depends on the task structure in ways that are not yet well characterized.
 
@@ -95,6 +98,6 @@ The gap between demo and production is not model capability. It is orchestration
 
 Agents need supervisors, checkpoints, rollback logic, and validation layers. They need to fail partially without failing completely. They need architecture that assumes errors will happen and contains the blast radius when they do.
 
-The 17x versus 4x number is the one I keep coming back to. Same agents. Same models. Different architecture. Four times less error propagation.
+The 17.2× and 4.4× amplification figures are a reason to run a test. Give your workflow a bad input on purpose. Where does somebody notice?
 
-That is the difference between a system that works and a system that looks like it works.
+If you have to read the final answer to discover the first bad handoff, put a check closer to that handoff.

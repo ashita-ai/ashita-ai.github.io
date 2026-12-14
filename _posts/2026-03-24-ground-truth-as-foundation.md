@@ -1,4 +1,6 @@
 ---
+last_modified_at: 2026-12-13
+correction: "I wrongly attributed a claim about factual accuracy to Codd and overlooked existing drift monitoring. Engram is archived."
 layout: post
 title: "Ground Truth as Foundation"
 seo_title: "Ground Truth as Foundation: Preventing Drift in AI Data"
@@ -20,17 +22,17 @@ related_guides:
 
 On November 16, 2018, representatives from sixty nations [voted](https://en.wikipedia.org/wiki/2019_redefinition_of_the_SI_base_units) to redefine the kilogram. For 130 years, the kilogram had been a platinum-iridium cylinder in a vault outside Paris: Le Grand K. Not a reference for the kilogram. The kilogram itself.
 
-Le Grand K was drifting. It had [lost approximately fifty micrograms](https://phys.org/news/2019-05-adieu-le-grand-kilogram-redefined.html) relative to its official copies over a century. Nobody could determine whether Le Grand K was gaining mass or its copies were losing it, because Le Grand K was, by definition, exactly one kilogram.
+Over a century the official copies gained an average of [about fifty micrograms relative to Le Grand K](https://www.nist.gov/si-redefinition/kilogram/kilogram-present). The comparison alone couldn’t tell anyone which mass had changed.
 
-The ground truth was changing. Everything calibrated against it was changing too. Invisibly.
+By definition Le Grand K still weighed exactly one kilogram.
 
 The fix was not a better cylinder. It was redefining mass in terms of the Planck constant, a property of the universe that does not drift.
 
-The ground truth underneath AI systems today is drifting too. Unlike Le Grand K, nobody is measuring the drift. And the decisions being built on top of it are getting bigger.
+We measure drift in AI systems too. [Databricks publishes drift metrics](https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-quality-monitoring/data-profiling/monitor-output) that compare a table with a baseline. What happens when the baseline itself is wrong?
 
 ## The pattern
 
-Ground truth is not data quality. Data quality is a spectrum. Ground truth is binary: the data corresponds to the reality it claims to represent, or it does not. Le Grand K is a special case: the ground truth was definitionally self-consistent but anchored to something that changed. That is its own failure mode. Edgar Codd [argued](https://dl.acm.org/doi/10.1145/362384.362685) for the principle in 1970: all information represented in exactly one way, by values in tables. One representation. No ambiguity. No hidden meaning.
+A table can pass every quality check and still be a bad account of what happened. [Edgar Codd’s 1970 paper](https://dl.acm.org/doi/10.1145/362384.362685) argued for insulating users from the physical organization of data. Whether a value corresponds to the world outside the database is a separate question.
 
 When ground truth fails, it fails in one of three ways. The data is correct but means the wrong thing. The data claims to represent reality but does not. Or the data represents one reality and is applied to another. Each has killed people, cost billions, or both.
 
@@ -68,7 +70,7 @@ First, the training data for the next generation of models is being poisoned by 
 
 Second, the paradigm will shift. Transformers will give way to something else. Embedding-based retrieval will be replaced. The [vector databases and agent frameworks](/blog/the-properties-that-survive/) being built right now are coupled to the current architecture. When the architecture changes, all of it breaks. What survives the shift is not the model or the framework. It is the data underneath, if it means what it says it means.
 
-Third, regulation is arriving. The [EU AI Act](https://en.wikipedia.org/wiki/Artificial_Intelligence_Act) requires explainability and risk assessment for high-risk AI systems. The companies deploying AI in healthcare, hiring, insurance, and finance will need to demonstrate that their systems' decisions trace back to verifiable ground truth. ISO 42001 already requires documentation of data management practices, including data sources and data quality, throughout the AI system lifecycle. The companies that skipped the governance layer because it was "overhead" will discover it was a prerequisite.
+Third, someone has to reconstruct a decision after the underlying data changes. A pointer to the current row tells me where to look. A pointer to the version used at the time tells me what the system saw.
 
 ## What survives
 
@@ -76,20 +78,18 @@ Ground truth works when it has four sub-properties: immutable sources at the bot
 
 Two of these (derivations and verification) get their own posts later in this series, as [provenance](/blog/the-provenance-imperative/) and [contracts](/blog/contracts-as-infrastructure/). The point here is that they all sit downstream of immutability. If the bottom layer drifts, nothing built on top of it can be trusted, no matter how well the rest is engineered.
 
-This is why I built [Engram](/projects/engram/) with a strict confidence hierarchy: verbatim episode storage at the bottom, extracted facts in the middle, inferred knowledge at the top. Each layer knows where it came from and how much to trust itself. The alternative is a system that lies to you without knowing it.
+In [Engram](/projects/engram/), an experiment I’ve since archived, I kept verbatim conversations separate from extracted facts and inferences. The transcript can settle what someone said. It can’t settle whether they were right.
 
-## What I am still figuring out
+## Where does interpretation begin?
 
-Where the boundary is between ground truth and interpretation. Codd drew a clean line: the data is ground truth, the queries are interpretation. In AI systems, a vector embedding changes when the embedding model changes. The "ground truth" for retrieval is model-dependent. I do not have a clean answer.
+Where is the boundary between evidence and interpretation? A document can stay fixed while a new embedding model changes which passages a search returns. That makes a retrieval result a particularly poor substitute for a source record.
 
 Whether ground truth is achievable for generated content. Metrological traceability works because physical constants do not change. LLM outputs are generated, not measured. There is no Planck constant for language. Verifying every claim an LLM makes is the bottleneck that makes AI useful in the first place.
 
-Whether any of this matters if nobody builds it. The Post Office had Horizon for twenty-five years before the inquiry. LIBOR ran for a decade on fabricated data before anyone checked. The pattern is not that ground truth fails. The pattern is that nobody notices until the damage is done.
+Who gets to challenge a record that passes every automated check? A customer disputing a charge might be the only person with evidence that contradicts it.
 
 ---
 
-On November 16, 2018, sixty nations voted to retire Le Grand K. The ground truth had been drifting, and everything built on it had drifted too.
+Retiring Le Grand K gave scientists a reference they could reproduce independently.
 
-The kilogram's fix took 130 years. AI does not have 130 years. The systems being deployed today are making decisions about health insurance, criminal risk, hiring, and medical treatment. The ground truth underneath those decisions is worse than Le Grand K's: it is not just drifting. In many cases, it was never established.
-
-The fix for Le Grand K was not a better cylinder. It was anchoring to something that does not drift. The infrastructure that survives the next paradigm shift will be built the same way.
+For a refund, a hiring decision or an insurance appeal, there’s no physical constant to reach for. The next best thing is to preserve the evidence and make room for someone to challenge it.

@@ -278,16 +278,14 @@ aside.sidebar p:last-child{margin-bottom:0}
 <body>
 <a class="skip-link" href="#main-content">Skip to content</a>
 <header class="gutter"><nav class="site-nav" aria-label="Primary">
-  <a href="/" style="border:none"><img src="/assets/images/ashita.jpg" alt="Ashita AI"></a>
+  <a href="/" style="border:none"><img src="/assets/images/ashita-mark.png" alt="Ashita AI"></a>
   <ul>
-    <li><a href="/">Home</a></li>
-    <li><a href="/blog/">Blog</a></li>
+    <li><a href="/blog/">Essays</a></li>
     <li><a href="/topics/">Topics</a></li>
     <li><a href="/by-the-numbers/">By the Numbers</a></li>
     <li><a href="/projects/">Projects</a></li>
     <li><a href="/search/">Search</a></li>
     <li><a href="/about/">About</a></li>
-    <li><a href="/contact/">Contact</a></li>
     <li class="nav-prefs-item"><button type="button" class="prefs-toggle" id="reading-prefs-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="reading-prefs-panel" aria-label="Reading and display preferences">Aa</button></li>
   </ul>
 </nav></header>
@@ -340,7 +338,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 
 <div class="ms" id="hMs"></div>
 <p class="hro" id="hRead"></p>
-<p class="hnote">Assumptions: MSS = 1,460 B; example IW10 = 14,600 B (slider explores 4 to 16 segments). Slow-motion flight models a 40 ms SF&ndash;NY fiber RTT at 10&times; slower (400 ms/RTT; +1 RTT adds ~70 ms across the Atlantic) with TCP slow-start doubling. Exact NIST FIPS 203 ML-KEM-768 (1,184 B key, 1,088 B ct), FIPS 204 ML-DSA-44 (1,312 B key, 2,420 B sig) / ML-DSA-65 (1,952 B key, 3,309 B sig), X25519 (32 B), ECDSA P-256 (65 B uncompressed key, estimated 71 B DER signature), and RSA-2048 (256 B key/sig). Framing: 280 B ClientHello, 210 B ServerHello/EE/Finished, 420 B X.509 per cert, 8 B CertVerify header.</p>
+<p class="hnote">Assumptions: MSS = 1,460 B; example IW10 = 14,600 B (slider explores 4 to 16 segments). Slow-motion flight models a 40 ms SF&ndash;NY fiber RTT at 10&times; slower (400 ms/RTT; +1 RTT adds ~70 ms across the Atlantic) with TCP slow-start doubling. Exact NIST FIPS 203 ML-KEM-768 (1,184 B key, 1,088 B ct), FIPS 204 ML-DSA-44 (1,312 B key, 2,420 B sig) / ML-DSA-65 (1,952 B key, 3,309 B sig), X25519 (32 B), ECDSA P-256 (65 B uncompressed key, estimated 71 B DER signature), and RSA-2048 (256 B modulus and signature, with exponent and encoding counted in the framing estimate). Assumed framing includes 280 B ClientHello, 210 B ServerHello/EE/Finished, 420 B X.509 per cert, 8 B CertVerify header.</p>
 </div>
 </div>
 </header>
@@ -501,9 +499,9 @@ aside.sidebar p:last-child{margin-bottom:0}
 <p class="part">Part 2 (continued) &middot; Guarding the CA Root Behind the Chain</p>
 <h2>Threshold secret sharing and compact zero-knowledge signatures</h2>
 <div class="experiment-links"><a class="experiment-link" href="#try-custody">Compare recovery thresholds</a></div>
-<p>Every certificate in Server Flight 1 chains back to a Certificate Authority root signing key held in offline HSMs. Storing that key in one vault creates a single point of failure; splitting its raw bytes leaks partial information. Adi Shamir (1979) hid each secret byte <i>s</i> as the intercept <i>f</i>(0) = <i>s</i> of a random degree-(<i>k</i> &minus; 1) polynomial over prime field <b>F</b><sub>p</sub>, issuing <i>n</i> points (<i>x<sub>i</sub></i>, <i>f</i>(<i>x<sub>i</sub></i>)) to separate custodians.</p>
-<p>Any <i>k</i> shares reconstruct <i>f</i>(0) exactly via Lagrange interpolation, while any <i>k</i> &minus; 1 shares leak strictly zero bits regardless of compute: every byte 0..255 defines a unique valid curve through those <i>k</i> &minus; 1 points (see <a href="/by-the-numbers/consensus/">Consensus</a>). Toggle three shares versus two over <b>F</b><sub>257</sub> to watch four contradictory curves pass through the same two stolen shares.</p>
-<p>Proving key possession on Stage 2 without exposing the key uses a matching compact blueprint. Schnorr (1989) proves knowledge of <i>x</i> for <i>y</i> = <i>g<sup>x</sup></i> mod <i>p</i> in 3 moves; the Fiat-Shamir transform (1986) hashes commitment and message into one pass, yielding <b>64-byte Ed25519 signatures</b> (RFC 8032). Groth16 zkSNARKs compress whole computation traces to three curve points: <b>192 bytes</b> on BLS12-381 (128 B on BN254).</p>
+<p>A trusted certificate chain ends at a root whose private key may be held in an offline hardware security module (HSM). Storing that key in one vault creates a single point of failure; splitting its raw bytes leaks partial information. Adi Shamir (1979) hid each secret byte <i>s</i> as the intercept <i>f</i>(0) = <i>s</i> of a random polynomial of degree at most <i>k</i> &minus; 1 over prime field <b>F</b><sub>p</sub>, issuing <i>n</i> points (<i>x<sub>i</sub></i>, <i>f</i>(<i>x<sub>i</sub></i>)) to separate custodians.</p>
+<p>Choose every other coefficient independently and uniformly from the full field, including zero. Any <i>k</i> distinct shares at nonzero coordinates reconstruct <i>f</i>(0) exactly via Lagrange interpolation, while any <i>k</i> &minus; 1 shares leak strictly zero bits regardless of compute: every byte 0..255 defines a unique valid curve through those <i>k</i> &minus; 1 points (see <a href="/by-the-numbers/consensus/">Consensus</a>). Toggle three shares versus two over <b>F</b><sub>257</sub> to watch four contradictory curves pass through the same two stolen shares.</p>
+<p>Proving key possession on Stage 2 without exposing the key uses a matching compact blueprint. Schnorr (1989) proves knowledge of <i>x</i> for <i>y</i> = <i>g<sup>x</sup></i> mod <i>p</i> in 3 moves; the Fiat-Shamir transform (1986) replaces the interactive challenge with a hash. Ed25519 is a related Schnorr-style signature scheme using an Edwards curve and <a href="https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1.6"><b>64-byte signatures</b> (RFC 8032)</a>. Groth16 zkSNARKs compress whole computation traces to three curve points: <b>192 bytes</b> on BLS12-381 (128 B on BN254).</p>
 <details class="aside"><summary>Aside: Lagrange interpolation and Schnorr proof equations</summary><div>
 <div class="eq">f(x) = s + a<sub>1</sub>x + &hellip; + a<sub>k&minus;1</sub>x<sup>k&minus;1</sup> (mod p) &nbsp;&nbsp;|&nbsp;&nbsp; s = &Sigma;<sub>i</sub> y<sub>i</sub> &Pi;<sub>j&ne;i</sub> (&minus;x<sub>j</sub>)(x<sub>i</sub> &minus; x<sub>j</sub>)<sup>&minus;1</sup> (mod p)</div>
 <p>Schnorr: pick mask <i>r</i>, commit <i>t</i> = <i>g<sup>r</sup></i> mod <i>p</i>, compute challenge <i>c</i> = <i>H</i>(<i>t</i>, <i>y</i>, <i>m</i>), reply <i>z</i> = <i>r</i> + <i>cx</i> (mod <i>q</i>). Verifier checks <i>g<sup>z</sup></i> &equiv; <i>t</i> &middot; <i>y<sup>c</sup></i> (mod <i>p</i>).</p>
@@ -511,8 +509,8 @@ aside.sidebar p:last-child{margin-bottom:0}
 <aside class="sidebar" aria-label="Key terms">
 <div class="sb-k">Root custody &amp; proof terms</div>
 <dl>
-<div class="sb-row"><dt>(<i>k</i>, <i>n</i>) threshold</dt><dd>Any <i>k</i> of <i>n</i> custodian shares recover <i>s</i> via Lagrange interpolation; any <i>k</i> &minus; 1 leave every secret equally likely.</dd></div>
-<div class="sb-row"><dt>Fiat-Shamir transform</dt><dd>Replaces a verifier's random challenge with a hash of the commitment and message, turning interactive zero-knowledge proofs into compact signatures.</dd></div>
+<div class="sb-row"><dt>(<i>k</i>, <i>n</i>) threshold</dt><dd>Any <i>k</i> of <i>n</i> custodian shares recover <i>s</i> via Lagrange interpolation; any <i>k</i> &minus; 1 leave the prior probabilities unchanged.</dd></div>
+<div class="sb-row"><dt>Fiat-Shamir transform</dt><dd>Derives a challenge by hashing transcript data. Applied to suitable identification protocols with a message bound into the hash, it can yield signatures.</dd></div>
 </dl>
 </aside>
 </div>
@@ -526,7 +524,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="fig"><svg id="p6Svg" viewBox="0 0 600 240" role="img" aria-label="Plot of Shamir secret sharing points over the prime field F 257 showing exact recovery at k shares or multiple valid candidate secrets at k minus 1 shares"></svg></div>
 <div class="hexbox" id="p6Out"></div>
 <div class="ms" id="p6Ms"></div>
-<p class="note">Assumptions: exact modular arithmetic over <b>F</b><sub>257</sub> (smallest prime above a byte, 0..255). At <i>k</i> &minus; 1 shares, four valid degree-(<i>k</i> &minus; 1) curves hit different bytes at <i>x</i> = 0.</p>
+<p class="note">Assumptions: exact modular arithmetic over <b>F</b><sub>257</sub> (smallest prime above a byte, 0..255). At <i>k</i> &minus; 1 shares, four valid curves of degree at most <i>k</i> &minus; 1 hit different bytes at <i>x</i> = 0. The display exposes the secret and shares for teaching. Never enter a real secret.</p>
 <a class="experiment-back" href="#custody">Read the explanation</a>
 </div>
 </div></section>
@@ -694,9 +692,9 @@ aside.sidebar p:last-child{margin-bottom:0}
 <p class="part">Part 4 (continued) &middot; Back to the Wire Budget</p>
 <h2>The December 2026 shift, Merkle Tree Certificates, and the full handshake</h2>
 <div class="experiment-links"><a class="experiment-link" href="#try-migration">Compare certificate sizes</a></div>
-<p>Post-quantum migration carried a 2030 to 2035 timeline until December 2, 2026, when ONCD, NSA, CISA, and nine cloud and AI vendors urged immediate NIST PQC deployment. Separate signal from rumor: the advisory noted no live emergency breaking internet encryption today, and claims of private elliptic-curve breaks remain unsubstantiated. <span class="flag">unverified rumor</span> Faster AI-assisted cryptanalysis paired with Gidney's May 2025 sub-million-qubit paper narrowed the safety margin.</p>
-<p>On December 3, Cloudflare pulled full post-quantum deployment from 2029 to 2027 (Project Quantum Leap), circling back to our opening wire question. Stage 1 confidentiality is already mostly deployed: 73% of human web traffic negotiates hybrid <code>X25519MLKEM768</code> (Server Flight 1 = <b>3,077 B</b>, inside IW10). Stage 2 authentication is the bottleneck: a 3-cert <code>ML-DSA-44</code> chain hits <b>16,214 B</b>, stalling past IW10 and amplifying tail latency (see <a href="/by-the-numbers/queues/">Queues</a>). Replacing intermediate X.509 lattice signatures with hash-based <b>Merkle Tree Certificates</b> brings full post-quantum Flight 1 down to <b>4,858 B</b> (4 MSS), back inside 1 RTT.</p>
-<p>Triage splits cleanly between config flips and code audits: turn on hybrid ML-KEM at the edge and VPN layer (Node 24+ / patched 22.20+ with OpenSSL 3.5, Tailscale v1.106), build a Cryptographic Bill of Materials (CBOM) to find static <code>TLS_RSA_WITH_*</code> and hardcoded <code>RS256</code>/<code>ES256</code> verifiers, and leave symmetric <code>HS256</code> and AES-256 alone.</p>
+<p>On December 2, 2026, nine technology companies endorsed US government guidance to accelerate the move to NIST post-quantum standards. A reason to act early is the lifetime of the data. An encrypted archive copied today could still be sensitive when new decryption techniques become available.</p>
+<p>On December 3, Cloudflare pulled full post-quantum deployment from 2029 to 2027 (Project Quantum Leap), circling back to our opening wire question. Cloudflare reported hybrid post-quantum encryption on 73% of browser-generated connections to its network. Our <code>X25519MLKEM768</code> example puts Server Flight 1 at <b>3,077 B</b>, inside IW10. Stage 2 authentication is the bottleneck: a 3-cert <code>ML-DSA-44</code> chain hits <b>16,214 B</b>, stalling past IW10 and amplifying tail latency (see <a href="/by-the-numbers/queues/">Queues</a>). Replacing intermediate X.509 lattice signatures with hash-based <b>Merkle Tree Certificates</b> brings full post-quantum Flight 1 down to <b>4,858 B</b> (4 MSS), back inside 1 RTT.</p>
+<p>Triage splits cleanly between config flips and code audits: verify hybrid ML-KEM negotiation at the edge and VPN layer (both peers must support it), build a Cryptographic Bill of Materials (CBOM) to find static <code>TLS_RSA_WITH_*</code> and hardcoded <code>RS256</code>/<code>ES256</code> verifiers, and check how symmetric keys are generated, wrapped and rotated.</p>
 <aside class="sidebar" aria-label="Key terms">
 <div class="sb-k">Migration terms</div>
 <dl>
@@ -705,7 +703,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="sb-row"><dt>Crypto-agility &amp; CBOM</dt><dd>Negotiating algorithms via metadata rather than hardcoding them, backed by a full Cryptographic Bill of Materials.</dd></div>
 </dl>
 </aside>
-<p>Zoom back out to our single HTTPS connection crossing the fiber: every math choice lands directly as bytes on the wire and milliseconds on the clock. Elliptic curves shrink Stage 1 twelvefold (384 B to 32 B); hybrid ML-KEM-768 closes HNDL exposure for ~1.1 KB inside 1 RTT; SHA-256 clears the birthday cliff and Shamir polynomials guard the CA root behind Stage 2; Merkle Tree Certificates keep 2027 post-quantum authentication from spilling 16.2 KB past the example 14.6 KB IW10; and on Stage 3, AES-256 sits behind an exponential wall where an irreversible bit-erasing counter at Landauer's floor would burn nearly a trillion cosmic lifetimes of solar output. Systems fail when a service reuses one 96-bit nonce, compares a token with <code>==</code>, hardcodes an RSA verifier, or ships a 16 KB certificate chain that stalls mid-ocean.</p>
+<p>Zoom back out to our single HTTPS connection crossing the fiber: every math choice lands directly as bytes on the wire and milliseconds on the clock. Elliptic curves shrink Stage 1 twelvefold (384 B to 32 B); hybrid ML-KEM-768 adds about 1.1 KB to this server flight to reduce harvest-now-decrypt-later risk; SHA-256 clears the birthday cliff and Shamir polynomials guard the CA root behind Stage 2; the modeled Merkle Tree Certificate flight fits inside the example 14.6 KB IW10; and on Stage 3, AES-256 sits behind an exponential wall where an irreversible bit-erasing counter at Landauer's floor would burn nearly a trillion cosmic lifetimes of solar output. Systems fail when a service reuses one 96-bit nonce, compares a token with <code>==</code>, hardcodes an RSA verifier, or ships a 16 KB certificate chain that stalls mid-ocean.</p>
 </div>
 <div id="try-migration" class="tool" aria-live="polite">
 <h3>Triage your stack's post-quantum migration order</h3>
@@ -799,7 +797,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <button type="button" data-i="1">Exactly zero bits</button>
 <button type="button" data-i="2">Half the bits (4 bits)</button>
 </div>
-<div class="ans" hidden><b>Exactly zero bits.</b> Two points determine a unique quadratic polynomial only after you pick a third point. Every candidate secret byte from 0 to 255 pairs with the two stolen shares to define one unique valid degree-2 curve over <b>F</b><sub>257</sub>, leaving every possible byte equally likely.</div>
+<div class="ans" hidden><b>Exactly zero bits.</b> Choose the intercept as a third point. Every candidate secret byte from 0 to 255 pairs with the two stolen shares to define one unique polynomial of degree at most two over <b>F</b><sub>257</sub>, preserving the prior probability of every byte.</div>
 </div>
 </div>
 </div></section>
@@ -870,13 +868,13 @@ aside.sidebar p:last-child{margin-bottom:0}
 <li><a href="https://quantum-journal.org/papers/q-2021-04-15-433/">Craig Gidney and Martin Eker&aring; (2021): How to factor 2048 bit RSA integers in 8 hours using 20 million noisy qubits, Quantum 5</a></li>
 <li><a href="https://arxiv.org/abs/2505.15917">Craig Gidney (May 2025): How to factor 2048 bit RSA integers with less than a million noisy qubits, arXiv:2505.15917</a></li>
 <li><a href="https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities">ONCD, NSA, and CISA (Dec 2, 2026): Joint Statement on Recent Advances in Cryptographic and Cybersecurity Capabilities</a></li>
-<li><a href="https://www.anthropic.com/news/joint-statement-post-quantum-cryptography">Anthropic &amp; 9-Company Joint Statement (Dec 2, 2026): Transition to Post-Quantum Cryptography</a></li>
+<li><a href="https://www.anthropic.com/news/joint-statement-post-quantum-cryptography">Nine-company joint statement published by Anthropic (Dec 2, 2026): Transition to Post-Quantum Cryptography</a></li>
 <li><a href="https://blog.cloudflare.com/project-quantum-leap/">Cloudflare Blog (Dec 3, 2026): Project Quantum Leap: Cloudflare will be fully post-quantum in 2027</a></li>
 <li><a href="https://tailscale.com/blog/pqc-key-exchange">Tailscale Blog: Post-quantum key exchange in Tailscale v1.106 (ML-KEM-768)</a></li>
 <li><a href="https://vercel.com/blog/vercels-response-to-the-nsa-guidance-on-post-quantum-cryptography">Vercel Blog: Vercel's response to the NSA guidance on post-quantum cryptography</a></li>
 <li><a href="https://sourcegraph.com/blog/find-and-migrate-rsa-across-your-codebase">Sourcegraph Blog: Where is RSA hiding in your codebase? A guide to finding it and moving off it</a></li>
 </ol>
-<p class="verified">Last verified: December 9, 2026. Every calculation on this page runs live in code: TLS 1.3 handshake budgets sum exact FIPS 203/204/RFC wire sizes; Diffie-Hellman, RSA, elliptic-curve point addition over <b>F</b><sub>97</sub>, Shamir Lagrange interpolation over <b>F</b><sub>257</sub>, and 2D unimodular lattice Lagrange-Gauss reduction execute exact modular and vector math in the browser. Developed and audited with AI (<a href="/by-the-numbers/#verification">methods, standards &amp; corrections</a>).</p>
+<p class="verified">Last verified: December 13, 2026. Checked the example TLS sums against the listed size assumptions, checked the FIPS key and signature sizes, and tested 336 Shamir reconstructions against independent interpolation. Wire overhead varies by deployment. Developed and audited with AI (<a href="/by-the-numbers/#verification">methods, standards &amp; corrections</a>).</p>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -894,14 +892,14 @@ aside.sidebar p:last-child{margin-bottom:0}
     <li>
       <a class="related-essays-card" href="/blog/post-ai-encryption/">
         <span class="related-essays-title">Post-AI Encryption</span>
-      <p class="related-essays-desc">Post-quantum cryptography just moved from a hardware clock to a math clock. Chrome&#x27;s P-256 cutoff and the NSA advisory show which keys to rotate first.</p>
+      <p class="related-essays-desc">Chrome clarified which P-256 certificate chains its March 2027 change affects. What can operators do while the underlying research remains private?</p>
         <span class="related-essays-cta">Read essay &rarr;</span>
       </a>
     </li>
     <li>
       <a class="related-essays-card" href="/blog/zero-exposure-is-not-zero-trust/">
         <span class="related-essays-title">Zero Exposure Is Not Zero Trust</span>
-      <p class="related-essays-desc">1Password for Claude keeps credentials out of the model at runtime, which exposes the harder truth: the password was never the boundary, authority is.</p>
+      <p class="related-essays-desc">An agent can sign in without seeing a password. Who decides which invoices it can read, which ones it can pay and where it has to stop?</p>
         <span class="related-essays-cta">Read essay &rarr;</span>
       </a>
     </li>
@@ -912,7 +910,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 
 <footer class="site-foot gutter"><div class="wrap">
   <p>&copy; 2026 Ashita AI</p>
-  <p><a href="https://github.com/ashita-ai" target="_blank" rel="noopener">GitHub</a> &middot; <a href="/follow/">Follow</a> &middot; <a href="/feed.xml">RSS</a> &middot; <a href="/topics/">Topics</a> &middot; <a href="/search/">Search</a> &middot; <a href="/projects/">Projects</a> &middot; <a href="/contact/">Contact</a></p>
+  <p><a href="https://github.com/ashita-ai" target="_blank" rel="noopener">GitHub</a> &middot; <a href="/follow/">Follow</a> &middot; <a href="/feed.xml">RSS</a> &middot; <a href="/topics/">Topics</a> &middot; <a href="/search/">Search</a> &middot; <a href="/projects/">Projects</a> &middot; <a href="/corrections/">Corrections</a> &middot; <a href="/contact/">Contact</a></p>
 </div></footer>
 
 <script>
@@ -1585,11 +1583,18 @@ drawP2();
 /* ===== PART 2B: SHAMIR (k, n) SECRET SHARING OVER F_257 ===== */
 const SH_P=257;
 let shActive=[true,true,true,false,false,false,false];
+// Draw independent coefficients over the full field, rejecting the lone
+// excess value because 65535 = 255 * 257. Keep them fixed on share toggles.
+let shPoly=[];
 function shCoeffs(secret,k){
-  const rng=mulberry32(9001+k*37+secret*13);
-  const c=[secret];
-  for(let i=1;i<k;i++) c.push(1+Math.floor(rng()*(SH_P-1)));
-  return c;
+  if(shPoly.length===k && shPoly[0]===secret) return shPoly;
+  shPoly=[secret];
+  const draw=new Uint16Array(1);
+  while(shPoly.length<k){
+    crypto.getRandomValues(draw);
+    if(draw[0]!==65535) shPoly.push(draw[0]%SH_P);
+  }
+  return shPoly;
 }
 function shEval(coeffs,x){
   let y=0, xp=1;
@@ -1695,13 +1700,13 @@ function drawP6(){
     }).join(' | ');
     $('p6Out').innerHTML=`Only ${sel.length} of ${k} shares active. Every single byte 0..255 fits these ${sel.length} points uniquely mod 257!\nSample consistent curves: <span class="hi">${checks}</span>`;
   }else{
-    $('p6Out').innerHTML=`Only ${sel.length} of ${k} shares active (${k-sel.length} more needed). There are 257<sup>${k-sel.length}</sup> valid degree-${k-1} polynomials matching these shares; zero information leaked.`;
+    $('p6Out').innerHTML=`Only ${sel.length} of ${k} shares active (${k-sel.length} more needed). There are 256 &times; 257<sup>${k-1-sel.length}</sup> polynomials of degree at most ${k-1} with a byte intercept matching these shares.`;
   }
   ms('p6Ms',[
     [`${sel.length} / ${k}`,'Active / required shares'],
     [ok?`${rec}`:'256 bytes (all valid)','Candidate secret bytes'],
     [ok?'100%':'0 bits','Information leaked'],
-    [`deg ${k-1}`,'Polynomial degree mod 257']
+    [`≤ ${k-1}`,'Polynomial degree mod 257']
   ]);
 }
 $('p6Shares').addEventListener('click',e=>{
@@ -2092,17 +2097,17 @@ function drawP9(){
 
   if(tls==='legacy'){
     urg+=3;
-    items.push({cls:'now',t:'1. Upgrade TLS runtime immediately (OpenSSL 3.5+ / Node 24+ or patched 22.20+)',d:'Legacy OpenSSL 1.1 and EOL Node 18 cannot negotiate X25519MLKEM768. Put a modern CDN or reverse proxy in front of public ingress this week, then retire old TLS libraries.'});
+    items.push({cls:'now',t:'1. Upgrade to a supported TLS runtime with hybrid key exchange',d:'Legacy OpenSSL 1.1 and EOL Node 18 cannot negotiate X25519MLKEM768. Put a modern CDN or reverse proxy in front of public ingress this week, then retire old TLS libraries.'});
   }else if(tls==='self'){
     urg+=2;
-    items.push({cls:'now',t:'1. Enable hybrid X25519MLKEM768 on ingress proxies (free win)',d:'Modern OpenSSL 3.5+, Go 1.24+, and BoringSSL support hybrid key exchange as a config toggle. Server Flight 1 stays at 3,077 B, well inside RFC 6928 IW10.'});
+    items.push({cls:'now',t:'1. Test hybrid X25519MLKEM768 on ingress proxies',d:'Check group selection and compatibility with larger ClientHello messages. With three example ECDSA certificates the modeled server flight is 3,077 B, inside IW10.'});
   }else{
-    items.push({cls:'safe',t:'Edge TLS key exchange already covered',d:'Modern CDNs (Cloudflare, Vercel) and Node 24+ (or patched Node 22.20+) negotiate X25519MLKEM768 by default. Verify outbound HTTP clients negotiate hybrid groups too.'});
+    items.push({cls:'plan',t:'Verify hybrid TLS at each hop',d:'A recent runtime or CDN can support hybrid key exchange while a particular connection still uses a classical group. Check the negotiated group on browser, origin and outbound connections separately.'});
   }
 
   if(net==='wg'){
     urg+=(hor==='long'?2:1);
-    items.push({cls:'now',t:'2. Upgrade VPN / SSH key exchange (Tailscale v1.106+ or OpenSSH ML-KEM)',d:'Tailscale v1.106 layers ML-KEM-768 onto WireGuard automatically with silent fallback; OpenSSH 9.0+ enables sntrup761 by default and OpenSSH 10.0+ defaults to mlkem768x25519.'});
+    items.push({cls:'now',t:'2. Upgrade VPN / SSH key exchange (Tailscale v1.106+ or OpenSSH ML-KEM)',d:'Tailscale adds ML-KEM-768 automatically when both peers run v1.106 or later. OpenSSH 9.0+ enables sntrup761 by default and OpenSSH 10.0+ defaults to mlkem768x25519.'});
   }else if(net==='vpc'){
     urg+=(hor==='long'?2:1);
     items.push({cls:'plan',t:'2. Audit east-west traffic encryption and key-wrapping',d:'If sensitive payloads cross multi-tenant networks or backups leave your boundary, move service meshes to hybrid TLS and check KMS envelope wrapping.'});
@@ -2111,10 +2116,10 @@ function drawP9(){
   }
 
   if(auth==='sym'){
-    items.push({cls:'safe',t:'Do not touch: symmetric HS256 / HS512 JWTs and AES-256',d:'Shared-secret HMAC tokens and AES-256 are unaffected by Shor. Keep key rotation healthy and spend zero engineering sprints migrating them.'});
+    items.push({cls:'safe',t:'Review symmetric key management',d:'Shor does not directly break HMAC or AES. Check key strength, rotation and any asymmetric keys used to wrap the symmetric keys.'});
   }else if(auth==='jwt'){
     urg+=1;
-    items.push({cls:'plan',t:'3. Build crypto-agility for RS256 / ES256 OIDC & JWTs (2027 track)',d:'Run an exhaustive code inventory (not a truncated grep) to locate hardcoded RSA/ECDSA verifiers, ensure JWKS endpoints support algorithm negotiation, and watch token header budgets as ML-DSA signatures jump to 2.4 KB.'});
+    items.push({cls:'plan',t:'3. Build crypto-agility for RS256 / ES256 OIDC & JWTs (2027 track)',d:'Run an exhaustive code inventory (not a truncated grep) to locate hardcoded RSA/ECDSA verifiers, maintain an explicit allowlist of accepted algorithms and test key rollover, and watch token header budgets as ML-DSA signatures jump to 2.4 KB.'});
   }else{
     urg+=3;
     items.push({cls:'now',t:'3. Prioritize long-lived code-signing & mTLS roots (2027 track)',d:'Artifacts and embedded trust anchors that live for 5 to 10 years cannot wait for emergency rotation. Plan dual-signing or FIPS 204/205 migration paths now.'});

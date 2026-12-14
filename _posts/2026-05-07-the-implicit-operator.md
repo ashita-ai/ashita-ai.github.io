@@ -4,7 +4,7 @@ title: "The Implicit Operator"
 seo_title: "The Implicit Operator: Designing APIs for AI Agents"
 date: 2026-05-07
 category: "architecture"
-description: "Human operators used to bridge API gaps by judging retries, reading 409s, and previewing changes. At agent speed, those habits need primitives."
+description: "The request timed out. A human would check whether the order went through before trying again. Where does that judgment live in an API?"
 tags: [agents, architecture, reversibility]
 image:
   path: /assets/images/og/blog-the-implicit-operator.png
@@ -80,7 +80,7 @@ The [substrate](/blog/the-fifty-year-stack/) is the other half of the answer. So
 
 What survives, in both directions, is whatever does not depend on someone competent and attentive being on the other end of the wire.
 
-## What I am still figuring out
+## What belongs in the API?
 
 Whether the substrate-layer answer eats more of the API-layer's job than I expect. If every meaningful action runs in a discardable environment with a transactional record, the in-band primitives in the API matter less; the question becomes how to make the blast radius cheap, not how to make the call safe. A possible future is: APIs stay simple, environments do the work. The cost moves to the platform vendor. The operator is still implicit, but the substrate absorbs them.
 

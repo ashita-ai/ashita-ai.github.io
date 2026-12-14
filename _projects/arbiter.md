@@ -3,7 +3,8 @@ title: Arbiter
 layout: project
 logo: /assets/images/arbiter.jpg
 github: https://github.com/ashita-ai/arbiter
-description: LLM evaluation with cost transparency. Know what your evals cost before the invoice arrives.
+description: A library for evaluating model outputs and estimating the cost of a run.
+archived: true
 listed: false
 image:
   path: /assets/images/og/project-arbiter.png
@@ -12,9 +13,9 @@ image:
   alt: "Arbiter open source project"
 ---
 
-The only LLM evaluation framework that shows you exactly what your evaluations cost.
+*December 2026 update. I archived [the Arbiter repository](https://github.com/ashita-ai/arbiter). This page describes the original release.*
 
-[Evals won't save you](/blog/your-evals-wont-save-you/) if you can't afford to run them. Most teams discover their evaluation costs after the invoice arrives. Arbiter tracks every LLM interaction automatically, so you know what you're spending as it happens.
+[Evals won't save you](/blog/your-evals-wont-save-you/) if you can't afford to run them. Arbiter estimated the cost of running each evaluator as the tests progressed.
 
 ## What it does
 
@@ -28,12 +29,8 @@ Arbiter provides comprehensive evaluation capabilities for large language model 
 
 ## Cost transparency
 
-Every evaluation shows you exactly what it costs. Real-time calculations using current pricing data. Expenses broken down by evaluator and model. No manual instrumentation required.
+The estimate used model prices and recorded usage. Discounts, billing rules and price changes can make the invoice differ.
 
 ## The architecture
 
 Built on PydanticAI with provider-agnostic support across OpenAI, Anthropic, Google, Groq, Mistral, and Cohere. Pure library—no platform signup or external servers. Results can persist to PostgreSQL or Redis.
-
-## Status
-
-Arbiter is available now. Install it with `pip install arbiter-ai`.

@@ -1,4 +1,6 @@
 ---
+last_modified_at: 2026-12-13
+correction: "I narrowed the Dolt comparison and clarified when an arithmetic update can be combined safely."
 layout: post
 title: "The False Conflict"
 seo_title: "The False Conflict: Triage in Database Branch Promotes"
@@ -17,6 +19,8 @@ related_guides:
     prompt: "Inspect Postgres 8 KiB pages, HOT updates, vacuum pruning, and copy-on-write branch storage."
 ---
 
+*I’m CTO at [Ardent](https://tryardent.com). This essay explores a design question. For current product capabilities, see Ardent’s documentation.*
+
 *Promoting a data branch onto a production that has moved on is not a merge. It is triage. Every mismatch is either an address that drifted, which a system can relocate on its own, or a meaning that changed, which it must hand to a human. Telling those apart is the whole problem; `patch` has been drawing that line since 1985, and a database promote still has to.*
 
 On May 8, 1985, Larry Wall posted version 1.3 of `patch` to the `mod.sources` [Usenet newsgroup](https://en.wikipedia.org/wiki/Patch_(Unix)). It solved a distribution problem: people sharing source code over 300-baud modems could not move megabytes around, so they moved diffs instead, and `patch` applied a diff to a local copy. The interesting part is not the format it read. It is the two decisions Wall made about a diff that no longer fit.
@@ -29,7 +33,7 @@ Encoded there is the distinction this post is about. A line number is an address
 
 I argued [last week](/blog/branching-came-late-to-data/) that data branching reaches for the wrong primitive when it reaches for *merge*. Git's three-way merge works because most code conflicts are line-local and most lines do not depend on one another transactionally; rows, with their foreign keys and partial uniqueness, do not have that property. The better primitive is *promote*, in the sense Terraform uses *apply*: a branch is not a sibling of `main`, it is a proposed change to production, applied onto whatever production now is.
 
-No database product has built that promote. [Neon](https://neon.com/docs/introduction/branching)'s branches are copy-on-write clones whose changes are independent from the parent; [Supabase](https://supabase.com/docs/guides/deployment/branching)'s branching is schema-first: dashboard branches review a schema diff and Git-based branches run migration files, with branch data coming from seeds rather than production by default. The closest thing that ships is [PlanetScale](https://planetscale.com/docs/vitess/schema-changes/deploy-requests)'s deploy request, instructive for what it refuses: it promotes *schema*, never row data, and when production drifts under an open request it does not guess, it marks the request *not deployable* and stops. A data-level promote is unbuilt.
+I’m still looking for a database that handles all three cases this way. [Neon](https://neon.com/docs/introduction/branching)'s branches are copy-on-write clones whose changes are independent from the parent; [Supabase](https://supabase.com/docs/guides/deployment/branching)'s branching is schema-first: dashboard branches review a schema diff and Git-based branches run migration files, with branch data coming from seeds rather than production by default. The closest thing that ships is [PlanetScale](https://planetscale.com/docs/vitess/schema-changes/deploy-requests)'s deploy request, instructive for what it refuses: it promotes *schema*, never row data, and when production drifts under an open request it does not guess, it marks the request *not deployable* and stops. A data-level promote is unbuilt.
 
 That argument has an unanswered hard part. Applied to a production that moved since the fork, promotion has to look at each mismatch and decide what kind it is: a real disagreement about what the data means, or an artifact of how the data was addressed. `patch` made that decision for text in 1985; promote has to make it for rows — drawn cleanly for a table format by a recent piece of work, and much harder to draw for a database, which is the part I am still working out.
 
@@ -79,7 +83,7 @@ The hardest case is the one where the tier is invisible from outside. Two branch
 
 ## The ceiling of merge
 
-That this is *classification* and not better merging is easiest to see against the best data merge that exists. [Dolt](https://docs.dolthub.com/concepts/dolt/git/conflicts), a SQL database with Git's operations built in, merges at the cell level rather than by text: change different columns of the same row on two branches and it merges them cleanly, with none of the line-noise a `git merge` of a CSV would throw. But [two branches that insert rows under the same `AUTO_INCREMENT` key](https://www.dolthub.com/blog/2023-10-27-uuid-keys/) produce a conflict (the representational collision from above), and Dolt has no way to tell it from a contested balance. It has one verdict, *conflict*; you can edit the conflict tables by hand, but the built-in automated resolutions are still the two blunt ones, `--ours` and `--theirs`. That is the ceiling of conflict detection as a primitive: it sees that two values differ but has nowhere to record *why*. Promote is merge with that missing axis added.
+[Dolt](https://docs.dolthub.com/concepts/dolt/git/conflicts) makes the distinction concrete. It can merge independent changes to different cells of the same row. Two branches that [assign the same generated key to different new rows](https://www.dolthub.com/blog/2023-10-27-uuid-keys/) can still collide. To decide whether one key can safely move, I need to know who has seen that identifier and which references depend on it. The fact that two cells differ can’t tell me that.
 
 ## The prerequisite nobody gets to skip
 
@@ -91,9 +95,9 @@ Postgres branch promotion needs that identity, and it is harder to come by: the 
 
 This is where the false conflict's cost comes due. [The Cost of Doubt](/blog/the-cost-of-doubt/) argued that verification is paid from a finite human attention budget, and a tool that spends it on noise is a tax, not a safeguard. A promote engine that escalates every surrogate-key collision is that tax: each is a finding with no semantic content, and a reviewer fed a stream of them will, in time, wave the contested balance through too. Auto-resolving the representational tier is not a convenience; it is what keeps attention available for the conflict that genuinely needs it — the judgment [The Implicit Operator](/blog/the-implicit-operator/) called the operator's pre-commit eyeball. An attentive engineer promoting a branch by hand waves the id renumbering through and stops hard at the balance; a promote that classifies conflicts is that judgment, encoded.
 
-## What I am still figuring out
+## What should a branch record?
 
-**Whether to capture results or intents.** Record a branch's writes as literal results ("this row holds 400") and inserts relocate cleanly, but a stale computed value gets promoted silently over a balance that moved. Record them as intents ("subtract 100") and computed updates re-apply correctly, but far more overlaps become semantic conflicts, because an intent against a moved base often genuinely cannot be re-applied. The dilemma is old: Patrick O'Neil's [escrow method](https://doi.org/10.1145/7239.7265) (1986) records the intent of an increment, never the result, which is exactly what lets two concurrent updates to a total commute instead of colliding. But that works only because increments commute, and a general `UPDATE` does not. I do not think any representation escapes the trade-off.
+**Whether to capture results or intents.** “Set this balance to 400” and “subtract 100” produce the same result on a balance of 500. Change the starting balance and the distinction matters. Even an increment needs a check if the balance must stay above zero. Patrick O’Neil’s [escrow method](https://doi.org/10.1145/7239.7265) lets transactions reserve room for compatible changes within a bound. It doesn’t give an arbitrary `UPDATE` that property.
 
 **The asymmetry of the two errors.** Mis-tiering a semantic conflict as representational corrupts data silently; mis-tiering a representational one as semantic only wastes a person's time. A classifier should be built to fail the second way, every time. I am confident of that. I am far less sure how to *prove*, for a given classifier, that it never fails the first way, and that proof is what would actually let a team trust promote.
 

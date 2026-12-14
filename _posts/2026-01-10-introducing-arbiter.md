@@ -1,7 +1,10 @@
 ---
 layout: post
+last_modified_at: 2026-12-13
+correction: "I implied that other evaluation tools lacked cost visibility. DeepEval and Promptfoo also expose costs."
+previous_date: 2025-12-12
 title: "LLM Evals Should Not Be a Black Box"
-date: 2025-12-12
+date: 2026-01-10
 category: "architecture"
 description: "LLM evaluation suites should not deliver surprise API bills. Arbiter tracks cost per evaluator and test case natively in extensible Python."
 tags: [evals, architecture, open-source]
@@ -12,7 +15,9 @@ image:
   alt: "LLM Evals Should Not Be a Black Box"
 ---
 
-*Arbiter is available on PyPI. Install with `pip install arbiter-ai`.*
+*December 2026 update. I archived [the Arbiter repository](https://github.com/ashita-ai/arbiter). This article describes the original release.*
+
+*The original Python package was published as `arbiter-ai`.*
 
 ---
 
@@ -22,7 +27,7 @@ I did not know this until the invoice arrived.
 
 ## The visibility problem
 
-LLM evaluation is expensive. Every semantic similarity check, every factuality assessment, every pairwise comparison costs tokens. But most frameworks treat cost as an afterthought. You find out what you spent when you check your billing dashboard.
+I wanted a line item for each model-backed check. How much of that $247 went to evaluating factuality, and how much went to comparing pairs of answers?
 
 This matters because evaluation is iterative. You run a suite, tweak a prompt, run again. Without real-time cost visibility, you cannot make informed tradeoffs. Should you use GPT-4 or Haiku for this evaluator? How much does adding a factuality check cost per test case? These questions have answers, but most frameworks do not surface them.
 
@@ -109,13 +114,13 @@ Provider support includes OpenAI, Anthropic, Google, Groq, Mistral, and Cohere. 
 
 There are more mature options.
 
-[DeepEval](https://github.com/confident-ai/deepeval) has 50+ metrics, pytest integration, and a cloud platform. If you need comprehensive coverage out of the box, it is probably the right choice. The tradeoff is weight. DeepEval does a lot, which means there is more to learn and more that can break. It also pushes you toward their Confident AI platform for team features.
+[DeepEval](https://github.com/confident-ai/deepeval) integrates with pytest. Its [metric interface](https://github.com/confident-ai/deepeval/blob/main/deepeval/metrics/base_metric.py) includes `evaluation_cost`.
 
-[Promptfoo](https://github.com/promptfoo/promptfoo) is excellent for prompt iteration. YAML configs, CLI-first, fast feedback loops. If you are a prompt engineer testing variations, start there. It is less programmatic than Arbiter and does not emphasize cost tracking.
+[Promptfoo](https://www.promptfoo.dev/docs/configuration/expected-outputs/deterministic/#cost) lets you set a cost ceiling with an assertion when the provider reports costs.
 
-[RAGAS](https://github.com/explodinggradients/ragas) is purpose-built for RAG evaluation. Five core metrics, tight integration with LangChain and LlamaIndex. If you are evaluating retrieval pipelines specifically, RAGAS is more focused than a general framework.
+[RAGAS](https://github.com/explodinggradients/ragas) is worth a look if you’re evaluating retrieval pipelines.
 
-Arbiter is smaller and newer. It has fewer built-in metrics than DeepEval. It does not have a cloud platform. What it does have: cost visibility on every evaluation, a clean extension pattern via PydanticAI, and no upsell. I built it because I wanted to know what my evaluations cost before the invoice arrived.
+I wanted to extend an evaluator in Python, use PydanticAI for the model call and get the cost back in the same object as the score. That’s where Arbiter fit.
 
 ## When to use it
 
@@ -156,9 +161,9 @@ async def main():
 asyncio.run(main())
 ```
 
-The [repo is on GitHub](https://github.com/ashita-ai/arbiter). Documentation includes 25+ examples covering basic usage through advanced patterns. The test suite has 96% coverage if you want to see how things work.
+The [archived repository](https://github.com/ashita-ai/arbiter) preserves the original examples.
 
-## What I am still figuring out
+## Which cost belongs on the dashboard?
 
 Whether cost-per-eval is the right metric to optimize around. Some teams run evals rarely enough that cost does not matter. Others run them so frequently that cost dominates. The framework treats both the same.
 

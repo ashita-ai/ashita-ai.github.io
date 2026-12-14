@@ -1,5 +1,7 @@
 ---
 layout: post
+last_modified_at: 2026-12-13
+correction: "I conflated a case study with the origin of the term. Jason Gorman used it before the study appeared."
 title: "Three Debts You Already Have"
 seo_title: "Three Debts You Already Have: Technical & Comprehension Debt"
 date: 2026-02-17
@@ -25,17 +27,17 @@ Ward Cunningham [coined the term in 1992](https://www.agilealliance.org/introduc
 
 The key characteristic of technical debt is that someone understood the code when it was written. The debt is the gap between what you knew then and what you know now. You wrote code that reflected your partial understanding of the problem, and later you learned more.
 
-This is healthy debt when managed. [Segment rebuilt their analytics pipeline three times](/blog/technical-debt-as-strategy/) as they scaled from startup to acquisition. Each version was the right decision at the time. The debt was intentional, taken on with full knowledge, and paid down when the interest became too expensive.
+[Segment’s destination services](/blog/technical-debt-as-strategy/) isolated some failures and made shared changes harder. The team eventually brought that code back together. You can name the tradeoff even if the migration takes months.
 
-Technical debt has a known remediation: refactor. You can see the code. You understand what it does. You know what it should do instead. The work is mechanical, even if tedious.
+Technical debt is often more tractable when someone remembers what the old code was meant to do. You have a starting point for writing tests. Finding a safe way to change it can still take real design work.
 
-**Technical debt is code that someone understood when written, that now needs to be updated to reflect current understanding.**
+**The first question about technical debt is what the existing design costs us each time we change it.**
 
 ## Comprehension debt
 
-Researchers have recently [identified a new form of debt](https://arxiv.org/abs/2512.08942) emerging from AI-assisted development: comprehension debt. This is what happens when AI helps teams build systems more sophisticated than they can independently understand or maintain.
+[Jason Gorman used the term *comprehension debt* in September 2025](https://codemanship.wordpress.com/2025/09/30/comprehension-debt-the-ticking-time-bomb-of-llm-generated-code/). [Yujie Zhang’s case study](https://arxiv.org/abs/2512.08942) follows a three-person game team building software with AI faster than they could learn to maintain it.
 
-The distinction from technical debt is fundamental. Technical debt means someone understood the code when it was written. Comprehension debt means nobody ever did.
+A team can understand every compromise in a fragile system. It can also inherit beautifully organized code that nobody knows how to change. Comprehension debt measures that second gap.
 
 A developer uses Claude to generate a caching layer. The code works. The tests pass. Six months later, the cache returns stale data under load. The developer cannot debug it because they never understood how it worked. They understood what it did, not why.
 
@@ -68,18 +70,18 @@ You cannot refactor decision debt. You cannot improve your way out of building t
 | Debt Type | Definition | Detection | Remediation |
 |-----------|------------|-----------|-------------|
 | **Technical** | Code someone understood, now outdated | Code review, static analysis | Refactor incrementally |
-| **Comprehension** | Code nobody ever understood | Production incidents, debugging time | Build understanding or accept dependency |
+| **Comprehension** | Code the team can’t confidently change | Production incidents, debugging time | Build understanding or accept dependency |
 | **Decision** | Choices made for wrong reasons | Market feedback, strategic review | Live with it or rewrite entirely |
 
 The intervention must match the debt type:
 
-- **Technical debt** responds to engineering effort. Refactor, pay it down, move on.
+- **Technical debt** calls for a way to preserve the behavior that matters while you change the implementation.
 - **Comprehension debt** responds to learning. Slow down, understand the system, or accept the dependency.
 - **Decision debt** responds only to strategic change. No amount of engineering excellence fixes building the wrong thing.
 
 Most organizations have all three. The dangerous ones are the invisible debts: comprehension debt hiding in AI-generated code, decision debt hiding in locally-rational choices.
 
-## What I am still figuring out
+## How long does comprehension debt last?
 
 Whether comprehension debt is temporary. If AI tools improve to the point where they can explain their own code reliably, comprehension debt might self-resolve. But this requires the same models that introduce the debt to also clear it, which seems circular.
 

@@ -4,7 +4,7 @@ title: "Catching Up to Riemann"
 seo_title: "Catching Up to Riemann: AI Formal Proofs & Comprehension"
 date: 2026-12-09
 category: "architecture"
-description: "Riemann's six pages came back as 17 million lines of Lean nobody has read. Staying technically awake when machines outrun you takes deliberate friction."
+description: "A formal proof can be checked long before I can follow it. What should I still learn to do by hand?"
 series: "second-place"
 tags: [comprehension, agents, attention, architecture]
 image:
@@ -25,13 +25,11 @@ There is a contradiction running down the middle of this site. [By the Numbers](
 
 I do not want to smooth that tension out. It is the actual subject: what does it mean to stay technically competent, curious, and awake when technical output becomes abundant?
 
-## Software is the new assembly, without the compiler's guarantee
+## What an abstraction can promise
 
 Machine code turned into assembly. Assembly turned into C. C turned into Python. Every time the abstraction climbed, the generation closer to the metal worried the next generation would never really understand computers. Expertise did not vanish; it moved up a floor. Raw source code is starting to look very little different from assembly.
 
-There is an obvious objection to that analogy, and it is right. Compilers are deterministic and preserve the meaning of your code; large language models are neither. Every prior jump up the abstraction stack came with a mechanical guarantee that the lower layer matched your intent, and this jump does not. That missing guarantee is the exact reason [Bonded Experts](/blog/bonded-experts/) exists: when the translator itself is probabilistic, external verification, bounded envelopes, and strict reversibility have to replace the certainty compilers used to provide for free.
-
-That still means asking how to preserve yesterday's exact ten-year coding craft is the wrong question. Creative destruction is real, job markets are shifting fast, and static memorized syntax will not protect anyone. What travels across shifts is adaptability (learning to work alongside systems whose capabilities move quarterly) paired with experimental discipline: designing clean tests, bounding blast radius, and learning from measured outcomes.
+The analogy breaks where intent comes in. A compiler targets the semantics of a language, subject to bugs and the boundaries of its specification. An agent interpreting my request has to infer which behavior I meant to preserve. I need to decide how to check its interpretation before I can decide how much of the implementation to read.
 
 ## The gym, and the risk of cognitive surrender
 
@@ -63,13 +61,13 @@ In November 1859, Bernhard Riemann presented [six handwritten manuscript pages](
 
 Almost nobody alive in 1859 could keep up with Riemann in real time. The same was true of Newton, Galois, and Ramanujan. Mathematicians did not look at Riemann and decide that if he was too smart to follow immediately, they should close their eyes and stop studying primes. They spent the next 167 years unpacking those six pages, building visualizations, writing textbooks, and turning flashes of isolated genius into ideas an undergraduate can now grasp in a semester.
 
-Then, on November 20, 2026, Levent Alpöge released a machine-checked Lean proof of the Riemann Hypothesis produced working with Claude, originally spanning 17 million lines of code (later compressed to 76,149 lines, as I noted in [The Supervisor Was Supposed to Be Smarter](/blog/the-supervisor-was-supposed-to-be-smarter/)). Its README still states plainly that no mathematician has read it through and no human-readable paper comes with it.
+On November 20, 2026, Levent Alpöge released a Lean proof of the Riemann Hypothesis produced with Claude. [The original archive had 17.37 million lines, 15.53 million of them code](https://math.mit.edu/~drew/shortgrh/). Even a later compact rewrite took 76,149 lines of code. The [Lean community](https://leanprover-community.github.io/blog/posts/riemann-hypothesis/) checked both the statement and the proof. A reader can now follow a [roadmap through the argument](https://rh-lean-roadmap.github.io/rh-lean-roadmap/paper/roadmap.pdf).
 
-That is the entire thesis in one symmetry: Riemann handed humanity six pages it took 167 years to digest, and the answer came back as 17 million lines nobody has read. That proof is not the finish line of catching up. It is the start of a new round, with the roles reversed.
+The six pages and the seventeen million lines make a beautiful pair of numbers. They’re also wildly different units. A handwritten research paper can leave an enormous amount of work to the reader. A formal proof has to give that work to the checker. The part I care about is the distance between a check that finishes today and an explanation I can understand.
 
 The real difference today is velocity: Riemann's six pages held still while humanity caught up, and AI does not stop publishing while anyone reads. Nobody is going to clear that backlog, and nobody has to. Most mathematics papers published in 1859 were never caught up to either; time and the community singled out Riemann because hundreds of other theorems, tools, and conjectures depended on what he wrote. The same triage applies now: choose which machine discoveries deserve decades of human unpacking by watching which ones become load-bearing for other real work. Humanity has always lived with minds that outran immediate comprehension, and spending a lifetime catching up to the parts that matter is simply curiosity doing its job.
 
-## What I am still figuring out
+## What I want to keep practicing
 
 **Where tier-three work lives when frontiers outgrow one brain.** If pushing a boundary allows almost zero blindness, what happens when a frontier becomes genuinely too large for any single human mind to hold at once? I suspect tier three becomes a deliberate human-AI duet where the person chooses which ugly seam to stare at without blinking, while the machine holds the surrounding scaffolding.
 
@@ -79,4 +77,4 @@ The real difference today is velocity: Riemann's six pages held still while huma
 
 ---
 
-The apparent contradiction running down the middle of this site dissolves once you stop treating understanding as all-or-nothing. The *Second Place* essays are about accepting reality without pride: machines now out-think any single person across a growing map of checkable problems, which is why operating safely alongside them takes [bonded experts](/blog/bonded-experts/), strict reversibility, and outside verification. [By the Numbers](/by-the-numbers/) is the refusal of cognitive surrender. You do not stop studying Riemann because Riemann got there first, and you do not stop lifting weights because forklifts exist. You keep learning the shape of the world, because seeing how it actually works is still worth the friction.
+I want to be able to use a result I can’t derive and still be curious about why it works. [Try adding a few zeros of the zeta function](/by-the-numbers/riemann/). Watch the prime staircase take shape. That’s an hour I’d happily keep for myself.

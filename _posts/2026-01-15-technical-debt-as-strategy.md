@@ -1,10 +1,12 @@
 ---
 layout: post
+last_modified_at: 2026-12-13
+correction: "I reversed which part of Segment’s architecture carried the debt and misnamed LinkedIn’s Operation InVersion. I also removed a causal claim about startup failures."
 title: "Technical Debt as Strategy"
 seo_title: "Technical Debt as Strategy: Data Quality vs. Code Debt"
 date: 2026-01-15
 category: "data-infrastructure"
-description: "Architecture debt is recoverable, while data quality debt poisons downstream decisions. Ship code that gets answers right before polishing systems."
+description: "When is a shortcut worth taking? Watch what happens when the next engineer has to change the code or defend a number it produced."
 tags: [architecture, data, economics]
 image:
   path: /assets/images/og/blog-technical-debt-as-strategy.png
@@ -13,53 +15,49 @@ image:
   alt: "Technical Debt as Strategy"
 ---
 
-In 2017, Segment's engineering team found themselves ["falling from the microservices tree, hitting every branch on the way down."](https://segment.com/blog/goodbye-microservices/) What started as a sensible migration (one service per integration destination) had become a nightmare. Velocity plummeted. Defect rate exploded. They abandoned microservices and returned to a monolith. Three years later, Twilio acquired them for [$3.2 billion](https://techcrunch.com/2020/10/12/twilio-confirms-it-is-buying-segment-for-3-2b-in-an-all-stock-deal/).
+[Segment](https://segment.com/blog/goodbye-microservices/) split the code that delivered events to different destinations into separate services. There was a good reason. An outage at one destination could hold up deliveries to others.
 
-The architecture they fled back to was the one they had labeled "technical debt." It turned out to be strategic advantage.
+Then a change to a shared library meant updating a growing collection of repositories. The debt had accumulated in the services. Segment brought the destination code together again and kept the queues that isolated failures.
 
-Most teams are too debt-averse. The debt-tolerant are winning. Clean code is a luxury you earn after you know what to build.
+I’m willing to take a shortcut when I know what would make me reverse it. Segment’s first problem was isolating failures. Its next one was the cost of changing the same thing in a hundred places.
 
-## The real killer
+## What are you buying?
 
-The [Startup Genome Report](https://startupgenome.com/article/premature-scaling-is-the-1-killer-of-startups) analyzed 3,200 startups: 74% of failures came from premature scaling. The pattern is always the same. A team imagines Google-scale traffic, builds Google-scale infrastructure, burns runway on systems that never see the load. Meanwhile, the simple Django app their competitor shipped is serving real users.
+[Startup Genome’s work on premature scaling](https://startupgenome.com/article/premature-scaling-is-the-1-killer-of-startups) looks at several ways a company can get ahead of itself. The version I worry about is building for a load we may never see.
 
-The startups that die are not the ones that picked the wrong database. They are the ones that spent six months picking while their competitors shipped.
+If the product disappears next month, how much of the work on that new database would I still be glad we did?
 
 ## The AI wrinkle
 
-OpenAI's token costs dropped [90% in one year](https://fortune.com/2025/04/04/ai-cost-collapse-tech-startups/). The code you are perfecting today might be irrelevant in six months. In a world where the best model changes every quarter, over-engineering is the real risk.
+Suppose I’m building a router to trim the bill for a model call. Before I spend a month on it, I want to see the payback period if the provider cuts its price in half.
 
 ## The debt that matters
 
 Not all shortcuts are equal.
 
-Architecture debt is recoverable. You can refactor, migrate, rewrite. The code is messy but the outputs are correct.
+Some architecture debt is recoverable. If the outputs are correct and you can reproduce them, you have a way to check a rewrite.
 
 [Data quality debt](/blog/the-data-platform-decisions-that-haunt-you/) is different. Bad data produces bad decisions. Bad decisions compound. The distinction matters: incorrect inputs that [poison ML models](https://www.montecarlodata.com/blog-bad-data-quality-examples/) cost hundreds of millions. The code was fine. The data was not.
 
 Debt on *how* you build is acceptable. Debt on *what you produce* is dangerous. Ship messy code that works. Do not ship systems that produce wrong answers.
 
-## Debt as default
+## What the examples can tell you
 
-Some teams treat debt as a temporary evil. Others treat it as the baseline.
+A small release can be easier to reverse. A single codebase can be easier to change. Neither tells you how much debt a team should take on.
 
-Etsy deploys to production [more than 20 times a day](https://www.simform.com/blog/etsy-devops-case-study/). Their philosophy: "developers are happy when they're shipping product." Speed is not a phase they will grow out of. Speed is the product.
-
-Basecamp runs a [Rails monolith over a decade old](https://dev.37signals.com/vanilla-rails-is-plenty/) with 400 controllers and 500 models, serving millions of users daily. DHH calls it the "majestic monolith." Their advice: stay in it as long as you can.
-
-These are not companies that failed to modernize. They are companies that decided the modernization treadmill was the trap.
+[Basecamp’s account of working in Rails](https://dev.37signals.com/vanilla-rails-is-plenty/) is useful here. Keeping a familiar architecture can leave more time for product work.
 
 ## When to pay it down
 
-Technical debt carries interest. Unlike financial debt, that interest increases with scale.
+Technical debt carries interest. A useful place to look for it is the release process.
 
 In 2011, LinkedIn had eight years of accumulated shortcuts. Deployments had slowed to once every two weeks. Kevin Scott, their new head of engineering, found that ["the more engineers we added to the team, the slower things got."](https://www.linkedin.com/pulse/when-your-tech-debt-comes-due-kevin-scott)
 
-Their response was Project InVersion: a two-month feature freeze where every engineer worked on infrastructure. Deployments went from biweekly to [three times daily](https://www.linkedin.com/pulse/case-study-linkedins-2011-operation-inversion-through-gene-kim-dht2c).
+LinkedIn called its response [Operation InVersion](https://www.linkedin.com/pulse/case-study-linkedins-2011-operation-inversion-through-gene-kim-dht2c). The team paused feature work to invest in engineering infrastructure.
 
-The difference between debt as asset and debt as powder keg comes down to where it lives. Interest payments are only triggered when you touch that code. Crufty but stable modules can sit forever. Debt in high-churn areas compounds with every commit.
+A module that hardly ever changes can cost little to maintain. A small workaround on a path you change every week can be expensive. Security and reliability risks can also come due while the code sits untouched.
 
-But if you wait until adding engineers slows you down, you have already waited too long. That is LinkedIn in 2011, not Etsy in 2009.
+I’d rather catch that change in cost while a team still has time to act.
 
 ## The leading indicators
 
@@ -75,10 +73,10 @@ Watch for these:
 
 By the time velocity drops, you are already in crisis. The leading indicators show up months earlier, in how engineers *behave* around the code.
 
-## What I am still figuring out
+## When the shortcut becomes the strategy
 
-Where the line is between strategic debt and reckless debt. Segment's microservices migration was reckless debt disguised as strategic investment. Their monolith was strategic debt that looked irresponsible. I do not have a reliable way to distinguish the two in advance. The leading indicators help, but by the time onboarding takes a month, the debt is already compounding. Earlier signals would be more useful, and I do not know what they are.
+For Segment, splitting services helped with one problem and created another. I want to know what my shortcut buys today and what I’ll measure to tell me when it stops paying.
 
 ---
 
-The best architecture is the one that ships. The leading indicator that you have waited too long: engineers route around the codebase instead of through it.
+When engineers start routing around a module, ask one of them to walk you through the last change. Find out which step they were trying to avoid.

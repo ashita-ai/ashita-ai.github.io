@@ -1,10 +1,12 @@
 ---
+last_modified_at: 2026-12-13
+correction: "The earlier essay counted three model transitions while naming only two. The booking example illustrates the training and serving problem without claiming that Airbnb retired each earlier model."
 layout: post
 title: "Building for Tomorrow"
 seo_title: "Building for Tomorrow: Data Architecture That Outlasts AI"
 date: 2026-03-10
 category: "properties-series"
-description: "Airbnb's ML models changed three times while its Zipline feature platform survived every shift. Model tooling expires; data properties endure."
+description: "What should a team keep when it replaces a model? Airbnb’s feature platform offers a test for the infrastructure worth carrying forward."
 series: "the-properties-that-survive"
 tags: [architecture, data, production]
 image:
@@ -14,25 +16,23 @@ image:
   alt: "Building for Tomorrow"
 ---
 
-By 2019, Airbnb's ML infrastructure was among the most sophisticated in production use. They had built Bighead, an end-to-end machine learning platform presented at Strata in 2018 and Data Council in 2019. They had also built an internal feature platform called Zipline, designed to solve a specific problem: ensuring that the features used to train a model are identical to the features served in production. Since then, the ML paradigm has shifted multiple times: gradient-boosted trees gave way to neural networks, then to foundation models. The feature platform they built, renamed and [open-sourced in 2024 as Chronon](https://www.infoq.com/news/2024/04/airbnb-chronon-open-sourced/), is still in active use. Stripe co-maintains it.
+Say you train a model on the number of bookings a guest made in the previous thirty days. Does the service making a prediction count cancellations the same way? Does the training job use only bookings it could have seen at prediction time?
 
-Their infrastructure survived because it was built on properties (data quality, consistency, lineage) rather than patterns (specific model types, specific frameworks). The paradigm shifted. The foundation did not.
+That’s the problem behind [Chronon, the feature platform Airbnb open-sourced in 2024](https://medium.com/airbnb-engineering/chronon-airbnbs-ml-feature-platform-is-now-open-source-d9c4dba859e8). Training works over history. Serving needs a value right now. Engineers can define the feature once and use that definition in both places.
 
 Tomorrow is uncertain. The models will change. The regulatory landscape will shift. The organizational failures will persist in new forms. The question is not how to predict the future. The question is what to build that survives regardless.
 
 ## What dies
 
-The current flagship models will be replaced. That is not a prediction: it is the pattern. LangChain and LlamaIndex will be superseded by whatever comes next. RAG pipelines may look as dated as MapReduce within five years. The models, frameworks, and architectures are furniture. They are supposed to be replaced.
+Models change. So do the frameworks around them. The expensive mistake is letting a framework become the only place where the definition of a booking lives.
 
-The infrastructure that dies with them is the problem. MapReduce pipelines were state of the art in 2012. In 2019, the two largest Hadoop vendors merged (a deal that signaled industry-wide distress) and cloud data warehouses made most on-premise pipelines obsolete. The same coupling is happening now: vector databases tightly bound to current embedding models, agent frameworks coupled to today's LLM APIs, prompt engineering patterns optimized for how current models process text.
-
-The question is what to build that does not die with the current paradigm. Not models, not frameworks, not architectures. Something more fundamental: infrastructure properties that were valuable before LLMs and will be valuable after whatever comes next.
+Take a retrieval system. When you change the embedding model you may have to rebuild the index. If you kept the documents and their revision history, that’s a batch job. If the index is the only copy, it’s a research project.
 
 ## The two traps
 
 Most organizations fail the same way, in one of two directions.
 
-The first: they adopt current best practices (fine-tuning, RAG, prompt engineering) and build infrastructure optimized for exactly those patterns. When the paradigm shifts, the infrastructure becomes a constraint. MapReduce was the right answer in 2012 for batch processing at scale. It was not the right answer in 2019. The companies that had invested most heavily in Hadoop infrastructure were the last to move.
+The first is to build everything around the model that works today. A team can make impressive progress this way right up to the day it has to replace that model.
 
 The second: they recognize that the landscape is changing too fast and do not commit to infrastructure at all. They use off-the-shelf tools, avoid architectural decisions, stay flexible. Flexibility without foundation is chaos. At scale, you cannot trace what went wrong, cannot answer a regulator who asks what your system told a customer on a specific date, cannot onboard a new model without rebuilding the data pipeline from scratch.
 
@@ -40,22 +40,20 @@ Both traps have the same outcome: when the paradigm shifts, you are starting ove
 
 ## What survives
 
-Airbnb did not build Chronon for LLMs. They built it to solve a specific problem: ensuring that the features used to train a model are the same features served in production. That requirement has not changed across three paradigm shifts. The data quality standards, feature consistency guarantees, and lineage tracking that make Chronon useful survived gradient-boosted trees, survived neural networks, and will survive whatever comes next. What did not survive were the model architectures trained on those features, which were replaced each time the paradigm shifted.
+You can put a tree model or a neural network behind that booking feature. Either way, letting tomorrow’s cancellation slip into yesterday’s training data will make the evaluation lie.
 
-The same pattern holds across infrastructure cycles. Stripe has [maintained compatibility with every version of its API](https://stripe.com/blog/api-versioning) since 2011. The underlying payment infrastructure has been rebuilt many times. Callers do not know or care, because the contract was designed not to change arbitrarily. Companies that exposed implementation details directly had to coordinate breaking changes with every consumer each time the internals changed. The implementation was replaced. The contract requirement was not.
+Stripe faces a similar problem. The company [pins an API version](https://docs.stripe.com/api/versioning) so a change in how Stripe represents a payment needn’t force every merchant to change its code on the same day.
 
-What makes an infrastructure investment paradigm-independent is not its age. It is whether what it embodies holds regardless of which model architecture is reading the data, which framework is executing the workflow, or which vendor is providing the compute.
-
-Four properties have held across every cycle examined here. Ground truth: data that means what it says, consistently, across every system that reads it (what Chronon enforces when it guarantees identical computation at training time and serving time). Provenance: the ability to trace any decision back to what model, what data, what version produced it (a requirement for debugging, auditing, and the regulator who asks what your system said on a specific date). Contracts: interfaces that absorb implementation changes without breaking callers (the difference between swapping an embedding model transparently and coordinating a breaking change across every downstream system). Reversibility: the ability to roll back when the world changes (to reprocess with corrected data, return to a known state, undo what should not have been done). These were requirements before LLMs and will be requirements after whatever replaces them.
+I’d ask four questions before trusting the booking count. Which events count? Can we find the source records? Who will notice if the definition changes? Can we recompute last month’s numbers if we got it wrong? [The next essay](/blog/the-properties-that-survive/) gives those questions names.
 
 I have worked at enough places to know this from the wreckage. At Netflix, the data infrastructure that outlasted my tenure was not the clever streaming pipelines — it was the boring data quality checks and schema contracts that nobody wanted to write. At a startup that no longer exists, I watched a team rebuild their entire analytics stack three times in two years because they had optimized for a specific framework each time and never invested in the properties underneath. The framework changed. The data contracts, had they existed, would not have. The next posts take each property in turn.
 
-## What I am still figuring out
+## Can infrastructure outlive its assumptions?
 
 Whether paradigm-independence is even possible. Maybe every infrastructure investment is a bet on a particular future, and the best you can do is bet wisely. Maybe the companies that seem paradigm-independent just got lucky: their bets happened to align with where the industry went.
 
-Whether the current infrastructure boom is building structure or furniture. In 2025, big tech spent over $400 billion on AI infrastructure. Some of it will last. Most of it is coupled to a paradigm that has a shelf life. The question is which is which, and whether you can tell the difference before the paradigm shifts.
+How much of a team’s investment in AI would survive a change of model? I’d start by asking someone to rebuild yesterday’s input without calling yesterday’s model.
 
 ---
 
-The models were furniture. The data discipline was structure. Airbnb's ML paradigm shifted three times, and each time the feature platform survived. Not because anyone predicted the shifts. Because the property it enforced is not coupled to any particular model architecture. The same question applies to everything being built right now.
+Whatever comes after the model, someone will still have to decide whether a canceled booking counts.

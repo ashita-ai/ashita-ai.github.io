@@ -1,7 +1,7 @@
 ---
 title: "Database Branching & Data Infrastructure"
 order: 1
-description: "Copy-on-write database branching, promotion triage, data contracts, and the structural properties that survive production."
+description: "A database branch is easy to create. When the live data changes, which work can you safely bring back?"
 sections:
   - title: "Why branching came late to data"
     intro: "Copy-on-write storage made database forks cheap, but promoting work back to production is still a harder problem than merging source files."
@@ -13,6 +13,7 @@ sections:
   - title: "Contracts, provenance, and durability"
     intro: "The architectural choices that determine whether a data platform stays operable three years after launch."
     posts:
+      - /blog/the-implicit-operator/
       - /blog/the-data-platform-decisions-that-haunt-you/
       - /blog/introducing-tessera/
       - /blog/contracts-as-infrastructure/
@@ -22,6 +23,9 @@ sections:
 guides:
   - slug: postgres
     note: "8 KiB storage pages, MVCC wraparound, WAL recovery, and copy-on-write branch math."
+  - slug: queues
+    anchor: try-overload
+    note: "After The Implicit Operator, count how many retries reach the database when three layers each try again."
   - slug: data
     note: "S3 request pricing, small-file compaction break-evens, Parquet column pruning, and skewed distributed joins."
   - slug: consensus
@@ -30,6 +34,6 @@ projects:
   - tessera
 ---
 
-Code has had cheap branches since 2005, while databases spent two decades stuck on stale staging environments and synthetic seed files that lied about production. Copy-on-write storage finally removed the cost of creating a branch, which exposed the harder half of the problem: deciding what should actually come back when a branch has lived for weeks while production kept moving.
+A customer gets a refund while an agent is rehearsing a cleanup. The rehearsal still passes. Should the original instructions run on the new data? Start with the storage mechanics, then follow the same problem into review and deployment.
 
-These essays trace that problem from storage mechanics up through team workflows. Start with the four pieces on database branching and promotion semantics, then move to the platform properties that hold up over time: explicit contracts, provenance, metadata control planes, and reversibility as a default rather than an afterthought.
+The Tessera launch essay covers the original warehouse contracts. The [project page](/projects/tessera/) explains what changed in the Go rewrite.

@@ -1,10 +1,12 @@
 ---
+last_modified_at: 2026-12-13
+correction: "The 274 entries were detector flags. I treated them as confirmed conflicts and overstated how well the severity score ranked them. The August audit tested a separate sample."
 layout: post
 title: "The Alarm Budget"
 seo_title: "The Alarm Budget: Preventing Alert Fatigue in AI Agents"
 date: 2026-06-10
 category: "architecture"
-description: "Two refinery operators faced 275 alarms in eleven minutes at Milford Haven. Agent tooling still ignores the hard limit on what one human can read."
+description: "Akashi flagged 274 possible conflicts. I read five. How much of my morning should a detector get to spend?"
 tags: [attention, agents, production]
 image:
   path: /assets/images/og/blog-the-alarm-budget.png
@@ -17,6 +19,14 @@ related_guides:
     prompt: "Push utilization past the knee of the curve and simulate bursty arrivals overwhelming a receiver."
 ---
 
+In June, my queue held 274 possible conflicts. Most mornings I read five.
+
+I ran four to ten agents in parallel. [Akashi](/projects/akashi/) put five pairs of decisions at the top of the queue by a score I called severity. I could change the limit in a config file. I couldn’t change how much attention I had before breakfast.
+
+*Update. In a later blind audit, other agents agreed with 92 of 2,711 alerts. That result puts the old ranking in doubt. It doesn’t tell me how many of those particular 274 pairs really conflicted.*
+
+My backlog happened to be one short of the number in a refinery report. A queue accumulated over time and a burst of alarms in eleven minutes put different demands on a person. Both force a choice about what deserves attention.
+
 On July 24, 1994, an electrical storm crossed the Texaco refinery at Milford Haven and upset the fluidised catalytic cracking unit. A control valve [was shut while the control system indicated it was open](https://www.hse.gov.uk/comah/sragtech/casetexaco94.htm). Liquid kept pumping into a vessel with a closed outlet until roughly twenty tonnes of flammable hydrocarbon escaped, ignited about 110 meters away, and exploded. Twenty-six people were injured, damage totaled roughly £48 million, and fires burned until Tuesday evening.
 
 The investigation cited maintenance failures, unassessed modifications, and inadequate upset training. One sentence in [HSE's guidance on the incident](https://www.hse.gov.uk/pubns/chis6.pdf) outlived the report: *"In the last 11 minutes before the explosion the two operators had to recognise, acknowledge and act on 275 alarms."*
@@ -26,8 +36,6 @@ One alarm every two and a half seconds, for eleven minutes, while the plant trie
 Receiver capacity is an engineering constraint with a number, not a personal productivity failure.
 
 [The last post](/blog/the-escalation-interface/) defined the four properties of an honest escalation. It left one problem unsolved: when escalations arrive at volume, how does a receiver spot the load-bearing one? Nearly every Milford Haven alarm was individually true. The population was not. A flood of true statements is as opaque as silence.
-
-Most days I run four to ten agents in parallel across analyses, migration dry runs, and review passes, the branch-heavy workload the [last few posts](/blog/the-week-long-transaction/) examined. Each agent narrates and escalates. [A tool I run](/projects/akashi/) logs their decisions and flags conflicts requiring a human call before work can merge, promote, or set precedent. Right now it shows 274 open conflicts, one short of Milford Haven. It surfaces the top five by severity, and most mornings that is all I read.
 
 The week I caught myself approving an agent's diff without reading it (not skimming, *not reading*), I recognized the gesture: a clinician clicking through a drug-interaction warning. Software engineering frames this as *attention management in the age of AI*, as if the defect were personal discipline. Herbert Simon diagnosed it in 1971: *"What information consumes is rather obvious: it consumes the attention of its recipients. Hence a wealth of information creates a poverty of attention."*
 
@@ -79,7 +87,7 @@ Rationalization transfers to agents when inverted. A refinery enumerates alarms 
 
 The budget then has to push back on the producer, just as pager budgets and the 2% audit cap do. A fleet that hits receiver capacity and keeps manufacturing escalations has chosen Milford Haven with nicer sorting. When the sixth escalation arrives, it does not ask me to become more diligent; back-pressure pauses speculative branches until the queue clears, narrows autonomy gates, or routes low-consequence work to a trusted path. Like [each primitive that becomes infrastructure](/blog/the-implicit-operator/), the budget externalizes hidden receiver labor: the 2 a.m. judgment about which page to answer first. The exact number is not sacred. The behavior at the number is.
 
-## What I am still figuring out
+## Who owns the limit?
 
 **Whether rationalization survives an open signal space.** More than one shift per alarm was payable for a bounded refinery instrument list; my fleet invents new escalation shapes faster than I can audit them. Cataloguing receiver actions is my best workaround, yet action classes may not carry enough semantics to set priority. In ISA-18.2, priority follows from consequence and time-to-respond, which live in the signal. *Choose between two values* can mean a formatting detail or a campaign budget. If action class alone cannot set priority, something has to play the role a hazard study plays for a plant, and I do not know its agent equivalent.
 
@@ -91,4 +99,6 @@ The budget then has to push back on the producer, just as pager budgets and the 
 
 The two operators at Milford Haven were not incompetent. They faced 275 claims on their attention in eleven minutes, behind displays that hid the plant's state, and fell back on the mental picture they already held, which said the unit could keep running. The guidance from their worst morning is unusual because of where it points. It does not say *make the plant safer*. It states that the receiver has finite capacity, writes that capacity down as a number, and makes everything upstream answerable to it.
 
-Some version of EEMUA 191 will eventually exist for agent fleets: a published receiver budget, an admission rule for what may claim attention, a flood definition with back-pressure semantics, and an owner whose no sticks. Refineries paid the hard way for their numbers. I would rather take them secondhand. The tool on my desk says 274. Most mornings I read five.
+The first question I’d ask about those 274 entries now is how many belonged in the queue at all. Only then would I ask which five to read before breakfast.
+
+*What happened next.* In August I finally checked [what was filling the queue](/blog/the-detector-that-said-yes/). The old detector had flagged 2,711 of 2,772 pairs.

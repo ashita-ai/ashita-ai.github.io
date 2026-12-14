@@ -41,7 +41,7 @@ What you can reproduce from this file alone:
 
 - The base rate. 93 contradictions in 2,772 pairs, 3.35%.
 - The central finding. The detector said `contradiction` for 2,711 of 2,772
-  pairs, 97.8%, of which 92 were right. Precision 3.39%, recall 98.9%.
+  pairs, 97.8%, of which 92 matched the blind labels. Precision 3.39%, recall 98.9%.
 - Every feature AUC. Rank AUC with midrank ties, Hanley–McNeil intervals:
   `temporal_decay` 0.728, `topic_similarity` 0.616, `significance` 0.601,
   `confidence_weight` 0.584, `outcome_divergence` 0.434. Two of those are worth
@@ -85,8 +85,8 @@ Try `silent_supersession` and `surface_negation` before reading the labels.
 
 Labels are LLM-generated, blind: each rater saw the two decision texts and
 structural metadata, never the detector's verdict. An independent 200-pair
-re-rate agrees at Cohen's kappa 0.766 for contradiction-versus-rest, with a 5.7%
-false-flag rate on non-contradictions. **These labels are a noisy reference, not
+re-rate agrees at Cohen's kappa 0.766 for contradiction-versus-rest, with the second rater marking 5.7% of the first rater’s negatives positive.
+That is disagreement, not a measured error rate against truth. **These labels are a noisy reference, not
 ground truth.** Every precision figure derived from them inherits that noise.
 
 The CSV and the authored teaching set are available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

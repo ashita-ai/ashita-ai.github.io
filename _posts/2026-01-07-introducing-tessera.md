@@ -1,9 +1,12 @@
 ---
 layout: post
+last_modified_at: 2026-12-13
+correction: "I understated what schema registries check. The original Tessera names for backward and forward also run opposite to Confluent’s reader conventions."
+previous_date: 2025-12-05
 title: "Data Contracts for the Age of Agentic Engineering"
-date: 2025-12-05
+date: 2026-01-07
 category: "data-infrastructure"
-description: "Schema registries check format without tracking dependencies. When AI agents ship daily schema changes, Tessera enforces explicit data contracts."
+description: "A schema change can pass compatibility checks and still break a report. Tessera connects producers with the people who depend on their data."
 tags: [agents, data, architecture, open-source]
 image:
   path: /assets/images/og/blog-introducing-tessera.png
@@ -11,6 +14,8 @@ image:
   height: 630
   alt: "Data Contracts for the Age of Agentic Engineering"
 ---
+
+*December 2026 update. This is the original warehouse design. [Tessera v2](/projects/tessera/) is a Go service for mapping live dependencies and coordinating API contracts.*
 
 I have been thinking about what happens when AI agents write data engineering code.
 
@@ -20,9 +25,9 @@ The short answer: things break faster.
 
 Data teams have always struggled with schema changes. Someone upstream drops a column. Three teams downstream depend on it. Nobody knew. Pipelines fail at 3am. Incident review reveals the same root cause: we did not know who was using our data.
 
-This problem gets worse with agents. A human engineer might ship one or two schema changes per week. An agent can ship dozens per day. The surface area for breaking changes expands accordingly.
+An agent can propose several schema changes while the analyst who owns the downstream report is in a meeting.
 
-Schema registries do not solve this. They validate that a schema is well-formed. They do not coordinate changes between producers and consumers. You can have a perfectly valid schema that breaks everyone downstream.
+[Confluent Schema Registry](https://docs.confluent.io/platform/current/schema-registry/fundamentals/schema-evolution.html) can reject incompatible changes under a configured policy. But a producer can change the meaning of `revenue` from gross to net without changing its type. Who needs to sign off on that?
 
 ## Contracts as dependencies
 
@@ -41,16 +46,16 @@ No surprises. No 3am pages.
 
 ## Breaking change detection
 
-Tessera diffs schemas to detect incompatible changes. The compatibility model is configurable:
+The original Tessera design used these names. I spell out who reads what because the same labels mean different things in different tools.
 
 | Mode | Breaking if... |
 |------|----------------|
 | backward | Consumers of old schema cannot read new data |
-| forward | Producers of old schema cannot write to new format |
-| full | Any structural change |
+| forward | A reader using the new schema cannot read old data |
+| full | Either of those checks fails |
 | none | Just notify, do not block |
 
-Most teams want backward compatibility: new data should work with existing consumers. Removing a field breaks backward compatibility. Adding an optional field does not.
+If a dashboard still expects a column I want to drop, I care whether its old reader can handle my new rows. That’s the first row here. Confluent calls that direction `FORWARD`. Its `BACKWARD` asks whether new readers can read old data. The answer for any particular field depends on the schema format and defaults.
 
 The diffing works across schema formats. JSON Schema, Avro, OpenAPI, GraphQL. Import your existing schemas or define new ones.
 
@@ -58,13 +63,13 @@ The diffing works across schema formats. JSON Schema, Avro, OpenAPI, GraphQL. Im
 
 This is where it gets interesting.
 
-Data engineering is increasingly [agentic](https://medium.com/@sanjeebmeister/the-2026-data-engineering-roadmap-building-data-systems-for-the-agentic-ai-era-8e7064c2cf55). Agents write dbt models. Agents generate pipelines. Agents refactor schemas. The velocity is unprecedented.
+An agent can generate a dbt model, refactor it and open a pull request before anyone downstream sees the change.
 
-As [dltHub's Adrian Brudaru observes](https://dlthub.com/), a data pipeline is a series of decisions. If one decision is wrong, your pipeline is broken. When agents make dozens of those decisions per day instead of humans making a few per week, the need for coordination infrastructure becomes acute.
+I want the review to include the team that uses `revenue` to close the books. That requires knowing who consumes the field, even when the schema diff is empty.
 
-But velocity without coordination is chaos. If an agent can propose schema changes, it needs to know who will be affected. If an agent consumes data, it needs to be notified when upstream schemas change. The same coordination that prevents human teams from breaking each other prevents agent teams from breaking each other.
+Automatic checks can flag a dropped column. A change in meaning still needs someone to describe it.
 
-Tessera is building toward this. The [Python SDK](https://pypi.org/project/tessera-sdk/) already supports programmatic contract management:
+Here is the workflow I wanted an agent to follow, in pseudocode. The [Python SDK](https://pypi.org/project/tessera-sdk/) belongs to this generation of the project.
 
 ```python
 from tessera_sdk import TesseraClient
@@ -86,13 +91,13 @@ An agent that proposes schema changes can check impact first. An orchestration l
 
 ## What comes next
 
-Tessera is in active development. The core workflow is functional: publish contracts, register consumers, detect breaking changes, coordinate proposals.
+The original workflow covered publishing contracts, registering consumers, detecting breaking changes and coordinating proposals.
 
-The roadmap includes tighter integration with agent frameworks. If your agent writes dbt models, it should automatically check Tessera before deploying. If your agent consumes warehouse tables, it should register those dependencies. The goal is coordination as infrastructure, not coordination as afterthought.
+My goal was to have agents register the dependencies they created and check them before deployment.
 
-If this problem interests you, [the repo is on GitHub](https://github.com/ashita-ai/tessera). There is also a [Python SDK](https://github.com/ashita-ai/tessera-python) for programmatic access.
+[Tessera’s current design](/projects/tessera/) takes that coordination problem to API contracts.
 
-## What I am still figuring out
+## When does a contract pay for itself?
 
 Whether data contracts slow teams down more than they save, especially at small scale. The coordination overhead is real. For a five-person team with three data sources, Tessera might be overhead. For a fifty-person team with fifty sources, the overhead pays for itself. The breakeven point is not clear, and it likely depends on how frequently schemas change and how costly downstream breakage is.
 

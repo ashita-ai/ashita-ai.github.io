@@ -1,10 +1,12 @@
 ---
 layout: post
+last_modified_at: 2026-12-13
+correction: "I mislabeled the gap between two survey answers as a psychological effect. The questions covered different outcomes and populations."
 title: "The Age of A(I)nxiety"
 seo_title: "The Age of A(I)nxiety: AI Layoffs and Junior Engineering"
 date: 2026-02-27
 category: "economics"
-description: "Block cut 4,000 jobs citing AI and gained 24% in stock as junior tech postings fell 35%. Anxiety hits mid-career workers, but entry roles take the cut."
+description: "People can expect fewer openings without fearing for their own jobs. What happens to the people still looking for a first job?"
 tags: [economics, agents]
 image:
   path: /assets/images/og/blog-the-age-of-ainxiety.png
@@ -13,9 +15,9 @@ image:
   alt: "The Age of A(I)nxiety"
 ---
 
-On February 26, 2026, Jack Dorsey announced Block would cut about 4,000 employees, nearly half its workforce. He cited AI explicitly. Block's stock surged 24% in extended trading. On an analyst call, Dorsey said he expects "a majority of companies" to reach the same conclusion within a year.
+On February 26, 2026, [Jack Dorsey told Block shareholders](https://www.sec.gov/Archives/edgar/data/1512673/000119312526076557/d108590dex991.htm) that more than 4,000 people would leave or enter consultation. He pointed to what smaller teams could do with intelligence tools.
 
-The market rewarded him for it. That is the part to pay attention to.
+I’m interested in the signal that sends to the next executive deciding whether to fill an opening.
 
 ## The fear is real
 
@@ -23,21 +25,21 @@ The market rewarded him for it. That is the part to pay attention to.
 
 It is also oddly distributed.
 
-Quinnipiac asked a more specific question in April 2025: do you think AI will decrease job opportunities overall? [Fifty-six percent said yes](https://poll.qu.edu/poll-release?releaseid=3923). Then they asked: are you personally concerned that AI might make your own job obsolete? Only 21% said yes.
+In [Quinnipiac’s April 2025 poll](https://poll.qu.edu/poll-release?releaseid=3923), 56% expected AI to decrease job opportunities. Among employed respondents, 21% were very or somewhat concerned AI might make their own jobs obsolete.
 
-Researchers call this the third-person effect: people accept systemic risk in the abstract but discount it when applied to themselves. The same phenomenon that leads people to believe other drivers are more dangerous than they are. We believe the threat is real. We do not believe it applies to us.
+Both answers can make sense. I can expect my team to hire fewer people next year and still feel fairly sure I’ll keep my job.
 
-The data supports both halves. The threat is real. And most people's personal jobs are probably fine. The misdirection is where the third-person effect becomes dangerous: the jobs most at risk are not the ones held by people filling out surveys.
+The questions cover different groups and different risks. Neither tells me much about the person still trying to get a first job.
 
-## Worried about the wrong jobs
+## Who loses an opening?
 
 A Randstad [analysis of 126 million job postings](https://www.weforum.org/stories/2025/09/gen-z-are-competitive-job-market-randstad/) found that openings requiring zero to two years of experience have declined by an average of 29 percentage points since January 2024. Junior tech roles: down 35%. Finance: down 24%. Logistics: down 25%.
 
-The people most exposed to AI-driven displacement are not the experienced workers answering anxiety surveys. They are workers who have not yet entered the labor market, or who entered recently and found it had changed. They are not worried about losing jobs they are still waiting to be hired into.
+A decline in advertised openings tells us something about the market a new graduate faces. On its own, it can’t tell us how many of those jobs disappeared because of AI.
 
 The Harvard Business Review [reported in January 2026](https://hbr.org/2026/01/companies-are-laying-off-workers-because-of-ais-potential-not-its-performance), based on a survey of more than 1,000 global executives, that 60% of organizations have already reduced headcount in anticipation of AI's future impact. Only 2% cited actual AI performance as the cause.
 
-The anxiety is creating the reality before the technology does. Companies are betting on AI's potential, and the people paying the price are those whose jobs were expected to exist when that potential materializes.
+A company can slow hiring in anticipation of productivity gains. Someone applying for their first job feels that decision before the company knows whether the gains will arrive.
 
 ## The gap between floors
 
@@ -61,14 +63,14 @@ The caveat is now explicit in the economics literature. AI performs cognitive ta
 
 There is also the entry-level problem the ATM analogy does not address. When ATMs were installed, displaced cash-handling work was absorbed by branch expansion and by workers who had already built relationships and expertise. The entry-level collapse does not offer that cushion. You cannot upskill into a relationship you were never given the chance to build.
 
-## What I am still figuring out
+## Who thinks their own job is safe?
 
-Whether the third-person effect is protective or dangerous. If people systematically underestimate their personal exposure to AI-driven displacement, they will not advocate for the policy responses (retraining programs, safety nets, labor market reforms) that would protect them when the displacement arrives. The anxiety that is missing may matter as much as the anxiety that is present.
+I’d ask a hiring manager two questions. How many people on your team do you expect to replace? How many junior roles had you planned to open that you no longer expect to fill?
 
-And whether Block is the leading indicator or the outlier. Dorsey said companies are "late" and that most will reach the same conclusion within a year. The HBR data says 60% of organizations are already acting on AI's potential, not its performance. If performance catches up to potential, the 2% figure becomes a much larger number quickly. The anxiety would be warranted retroactively, which is the worst possible timing.
+I’d track the second number alongside layoffs. A job that never opens is hard to see in an announcement about headcount.
 
 ---
 
-The hype cycle and the doom cycle both treat anxiety as a single dial to be turned up or down. The data says otherwise. The anxiety is real and aimed slightly wrong: toward experienced workers' personal situations, away from the entry-level collapse already underway.
+A team can keep its experienced people, feel secure and quietly stop making room for beginners.
 
-Block cut four thousand jobs and the market rewarded the move with a 24% spike. The signal that sends to every other CEO is the part of this story that was always going to matter most.
+What does that team look like in five years, when it needs somebody who has spent five years learning the work?

@@ -1,5 +1,7 @@
 ---
 layout: post
+last_modified_at: 2026-12-13
+correction: "I said METR split developers into two groups. It randomized issues, with developers working under both conditions."
 title: "The Build Is Not the Hard Part"
 seo_title: "The Build Is Not the Hard Part: AI Coding Productivity"
 date: 2026-02-05
@@ -13,7 +15,7 @@ image:
   alt: "The Build Is Not the Hard Part"
 ---
 
-Nubank used [Devin to migrate their core ETL](https://devin.ai/customers/nubank) (a 6-million line monolith) and reported 8-12x efficiency improvement and over 20x cost savings. GitHub Copilot now [writes 46% of code](https://techcrunch.com/2025/07/30/github-copilot-crosses-20-million-all-time-users/) for its 20 million users, reaching 61% in Java projects.
+[Nubank and Devin’s vendor](https://devin.ai/customers/nubank) reported an 8–12× efficiency improvement on an ETL migration. If you’re deciding whether to buy software or build it, that’s an enticing number.
 
 The narrative writes itself: AI makes building cheaper. Custom development should finally beat buying off-the-shelf.
 
@@ -21,23 +23,23 @@ It will not.
 
 ## The perception gap
 
-A [METR study](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/) gave 16 experienced open-source developers 246 real tasks from repositories where they had an average of 5 years of prior experience. Half were allowed to use AI tools. Half were not.
+In [METR’s early 2025 study](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/), 16 experienced open-source developers contributed 246 issues from repositories they knew well. METR randomly assigned each issue to allow or disallow AI assistance. The same developers worked under both conditions.
 
-Before starting, developers expected AI would reduce completion time by 24%. After finishing, they estimated AI had saved them 20%. The measured result: AI increased completion time by 19%.
+Before starting, developers expected AI to reduce completion time by 24%. After finishing, they estimated a 20% saving. On average, issues where AI was allowed took 19% longer.
 
-The developers thought they were faster. They were slower. And they still believed AI had helped.
+The sign was wrong even after they’d done the work.
 
-This is not a story about AI tools being bad. It is a story about where AI tools work and where they do not. Nubank's migrations were routine, repetitive, well-defined. The METR developers were working on mature codebases with complex dependencies and institutional context.
+Nubank’s migration and METR’s issues involved different teams, tools and tasks. One is a vendor case study and one a randomized experiment. I can’t use the difference to isolate the effect of task complexity.
 
-AI tools excel at the former. They struggle with the latter.
+I’d time the kind of work my team actually has to do.
 
-## What the 67% stat actually means
+## What the purchase decision changes
 
-[MIT research](https://fortune.com/2025/08/18/mit-report-95-percent-generative-ai-pilots-at-companies-failing-cfo/) found that purchased AI tools succeed 67% of the time, while internal builds succeed about one-third as often. (The study measured P&L impact within six months, a narrow but useful frame.) The instinct is to read this as "building is hard." It is not.
+Say we need a billing system. A vendor demo makes me ask how it handles a cancellation halfway through a paid month. An internal prototype can get through the same meeting by showing the happy path.
 
 Building is cheap. Building the right thing is hard.
 
-The 67% stat reflects decision quality, not construction difficulty. Vendors force you to deploy something that exists. Internal builds let you spend eighteen months building something nobody will use. The discipline is different.
+The prototype can put the decision off for another sprint. A contract makes me ask who owns the exception and what happens if the answer changes.
 
 AI tools make the construction cheaper. They do not make the decisions better. If anything, they make bad decisions faster. You can now build the wrong thing in weeks instead of months.
 
@@ -59,7 +61,7 @@ When building is expensive, you are forced to prioritize. You cannot build every
 
 The discipline that came from scarcity (clear requirements, defined success criteria, commitment to production) does not automatically transfer to abundance. Teams that could barely ship one feature per quarter will use AI to ship five features per quarter, learn nothing five times faster, and wonder why success rates have not improved.
 
-## What I am still figuring out
+## Which tasks would I measure again?
 
 The METR study troubles me because I cannot tell if it is a task selection problem or a verification problem. If AI tools create a confidence bubble where developers stop checking outputs properly, the productivity gains we are measuring elsewhere may be illusory.
 

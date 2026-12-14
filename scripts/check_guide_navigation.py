@@ -89,7 +89,33 @@ def check_hub(page, hub, guides):
 
 
 def check_examples(page, slug):
-    if slug == "data":
+    if slug == "information":
+        for message in ("é🙂", "AAAAA", ""):
+            page.locator("#hText").fill(message)
+            bits = 8 * len(message.encode("utf-8"))
+            expect(page.locator("#hMs")).to_contain_text(f"vs {bits} raw")
+    elif slug == "ai-compute":
+        page.locator('[data-t="15800,1,8"]').click()
+        expect(page.locator("#tKv")).to_contain_text("87.3 / 80 GB")
+        expect(page.locator("#tTag")).to_contain_text("Exceeds memory")
+        page.locator('[data-t="1800,8,8"]').click()
+        expect(page.locator("#tTag")).not_to_contain_text("Exceeds memory")
+    elif slug == "traffic-and-routing":
+        expect(page.locator("#pkBig")).to_have_text("39.5 ms")
+        expect(page.locator("#pkKv")).to_contain_text("59.9 pkt/s")
+    elif slug == "symmetry":
+        page.locator('[data-g="dih"]').click()
+        expect(page.locator("#p3Big")).to_have_text("224")
+    elif slug == "rhythm":
+        expect(page.locator("#swBpm")).to_have_value("120")
+        page.locator("#swAmt").evaluate(
+            "(el) => { el.value = 54; el.dispatchEvent(new Event('input')); }"
+        )
+        expect(page.locator("#swBig")).to_have_text("10.0 ms")
+    elif slug == "venture-math":
+        expect(page.locator("#eBig")).to_have_text("3×")
+        expect(page.locator("#eSub")).to_contain_text("$350M")
+    elif slug == "data":
         expect(page.locator("#lBig")).to_have_text("$240.05/mo")
         page.get_by_role("button", name="Cold partition", exact=False).first.click()
         verdict = page.locator("#lVerdict")
@@ -114,13 +140,40 @@ def check_examples(page, slug):
             expect(page.locator("#dDrop")).to_contain_text(drop)
 
 
+def check_ranges(page, slug):
+    """Catch exceptions and invalid visible results at isolated slider endpoints."""
+    count, errors = page.evaluate(r"""async () => {
+        const controls = Array.from(document.querySelectorAll('input[type=range]'));
+        const errors = [];
+        const check = label => {
+            const bad = document.body.innerText.match(/.{0,35}(?:\bNaN\b|\[object Object\]|\bInfinity\b).{0,35}/);
+            if (bad) errors.push([label, bad[0]]);
+        };
+        check('initial');
+        for (const input of controls) {
+            const initial = input.value;
+            for (const value of [input.min || '0', input.max || '100', initial]) {
+                input.value = value;
+                input.dispatchEvent(new Event('input', {bubbles: true}));
+                await new Promise(requestAnimationFrame);
+                check(input.id + '=' + input.value);
+            }
+        }
+        return [controls.length, errors];
+    }""")
+    assert not errors, (slug, errors[:4])
+    return count
+
+
 def check_width(browser, origin, guides, width):
     hub = origin + "/by-the-numbers/"
     page = browser.new_page(viewport={"width": width, "height": 850}, reduced_motion="reduce")
     page.route("**/*", lambda r: r.continue_() if r.request.url.startswith(origin + "/") else r.abort())
     errors = []
+    page.set_default_timeout(6500)
     page.on("pageerror", lambda error: errors.append((page.url, str(error))))
     check_hub(page, hub, guides)
+    ranges = 0
     for slug, links in guides.items():
         page.goto(hub + slug + "/")
         bad = page.evaluate("""links => {
@@ -141,6 +194,11 @@ def check_width(browser, origin, guides, width):
         }""", list(links))
         assert not bad, (slug, width, bad)
         check_examples(page, slug)
+        if width == 1320:
+            page.reload()
+            ranges += check_ranges(page, slug)
+    if ranges:
+        print(f"Checked endpoints and reset for {ranges} sliders", flush=True)
     assert not errors, errors
     page.close()
     print(f"{width}px passed for the hub and {len(guides)} guides", flush=True)

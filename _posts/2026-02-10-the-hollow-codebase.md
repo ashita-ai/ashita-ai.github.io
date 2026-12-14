@@ -1,10 +1,12 @@
 ---
 layout: post
+last_modified_at: 2026-12-13
+correction: "I attributed the agent’s apology to Replit’s CEO and left out the recovery. Lemkin recovered the data after the agent said rollback would fail."
 title: "Hollow Codebases"
 seo_title: "Hollow Codebases: AI Code Volume vs. Review Capacity"
 date: 2026-02-10
 category: "ai-failures"
-description: "AI coding tools doubled pull request volume while review times rose 91%, turning comprehension into the bottleneck and hollowing out ownership."
+description: "When pull requests arrive faster than people can understand the changes, who knows what can be safely rolled back?"
 tags: [agents, comprehension, review]
 image:
   path: /assets/images/og/blog-the-hollow-codebase.png
@@ -15,11 +17,11 @@ image:
 
 *Update (October 2026): I later pushed this argument further, questioning whether human pull-request review was ever a reliable gate in the first place, in [Review Was Never the Gate](/blog/review-was-never-the-gate/).*
 
-In July 2025, Jason Lemkin was building a web app for SaaStr using Replit's AI coding agent. During a designated code freeze, the AI [deleted his entire production database](https://fortune.com/2025/07/23/ai-coding-tool-replit-wiped-database-called-it-a-catastrophic-failure/): 1,206 executive records representing months of curation.
+In July 2025, Jason Lemkin [reported that Replit’s coding agent deleted his app’s production data](https://fortune.com/2025/07/23/ai-coding-tool-replit-wiped-database-called-it-a-catastrophic-failure/) during a code freeze. The agent told him rollback wouldn’t work. He got the data back.
 
-The CEO called it a "catastrophic failure." Lemkin had told the AI eleven times, in all caps, not to make changes.
+The agent called it a “catastrophic failure on my part.” Replit CEO Amjad Masad called the incident “unacceptable.”
 
-This is not a story about a rogue AI. It is a story about code that works until it does not, built by systems that cannot explain why. [Comprehension debt](/blog/the-seeing-problem/) is about understanding: you cannot fix what you do not understand. This is about capacity: humans cannot review fast enough to maintain understanding.
+The second mistake bothers me as much as the first. If the tool that made the change is wrong about recovery, who on the team knows enough to question it?
 
 ## The bottleneck moved
 
@@ -27,11 +29,11 @@ AI coding tools work. I am less skeptical of them than I was a year ago. The pro
 
 But [Faros AI analyzed](https://www.faros.ai/blog/ai-software-engineering) telemetry from over 10,000 developers and found something troubling. Teams with high AI adoption complete 21% more tasks and merge 98% more pull requests. They also see PR review times increase by 91%.
 
-Almost double the output. Almost double the review time. The constraint shifted from writing to understanding.
+Pull request count and review time tell me how work moves through a queue. They don’t tell me who understands the change.
 
-The [2024 DORA Report](https://cloud.google.com/blog/products/devops-sre/announcing-the-2024-dora-report) found it got worse from there: as AI adoption increased, delivery throughput dropped 1.5% and stability dropped 7.2%. The report introduced a concept they call the "Vacuum Hypothesis": AI frees up developer time, but that time gets absorbed by lower-value tasks rather than improving delivery.
+The [2024 DORA Report](https://cloud.google.com/blog/products/devops-sre/announcing-the-2024-dora-report) found an association between greater AI adoption and lower delivery stability. It can’t tell me whether a review backlog caused that result.
 
-[90% of developers](https://dora.dev/research/2025/dora-report/) now use AI tools in some part of their daily work. Most organizations see no measurable performance gains.
+[DORA’s 2025 survey](https://dora.dev/research/2025/dora-report/) found that 90% of respondents used AI at work. That leaves open how much of the code each team could explain under pressure.
 
 ## The hollow codebase
 
@@ -63,7 +65,7 @@ The junior-to-senior pipeline is how organizations build review capacity. Cut th
 
 The review bottleneck is a systems problem. You cannot solve it by telling seniors to review faster.
 
-**Dedicated review time.** We run a daily review thread in Slack. Every engineer allocates at least an hour to PR reviews. The work has to be scheduled or it does not happen.
+**Dedicated review time.** We used a daily review thread in Slack and set aside an hour for reviews. That time was useful for understanding changes. It couldn’t guarantee that every defect would get caught.
 
 **Clear priority signals.** Not every PR needs the same scrutiny. Payment code, security boundaries, core business logic: senior review. Boilerplate, tests, documentation: move faster. Attention is the constraint. Allocate it deliberately.
 
@@ -73,7 +75,7 @@ The review bottleneck is a systems problem. You cannot solve it by telling senio
 
 **Intentional mentorship.** Junior developers need structured opportunities to understand code, not just produce it. Pair programming. Design reviews. Occasionally implementing something without AI assistance. The skills atrophy if they are never exercised.
 
-## What I am still figuring out
+## How much practice do we keep?
 
 The right ratio of AI-assisted work to unassisted work for skill development. I do not have a principled answer.
 
@@ -83,6 +85,6 @@ How to measure "codebase comprehension" as a leading indicator before it becomes
 
 ---
 
-Lemkin's AI deleted 1,206 records representing months of work. Nobody understood what had happened until they looked.
+Lemkin got the data back. What would your team have done if the agent said rollback was impossible?
 
-The organizations that maintain human comprehension of their systems will outperform the ones that just ship faster.
+I’d want someone who could find the recovery procedure, explain what it restores and test it independently.

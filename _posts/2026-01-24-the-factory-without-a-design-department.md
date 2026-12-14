@@ -1,10 +1,12 @@
 ---
 layout: post
+last_modified_at: 2026-12-13
+correction: "I reversed what worked in Cursor’s experiments. Clear planning and execution roles improved coordination. I also overlooked existing specification tools and removed an unsupported adoption estimate."
 title: "The Factory Without a Design Department"
 seo_title: "The Factory Without a Design Department: AI Agent Specs"
 date: 2026-01-24
 category: "architecture"
-description: "Teams keep scaling agent orchestration while one agent with a tight spec outperforms them. The real constraint moved upstream to design."
+description: "Cursor improved coordination by dividing up the work. Before you add another agent, can anyone tell it what counts as finished?"
 tags: [agents, architecture, comprehension]
 image:
   path: /assets/images/og/blog-the-factory-without-a-design-department.png
@@ -15,19 +17,19 @@ image:
 
 <img src="/assets/images/the_blueprint.jpg" alt="The Blueprint Spec-Press vs the Orchestration Engine" style="width: 120%; max-width: none; margin-left: -10%; height: auto; margin-bottom: 2rem;">
 
-Cursor ran [production experiments](https://cursor.com/blog/scaling-agents) with hundreds of concurrent agents over weeks. Their initial architecture used flat coordination: equal-status agents with shared-file locking. Twenty agents produced the effective throughput of two or three.
+[Cursor tried](https://cursor.com/blog/scaling-agents) giving coding agents equal responsibility for a shared task list. With file locks, twenty agents did about as much work as two or three. Optimistic concurrency helped with locks but left agents reluctant to take on hard tasks.
 
-Meanwhile, a developer using Geoffrey Huntley's "Ralph" technique [shipped a $50K contract for $297 in compute costs](https://ghuntley.com/ralph/). The architecture is a bash loop. One agent. One task per iteration. State persisted to a markdown file between iterations. (The $297 reflects API spend only. Specification work, debugging, and review are not included.)
+Cursor gave planners the job of finding work and workers the job of doing it. A judge decided whether another cycle was needed. That structure let hundreds of workers run concurrently.
 
-Same underlying models. Radically different results. Cursor built a complex factory floor and it failed. Huntley built a simple one and invested in blueprints instead.
+Compare that with [Geoffrey Huntley’s Ralph technique](https://ghuntley.com/ralph/). A shell loop hands work to an agent one iteration at a time. I can’t compare throughput across those projects. I can ask the same question about both. Who decides what the next job is?
 
 ## The missing department
 
-The industry is building factories. Cursor, Devin, Claude Code, CrewAI, LangGraph, AutoGen. All orchestration engines. [Gartner reported](https://www.gartner.com/en/articles/multiagent-systems) a 1,445% surge in multi-agent system inquiries from Q1 2024 to Q2 2025. Two-thirds of enterprise AI implementations now use multi-agent architectures.
+Watch what happens when a team breaks “support refunds” into a dozen tickets. One agent builds the endpoint. Another updates the ledger. A third adds a button.
 
-The same industry reports high failure rates for production multi-agent systems. The majority of failures originate from specification and coordination issues rather than technical implementation.
+Which ticket decides whether a retry issues a second refund?
 
-We built the factory. We forgot the design department.
+A planner can assign all twelve tickets without anyone making that decision.
 
 [Huntley's pattern](https://github.com/ghuntley/how-to-ralph-wiggum) makes this explicit. His workflow has three phases: requirements (`specs/*.md`), planning (`IMPLEMENTATION_PLAN.md`), and building (the loop). The blueprints are where the work happens. "LLMs are mirrors of operator skill," [he writes](https://ghuntley.com/ralph/). The results come from investing in specifications, not from sophisticated orchestration.
 
@@ -35,15 +37,11 @@ We built the factory. We forgot the design department.
 
 [Scott Logic observed](https://blog.scottlogic.com/2025/12/15/the-specification-renaissance-skills-and-mindset-for-spec-driven-development.html) that AI coding assistants have exposed an uncomfortable truth: "many people struggle to articulate what they actually want to build." We spent decades optimizing for implementation speed while specification skills atrophied. Now implementation is cheap, and specification is the constraint.
 
-The obvious response would be to build tools that help write blueprints. But look at the landscape:
+There are already tools for this.
 
-- **Cursor**: factory
-- **Devin**: factory
-- **Claude Code**: factory
-- **CrewAI**: factory framework
-- **LangGraph**: factory framework
+[Kiro](https://kiro.dev/blog/from-chat-to-specs-deep-dive/) walks from requirements through design to tasks. [GitHub Spec Kit](https://github.com/github/spec-kit) includes a clarification step for underspecified requirements.
 
-Where is the design department? The blueprint printing press?
+Here’s how I’d judge them. Before the first ticket gets assigned, does anyone have to answer the refund question?
 
 The [Agentic Handbook](https://www.nibzard.com/agentic-handbook) documents why agents fail: scope creep, ambiguity, missing deterministic checks. These are blueprint failures, not factory failures. The handbook's solution is better human discipline. But discipline does not scale. Tooling does.
 
@@ -75,18 +73,18 @@ Each additional agent multiplies the opportunities for blueprint errors to propa
 
 This is the same dynamic that [kills AI pilots](/blog/the-ai-pilot-graveyard/). The factory works. The design department does not keep pace.
 
-## What I am still figuring out
+## A design department of one
 
-The Socratic design department is conceptually clean but I have not seen it built. The closest examples are design docs reviewed by senior engineers, but that is expensive human time, not tooling. There may be a reason nobody has built this. Blueprints are contextual in ways that resist automation.
+What I’d like to test is how often a clarification step catches a decision the team would otherwise defer until code review.
 
-The 66% multi-agent adoption stat comes from enterprise surveys. I suspect it is inflated. If routing between specialized prompts counts as "multi-agent," the number is meaningless. If it means genuine autonomous coordination, 66% seems implausibly high.
+Count the ambiguous requirements it found, which answers changed the implementation and how many questions the team ignored. A longer spec by itself tells me very little.
 
-Huntley's results are striking but specific to his context. He has years of experience tuning these loops. The technique may not transfer to teams without that foundation, which brings us back to the tooling gap. If the skill is rare and hard to teach, the tool matters even more.
+Huntley’s loop also depends on how well the operator writes the tasks and checks results. I’d want to see how it works with a team new to the codebase.
 
 ---
 
-Cursor's fix was not a better factory. It was less factory. The integrator role they added "created more bottlenecks than it solved."
+Cursor added planners and workers, then dropped an integrator that had become a bottleneck. One role helped assign responsibility. Another made people wait.
 
-The lesson is not about factory architecture. It is about where to invest. The industry has invested in orchestration. The constraint is specification. [Evals alone will not save you](/blog/your-evals-wont-save-you/). You cannot evaluate your way out of building the wrong thing.
+Before I add a worker, I’d take the last three changes we had to redo and ask which decision was missing when the work went out.
 
-Build the design department. The blueprints matter more than the factory.
+If nobody knows what a retry should do, start there.

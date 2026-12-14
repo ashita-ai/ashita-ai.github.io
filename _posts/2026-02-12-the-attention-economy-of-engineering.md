@@ -15,7 +15,7 @@ image:
 
 The first startup I worked for built an intelligent scraper. The technology was genuinely impressive, and we engineered for Netflix-scale when we were a tiny fraction of it. We invested engineering attention in the scraper and the data infrastructure to support it, instead of the front-end product and user experience. The startup was acquired for less than a million dollars.
 
-Years later, at Netflix, I worked on production status tracking for the studio. Hundreds of rows, maybe a dozen updates per day. It was not technically interesting. But executives used it to decide which shows to greenlight, which to cancel, and where to allocate hundreds of millions in content spend.
+Years later, at Netflix, I worked on production status tracking for the studio. Hundreds of rows, maybe a dozen updates per day. The interesting part was who needed those updates. Executives used them in decisions about productions and budgets.
 
 One of these showed up in the boardroom. The other showed up in an acqui-hire.
 
@@ -57,7 +57,7 @@ Sometimes the technically interesting problem is the important one. Scale can be
 
 The failure mode is not spending attention on hard problems. It is spending attention on hard problems that do not matter yet, for an audience that will not use the product.
 
-## What I am still figuring out
+## Choosing an infrastructure investment
 
 The line between resume-driven development and legitimate technical investment is blurry. Sometimes you need Kubernetes. Sometimes microservices are the right architecture. The same choice can be correct technical judgment or cargo culting depending on context. I do not have a reliable test for distinguishing them in advance. The closest I have is asking whether the engineer can explain the decision without referencing what other companies do.
 

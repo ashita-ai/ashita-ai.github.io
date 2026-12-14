@@ -286,16 +286,14 @@ aside.sidebar p:last-child{margin-bottom:0}
 <body>
 <a class="skip-link" href="#main-content">Skip to content</a>
 <header class="gutter"><nav class="site-nav" aria-label="Primary">
-  <a href="/" style="border:none"><img src="/assets/images/ashita.jpg" alt="Ashita AI"></a>
+  <a href="/" style="border:none"><img src="/assets/images/ashita-mark.png" alt="Ashita AI"></a>
   <ul>
-    <li><a href="/">Home</a></li>
-    <li><a href="/blog/">Blog</a></li>
+    <li><a href="/blog/">Essays</a></li>
     <li><a href="/topics/">Topics</a></li>
     <li><a href="/by-the-numbers/">By the Numbers</a></li>
     <li><a href="/projects/">Projects</a></li>
     <li><a href="/search/">Search</a></li>
     <li><a href="/about/">About</a></li>
-    <li><a href="/contact/">Contact</a></li>
     <li class="nav-prefs-item"><button type="button" class="prefs-toggle" id="reading-prefs-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="reading-prefs-panel" aria-label="Reading and display preferences">Aa</button></li>
   </ul>
 </nav></header>
@@ -395,18 +393,18 @@ aside.sidebar p:last-child{margin-bottom:0}
 <dl>
 <div class="sb-row"><dt>W<sub>q</sub> and τ (tau)</dt><dd>W<sub>q</sub> is the average time spent waiting in line before service starts; τ is the average time required to serve one request.</dd></div>
 <div class="sb-row"><dt>M/M/1, M/D/1, D/D/1</dt><dd>Kendall's shorthand (arrivals / service / servers). <code>M</code> stands for memoryless random gaps or durations (c² = 1); <code>D</code> stands for deterministic, clockwork timing (c² = 0); <code>G</code> means any general pattern.</dd></div>
-<div class="sb-row"><dt>c² (squared coefficient of variation)</dt><dd>Variance divided by mean squared. It measures lumpiness: 0 is perfectly uniform, 1 is pure randomness, and above 1 is bursty or mixed.</dd></div>
+<div class="sb-row"><dt>c² (squared coefficient of variation)</dt><dd>Variance divided by mean squared. It measures lumpiness: 0 is perfectly uniform, 1 is the exponential benchmark, and above 1 indicates greater relative spread.</dd></div>
 <div class="sb-row"><dt>±2 s.e. (standard error)</dt><dd>An uncertainty bar on a simulated average, marking roughly a 95% confidence band around each terracotta dot.</dd></div>
 </dl>
 </aside>
-<p>Randomness is the second driver. In 1961, the same year Little proved his law, John Kingman published an approximation that handles any arrival pattern and any mix of job sizes:</p>
+<p>Randomness is the second driver. In 1961, the same year Little proved his law, John Kingman published a heavy-traffic approximation for a stable single-server queue. Assume independent, identically distributed gaps between arrivals, independent, identically distributed service times, finite variances and independence between those two sequences.</p>
 <div class="eq">W<sub>q</sub> ≈ ρ/(1−ρ) · (c<sub>a</sub>² + c<sub>s</sub>²)/2 · τ</div>
 <p>The two c² terms (squared coefficients of variation: variance divided by mean squared) capture how jagged arrival gaps (c<sub>a</sub>²) and service times (c<sub>s</sub>²) are. Clockwork spacing has zero spread (c² = 0). Pure memoryless randomness has c² = 1. Bursty traffic or a wild mix of tiny and huge queries pushes c² well past 1. Because those variability terms multiply the utilization factor directly, smoothing traffic works just like buying faster hardware: split slow analytical queries away from fast lookups, or spread out spiky batch jobs, and your queue shrinks without adding a single server.</p>
 <p>If arrivals and service times ran like a Swiss watch (c<sub>a</sub>² = c<sub>s</sub>² = 0), no queue would ever form, even at 99% busy. Real traffic never behaves that politely, which is why variability deserves just as much attention as CPU utilization.</p>
-<p>Notice one subtle property of Kingman's equation: with c<sub>a</sub>² and c<sub>s</sub>² held fixed, stepping from 80% to 90% busy always multiplies the formula's mean wait by 2.25. Higher variability stretches the whole curve upward while leaving that ratio intact. Real waits, and the simulated dots on the right, can stray slightly from that clean multiplier.</p>
+<p>Notice one subtle property of Kingman's equation: with mean service time, c<sub>a</sub>² and c<sub>s</sub>² held fixed, stepping from 80% to 90% busy always multiplies the formula's mean wait by 2.25. Higher variability stretches the whole curve upward while leaving that ratio intact. Real waits, and the simulated dots on the right, can stray slightly from that clean multiplier.</p>
 <details class="aside"><summary>Where Kingman's formula stops working</summary>
 <p>Kingman derived this approximation for heavy traffic, when the server is near saturation. It happens to be exact for M/M/1, and whenever arrivals are memoryless random (c<sub>a</sub>² = 1) it matches the exact Pollaczek–Khinchine formula. With non-random arrivals at moderate load it can miss badly: drag c<sub>a</sub>² to 0 or 4 at 50% busy and watch the terracotta dots pull away from the black curve.</p>
-<p>It also describes only the average wait. Total response time (wait plus service) is exponential in M/M/1, putting total p99 at ln(100) ≈ 4.6 times the mean response time; queue wait p99 is ln(100ρ)/ρ times the mean wait (5.48× at 80% busy, converging toward 4.6× near 100%) <span class="flag">heavy traffic only</span>.</p>
+<p>Kingman estimates the average wait. In steady-state M/M/1, total response time (wait plus service) is exponential, putting total p99 at ln(100) ≈ 4.6 times the mean response time. Queue wait alone is zero with probability 1 − ρ, so its p99 is zero through 1% utilization. Above 1%, queue p99 is ln(100ρ)/ρ times the mean wait (5.48× at 80% busy, approaching 4.6× near saturation).</p>
 </details>
 </div>
 <div id="try-stick" class="tool" aria-live="polite">
@@ -766,7 +764,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <li><a href="https://www.cs.cmu.edu/~harchol/PerformanceModeling/book.html">Harchol-Balter (2013), Performance Modeling and Design of Computer Systems</a></li>
 <li><a href="https://archive.org/details/queueingsystems00klei">Kleinrock (1975), Queueing Systems, Volume 1: Theory, Wiley (Internet Archive)</a></li>
 </ul>
-<p class="verified">Last verified: December 9, 2026. Developed and audited with AI (<a href="/by-the-numbers/#verification">methods, standards &amp; corrections</a>).</p>
+<p class="verified">Last verified: December 13, 2026. Checked the M/M/1 mean and percentile formulas, the assumptions behind Kingman’s approximation and the independent fan-out example. Real workloads can have correlated delays. Developed and audited with AI (<a href="/by-the-numbers/#verification">methods, standards &amp; corrections</a>).</p>
 </div></section>
 <section class="band"><div class="wrap">
 <p class="note">Every simulation runs in your browser with a fixed random seed, so the same settings give the same dots. Interpretive or uncertain claims carry a flag.</p>
@@ -781,9 +779,16 @@ aside.sidebar p:last-child{margin-bottom:0}
     <h2 id="related-essays-heading">Go deeper on Ashita AI</h2>
     <ul class="related-essays-grid">
     <li>
+      <a class="related-essays-card" href="/blog/the-implicit-operator/">
+        <span class="related-essays-title">The Implicit Operator</span>
+      <p class="related-essays-desc">The request timed out. A human would check whether the order went through before trying again. Where does that judgment live in an API?</p>
+        <span class="related-essays-cta">Read essay &rarr;</span>
+      </a>
+    </li>
+    <li>
       <a class="related-essays-card" href="/blog/the-alarm-budget/">
         <span class="related-essays-title">The Alarm Budget</span>
-      <p class="related-essays-desc">Two refinery operators faced 275 alarms in eleven minutes at Milford Haven. Agent tooling still ignores the hard limit on what one human can read.</p>
+      <p class="related-essays-desc">Akashi flagged 274 possible conflicts. I read five. How much of my morning should a detector get to spend?</p>
         <span class="related-essays-cta">Read essay &rarr;</span>
       </a>
     </li>
@@ -801,7 +806,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 
 <footer class="site-foot gutter"><div class="wrap">
   <p>&copy; 2026 Ashita AI</p>
-  <p><a href="https://github.com/ashita-ai" target="_blank" rel="noopener">GitHub</a> &middot; <a href="/follow/">Follow</a> &middot; <a href="/feed.xml">RSS</a> &middot; <a href="/topics/">Topics</a> &middot; <a href="/search/">Search</a> &middot; <a href="/projects/">Projects</a> &middot; <a href="/contact/">Contact</a></p>
+  <p><a href="https://github.com/ashita-ai" target="_blank" rel="noopener">GitHub</a> &middot; <a href="/follow/">Follow</a> &middot; <a href="/feed.xml">RSS</a> &middot; <a href="/topics/">Topics</a> &middot; <a href="/search/">Search</a> &middot; <a href="/projects/">Projects</a> &middot; <a href="/corrections/">Corrections</a> &middot; <a href="/contact/">Contact</a></p>
 </div></footer>
 <script>
 {

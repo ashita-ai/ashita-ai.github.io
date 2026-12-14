@@ -59,7 +59,7 @@ The question to ask before a pilot launches is not whether it works, but who own
 
 On the vendor side: outcome-based contracts align interests. If the vendor gets paid per resolved case rather than per seat, they have a direct reason to build AI that actually resolves cases.
 
-## What I am still figuring out
+## Can better incentives be enough?
 
 The structural problem may run deeper than incentives alone. O'Reilly and Tushman's research on [organizational ambidexterity](https://journals.aom.org/doi/10.5465/amp.2013.0025) argues that exploration and exploitation require fundamentally different organizational capabilities: flexibility versus control, autonomy versus efficiency, tolerance for failure versus zero tolerance for downtime. Aligning incentives may not be sufficient if the same team structurally cannot do both. A team optimized for production reliability may be incapable of running the kind of exploratory experiments that produce useful pilots, regardless of how you measure them. The Hive model eliminates the handoff. It does not resolve the capability gap.
 

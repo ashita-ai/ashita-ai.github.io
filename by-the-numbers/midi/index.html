@@ -288,16 +288,14 @@ aside.sidebar p:last-child{margin-bottom:0}
 <body>
 <a class="skip-link" href="#main-content">Skip to content</a>
 <header class="gutter"><nav class="site-nav" aria-label="Primary">
-  <a href="/" style="border:none"><img src="/assets/images/ashita.jpg" alt="Ashita AI"></a>
+  <a href="/" style="border:none"><img src="/assets/images/ashita-mark.png" alt="Ashita AI"></a>
   <ul>
-    <li><a href="/">Home</a></li>
-    <li><a href="/blog/">Blog</a></li>
+    <li><a href="/blog/">Essays</a></li>
     <li><a href="/topics/">Topics</a></li>
     <li><a href="/by-the-numbers/">By the Numbers</a></li>
     <li><a href="/projects/">Projects</a></li>
     <li><a href="/search/">Search</a></li>
     <li><a href="/about/">About</a></li>
-    <li><a href="/contact/">Contact</a></li>
     <li class="nav-prefs-item"><button type="button" class="prefs-toggle" id="reading-prefs-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="reading-prefs-panel" aria-label="Reading and display preferences">Aa</button></li>
   </ul>
 </nav></header>
@@ -313,7 +311,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="wireband" aria-label="A note-on message drawn as bits on the wire">
 <div class="wrap">
 <div class="fig" id="heroFig"><svg id="heroSvg" role="img" aria-label="Thirty bits over 0.96 milliseconds: status byte 90, data byte 3C, data byte 64, each framed by a start bit and a stop bit"></svg></div>
-<div class="wirecap"><button type="button" id="heroPlay">Send it</button><p id="heroCap">Note on, channel 1, middle C (key 60, hex 3C), velocity 100 (hex 64, key strike force): three bytes, thirty bits, 0.96 ms. Each byte transmits lowest bit (D0) first between a start (S) and stop (P) bit, and the bright top bit (D7) flags status (1) or data (0).</p></div>
+<div class="wirecap"><button type="button" id="heroPlay">Send it</button><p id="heroCap">Note on, channel 1, middle C (key 60, hex 3C), velocity 100 (hex 64, typically based on key speed): three bytes, thirty bits, 0.96 ms. Each byte transmits lowest bit (D0) first between a start (S) and stop (P) bit, and the bright top bit (D7) flags status (1) or data (0).</p></div>
 </div>
 </div>
 <div class="band" style="padding-block:22px 30px">
@@ -338,7 +336,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <p>Nobody wrote down why they chose 31,250 bits per second. The standard explanation is simple hardware math: 1 MHz divided by 32, easy for a 1982 circuit board to derive from a cheap quartz crystal and a divider chip. Each 8-bit byte travels wrapped in a start bit and a stop bit (10 bits total), yielding 3,125 bytes per second, or exactly 320 microseconds per byte.</p>
 <p><b>Why a data byte stops at 127.</b> MIDI reserves the top bit (bit 7) of every byte as a signpost. Set to 1 (values 128 to 255), the byte is a <b>status byte</b> announcing what kind of command is starting. Set to 0 (values 0 to 127), it is a <b>data byte</b> carrying a payload: a key number, a strike velocity, or a knob position.</p>
 <p>Plug a cable in mid-song, or drop a stray byte, and the receiving synth simply waits for the next status byte and snaps right back into sync. That resilience costs one bit per data byte, leaving 7 bits (0 to 127). When a control needs finer steps, such as pitch bend or paired controllers, MIDI stitches multiple data bytes together.</p>
-<p><b>Running status.</b> A full note-on message takes three bytes: <code>90</code> (note on, channel 1), the note number, and the velocity. Written in hexadecimal (base 16, where two digits represent one 8-bit byte), middle C is <code>3C</code> (3×16 + 12 = 60). Because a data byte can never be mistaken for a status byte, a sender is allowed to omit a status byte that matches the previous one. Every extra note in a chord then costs only two bytes instead of three. Many keyboards send note off as a note-on with velocity 0 for the exact same reason: keeping the status byte unchanged preserves the discount.</p>
+<p><b>Running status.</b> A full note-on message takes three bytes: <code>90</code> (note on, channel 1), the note number, and the velocity. Written in hexadecimal (base 16, where two digits represent one 8-bit byte), middle C is <code>3C</code> (3×16 + 12 = 60). Because a data byte can never be mistaken for a status byte, a sender can omit a repeated channel status byte until the status changes. System Common messages clear running status. System Real-Time messages such as clock can slip between bytes without clearing it. Every extra note in a chord then costs only two bytes instead of three. Many keyboards send note off as a note-on with velocity 0 for the exact same reason: keeping the status byte unchanged preserves the discount.</p>
 <aside class="sidebar" aria-label="Key terms">
 <div class="sb-k">Wire-level vocabulary</div>
 <dl>
@@ -368,7 +366,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="legend"><span style="--c:var(--c4)">start and stop bits</span><span style="--c:var(--c3)">bit 7: 1 = status, 0 = data</span></div>
 <div class="bytes" id="wBytes"></div>
 <div class="pre"><button type="button" id="wSend" hidden>Send to MIDI out</button><span class="sub" id="wSendMsg"></span></div>
-<p class="note">Toy assumptions: enter hex bytes separated by spaces (multiple messages are fine). Bits appear in transmitter order, least significant bit (lowest-value bit) first, with the wire resting high between bytes. The drawing omits the ±1% clock tolerance. Sending to real gear requires the optional Web MIDI connection in the Transport section.</p>
+<p class="note">Toy assumptions: enter hex bytes separated by spaces (multiple messages are fine). Bits appear in transmitter order, least significant bit (lowest-value bit) first, with the wire resting high between bytes. The drawing omits the ±1% clock tolerance. For real gear, connect in the Transport section. <a href="https://www.w3.org/TR/webmidi/#dom-midioutput-send">Web MIDI</a> needs complete messages with explicit status bytes. This page requests no SysEx access. The display shows the first 24 bytes on the wire and counts the whole entry.</p>
 <a class="experiment-back" href="#wire">Read the explanation</a>
 </div>
 </div></section>
@@ -383,7 +381,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <p>Smith held out for extreme simplicity: a port so cheap that no manufacturer could refuse to put it on a budget keyboard. Five years later, the computer musician F. Richard Moore published "The Dysfunctions of MIDI", placing speed right near the top of his indictment.</p>
 <p>Hit a six-note chord on a MIDI keyboard and all six messages have to march single-file down one wire. Even with running status active, the first note arrives after 0.96 ms and the sixth after 4.2 ms, turning a crisp chord into a 3.2 ms strum. That smear is already half the 6 ms timing shift listeners could spot on a single note in a fast, even passage (<a href="/by-the-numbers/rhythm/#swing">Rhythm, Part 2</a>).</p>
 <p>Worse, a chord seldom has the cable to itself. Tempo clock ticks, knob twists, and aftertouch (pressing harder into held keys) all queue up on the same wire, one byte at a time. Clock bytes enjoy emergency priority and may slice right between the two data bytes of a note, because tempo cannot wait (<a href="/by-the-numbers/rhythm/#tempo">Rhythm, Part 1</a> covers MIDI's 24 pulses per beat). Every other message simply waits its turn.</p>
-<p>Think of the cable as a single-lane road. As <a href="/by-the-numbers/queues/#stick">Queues</a> shows, traffic delay grows like ρ/(1−ρ), where ρ is the fraction of capacity in use. At 50% load that factor is 1; push the cable to 90% and it shoots up to 9.</p>
+<p>Think of the cable as a single-lane road. As <a href="/by-the-numbers/queues/#stick">Queues</a> shows, some random-arrival queue models predict a delay proportional to ρ/(1−ρ), where ρ is the fraction of capacity in use. At 50% load that factor is 1; push the cable to 90% and it shoots up to 9.</p>
 <p><b>MPE fills it fastest.</b> MIDI Polyphonic Expression (MPE, covered in Section 6) assigns each finger its own MIDI channel, which breaks running status because the status byte changes with every message. In the three-part cycle modelled here (sliding a note's pitch with pitch bend, sweeping filter brightness with controller CC74, and squeezing a held key for channel pressure), every update costs 3 + 3 + 2 = 8 bytes per finger. Ten held fingers updating 39 times a second consume 100% of the cable.</p>
 <aside class="sidebar" aria-label="Key terms">
 <div class="sb-k">Traffic and timing terms</div>
@@ -417,7 +415,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="lbl">One strike, byte by byte (each note's arrival marked)</div>
 <div class="fig" style="min-height:190px"><svg id="bSvg" role="img" aria-label="Timeline of bytes on the cable after the chord is struck"></svg></div>
 <div class="legend"><span style="--c:var(--c3)">chord notes</span><span style="--c:var(--c4)">clock</span><span style="--c:var(--c1)">knobs (CC)</span><span style="--c:var(--c5)">MPE expression</span></div>
-<p class="note">Toy assumptions: all notes in the chord enter the queue at the exact same instant, ordered by pitch. Each active knob sends one Control Change message per update; each held MPE finger sends pitch bend, CC74, and channel pressure on its own channel. Background streams repeat periodically with random starting offsets, and the headline figure is the median across 300 random strikes (with the 95th percentile listed just below). Clock bytes cut in between any two bytes, while all other messages queue first in, first out. Above 100% offered load, the displayed delay is a snapshot after one second of playing and keeps climbing.</p>
+<p class="note">Toy assumptions: all notes in the chord enter the queue at the exact same instant, ordered by pitch. Each active knob sends one Control Change message per update; each held MPE finger sends pitch bend, CC74, and channel pressure on its own channel. Background streams repeat periodically with random starting offsets, and the headline figure is the median across 300 random strikes (with the 95th percentile listed just below). Clock bytes cut in between any two bytes, while all other messages queue first in, first out. At 100% mean offered load or higher, the display switches to first-note latency after one second of playing. When a trial demands more than the wire can carry, its backlog keeps growing.</p>
 <a class="experiment-back" href="#budget">Read the explanation</a>
 </div>
 </div></section>
@@ -518,7 +516,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="ctl"><label for="dS" id="dSL">Size</label><input type="range" id="dS" min="0" max="100" step="1" value="50"><output id="dSO" aria-live="polite"></output></div>
 <div class="res"><span class="big" id="dBig">0 s</span><span class="tag" id="dTag">on a DIN cable</span></div>
 <dl class="kv" id="dKv"></dl>
-<p class="note">Toy assumptions: an empty DIN cable with no handshake pauses, and SDS audio at 44.1 kHz, 16-bit, mono. Packed 8-bit transfers follow the standard 7-into-8 scheme, adding one extra byte of top bits for every seven data bytes.</p>
+<p class="note">Toy assumptions: an empty DIN cable with no handshake pauses, and SDS audio at 44.1 kHz, 16-bit, mono. The patch and packed-data estimates assume five framing bytes. The packed option adds a byte of top bits for each group of up to seven bytes.</p>
 <a class="experiment-back" href="#sizes">Read the explanation</a>
 </div>
 </div>
@@ -531,8 +529,8 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="experiment-links"><a class="experiment-link" href="#try-transport">Compare hi-hat timing across transports</a></div>
 <p class="src"><a href="http://openmuse.org/noncpl/MIDIWAVE-ICMC2001.pdf">System-Level MIDI Performance Testing, ICMC 2001</a> · <a href="https://www.nime.org/proceedings/2019/nime2019_paper006.pdf">Wang, Mulder and Wanderley, NIME 2019</a> · <a href="https://www.nime.org/proceedings/2016/nime2016_paper0005.pdf">McPherson et al., NIME 2016</a> · <a href="https://docs.silabs.com/bluetooth/2.13/bluetooth-code-examples-applications/midi-over-ble">BLE-MIDI connection interval</a> · <a href="https://midi.org/network-midi-2-0-udp-overview">MIDI Association, Network MIDI 2.0</a></p>
 <p>In 2001, researchers testing five MIDI interfaces on Windows 98 bounced timing pulses round trip through each one. Counterintuitively, the shiny new USB interfaces lost to older internal cards: delay ran 2.6 to 3.7 times longer, and jitter (note-to-note timing wobble) ran 2.1 to 2.6 times wider. On one interface, streaming USB audio at the same time shook the timing even harder.</p>
-<p>Full-speed USB pushes bits 384 times faster than a DIN cable, yet the host computer only polls it in 1 ms frames. A key press can wait anywhere from 0 to 1 ms just for the next frame, before driver or audio-buffer delays even begin. USB 2.0 high speed shrinks those polling windows eightfold to 0.125 ms (125-microsecond) microframes, cutting frame-wait wobble to a fraction of a millisecond. Bluetooth Low Energy (BLE) batches traffic on coarser intervals, waking every 7.5 to 15 ms in the setups cited here (and slower in some devices). A 1983 DIN cable uses no frames at all: a byte leaves the moment the wire goes quiet.</p>
-<p>Two studio headaches follow directly from USB: plugging a hardware synth straight into a laptop bypasses 5-pin DIN opto-isolation (creating USB ground-loop whine in your audio), and USB 1 ms frames add ±0.5 ms of wobble to each 24 PPQN DAW clock pulse (one pulse every 20.83 ms at 120 BPM, enough to make synced hardware arpeggiators drift until driven by an audio-to-DIN clock box).</p>
+<p>Full-speed USB has 384 times the raw bit rate of a DIN MIDI cable and uses 1 ms frames. Suppose the host services the device once per frame. A key press can then wait 0 to 1 ms for the next opportunity, before driver or audio-buffer delays. USB 2.0 high speed shrinks those polling windows eightfold to 0.125 ms (125-microsecond) microframes, cutting frame-wait wobble to a fraction of a millisecond. Bluetooth Low Energy (BLE) batches traffic on coarser intervals, waking every 7.5 to 15 ms in the setups cited here (and slower in some devices). A 1983 DIN cable uses no frames at all: a byte leaves the moment the wire goes quiet.</p>
+<p>A USB connection can complete a ground loop that an optically isolated DIN input would break. Timing depends on scheduling, too. At 120 BPM a MIDI clock pulse falls every 20.83 ms. In the once-per-frame model, the waiting time can vary by ±0.5 ms around its mean. This can make consecutive intervals uneven even when the clock keeps the right average tempo.</p></p>
 <p><b>Latency and jitter hurt in different ways.</b> Latency is the steady average delay, and musicians adapt to it the way a church organist automatically plays slightly ahead of pipes across the nave. Jitter is the unpredictable wobble from note to note, and that is what makes a drum groove feel sloppy.</p>
 <p>Bluetooth MIDI works around radio batching by stamping every message with the millisecond it was played. A careful receiver can hold every note by a fixed safety margin and fire it on its timestamp, trading a few extra milliseconds of steady latency to recover tight timing.</p>
 <aside class="sidebar" aria-label="Key terms">
@@ -568,7 +566,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="ctl"><label for="tBpm">Tempo (16ths)</label><input type="range" id="tBpm" min="80" max="180" step="1" value="120"><output id="tBpmO" aria-live="polite"></output></div>
 <div class="lbl">Delay of 2,000 simulated notes</div>
 <div class="fig" style="min-height:170px"><svg id="tSvg" role="img" aria-label="Histogram of simulated delays"></svg></div>
-<p class="note">Toy assumptions: frame and radio connection waits are uniformly random, which is exact for notes arriving at arbitrary instants. Fixed overheads are rough estimates: 1 ms of driver overhead for USB full speed, 0.5 ms for USB high speed, and 2 ms of radio and stack overhead for BLE. "Timestamps used" holds each note by one full connection interval plus that overhead, then fires it on its stamped millisecond (leaving up to 1 ms of wobble because timestamps round to whole milliseconds). Operating-system scheduling and audio buffers add further delay to every transport in real setups.</p>
+<p class="note">Toy assumptions: frame and radio connection waits are uniformly random, as expected for arrival times distributed evenly within each interval. Actual USB scheduling and buffering vary. Fixed overheads are rough estimates: 1 ms of driver overhead for USB full speed, 0.5 ms for USB high speed, and 2 ms of radio and stack overhead for BLE. "Timestamps used" holds each note by one full connection interval plus that overhead, then fires it on its stamped millisecond (leaving up to 1 ms of wobble because timestamps round to whole milliseconds). Operating-system scheduling and audio buffers add further delay to every transport in real setups.</p>
 <div class="midibox" id="mBox">
 <b>Measure your own interface (optional)</b>
 <p>Uses Web MIDI, which asks your permission and works in Chrome, Edge and Firefox but not Safari. Connect a cable from a MIDI output to an input, then run 50 notes through the loop.</p>
@@ -770,7 +768,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <li><a href="https://9to5mac.com/2014/06/04/new-for-audio-in-ios-8-yosemite-midi-over-bluetooth-le-new-inter-app-audio-features-more">9to5Mac (2014), MIDI over Bluetooth LE in iOS 8 and Yosemite</a></li>
 <li><a href="https://midi.org/midi-transports">MIDI Association: MIDI Transports</a> (TRS Type A standard, 2018) and <a href="https://midi.org/mpe-midi-polyphonic-expression">MIDI Association: MPE specification</a> (released by AMEI Nov 2017 and the MMA Jan 2018)</li>
 </ul>
-<p class="verified">Last verified: December 9, 2026. Developed and audited with AI (<a href="/by-the-numbers/#verification">methods, standards &amp; corrections</a>).</p>
+<p class="verified">Last verified: December 13, 2026. Checked DIN wire times, message parsing, transfer arithmetic and timing presets. No hardware measurements were made. Developed and audited with AI (<a href="/by-the-numbers/#verification">methods, standards &amp; corrections</a>).</p>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -781,7 +779,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 
 <footer class="site-foot gutter"><div class="wrap">
   <p>&copy; 2026 Ashita AI</p>
-  <p><a href="https://github.com/ashita-ai" target="_blank" rel="noopener">GitHub</a> &middot; <a href="/follow/">Follow</a> &middot; <a href="/feed.xml">RSS</a> &middot; <a href="/topics/">Topics</a> &middot; <a href="/search/">Search</a> &middot; <a href="/projects/">Projects</a> &middot; <a href="/contact/">Contact</a></p>
+  <p><a href="https://github.com/ashita-ai" target="_blank" rel="noopener">GitHub</a> &middot; <a href="/follow/">Follow</a> &middot; <a href="/feed.xml">RSS</a> &middot; <a href="/topics/">Topics</a> &middot; <a href="/search/">Search</a> &middot; <a href="/projects/">Projects</a> &middot; <a href="/corrections/">Corrections</a> &middot; <a href="/contact/">Contact</a></p>
 </div></footer>
 
 <script>
@@ -836,23 +834,25 @@ function nData(s){if(s<0xF0){const t=s>>4;return(t===12||t===13)?1:2}return({0xF
 function statusDesc(s){if(s<0x80)return null;if(s<0xF0)return `${TYPES[s>>4]}, channel ${(s&15)+1}`;return SYS[s]}
 function parse(str){const toks=str.trim().split(/[\s,]+/).filter(Boolean);const out=[];let bad=null;
  for(const t of toks){if(!/^(0x)?[0-9a-f]{1,2}$/i.test(t)){bad=t;break}out.push(parseInt(t.replace(/^0x/i,''),16))}
- const rows=[];let st=null,need=0,idx=0,inSx=false,running=null;
+ const rows=[];let st=null,need=0,idx=0,inSx=false,running=null,usedRunning=false;
  out.forEach((b,i)=>{let role,err=false;
   if(b>=0xF8){role=`status: ${SYS[b]} (real-time, may appear anywhere)`}
   else if(b>=0x80){if(need>0&&!inSx){err=true;role=`status: ${statusDesc(b)} (previous message was ${need} byte${need>1?'s':''} short)`}
    else role='status: '+statusDesc(b);
-   if(b===0xF0){inSx=true;need=0;st=b;running=null}else if(b===0xF7){if(!inSx){err=true;role='SysEx end without a start'}inSx=false;st=null}
+   if(b===0xF0){inSx=true;need=0;st=b;running=null}else if(b===0xF7){if(!inSx){err=true;role='SysEx end without a start'}inSx=false;st=null;running=null;need=0}
    else{inSx=false;st=b;need=nData(b);idx=0;running=b<0xF0?b:null}}
   else{let rsNote='';
-   if(!inSx&&need===0&&running!==null){st=running;need=nData(running);idx=0;rsNote=' (running status: no status byte needed)'}
+   if(!inSx&&need===0&&running!==null){usedRunning=true;st=running;need=nData(running);idx=0;rsNote=' (running status: no status byte needed)'}
    if(inSx)role=`data: ${b} (SysEx payload${i>0&&out[i-1]===0xF0?', manufacturer ID':''})`;
    else if(need>0){idx++;need--;const t=st>>4;let name='value';
     if(t===8||t===9)name=idx===1?'note':'velocity';else if(t===10)name=idx===1?'note':'pressure';else if(t===11)name=idx===1?'controller':'value';else if(t===12)name='program';else if(t===13)name='pressure';else if(t===14)name=idx===1?'bend LSB':'bend MSB';else if(st===0xF2)name=idx===1?'position LSB':'position MSB';
     if(t===9&&idx===2&&b===0)name='velocity 0 = note off';
     role=`data: ${name} ${b}${rsNote}`}
    else{err=true;role=`data ${b} with no status before it`}}
+  if(SYS[b]==='undefined'){err=true;role='Reserved status byte'}
   rows.push({b,role,err})});
- return {bytes:out,rows,bad}}
+ const warning=need?`Incomplete message. Add ${need} data byte${need===1?'':'s'}.`:inSx?'Open SysEx. End with F7.':rows.some(r=>r.err)?'Check the flagged bytes.':out.includes(0xF0)?'This page can analyze SysEx but has no permission to send it.':usedRunning?'For Web MIDI, repeat each omitted status byte.':'';
+ return {bytes:out,rows,bad,warning}}
 
 /* ---------- hero wire ---------- */
 const HERO=[0x90,0x3C,0x64];
@@ -903,22 +903,24 @@ $('heroPlay').addEventListener('click',()=>{const ac=ctx();const dur=1.92;
 const WPRE=[['Note on','90 3C 64'],['Note off (vel 0)','90 3C 00'],['Mod wheel','B0 01 40'],['Program','C0 05'],['Bend centre','E0 00 40'],['Pressure','D0 50'],['Clock','F8'],['Chord, running status','90 3C 64 40 64 43 64'],['SysEx identity','F0 7E 7F 06 01 F7']];
 chipset($('wPre'),WPRE.map(p=>p[0]),0,i=>{$('wHex').value=WPRE[i][1];wire()});
 function wire(){const P=parse($('wHex').value);const n=P.bytes.length;const ms=n*BT;
- if(P.bad){$('wBig').textContent='?';$('wTag').textContent='not hex';$('wTag').className='tag bad';$('wSub').textContent=`"${P.bad}" is not a byte. Use two hex digits per byte, such as 90 3C 64.`;$('wSvg').innerHTML='';$('wBytes').innerHTML='';return}
+ $('wSend').disabled=!(MI.out&&n&&!P.bad&&!P.warning);
+ $('wSendMsg').textContent='';
+ if(P.bad){$('wBig').textContent='?';$('wTag').textContent='not hex';$('wTag').className='tag bad';$('wSub').textContent=`"${P.bad}" is not a byte. Use two hex digits per byte, such as 90 3C 64.`;wireDraw.bytes=[];$('wSvg').innerHTML='';$('wBytes').innerHTML='';return}
  $('wBig').textContent=n?sig(ms,ms<10?2:3)+' ms':'0 ms';$('wTag').textContent='on the wire';$('wTag').className='tag';
  const first=P.bytes[0];let rs='';
- if(first>=0x80&&first<0xF0&&n===1+nData(first))rs=` Repeated with the same status, running status cuts it to ${nData(first)} byte${nData(first)>1?'s':''}, ${fmt(nData(first)*BT,2)} ms.`;
- $('wSub').textContent=`${n} byte${n===1?'':'s'}, ${n*10} bits, ${fmt(n/3125*100,2)}% of one second of cable.${rs}`;
+ if(!P.warning&&first>=0x80&&first<0xF0&&n===1+nData(first))rs=` Repeated with the same status, running status cuts it to ${nData(first)} byte${nData(first)>1?'s':''}, ${fmt(nData(first)*BT,2)} ms.`;
+ $('wSub').textContent=`${n} byte${n===1?'':'s'}, ${n*10} bits, ${fmt(n/3125*100,2)}% of one second of cable.${rs}${P.warning?' '+P.warning:''}`;
  $('wBytes').innerHTML=P.rows.map(r=>{const bin=r.b.toString(2).padStart(8,'0');return `<div class="byte${r.err?' err':''}"><b>${hx(r.b)}</b><code><i>${bin[0]}</i>${bin.slice(1)}</code><span>${esc(r.role)}</span></div>`}).join('');
- wireDraw.bytes=P.bytes.slice(0,24);wireDraw();
- $('wSend').disabled=!(MI.out&&n)}
+ wireDraw.bytes=P.bytes.slice(0,24);wireDraw()}
 const wireDraw=()=>{const b=wireDraw.bytes||[];if(!b.length){$('wSvg').innerHTML='';return}drawWire($('wSvg'),b,{labels:true,ruler:b.length<=6,bitLabels:b.length<=3})};
 $('wHex').addEventListener('input',wire);observe($('wSvg'),wireDraw);
-$('wSend').addEventListener('click',()=>{const P=parse($('wHex').value);if(!MI.out||P.bad||!P.bytes.length)return;try{MI.out.send(P.bytes);$('wSendMsg').textContent=`Sent ${P.bytes.length} bytes.`}catch(e){$('wSendMsg').textContent='The port refused it: '+e.message}});
+$('wSend').addEventListener('click',()=>{const P=parse($('wHex').value);if(!MI.out||P.bad||P.warning||!P.bytes.length)return;try{MI.out.send(P.bytes);$('wSendMsg').textContent=`Sent ${P.bytes.length} bytes.`}catch(e){$('wSendMsg').textContent='The port refused it: '+e.message}});
 
 /* ---------- 2 TIMING BUDGET ---------- */
 const B={n:6,rs:true,mpe:false,bpm:0,kn:0,fi:0,rate:100};
 const encBtns=chipset($('bEnc'),['Running status','Full status bytes','MPE (a channel per note)'],0,i=>{B.rs=i===0;B.mpe=i===2;budget()});
-function load(p){const clk=p.bpm?p.bpm*24/60:0,pBreak=p.kn&&p.fi?p.fi/(p.kn+p.fi):0,kn=p.kn*p.rate*(p.rs?2+pBreak:3),fi=p.fi*p.rate*8;return {clk,kn,fi,tot:clk+kn+fi,rho:(clk+kn+fi)/3125}}
+// The cyclic order of equal-rate streams repeats. A knob can follow any other stream except itself.
+function load(p){const clk=p.bpm?p.bpm*24/60:0,pBreak=p.kn&&p.fi?p.fi/(p.kn+p.fi-1):0,kn=p.kn*p.rate*(p.rs?2+pBreak:3),fi=p.fi*p.rate*8;return {clk,kn,fi,tot:clk+kn+fi,rho:(clk+kn+fi)/3125}}
 function rng(seed){let s=seed>>>0;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
 function trial(p,R,keepLog){const Ld=load(p);const warm=Ld.rho>=1?1000:300;const t0=warm;const ev=[];
  if(p.rate>0){const P=1000/p.rate;
@@ -944,10 +946,10 @@ function budget(){const L=load(B);$('bNO').textContent=B.n;$('bClkO').textConten
  bRes={per:per.map(med),ex};
  const sat=L.rho>=1;
  $('bBig').textContent=(sat?fmt(fMed,0):sig(sMed,sMed<10?2:3))+' ms';
- $('bTag').textContent=sat?'queue delay after 1 s (cable saturated)':'smear, first note to last';$('bTag').className='tag'+(sat||sMed>6?' bad':'');
+ $('bTag').textContent=sat?'first-note latency after 1 s at saturation':'smear, first note to last';$('bTag').className='tag'+(sat||sMed>6?' bad':'');
  const thr=sMed>6?' That is past the 6 ms shift listeners heard in a fast, even run.':(B.n>1?` That is ${fmt(sMed/6*100)}% of the 6 ms shift listeners heard in a fast, even run.`:'');
  $('bSub').textContent=sat
-  ?`Chord smear is ${sig(sMed,2)} ms (95th percentile ${sig(sP,2)} ms), behind a ${fmt(fMed,0)} ms backlog. Offered load is ${fmt(L.rho*100)}% of capacity, adding ${fmt(L.tot-3125)} bytes of queue every second.`
+  ?`Chord smear is ${sig(sMed,2)} ms (95th percentile ${sig(sP,2)} ms), with the first note received ${fmt(fMed,1)} ms after the strike. Mean offered load is ${fmt(L.rho*100)}% of capacity, or ${fmt(L.tot-3125)} excess bytes per second.`
   :`First note lands ${sig(fMed,2)} ms after the strike, the last ${sig(lMed,2)} ms after; 95th-percentile smear ${sig(sP,2)} ms.${thr}`;
  const rows=[['Clock',L.clk,'c4'],['Knobs',L.kn,'c1'],['MPE fingers',L.fi,'c5'],['Total',L.tot,L.rho>=1?'bad':'']];
  $('bLoad').innerHTML=rows.map(([n,v,c])=>`<div class="row"><span>${n}</span><div class="bar"><i class="${c}" style="width:${Math.min(100,v/3125*100)}%"></i></div><em>${fmt(v/3125*100,1)}%</em></div>`).join('');

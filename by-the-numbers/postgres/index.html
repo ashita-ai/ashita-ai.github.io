@@ -264,16 +264,14 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <body>
 <a class="skip-link" href="#main-content">Skip to content</a>
 <header class="gutter"><nav class="site-nav" aria-label="Primary">
-  <a href="/" style="border:none"><img src="/assets/images/ashita.jpg" alt="Ashita AI"></a>
+  <a href="/" style="border:none"><img src="/assets/images/ashita-mark.png" alt="Ashita AI"></a>
   <ul>
-    <li><a href="/">Home</a></li>
-    <li><a href="/blog/">Blog</a></li>
+    <li><a href="/blog/">Essays</a></li>
     <li><a href="/topics/">Topics</a></li>
     <li><a href="/by-the-numbers/">By the Numbers</a></li>
     <li><a href="/projects/">Projects</a></li>
     <li><a href="/search/">Search</a></li>
     <li><a href="/about/">About</a></li>
-    <li><a href="/contact/">Contact</a></li>
     <li class="nav-prefs-item"><button type="button" class="prefs-toggle" id="reading-prefs-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="reading-prefs-panel" aria-label="Reading and display preferences">Aa</button></li>
   </ul>
 </nav></header>
@@ -338,7 +336,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div class="sb-row"><dt>Line pointer (slot)</dt><dd>A 4-byte offset at the front of a page pointing to where a row lives near the back, letting Postgres move rows inside a page without rewriting indexes.</dd></div>
 <div class="sb-row"><dt>pd_lower and pd_upper</dt><dd>Two markers in the 24-byte page header bracketing the free gap in the middle of the page. When they meet, the page has no room left.</dd></div>
 <div class="sb-row"><dt>Alignment and MAXALIGN</dt><dd>64-bit CPUs read multi-byte values fastest at memory addresses divisible by their size (up to 8 bytes, called <code>MAXALIGN</code>). Postgres inserts empty padding bytes to hit those boundaries.</dd></div>
-<div class="sb-row"><dt>fillfactor</dt><dd>How full Postgres packs each table page during normal inserts (default 100%). Lowering it reserves free bytes on every page for in-place updates later.</dd></div>
+<div class="sb-row"><dt>fillfactor</dt><dd>How full Postgres packs each table page during normal inserts (default 100%). Lowering it reserves free bytes on every page for new tuple versions on the same page.</dd></div>
 </dl>
 </aside>
 <h3>Column order matters</h3>
@@ -443,14 +441,14 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <!-- 3 MVCC -->
 <section class="band" id="mvcc"><div class="wrap two">
 <div>
-<h2>Every update leaves a dead row behind, and the cleanup has a deadline</h2>
+<h2>Every update leaves an old row version behind, and the cleanup has a deadline</h2>
 <div class="experiment-links"><a class="experiment-link" href="#try-mvcc">Simulate Postgres transaction ID wraparound</a> <a class="experiment-link" href="#try-mvcc-2">Test vacuum triggers and HOT updates</a></div>
 <p class="src">PG 19 · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/backend/postmaster/autovacuum.c">postmaster/autovacuum.c</a> · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/backend/access/transam/varsup.c">access/transam/varsup.c</a> · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/include/c.h">c.h</a> · <a href="https://www.postgresql.org/docs/19/routine-vacuuming.html">docs: routine vacuuming</a> · <a href="https://www.postgresql.org/docs/19/storage-hot.html">docs: HOT</a> · <a href="https://www.postgresql.org/docs/release/19.0/">19 release notes</a></p>
 <p>On 20 July 2015, Sentry stayed offline for most of the US workday because its Postgres database ran out of transaction IDs. In February 2019 the exact same ceiling hobbled Mailchimp's Mandrill email service for about 40 hours after a hashing imbalance concentrated extra writes onto a single shard.</p>
 <p>Both outages trace straight back to the 1986 no-overwrite storage model, known as MVCC (Multi-Version Concurrency Control).</p>
 <h3>Every update writes a new row</h3>
-<p>In Postgres, an <code>UPDATE</code> writes a brand-new row version instead of modifying the old version's columns in place. Suppose transaction 100 inserts a row (<code>xmin</code> = 100) and transaction 105 updates it: Postgres stamps the old version with <code>xmax</code> = 105 and inserts a new copy with <code>xmin</code> = 105. Any query that started at transaction 102 keeps reading the old version undisturbed. Once every query older than 105 finishes, the old copy becomes a dead row, occupying page space until vacuum (or single-page pruning) reclaims it.</p>
-<p>The vacuum cleaner appeared in Stonebraker's 1987 POSTGRES storage paper. Originally, its job was to sweep historical row versions off magnetic disk onto write-once optical archives so users could time-travel through old data. Optical time-travel never survived into modern Postgres, yet vacuum stayed and inherited an even higher-stakes duty: keeping the transaction counter from wrapping around.</p>
+<p>In Postgres, an <code>UPDATE</code> writes a brand-new row version instead of modifying the old version's columns in place. Suppose transaction 100 inserts a row (<code>xmin</code> = 100) and transaction 105 updates it: Postgres stamps the old version with <code>xmax</code> = 105 and inserts a new copy with <code>xmin</code> = 105. A snapshot taken after 100 commits but before 105 starts still sees the old version. Once 105 commits and no relevant snapshot can see the old version, vacuum or single-page pruning can reclaim its space.</p>
+<p>The vacuum cleaner appeared in Stonebraker's 1987 POSTGRES storage paper. Originally, its job was to sweep historical row versions off magnetic disk onto write-once optical archives so users could time-travel through old data. Optical time-travel never survived into modern Postgres, yet vacuum stayed and inherited an even higher-stakes duty: making it safe for the transaction counter to wrap around.</p>
 <h3>The counter that runs out</h3>
 <p>The 32-bit transaction ID (XID) counter makes a full turn in roughly 4.29 billion assignments. The trouble starts halfway around. At 10,000 assigned XIDs per second, the 2.15 billion IDs available for comparing ages span about two and a half days. A normal read-only query can use no XID, while one transaction with writing subtransactions can use several. Use the <a href="https://www.postgresql.org/docs/current/transaction-id.html">assignment rate</a> when you work out the time you have left.</p>
 <div class="math"><b>Think of a clock face.</b> Transaction IDs march around a circular clock with 2<sup>32</sup> ticks. Relative to the current hand, the half behind it counts as the past and the half ahead counts as the future. Any row stamped more than half a turn ago would suddenly flip into the future and disappear from every query. Freezing makes the row’s insertion permanently old. A later deletion can still affect visibility. The yellow and red lines near the top of the chart are emergency thresholds as that half-turn approaches: the vacuum failsafe at 1.6 billion, warnings at 100 million IDs left, and a write shutdown at 3 million IDs left. <a href="/by-the-numbers/chords/#numbers">Chords by the Numbers</a> uses the same circular arithmetic with twelve musical notes.</div>
@@ -465,19 +463,19 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div class="sb-k">MVCC and vacuum vocabulary</div>
 <dl>
 <div class="sb-row"><dt>MVCC (Multi-Version Concurrency Control)</dt><dd>Keeping old and new row versions side by side so readers never block writers and writers never block readers.</dd></div>
-<div class="sb-row"><dt>Freezing</dt><dd>Marking a row's header as visible to every future transaction, taking it off the 32-bit transaction clock forever.</dd></div>
+<div class="sb-row"><dt>Freezing</dt><dd>Treating an old tuple’s inserting transaction as permanently in the past. The tuple can still be updated or deleted.</dd></div>
 <div class="sb-row"><dt>Horizon</dt><dd>The oldest transaction ID that any running query, open transaction, replication slot, or prepared transaction might still need. Vacuum cannot clean up or freeze anything newer than the horizon.</dd></div>
-<div class="sb-row"><dt>HOT (Heap-Only Tuple)</dt><dd>An update that touches no indexed columns and fits on the same page, avoiding index writes and allowing fast local cleanup.</dd></div>
+<div class="sb-row"><dt>HOT (Heap-Only Tuple)</dt><dd>An update that fits on the same page and changes no columns referenced by non-summarizing indexes. It allows fast local cleanup.</dd></div>
 <div class="sb-row"><dt>reltuples and scale_factor</dt><dd><code>reltuples</code> is Postgres's estimated live row count for a table; <code>autovacuum_vacuum_scale_factor</code> (default 0.2) sets the fraction of dead rows that wakes autovacuum up.</dd></div>
 <div class="sb-row"><dt>freeze_max_age and aggressive vacuum</dt><dd>At <code>autovacuum_freeze_max_age</code> (default 200M), Postgres forces an anti-wraparound vacuum across every unfrozen page, known as an aggressive vacuum.</dd></div>
 <div class="sb-row"><dt>Failsafe (1.6B)</dt><dd>Past <code>vacuum_failsafe_age</code> (1.6 billion IDs), vacuum drops speed throttling and skips index cleanup to freeze rows as fast as disk allows.</dd></div>
 </dl>
 </aside>
 <h3>When vacuum runs</h3>
-<p>Autovacuum wakes up for a table once dead rows cross 20% of the table plus 50. On a 10-billion-row table that meant waiting for 2 billion dead rows before lifting a finger, so PostgreSQL 18 added a hard cap of 100 million dead rows. Test your own table sizes in the second calculator.</p>
+<p>One default trigger for autovacuum is an estimated dead-tuple count above 20% of the table plus 50, subject to a configurable cap. On a 10-billion-row table that meant waiting for 2 billion dead rows before lifting a finger, so PostgreSQL 18 added a default cap of 100 million on this trigger threshold. Test your own table sizes in the second calculator.</p>
 <p>Waiting for 20% dead rows on a 50-million-row table still lets 10 million dead rows pile up, bloating both the table and its indexes. In production, operators lower per-table <code>autovacuum_vacuum_scale_factor</code> to <code>0.01</code> or <code>0.02</code>, raise <code>autovacuum_vacuum_cost_limit</code> so workers finish before falling behind, and inspect <code>pg_stat_user_tables.n_dead_tup</code> alongside <code>pg_stat_activity</code> and <code>pg_replication_slots</code> whenever dead rows stop shrinking.</p>
-<h3>Updates that skip the cleanup</h3>
-<p>Not every update creates index churn. If an update changes no indexed columns and the new version fits on the exact same page, Postgres performs a HOT (Heap-Only Tuple) update. It writes zero new index entries and lets later visitors prune dead versions right inside that single page. Because pages default to 100% full, dialing <code>fillfactor</code> down (say to 85 or 90) is how you buy room for HOT updates.</p>
+<h3>Updates that avoid new B-tree entries</h3>
+<p>Not every update creates index churn. A HOT (Heap-Only Tuple) update keeps the new version on the same page and reuses existing index entries. Changing a column covered by a B-tree rules that out. Since Postgres 16, columns covered only by summarizing indexes such as BRIN can change, although the summary may need updating. Later visitors can prune dead versions on the page. Because pages default to 100% full, dialing <code>fillfactor</code> down (say to 85 or 90) is how you buy room for HOT updates.</p>
 <p>PostgreSQL 19 raises the first wraparound warning threshold from 40 million IDs remaining to 100 million, giving operators more runway. Version 19 also introduces parallel autovacuum (off by default, with <code>autovacuum_max_parallel_workers</code> set to 0 in the source) plus a priority scoring system that picks which tables autovacuum cleans first.</p>
 <details class="aside"><summary>From the source <span>· every limit, trigger and default</span></summary><div>
 <dl class="kv">
@@ -885,7 +883,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <li><a href="https://martin.kleppmann.com/2026/03/24/designing-data-intensive-applications-2e.html">Kleppmann, Designing Data-Intensive Applications, 2nd edition</a></li>
 <li><a href="https://link.springer.com/article/10.1007/BF00288683">Bayer and McCreight (1972), Organization and Maintenance of Large Ordered Indexes, Acta Informatica 1(3)</a>: B-tree history</li>
 </ul>
-<p class="verified">Last verified: December 9, 2026. Developed and audited with AI (<a href="/by-the-numbers/#verification">methods, standards &amp; corrections</a>).</p>
+<p class="verified">Last verified: December 13, 2026. Compared HOT updates, page layout and vacuum behavior with PostgreSQL documentation. Recalculated page capacity and the transaction ID horizon for the stated assumptions. Developed and audited with AI (<a href="/by-the-numbers/#verification">methods, standards &amp; corrections</a>).</p>
 </div></section>
 <section class="band"><div class="wrap">
 <p class="note">The calculators are deliberately simple models with their assumptions stated beside them. The constants are exact for a default PostgreSQL 19 build on a 64-bit platform.</p>
@@ -902,7 +900,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
     <li>
       <a class="related-essays-card" href="/blog/branching-came-late-to-data/">
         <span class="related-essays-title">Branching Came Late to Data</span>
-      <p class="related-essays-desc">Git made code branching free in 2005, while data waited decades for copy-on-write storage. Useful branches still need a contract layer on top.</p>
+      <p class="related-essays-desc">A writable database branch needs a contract for everything a storage snapshot can miss, from sequence values to triggers that send real email.</p>
         <span class="related-essays-cta">Read essay &rarr;</span>
       </a>
     </li>
@@ -927,7 +925,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 
 <footer class="site-foot gutter"><div class="wrap">
   <p>&copy; 2026 Ashita AI</p>
-  <p><a href="https://github.com/ashita-ai" target="_blank" rel="noopener">GitHub</a> &middot; <a href="/follow/">Follow</a> &middot; <a href="/feed.xml">RSS</a> &middot; <a href="/topics/">Topics</a> &middot; <a href="/search/">Search</a> &middot; <a href="/projects/">Projects</a> &middot; <a href="/contact/">Contact</a></p>
+  <p><a href="https://github.com/ashita-ai" target="_blank" rel="noopener">GitHub</a> &middot; <a href="/follow/">Follow</a> &middot; <a href="/feed.xml">RSS</a> &middot; <a href="/topics/">Topics</a> &middot; <a href="/search/">Search</a> &middot; <a href="/projects/">Projects</a> &middot; <a href="/corrections/">Corrections</a> &middot; <a href="/contact/">Contact</a></p>
 </div></footer>
 
 <script>

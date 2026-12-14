@@ -232,7 +232,35 @@
     return panel;
   }
 
+  function initMenu() {
+    var nav = document.querySelector('header .nav-container, header .site-nav');
+    if (!nav) return;
+    var links = nav.querySelector('ul');
+    if (!links) return;
+    var toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'menu-switch';
+    links.id = 'primary-links';
+    toggle.setAttribute('aria-controls', links.id);
+    function showMenu(open) {
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.textContent = open ? 'Close' : 'Menu';
+    }
+    showMenu(false);
+    nav.insertBefore(toggle, links);
+    toggle.addEventListener('click', function () {
+      showMenu(toggle.getAttribute('aria-expanded') !== 'true');
+    });
+    nav.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && toggle.offsetWidth && toggle.getAttribute('aria-expanded') === 'true') {
+        showMenu(false);
+        toggle.focus();
+      }
+    });
+  }
+
   function initUI() {
+    initMenu();
     if (currentPrefs.dyslexia) {
       ensureDyslexiaFont();
     }

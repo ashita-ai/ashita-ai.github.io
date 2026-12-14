@@ -319,16 +319,14 @@ aside.sidebar p:last-child{margin-bottom:0}
 <body>
 <a class="skip-link" href="#main-content">Skip to content</a>
 <header class="gutter"><nav class="site-nav" aria-label="Primary">
-  <a href="/" style="border:none"><img src="/assets/images/ashita.jpg" alt="Ashita AI"></a>
+  <a href="/" style="border:none"><img src="/assets/images/ashita-mark.png" alt="Ashita AI"></a>
   <ul>
-    <li><a href="/">Home</a></li>
-    <li><a href="/blog/">Blog</a></li>
+    <li><a href="/blog/">Essays</a></li>
     <li><a href="/topics/">Topics</a></li>
     <li><a href="/by-the-numbers/">By the Numbers</a></li>
     <li><a href="/projects/">Projects</a></li>
     <li><a href="/search/">Search</a></li>
     <li><a href="/about/">About</a></li>
-    <li><a href="/contact/">Contact</a></li>
     <li class="nav-prefs-item"><button type="button" class="prefs-toggle" id="reading-prefs-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="reading-prefs-panel" aria-label="Reading and display preferences">Aa</button></li>
   </ul>
 </nav></header>
@@ -509,14 +507,14 @@ aside.sidebar p:last-child{margin-bottom:0}
 <p>During the 1944 V-1 flying-bomb attacks on London, an actuary at the Prudential named R. D. Clarke put Poisson to a wartime test. Londoners were convinced the bombs fell in deliberate clusters, hammering some neighborhoods while sparing others.</p>
 <p>Clarke mapped 144 square kilometers of south London into 576 quarter-kilometer squares holding 537 bombs. If impacts were purely random, Poisson's formula predicted 226.7 empty squares and 7.1 squares hit four times. Clarke counted 229 and 7.</p>
 <p>One knob controls the entire Poisson shape: below 1, zeros dominate; near 4, a lopsided hump appears; past roughly 20, the bars round into a near-bell, since a large Poisson count is just a sum of smaller independent counts.</p>
-<p>Its variance always equals its mean, giving an instant test for pure chance: variance ÷ mean hovers near 1. At mean 4, the standard deviation is √4 = 2, making counts from 2 to 6 routine; bunched hits push the ratio well above 1.</p>
+<p>Its variance always equals its mean, so sample variance ÷ sample mean should hover near 1 for many independent counts at the same rate. Other distributions can also pass this check. At mean 4, the standard deviation is √4 = 2, making counts from 2 to 6 routine; bunched hits push the ratio well above 1.</p>
 <details class="formula"><summary>The formula, read aloud: Poisson rare-event counts</summary><div>
 <div class="eq">P(<i>k</i> events) = <i>λ</i><sup><i>k</i></sup> e<sup>−<i>λ</i></sup> ⁄ <i>k</i>!</div>
 <p>Out of <i>n</i> tiny chances of size <i>p</i>, roughly <i>n</i><sup><i>k</i></sup>/<i>k</i>! subsets of size <i>k</i> each occur with probability <i>p</i><sup><i>k</i></sup>. Multiply them and <i>n</i> and <i>p</i> fuse into <i>λ</i> = <i>np</i>, leaving <i>λ</i><sup><i>k</i></sup>/<i>k</i>!; the final factor e<sup>−<i>λ</i></sup> is the probability that none of the rest fire.</p>
 <p>Picture raindrops spotting a dry sidewalk during a light drizzle: only the average drops per paving stone matters. Plug in Bortkiewicz's 0.61 and you get 54% zeros, 33% ones, and 10% twos.</p></div></details>
 <h3>The surprise: chance looks clumpy</h3>
 <p>Glance at a freshly generated random map in the tool and your eye circles clumps next to bare patches. Psychologists call this the <b>clustering illusion</b>, and Clarke's bomb map remains its classic antidote.</p>
-<p>Switch to clustered hits and the grid looks deceptively similar, yet variance ÷ mean jumps to several times 1. Whenever real counts vary far more than Poisson predicts, something is linking the events: contagion, a shared defect, or batch arrivals.</p>
+<p>Switch to clustered hits and the grid looks deceptively similar, yet variance ÷ mean jumps to several times 1. Excess variance can reflect linked events such as contagion or batch arrivals. Independent counts with different underlying rates can also produce it.</p>
 </div>
 <div id="try-poisson" class="tool">
 <h3 class="cap" id="s3Cap">Scatter 537 hits over 576 squares</h3>
@@ -610,7 +608,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 </div>
 <div class="seen">
 <h3>Where you have seen this</h3>
-<div><p>In the single-line, single-server M/M/1 queue in <a href="/by-the-numbers/queues/#stick">Queues</a>, exponential service times make total response time exponential too, putting the 99th-percentile wait (p99) at ln 100 ≈ 4.6 times the average. <a href="/by-the-numbers/postgres/#conns">Postgres</a> sizes database connection pools with the same math. <a href="/by-the-numbers/earthquakes/#odds">Earthquakes</a> asks whether an active fault behaves like a memoryless random bus or keeps a rough schedule like the clockwork bus.</p></div>
+<div><p>In the single-line, single-server M/M/1 queue in <a href="/by-the-numbers/queues/#stick">Queues</a>, exponential service times make total response time exponential too, putting the 99th-percentile response time (p99) at ln 100 ≈ 4.6 times the mean response time. <a href="/by-the-numbers/postgres/#conns">Postgres</a> sizes database connection pools with the same math. <a href="/by-the-numbers/earthquakes/#odds">Earthquakes</a> asks whether an active fault behaves like a memoryless random bus or keeps a rough schedule like the clockwork bus.</p></div>
 </div>
 </div></section>
 
@@ -622,7 +620,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <h2>Products make skew: the lognormal</h2>
 <div class="experiment-links"><a class="experiment-link" href="#try-products">Multiply random factors</a></div>
 <p>In 1879 Francis Galton, the pegboard builder from Part 2, lodged a complaint with the Royal Society: statisticians were cramming the bell curve onto quantities that cannot dip below zero and grow by percentages rather than fixed steps. At Galton's urging, Donald McAlister worked out the math for errors that multiply instead of add in "The Law of the Geometric Mean," unveiling the <b>lognormal</b>.</p>
-<p>Picture a population, a company, or a computer file changing by a random percentage at each step: up 20% one year, down 10% the next. Multiply those factors and take the logarithm, and multiplication turns into addition; sums make bells, so the log ends up normal and the original product ends up <b>lognormal</b>.</p>
+<p>Picture a population, a company, or a computer file changing by a random percentage at each step: up 20% one year, down 10% the next. Multiply those factors and take the logarithm, and multiplication turns into addition; for many independent, identically distributed factors whose logs have finite variance, the log of the product is approximately normal. The product is then approximately <b>lognormal</b>.</p>
 <p>In 1931 the French engineer Robert Gibrat turned this "law of proportionate effect" into a theory of company growth. Lognormals show up across science and economics, though nearly every real example has critics:</p>
 <ul>
 <li>In 2001 Allen Downey surveyed 562 file systems and found file sizes closely matching a lognormal, modeled as each new file scaling an older one by a random factor.</li>
@@ -636,7 +634,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <h3>The surprise: an average almost nobody gets</h3>
 <p>Play a simple two-flip game: heads multiplies your money by 1.5 (+50%), tails by 0.5 (−50%). Each flip averages 1.0, yet one head and one tail leave 1.5 × 0.5 = 0.75, a 25% loss. Across all four equally likely paths (2.25, 0.75, 0.75, 0.25), the arithmetic average remains 1.00 even though three paths out of four lose money.</p>
 <p>Every factor in the tool averages 1, locking the average product at 1. Crank the swing to ±60% over 60 steps, however, and the median drops near 0.0175, with over 91% of runs finishing below average while a tiny sliver of runaway winners props that average up.</p>
-<p>Whenever gains and losses compound by multiplication (portfolios, populations, or startup cohorts), the arithmetic average stops describing the typical experience. The median shows what happens to most participants, tracking the <b>geometric mean</b> (multiplying <i>n</i> numbers and taking the <i>n</i>th root).</p>
+<p>A handful of large products can pull the arithmetic mean far above a typical outcome. For a lognormal distribution, the median equals the <b>geometric mean</b>. In a finite sample, those two measures can differ.</p>
 </div>
 <div id="try-products" class="tool">
 <h3 class="cap">Multiply <i>k</i> random factors, many times</h3>
@@ -820,7 +818,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="experiment-links"><a class="experiment-link" href="#try-belief">Update a prior with observations</a></div>
 <p>In his 1814 <i>Essai philosophique sur les probabilités</i>, Pierre-Simon Laplace asked how confident we should be that the sun rises tomorrow. Placing recorded history 5,000 years back, he counted 1,826,213 sunrises and got odds of 1,826,214 to 1, immediately adding that anyone who understands solar-system physics would be far more confident still (the half critics routinely drop).</p>
 <p>Laplace was tackling a universal problem: estimating an unknown rate from limited evidence, whether watching a biased coin, a new treatment, or ad clicks. Treat every rate from 0 to 1 as equally plausible at the start, then reweight candidates by how well they explain <i>s</i> successes in <i>n</i> trials. That updated belief takes the shape of a <b>beta distribution</b>.</p>
-<p>The tool constructs it without algebra: pick a candidate rate from your starting belief, simulate <i>n</i> trials, and keep the rate only when the tally matches yours (<b>approximate Bayesian computation</b>). Living strictly on 0 to 1, the beta peaks near your observed rate and narrows roughly with √<i>n</i>. After three successes out of three tries, the honest forecast for the fourth try is 80%, not 100%.</p>
+<p>The tool constructs it without algebra: pick a candidate rate from your starting belief, simulate <i>n</i> trials, and keep the rate only when the tally matches yours (<b>approximate Bayesian computation</b>). Living strictly on 0 to 1, the beta peaks near your observed rate and narrows roughly with √<i>n</i>. After three successes in three tries, the forecast for the fourth is 80% with a flat prior, 87.5% with Jeffreys’s prior and about 56.5% with the skeptical prior.</p>
 <aside class="sidebar" aria-label="Bayesian updating terms">
 <div class="sb-k">Bayesian updating, decoded</div>
 <dl>
@@ -848,7 +846,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="pre"><button id="s9S">+1 success</button><button id="s9F">+1 failure</button><button class="go" id="s9Ten">+10 tries at the hidden rate</button><button id="s9Reset">Start over</button></div>
 <div class="ctl sel"><label for="s9Prior">Starting belief</label><select id="s9Prior"><option value="1,1">Flat (Laplace)</option><option value="0.5,0.5">Jeffreys: beta(½, ½)</option><option value="10,10">Skeptical: probably near 50%</option></select></div>
 <div class="pre"><button id="s9Reveal" aria-pressed="false">Reveal the hidden rate</button><button id="s9Sun">Laplace's sunrise</button></div>
-<p class="note"><b>Toy assumptions:</b> independent trials with one hidden true rate, redrawn on reset. Jeffreys's prior, beta(½, ½), puts extra weight near 0% and 100% so belief stays consistent across probabilities or odds. The histogram runs approximate Bayesian computation (switched off past 150 trials as exact matches grow rare). <b>Check:</b> for 7 of 10, 0 of 3, and 15 of 20 under flat and skeptical starts, 4,000 kept rates pass KS against the exact beta at 0.001. <span class="seed" id="s9Seed"></span></p>
+<p class="note"><b>Toy assumptions:</b> independent trials with one hidden true rate, redrawn on reset. Jeffreys's prior, beta(½, ½), puts extra weight near 0% and 100% so belief stays consistent across probabilities or odds. The histogram keeps up to 3,000 matching rates in 800,000 attempts. Rare outcomes can leave it empty. It switches off above 150 trials. The curve and forecast use the analytic posterior. <span class="seed" id="s9Seed"></span></p>
 <a class="experiment-back" href="#belief">Read the explanation</a>
 </div>
 </div>
@@ -1006,7 +1004,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <li><a href="https://www.bis.org/publications/201601-standards-minimum-capital-requirements-market-risk">Basel Committee (2016), Minimum capital requirements for market risk (value-at-risk to expected shortfall)</a></li>
 <li><a href="https://mathshistory.st-andrews.ac.uk/Extras/Taleb_reviews/">Reviews of The Black Swan in The American Statistician 61(3), 2007 (MacTutor collection)</a></li>
 </ul>
-<p class="verified">Last verified: December 9, 2026. Numbers on the page are computed in the page's own code or taken from the sources above. Contested claims are marked. Developed and audited with AI (<a href="/by-the-numbers/#verification">methods, standards &amp; corrections</a>).</p>
+<p class="verified">Last verified: December 13, 2026. Recomputed the one-sided Gaussian tail and checked the three prior choices against the beta posterior. Finite simulations can vary with the seed. Developed and audited with AI (<a href="/by-the-numbers/#verification">methods, standards &amp; corrections</a>).</p>
 </div></section>
 </main>
 
@@ -1024,14 +1022,14 @@ aside.sidebar p:last-child{margin-bottom:0}
     <li>
       <a class="related-essays-card" href="/blog/confidence-is-not-a-signal/">
         <span class="related-essays-title">Confidence Is Not a Signal</span>
-      <p class="related-essays-desc">Stated certainty misled juries and now gets wired into agent fleets. Across 2,804 logged decisions, confidence clustered near 0.80 across tasks.</p>
+      <p class="related-essays-desc">My agents logged 2,804 decisions. Only 141 had outcomes. Why did the dashboard tell me their confidence was calibrated?</p>
         <span class="related-essays-cta">Read essay &rarr;</span>
       </a>
     </li>
     <li>
       <a class="related-essays-card" href="/blog/the-detector-that-said-yes/">
         <span class="related-essays-title">The Detector That Said Yes to Everything</span>
-      <p class="related-essays-desc">After months of tuning a conflict detector, blind labeling showed it was a constant function. Base rates, not prompt tweaks, expose broken judges.</p>
+      <p class="related-essays-desc">I wrote 122 tests. My detector passed them all. Then I checked 2,711 alerts against blind model labels. Only 92 matched.</p>
         <span class="related-essays-cta">Read essay &rarr;</span>
       </a>
     </li>
@@ -1042,7 +1040,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 
 <footer class="site-foot gutter"><div class="wrap">
   <p>&copy; 2026 Ashita AI</p>
-  <p><a href="https://github.com/ashita-ai" target="_blank" rel="noopener">GitHub</a> &middot; <a href="/follow/">Follow</a> &middot; <a href="/feed.xml">RSS</a> &middot; <a href="/topics/">Topics</a> &middot; <a href="/search/">Search</a> &middot; <a href="/projects/">Projects</a> &middot; <a href="/contact/">Contact</a></p>
+  <p><a href="https://github.com/ashita-ai" target="_blank" rel="noopener">GitHub</a> &middot; <a href="/follow/">Follow</a> &middot; <a href="/feed.xml">RSS</a> &middot; <a href="/topics/">Topics</a> &middot; <a href="/search/">Search</a> &middot; <a href="/projects/">Projects</a> &middot; <a href="/corrections/">Corrections</a> &middot; <a href="/contact/">Contact</a></p>
 </div></footer>
 <script>
 const MOBY_FF=[1,7655,2,2902,3,1658,4,912,5,660,6,488,7,347,8,317,9,235,10,182,11,177,12,169,13,110,14,103,15,98,16,82,17,77,18,67,19,68,20,49,21,35,22,40,23,28,24,40,25,31,26,33,27,30,28,26,29,29,30,21,31,21,32,23,33,16,34,19,35,11,36,21,37,21,38,18,39,13,40,16,41,12,42,8,43,7,44,13,45,7,46,14,47,3,48,9,49,9,50,10,51,7,52,9,53,8,54,8,55,6,56,9,57,3,58,5,59,3,60,4,61,5,62,2,63,4,64,8,65,4,66,3,67,4,68,1,69,9,70,3,71,1,72,4,73,6,74,3,75,2,76,10,77,2,78,2,79,5,80,8,82,3,84,5,86,3,87,7,88,4,89,5,90,4,91,4,92,3,94,2,95,3,96,3,97,3,98,3,99,1,100,1,101,2,102,2,103,1,105,1,107,2,108,1,110,2,112,2,113,3,114,2,115,2,116,2,117,1,118,1,119,2,120,2,121,1,122,1,123,2,124,1,127,1,128,2,129,3,130,3,131,1,132,1,133,2,134,1,135,1,136,3,137,2,138,1,143,1,147,1,148,1,149,3,150,1,152,1,153,1,155,1,156,5,159,1,160,1,163,1,165,2,166,1,167,2,170,1,175,1,176,1,178,1,179,2,182,1,183,2,185,1,188,1,190,1,191,1,194,1,195,1,199,2,205,4,206,1,207,1,208,1,210,1,212,1,214,1,215,1,216,1,220,1,222,1,223,1,226,1,228,1,230,1,232,1,233,1,236,1,238,1,239,2,242,1,244,1,245,2,247,1,249,2,253,1,254,1,263,1,269,2,270,2,271,1,277,1,281,2,283,2,292,1,298,2,299,1,302,1,305,1,306,1,307,2,308,2,309,1,310,1,312,1,322,1,327,1,332,1,333,1,334,1,344,1,345,1,347,1,370,1,376,2,379,1,384,1,392,1,402,1,403,1,409,1,415,1,430,1,431,1,439,1,440,1,446,1,450,1,454,1,474,1,476,1,481,1,507,1,523,2,538,1,565,1,566,1,586,1,589,1,596,1,599,1,606,1,618,1,620,1,631,1,633,1,647,1,648,1,661,1,683,1,716,1,769,1,779,1,783,1,803,1,876,1,912,1,1045,1,1062,1,1065,1,1068,1,1090,1,1111,1,1150,1,1207,1,1320,1,1396,1,1526,1,1620,1,1645,1,1723,2,1742,1,1778,1,1818,1,1993,1,2419,1,2532,1,2990,1,4185,1,4627,1,4741,1,6449,1,6626,1,14539,1];
@@ -1621,12 +1619,13 @@ const press=(btns,on)=>btns.forEach(b=>b.setAttribute('aria-pressed',String(b===
       ym=max(ym*1.15,0.2);
       const F=frame(W,H,{x0:0,x1:xmax,y0:0,y1:ym,yt:null,pl:12,xl:'chance of a day without sunrise, per million days'});
       return F.s+`<path class="ex" d="${pathFn(F,gpdf,b<1?xmax/400:0,xmax,240)}"/>`}
-    let list=[];let ym=0;if(kept){const h=histo(kept,0,1,50);list=Array.from(h.c,(c,i)=>[i*h.w,(i+1)*h.w,c/kept.length/h.w])}
+    let list=[];let ym=0;if(kept?.length){const h=histo(kept,0,1,50);list=Array.from(h.c,(c,i)=>[i*h.w,(i+1)*h.w,c/kept.length/h.w])}
     for(let i=1;i<200;i++)ym=max(ym,M.betaPdf(i/200,a,b));ym=max(ym,...list.map(l=>l[2]),1.2)*1.15;ym=min(ym,60);
     const F=frame(W,H,{x0:0,x1:1,y0:0,y1:ym,yt:null,pl:12,pr:22,xt:[0,0.25,0.5,0.75,1],xf:v=>fmt(100*v,0)+'%',xl:'underlying rate'});let out=F.s+barsSvg(F,list)+`<path class="ex" d="${pathFn(F,x=>M.betaPdf(x,a,b),0.0005,0.9995,300)}"/>`;
     if(reveal)out+=`<line class="ref" x1="${F.sx(truth)}" x2="${F.sx(truth)}" y1="${F.pt}" y2="${F.H-F.pb}"/>`;return out}
   const tryOnce=()=>{if(S9.r()<truth)s++;else f++};
-  $('s9S').onclick=()=>{sun=false;s++;run()};$('s9F').onclick=()=>{sun=false;f++;run()};$('s9Ten').onclick=()=>{if(sun){sun=false;s=0;f=0}for(let i=0;i<10;i++)tryOnce();run()};
+  function exitSunrise(){if(sun){sun=false;s=0;f=0}}
+  $('s9S').onclick=()=>{exitSunrise();s++;run()};$('s9F').onclick=()=>{exitSunrise();f++;run()};$('s9Ten').onclick=()=>{exitSunrise();for(let i=0;i<10;i++)tryOnce();run()};
   $('s9Reset').onclick=()=>{sun=false;s=0;f=0;bump('s9');S9=newTruth();run()};
   $('s9Prior').onchange=()=>{prior=$('s9Prior').value.split(',').map(Number);run()};
   $('s9Reveal').onclick=()=>{reveal=!reveal;$('s9Reveal').setAttribute('aria-pressed',String(reveal));run()};

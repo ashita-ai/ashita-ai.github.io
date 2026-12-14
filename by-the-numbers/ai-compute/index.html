@@ -301,16 +301,14 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
 <body>
 <a class="skip-link" href="#main-content">Skip to content</a>
 <header class="gutter"><nav class="site-nav" aria-label="Primary">
-  <a href="/" style="border:none"><img src="/assets/images/ashita.jpg" alt="Ashita AI"></a>
+  <a href="/" style="border:none"><img src="/assets/images/ashita-mark.png" alt="Ashita AI"></a>
   <ul>
-    <li><a href="/">Home</a></li>
-    <li><a href="/blog/">Blog</a></li>
+    <li><a href="/blog/">Essays</a></li>
     <li><a href="/topics/">Topics</a></li>
     <li><a href="/by-the-numbers/">By the Numbers</a></li>
     <li><a href="/projects/">Projects</a></li>
     <li><a href="/search/">Search</a></li>
     <li><a href="/about/">About</a></li>
-    <li><a href="/contact/">Contact</a></li>
     <li class="nav-prefs-item"><button type="button" class="prefs-toggle" id="reading-prefs-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="reading-prefs-panel" aria-label="Reading and display preferences">Aa</button></li>
   </ul>
 </nav></header>
@@ -333,7 +331,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
 <!-- HARDWARE WALL BLUEPRINT HERO -->
 <section class="hw-hero" id="hardware-wall"><div class="wrap">
   <div class="hw-box">
-    <svg id="hSvg" role="img" aria-label="Interactive GPU utilization bars comparing High Bandwidth Memory saturation against Tensor Core math utilization across decode and prefill workloads"></svg>
+    <svg id="hSvg" role="img" aria-label="Modeled throughput as a share of the selected memory bandwidth and peak arithmetic rate for decode and prefill workloads"></svg>
     <div class="hw-leg">
       <span><i style="background:#53c99b"></i>Modeled bandwidth (%)</span>
       <span><i style="background:#f39c4b"></i>Throughput vs. peak (%)</span>
@@ -380,7 +378,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
     </div>
     <div class="ctl"><label for="hEfficiency">Available bandwidth</label><input id="hEfficiency" type="range" min="10" max="100" step="5" value="100"><output id="hEffO" aria-live="polite">100%</output></div>
     <p id="hSub" style="margin-top:10px;font-size:13.5px;color:#c5d1e5">NVIDIA H100 SXM (3,350 GB/s HBM3, 989 TF FP16 dense, ridge 295.2 FLOP/B): Llama 3 8B FP16 (16 GB) batch=1 decode runs at 1.0 FLOP/B -&gt; 3.35 TF. Theoretical bandwidth ceiling: 209.4 tok/s (4.78 ms/tok; FP16 math takes 16.2 &micro;s).</p>
-    <p style="margin:6px 0 0;font-size:12px;color:#8fa3c2"><b>Toy assumptions:</b> Ideal Roofline ceiling using dense specs (no 2:4 sparsity; H100 989 TF FP16 / 1,979 TF FP8, B200 2,250 TF FP16 / 4,500 TF FP8; A100 312 TF and M3 Max 14 TF run FP8 weights via W8A16 dequantization). Theoretical weight-only ceiling (<code>BW &divide; weight_bytes</code>) excludes KV-cache reads, activation traffic, and kernel launch overhead. Both 8B FP16 (16 GB) and 70B FP8 (70 GB) fit inside one 80 GB H100; 70B FP16 (140 GB) requires multi-GPU sharding (Part 2). At 70% bandwidth the 8B FP16 H100 decode ceiling drops to about 147 tokens/s. At 100%, compare the 4.78 ms minimum transfer time with 16.2 µs of arithmetic at peak speed.</p>
+    <p style="margin:6px 0 0;font-size:12px;color:#8fa3c2"><b>Toy assumptions:</b> Ideal Roofline ceiling using dense specs (no 2:4 sparsity; H100 989 TF FP16 / 1,979 TF FP8, B200 2,250 TF FP16 / 4,500 TF FP8; A100 312 TF and M3 Max (modeled at 14 TF) run FP8 weights via W8A16 dequantization). Theoretical weight-only ceiling (<code>BW &divide; weight_bytes</code>) excludes KV-cache reads, activation traffic, and kernel launch overhead. Both 8B FP16 (16 GB) and 70B FP8 (70 GB) fit inside one 80 GB H100; 70B FP16 (140 GB) requires multi-GPU sharding (Part 2). At 70% bandwidth the 8B FP16 H100 decode ceiling drops to about 147 tokens/s. At 100%, compare the 4.78 ms minimum transfer time with 16.2 µs of arithmetic at peak speed.</p>
   </div>
 </div></section>
 
@@ -408,21 +406,21 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
   <p>A modern AI chip performs math far faster than it can feed numbers into its math units. In 1995, William Wulf and Sally McKee called this widening gap between processor arithmetic and memory speed the <b>Memory Wall</b>. Thirty years later, an NVIDIA H100 SXM5 delivers <b>989 TFLOPS</b> of dense FP16/BF16 matrix math (excluding 2:4 sparsity) but reads its 80 GB of HBM3 memory at <b>3,350 GB/s</b>. Divide the two, and the chip must perform <b>295.2 floating-point operations for every single byte</b> loaded from memory just to keep its tensor cores busy.</p>
   <p>Samuel Williams, Andrew Waterman, and David Patterson captured that trade-off in the <b>Roofline Model</b> (CACM, 2009). Plot a kernel&rsquo;s <b>Operational Intensity (I)</b>, measured in FLOPs per byte moved from DRAM or HBM, on the horizontal axis against achievable TFLOPS on the vertical axis. Every accelerator traces a two-piece ceiling:</p>
   <ul>
-    <li><b>The slanted bandwidth wall (left of the ridge):</b> Attainable speed cannot exceed <code>Bandwidth &times; I</code>. Element-wise vector adds and LayerNorm (~0.25 FLOP/B) and single-user FP16 LLM decoding (<b>1.0 FLOP/B</b>) sit deep on this slope.</li>
+    <li><b>The slanted bandwidth wall (left of the ridge):</b> Attainable speed cannot exceed <code>Bandwidth &times; I</code>. A vector add with two FP16 reads and one FP16 write (~0.167 FLOP/B) and single-user FP16 LLM decoding (<b>1.0 FLOP/B</b>) sit deep on this slope.</li>
     <li><b>The flat compute roof (right of the ridge):</b> Once a kernel reuses each loaded byte in fast on-chip SRAM hundreds of times, such as dense matrix multiplication during training or long-prompt prefill (~400 FLOP/B), it hits peak TFLOPS.</li>
   </ul>
   <div class="eq">Attainable TFLOPS &le; min( Peak TFLOPS , Bandwidth (GB/s) &times; Operational Intensity &divide; 1,000 )</div>
   <p>Why does single-user LLM decode land at exactly <code>1.0 FLOP/B</code>? Generating one token from a dense <code>P</code>-parameter transformer multiplies a 1-token activation vector against every weight matrix once. Each parameter takes <b>2 bytes</b> in FP16 and performs <b>2 FLOPs</b> (one multiply, one add). Thus <code>I = 2P / 2P = 1.0 FLOP/B</code>. On an H100, that caps compute at <code>3,350 &times; 1.0 / 1,000 = 3.35 TFLOPS</code>, or <b>0.34% of its 989 TFLOPS peak</b>.</p>
-  <p>Upgrading hardware barely moves the ridge point. Moving from an <b>A100 SXM</b> (2,039 GB/s, 312 TF, ridge <b>153.0 FLOP/B</b>) to an <b>H100 SXM</b> (3,350 GB/s, 989 TF, ridge <b>295.2 FLOP/B</b>) and an <b>NVIDIA B200</b> (8,000 GB/s HBM3e, 2,250 TF dense FP16, ridge <b>281.3 FLOP/B</b>) lifts absolute decode speed 3.9&times;, yet still saturates the B200&rsquo;s HBM3e bus while leaving 99.64% of its Tensor Core math capacity waiting on weights. By contrast, an <b>Apple M3 Max</b> laptop chip (400 GB/s unified memory, 14 TF peak) has a ridge of just <b>35.0 FLOP/B</b>: 8.4&times; slower per token than an H100, yet 8.4&times; higher peak math utilization (2.86%) at batch=1.</p>
+  <p>The ridge depends on the ratio of arithmetic to bandwidth. Moving from an <b>A100 SXM</b> (2,039 GB/s, 312 TF, ridge <b>153.0 FLOP/B</b>) to an <b>H100 SXM</b> (3,350 GB/s, 989 TF, ridge <b>295.2 FLOP/B</b>) and an <b>NVIDIA B200</b> (8,000 GB/s HBM3e, 2,250 TF dense FP16, ridge <b>281.3 FLOP/B</b>) raises the ideal weight-read ceiling 3.9&times; from A100 to B200. At 1 FLOP/B, the latter reaches at most 0.36% of peak arithmetic throughput. By contrast, an <b>Apple M3 Max</b> laptop chip (400 GB/s unified memory, illustrative 14 TF peak) has a ridge of just <b>35.0 FLOP/B</b>: a weight-read ceiling 8.4&times; lower than H100 and a modeled fraction of peak 8.4&times; higher (2.86%) at batch=1.</p>
   <details class="aside">
     <summary>Derivation: why FlashAttention and INT4 quantization attack the same slope</summary>
-    <p>Standard attention writes an <code>N &times; N</code> score matrix out to HBM and reads it back for softmax, pinning attention on the left slope of the Roofline. <b>FlashAttention</b> (Dao et al., NeurIPS 2022) tiles queries, keys, and values inside on-chip SRAM so intermediate attention scores never touch HBM, pushing prefill intensity up onto the flat compute roof.</p>
-    <p>During single-user decode, shrinking model weights from FP16 (2 B/param) to FP8 (1 B/param) or INT4 (0.5 B/param) keeps arithmetic at <code>2P</code> FLOPs while cutting bytes moved 2&times; or 4&times;. Operational intensity climbs from 1.0 to 2.0 or 4.0 FLOP/B, directly doubling or quadrupling decode speed along the slanted HBM wall.</p>
+    <p>Standard attention writes an <code>N &times; N</code> score matrix out to HBM and reads it back for softmax, pinning attention on the left slope of the Roofline. <b>FlashAttention</b> (Dao et al., NeurIPS 2022) tiles queries, keys, and values inside on-chip SRAM so intermediate attention scores never touch HBM, reducing HBM traffic. Whether a kernel reaches the compute roof depends on shape and hardware.</p>
+    <p>During single-user decode, shrinking model weights from FP16 (2 B/param) to FP8 (1 B/param) or INT4 (0.5 B/param) keeps arithmetic at <code>2P</code> FLOPs while cutting bytes moved 2&times; or 4&times;. Operational intensity climbs from 1.0 to 2.0 or 4.0 FLOP/B, doubling or quadrupling the ideal weight-read ceiling. Dequantization, scale metadata and cache traffic can reduce the gain.</p>
   </details>
   <aside class="sidebar">
     <p class="sb-k">Hardware Roofline reference (FP16 dense)</p>
     <dl>
-      <div class="sb-row"><dt>Apple M3 Max</dt><dd>400 GB/s unified, 14 TF peak &rarr; ridge 35.0 FLOP/B (b=1 decode: 0.40 TF, 2.86%).</dd></div>
+      <div class="sb-row"><dt>Apple M3 Max</dt><dd>400 GB/s unified, assumed 14 TF peak &rarr; ridge 35.0 FLOP/B (b=1 decode: 0.40 TF, 2.86%).</dd></div>
       <div class="sb-row"><dt>NVIDIA A100 SXM4</dt><dd>2,039 GB/s HBM2e, 312 TF peak &rarr; ridge 153.0 FLOP/B (b=1 decode: 2.04 TF, 0.65%).</dd></div>
       <div class="sb-row"><dt>NVIDIA H100 SXM5</dt><dd>3,350 GB/s HBM3, 989 TF peak &rarr; ridge 295.2 FLOP/B (b=1 decode: 3.35 TF, 0.34%).</dd></div>
       <div class="sb-row"><dt>NVIDIA B200</dt><dd>8,000 GB/s HBM3e, 2,250 TF peak &rarr; ridge 281.3 FLOP/B (b=1 decode: 8.00 TF, 0.36%).</dd></div>
@@ -447,7 +445,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
     <button type="button" data-r="3350,989,2.6021" aria-pressed="false">H100 GEMM (400)</button>
   </div>
   <dl class="kv" id="rKv"></dl>
-  <p class="note"><b>Toy assumptions:</b> Ideal hardware upper-bound ceilings using published dense FP16/BF16 Tensor Core peak (excluding 2:4 sparsity) and peak HBM/unified memory bandwidth. Reference kernels: Vector Add / LayerNorm (0.25 FLOP/B), LLM Decode b=1 FP16 (1.0 FLOP/B), and Dense GEMM (400 FLOP/B). <b>Check:</b> On H100 (3,350 GB/s, 989 TF), ridge = <code>989,000 / 3,350 = 295.2 FLOP/B</code>; batch=1 FP16 decode caps at <code>3.35 TF</code> (0.34%). Switch to B200 for 281.3 FLOP/B or M3 Max for 35.0 FLOP/B.</p>
+  <p class="note"><b>Toy assumptions:</b> NVIDIA ceilings use published dense FP16/BF16 Tensor Core peak (excluding 2:4 sparsity) and peak HBM bandwidth. The Apple comparison uses a 14 TFLOPS assumption and peak unified memory bandwidth. Reference kernels: FP16 vector add (1/6 FLOP/B), LLM Decode b=1 FP16 (1.0 FLOP/B), and Dense GEMM (400 FLOP/B). <b>Check:</b> On H100 (3,350 GB/s, 989 TF), ridge = <code>989,000 / 3,350 = 295.2 FLOP/B</code>; batch=1 FP16 decode caps at <code>3.35 TF</code> (0.34%). Switch to B200 for 281.3 FLOP/B or M3 Max for 35.0 FLOP/B.</p>
 <a class="experiment-back" href="#roofline">Read the explanation</a>
 </div>
 </div></section>
@@ -459,14 +457,14 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
   <h2>Batching climbs the Roofline until the KV cache eats every byte of VRAM</h2>
 <div class="experiment-links"><a class="experiment-link" href="#try-kvcache">Size the KV cache for a batch</a></div>
   <p>A 70-billion-parameter FP16 model holds <b>140 GB</b> of weights, which already exceeds a single 80 GB H100. Production serving either quantizes weights to FP8 (<b>70 GB</b>, fitting on one H100 at a <b>47.9 tok/s</b> theoretical weight-read ceiling) or shards 70B FP16 across <b>4&times; H100 SXM</b> (320 GB HBM3, 13,400 GB/s aggregate bandwidth, theoretical weight-only ceiling <b>95.7 tok/s</b> before KV-cache reads and NVLink sync).</p>
-  <p>Why do inference providers serve dozens of users on the same GPU? Once 140 GB of weights enter on-chip registers, multiplying them against <b>B concurrent users</b> amortizes that weight read across all B tokens at once. Operational intensity climbs linearly from 1 toward the 295.2 FLOP/B ridge, multiplying total cluster throughput nearly B-fold while keeping per-user latency nearly flat.</p>
-  <p>That free lunch ends at the <b>KV cache</b>. To avoid recomputing self-attention over every previous word on every new token, the GPU pins each active user&rsquo;s past Key and Value vectors inside HBM. Unlike model weights, KV cache is <b>never shared across users</b> and grows linearly with both batch size and context length:</p>
+  <p>Why do inference providers serve dozens of users on the same GPU? The GPU loads weights a tile at a time. Reusing a tile across <b>B concurrent users</b> amortizes the read across B tokens. Operational intensity climbs linearly from 1 toward the 295.2 FLOP/B ridge, multiplying total cluster throughput nearly B-fold while keeping per-user latency nearly flat.</p>
+  <p>That free lunch ends at the <b>KV cache</b>. To avoid recomputing self-attention over every previous word on every new token, the GPU pins each active user&rsquo;s past Key and Value vectors inside HBM. This model assumes distinct sequences of equal length. Servers with <a href="https://arxiv.org/abs/2309.06180">prefix sharing</a> can reuse cache blocks for an identical prefix. Without that reuse, cache size grows with batch and context length.</p>
   <div class="eq">KV Cache (bytes) = 2 &times; L<sub>layers</sub> &times; n<sub>kv_heads</sub> &times; d<sub>head</sub> &times; bytes<sub>prec</sub> &times; context &times; batch</div>
   <p>Plug in a 70B transformer (80 layers, 64 query heads, <code>d<sub>head</sub> = 128</code>). Under classic Multi-Head Attention (<code>1&times;</code>, no sharing: 64 KV heads), one FP16 token stores <b>2.62 MB</b> of KV state. At an 8,192-token context, a single user consumes <b>21.5 GB</b> of VRAM; a 320 GB 4&times; H100 node caps out at <b>8 concurrent users (311.8 GB)</b> and hits out-of-memory (OOM) on the <b>9th user (333.3 GB)</b>.</p>
   <p><b>Grouped-Query Attention (GQA)</b> (Ainslie et al., 2023) fixes that explosion by sharing one KV head across multiple query heads. Llama 3 70B uses <b>8&times; GQA</b> (8 KV heads instead of 64), slashing FP16 KV storage 8&times; to <b>327.7 KB/token</b> (<b>2.68 GB</b> at 8k context) and lifting 4&times; H100 concurrency from 8 to <b>67 users</b>. Yet push context out to <b>128k tokens</b> (131,072), and even 8&times; GQA eats <b>42.95 GB per user</b>, crushing concurrency back down to <b>4 users</b>. Worse, every decode step must stream the entire active KV cache across HBM alongside the weights, dragging per-user speed down from 93.9 tok/s (B=1) to 43.0 tok/s (B=64 at 8k).</p>
   <details class="aside">
     <summary>Derivation: PagedAttention, FP8 KV caches, and why batching stops before the ridge</summary>
-    <p>Early inference servers pre-allocated contiguous KV buffers sized to a model&rsquo;s maximum sequence length, wasting 60%&ndash;80% of free HBM to internal fragmentation. <b>vLLM&rsquo;s PagedAttention</b> (Kwon et al., SOSP 2023) splits KV cache into fixed-size non-contiguous blocks like OS virtual memory, recovering nearly 100% of remaining HBM for live batches.</p>
+    <p>In the workloads profiled by Kwon et al. (SOSP 2023, Figure 2), only 20.4% to 38.2% of the memory allocated to KV caches in earlier systems held actual tokens. Reserved slots and both internal and external fragmentation accounted for the rest. <b>vLLM&rsquo;s PagedAttention</b> allocates fixed-size blocks on demand and lets a sequence span non-contiguous blocks.</p>
     <p>Switching both weights and KV cache from <b>FP16 (2 B)</b> to <b>FP8 (1 B)</b> delivers a double payoff on 4&times; H100: weights drop from 140 GB to 70 GB (freeing 70 GB immediately), and each user&rsquo;s 8k KV cache halves from 2.68 GB to 1.34 GB. Max concurrency jumps from 67 to <b>186 users</b> while aggregate throughput doubles from 1,898 to <b>3,796 tok/s</b> at B=32.</p>
   </details>
   <aside class="sidebar">
@@ -514,7 +512,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
   <h2>Chinchilla scaling vs. inference-optimal overtraining</h2>
 <div class="experiment-links"><a class="experiment-link" href="#try-chinchilla">Split a training budget between parameters and tokens</a></div>
   <p>Training a dense transformer burns approximately <b>6 FLOPs per parameter per token</b> (2 FLOPs on the forward pass, 4 FLOPs on the backward pass for gradients): <code>C &asymp; 6 N D</code> (Kaplan et al., 2020; Hoffmann et al., 2022). In 2022, DeepMind&rsquo;s <b>Chinchilla</b> study fixed the training compute budget <code>C</code> and asked which split of parameters <code>N</code> and training tokens <code>D</code> achieves the lowest validation loss. The answer was remarkably clean: scale parameters and tokens in equal proportion near <b>20 tokens per parameter</b> (<code>D<sub>opt</sub> &asymp; 20 N</code>). Under Chinchilla, a 70B model trains on <b>1.4 trillion tokens</b>, burning <code>5.88 &times; 10<sup>23</sup></code> FLOPs.</p>
-  <p>Within two years, every major lab broke Chinchilla on purpose. Meta trained <b>Llama 3 8B</b> on <b>15 trillion tokens</b> (<b>1,875 tokens/parameter</b>, or <b>93.75&times; Chinchilla</b>), burning <code>7.20 &times; 10<sup>23</sup></code> FLOPs. Read those two numbers side by side: training the tiny 8B model consumed <b>22% more pretraining compute</b> than training a Chinchilla-optimal 70B model.</p>
+  <p>A model optimized for many future inference calls can justify more training per parameter. Meta trained <b>Llama 3 8B</b> on <b>15 trillion tokens</b> (<b>1,875 tokens/parameter</b>, or <b>93.75&times; Chinchilla</b>), burning <code>7.20 &times; 10<sup>23</sup></code> FLOPs. Read those two numbers side by side: training the tiny 8B model consumed <b>22% more pretraining compute</b> than training a Chinchilla-optimal 70B model.</p>
   <div class="eq">C<sub>train</sub> &asymp; 6 N D &nbsp;&nbsp;|&nbsp;&nbsp; C<sub>infer</sub> &asymp; 2 N &times; T<sub>lifetime</sub> &nbsp;&nbsp;|&nbsp;&nbsp; Q* = &Delta;Cost<sub>train</sub> &divide; &Delta;Cost<sub>query</sub></div>
   <p>Why pay extra upfront to shrink a model? Because Chinchilla optimizes <b>training cost only</b>, pretending inference is free. Serving a dense model requires roughly <code>2 N</code> FLOPs per token, so an 8B model uses <b>8.75&times; less compute and HBM bandwidth per token</b> than a 70B model. At 1,000 tokens per query, pure FLOP parity breaks even at <b>1.06 billion queries</b> (<code>1.32 &times; 10<sup>23</sup> / (1.24 &times; 10<sup>14</sup> FLOP/query)</code>).</p>
   <p>In real dollars, the crossover arrives much sooner. Training runs on huge dense GEMMs at ~<b>40% Model FLOPs Utilization (MFU)</b>, whereas memory-bound decoding often runs at ~<b>10% effective MFU</b> (a <b>4&times; GPU-hour tax per FLOP</b> at inference). Factor in that 4&times; utilization gap, and overtraining an 8B model on 15T tokens beats serving a Chinchilla-optimal 70B model after just <b>266 million queries</b>. For a model handling 50 million queries a day, the extra $230,000 in training compute pays for itself in less than one week.</p>
@@ -611,22 +609,22 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
   <p class="part">Part 5 &middot; Scaling inference instead of pretraining</p>
   <h2>Test-time compute: trading HBM bandwidth and seconds for accuracy</h2>
 <div class="experiment-links"><a class="experiment-link" href="#try-testtime">Trade inference cost for more reasoning</a></div>
-  <p>Once public human text flattens pretraining gains, labs unlock a second axis: spend more compute <i>after</i> the user hits Enter. Instead of emitting a 200-token answer directly, reasoning models (OpenAI o1/o3, DeepSeek-R1) generate <b>2,000 to 16,000 hidden reasoning tokens</b> (<code>10&times;&ndash;80&times;</code> longer responses) or sample <code>K</code> parallel candidate rollouts checked by a verifier. Snell et al. (2024) and Brown et al. (2024, <i>Large Language Monkeys</i>) showed that on verifiable math and coding tasks, allocating <code>10&times;&ndash;100&times;</code> more inference compute to a smaller model often beats a 10&times; larger single-pass model.</p>
+  <p>A model can spend more compute <i>after</i> a question arrives by reasoning longer or by sampling <code>K</code> candidate solutions. Brown et al. (2024, <i>Large Language Monkeys</i>) measured how often at least one sample succeeded. Selecting that sample still requires a reliable check. In a FLOPs-matched experiment, Snell et al. (2024) found that a smaller model could outperform a 14&times; larger one on problems it already had some chance of solving. The 200 to 16,000 output tokens below are example budgets.</p>
   <p>Physically, test-time compute converts the <b>Memory Wall</b> from Part 1 and the <b>KV-Cache Wall</b> from Part 2 directly into per-query latency and dollar cost. Serving an active batch of <code>B = 32</code> users, each generated token moves two distinct pools of HBM bytes per user: your <code>1/B</code> share of model weights, plus <b>100% of your own growing KV cache</b>:</p>
   <div class="eq">HBM Bytes / Query = K &times; T<sub>out</sub> &times; ( W<sub>bytes</sub> / B + (L<sub>prompt</sub> + &frac12; T<sub>out</sub>) &times; KV<sub>per_tok</sub> )</div>
-  <p>Watch the <code>T<sub>out</sub> &times; (L<sub>prompt</sub> + &frac12; T<sub>out</sub>)</code> term carefully. For a short 200-token reply on an 8B FP16 model (1&times; H100, <code>B = 32</code>, 1k prompt), amortized weights dominate (0.50 GB vs. 0.14 GB KV per token), finishing in <b>1.2 seconds</b> at <b>0.003&cent;/query</b>. Stretch the reasoning trace to <b>15,800 tokens</b> (16,000 total output, 80&times; longer): average KV cache per token swells to <b>1.18 GB</b>, rising to <b>70.2% of all HBM traffic</b>! Cost jumps <b>209&times;</b> (to 0.56&cent;) for an 80&times; token increase because total HBM traffic scales with <b>reasoning tokens &times; average KV-cache length</b>.</p>
-  <p>That creates a sharp engineering fork. An <b>8B model thinking for 2,000 tokens</b> (14.6 s, 0.032&cent;/query) costs roughly the same per query as a <b>70B model answering in one 200-token shot</b> (2.3 s, 0.020&cent;/query), trading <b>6.4&times;</b> longer wall-clock wait for comparable verifiable-task accuracy. When low latency matters more than minimum cost, spawning <b>K parallel rollouts</b> keeps wall-clock time flat while multiplying KV memory and HBM bills linearly by <code>K</code>.</p>
+  <p>Watch the <code>T<sub>out</sub> &times; (L<sub>prompt</sub> + &frac12; T<sub>out</sub>)</code> term carefully. For a short 200-token reply on an 8B FP16 model (1&times; H100, <code>B = 32</code>, 1k prompt), amortized weights dominate (0.50 GB vs. 0.14 GB KV per token), finishing in <b>1.2 seconds</b> at <b>0.003&cent;/query</b>. Stretch the reasoning trace to <b>15,800 tokens</b> (16,000 total output, 80&times; longer): average KV cache per token swells to <b>1.18 GB</b>, rising to <b>70.2% of all HBM traffic</b>! The full batch needs 87.3 GB for weights and cache alone, exceeding the 80 GB card. Treat this endpoint as a traffic projection. At the assumed bandwidth, projected cost jumps <b>209&times;</b> (to 0.56&cent;) for an 80&times; token increase because total HBM traffic scales with <b>reasoning tokens &times; average KV-cache length</b>.</p>
+  <p>That creates a sharp engineering fork. An <b>8B model thinking for 2,000 tokens</b> (14.6 s, 0.032&cent;/query) costs about 60% more per query than a <b>70B model answering in one 200-token shot</b> (2.3 s, 0.020&cent;/query), trading <b>6.4&times;</b> longer wall-clock wait for a similar score on the illustrative accuracy curve below. When low latency matters more than minimum cost, spawning <b>K parallel rollouts</b> on K independent serving replicas keeps modeled wall-clock time flat while multiplying KV memory and HBM bills linearly by <code>K</code>.</p>
   <details class="aside">
     <summary>Derivation: why latency and per-user GPU-seconds decouple cleanly in batched serving</summary>
     <p>Across a saturated batch of <code>B</code> active users, one decode step moves <code>W<sub>bytes</sub> + B &times; L<sub>avg</sub> &times; KV<sub>per_tok</sub></code> bytes over aggregate HBM bandwidth <code>BW</code>. One user&rsquo;s wall-clock latency is <code>T<sub>out</sub> &times; (W<sub>bytes</sub> + B &times; L<sub>avg</sub> &times; KV<sub>per_tok</sub>) / BW</code>.</p>
-    <p>Divide that wall-clock latency by the <code>B</code> concurrent users sharing the GPU, and you get the exact GPU-seconds billed to one user: <code>T<sub>out</sub> &times; (W<sub>bytes</sub>/B + L<sub>avg</sub> &times; KV<sub>per_tok</sub>) / BW</code>. That is why lengthening one reasoning chain hurts twice: every extra token adds another decode step <i>and</i> widens the KV cache read on every step after it.</p>
+    <p>Divide latency by the <code>B</code> concurrent users to allocate replica time per user. This gives <code>T<sub>out</sub> &times; (W<sub>bytes</sub>/B + L<sub>avg</sub> &times; KV<sub>per_tok</sub>) / BW</code> seconds. Multiply by the replica’s hourly price divided by 3,600 for cost per trace. Lengthening one reasoning chain hurts twice because every extra token adds another decode step <i>and</i> widens the KV cache read on every step after it.</p>
   </details>
   <aside class="sidebar">
     <p class="sb-k">Two test-time scaling levers (8B FP16, B=32)</p>
     <dl>
       <div class="sb-row"><dt>Longer chain (R = 0 &rarr; 15.8k)</dt><dd>Output grows 80&times;, KV share climbs 22% &rarr; 70%, latency jumps 1.2 s &rarr; 257 s, cost climbs 209&times;.</dd></div>
       <div class="sb-row"><dt>Parallel Best-of-K (K = 1 &rarr; 8)</dt><dd>Latency stays flat (when batch slots exist), while HBM bytes, VRAM KV footprint, and $/query multiply 8&times;.</dd></div>
-      <div class="sb-row"><dt>Small + thinking vs. Big + fast</dt><dd>8B @ 2k tokens (0.032&cent;, 14.6 s) competes with 70B @ 200 tokens (0.020&cent;, 2.3 s) on verifiable tasks.</dd></div>
+      <div class="sb-row"><dt>Small + thinking vs. Big + fast</dt><dd>8B @ 2k tokens (0.032&cent;, 14.6 s) scores close to 70B @ 200 tokens (0.020&cent;, 2.3 s) on the illustrative curve.</dd></div>
     </dl>
   </aside>
 </div>
@@ -648,7 +646,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
     <button type="button" data-t="7800,1,70">70B + 40&times; think</button>
   </div>
   <dl class="kv" id="tKv"></dl>
-  <p class="note"><b>Toy assumptions:</b> Batched serving at <code>B = 32</code> active users, 1,000-token prompt, 200-token final answer + <code>R</code> reasoning tokens, 8&times; GQA FP16 (8B: 16 GB weights, 131 KB/tok KV on 1&times; H100 at $2.50/hr; 70B: 140 GB weights, 328 KB/tok KV on 4&times; H100 at $10.00/hr). HBM traffic, KV share, latency, and $/query are exact bandwidth physics. Verifiable-task accuracy proxy (<code>8B: 38 + 13.5 log<sub>10</sub>(budget)</code>, <code>70B: 54 + 10.5 log<sub>10</sub>(budget)</code>, capped at 92%) is an illustrative log-saturation curve inspired by Snell et al. (2024), not a universal benchmark law. <b>Check:</b> Click &ldquo;8B + 80&times; (KV wall)&rdquo; to watch KV-cache reads hit 70.2% of HBM traffic and push cost up 209&times; for 80&times; tokens.</p>
+  <p class="note"><b>Toy assumptions:</b> Each of K replicas serves <code>B = 32</code> users with one trace per user. The tool projects latency and cost from traffic even when the selected batch exceeds capacity. Other allocations reduce usable memory further. Assume a 1,000-token prompt, 200-token final answer + <code>R</code> reasoning tokens, 8&times; GQA FP16 (8B: 16 GB weights, 131 KB/tok KV on 1&times; H100 at $2.50/hr; 70B: 140 GB weights, 328 KB/tok KV on 4&times; H100 at $10.00/hr). Traffic follows the assumed read pattern. Peak bandwidth gives optimistic latency and cost estimates. Verifiable-task accuracy proxy (<code>8B: 38 + 13.5 log<sub>10</sub>(budget)</code>, <code>70B: 54 + 10.5 log<sub>10</sub>(budget)</code>, capped at 92%) is an illustrative log-saturation curve inspired by Snell et al. (2024), not a universal benchmark law. <b>Check:</b> Click &ldquo;8B + 80&times; (KV wall)&rdquo; to watch KV-cache reads hit 70.2% of HBM traffic and projected cost rise 209&times; for 80&times; tokens. This batch exceeds available memory.</p>
 <a class="experiment-back" href="#testtime">Read the explanation</a>
 </div>
 </div></section>
@@ -677,7 +675,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
         <button type="button" data-opt="3" aria-pressed="false">989 TFLOPS (100% of peak)</button>
       </div>
       <div class="pq-actions"><button type="button" class="pq-check" disabled>Check answer</button></div>
-      <p class="pq-fb" hidden><strong class="verdict"></strong> Batch=1 FP16 decode reads 2 bytes per weight to perform 2 FLOPs (1.0 FLOP/B), far below the H100&rsquo;s 295.2 FLOP/B ridge point. At 3,350 GB/s, attainable compute caps at <code>3,350 &times; 1.0 / 1,000 = 3.35 TFLOPS</code>, saturating the HBM3 bus at <b>100%</b> while leaving <b>99.66%</b> of Tensor Core math capacity waiting on weights.</p>
+      <p class="pq-fb" hidden><strong class="verdict"></strong> Batch=1 FP16 decode reads 2 bytes per weight to perform 2 FLOPs (1.0 FLOP/B), far below the H100&rsquo;s 295.2 FLOP/B ridge point. If every byte of the 3,350 GB/s peak bandwidth went to weights, the ideal ceiling would be <code>3,350 &times; 1.0 / 1,000 = 3.35 TFLOPS</code>, about <b>0.34%</b> of peak FP16 compute. The calculation assumes full bandwidth. It cannot tell us the utilization of a real GPU.</p>
     </div>
     <div class="pq-card" data-ans="2">
       <h3>2. On a 70B FP16 transformer (80 layers, <code>d<sub>head</sub> = 128</code>), switching from classic 64-head MHA to 8&times; Grouped-Query Attention (8 KV heads) shrinks an 8,192-token KV cache from 21.5 GB per user down to what?</h3>
@@ -782,9 +780,9 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
     <li><a href="https://doi.org/10.1145/216585.216588">Wulf &amp; McKee (1995), ACM SIGARCH CAN</a>, <i>Hitting the Memory Wall: Implications of the Obvious</i>.</li>
     <li><a href="https://doi.org/10.1145/1498765.1498785">Williams, Waterman &amp; Patterson (2009), CACM</a>, <i>Roofline: An Insightful Visual Performance Model for Multicore Architectures</i>.</li>
     <li><a href="https://www.nvidia.com/en-us/data-center/h100/">NVIDIA H100 Tensor Core GPU Specifications</a>, 3,350 GB/s HBM3 bandwidth, 80 GB VRAM, and 989 TFLOPS dense FP16/BF16 Tensor Core peak (1,979 TFLOPS with 2:4 sparsity).</li>
-    <li><a href="https://www.nvidia.com/en-us/data-center/technologies/blackwell-architecture/">NVIDIA Blackwell Architecture Technical Brief (B200)</a>, 8,000 GB/s HBM3e bandwidth and 2,250 TFLOPS dense FP16/BF16 Tensor Core peak.</li>
+    <li><a href="https://www.nvidia.com/en-us/data-center/technologies/blackwell-architecture/">NVIDIA Blackwell Architecture Technical Brief (B200)</a> and <a href="https://docs.nvidia.com/reference-architectures/hgx-ai-factory-h100-h200-b200/components">HGX B200 specifications</a> (180 GB per GPU), 8,000 GB/s HBM3e bandwidth and 2,250 TFLOPS dense FP16/BF16 Tensor Core peak.</li>
     <li><a href="https://www.nvidia.com/en-us/data-center/a100/">NVIDIA A100 Tensor Core GPU Specifications</a>, 2,039 GB/s HBM2e bandwidth (80 GB SXM4) and 312 TFLOPS dense FP16/BF16 Tensor Core peak.</li>
-    <li><a href="https://www.apple.com/newsroom/2023/10/apple-unveils-m3-m3-pro-and-m3-max-the-most-advanced-chips-for-a-personal-computer/">Apple M3 Max Announcement (October 2023)</a>, 40-core GPU, up to 128 GB unified memory, and 400 GB/s memory bandwidth (~14 TFLOPS peak GPU compute).</li>
+    <li><a href="https://www.apple.com/newsroom/2023/10/apple-unveils-m3-m3-pro-and-m3-max-the-most-advanced-chips-for-a-personal-computer/">Apple M3 Max Announcement (October 2023)</a>, 40-core GPU, up to 128 GB unified memory, and up to 400 GB/s memory bandwidth. The 14 TFLOPS figure is a modeling assumption.</li>
     <li><a href="https://arxiv.org/abs/2001.08361">Kaplan et al. (OpenAI, 2020), arXiv:2001.08361</a>, <i>Scaling Laws for Neural Language Models</i> (<code>C &asymp; 6 N D</code> training FLOPs).</li>
     <li><a href="https://arxiv.org/abs/2203.15556">Hoffmann et al. (DeepMind, 2022), arXiv:2203.15556</a>, <i>Training Compute-Optimal Large Language Models</i> (Chinchilla ~20 tokens/parameter law).</li>
     <li><a href="https://arxiv.org/abs/2205.14135">Dao et al. (NeurIPS 2022), arXiv:2205.14135</a>, <i>FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness</i>.</li>
@@ -799,7 +797,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
     <li><a href="https://arxiv.org/abs/2407.21787">Brown et al. (2024), arXiv:2407.21787</a>, <i>Large Language Monkeys: Scaling Inference Compute with Repeated Sampling</i>.</li>
     <li><a href="https://arxiv.org/abs/2501.12948">DeepSeek-AI (2025), arXiv:2501.12948</a>, <i>DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning</i>.</li>
   </ol>
-  <p class="verified">Last verified: December 9, 2026. Developed and audited with AI (<a href="/by-the-numbers/#verification">methods, standards &amp; corrections</a>).</p>
+  <p class="verified">Last verified: December 13, 2026. Recalculated the Roofline slopes, H100 decode ceilings, and weights plus KV memory for the test-time examples. Costs and accuracy scores are projections. Developed and audited with AI (<a href="/by-the-numbers/#verification">methods, standards &amp; corrections</a>).</p>
 </div></section>
 
 <section class="band alt"><div class="wrap">
@@ -817,21 +815,21 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
     <li>
       <a class="related-essays-card" href="/blog/the-token-tax/">
         <span class="related-essays-title">Paying the Token Tax</span>
-      <p class="related-essays-desc">Inference prices fell, yet Perplexity spent 164% of revenue on API bills. The cost moved from models to stateless context and bloated pipelines.</p>
+      <p class="related-essays-desc">Ten requests share the same long prompt. A cache hit costs a tenth of the usual input price. How much of the bill actually disappears?</p>
         <span class="related-essays-cta">Read essay &rarr;</span>
       </a>
     </li>
     <li>
       <a class="related-essays-card" href="/blog/context-windows-are-not-free/">
         <span class="related-essays-title">Context Windows Are Not Free</span>
-      <p class="related-essays-desc">Dumping everything into a million-token context window inflates compute, degrades accuracy, and hides failures in the middle. Spec-sheet sizes are marketing.</p>
+      <p class="related-essays-desc">A model can accept an entire document and still miss the fact you need. Test what happens when that fact moves to the middle.</p>
         <span class="related-essays-cta">Read essay &rarr;</span>
       </a>
     </li>
     <li>
       <a class="related-essays-card" href="/blog/all-the-attention-in-the-world/">
         <span class="related-essays-title">All the Attention in the World</span>
-      <p class="related-essays-desc">Transformers solved machine attention and handed the review bill to humans. The fix is the same: restrict human attention strictly to irreversibility.</p>
+      <p class="related-essays-desc">At 150 interruptions a day, I had about three minutes for each one. Which decisions can wait until after the agent acts?</p>
         <span class="related-essays-cta">Read essay &rarr;</span>
       </a>
     </li>
@@ -842,7 +840,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
 
 <footer class="site-foot gutter"><div class="wrap">
   <p>&copy; 2026 Ashita AI</p>
-  <p><a href="https://github.com/ashita-ai" target="_blank" rel="noopener">GitHub</a> &middot; <a href="/follow/">Follow</a> &middot; <a href="/feed.xml">RSS</a> &middot; <a href="/topics/">Topics</a> &middot; <a href="/search/">Search</a> &middot; <a href="/projects/">Projects</a> &middot; <a href="/contact/">Contact</a></p>
+  <p><a href="https://github.com/ashita-ai" target="_blank" rel="noopener">GitHub</a> &middot; <a href="/follow/">Follow</a> &middot; <a href="/feed.xml">RSS</a> &middot; <a href="/topics/">Topics</a> &middot; <a href="/search/">Search</a> &middot; <a href="/projects/">Projects</a> &middot; <a href="/corrections/">Corrections</a> &middot; <a href="/contact/">Contact</a></p>
 </div></footer>
 
 <script>
@@ -867,7 +865,7 @@ const pth=(pts,X,Y)=>pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).t
 const hSvg=$('hSvg');
 const CHIPS={
   h100:{nm:'NVIDIA H100 SXM',bw:3350,fp16:989,fp8:1979,vram:80,mem:'HBM3',fp8Native:true},
-  b200:{nm:'NVIDIA B200',bw:8000,fp16:2250,fp8:4500,vram:192,mem:'HBM3e',fp8Native:true},
+  b200:{nm:'NVIDIA B200',bw:8000,fp16:2250,fp8:4500,vram:180,mem:'HBM3e',fp8Native:true},
   a100:{nm:'NVIDIA A100 SXM',bw:2039,fp16:312,fp8:312,vram:80,mem:'HBM2e',fp8Native:false},
   m3max:{nm:'Apple M3 Max',bw:400,fp16:14,fp8:14,vram:128,mem:'Unified',fp8Native:false}
 };
@@ -1017,34 +1015,34 @@ function drawHero(){
   $('hLab').textContent=`of peak ${mathLbl} throughput at the modeled ${isComputeBound?'compute':'bandwidth'} ceiling for ${md.lbl}`;
 
   if(md.isPrefill){
-    $('hSub').textContent=`${ch.nm} (${fmt(ch.bw)} GB/s ${ch.mem}, ${fmt(peak)} TF ${mathLbl} dense, ridge ${ridge.toFixed(1)} FLOP/B): ${mod.nm} (${mod.wGb} GB) ${md.lbl} runs at ${fmt(oi,0)} FLOP/B -> ${attTf<10?attTf.toFixed(2):fmt(attTf,0)} TF. Theoretical prompt ceiling: ${fmt(totToks,0)} tok/s (${fmtMs(tStepMs)} / 512-tok prompt, ${promptsPerSec<10?promptsPerSec.toFixed(1):fmt(promptsPerSec,1)} prompts/s).`;
+    $('hSub').textContent=`${ch.nm} (${fmt(ch.bw)} GB/s ${ch.mem}, ${fmt(peak)} TF ${mathLbl} dense, ridge ${ridge.toFixed(1)} FLOP/B): ${mod.nm} (${mod.wGb} GB) ${md.lbl} modeled at ${fmt(oi,0)} FLOP/B -> ${attTf<10?attTf.toFixed(2):fmt(attTf,0)} TF. Theoretical prompt ceiling: ${fmt(totToks,0)} tok/s (${fmtMs(tStepMs)} / 512-tok prompt, ${promptsPerSec<10?promptsPerSec.toFixed(1):fmt(promptsPerSec,1)} prompts/s).`;
   }else if(md.batch===1){
     $('hSub').textContent=`${ch.nm} (${fmt(ch.bw)} GB/s ${ch.mem}, ${fmt(peak)} TF ${mathLbl} dense, ridge ${ridge.toFixed(1)} FLOP/B): ${mod.nm} (${mod.wGb} GB) ${md.lbl} modeled at ${oi.toFixed(1)} FLOP/B -> ${attTf<10?attTf.toFixed(2):fmt(attTf,0)} TF. Theoretical bandwidth ceiling: ${tokPerUser.toFixed(1)} tok/s (${fmtMs(tStepMs)}/tok; ${mathLbl} math minimum ${fmtMs(tCompMs)}).`;
   }else{
-    $('hSub').textContent=`${ch.nm} (${fmt(ch.bw)} GB/s ${ch.mem}, ${fmt(peak)} TF ${mathLbl} dense, ridge ${ridge.toFixed(1)} FLOP/B): ${mod.nm} (${mod.wGb} GB) ${md.lbl} runs at ${fmt(oi,0)} FLOP/B -> ${attTf<10?attTf.toFixed(2):fmt(attTf,0)} TF. Theoretical ceiling: ${tokPerUser.toFixed(1)} tok/s/user (${fmt(totToks,0)} tok/s total; ${fmtMs(tStepMs)}/step).`;
+    $('hSub').textContent=`${ch.nm} (${fmt(ch.bw)} GB/s ${ch.mem}, ${fmt(peak)} TF ${mathLbl} dense, ridge ${ridge.toFixed(1)} FLOP/B): ${mod.nm} (${mod.wGb} GB) ${md.lbl} modeled at ${fmt(oi,0)} FLOP/B -> ${attTf<10?attTf.toFixed(2):fmt(attTf,0)} TF. Theoretical ceiling: ${tokPerUser.toFixed(1)} tok/s/user (${fmt(totToks,0)} tok/s total; ${fmtMs(tStepMs)}/step).`;
   }
 
-  const W=hSvg.clientWidth||520,H=282,narrow=W<420;
+  const W=hSvg.clientWidth||520,H=282,narrow=W<480;
   const px=narrow?10:16,bwW=W-px*2;
   let s='';
   const hdrNm=narrow?(hChip==='h100'?'H100':hChip==='b200'?'B200':hChip==='a100'?'A100':'M3 Max'):ch.nm.toUpperCase();
-  s+=`<text x="${px}" y="18" style="fill:#8fb3e8;stroke:none;font:600 ${narrow?10:11.5}px JetBrains Mono,monospace">${hdrNm} &middot; ${mod.short} &middot; RIDGE ${ridge.toFixed(0)} F/B</text>`;
+  s+=`<text x="${px}" y="18" style="fill:#8fb3e8;stroke:none;font:600 ${narrow?10:11.5}px JetBrains Mono,monospace">${hdrNm} &middot; ${mod.short}${W<290?'':` &middot; RIDGE ${ridge.toFixed(0)} F/B`}</text>`;
   s+=`<text x="${W-px}" y="18" text-anchor="end" style="fill:${isComputeBound?'#53c99b':'#f39c4b'};stroke:none;font:600 ${narrow?10:11.5}px JetBrains Mono,monospace">${isComputeBound?'COMPUTE BOUND':(narrow?'BW BOUND':'MEMORY-BW BOUND')}</text>`;
 
-  // Bar 1: Memory Bandwidth Saturation
+  // Bar 1: Fraction of the selected bandwidth
   const y1=46,bh=38;
-  const lbl1=narrow?`1. ${ch.mem} Bus`:`1. ${ch.mem} Memory Bus (${fmt(ch.bw)} GB/s ceiling)`;
-  const val1=narrow?`${bwPct.toFixed(0)}% (${fmt(bwUsed,0)} GB/s)`:`${bwPct.toFixed(1)}% used (${fmt(bwUsed,0)} GB/s)`;
+  const lbl1=narrow?`1. ${ch.mem} Bus`:`1. ${ch.mem} (${fmt(ch.bw)} GB/s assumed)`;
+  const val1=narrow?`${bwPct.toFixed(0)}% (${fmt(bwUsed,0)} GB/s)`:`${bwPct.toFixed(1)}% of limit (${fmt(bwUsed,0)} GB/s)`;
   s+=`<text x="${px}" y="${y1-8}" style="fill:#d6e0f0;stroke:none;font:600 ${narrow?10.5:12}px Inter,sans-serif">${lbl1}</text>`;
   s+=`<text x="${W-px}" y="${y1-8}" text-anchor="end" style="fill:#53c99b;stroke:none;font:600 ${narrow?10.5:12}px JetBrains Mono,monospace">${val1}</text>`;
   s+=`<rect x="${px}" y="${y1}" width="${bwW.toFixed(1)}" height="${bh}" rx="6" fill="#172438" stroke="#2c4466"/>`;
   s+=`<rect x="${px}" y="${y1}" width="${Math.max(4,(bwPct/100)*bwW).toFixed(1)}" height="${bh}" rx="6" fill="#53c99b" opacity=".9"/>`;
-  s+=`<text x="${px+10}" y="${y1+24}" style="fill:${bwPct>=28?'#08121a':'#d6e0f0'};stroke:none;font:700 ${narrow?10.5:11.5}px JetBrains Mono,monospace">${bwPct>=99.5?'BANDWIDTH LIMIT':bwPct.toFixed(0)+'% BUS LOAD'}</text>`;
+  s+=`<text x="${px+10}" y="${y1+24}" style="fill:${bwPct>=28?'#08121a':'#d6e0f0'};stroke:none;font:700 ${narrow?10.5:11.5}px JetBrains Mono,monospace">${bwPct>=99.5?'BANDWIDTH LIMIT':bwPct.toFixed(0)+'% OF LIMIT'}</text>`;
 
-  // Bar 2: Tensor Core Compute Utilization
+  // Bar 2: Fraction of peak arithmetic throughput
   const y2=126;
-  const lbl2=narrow?`2. ${mathLbl} Cores (${fmt(peak)} TF)`:`2. ${mathLbl} Tensor Cores (${fmt(peak)} TF peak)`;
-  const val2=narrow?`${compPct<10?compPct.toFixed(2):compPct.toFixed(0)}% (${attTf<10?attTf.toFixed(2):fmt(attTf,0)} TF)`:`${compPct<10?compPct.toFixed(2):compPct.toFixed(1)}% active (${attTf<10?attTf.toFixed(2):fmt(attTf,0)} TF)`;
+  const lbl2=narrow?`2. ${mathLbl} Cores (${fmt(peak)} TF)`:`2. ${mathLbl} (${fmt(peak)} TF peak)`;
+  const val2=narrow?`${compPct<10?compPct.toFixed(2):compPct.toFixed(0)}% (${attTf<10?attTf.toFixed(2):fmt(attTf,0)} TF)`:`${compPct<10?compPct.toFixed(2):compPct.toFixed(1)}% of peak (${attTf<10?attTf.toFixed(2):fmt(attTf,0)} TF)`;
   s+=`<text x="${px}" y="${y2-8}" style="fill:#d6e0f0;stroke:none;font:600 ${narrow?10.5:12}px Inter,sans-serif">${lbl2}</text>`;
   s+=`<text x="${W-px}" y="${y2-8}" text-anchor="end" style="fill:#f39c4b;stroke:none;font:600 ${narrow?10.5:12}px JetBrains Mono,monospace">${val2}</text>`;
   s+=`<rect x="${px}" y="${y2}" width="${bwW.toFixed(1)}" height="${bh}" rx="6" fill="#172438" stroke="#2c4466"/>`;
@@ -1072,7 +1070,7 @@ function drawHero(){
     const sel=k===hChip;
     s+=`<rect x="${cx.toFixed(1)}" y="${y3}" width="${cardW.toFixed(1)}" height="66" rx="7" fill="${sel?'#1a2d4a':'#0e1726'}" stroke="${sel?'#7baaf0':'#233550'}" stroke-width="${sel?1.8:1}"/>`;
     const shortNm=k==='h100'?'H100':k==='b200'?'B200':k==='a100'?'A100':'M3 Max';
-    const padX=narrow?6:8;
+    const padX=W<290?3:narrow?6:8;
     const rateVal=md.isPrefill?cm.totToks:cm.tokPerUser;
     s+=`<text x="${(cx+padX).toFixed(1)}" y="${y3+18}" style="fill:${sel?'#ffffff':'#a8b9d4'};stroke:none;font:600 ${narrow?9.5:11}px JetBrains Mono,monospace">${shortNm}</text>`;
     s+=`<text x="${(cx+padX).toFixed(1)}" y="${y3+38}" style="fill:${cm.compPct>=99?'#53c99b':'#f39c4b'};stroke:none;font:700 ${narrow?11:13}px JetBrains Mono,monospace">${cm.compPct<10?cm.compPct.toFixed(2):cm.compPct.toFixed(0)}%</text>`;
@@ -1107,7 +1105,7 @@ const REF_CHIPS=[
   ['M3 Max',400,14]
 ];
 const KERNELS=[
-  ['Vector Add',0.25,'var(--c2)'],
+  ['Vector Add',1/6,'var(--c2)'],
   ['LLM Decode (b=1)',1.0,'var(--c5)'],
   ['Dense GEMM',400,'var(--c3)']
 ];
@@ -1552,7 +1550,9 @@ function ttMetrics(mod,R,K){
   const accBase=mod===8?38:54;
   const accSlope=mod===8?13.5:10.5;
   const acc=Math.min(92,accBase+accSlope*Math.log10(Math.max(1,budgetMult)));
-  return {Tout,totGbPerUser,latS,costCents,kvShare,budgetMult,acc,peakKvGb:(K*(Lp+Tout)*kvB)/1e9};
+  const peakBatchGb=wGb+B*(Lp+Tout)*kvB/1e9;
+  const capacity=mod===8?80:320;
+  return {Tout,totGbPerUser,latS,costCents,kvShare,budgetMult,acc,peakBatchGb,capacity};
 }
 function drawTestTime(){
   const R=+$('tReas').value,K=+$('tK').value;
@@ -1564,12 +1564,16 @@ function drawTestTime(){
   $('tBig').textContent=m.costCents<0.1?m.costCents.toFixed(3)+'\u00a2':m.costCents.toFixed(2)+'\u00a2';
   const costMult=m.costCents/baseCur.costCents;
   $('tTag').textContent=`${m.latS<10?m.latS.toFixed(1):fmt(m.latS,0)} s wait (${m.kvShare.toFixed(0)}% KV-cache traffic)`;
-  $('tTag').className='tag '+(m.kvShare>50?'warn':'ok');
+  const oom=m.peakBatchGb>m.capacity;
+  if(oom) $('tTag').textContent='Exceeds memory · projection only';
+  $('tTag').className='tag '+(oom||m.kvShare>50?'warn':'ok');
   $('tSub').textContent=`${tMod}B FP16 (${fmt(R)} reasoning + 200 answer tok, K=${K}): ${costMult.toFixed(0)}\u00d7 base cost for ${m.budgetMult.toFixed(0)}\u00d7 tokens (proxy accuracy ${m.acc.toFixed(0)}% vs. 70B single-pass ${base70.acc.toFixed(0)}% at ${base70.costCents.toFixed(3)}\u00a2).`;
+  if(oom) $('tSub').textContent='The batch cannot fit. These projections ignore the cost of splitting it or adding memory. '+$('tSub').textContent;
   kv($('tKv'),[
     ['Cost / query',`${m.costCents<0.1?m.costCents.toFixed(3):m.costCents.toFixed(2)}\u00a2 (${costMult.toFixed(0)}\u00d7 base)`],
     ['Wall-clock latency',m.latS<60?m.latS.toFixed(1)+' s':(m.latS/60).toFixed(1)+' min'],
-    ['KV share of HBM',`${m.kvShare.toFixed(1)}% (${m.peakKvGb.toFixed(2)} GB peak)`],
+    ['KV share of traffic',`${m.kvShare.toFixed(1)}%`],
+    ['Weights + KV per replica',`${m.peakBatchGb.toFixed(1)} / ${m.capacity} GB`],
     ['Proxy acc vs 70B 1-shot',`${m.acc.toFixed(0)}% vs. ${base70.acc.toFixed(0)}%`]
   ]);
 
@@ -1577,16 +1581,16 @@ function drawTestTime(){
   const W=tSvg.clientWidth||480,H=270,narrow=W<400;
   const ml=52,mr=42,mt=24,mb=28;
   const x0=0,x1=Math.log10(80); // 1x to 80x token multiplier
-  const yc0=-2.7,yc1=1.2; // log10(cents): 0.002c to 15c
+  const yc0=-2.7,yc1=2; // log10(cents): 0.002c to 100c
   const ya0=25,ya1=98; // proxy accuracy %
   const X=x=>ml+(x-x0)/(x1-x0)*(W-ml-mr);
   const Yc=y=>H-mb-(y-yc0)/(yc1-yc0)*(H-mt-mb);
   const Ya=y=>H-mb-(y-ya0)/(ya1-ya0)*(H-mt-mb);
   let s='';
   // Left Y grid: cost in cents (log)
-  [-2,-1,0,1].forEach(v=>{
+  [-2,-1,0,1,2].forEach(v=>{
     const yy=Yc(v).toFixed(1);
-    const lbl=v===-2?'0.01\u00a2':v===-1?'0.1\u00a2':v===0?'1\u00a2':'10\u00a2';
+    const lbl=v===-2?'0.01\u00a2':v===-1?'0.1\u00a2':v===0?'1\u00a2':v===1?'10\u00a2':'100\u00a2';
     s+=`<line class="g" x1="${ml}" x2="${W-mr}" y1="${yy}" y2="${yy}"/><text x="${ml-6}" y="${+yy+4}" text-anchor="end" style="fill:var(--amber-t)">${lbl}</text>`;
   });
   // Right Y labels: accuracy %

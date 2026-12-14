@@ -1,10 +1,12 @@
 ---
+last_modified_at: 2026-12-13
+correction: "The relational model dates to 1970 and SEQUEL to 1974. Atomicity is a transaction guarantee, and it cannot establish whether the input was true."
 layout: post
 title: "The Properties That Survive"
 seo_title: "The Properties That Survive: Durable AI Infrastructure"
 date: 2026-03-17
 category: "properties-series"
-description: "OSI had the formal spec, yet TCP/IP won because it embodied durable properties over rigid patterns. Most AI stacks today are built to expire."
+description: "A database can commit a transaction perfectly and still record the wrong answer. Four questions for teams rebuilding AI infrastructure."
 series: "the-properties-that-survive"
 tags: [architecture, data, reversibility]
 image:
@@ -18,7 +20,7 @@ In August 1988, the United States government published [FIPS 146](https://en.wik
 
 TCP/IP, the protocol that DARPA researchers had built over the preceding decade, the one already running the actual internet, had none of these advantages. It was messy, underspecified, and built by people who [prioritized working code](https://dl.acm.org/doi/10.1145/52324.52336) over comprehensive standards.
 
-TCP/IP [won anyway](https://en.wikipedia.org/wiki/Protocol_Wars). By 1995, GOSIP had collapsed. The mandate was withdrawn. OSI became a classroom diagram. The wrong protocol won, by every criteria except the one that mattered.
+TCP/IP [won anyway](https://www.rfc-editor.org/rfc/rfc1122). What looked like the wrong protocol on paper met a decisive criterion. People could already use it to talk to one another.
 
 OSI was better specified. TCP/IP was better at surviving.
 
@@ -28,9 +30,7 @@ Hundreds of billions of dollars are flowing into AI infrastructure right now: GP
 
 The paradigm always shifts. And most of what gets built for a specific paradigm dies with it.
 
-This has happened before. CORBA promised language-independent distributed objects and died when REST offered something simpler. SOAP and the WS-\* stack offered comprehensive specifications for everything; REST offered six constraints and HTTP verbs. Hadoop dominated big data by 2012. Cloudera [IPO'd at $15 per share](https://techcrunch.com/2017/04/28/cloudera-finishes-up-20-in-stock-market-debut/) in 2017 and was [taken private at $16](https://techcrunch.com/2021/06/01/cloudera-to-go-private-as-kkr-cdr-grab-it-for-5-3b/) four years later. MapR [collapsed in 2019](https://siliconangle.com/2019/05/30/mapr-may-shut-investor-pulls-following-extremely-poor-results/) after raising $280 million. Spark proved that MapReduce was a paradigm-specific pattern, not a lasting property. The data processing need survived. The framework did not.
-
-The [RAG pipelines](/blog/the-rag-trap/) companies are building today look like the Hadoop clusters of 2012: infrastructure for a specific moment, mistaken for infrastructure for the future. Vector databases are tightly coupled to the current embedding paradigm. Agent frameworks are coupled to today's LLM APIs and prompting patterns. Prompt engineering itself is a pattern, not a property, optimized for how current models process text, likely obsolete when the architecture changes.
+Even a successful tool can lose the job you picked it for. A team can move a batch pipeline from MapReduce to Spark and still need to answer a familiar question. Did a job that failed halfway through leave the destination table safe to read?
 
 Gartner [predicts](https://www.gartner.com/en/newsroom/press-releases/2025-06-25-gartner-predicts-over-40-percent-of-agentic-ai-projects-will-be-canceled-by-end-of-2027) over 40% of agentic AI projects will be scrapped by 2027. These are the companies building GOSIP.
 
@@ -38,17 +38,15 @@ The question is what to build instead.
 
 ## What survives
 
-Five pieces of infrastructure built between 1969 and 1991 still run the internet, including every AI system deployed today. DNS (1983). SQL (1974). Unix (1969). HTTP (1989). TCP/IP (1974). Every LLM API call travels over HTTP, resolves through DNS, executes on Linux, and stores its metadata in SQL.
+DNS, SQL, Unix, HTTP and TCP/IP all predate the current wave of AI. Each still does useful work in systems that would have been hard to imagine when it appeared.
 
-These survived the mainframe era, the client-server era, the web era, the cloud era, and the mobile era. They will survive the AI era. Not because they are old. Because they have four structural properties that paradigm-specific infrastructure does not.
-
-They are not better engineered than the casualties. CORBA's type system was more rigorous than REST's. OSI's specification was more complete than TCP/IP's. Hadoop's ecosystem was more comprehensive than Spark's. What the survivors share is not engineering quality. It is structure.
+[Last week’s booking example](/blog/building-for-tomorrow/) gives us a way to ask why. What do we still have to guarantee when we replace a piece of the system?
 
 ## The four properties
 
-**Ground truth.** RAG pipelines retrieve garbage when nobody verified the source documents. Models hallucinate because the ground truth was never established. The embedding model is new. The problem (data that does not mean what you think it means) is the oldest problem in computing.
+**Ground truth.** Consider a refund recorded against the wrong booking. Every table can agree on the amount. The entry still belongs to somebody else.
 
-The survivors preserve the meaning of data without hiding it behind abstractions. SQL's ACID guarantees ensure that data means what it says: transactions complete or they do not, no partial states, no ambiguity. DNS maps names to addresses through a hierarchy where every record has an authoritative source you can trace. Codd [stated the design goal](https://dl.acm.org/doi/10.1145/362384.362685) in 1970: "Future users of large data banks must be protected from having to know how the data is organized in the machine." Protect users from implementation details, not from truth. CORBA abstracted away where things ran until nobody knew. ORMs hid the relational model behind object graphs until the [abstraction leaked](https://en.wikipedia.org/wiki/Object%E2%80%93relational_impedance_mismatch) under production load.
+A transactional engine such as Postgres can [commit the debit and credit together](https://www.postgresql.org/docs/current/tutorial-transactions.html) or roll both back. That’s atomicity. SQL gives us a language to express the updates. Neither guarantee can tell us which booking the customer meant. For that we need a link to the original request.
 
 The AI systems that will survive the next paradigm shift are the ones where the data means what it says, regardless of which model is reading it.
 
@@ -58,7 +56,7 @@ The survivors make it possible to trace how you got here. HTTP's stateless model
 
 AI infrastructure that cannot trace a decision back to its source will not survive regulation, will not survive debugging, and will not survive the next architecture.
 
-**Contracts.** LLM APIs are the opposite of stable contracts. Model behaviors change between versions without notice. Prompts that worked last month fail after an update. Agent systems that chain multiple calls compound the instability. Every link in the chain is a contract that might break silently.
+**Contracts.** An LLM endpoint can keep accepting the same request while a model update changes how it handles an ambiguous refund. A test that checks the HTTP status will happily pass.
 
 The survivors define stable interfaces that implementations can change behind. SQL is a contract: you declare what you want, not how to get it. The query optimizer can improve across decades without changing your application. POSIX is a contract: applications write to the standard, not to the kernel. The S3 API became so stable that competitors implement it (Cloudflare R2, Backblaze B2, MinIO) because the [contract is more valuable](https://www.architecting.it/blog/object-storage-standardising-on-the-s3-api/) than any implementation behind it. CORBA's contracts broke between revisions. Hadoop's Java API coupled applications to a specific framework version. Without stable contracts, every upgrade is a migration.
 
@@ -68,19 +66,19 @@ The AI infrastructure that survives will have contracts that mean the same thing
 
 The survivors can evolve without destroying what came before. HTTP/3 replaced TCP with QUIC while maintaining backward compatibility through [protocol negotiation](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Evolution_of_HTTP). DNS added [extension mechanisms](https://en.wikipedia.org/wiki/Extension_Mechanisms_for_DNS) that older resolvers simply ignore. Flash had no fallback. When Steve Jobs published ["Thoughts on Flash"](https://en.wikipedia.org/wiki/Thoughts_on_Flash) in 2010, Flash could not degrade gracefully: you either had the plugin or you got nothing. HTML5 rendered everywhere. The survivors gave you a path back. The casualties burned the bridge.
 
-AI infrastructure that cannot roll back, degrade gracefully, or run two versions simultaneously will not survive its first production failure, let alone a paradigm shift.
+A rollback plan earns its keep on the first bad release.
 
 ## Pattern versus property
 
 The distinction matters at every layer. GPT-4 is a pattern. It will be replaced, probably soon. RAG pipelines are patterns. Prompt engineering is a pattern. The data quality infrastructure that feeds those systems, the audit trails that trace their decisions, the contracts that define what the data means, the rollback mechanisms that recover from failures — those are properties. This is the distinction from [Building for Tomorrow](/blog/building-for-tomorrow/): patterns are implementation choices that should change as technology evolves; properties are the load-bearing decisions everything else depends on. The agentic AI projects being scrapped are mostly projects that invested in patterns while ignoring properties. The companies that separate the two now will swap models, architectures, and paradigms without starting over. The companies that do not will be starting over every time the model changes.
 
-## What I am still figuring out
+## What would the fifth property be?
 
 Whether four properties are enough. Ground truth, provenance, contracts, reversibility feel right as a taxonomy. But they are extracted from historical analysis, not derived from first principles. Composability (Unix's philosophy of small tools connected by pipes) is hard to classify under any of the four. Simplicity might be a fifth property or it might be a prerequisite for the other four.
 
-Whether the Lindy Effect is descriptive or prescriptive. Nassim Taleb [argues](https://en.wikipedia.org/wiki/Lindy_effect) that the longer a non-perishable thing has survived, the longer it will survive. SQL has fifty-six years. TCP/IP has over forty. The Lindy Effect tells you what to bet on. It does not tell you what to build. Something has to be new before it can be old.
+Whether the Lindy Effect is descriptive or prescriptive. Nassim Taleb [argues](https://en.wikipedia.org/wiki/Lindy_effect) that the longer a non-perishable thing has survived, the longer it will survive. SQL’s predecessor [SEQUEL appeared in 1974](https://research.ibm.com/publications/sequel-a-struciured-english-query-language), fifty-two years ago. TCP/IP has over forty. The Lindy Effect tells you what to bet on. It does not tell you what to build. Something has to be new before it can be old.
 
-Whether any AI infrastructure being built today will be running in 2060. SQL will be. TCP/IP will be. Linux will be. The question for anyone building AI infrastructure right now is not whether GPT-4 will still be around. It will not. The question is whether anything you are building will outlast the model it was designed for.
+Which parts of today’s AI systems will still be running in 2060? My bet is that we’ll still need a way to trace a refund back to the customer who requested it.
 
 ---
 

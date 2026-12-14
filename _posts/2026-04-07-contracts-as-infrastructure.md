@@ -1,10 +1,12 @@
 ---
+last_modified_at: 2026-12-13
+correction: "I conflated container dimensions with corner fittings, overstated POSIX and Stripe compatibility, and incorrectly said model snapshots came after the API launch. Compatible AI endpoints already exist."
 layout: post
 title: "Contracts as Infrastructure"
 seo_title: "Contracts as Infrastructure: Data and API Contracts for AI"
 date: 2026-04-07
 category: "properties-series"
-description: "Standardized shipping containers cut loading costs by 97% and outlasted every ship built for them. Explicit data contracts will outlast AI models."
+description: "Container sizes changed. So did the ships. What had to stay compatible, and what can API designers learn from the answer?"
 series: "the-properties-that-survive"
 tags: [architecture, data, governance]
 image:
@@ -18,7 +20,7 @@ On April 26, 1956, a converted World War II tanker named the Ideal X sailed from
 
 Malcom McLean, the North Carolina trucking magnate behind the Ideal X, understood that the value was not in the container itself. It was in the system: containers, ships, trucks, and cranes all agreeing on the same dimensions and fittings. He [released his patents royalty-free](https://en.wikipedia.org/wiki/Malcom_McLean) to the International Organization for Standardization. He chose industry-wide adoption over proprietary control.
 
-[ISO 668](https://en.wikipedia.org/wiki/ISO_668), published in 1968, defined the contract: 20 feet by 8 feet by 8 feet 6 inches, with twist-lock corner fittings that enable stacking and intermodal transfer. Dimensional tolerance: one-quarter inch. Behind that contract, everything changed. Ships went from converted tankers to purpose-built container vessels. Cranes went from manual to automated. Ports were rebuilt. The entire global logistics infrastructure was replaced multiple times over. The contract has survived since 1968.
+The standards divided the job. [ISO 668](https://www.iso.org/standard/76912.html) covers container dimensions and ratings. [ISO 1161](https://www.iso.org/standard/86404.html) covers the fittings a crane grabs. ISO 668 has gone through several editions since 1968. The achievement was keeping equipment from different manufacturers working together as the standards evolved.
 
 The contract is the thing that survives. The implementations behind it are supposed to change.
 
@@ -28,9 +30,9 @@ The infrastructure that outlasts its era shares a structural property: a stable 
 
 [USB 1.0](https://en.wikipedia.org/wiki/USB) was released in 1996 by a consortium of seven companies (Compaq, DEC, IBM, Intel, Microsoft, NEC, and Nortel) to replace serial ports, parallel ports, PS/2 connectors, and game ports. The contract was the physical connector, the electrical signaling protocol, and the enumeration handshake. Behind that contract, data rates went from 1.5 Mbps to 80 Gbps: a 53,000x improvement. Power delivery went from 2.5W to 240W. The devices connected went from keyboards to external GPUs. The contract survived.
 
-[POSIX](https://en.wikipedia.org/wiki/POSIX) (named by Richard Stallman, standardized in 1988) says: if you write to these system calls, file operations, and shell behaviors, your code runs everywhere. The implementations behind it (the Linux kernel, Darwin/macOS, FreeBSD, Solaris) share almost no code. They are entirely different operating systems. Applications written to POSIX in 1990 still run on modern systems. The contract survived.
+POSIX gives applications a common set of operating system interfaces. Implementations can have a family resemblance. Apple’s [description of Darwin](https://developer.apple.com/library/archive/documentation/Darwin/Conceptual/KernelProgramming/Architecture/Architecture.html) documents its BSD heritage. A program using the shared interface needn’t know how many lines of kernel code the systems have in common.
 
-Stripe has maintained backward compatibility with every version of its API [since 2011](https://docs.stripe.com/api/versioning). Over 60 distinct API versions, each one backward-compatible. From the [Stripe blog](https://stripe.com/blog/api-versioning): "Like a connected power grid or water supply, an API should run without interruption for as long as possible." Fifteen years later, the contract holds.
+[Stripe pins an API version](https://docs.stripe.com/api/versioning) for requests that don’t specify one. [Upgrading](https://docs.stripe.com/upgrades) can involve breaking changes. The useful promise is that the merchant can test the change before switching over.
 
 The AWS S3 API, [launched in 2006](https://en.wikipedia.org/wiki/Amazon_S3), became so stable that competitors chose to implement it rather than fight it. Cloudflare R2, Backblaze B2, MinIO, and [over 40 S3-compatible providers](https://rclone.org/s3/) all speak S3. The contract is more valuable than any individual implementation behind it.
 
@@ -48,9 +50,9 @@ The interface between data producers and AI consumers is a contract: the schema,
 
 Unity's ad-targeting algorithm ingested corrupted data from a single client in 2022 and lost an estimated [$110 million in revenue](https://www.datachecks.io/post/unity-technologies-110m-ad-targeting-error). The data contract (expected schema, expected value ranges, expected semantic meaning) was not enforced at the boundary. Apple made App Tracking Transparency mandatory in iOS 14.5, unilaterally changing the de facto data contract between its platform and the advertising ecosystem. Meta reported a [$10 billion revenue impact](https://appleinsider.com/articles/22/02/03/facebook-rebuilding-ad-platform-due-to-app-tracking-transparency-data-laws) for 2022. In each case, the failure was at the contract boundary. Not in the algorithm. Not in the infrastructure. At the interface.
 
-LLM APIs are the [opposite of stable contracts](/blog/against-agentic-everything/). Model behaviors change between versions without notice. Prompts that worked last month fail after an update. Agent systems that chain multiple calls compound the instability: every link in the chain is a contract that might break silently.
+In a chain of model calls, the request can keep working while the response changes enough to break the next step. A tool that expects a date in one particular format needs a test for that format.
 
-OpenAI's model versioning illustrates the mechanism. Developers who built on `gpt-3.5-turbo` discovered that the model behind the endpoint changed without their applications changing: safety filtering, instruction-following behavior, and output formatting all shifting between updates. OpenAI introduced snapshot versions (`gpt-3.5-turbo-0301`, `gpt-3.5-turbo-0613`) because the unversioned endpoint had become unreliable for production use. But snapshot versions deprecate on rolling schedules, typically with 90 days notice. A contract that requires active maintenance to honor is not a contract. It is a truce.
+OpenAI [launched the alias and the snapshot together](https://openai.com/index/introducing-chatgpt-and-whisper-apis/) in March 2023. Developers could use `gpt-3.5-turbo` to follow a moving target or pin `gpt-3.5-turbo-0301`. Pinning bought a window to test an upgrade. The [deprecation schedule](https://platform.openai.com/docs/deprecations) put a limit on that window.
 
 This is why [data contracts](/blog/the-metadata-control-plane/) are not bureaucracy. They are the thing that separates infrastructure that survives from infrastructure that [constrains you for a decade](/blog/the-data-platform-decisions-that-haunt-you/).
 
@@ -62,11 +64,11 @@ The infrastructure that survives will look like schema registries done right: ex
 
 The shipping container did not standardize ships. It standardized the interface between ships, trucks, and cranes. The contract freed everything behind it to evolve independently. AI infrastructure needs the same: stable boundaries that let the components behind them change without breaking everything downstream.
 
-This is the problem [Tessera](/projects/tessera/) exists to solve. When I was running data pipelines at scale, the most expensive failures were always contract violations: someone upstream dropped a column, changed a type, or redefined what a field meant without telling anyone downstream. The pipeline did not crash. It produced wrong numbers, quietly, for days. Tessera makes schema relationships into dependency relationships — consumers register, producers see who depends on them, breaking changes require acknowledgment. It is not a clever system. It is the boring contract enforcement that shipping containers got right in 1968.
+This is the problem [Tessera](/projects/tessera/) exists to solve. When I was running data pipelines at scale, the most expensive failures were always contract violations: someone upstream dropped a column, changed a type, or redefined what a field meant without telling anyone downstream. The pipeline did not crash. It produced wrong numbers, quietly, for days. Tessera makes schema relationships into dependency relationships — consumers register, producers see who depends on them, breaking changes require acknowledgment.
 
-The S3 case suggests what this looks like in practice. Amazon did not design S3 to be a standard. It became one because it was stable enough that competitors found it cheaper to implement it than to fight it. Cloudflare R2, Backblaze B2, MinIO — none of them joined a standards body. They read the spec and shipped. The contract acquired gravity through demonstrated stability. That is the test for AI infrastructure contracts: not whether they are declared as standards, but whether they are stable enough that competitors implement them rather than fight them. So far, nothing in AI infrastructure has passed that test.
+One test of an interface is whether a competitor implements it. S3 passes that test. So does part of the OpenAI API. [vLLM serves compatible endpoints](https://docs.vllm.ai/en/v0.35.0/serving/online_serving/openai_compatible_server/) that let a client send familiar requests to a different model. Now run the same date test against both models. Wire compatibility buys you the chance to try the swap.
 
-## What I am still figuring out
+## What a stable interface might cost
 
 Whether contracts and innovation are in tension. Stable contracts enable independent evolution behind the interface, but they also constrain what the interface can express. The S3 API is stable, but it cannot express operations that were not imagined in 2006. At some point, the contract itself becomes the bottleneck. Knowing when to evolve a contract versus when to honor it is a judgment call that no framework resolves.
 
@@ -74,6 +76,6 @@ Whether AI systems can even have stable contracts. A traditional API contract sp
 
 ---
 
-On April 26, 1956, the Ideal X proved that standardizing the interface was worth more than optimizing the implementation. Behind ISO 668's dimensions, the entire global logistics industry rebuilt itself multiple times. The contract, unchanged since 1968, outlasted every ship, every crane, and every port it was designed for.
+A shipping company can replace a crane without asking every customer to replace their containers. That’s a useful ambition for a data team about to replace a model.
 
 [Ground truth](/blog/ground-truth-as-foundation/) establishes the foundation. [Provenance](/blog/the-provenance-imperative/) traces the chain. Contracts enforce the boundaries. The AI contracts that matter will outlast every model they were designed for.

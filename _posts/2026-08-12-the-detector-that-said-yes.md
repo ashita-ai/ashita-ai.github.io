@@ -1,10 +1,12 @@
 ---
 layout: post
+last_modified_at: 2026-12-13
+correction: "The 2% false-alarm rate applies to one class. The weighted projection used all negative classes. I also treated rater disagreement as a measured error rate against truth. The revised analysis separates those quantities."
 title: "The Detector That Said Yes to Everything"
 seo_title: "The Detector That Said Yes to Everything: LLM Judge Base Rates"
 date: 2026-08-12
 category: "architecture"
-description: "After months of tuning a conflict detector, blind labeling showed it was a constant function. Base rates, not prompt tweaks, expose broken judges."
+description: "I wrote 122 tests. My detector passed them all. Then I checked 2,711 alerts against blind model labels. Only 92 matched."
 tags: [evals, agents, review]
 image:
   path: /assets/images/og/blog-the-detector-that-said-yes.png
@@ -17,9 +19,9 @@ related_guides:
     prompt: "Update a prior with new observations and test how small samples distort rate estimates."
 ---
 
-In 1955, Paul Meehl and Albert Rosen [published a paper](https://meehl.umn.edu/sites/meehl.umn.edu/files/files/035antecedentprobability.pdf) about screening tests that look good and are not. Their example was an Army inventory meant to find the inductees who would wash out of basic training. It caught 55 percent of the men who did wash out and flagged 19 percent of the men who did not.
+The test suite said 100% precision and 100% recall. Then I hid the detector’s answers and had other agents label the decisions it had actually seen. Of 2,711 alerts, they agreed with 92.
 
-Set that against a population where 5 percent wash out. Per 10,000 inductees it flags 2,080 men and is right about 275 of them. Calling every recruit fine, with no test at all, is right 95 percent of the time. The test is right 80 percent. Their rule: a device has to beat the base rate to be worth running. Their second warning took me longer to earn — a test scored on the groups it was built from reports validity that is "spuriously high."
+I wrote the test suite.
 
 For months, I improved Akashi's conflict detector one false positive at a time. A review found a pattern it should not flag. I added a suppression rule or another sentence to the prompt. The test passed. The next review found a different pattern.
 
@@ -29,7 +31,7 @@ So I stopped tuning and blind-labelled all 2,772 scored pairs. Dozens of languag
 
 A model grading a model is a fair objection. My answer is blinding, plus an independent re-rate of 200 pairs that agreed at kappa 0.766 on contradiction versus everything else. That does not make the labels ground truth. It makes them the first ones I did not write myself.
 
-## The detector was a constant function
+## The classifier that almost always said yes
 
 [Akashi](/projects/akashi/) records agents' decisions. Conflict detection is meant to find two current decisions that cannot both be true. That is what makes the record more than a log.
 
@@ -37,7 +39,7 @@ The blind labels found 93 contradictions in the 2,772 pairs. More than a fifth w
 
 <figure style="margin: 2.5rem 0; text-align: center;">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 312" width="100%" role="img" aria-label="Horizontal bar chart of blind labels over 2,772 candidate pairs: 72.8 percent related but not contradicting, 22.6 percent supersession, 3.35 percent contradiction, 1.3 percent unrelated" style="font-family: Inter, sans-serif;">
-  <text x="20" y="26" font-size="15" font-weight="600" fill="#1a1a1a">93 real contradictions in 2,772 pairs</text>
+  <text x="20" y="26" font-size="15" font-weight="600" fill="#1a1a1a">93 labeled contradictions in 2,772 pairs</text>
   <line x1="210" y1="48" x2="210" y2="282" stroke="#ddd" stroke-width="1"/>
   <text x="210" y="298" font-size="11" fill="#666" text-anchor="middle">0%</text>
   <line x1="305" y1="48" x2="305" y2="282" stroke="#ddd" stroke-width="1"/>
@@ -61,10 +63,10 @@ The blind labels found 93 contradictions in the 2,772 pairs. More than a fifth w
   <rect x="210" y="246" width="4.8" height="30" fill="#2c4a6e" opacity="0.35"/>
   <text x="225" y="266" font-size="12" fill="#444">1.3%  (35)</text>
 </svg>
-<figcaption style="font-size: 0.85rem; color: #666; max-width: 560px; margin: 0.4rem auto 0; text-align: left;">Blind four-way labels over all 2,772 scored pairs, each rated from the decision texts alone. The detector had called 97.8% of them contradictions.</figcaption>
+<figcaption style="font-size: 0.85rem; color: #666; max-width: 560px; margin: 0.4rem auto 0; text-align: left;">Blind four-way labels over all 2,772 scored pairs, each rated without seeing the detector’s verdict. The detector had called 97.8% of them contradictions.</figcaption>
 </figure>
 
-The shipped detector said "contradiction" for 97.8 percent of the pairs it scored. Yes, 2,711 times. Ninety-two of those were right. It found supersession 61 times where the blind labels found 627.
+The shipped detector said "contradiction" for 97.8 percent of the pairs it scored. Yes, 2,711 times. Ninety-two matched the blind labels. It found supersession 61 times where the blind labels found 627.
 
 This was not a weak or miscalibrated classifier. It was nearly a constant function.
 
@@ -72,11 +74,13 @@ The old evaluation suite had 122 handwritten pairs and reported 1.000 precision 
 
 The blind corpus could. That is the difference between a test set and a measurement.
 
-It graded me too. Bulk dismissals were 97.5 percent correct; of conflicts I read and resolved with a declared winner, 11 percent were real. [An alarm over budget](/blog/the-alarm-budget/) degrades the judgments that remain. A detector that cries wolf poisons the record needed to fix it.
+It graded me too. Bulk dismissals were 97.5 percent correct; of conflicts I read and resolved with a declared winner, 11 percent matched the contradiction label. [An alarm over budget](/blog/the-alarm-budget/) degrades the judgments that remain. A detector that cries wolf poisons the record needed to fix it.
+
+*December 2026 update.* [Akashi now tracks extracted bindings and checks recent decisions while the index catches up](https://github.com/ashita-ai/akashi/pull/776). The August numbers describe the old pipeline.
 
 ## The base rate changed the question
 
-The failure was not only the prompt. It was what I had optimized for. At prevalence p, sensitivity s, and majority-class false-positive rate f:
+The failure was not only the prompt. It was what I had optimized for. At prevalence p, sensitivity s, and false-positive rate across all negatives f:
 
 ```
 precision = p·s / ( p·s + (1−p)·f )
@@ -105,12 +109,12 @@ precision = p·s / ( p·s + (1−p)·f )
   <text x="598" y="238" font-size="11.5" fill="#2c4a6e" opacity="0.6">recall 50%</text>
   <polyline points="78.7,48.7 87.3,56.8 96.0,64.4 104.7,71.5 113.3,78.1 122.0,84.4 130.7,90.3 139.3,95.9 148.0,101.2 156.7,106.2 165.3,110.9 174.0,115.4 182.7,119.7 191.3,123.8 200.0,127.7 208.7,131.4 217.3,134.9 226.0,138.3 234.7,141.6 243.3,144.7 252.0,147.6 260.7,150.5 269.3,153.3 278.0,155.9 286.7,158.4 295.3,160.9 304.0,163.2 312.7,165.5 321.3,167.7 330.0,169.8 338.7,171.9 347.3,173.8 356.0,175.8 364.7,177.6 373.3,179.4 382.0,181.1 390.7,182.8 399.3,184.4 408.0,186.0 416.7,187.6 425.3,189.0 434.0,190.5 442.7,191.9 451.3,193.3 460.0,194.6 468.7,195.9 477.3,197.1 486.0,198.4 494.7,199.6 503.3,200.7 512.0,201.9 520.7,203.0 529.3,204.0 538.0,205.1 546.7,206.1 555.3,207.1 564.0,208.1 572.7,209.1 581.3,210.0 590.0,210.9" fill="none" stroke="#2c4a6e" stroke-width="2" opacity="1.0"/>
   <text x="598" y="215" font-size="11.5" fill="#2c4a6e" opacity="1.0">recall 80%</text>
-  <text x="330" y="334" font-size="11.5" fill="#666" text-anchor="middle">false-positive rate on the majority class</text>
+  <text x="330" y="334" font-size="11.5" fill="#666" text-anchor="middle">false-positive rate across all negatives</text>
 </svg>
-<figcaption style="font-size: 0.85rem; color: #666; max-width: 560px; margin: 0.4rem auto 0; text-align: left;">Precision against majority-class false-positive rate at the corpus base rate of 3.35%. The recall lines barely separate; the x-axis decides.</figcaption>
+<figcaption style="font-size: 0.85rem; color: #666; max-width: 560px; margin: 0.4rem auto 0; text-align: left;">Precision against false-positive rate across all negatives at the corpus base rate of 3.35%. Each line holds recall fixed.</figcaption>
 </figure>
 
-False positives decide whether the queue is usable: raising recall from 30 to 80 percent gains about 23 precision points; halving false-positive rate from 2 to 1 percent gains 17. This is Meehl's induction station with my name on the cutting score.
+At 50% recall, halving the false-positive rate from 2% to 1% moves precision from about 46% to 63%. The majority can swamp a useful test. [Meehl and Rosen illustrated this in 1955](https://meehl.umn.edu/sites/meehl.umn.edu/files/files/035antecedentprobability.pdf) with a screen for Army recruits.
 
 The scorer has features of its own. `significance` weights a decision's consequence; `topic_similarity` is the embedding overlap that nominates pairs. Against the blind labels they score 0.60 and 0.62 AUC, on intervals about twelve points wide. `outcome_divergence` scores 0.43, which means it points the wrong way. The strongest predictor is `temporal_decay`, a staleness weight, at 0.73. These can be a recall funnel, not the decision.
 
@@ -128,7 +132,7 @@ Judge capability mattered more than either rewrite. On the same procedure and th
 
 <figure style="margin: 2.5rem 0; text-align: center;">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 314" width="100%" role="img" aria-label="Bar chart of corpus-projected precision by judge model: gpt-4o-mini 8.1 percent, gpt-4o 26.9 percent, gpt-4.1 28.7 percent, gpt-5 41.5 percent" style="font-family: Inter, sans-serif;">
-  <text x="20" y="26" font-size="15" font-weight="600" fill="#1a1a1a">Same prompt, same corpus. Only the judge changed.</text>
+  <text x="20" y="26" font-size="15" font-weight="600" fill="#1a1a1a">Estimated precision by judge in the August experiment</text>
   <line x1="70" y1="256" x2="590" y2="256" stroke="#1a1a1a" stroke-width="1"/>
   <text x="60" y="260" font-size="11" fill="#666" text-anchor="end">0%</text>
   <line x1="70" y1="172" x2="590" y2="172" stroke="#ddd" stroke-width="1"/>
@@ -149,58 +153,52 @@ Judge capability mattered more than either rewrite. On the same procedure and th
   <text x="519" y="276" font-size="12" fill="#444" text-anchor="middle">gpt-5</text>
   <text x="60" y="300" font-size="11.5" fill="#666">corpus-projected precision</text>
 </svg>
-<figcaption style="font-size: 0.85rem; color: #666; max-width: 560px; margin: 0.4rem auto 0; text-align: left;">Corpus-projected precision on the same blind 200-pair gold set and ordered procedure. Only the judge model changed.</figcaption>
+<figcaption style="font-size: 0.85rem; color: #666; max-width: 560px; margin: 0.4rem auto 0; text-align: left;">Historical projections using blind labels and the ordered procedure. The selected model also had a follow-up sample of 300 negatives from the largest class. These estimates have different sampling uncertainty.</figcaption>
 </figure>
 
 For a few hours I believed that number was 65.2. The first estimate came from a 47-pair sample the judge got entirely right. Zero of 47 cannot distinguish 65 percent precision from 19. A 300-pair remeasure found six false positives, and the estimate fell to 41.5. The same arithmetic that convicted the old detector almost flattered the new one.
 
-What survived is still a projection: 41.5 percent precision at 50.5 percent recall, a queue of about 113 where the old detector flagged 2,711. It still has to earn those numbers live.
+The [August experiment record](https://github.com/ashita-ai/akashi/blob/main/adrs/ADR-017-conflict-detection-operating-point.md) reports a projection of 41.5% precision at 50.5% recall, about 113 alerts. Here’s the detail I originally left out. Six of 300 (2%) measured false alarms **within the largest negative class**, related decisions. The record gives 2.44% across all negative classes after weighting, including supersessions and unrelated pairs.
+
+Apply that rounded overall rate to 2,679 negatives and 50.5% recall to 93 positives. You get about 65 false alarms and 47 hits, or 41.8% precision. I can’t recover the exact 41.5% from those figures. Treat it as a historical estimate of roughly four in ten. The replacement judge’s per-pair verdicts are absent from the release.
 
 ## Some conflicts should not be judged
 
 Twenty-seven percent of the 93 contradictions were two decisions setting the same named parameter to different values. `conflict_llm_timeout = 15s` and `conflict_llm_timeout = 120s` do not need a language model. They need a join.
 
-Bindings are first-class data now. Two current decisions that bind the same parameter to different values make a conflict by lookup. No prompt, no threshold, no false-positive rate.
+Bindings are first-class data now. Two current decisions that bind the same parameter to different values make a conflict by lookup. The lookup is exact given the same scope and two current bindings. Get scope or expiry wrong and it can still raise a false alarm.
 
 That covers only contradictions whose structure already exists. Four attempts to recover it from prose failed; 59 percent of contradictions never name the artifact they affect. Preserve structure where it exists.
 
-## What is live now
+## The August cutover
 
-Production now runs `gpt-5` over a 30-day window and keeps a deterministic 5 percent sample of structurally suppressed pairs outside the conflict queue.
+The August experiment used `gpt-5`. I also set a 30-day window and kept a deterministic 5 percent sample of suppressed pairs outside the conflict queue. The model in the experiment and the default model in a deployment can differ.
 
 The first cutover inherited the 15-second timeout, so 159 of 200 `gpt-5` calls timed out. A timeout skips the candidate, silently lowering detections and imitating precision. `conflict_llm_timeout = 15s` against `120s` was the bug.
 
-The sample creates no operator work and cannot block a conflict. It creates rows for the next blind label. The rater will see the decisions, not the rule that suppressed them. That is how a suppression becomes a measurable claim instead of an accumulated hunch.
+The sample doesn’t interrupt an operator. It creates rows for the next blind review, where the rater sees the decisions without knowing which rule suppressed them.
 
 ## The data
 
-[The published data](/assets/data/conflict-detection/) reproduces the corpus counts, detector outcomes and feature AUCs. `conflict-labels.csv` has all 2,772 labels and no text. On December 13, 2026 I withdrew the text of 192 real pairs pending a review of publication permissions. `teaching-set.jsonl` has 60 authored examples across ten failure modes. The label-noise correction in the next section needs nothing beyond that first file, which supplies the base rate; the two re-rate constants are quoted there.
+[The published data](/assets/data/conflict-detection/) reproduces the original counts, detector outcomes and feature AUCs. The CSV includes 2,772 pairs without text. On December 13, 2026 I withdrew the text of 192 real pairs pending a review of publication permissions. The teaching set has 60 authored examples.
 
 The release does not include triage history, decision dates, or text for the whole corpus. Everything past the corpus counts rests on my measurement alone: the triage split, the binding-collision share, the no-artifact figure, the dispute count, and every number from the judge experiment.
 
-## The labels cannot carry the decimal point
+## How much do I trust the labels?
 
-The re-rate that produced kappa 0.766 produced two numbers I did not look at hard enough. The second rater found 81.7 percent of the contradictions the first one found, and called 5.7 percent of the non-contradictions contradictions. The corpus says contradictions are 3.35 percent of pairs. The false alarm rate of the instrument is larger than the thing the instrument is measuring.
+On a second pass over 200 pairs, the second rater also called 81.7% of the first rater’s positives contradictions. It called 5.7% of the first rater’s negatives contradictions too. That’s disagreement. Neither rater had an answer key.
 
-There is a standard correction for a noisy screen, Rogan-Gladen. For an observed positive rate p, a sensitivity Se and a specificity Sp, the corrected prevalence is (p + Sp − 1) / (Se + Sp − 1). Specificity is one minus the 5.7 percent false flag rate, so Sp is 0.943 and Se is 0.817. The numerator is 0.0335 + 0.943 − 1 = −0.0235. The corrected base rate is −3.1 percent.
+I originally plugged those rates into the [Rogan–Gladen correction](https://pmc.ncbi.nlm.nih.gov/articles/PMC12303856/) as though I knew the sensitivity and specificity of the first pass. As a hypothetical, (0.0335 − 0.057) / (0.817 − 0.057) gives −3.1%. That impossible answer tells me the assumptions don’t fit the observed rate. It sets no bound on the true prevalence. A pair of models could agree on the same mistake.
 
-A negative prevalence is not a finding that there are no contradictions. It is the arithmetic refusing to answer: the observed rate is lower than this labeller's own false alarms would produce on a corpus that contained none, so the protocol cannot resolve a rate this low. For any positive answer the false flag rate has to sit below the base rate itself, below 3.35 percent. Mine is 5.7.
+I would send all 93 positives and a random sample of 387 negatives to human reviewers, hide the detector and model labels, adjudicate disagreements, then weight the strata back to the corpus. Until then I can tell you where the models agreed. I can’t tell you how much of the projected gain survives human review.
 
-Move that one input. At a 3.35 percent false flag rate the corrected base rate is zero. At 2 percent it is 1.7. At 1 percent it is 2.9. At zero it is 4.1. The true rate is somewhere in that spread and these labels cannot say where.
-
-This does not retract the detector going from 3.4 percent precision to a projected 41.5. Nothing here touches the size or the direction of that move. It also rests on constants I did not publish per pair, so treat 0.817 and 0.943 as sensitivity inputs rather than measurements you can check.
-
-What it retracts is the decimal point. Every number downstream of the base rate inherits its uncertainty, including whether the queue is worth running. At the shipped operating point, 50.5 percent recall against a 2 percent false-positive rate, a missed contradiction has to cost 1.14 times a false alarm if the true prevalence is 3.35 percent, close to the 1.4 I quote below. At 2 percent it is 1.94 times. At 1 percent it is 3.92. That answer is a band, not a number.
-
-The fix is human labels on a calibration subset, weighted hard toward the boring class, because specificity on the majority is the arm that sets the interval. Not sampled in proportion, though. Thirteen positives would put a 38 point interval on sensitivity and settle nothing, so all 93 contradictions get labelled and the sample is spent on the negatives. That is 480 labels, and I have not done it yet. The labels contradicted the detector. Now they contradict themselves.
-
-## What I am still figuring out
+## What the queue costs
 
 **How much the funnel misses.** Top-twenty retrieval leaves 33,151 pairs above the similarity floor unscored. Two of 200 blind labels were contradictions, projecting roughly 332 unseen conflicts against 93 found: funnel recall near 22 percent, interval 7 to 70. Direction, not a settled number.
 
 The structural rules suppress about 56 percent of candidate pairs before any judge. The first 116-pair sample found zero contradictions: an upper bound near 2.6 percent, not proof of zero.
 
-**Whether 41.5 percent is worth running.** Against not running the detector, a missed contradiction must cost at least 1.4 times a false alarm for the single-judge point to win. That is not a comparison with the cascade. The measured cascade reaches 74.2 percent precision at 38.7 percent recall, but I have not built it or measured the attention cost that decides the trade-off.
+**Whether the judge earns its queue.** Against sending no alerts, the projected 65 false alarms for 47 hits imply a break-even miss cost around 1.4 times the cost of a false alarm, assuming each hit prevents a miss. The 1.14 ratio I gave earlier came from applying the single-class 2% rate to all negatives. That hypothetical gives 46.7% precision and about 101 alerts. It understates the review burden. Neither calculation prices the time spent reading the true positives.
 
 **Whether the pair is the right unit.** Everything above scores two decisions against each other. [Work on consistency checking with noisy LLM oracles](https://arxiv.org/abs/2601.13600) shows pairwise checks cannot certify a whole set: three decisions can be compatible in every pair and impossible together. The paper offers an adaptive search for a minimal inconsistent subset at polynomial cost. Nothing I run today would see the problem.
 
@@ -208,6 +206,6 @@ The structural rules suppress about 56 percent of candidate pairs before any jud
 
 ---
 
-The old process had a test after every change, so it could reliably tell me each change matched the last thing I had noticed. The current one claims less: corpus measured, operating point projected, filters observable, live results still to come.
+The old process had a test after every change, so it could reliably tell me each change matched the last thing I had noticed. The August experiment measured the original detector and projected a replacement. The two columns belong on different sides of the page.
 
 I wrote in June that [a confidence number becomes a signal only when something keeps score](/blog/confidence-is-not-a-signal/). This is what keeps score. It is not a victory graph. It is a measurement that has already contradicted me twice: about the old detector, and about my first estimate of the new one. An instrument that can contradict me is worth more than either number it produced.

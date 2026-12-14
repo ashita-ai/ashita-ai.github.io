@@ -1,10 +1,12 @@
 ---
 layout: post
+last_modified_at: 2026-12-13
+correction: "I said Wendy’s spent a year in one store. It reported four by December 2023. I removed that timeline and separated intervention rates from order accuracy."
 title: "When AI Actually Works"
 seo_title: "When AI Actually Works: Production Rollout Patterns"
 date: 2026-02-02
 category: "architecture"
-description: "Wendy's spent a year in one store before scaling; McDonald's rushed to 100 and shut down. Production AI holds up on shadow traffic, narrow scope, and rollback."
+description: "An order can reach the kitchen without help and still be wrong. How to test a model on real traffic and give the crew a way back."
 tags: [production, architecture, evals]
 image:
   path: /assets/images/og/blog-when-ai-actually-works.png
@@ -13,76 +15,38 @@ image:
   alt: "When AI Actually Works"
 ---
 
-Wendy's launched their AI drive-thru in a single Columbus, Ohio restaurant in June 2023. They spent a year in that one location before expanding to four stores. Another year to reach 36. They had people camped in the dining room for thousands of hours, talking to crews and customers. By 2025, they were [planning 500 locations](https://www.restaurantdive.com/news/wendys-deploy-digital-menu-boards-drive-thru-ai-500-restaurants-2025/746977/).
+A drive-through customer asks for a burger without onions. The ordering system sends a burger with onions to the kitchen. Nobody intervenes.
 
-McDonald's took a different path. They deployed their IBM partnership to [over 100 restaurants](https://www.restaurantbusinessonline.com/technology/mcdonalds-ending-its-drive-thru-ai-test) in two years. Viral videos showed the system adding bacon to ice cream and ordering nine sweet teas instead of one. In June 2024, they shut it down entirely.
+Did the system handle the order on its own? Yes. Did the customer get what they wanted?
 
-Same technology category. Same industry. Same use case. Opposite outcomes.
+[Wendy’s described its pilot metric](https://www.wendys.com/blog/drive-thru-innovation-wendys-freshai) as the share of orders handled without staff intervention. It reported 86% and four company restaurants in December 2023. My onion example is hypothetical. It’s the smallest example I can think of where the measure and the outcome come apart.
 
-The pattern in every AI success is the same: narrow scope, human oversight, automatic rollback, and the patience to learn in production rather than the lab.
+In [The AI Pilot Graveyard](/blog/the-ai-pilot-graveyard/) I asked which decision the pilot should change. This is the engineering half. What do you have to instrument before you can make it?
 
-## Shadow deployment
+## Let the model take the order twice
 
-Uber [runs shadow testing](https://www.uber.com/blog/raising-the-bar-on-ml-model-deployment-safety/) on 75% of critical online use cases, with plans to reach 100%. New models process real traffic alongside production models, but only the current model's predictions reach users. Auto-rollback reverts to the last known good version if error rates, latency, or CPU utilization breach thresholds.
+Imagine keeping the person on the headset and sending the same audio to a candidate model, subject to the store’s privacy rules. Only the person can send an order to the kitchen. Compare the two tickets.
 
-Netflix [compares 1,000+ metrics](https://netflixtechblog.com/deploying-the-netflix-api-79b6176cc3f0) between baseline and canary code, generating a confidence score that indicates how likely the canary is to succeed in production. Their deployment strategy: 1% of traffic, then 5%, then 25%, over 14 hours. Before they built this infrastructure, going from project start to deployment took four months. Now the [median is seven days](https://valohai.com/blog/building-machine-learning-infrastructure-at-netflix/).
+Start with the boring differences. Does the order of the line items matter? Is a combo equivalent to the same items bought separately? Which ticket includes a correction the customer made at the window? Save the original sequence of events or you’re going to spend a long afternoon debugging perfectly reasonable changes of mind.
 
-Stripe's fraud detection [assesses over 1,000 characteristics](https://stripe.com/guides/primer-on-machine-learning-for-fraud-protection) per transaction and makes a decision in under 100 milliseconds. Out of billions of legitimate payments, Radar incorrectly blocks just 0.1%. Their feature freshness runs at [150ms p99](https://stripe.com/blog/shepherd-how-stripe-adapted-chronon-to-scale-ml-feature-development), nearly real-time response to changing fraud patterns.
+[Uber describes a production version of shadow testing](https://www.uber.com/blog/raising-the-bar-on-ml-model-deployment-safety/) for online models. The point of a shadow is that a candidate can get a decision wrong without owning the consequence. It also has a blind spot. It can’t tell me whether the customer will interrupt a synthetic voice or whether a crew member will catch a mistake in time.
 
-These companies did not build better models. They built better deployment infrastructure. The model is not the product. The system that validates, monitors, and rolls back the model is the product.
+## Hand over one shift
 
-## Narrow scope
+A small live trial can answer the question the recording missed. I’d keep three counts with different denominators.
 
-The AI implementations that work are not general-purpose. They are narrow, bounded, and boring.
+| Question | Measure |
+| --- | --- |
+| How much help did the model need? | Crew takeovers per attempted automated order |
+| What escaped the handoff? | Incorrect tickets among independently checked completed orders |
+| Where did the work go? | Crew minutes across the whole shift, including remakes and support |
 
-H&M's customer support chatbot handles [order tracking, return policies, and sizing assistance](https://www.vktr.com/ai-disruption/5-ai-case-studies-in-customer-service-and-support/), repetitive queries that overwhelmed their human team. Response time dropped from minutes to seconds. Operational costs fell by an estimated 30%. Available 24/7 in over 30 languages.
+Sample some apparently uneventful orders. If the only labels come from the people who hit the takeover button, you can make the error count go down by moving that button.
 
-Mavi, a Turkish retailer, [boosted revenue 9.6%](https://www.invent.ai/case-study/mavi-case-study-how-invent-ai-inventory-optimization-solutions-helped-increase-revenue-by-9.6) with AI-powered inventory optimization across 439 stores. Amazon and Walmart report significant improvements from predictive inventory systems, though the specific figures are difficult to verify independently.
+## A way back that the crew has tried
 
-IT ticketing systems see [40–60% ticket deflection](https://www.moveworks.com/us/en/resources/blog/helpdesk-ticketing-system-ai-automation) within 90 days and 25–40% faster resolution for escalated cases. The key insight: 60–70% of inbound volume is repetitive, low-complexity work that does not require human judgment. Those are the ideal candidates for automation. Not the complex cases, not the edge cases. The boring repetitive volume.
+Imagine turning off the model during the lunch rush. Who gets the half-finished ticket? Does the headset come back immediately? Can the person see which items the customer already confirmed? Is anything already on its way to the kitchen?
 
-The scope determines the outcome. Broad, autonomous, general-purpose deployments fail. Narrow, supervised, specific deployments work.
+I’d rehearse that transition with an order in flight before I measured a single percentage point of improvement. Moving traffic to the previous version is easy compared with recovering the state of a conversation.
 
-## Human in the loop
-
-A Harvard and BCG [study on consultants](https://mitsloan.mit.edu/ideas-made-to-matter/how-generative-ai-can-boost-highly-skilled-workers-productivity) using AI found a 40% productivity increase when AI was used within its capability boundary. When used outside that boundary, performance dropped by 19 percentage points.
-
-The researchers identified two working styles: "centaurs" who divided tasks between AI and themselves, and "cyborgs" who fully integrated their workflow with AI. Both patterns succeeded when the human understood where the AI's competence ended.
-
-The lesson is not that AI needs babysitting. The lesson is that humans and AI have complementary failure modes. AI fails on edge cases, novel situations, and context that was not in the training data. Humans fail on attention, consistency, and volume. The combination catches what either would miss alone.
-
-## Automatic rollback
-
-The companies that avoid disaster are the ones that built the kill switch before they built the model.
-
-Uber's auto-rollback [fires on three signals](https://www.uber.com/blog/raising-the-bar-on-ml-model-deployment-safety/): error rates, latency, or resource utilization breaching thresholds. No human approval required. The system reverts to the last known good version automatically.
-
-Industrial AI implementations now require [mapped failure modes, tabletop rollback tests within 90 days, and emergency stops independent of the AI](https://xmpro.com/the-top-10-challenges-preventing-industrial-ai-at-scale-and-exactly-how-to-beat-them/). The kill switch is not optional. It is the prerequisite.
-
-A rollback is not a dashboard someone checks. It is a trigger that fires before the damage compounds.
-
-## What the 6% do differently
-
-McKinsey [found](https://www.mckinsey.com/capabilities/quantumblack/our-insights/the-state-of-ai) that 88% of organizations now use AI in at least one business function. Only 6% qualify as "high performers" achieving significant profit impact. The gap is not technology.
-
-High performers are [three times more likely](https://www.mckinsey.com/capabilities/quantumblack/our-insights/the-state-of-ai) to redesign workflows rather than just adding AI to existing processes. 55% fundamentally redesigned individual workflows, compared to 20% of other companies.
-
-The MIT NANDA research [found](https://fortune.com/2025/08/18/mit-report-95-percent-generative-ai-pilots-at-companies-failing-cfo/) that purchasing AI tools from specialized vendors succeeds 67% of the time, while internal builds succeed only one-third as often. The successful companies treated vendors like business service providers rather than software suppliers: deep customization, outcome-based evaluation, co-evolutionary development.
-
-A [Capital One survey](https://www.capitalone.com/tech/ai/ai-readiness-survey/) of nearly 4,000 business leaders found that 73% identified data quality and completeness as a top barrier to AI success, ranking it alongside data security and above model accuracy, computing costs, and talent shortages.
-
-BCG's [10-20-70 principle](https://www.bcg.com/publications/2025/closing-the-ai-impact-gap) summarizes it: 10% algorithms, 20% data and technology, 70% people, processes, and cultural transformation. A [RAND report](https://www.rand.org/pubs/research_reports/RRA2680-1.html) found that AI projects fail at twice the rate of other IT projects, with root causes spanning miscommunication, data issues, infrastructure problems, and unrealistic expectations.
-
-## What I am still figuring out
-
-The Wendy's-vs-McDonald's comparison is clean, but the sample size is small. Two companies is not a pattern. The rollout speed seems to matter: Wendy's spent a year in one location, McDonald's scaled to 100. But there could be confounding factors: different vendor partnerships, different menu complexity, different customer bases.
-
-The 67% vendor success rate versus 33% internal build rate is striking, but the causation is unclear. Do vendors succeed because they have better technology, because they bring operational discipline, or because buying a product is a forcing function that prevents scope creep?
-
-The narrow-scope pattern is consistent, but the boundary is not obvious. How narrow is narrow enough? Customer service chatbots succeed. General-purpose assistants fail. Somewhere between is a line, and I do not have a principled way to find it.
-
----
-
-Wendy's and McDonald's used the same technology for the same use case in the same industry. Wendy's spent a year building the ability to learn in production. McDonald's spent two years building the ability to deploy at scale.
-
-Deployment without learning scales the mistakes. Learning without deployment wastes the insight. Wendy's got the order right.
+[McDonald’s and IBM](https://newsroom.ibm.com/Joint-Statement-from-McDonalds-and-IBM) ran a different system. [The end of that test](https://www.cnbc.com/2024/06/17/mcdonalds-to-end-ibm-ai-drive-thru-test.html) tells me very little about how fast Wendy’s should have expanded. A log of the last thirty seconds before a crew member took over would tell me quite a bit.

@@ -3,7 +3,8 @@ title: Engram
 layout: project
 logo: /assets/images/engram.jpg
 github: https://github.com/ashita-ai/engram
-description: AI memory that preserves ground truth. Because most memory systems hallucinate more than the models they serve.
+description: A memory store for AI agents that keeps source material alongside summaries.
+archived: true
 listed: false
 image:
   path: /assets/images/og/project-engram.png
@@ -12,11 +13,9 @@ image:
   alt: "Engram open source project"
 ---
 
-Memory is strange.
+*December 2026 update. I archived [the Engram repository](https://github.com/ashita-ai/engram). This page describes the original release.*
 
-AI memory systems have an accuracy crisis. Recent benchmarks show answer accuracies below 56%, with hallucination and omission rates remaining high. Most systems use LLM extraction on every message, compounding errors until the original truth is lost. [RAG is not the answer](/blog/the-rag-trap/) when your memory layer is the problem.
-
-Engram takes a different approach: memory you can trust.
+A summary can turn “I might move in March” into “I moved in March.” Engram kept the original conversation so you could check where a claim came from. The [launch essay](/blog/introducing-engram/) describes the tradeoff.
 
 ## What it does
 
@@ -41,7 +40,3 @@ Six memory types, each with different confidence and decay characteristics:
 ## The philosophy
 
 Ground truth is sacred. Every derived memory points back to source episodes. If extraction makes a mistake, re-derive from the original. Forgetting is a feature: memories decay over time, keeping the store relevant.
-
-## Status
-
-Engram is in pre-alpha. Built on Pydantic AI with durable execution (DBOS/Temporal) and Qdrant for vector storage.

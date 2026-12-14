@@ -5,7 +5,7 @@ Uses local Headless Google Chrome over CDP with Inter + JetBrains Mono fonts,
 then optimizes PNGs with Pillow for fast crawler loads (~20-45 KB each).
 
 Usage:
-    python3 scripts/generate_og_images.py
+    python3 scripts/generate_og_images.py [blog-example.png ...]
 """
 
 import base64
@@ -60,7 +60,7 @@ def load_logo_data_uri():
 
 
 def parse_btn_hub():
-    """Parse all 31 By the Numbers cards (color, tag, title, desc, 3 stats) from hub."""
+    """Parse all By the Numbers cards (color, tag, title, desc, 3 stats) from hub."""
     hub_html = (ROOT / "by-the-numbers" / "index.html").read_text(encoding="utf-8")
     cards = []
     pattern = re.compile(
@@ -104,7 +104,10 @@ def parse_posts():
         if not m:
             continue
         fm = yaml.safe_load(m.group(1))
-        if fm.get("image"):
+        image = fm.get("image")
+        if isinstance(image, dict):
+            image = image.get("path")
+        if image and image != f"/assets/images/og/blog-{slug}.png":
             continue  # Preserve bespoke photography images already configured
         posts.append(
             {
@@ -129,6 +132,8 @@ def parse_projects():
         if not m:
             continue
         fm = yaml.safe_load(m.group(1))
+        if fm.get("archived"):
+            fm["description"] = "Archived. " + fm["description"]
         projects.append(
             {
                 "slug": slug,
@@ -449,8 +454,8 @@ def main():
             paper_card_html(
                 "Ashita AI",
                 "ashita.ai",
-                "Data systems that survive contact with production.",
-                f"Engineering essays on AI agents, databases, reliability, and {len(btn_cards)} interactive By the Numbers field guides.",
+                "When agents do the work, what still needs human judgment?",
+                "Essays and interactive guides by Evan Volgas.",
                 "ashita.ai",
                 "#2C4A6E",
                 logo_uri,
@@ -462,7 +467,7 @@ def main():
             "blog.png",
             paper_card_html(
                 "Writing",
-                f"{len(posts) + 2} Essays",
+                "Engineering Essays",
                 "Ashita AI Blog",
                 "Notes on AI agents, database branching, comprehension debt, and building systems that hold up in production.",
                 "ashita.ai/blog/",
@@ -476,9 +481,9 @@ def main():
             "projects.png",
             paper_card_html(
                 "Open Source",
-                f"{len(projects)} Projects",
-                "Tools for hard agent & data problems.",
-                "Open source coordination, memory, routing, and provenance primitives built for production agent systems.",
+                "Akashi & Tessera",
+                "Open source projects",
+                "Akashi records decisions made by agents. Tessera maps service dependencies and checks proposed changes against contracts.",
                 "ashita.ai/projects/",
                 "#006D73",
                 logo_uri,
@@ -541,6 +546,13 @@ def main():
                 ),
             )
         )
+
+    if sys.argv[1:]:
+        requested = set(sys.argv[1:])
+        jobs = [(name, page) for name, page in jobs if name in requested]
+        unknown = requested.difference(name for name, _ in jobs)
+        if unknown:
+            raise SystemExit(f"Unknown image names: {sorted(unknown)}")
 
     print(f"Rendering {len(jobs)} OG preview cards (1200x630) via Headless Chrome...")
 

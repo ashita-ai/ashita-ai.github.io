@@ -268,16 +268,14 @@ aside.sidebar p:last-child{margin-bottom:0}
 <body>
 <a class="skip-link" href="#main-content">Skip to content</a>
 <header class="gutter"><nav class="site-nav" aria-label="Primary">
-  <a href="/" style="border:none"><img src="/assets/images/ashita.jpg" alt="Ashita AI"></a>
+  <a href="/" style="border:none"><img src="/assets/images/ashita-mark.png" alt="Ashita AI"></a>
   <ul>
-    <li><a href="/">Home</a></li>
-    <li><a href="/blog/">Blog</a></li>
+    <li><a href="/blog/">Essays</a></li>
     <li><a href="/topics/">Topics</a></li>
     <li><a href="/by-the-numbers/">By the Numbers</a></li>
     <li><a href="/projects/">Projects</a></li>
     <li><a href="/search/">Search</a></li>
     <li><a href="/about/">About</a></li>
-    <li><a href="/contact/">Contact</a></li>
     <li class="nav-prefs-item"><button type="button" class="prefs-toggle" id="reading-prefs-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="reading-prefs-panel" aria-label="Reading and display preferences">Aa</button></li>
   </ul>
 </nav></header>
@@ -294,7 +292,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <p class="deck"><a href="#try-entropy">Change the four probabilities</a> and watch the average information per record. Claude Shannon’s 1948 work gives us a lower bound on how many bits a lossless code needs on average.</p>
 </div>
 <div class="stats">
-<div><b>~1.3 bits/letter</b><span>Upper bound Shannon estimated for printed English over 100-letter context (0.6 to 1.3 bits/letter); plain ASCII spends 8</span></div>
+<div><b>~1.3 bits/letter</b><span>Upper bound Shannon estimated for printed English over 100-letter context (0.6 to 1.3 bits/letter); ASCII stored one character per byte spends 8</span></div>
 <div><b>44,100 Hz</b><span>Compact disc sampling rate, slightly above twice the 20 kHz human hearing limit to leave room for real filters</span></div>
 <div><b>3 of 7 bits</b><span>Parity overhead in Hamming(7,4), enough to pinpoint and heal any single flipped bit inside a 7-bit block</span></div>
 <div><b>B log<sub>2</sub>(1 + S/N)</b><span>Shannon-Hartley channel ceiling: bandwidth scales throughput linearly, while signal power scales only as a logarithm</span></div>
@@ -315,14 +313,14 @@ aside.sidebar p:last-child{margin-bottom:0}
     <label for="hText" class="sub" style="display:block">Edit or paste any text (0th-order symbol statistics update live):</label>
     <textarea id="hText" class="hero-ta" spellcheck="false"></textarea>
     <div class="ms" id="hMs"></div>
-    <div class="fig"><svg id="hBarSvg" viewBox="0 0 560 118" role="img" aria-label="Horizontal comparison of raw 8-bit ASCII bits, static Huffman coded bits, and the 0th-order Shannon entropy lower bound"></svg></div>
+    <div class="fig"><svg id="hBarSvg" viewBox="0 0 560 118" role="img" aria-label="Horizontal comparison of raw UTF-8 bits, static Huffman coded bits, and the 0th-order Shannon entropy lower bound"></svg></div>
   </div>
   <div>
     <p class="sub" style="margin-bottom:4px">Top symbols and their optimal prefix codes:</p>
     <table class="t" id="hTbl"><thead><tr><th>Sym</th><th class="n">Count</th><th class="n">p</th><th class="n">&minus;log<sub>2</sub> p</th><th>Huffman code</th><th class="n">Len</th></tr></thead><tbody></tbody></table>
   </div>
 </div>
-<p class="hnote" id="hNote">0th-order entropy treats each character independently of previous characters, drawing from its empirical frequency table alone. Real compressors like Zstandard beat this number on prose and JSON by exploiting multi-character context and repeated substrings (Part 2).</p>
+<p class="hnote" id="hNote">Each symbol here is a UTF-8 byte. For example, é uses two bytes, 0xC3 and 0xA9. The zero-order model treats bytes independently. Huffman payloads exclude the codebook and use one bit per byte for a single-symbol alphabet. Zstandard can beat this model by exploiting repeated substrings (Part 2).</p>
 </div>
 </div>
 </header>
@@ -337,8 +335,8 @@ aside.sidebar p:last-child{margin-bottom:0}
 <p class="part">Part 1</p>
 <h2>Surprise, yes/no questions, and Shannon entropy</h2>
 <div class="experiment-links"><a class="experiment-link" href="#try-entropy">Change a probability and measure entropy</a></div>
-<p>Playing Twenty Questions against a friend only takes one yes/no question to settle a fair coin flip, and three questions to pinpoint one seat in an eight-seat row. In 1928, Ralph Hartley turned that game into a telegraph formula: picking one symbol out of <code>N</code> equally likely messages requires <code>log<sub>2</sub>(N)</code> binary choices, so 128 ASCII characters need 7 bits.</p>
-<p>Real traffic is lopsided. In English, <code>e</code> shows up roughly 160 times more often than <code>z</code>; in server logs, HTTP 200 swamps HTTP 503. Each yes/no question splits the remaining possibilities in half, so an event of probability <code>1 / 2<sup>k</sup></code> takes <code>k = &minus;log<sub>2</sub>(p)</code> questions: 1 bit for a 50% coin flip, 3 bits for a 1-in-8 outcome. Shannon's breakthrough in 1948 was weighting each outcome's surprise, <code>&minus;log<sub>2</sub>(p<sub>i</sub>)</code>, by how often it happens. A rare event carries high surprise; a near-certain event carries almost none. Multiply each surprise by its probability and sum across all outcomes to get the average minimum number of yes/no questions needed to identify one draw.</p>
+<p>Playing Twenty Questions against a friend only takes one yes/no question to settle a fair coin flip, and three questions to pinpoint one seat in an eight-seat row. In 1928, Ralph Hartley turned that game into a telegraph formula: picking one symbol out of <code>N</code> equally likely messages carries <code>log<sub>2</sub>(N)</code> bits of information (round up for a fixed-length code), so 128 ASCII characters need 7 bits.</p>
+<p>Real traffic is lopsided. In English, <code>e</code> shows up roughly 160 times more often than <code>z</code>; in server logs, HTTP 200 swamps HTTP 503. An outcome with probability <code>1 / 2<sup>k</sup></code> carries <code>k = &minus;log<sub>2</sub>(p)</code> bits of surprise. That gives 1 bit for a 50% coin flip and 3 bits for a 1-in-8 outcome. Shannon's breakthrough in 1948 was weighting each outcome's surprise, <code>&minus;log<sub>2</sub>(p<sub>i</sub>)</code>, by how often it happens. A rare event carries high surprise; a near-certain event carries almost none. Multiply each surprise by its probability and sum across all outcomes to get a lower bound on the average number of yes/no questions needed to identify one draw.</p>
 <div class="eq">H(X) = &minus;&Sigma; p<sub>i</sub> log<sub>2</sub>(p<sub>i</sub>) &nbsp; bits per symbol</div>
 <p>Test the intuition on a coin. A fair 50/50 flip gives <code>H<sub>2</sub>(0.5) = 1.000 bit</code>: one yes/no question settles it. Now bend the coin so heads lands 99% of the time. The surprise of heads drops to <code>&minus;log<sub>2</sub>(0.99) = 0.0145 bits</code>, while the rare 1% tails jumps to <code>6.644 bits</code>. Averaged together, <code>0.99 &times; 0.0145 + 0.01 &times; 6.644 = 0.0808 bits</code> per flip, so you need more than twelve flips to accumulate one full bit of uncertainty (see <a href="/by-the-numbers/randomness/">Randomness by the Numbers</a>).</p>
 <p>Click <b>Spiky 85/5/5/5</b> (or raise Symbol A's weight while lowering the others) or <b>Dyadic 50/25/12.5/12.5</b> (probabilities that are exact powers of 1/2) in the tool beside you to watch surprise and average question depth trade off.</p>
@@ -391,8 +389,8 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="experiment-links"><a class="experiment-link" href="#try-compression">Build a Huffman code</a></div>
 <p>In 1951 Shannon seated human subjects in front of unfamiliar passages of printed English and asked them to guess the next character one try at a time. When a subject needed only one guess, that letter carried almost zero surprise; when a word pivoted unexpectedly, guesses piled up. Using the distribution of guess counts, Shannon bracketed the long-range entropy of ordinary printed English between roughly 0.6 and 1.3 bits per letter (around 1.0 bit per letter over 100-character context), implying that roughly 75% of raw English text is structural redundancy. <span class="flag">depends on corpus</span></p>
 <p>Turning entropy into actual smaller files took three distinct ideas. First, David Huffman (1952) proved you can build the shortest possible prefix-free binary code for any fixed symbol table by repeatedly merging the two rarest symbols from the bottom up. Because no codeword is a prefix of another, the decoder reads bits in one pass without delimiters, and average code length always lands between <code>H(X)</code> and <code>H(X) + 1</code> bits per symbol.</p>
-<p>Second, arithmetic coding breaks that <code>+1</code> ceiling on skewed streams. Consider a binary sensor that stays <code>0</code> 90% of the time and fires <code>1</code> 10% of the time: its entropy is <code>H<sub>2</sub>(0.9) = 0.469 bits</code> per symbol, yet Huffman must emit at least 1 whole bit, wasting over half the file. Arithmetic coding maps an entire message to a shrinking subinterval of <code>[0, 1)</code>, hitting <code>0.469 bits</code> directly, while Jarek Duda's Asymmetric Numeral Systems (ANS, 2009) pack fractional bits into a single integer state at Huffman's lookup speed, powering Zstandard (Zstd) and Apple LZFSE.</p>
-<p>Third, entropy coders alone miss repeated phrases. Jacob Ziv and Abraham Lempel's LZ77 (1977) slides a lookback window across the stream to replace repeated substrings with compact <code>(distance, length)</code> pointers. Modern codecs (gzip, Brotli, Zstd) chain both: LZ77 collapses repeated JSON keys and log lines into back-references, then Huffman or ANS squeezes tokens to their entropy floor. Zstandard beats gzip's 32 KB window and Huffman stage with multi-megabyte windows, trained dictionaries, and tANS, whereas encrypted payloads, JPEGs, and random floats already sit near 8 bits per byte and only grow from headers. Switch the tool to <b>Biased 90/10 binary</b> to watch Huffman stall at 1.00 bit while arithmetic/ANS hits 0.47.</p>
+<p>Second, arithmetic coding reduces the cost of rounding each symbol to a whole number of bits on skewed streams. Consider a binary sensor that stays <code>0</code> 90% of the time and fires <code>1</code> 10% of the time: its entropy is <code>H<sub>2</sub>(0.9) = 0.469 bits</code> per symbol, yet Huffman must emit at least 1 whole bit, wasting over half the file. Arithmetic coding maps an entire message to a shrinking subinterval of <code>[0, 1)</code>, approaching <code>0.469 bits</code> per symbol for long independent sequences, while Jarek Duda's Asymmetric Numeral Systems (ANS, 2009) pack fractional bits into a single integer state at Huffman's lookup speed, powering Zstandard (Zstd) and Apple LZFSE.</p>
+<p>Third, entropy coders alone miss repeated phrases. Jacob Ziv and Abraham Lempel's LZ77 (1977) slides a lookback window across the stream to replace repeated substrings with compact <code>(distance, length)</code> pointers. Modern codecs (gzip, Brotli, Zstd) chain both: LZ77 collapses repeated JSON keys and log lines into back-references, then Huffman or ANS squeezes tokens to their entropy floor. Zstandard beats gzip's 32 KB window and Huffman stage with multi-megabyte windows, trained dictionaries, and tANS, whereas encrypted payloads, JPEGs, and random floats already sit near 8 bits per byte and only grow from headers. Switch the tool to <b>Biased 90/10 binary</b> to watch Huffman stall at 1.00 bit while the ideal limit rounds to 0.47.</p>
 <aside class="sidebar" aria-label="Key terms">
 <div class="sb-k">Compression terms</div>
 <dl>
@@ -416,7 +414,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="lzbox" id="t2Lz"></div>
 <div class="rows" id="t2Rows"></div>
 <div class="ms" id="t2Ms"></div>
-<p class="note">Toy LZ77 accounting: 1 flag bit per token, 8 bits per literal (9 bits total), and 15 bits per back-reference (1 flag bit + 9-bit distance + 5-bit length = 15 bits total) for matches of length &ge; 3. Try <b>Biased 90/10 binary</b> to see Huffman stall at 1.00 bit/symbol while arithmetic/ANS hits 0.47 bits/symbol.</p>
+<p class="note">Toy LZ77 accounting: 1 flag bit per token, 8 bits per literal (9 bits total), and 15 bits per back-reference (1 flag bit + 9-bit distance + 5-bit length = 15 bits total) for matches of length &ge; 3. Try <b>Biased 90/10 binary</b> to see Huffman stall at 1.00 bit/symbol while the ideal limit rounds to 0.47 bits/symbol.</p>
 <a class="experiment-back" href="#compression">Read the explanation</a>
 </div>
 </div></section>
@@ -528,13 +526,13 @@ aside.sidebar p:last-child{margin-bottom:0}
 <dl>
 <div class="sb-row"><dt>Hamming distance</dt><dd>The count of bit positions where two equal-length binary strings disagree.</dd></div>
 <div class="sb-row"><dt>Code rate (k / n)</dt><dd>Fraction of transmitted bits that carry payload: <code>4/7 = 57.1%</code> for Hamming(7,4), <code>64/72 = 88.9%</code> for server ECC DDR memory.</dd></div>
-<div class="sb-row"><dt>Syndrome</dt><dd>The vector of parity check failures. All zeros means a valid codeword; any nonzero value in Hamming(7,4) names the flipped bit index directly.</dd></div>
+<div class="sb-row"><dt>Syndrome</dt><dd>The vector of parity check failures. All zeros means a valid codeword. For a single error in Hamming(7,4), the syndrome gives the flipped bit index.</dd></div>
 </dl>
 </aside>
 </div>
 <div id="try-hamming" class="tool" aria-live="polite">
 <h3>Flip any bit in the Venn circles and heal it</h3>
-<div class="res"><span class="big" id="t5Big">000 (clean)</span><span class="tag" id="t5Tag">All 3 parity circles even</span></div>
+<div class="res"><span class="big" id="t5Big">000 (valid codeword)</span><span class="tag" id="t5Tag">All 3 parity circles even</span></div>
 <div class="pre" id="t5Data">
   <span style="align-self:center;font-size:14px;color:var(--muted)">Data bits:</span>
   <button type="button" class="bitbtn" data-d="0">d1=1</button>
@@ -827,7 +825,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <li><a href="http://prize.hutter1.net/">Hutter Prize: Human Knowledge Compression Contest</a> (100,424,672-byte record on 1 GB <code>enwik9</code>)</li>
 <li><a href="https://www.inference.org.uk/mackay/itila/">David MacKay (2003), Information Theory, Inference, and Learning Algorithms</a></li>
 </ol>
-<p class="verified">Last verified: December 9, 2026. Every calculation on this page runs live in browser code: exact 0th-order Shannon entropy, bottom-up Huffman trees, sliding-window LZ77 scanning, Nyquist alias wrapping with quantized WebAudio synthesis, Shannon-Hartley capacity curves, all 112 single-bit Hamming(7,4) syndrome repairs, 1,000-frame seeded IID and burst-error channel simulations with a Polyanskiy-Poor-Verd&uacute; waterfall reference, KL divergence and perplexity decomposition, Markov-chain mutual information, and 1,000 exact digits of &pi; generated via BigInt Machin arithmetic. Developed and audited with AI (<a href="/by-the-numbers/#verification">methods, standards &amp; corrections</a>).</p>
+<p class="verified">Last verified: December 13, 2026. Recalculated the binary entropy example and tested the live Huffman meter with UTF-8, empty and single-symbol inputs. Payload totals exclude the codebook. Developed and audited with AI (<a href="/by-the-numbers/#verification">methods, standards &amp; corrections</a>).</p>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -844,15 +842,15 @@ aside.sidebar p:last-child{margin-bottom:0}
     <ul class="related-essays-grid">
     <li>
       <a class="related-essays-card" href="/blog/the-intelligence-is-in-the-document/">
-        <span class="related-essays-title">The Intelligence Is in the Document, Not the Model</span>
-      <p class="related-essays-desc">An agent failed CI three times in one afternoon because rules lived in a Makefile, not its docs. Agents lack muscle memory; docs are their memory.</p>
+        <span class="related-essays-title">What the Model Needed to Know About My Repository</span>
+      <p class="related-essays-desc">Three CI failures in one afternoon taught me what to put in CLAUDE.md, what to leave in the Makefile and what to enforce in CI.</p>
         <span class="related-essays-cta">Read essay &rarr;</span>
       </a>
     </li>
     <li>
       <a class="related-essays-card" href="/blog/the-seeing-problem/">
         <span class="related-essays-title">Comprehension Debt</span>
-      <p class="related-essays-desc">Technical debt meant someone once understood the code; comprehension debt means nobody ever did. AI ships apps faster than teams can inspect them.</p>
+      <p class="related-essays-desc">A signup test passed for the first user. The second exposed a hardcoded UUID. What would you have to understand to write the missing test?</p>
         <span class="related-essays-cta">Read essay &rarr;</span>
       </a>
     </li>
@@ -863,7 +861,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 
 <footer class="site-foot gutter"><div class="wrap">
   <p>&copy; 2026 Ashita AI</p>
-  <p><a href="https://github.com/ashita-ai" target="_blank" rel="noopener">GitHub</a> &middot; <a href="/follow/">Follow</a> &middot; <a href="/feed.xml">RSS</a> &middot; <a href="/topics/">Topics</a> &middot; <a href="/search/">Search</a> &middot; <a href="/projects/">Projects</a> &middot; <a href="/contact/">Contact</a></p>
+  <p><a href="https://github.com/ashita-ai" target="_blank" rel="noopener">GitHub</a> &middot; <a href="/follow/">Follow</a> &middot; <a href="/feed.xml">RSS</a> &middot; <a href="/topics/">Topics</a> &middot; <a href="/search/">Search</a> &middot; <a href="/projects/">Projects</a> &middot; <a href="/corrections/">Corrections</a> &middot; <a href="/contact/">Contact</a></p>
 </div></footer>
 
 <script>
@@ -876,6 +874,8 @@ const showSym=ch=>{
   if(ch===' ') return 'SPC';
   if(ch==='\n') return '\\n';
   if(ch==='\t') return '\\t';
+  const b=ch.charCodeAt(0);
+  if(b<32||b>126) return '0x'+b.toString(16).padStart(2,'0').toUpperCase();
   return ch;
 };
 
@@ -1036,7 +1036,7 @@ function computePiDigits(digits){
   ta.value=PRESETS.en;
 
   function renderHero(){
-    const text=ta.value;
+    const text=Array.from(new TextEncoder().encode(ta.value),b=>String.fromCharCode(b)).join('');
     const h=buildHuffman(text);
     const rawBits=h.n*8;
     const shannonBits=h.n*h.H;
@@ -1047,14 +1047,14 @@ function computePiDigits(digits){
       [h.H.toFixed(3)+' bits/sym','0th-order Shannon entropy H'],
       [h.avgLen.toFixed(3)+' bits/sym','Huffman avg (+'+overhead.toFixed(3)+' over H)'],
       [fmt(h.totalBits)+' bits','Huffman payload vs '+fmt(rawBits)+' raw'],
-      [redAscii.toFixed(1)+'%','Redundancy vs 8-bit ASCII']
+      [redAscii.toFixed(1)+'%','Redundancy vs raw UTF-8']
     ]);
     const tbody=$('hTbl').querySelector('tbody');
     const top=h.items.slice(0,10);
     tbody.innerHTML=top.map(it=>`<tr><td class="mono"><b>${esc(showSym(it.sym))}</b></td><td class="n">${it.cnt}</td><td class="n">${(it.p*100).toFixed(1)}%</td><td class="n">${it.surprise.toFixed(2)}</td><td class="mono" style="color:var(--indigo)">${it.code}</td><td class="n">${it.len}</td></tr>`).join('')+(h.items.length>10?`<tr><td colspan="6" style="color:var(--muted);font-size:12px">+ ${h.items.length-10} rarer symbols (${h.items.length} unique total; alphabet max ${maxAlpha.toFixed(2)} bits/sym)</td></tr>`:'');
     const maxB=Math.max(rawBits,h.totalBits,1);
     const bars=[
-      ['Raw 8-bit ASCII',rawBits,'var(--muted)'],
+      ['Raw UTF-8',rawBits,'var(--muted)'],
       ['Huffman payload',h.totalBits,'var(--c1)'],
       ['Shannon bound (N·H)',Math.round(shannonBits),'var(--c3)']
     ];
@@ -1614,11 +1614,11 @@ function computePiDigits(digits){
     });
 
     if(syn.pos===0){
-      $('t5Big').textContent='000 (clean)';
+      $('t5Big').textContent='000 (valid codeword)';
       $('t5Tag').textContent=flipCount===0?'All 3 parity circles even':'Valid codeword reached ('+flipCount+' flips from original!)';
     }else{
       $('t5Big').textContent=`${synBin} → bit ${syn.pos} (${NODES[syn.pos].name})`;
-      $('t5Tag').textContent=flipCount===1?'1-bit flip isolated exactly!':`${flipCount} flips active: syndrome points to wrong bit (d=3 limit)`;
+      $('t5Tag').textContent=flipCount===1?'1-bit flip isolated exactly!':`${flipCount} flips active. One correction cannot recover the original.`;
     }
 
     const bad=[syn.s1,syn.s2,syn.s4];

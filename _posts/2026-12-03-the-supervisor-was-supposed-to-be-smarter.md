@@ -1,10 +1,12 @@
 ---
 layout: post
+last_modified_at: 2026-12-13
+correction: "I grouped unchecked preprints with a machine-verified proof. The two support different claims, and neither establishes a general ranking of human and machine ability."
 title: "The Supervisor Was Supposed to Be Smarter"
 seo_title: "The Supervisor Was Supposed to Be Smarter: AI Oversight"
 date: 2026-12-03
 category: "architecture"
-description: "The agent-supervision playbook assumed humans still held the judgment ceiling. Formal AI math proofs and new encryption timelines broke it."
+description: "I can check a formal proof I can’t follow. A private research claim gives me a different problem. How do I decide what to trust?"
 series: "second-place"
 tags: [agents, comprehension, review, cryptography]
 image:
@@ -23,46 +25,32 @@ related_guides:
 
 In October I wrote that [my attention had moved upstream](/blog/all-the-attention-in-the-world/). First I read diffs. Then I read summaries. Then I wrote rules. Then I approved designs.
 
-Every post I wrote this year carried the same quiet assumption: the machine had the volume, and the person still had the ceiling. You supervised fast, careless juniors by holding the judgment yourself.
+Even approving the design carried an assumption. If the agent did something I couldn’t explain, I could sit down with it for an afternoon and catch up.
 
 The last two weeks broke that assumption.
 
-## Math fell first, and that is weird
+## What the proof checker could see
 
-Most of us expected messy, repetitive office work to fall to AI first, and 167-year-old mathematics to hold out last. It went the other way.
+I don’t have a spare afternoon large enough for this one.
 
-On November 20, Levent Alpöge released a 17-million-line Lean proof of the Riemann Hypothesis, produced working with Claude (I traced the details in [Riemann by the Numbers](/by-the-numbers/riemann/)). The next day, the [Lean FRO and Mathlib Initiative](https://leanprover-community.github.io/blog/posts/riemann-hypothesis/) certified that both the statement and the proof are correct. Five days later, a [shorter rewrite](https://math.mit.edu/~drew/shortgrh/) brought it down from 15.5 million lines of code to 299,902 in a readable edition and 76,149 in a compact one. Its [README](https://github.com/lsernau/grh-lean) still states the punchline plainly: "No mathematician has read it through, and no paper comes with it."
+On November 20, Levent Alpöge released a Lean proof of the Riemann Hypothesis produced with Claude. The next day the [Lean FRO and Mathlib Initiative](https://leanprover-community.github.io/blog/posts/riemann-hypothesis/) certified the statement and proof. [Andrew Sutherland counted](https://math.mit.edu/~drew/shortgrh/) 17,374,215 lines in the original archive, including 15,531,759 lines of code. The later compact rewrite had 76,149 lines of code. Its [README](https://github.com/lsernau/grh-lean) says no mathematician had read the whole thing. I traced what the checkers established in [Riemann by the Numbers](/by-the-numbers/riemann/).
 
-It was not a one-off. The same week brought AI-assisted preprints claiming the square matrix multiplication exponent is exactly 9/4 and offering two claimed proofs of VP ≠ VNP ([Latent Space](https://latent.space/p/ainews-math-proofs-are-landing-faster-than-we-can-read-them/)). Whether every preprint survives review is almost beside the point. Anywhere a formal checker exists, frontier models are now outrunning human comprehension.
+I’d put an unchecked preprint in a different category, no matter how impressive the claim. Here the useful evidence was that independent readers could inspect the statement and run a checker against the proof. I could ask exactly which theorem had passed.
 
 ## Then encryption moved onto a software clock
 
-Yesterday, that stopped being an academic curiosity.
+On December 2 a group of security agencies asked operators to prepare for a change whose underlying evidence I couldn’t inspect.
 
 The Office of the National Cyber Director, the NSA, and CISA issued a [joint statement](https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities) noting that frontier models have "demonstrated the capability to solve some of the most complex and previously unsolved problems in the field of mathematics," and that U.S. AI companies have privately disclosed discoveries "that impact the security of some cryptography currently in use." They assess there is no "immediate and widespread threat." They name no algorithm.
 
 The same day, [nine major technology companies](https://www.anthropic.com/news/joint-statement-post-quantum-cryptography) (Amazon, Anthropic, Apple, Cloudflare, Google, Meta, Microsoft, OpenAI, and Oracle) backed an accelerated move to NIST post-quantum standards "as soon as possible." [Cloudflare](https://blog.cloudflare.com/project-quantum-leap/) pulled its full post-quantum deadline forward from 2029 to 2027, writing that "AI-accelerated research has given us a second reason, and a reason to move faster."
 
-For a decade, breaking encryption lived on a hardware timeline, waiting for fault-tolerant quantum computers. Now it also sits on a math timeline.
+## Two kinds of uncertainty
 
-## Now what
+With the proof, I can follow the verification procedure even while I’m lost in the mathematics. With a private disclosure, I have to decide what to do before I can see the underlying evidence.
 
-We are becoming, or have already become, the second-most-intelligent participant in the systems we build.
+Those situations ask different things of a supervisor. In the first I’d want someone to inspect the statement we asked the checker to verify. In the second I’d want a list of dependencies, the cost of moving each one and the evidence that would cause us to change course.
 
-Moving human attention upstream does not solve that. You cannot review a proof you cannot follow by reading the architecture doc more carefully. And you cannot inspect a cryptographic vulnerability that nobody will publish.
+I can already be the slowest participant in a system I’m responsible for supervising. That says something about my role in this particular task. I can’t rank human and machine intelligence from it.
 
-That leaves a narrower list of things a person still actually owns: accountability (taking the hit when the system fails), blast radius (reversibility, isolation, crypto agility, and executable checks that keep score without requiring you to understand every step), and intent (deciding what should exist at all). That is a very different job from being the smartest engineer in the room.
-
-I am going to start writing shorter, more frequent updates here as this unfolds. The ground is moving too fast for three-thousand-word essays, and the honest truth is that nobody knows where this lands.
-
-## What I am still figuring out
-
-**How to own outcomes you cannot follow.** In July I wrote that [the human signature moves from the diff to the harness](/blog/review-was-never-the-gate/). That works when a harness exists, like Lean or a canary rollout. Yesterday's cryptography warning has no public harness at all, only agencies and labs asking operators to migrate on trust.
-
-**How far upstream "second place" goes.** First models wrote code faster than I could read. Now they are doing math that mathematicians have not read through. I do not know which parts of architecture, security, or product judgment stay human-led a year from now.
-
-**How to spend Tuesday.** This week math fell and the NSA issued an encryption warning. This week I still have to audit TLS settings, run Postgres, and ship software. I do not have a clean rule for splitting my week between today's work and preparing for the floor to move again.
-
----
-
-In October I thought the hard problem was attention: too much output, not enough hours, so move upstream and hold the rules. That playbook still helps with blast radius. It does not tell you how to operate from second place. Nobody has written that manual yet, so I am going to start taking notes while we find out.
+In July I wrote that [the reviewer should help design the check](/blog/review-was-never-the-gate/). I’d add one more line to the review now. Which part of this claim can I independently verify, and who am I trusting for the rest?

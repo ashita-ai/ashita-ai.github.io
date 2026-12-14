@@ -1,5 +1,7 @@
 ---
 layout: post
+last_modified_at: 2026-12-13
+correction: "I described a controversial trial design as FDA-approved and superior. FDA guidance discusses tradeoffs. I also clarified the survey’s reporting date."
 title: "Your Evals Won't Save You"
 seo_title: "Your Evals Won't Save You: Production LLM Evaluation"
 date: 2026-01-16
@@ -13,21 +15,21 @@ image:
   alt: "Your Evals Won't Save You"
 ---
 
-In 2024, [42% of companies](https://www.spglobal.com/market-intelligence/en/news-insights/research/ai-experiences-rapid-adoption-but-with-mixed-outcomes-highlights-from-vote-ai-machine-learning) abandoned most of their AI initiatives before reaching production. Up from 17% the year before. Gartner [predicts](https://www.gartner.com/en/newsroom/press-releases/2024-07-29-gartner-predicts-30-percent-of-generative-ai-projects-will-be-abandoned-after-proof-of-concept-by-end-of-2025) 30% of GenAI projects will be abandoned after proof of concept by the end of 2025.
+[S&P Global’s 2024 and 2025 surveys](https://www.spglobal.com/market-intelligence/en/news-insights/research/2025/10/generative-ai-shows-rapid-growth-but-yields-mixed-results) found that the share of companies abandoning most of their AI initiatives before production rose from 17% to 42%.
 
-These projects did not fail because their evals were wrong. They failed because evals are not the problem.
+That survey can’t tell me whether a better eval suite would have saved any particular project.
 
 ## The eval-industrial complex
 
 The industry is over-invested in pre-production evaluation. Evals are demo-able (you can show a chart going up), fundable (VCs understand "we improved accuracy by 15%"), and feel like engineering. They are a proxy for progress when you do not know if the product works yet.
 
-But Gartner says projects fail from "poor data quality, inadequate risk controls, escalating costs, unclear business value." Not "our benchmark scores were too low."
+A benchmark can tell me whether a model usually produces valid SQL. I still need to know whether the queries answer the questions people ask and what happens when they don’t.
 
-The eval-industrial complex exists because evals are easy to build and hard to question. The actual hard problems are messy and cross-functional. Evals are contained and measurable. So we measure what is easy to measure and hope it correlates with what matters. The same trap [repeats in production](/blog/healthy-metrics-broken-agent/): dashboards show green while agents burn money in conversations with themselves.
+A score is easy to put in a release review. Tracking a wrong answer all the way to the decision it changed takes cooperation from people outside engineering. That [gap shows up in production metrics too](/blog/healthy-metrics-broken-agent/).
 
 ## The journey most teams take
 
-It starts with benchmarks. An LLM scores [87% on HumanEval](https://www.codeant.ai/blogs/test-llm-performance-real-code). The team ships. In production, accuracy drops to 30% on real codebases with cross-file dependencies. Worse: benchmark contamination is [rampant](https://arxiv.org/html/2406.04244v1). Models have seen the test data. You were measuring memorization, not capability.
+A coding benchmark might ask for a standalone function. Your team needs a change that works across three services. Even a clean benchmark score leaves that gap. [Test contamination](https://arxiv.org/html/2406.04244v1) can make a score harder to interpret.
 
 So the team builds custom evals. Reference-based metrics like ROUGE and BERTScore. But Eugene Yan [found](https://eugeneyan.com/writing/evals/) these do not discriminate well enough to set production thresholds. The similarity distributions of positive and negative instances are too close. Generated outputs often surpass reference quality anyway.
 
@@ -47,24 +49,24 @@ The pattern: teams keep investing in better pre-production measurement. The gap 
 
 ## The system is the eval
 
-Adaptive clinical trials do not test all treatments upfront, pick a winner, then ship. They use [multi-armed bandits](https://www.fda.gov/drugs/development-resources/adaptive-design-clinical-trials-drugs-and-biologics-guidance-industry) to allocate more patients to treatments that are working. You learn as you treat. The FDA approved this approach because it is more ethical and more effective than static trial design.
+Some clinical trials change the odds of assignment to a treatment as outcomes come in. [FDA guidance on adaptive designs](https://www.fda.gov/media/78495/download#page=21) describes response-adaptive randomization and explains why the ethical and statistical arguments for it are controversial.
 
-The same principle applies to LLM systems. The question is not "did this pass our evals?" The question is "can this system learn from production?"
+The part I’d borrow for software is deciding ahead of time which evidence would justify changing course.
 
-Netflix does not pre-eval all possible recommendations. The system learns from what you watch. The eval is the production behavior.
+For a recommendation system, first test whether the proposed ranking works on held-out data. Then ask whether a controlled rollout changes what people actually watch. Both results matter.
 
 | Pre-production evals | Production learning |
 |---------------------|---------------------|
 | Static measurement | Dynamic adaptation |
-| Certainty before shipping | Learning from traffic |
+| Known regressions before release | New failures under real use |
 | Investment: better evals | Investment: better feedback loops |
 
-The teams that win will not be the ones with the best pre-production evals. They will be the ones whose systems learn fastest from real users.
+I want every costly production failure to leave behind a test I can run before the next release.
 
-## What I am still figuring out
+## Where the analogy breaks down
 
-Whether the adaptive clinical trial analogy holds for LLM systems. Clinical trials have well-defined outcomes (patient survives, tumor shrinks). LLM quality is multidimensional and context-dependent. The multi-armed bandit framing assumes you can define a reward signal. For many LLM applications, the reward signal is itself the hard problem. This is not a minor caveat. If you cannot define what "better" means in production, production learning does not work either. The recommendation to invest in feedback loops over evals assumes the feedback loop has something to measure. When it does not, pre-production evals may be the only option, even if they are insufficient.
+For a support agent, a short conversation could mean the user got an answer or gave up. If I reward speed without checking resolution, the feedback loop can make the product worse. Until I can measure the difference I’d stick with offline review.
 
 ---
 
-Invest more in evaluatable systems than in evaluations. A system that learns from feedback will outperform a system that passed all your evals but cannot adapt.
+Start with one bad answer from a real user. Can you reproduce it, catch it in a test and tell whether the fix helped the next person who asked?

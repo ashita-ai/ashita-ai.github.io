@@ -1,9 +1,12 @@
 ---
 layout: post
+last_modified_at: 2026-12-13
+correction: "I confused the cost of dense attention with the cost of the whole model. The Google examples also did not establish a context-length effect."
+previous_date: 2025-12-16
 title: "Context Windows Are Not Free"
-date: 2025-12-16
+date: 2026-01-10
 category: "ai-failures"
-description: "Dumping everything into a million-token context window inflates compute, degrades accuracy, and hides failures in the middle. Spec-sheet sizes are marketing."
+description: "A model can accept an entire document and still miss the fact you need. Test what happens when that fact moves to the middle."
 tags: [architecture, economics, production]
 image:
   path: /assets/images/og/blog-context-windows-are-not-free.png
@@ -19,7 +22,7 @@ related_guides:
     prompt: "Measure entropy and cross-entropy to see how noisy context degrades language model predictions."
 ---
 
-Gemini offers a 2 million token context window. Claude goes to 200K, with a 1M beta. GPT-4.1 handles 1M tokens.
+A model can accept a million tokens in one request. That tells me the request fits.
 
 The pitch is seductive: dump everything in and let the model figure it out. No retrieval pipeline to build. No chunking strategy to tune. Just concatenate your documents and ask your question.
 
@@ -27,40 +30,40 @@ This is expensive, slow, and often wrong.
 
 ## The bill adds up fast
 
-Token pricing looks cheap until you multiply. A 100K context query generating a 2K response on Claude Sonnet costs $0.33. Run that 1,000 times a day and you are spending $10K/month on a single query type.
+At $3 per million input tokens and $15 per million output tokens, 100,000 uncached input tokens plus a 2,000-token reply cost $0.33. At 1,000 requests a day for 30 days that’s $9,900.
 
-The compute cost is worse. Transformer attention is [quadratic](https://towardsdatascience.com/extending-context-length-in-large-language-models-74e59201b51f/). Double the context, quadruple the compute. Long context windows consume enormous GPU memory for the KV cache alone.
+Doubling a prompt roughly quadruples the number of token pairs in [dense self-attention](https://arxiv.org/abs/1706.03762) during prompt processing. Other work, including the feed-forward layers, scales linearly with prompt length. At a fixed model size the standard key-value cache also grows linearly.
 
 But money and latency are problems you can throw resources at. The accuracy problem is different.
 
 ## The confidence trap
 
-In May 2024, Google rolled out AI Overviews to hundreds of millions of search users. Within days, the system was [telling people to add glue to pizza sauce](https://www.washingtonpost.com/technology/2024/05/24/google-ai-overviews-wrong/) (sourced from a decade-old Reddit joke) and to [eat rocks for minerals](https://searchengineland.com/google-ai-overview-fails-442575) (from a satirical Onion article republished on a geology company's website). Google had the largest information corpus ever assembled. The model was not the problem. The system could not tell a joke from a recipe.
+In May 2024, Google’s AI Overviews [suggested adding glue to pizza sauce](https://www.washingtonpost.com/technology/2024/05/24/google-ai-overviews-wrong/). A joke had turned up in an answer to a cooking question.
 
-When Melanie Mitchell, an AI researcher at the Santa Fe Institute, [asked Google](https://www.cnbc.com/2024/05/24/google-criticized-as-ai-overview-makes-errors-like-saying-president-obama-is-muslim.html) how many Muslim presidents the US has had, AI Overviews answered: one, Barack Hussein Obama. The system cited an academic chapter analyzing the conspiracy theory as evidence for it. It did not flag uncertainty. It presented a confident answer with a scholarly citation. More context did not produce better answers. It produced more confident wrong ones.
+That example tells me to check the sources. It tells me nothing about how long the prompt was. To test length, I need the same question and the same evidence in prompts of different sizes.
 
-## The spec sheet lies
+## What fits and what gets used
 
-When researchers [tested actual performance](https://arxiv.org/abs/2509.21361) against claimed context windows, they found models falling short by up to 99%. Some failed with as little as 100 tokens. Most showed severe degradation by 1,000. The number on the spec sheet is marketing, not engineering.
+Researchers have tried to measure [effective context length](https://arxiv.org/abs/2509.21361) by asking how much material a model can handle before it falls below a performance threshold. The answer depends on the task.
 
 The failure pattern is predictable. [Stanford's "Lost in the Middle" paper](https://arxiv.org/abs/2307.03172) showed that models handle information at the beginning and end of context well, but the middle becomes a blind spot. In some tests, GPT-3.5 answered questions more accurately with no context at all than with the answer buried mid-document.
 
 More context made the answers worse.
 
-[Chroma's research](https://research.trychroma.com/context-rot) found something stranger: models perform worse when context has logical flow. Shuffling documents randomly actually improved retrieval. The structure we add to help models parse information makes them worse at finding it.
+[Chroma](https://research.trychroma.com/context-rot) even found cases where shuffling the text improved retrieval. I’d test the document order my application actually sends.
 
-And [recent work](https://arxiv.org/abs/2510.05381) isolated the effect of length itself. Even when models perfectly retrieve all relevant information, even when the irrelevant tokens are just whitespace, performance degrades 13.9% to 85%. Length alone hurts. No distractions required.
+A [study across five models](https://arxiv.org/abs/2510.05381) found performance drops ranging from 13.9% to 85% as input length increased, even in experiments where the models could retrieve all the relevant information.
 
 ## Real conversations are worse
 
 These benchmarks test single-turn interactions. Real applications involve multi-turn conversations where context accumulates.
 
-[Microsoft and Salesforce researchers](https://arxiv.org/abs/2505.06120) measured a 39% average performance drop in multi-turn underspecified conversations. OpenAI's o3, their most capable reasoning model, dropped from 98.1 to 64.1 as conversation history grew.
+[Microsoft and Salesforce researchers](https://arxiv.org/abs/2505.06120) reported a 39% average performance drop when instructions were spread across turns. That setup changes when the model learns the requirements as well as how long the conversation gets.
 
 Sebastian Lund [describes](https://fastpaca.com/blog/failure-case-memory-layout/) how this plays out:
 
 - **Poisoning**: an early error compounds through every subsequent response
-- **Distraction**: past 100K tokens, models start repeating themselves and drifting
+- **Distraction**: the answer drifts toward a topic that takes up more space than it deserves
 - **Confusion**: contradictory information causes the model to oscillate between answers
 - **Clash**: system prompts fight with user-provided context.
 
@@ -70,9 +73,9 @@ The dangerous failure mode is what Lund calls "silent false negatives." The mode
 
 Long context is not useless. It wins when a task genuinely requires holding multiple sources in mind simultaneously: analyzing an entire codebase for architectural patterns, synthesizing a legal document, comparing research papers.
 
-For synthesis tasks, [long context outperforms RAG](https://arxiv.org/abs/2501.01880) 56.3% to 49%. The model sees relationships that chunked retrieval would miss.
+[Comparisons of long context and retrieval](https://arxiv.org/abs/2501.01880) give me a starting point. For a synthesis task, I’d try the full documents first and see which connections disappear when I retrieve chunks.
 
-But for most retrieval tasks (finding specific facts, answering questions from documents) RAG matches or beats long context while costing 10-100x less. The question is whether you need synthesis or retrieval.
+For a lookup, I’d test a short excerpt against the whole document. Put the answer near the beginning, middle and end. Record both the bill and how often the answer cites the right passage.
 
 ## Design for loss
 
@@ -84,12 +87,12 @@ Most systems treat all tokens equally, evicting whatever is oldest. This guarant
 
 The question is not how much you can fit. It is what happens when something has to go.
 
-## What I am still figuring out
+## Will a better model change the answer?
 
 Whether the degradation research has a shelf life. Every study I cited tested models available at the time of publication. Model architectures change. Attention mechanisms improve. The U-shaped curve might flatten as architectures evolve, or it might be fundamental to how transformers process sequential information. If it is fundamental, the long-context marketing will always be misleading. If it is architectural, next year's models might genuinely handle 2 million tokens. I do not know which is true, and the answer determines whether retrieval pipelines are a permanent necessity or a temporary workaround.
 
 ---
 
-Gemini's 2 million tokens, Claude's 200K, GPT-4.1's 1 million: the numbers keep climbing. The research keeps showing the same result. More context degrades accuracy, inflates costs, and hides failures in the middle where nobody checks.
+A longer window buys the option of sending more. I still want to know which facts the model will use.
 
 The pitch is that bigger windows mean fewer engineering decisions. The reality is the opposite. The bigger the window, the more carefully you must decide what goes in it.

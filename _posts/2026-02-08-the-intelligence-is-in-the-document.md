@@ -1,16 +1,18 @@
 ---
 layout: post
-title: "The Intelligence Is in the Document, Not the Model"
-seo_title: "The Intelligence Is in the Document, Not the Model: AI Agents"
+last_modified_at: 2026-12-13
+correction: "I overstated what the example established. Better instructions helped on this repository. I did not compare models."
+title: "What the Model Needed to Know About My Repository"
+seo_title: "What to Put in CLAUDE.md After a CI Failure"
 date: 2026-02-08
 category: "building-with-agents"
-description: "An agent failed CI three times in one afternoon because rules lived in a Makefile, not its docs. Agents lack muscle memory; docs are their memory."
+description: "Three CI failures in one afternoon taught me what to put in CLAUDE.md, what to leave in the Makefile and what to enforce in CI."
 tags: [agents, comprehension, architecture]
 image:
   path: /assets/images/og/blog-the-intelligence-is-in-the-document.png
   width: 1200
   height: 630
-  alt: "The Intelligence Is in the Document, Not the Model"
+  alt: "What the Model Needed to Know About My Repository"
 ---
 
 Three CI failures in one afternoon. Same project. Same root cause every time.
@@ -55,30 +57,28 @@ The surgeons already knew to check for allergies. They already knew to confirm t
 
 A CLAUDE.md works the same way. Not "run the linter" as a suggestion buried in a Makefile the agent might reference. `golangci-lint run ./...` as a directive the agent will execute before every commit.
 
-Larry Smith called this [shift-left testing](https://dl.acm.org/doi/10.5555/500399.500404) in 2001: move quality checks earlier in the process, where defects are cheap to fix. A CLAUDE.md shifts left past the developer entirely, into the agent's operating instructions. The checks happen before the code is committed, not after it fails in CI.
+Writing down the command gives the agent a chance to run the check earlier. Only the build can tell me whether it passed.
 
 ## The reframe
 
-The quality of autonomous code generation is directly proportional to the quality of the context you build around the repo. Not the quality of the model. The quality of the context.
+I could have switched models after the third failure. I had a cheaper experiment available. Give the same agent the exact command the build expected and watch the next run.
 
-A perfect CLAUDE.md does not mean the agent is smart. It means the human did great curation. Agent quality scales with document quality, not model quality. This reframes "AI replacing developers" into something more precise: AI executing developer-curated instructions at scale. The human's job shifts from writing code to curating the context that makes agents write good code.
+That’s the part I can change in a repository. A model upgrade might help too. I didn’t run that comparison.
 
-That shift is still a lot of work. But it compounds. Today's failures are tomorrow's guardrails. The context improves with each session, not because the model improved, but because the document improved.
+The useful question after a failure is what the next session needs to know. Sometimes the answer is a sentence. Sometimes it’s a check that belongs in CI.
 
 [I wrote previously](/blog/what-i-learned-building-four-tools-with-ai-agents/) about the CLAUDE.md evolving across four open-source projects. The pattern held: early versions were skeletal. Later versions had anti-pattern lists, pre-commit detection commands, common mistakes sections, self-improvement protocols. The skeleton survived. The guardrails got more specific with each failure.
 
 A good CLAUDE.md is operational, not aspirational. Not "we use TDD" but `go test -race ./...` before every commit. Not "run the linter" but the exact command with the exact flags. [Anthropic's own guidance](https://code.claude.com/docs/en/best-practices) recommends including only what the agent "can't infer from code alone," and keeping it concise enough that the agent actually follows it. Bloat defeats the purpose. An agents.md that reads like a novel gets ignored the same way a 40-page onboarding doc gets ignored.
 
-## What I am still figuring out
+## Can the agent maintain the instructions?
 
 Can agents update their own CLAUDE.md proactively? In Akashi, the agent updated the file when told to after a failure. It did not update it on its own. The curation loop is still human-driven. Human frustration is the training signal. Closing that loop is the obvious next step. I do not know if current models can do it reliably without drifting the document toward noise. An agent that appends every lesson it encounters will produce a CLAUDE.md that is too long to follow within two weeks. The curation itself requires judgment about what matters.
 
-Is there a convergent CLAUDE.md for a given stack? Every Go project with Atlas migrations probably needs the same five pre-commit checks. But the footguns are repo-specific. Maybe 60% is boilerplate and 40% is hard-won project knowledge. I do not have enough data points to know the ratio.
+How much of the file could I reuse in another Go project? The test command might transfer. A rule about how we handle migrations needs to match the repository.
 
 How does this scale to teams? One person curating the CLAUDE.md works. Ten people with different conventions is a governance problem. The document needs an owner, or it rots into a junk drawer of contradictory instructions.
 
 ---
 
-We are not there yet. The curation loop is manual. Every lesson still passes through a human who failed, got frustrated, and encoded the fix. But the trajectory is clear. Every session, the context gets better. Every failure, the guardrails tighten.
-
-The agent is not learning. The document is.
+My next test is a fresh session. Does the agent run the right check without me bringing it up? If it skips the check anyway, the build still has to catch it.

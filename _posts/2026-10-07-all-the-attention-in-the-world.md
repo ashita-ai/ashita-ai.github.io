@@ -1,10 +1,12 @@
 ---
 layout: post
+last_modified_at: 2026-12-13
+correction: "The workload counts measured requests for my attention. They did not measure shipped code or establish how a team reviewed it. I also overstated what reversibility alone can tell us."
 title: "All the Attention in the World"
 seo_title: "All the Attention in the World: Supervising AI Agents"
 date: 2026-10-07
 category: "architecture"
-description: "Transformers solved machine attention and handed the review bill to humans. The fix is the same: restrict human attention strictly to irreversibility."
+description: "At 150 interruptions a day, I had about three minutes for each one. Which decisions can wait until after the agent acts?"
 image:
   path: /assets/images/all-the-attention-in-the-world.jpg
   width: 1200
@@ -17,55 +19,35 @@ related_guides:
     prompt: "Size the KV cache and compare compute versus memory bandwidth limits as context grows."
 ---
 
-In June 2017, a team at Google posted a paper about machine translation. A couple of nights before the deadline, it still had no title. Llion Jones suggested a riff on a Beatles song. "It literally took five seconds of thought," he [told Wired](https://www.wired.com/story/eight-google-employees-invented-modern-ai-transformers-paper/). "I didn't think they would use it."
+For a month I tried to count the things that asked me for a decision. A review, a notification, a question an agent couldn’t answer on its own. The total came to roughly 150 a workday.
 
-They used it. *[Attention Is All You Need](https://arxiv.org/abs/1706.03762)* has been cited 274,113 times as of this morning. Nearly every large language model in use descends from it.
+That’s three minutes and twelve seconds each if I give them all eight hours. I’d like to keep some time for the job.
 
-Attention, in the paper, is a mechanism. Each word looks at every other word and decides how much each one matters. The cost of all that looking grows with the square of the input, and the authors said so in a table. For very long inputs they offered a way out in one sentence: let each position look only at a neighborhood. "We plan to investigate this approach further in future work."
+It’s a personal estimate. One change can generate half a dozen notifications. A line count tells me little about what reached production, and a count of review comments misses the conversation that stopped a change before anyone opened a pull request.
 
-The title aged in a way nobody planned.
+The title of [*Attention Is All You Need*](https://arxiv.org/abs/1706.03762) has been bothering me. The authors were working on machine translation. Their paper even considers limiting how far each position looks when a sequence gets too long.
 
-For the machine, attention got cheap. GPT-1 read [512 tokens](https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf) at a time in 2018. Frontier models now take about a million, 2,048 times as many. At fixed capability, the price has fallen roughly [tenfold a year](https://a16z.com/llmflation-llm-inference-cost/). The machine's attention still dilutes, as I wrote [last December](/blog/context-windows-are-not-free/). Chroma tested 18 models in 2025 and found that performance ["grows increasingly unreliable as input length grows."](https://research.trychroma.com/context-rot) But it is abundant, and getting more so.
-
-Mine is not.
-
-I pulled thirty days of my own numbers before writing this. On a median workday I open 19 pull requests and change about 23,000 lines. Agents opened at least two-thirds of those pull requests. Review bots leave roughly 95 findings, comments, and status checks a day. Humans leave three reviews. My agents run about nine hours a day, and their subagents make close to 3,000 tool calls.
-
-Count only the items that ask me for a look or a decision, and it comes to about 150 a day. An eight-hour day gives each one about three minutes. Nothing else gets done in those eight hours.
-
-If I had all the attention in the world, I would read everything. I don't. Nobody running agents does. So the useful question is where to spend what there is.
+What would I be willing to stop looking at?
 
 ## Full attention
 
-The default answer in agent tooling is to spend it everywhere. Every action that might matter asks a person for approval. It is the transformer's design applied to a human being: every token attends to every token. In a person, the quadratic cost does not show up as compute. It shows up as a glazed eye.
+A prompt asks for permission to rerun a test. Another asks for permission to notify a customer. The gestures are nearly identical. The cost of a mistake is different.
 
-Anthropic measured it. Claude Code users [approve 93 percent](https://www.anthropic.com/engineering/claude-code-auto-mode) of permission prompts, and the company's engineers name the result: "approval fatigue, where people stop paying close attention to what they're approving." Among newer users, about a fifth of sessions run fully auto-approved. [By 750 sessions](https://www.anthropic.com/research/measuring-agent-autonomy), it is over two-fifths.
+[Anthropic reported](https://www.anthropic.com/engineering/claude-code-auto-mode) that users accepted 93 percent of manual permission prompts in Claude Code. That number leaves two very different possibilities open. People may have looked closely and agreed. They may have learned what I catch myself doing, reaching for the button before I finish reading.
 
-The hand learns. A thousand harmless approvals teach it that the next one is harmless too. Mine has learned it. So has yours.
-
-None of this is new. Lisanne Bainbridge wrote in [*Ironies of Automation*](https://ckrybus.com/static/papers/Bainbridge_1983_Automatica.pdf), in 1983, that "it is impossible for even a highly motivated human being to maintain effective visual attention towards a source of information on which very little happens, for more than about half an hour." Exhortation does not fix it. In Norman Mackworth's vigilance studies, begun in 1948, urging subjects to be especially attentive [had no effect](https://www.frontiersin.org/journals/cognition/articles/10.3389/fcogn.2025.1632885/full).
-
-"Review carefully" is not a control. It is a wish with a checkbox.
-
-## The footnote was the fix
-
-The authors had already written the answer, in that sentence about long inputs. When attending to everything costs too much, restrict attention by a rule. Their rule was distance. Mine is irreversibility.
-
-Anthropic's own data shows why the rule fits. In its February study of agents in the field, "only 0.8% of actions appear to be irreversible." A prompt for every action buries those few inside the many. The approval for a force push arrives in the same box as the approval for a lint fix.
-
-Jeff Bezos drew this line in his [2015 shareholder letter](https://www.sec.gov/Archives/edgar/data/1018724/000119312516530910/d168744dex991.htm). One-way doors are "consequential and irreversible or nearly irreversible" and deserve slow deliberation. Two-way doors are reversible and should be fast. His warning was that large organizations drag the heavy process onto light decisions and become slow.
-
-Agents run the failure in reverse. The light reflex, approve and move on, leaks onto the heavy decisions, because both look the same on the way in. Economists have priced what that costs. Robert Pindyck [wrote in 1990](https://www.nber.org/system/files/working_papers/w3307/w3307.pdf) that an irreversible investment "kills" the option to invest. It gives up "the possibility of waiting for new information," and "this lost option value must be included as part of the cost of the investment." An approved force push spends that option. A reversible change keeps it.
+Lisanne Bainbridge described a related problem in [*Ironies of Automation*](https://ckrybus.com/static/papers/Bainbridge_1983_Automatica.pdf) in 1983. A person who rarely has to intervene still needs enough practice to take over when the automatic system fails.
 
 ## Before, or after
 
-So irreversibility does not decide whether a person looks. It decides when.
+I’d start with the moment the change escapes.
 
-Reversible work gets attention afterward. The agent acts, the action lands in a trail, and I sample the trail, audit it, and roll back what is wrong. Irreversible work gets attention before. It stops at a gate, and nothing moves until a person says so.
+Take a price correction. The new price goes into a draft table. An automated check compares it with yesterday’s figure. The team previews the revised catalog. At any of those points, I can discard the draft.
 
-The vendors have converged here. [Claude Code's auto mode](https://code.claude.com/docs/en/permission-modes) blocks force pushes, production deploys, and mass deletion. [OpenAI's agent guide](https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf) says irreversible actions "should trigger human oversight until confidence in the agent's reliability grows."
+Then the first customer checks out.
 
-The gate is the easy part. Knowing which actions belong behind it is hard. Anthropic reports that its own classifier misses 17 percent of real overeager actions. An email to a customer looks small and cannot be unsent. That classification is where a person's attention belongs.
+I can change the price back. I still have an order at the price we offered. A database rollback doesn’t answer what we owe the customer.
+
+If the change is easy to reverse, the effect is bounded and I can tell when it went wrong, I’m comfortable sampling the results afterward. A change that creates an obligation deserves attention before it takes effect. Sometimes both changes live in the same pull request.
 
 ## Where my attention went
 
@@ -79,20 +61,14 @@ I also changed how the agents talk to me. Action first, five items at most, no r
 
 Now I mostly approve designs. One decision about how a thing should work covers hundreds of actions that follow from it, and most of those actions are reversible.
 
-The arc runs from instances to rules, and from after the fact to before it. Reading each diff costs more with every agent I add. Writing a rule costs the same at five agents or fifty.
+Writing the rule once saves me from answering the same question fifty times. It also lets me make the same mistake fifty times. That’s a reason to keep sampling the decisions the rule let through.
 
-## What I am still figuring out
+## Three ways to spend a review
 
 I suspect review should split into three lanes, sorted mostly by reversibility: items that run without a look, items that get a glance, and items that get a full read. I have not tested it. I do not know what share of my 150 daily items belongs in each lane, and I expect my first guess would be wrong.
 
 I do not know how to make irreversibility legible at the moment of action. A force push announces itself. A message to the wrong channel, or a migration that is reversible in theory and not on a Friday, does not.
 
-And Bainbridge left a warning I have not answered. "Perhaps the final irony," she wrote, "is that it is the most successful automated systems, with rare need for manual intervention, which may need the greatest investment in human operator training." If I read fewer instances, I may lose the judgment that lets me write good rules. Good rules come from having read a lot of bad diffs.
+Here’s the part of Bainbridge’s warning that bothers me. If I read fewer individual changes, I may lose the judgment that lets me write good rules. A random sample of routine approvals now looks like time I should protect.
 
-My own queue of open agent conflicts still holds 180 items.
-
----
-
-Llion Jones spent five seconds on the title. It was a good use of five seconds, and it was right. It was just about the wrong reader.
-
-Attention is all you need, and you will never have all of it. The machine got the abundance. People kept the scarcity. What is left is deciding where to point the little we have. The paper told us how in 2017. Pick a rule. Attend to the neighborhood. Stop looking at the rest, and be honest that you stopped.
+I’d take those minutes out of the 150 interruptions. I’d rather pick the example while I still have time to be curious about it.

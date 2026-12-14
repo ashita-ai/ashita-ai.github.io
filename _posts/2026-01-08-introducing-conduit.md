@@ -1,8 +1,11 @@
 ---
 layout: post
+previous_date: 2025-12-09
+last_modified_at: 2026-12-13
+correction: "I overstated the evidence for adaptive routing and quoted costs from a mislabeled price table. I removed the dollar comparisons and unsupported traffic thresholds and added the random baseline."
 title: "Route Smarter, Not Harder"
 seo_title: "Route Smarter, Not Harder: Bandit LLM Model Routing"
-date: 2025-12-09
+date: 2026-01-08
 category: "architecture"
 description: "Sending every query to a frontier LLM wastes budget on simple tasks. Conduit uses contextual bandits to balance model quality, cost, and latency."
 tags: [architecture, economics, open-source]
@@ -13,9 +16,7 @@ image:
   alt: "Route Smarter, Not Harder"
 ---
 
-*Conduit is alpha software. Use at your own risk, expect breaking changes, and please report bugs.*
-
----
+*December 2026 update. I archived [the Conduit repository](https://github.com/ashita-ai/conduit). This article describes the original release.*
 
 I have a confession: I route most of my queries to Claude Sonnet. Not because every query needs it, but because I do not want to think about which model to use.
 
@@ -37,7 +38,7 @@ None of these are good. The first wastes money. The second wastes time debugging
 
 Conduit takes a different approach: it learns which model works best for each type of query.
 
-Conduit includes 11 routing algorithms, from simple baselines to contextual bandits. The best performer in my tests was [Dueling Bandit](https://www.cs.cornell.edu/people/tj/publications/yue_joachims_09a.pdf), which uses pairwise comparisons to find the best model for each query type. These algorithms maintain probability distributions over model performance and learn which models work best for different query types.
+Conduit includes 11 routing algorithms, from simple baselines to contextual bandits. [Dueling Bandit](https://www.cs.cornell.edu/people/tj/publications/yue_joachims_09a.pdf) uses pairwise comparisons. It scored highest on one of my two tests.
 
 ```python
 from conduit import Router, Query
@@ -56,7 +57,7 @@ await router.feedback(
 )
 ```
 
-The feedback loop is the key. Every query teaches Conduit something. After a few hundred queries, it has learned your workload patterns and routes accordingly.
+A scored request gives a learning router feedback. How much traffic it takes to learn a useful pattern depends on the mix of requests and how often the feedback distinguishes the models.
 
 ## What it optimizes
 
@@ -72,7 +73,7 @@ The weights are configurable per-query. A user-facing chat might prioritize late
 
 ## Benchmark results
 
-*I am still verifying these results. Treat them as preliminary.*
+*These preliminary scores come from the [archived benchmark results](https://github.com/ashita-ai/conduit-benchmark/blob/main/BENCHMARK_RESULTS.md). I haven’t reproduced the runs. The benchmark price table lists GPT-4 Turbo at $1.25 per million input tokens and $10 per million output tokens. [OpenAI lists $10 and $30](https://developers.openai.com/api/docs/models/gpt-4-turbo). I wouldn’t use these runs to estimate a bill.*
 
 I tested all 11 algorithms on two datasets:
 
@@ -83,33 +84,35 @@ For each query, algorithms route to one of the available models, then receive fe
 
 **MMLU (1000 queries)** — 6 models: GPT-4o-mini, GPT-4o, GPT-4-turbo, Claude Sonnet 4.5, Claude Opus 4.5, Gemini 2.5 Pro
 
-| Algorithm | Total Cost | Quality |
-|-----------|------------|---------|
-| Dueling Bandit | $1.97 | 93.2% |
-| Hybrid UCB1+LinUCB | $1.81 | 91.1% |
-| Thompson Sampling | $2.61 | 90.3% |
-| Static model (GPT-4-turbo) | $0.20 | 82.0% |
+| Algorithm | Quality |
+|-----------|---------|
+| Dueling Bandit | 93.2% |
+| Hybrid UCB1+LinUCB | 91.1% |
+| Thompson Sampling | 90.3% |
+| Random | 86.9% |
+| Static model (GPT-4-turbo) | 82.0% |
 
 **GSM8K (1319 queries)** — 8 models: Claude Haiku/Sonnet/Opus 4.5, Gemini 2.5 Flash/Pro, GPT-5 Mini/Nano/5
 
-| Algorithm | Total Cost | Quality |
-|-----------|------------|---------|
-| Hybrid UCB1+LinUCB | $10.68 | 95.3% |
-| Dueling Bandit | $10.40 | 95.1% |
-| Thompson Sampling | $11.51 | 92.9% |
-| Static model (Gemini 2.5 Pro) | $17.84 | 87.0% |
+| Algorithm | Quality |
+|-----------|---------|
+| Hybrid UCB1+LinUCB | 95.3% |
+| Dueling Bandit | 95.1% |
+| Thompson Sampling | 92.9% |
+| Random | 90.2% |
+| Static model (Gemini 2.5 Pro) | 87.0% |
 
-The key finding: **learning algorithms outperform static model selection**. On MMLU, Dueling Bandit reached 93.2% vs 82.0% for always routing to a fixed high-quality model. On GSM8K, Hybrid UCB1+LinUCB hit 95.3% vs 87.0% for static routing. No single model dominates all query types — adaptive routing discovers which models work best for which questions. Full methodology and raw data in the [benchmark repo](https://github.com/ashita-ai/conduit-benchmark).
+Random routing beat the fixed model on both tests. That’s a problem for the comparison. The top learning router beat random by 6.3 percentage points on MMLU and 5.1 on GSM8K. To find out what I’d actually save, I’d rerun every candidate on its own, check the prices against the invoices and compare quality at a common budget.
 
 ## When to use it
 
-Conduit makes sense if you spend $500+/month on LLM APIs, run 1000+ queries/day with varying complexity, use 3+ different models, and want automatic optimization without hand-written routing rules. It does not make sense if you only use one model, have fewer than 100 queries/day, or all your queries need the same capability level.
+I’d start with a sample of real requests that vary in difficulty and have a reliable way to score the answers. If one model wins on both cost and quality across the sample, I’d save myself the work of operating a router.
 
 Conduit is also intentionally narrow. No streaming yet (batch only). No multi-tenancy. No web UI. No built-in auth. No fine-tuning. If you need enterprise features like SSO, SOC2 compliance, or a dashboard, look at [Portkey](https://portkey.ai/) or [Martian](https://withmartian.com/). Conduit is for people who want a simple library they control.
 
-The [repo is on GitHub](https://github.com/ashita-ai/conduit). Not pip installable yet — clone and `uv sync`. Alpha software, API will change.
+The [archived repository](https://github.com/ashita-ai/conduit) preserves the implementation.
 
-## What I am still figuring out
+## The first thousand requests
 
 The cold start problem. Conduit needs traffic to learn, but it routes poorly before it has learned. The exploration phase, where it deliberately tries suboptimal models to gather data, costs real money on real queries. I do not have a good answer for how long the exploration phase lasts or how much it costs relative to steady-state savings.
 
