@@ -3,6 +3,7 @@ layout: post
 title: "Two Projects, Two Verifiers"
 seo_title: "Two Projects, Two Verifiers: AI Creation vs Verification"
 date: 2026-12-14
+published: false
 category: "building-with-agents"
 description: "An album judged by ear and 36 field guides audited in code. Creation got cheap overnight; only an external verifier keeps fluent errors out."
 tags: [agents, verification, provenance, creativity]
