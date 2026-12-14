@@ -497,7 +497,7 @@ def main():
                 "About",
                 "Evan Volgas",
                 "20+ years building data and distributed systems.",
-                "CTO at Ardent. Previously Netflix, Mailchimp, Capital One, and startups. Writing about what actually survives production.",
+                "I’m CTO at Ardent. I write about building software with AI, learning piano and deciding which parts of the work to keep doing myself.",
                 "ashita.ai/about/",
                 "#2C4A6E",
                 logo_uri,
