@@ -174,7 +174,7 @@ The sample creates no operator work and cannot block a conflict. It creates rows
 
 ## The data
 
-[The published data](/assets/data/conflict-detection/) reproduces the corpus counts, detector outcomes and feature AUCs. `conflict-labels.csv` has all 2,772 labels and no text. `conflict-pairs-recoded.jsonl` has 192 joinable, redacted pairs for running another judge; its 7.3 percent base rate is not the corpus rate. `teaching-set.jsonl` has 60 authored examples across ten failure modes. The label-noise correction in the next section needs nothing beyond that first file, which supplies the base rate; the two re-rate constants are quoted there.
+[The published data](/assets/data/conflict-detection/) reproduces the corpus counts, detector outcomes and feature AUCs. `conflict-labels.csv` has all 2,772 labels and no text. On December 13, 2026 I withdrew the text of 192 real pairs pending a review of publication permissions. `teaching-set.jsonl` has 60 authored examples across ten failure modes. The label-noise correction in the next section needs nothing beyond that first file, which supplies the base rate; the two re-rate constants are quoted there.
 
 The release does not include triage history, decision dates, or text for the whole corpus. Everything past the corpus counts rests on my measurement alone: the triage split, the binding-collision share, the no-artifact figure, the dispute count, and every number from the judge experiment.
 
