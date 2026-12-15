@@ -1,4 +1,5 @@
 ---
+sitemap: false
 layout: post
 last_modified_at: 2026-12-13
 correction: "I generalized from particular benchmark results to all checkable work. The revised claim depends on the checker, budget and human involvement."

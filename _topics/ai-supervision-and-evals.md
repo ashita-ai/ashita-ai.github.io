@@ -5,27 +5,21 @@ title: "AI Supervision, Evals & Verification"
 order: 2
 description: "A green dashboard can hide a broken detector. Work through the numbers, then decide where a human review helps."
 sections:
-  - title: "Why evals and LLM judges break in production"
-    intro: "What fails when teams rely on benchmark scores, uncalibrated confidence, noisy detectors, and green infrastructure dashboards."
+  - title: "Why detectors and dashboards break in production"
+    intro: "What fails when teams rely on self-written test suites, uncalibrated confidence scores, and noisy detectors."
     posts:
       - /blog/the-detector-that-said-yes/
-      - /blog/your-evals-wont-save-you/
-      - /blog/healthy-metrics-broken-agent/
       - /blog/confidence-is-not-a-signal/
       - /blog/the-alarm-budget/
       - /blog/the-escalation-interface/
-  - title: "Supervision, review, and staying awake"
-    intro: "Designing supervisors, checkable gates, and accountability when AI systems generate work faster than humans can read it."
+  - title: "Verification, review, and staying awake"
+    intro: "What still needs human judgment when agents generate work faster than anyone can read it."
     posts:
-      - /blog/your-agents-need-a-supervisor/
-      - /blog/the-supervisor-was-supposed-to-be-smarter/
       - /blog/the-cost-of-doubt/
-      - /blog/review-was-never-the-gate/
       - /blog/the-seeing-problem/
-      - /blog/what-we-called-pattern-matching/
       - /blog/post-ai-encryption/
-      - /blog/bonded-experts/
       - /blog/catching-up-to-riemann/
+      - /blog/two-projects-two-verifiers/
 guides:
   - slug: randomness
     note: "Base rates, heavy tails, small-sample uncertainty, and why averages mislead when rare failures dominate."

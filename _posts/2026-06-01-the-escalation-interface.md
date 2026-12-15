@@ -19,13 +19,9 @@ related_guides:
     prompt: "Trip a power plant, watch grid frequency drop, and trace how a local fault turns into a cascade."
 ---
 
-At 14:14 EDT on August 14, 2003, the alarm and event processor in FirstEnergy's Akron control center stopped processing alarms. The XA21 Energy Management System, built by General Electric, had hit a race condition that caused the alarm subsystem to hang in a way that did not propagate to the operator console. (GE's own post-incident code audit, not the Task Force report, identified the race condition.) No alarms were declared. The display was calm. The [U.S.–Canada Power System Outage Task Force](https://www.energy.gov/sites/default/files/oeprod/DocumentsandMedia/BlackoutFinal-Web.pdf), reporting eight months later, would spend most of a chapter on what happened in the next two hours.
+At 14:14 EDT on August 14, 2003, a race condition hung the XA21 alarm and event processor in FirstEnergy's Akron control center without propagating the failure to the operator console. Over the next two hours, transmission lines sagged into trees and tripped, neighboring utilities called Akron to ask what was going on, and FirstEnergy's operators looked at calm screens and said nothing was wrong. By 16:13, fifty million people across eight U.S. states and Ontario were without power (documented in the [U.S.–Canada Power System Outage Task Force report](https://www.energy.gov/sites/default/files/oeprod/DocumentsandMedia/BlackoutFinal-Web.pdf)).
 
-What happened was that the grid started to fail and the operators did not know.
-
-At 15:05, the Harding–Chamberlin 345-kilovolt line sagged into a tree and tripped. At 15:32, Hanna–Juniper did the same. At 15:41, Star–South Canton. None of these losses produced an alarm on the FirstEnergy operators' consoles, because the alarm processor was hung and the event logger had stopped writing. American Electric Power and the Midwest ISO called Akron to report line problems they were seeing on their side. The FirstEnergy operators looked at their consoles, saw nothing wrong, and said so. By 16:05, the Sammis–Star line tripped when its relay misread a heavily loaded, voltage-depressed line as a fault, and the cascade went regional. By 16:13, fifty million people across eight U.S. states and Ontario were without power. The Task Force cited loss estimates of four to ten billion dollars in the United States. Later epidemiological work attributed dozens of excess deaths to the outage; a 2012 study of New York City alone estimated about ninety, most of them disease-related rather than heat or trauma.
-
-The escalation interface failed. That is the part I want to write about. Not the tree, not the line, not the cascade. The layer that was supposed to tell the operators *the system you are operating is no longer the system you think you are operating* had been silent for almost two hours, and the silence was indistinguishable from calm.
+The layer meant to tell operators *the system is no longer in the state you think it is* had failed silently, and its silence looked identical to normal operation.
 
 ## What an escalation interface is for
 
@@ -69,14 +65,8 @@ That assumes the system recorded the dependency between query and budget. Keep t
 
 A message that says *merge failed* leaves Alice to reconstruct the last four weeks. The brief gives her one decision to make.
 
-## When the next operator is an agent
+## When the receiver is another agent
 
-**Whether the four properties survive when the receiver is also an agent.** *Lands where context lives* assumes a receiver with context to bring. If the receiver is a downstream agent, what is its context? A second agent will not have read the day-three campaign budget Alice wrote; it will have access to whatever the system thought to surface to it. The properties as I have them are the human-receiver properties. The agent-receiver version may need a fifth property, something like *carries enough provenance for the receiver to acquire context cheaply*, that does not appear at the human boundary because humans bring context with them. I am not yet sure whether the fifth is genuinely new or a consequence of *named precisely* taken seriously.
+Those four properties assume a human receiver who already brings context to the screen. If the receiver is a downstream agent, *lands where context lives* breaks down: a second agent will not have read the day-three campaign budget Alice wrote, and sees only what the system surfaces. An agent-to-agent escalation probably needs enough provenance attached to acquire context cheaply.
 
-**How singularity survives at volume.** The XA21 failure was that nothing arrived; Three-Mile Island was the inverse: about a hundred alarms in the first minute, indistinguishable from each other. Agent throughput will produce TMI-shaped problems by default; the first property (apply what you can before escalating) is a partial answer because it shrinks the receiver's queue, but it is not enough on its own. The receiver needs a way to know which of the escalations on the queue is the load-bearing one. I do not yet know what that primitive looks like. It is probably not ranking; it is probably structural, like priority queues for alarms have always been, but for briefs with semantically heterogeneous content.
-
----
-
-The XA21 alarm processor came back online at FirstEnergy after the blackout had already happened. The post-mortem ran for months; GE patched the race condition; the operators were retrained. The grid continued to run on systems whose escalation interfaces could, in principle, still fail silently, and standards bodies wrote new requirements about how to know whether your monitoring system is itself monitored. The list of primitives the operator no longer has to carry, in this domain, got a little longer.
-
-There is no version of this work where the list finishes. Each generation, a little more of what the receiver used to do gets pulled into the wire, and a little more of the receiver's attention is freed for the next thing that cannot yet be decided automatically. Building an honest escalation interface is, in this sense, the same project as building an honest API contract: it is the work of writing down what the implicit receiver used to be expected to handle, one structured property at a time, each one paid for by an incident whose cost was high enough to justify it.
+They also leave open what happens when escalations arrive at volume. XA21 failed because nothing arrived; an active fleet of agents fails the other way, by burying a real decision in a flood of individually valid prompts. That is the budget problem I'll look at next.

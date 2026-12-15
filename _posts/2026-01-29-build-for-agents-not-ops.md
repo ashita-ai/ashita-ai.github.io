@@ -1,4 +1,5 @@
 ---
+sitemap: false
 layout: post
 last_modified_at: 2026-12-13
 correction: "I removed unsupported estimates of operations and inference costs. The 91% result concerned 128 model–dataset pairs in one study. The technical debt paper appeared in 2014."

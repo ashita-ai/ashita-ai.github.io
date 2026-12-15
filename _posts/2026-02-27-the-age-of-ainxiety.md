@@ -1,4 +1,5 @@
 ---
+sitemap: false
 layout: post
 last_modified_at: 2026-12-14
 correction: "I inferred that developers shipped code they distrusted. The survey figures I cited cannot tell us that."

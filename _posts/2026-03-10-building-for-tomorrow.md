@@ -1,4 +1,5 @@
 ---
+sitemap: false
 last_modified_at: 2026-12-13
 correction: "The earlier essay counted three model transitions while naming only two. The booking example illustrates the training and serving problem without claiming that Airbnb retired each earlier model."
 layout: post

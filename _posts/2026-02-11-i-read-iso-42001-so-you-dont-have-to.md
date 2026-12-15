@@ -38,7 +38,7 @@ Oxebridge, an ISO certification watchdog, [called it](https://www.oxebridge.com/
 
 The controls are vague where they should be specific. "The organization should define processes for data quality" does not tell you what data quality means for training data versus inference data versus evaluation data. "The organization should consider" appears throughout Annex B. "Consider" is not an auditable requirement.
 
-The standard says nothing about model evaluation methodology, bias detection techniques, or specific testing approaches. It tells you to assess your AI systems. It does not tell you how. For an engineer looking for technical guidance, this is a framework-shaped hole. You still need to decide what [your evals actually measure](/blog/your-evals-wont-save-you/).
+The standard says nothing about model evaluation methodology, bias detection techniques, or specific testing approaches. It tells you to assess your AI systems. It does not tell you how. For an engineer looking for technical guidance, this is a framework-shaped hole. You still need to decide what your evals actually measure.
 
 ## What the certificate leaves open
 

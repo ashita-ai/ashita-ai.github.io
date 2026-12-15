@@ -1,4 +1,5 @@
 ---
+sitemap: false
 layout: post
 last_modified_at: 2026-12-13
 correction: "I understated what schema registries check. The original Tessera names for backward and forward also run opposite to Confluent’s reader conventions."

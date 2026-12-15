@@ -1,4 +1,5 @@
 ---
+sitemap: false
 layout: post
 last_modified_at: 2026-12-13
 correction: "I conflated surety, liability coverage and compensation. I also cited consumer terms for a business API comparison. The example now states the obligation and who would owe it."

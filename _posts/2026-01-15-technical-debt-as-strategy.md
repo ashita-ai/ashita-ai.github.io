@@ -1,4 +1,5 @@
 ---
+sitemap: false
 layout: post
 last_modified_at: 2026-12-13
 correction: "I reversed which part of Segment’s architecture carried the debt and misnamed LinkedIn’s Operation InVersion. I also removed a causal claim about startup failures."

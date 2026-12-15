@@ -1,4 +1,5 @@
 ---
+sitemap: false
 layout: post
 last_modified_at: 2026-12-13
 correction: "The old deadline, maximum penalty and blanket recordkeeping claim conflated different obligations. This revision distinguishes system logs from customer communications. I narrowed the rollback prediction, corrected the Neon acquisition timeline and distinguished a pinned API version from universal backward compatibility."

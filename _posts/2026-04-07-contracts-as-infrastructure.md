@@ -1,4 +1,5 @@
 ---
+sitemap: false
 last_modified_at: 2026-12-13
 correction: "I conflated container dimensions with corner fittings, overstated POSIX and Stripe compatibility, and incorrectly said model snapshots came after the API launch. Compatible AI endpoints already exist."
 layout: post

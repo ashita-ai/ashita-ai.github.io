@@ -1,4 +1,5 @@
 ---
+sitemap: false
 layout: post
 last_modified_at: 2026-12-13
 correction: "I described access to particular accounts too broadly. The billing example is hypothetical and separates credential handling from an application’s authorization policy."

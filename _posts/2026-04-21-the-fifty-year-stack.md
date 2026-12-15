@@ -1,4 +1,5 @@
 ---
+sitemap: false
 last_modified_at: 2026-12-13
 correction: "Hierarchical and network databases predate the relational model. I corrected the timeline, credited the database history and removed the claim that Hadoop could not use cloud storage."
 layout: post

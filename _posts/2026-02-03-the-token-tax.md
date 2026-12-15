@@ -3,7 +3,7 @@ layout: post
 last_modified_at: 2026-12-13
 correction: "I treated a cache-read discount as savings on the entire request and claimed caching required a rewrite. This example separates writes, reads, fresh input and output."
 title: "Paying the Token Tax"
-seo_title: "Paying the Token Tax: Why LLM Inference Costs Explode"
+seo_title: "Paying the Token Tax: Prompt Caching Math"
 date: 2026-02-03
 category: "economics"
 description: "Ten requests share the same long prompt. A cache hit costs a tenth of the usual input price. How much of the bill actually disappears?"

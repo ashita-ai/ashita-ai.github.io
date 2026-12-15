@@ -72,13 +72,7 @@ Here’s the chart I wanted next. Of the calls scored around 0.80, how many held
 
 Suppose I give the same task to two agents. One replies with a probability from the model, the other writes “I’m 80% sure” at the end of a paragraph. Even if both numbers read 0.8, I’d keep them in separate columns. The prompt, the task and the procedure for obtaining the score all matter.
 
-Consider a case where we can check the score directly. In a [study of precipitation forecasts in Chicago](https://nwafiles.nwas.org/digest/papers/1977/Vol02No2/1977v002no02-MurphyWinkler.pdf#page=2), Allan Murphy and Robert Winkler counted how often a forecast was followed by measurable precipitation.
-
-| Forecast probability | Forecasts in this group | Measurable precipitation | Observed frequency |
-| ---: | ---: | ---: | ---: |
-| 30% | 1,574 | 449 | 28.5% |
-
-The forecast is the unit. A single day can contribute more than one forecast. Divide 449 by 1,574 and you get a difference of about 1.5 percentage points from the stated probability. That tells you something about this group. It leaves the other probabilities open.
+Consider a domain where forecasts actually get scored. In a [study of precipitation forecasts in Chicago](https://nwafiles.nwas.org/digest/papers/1977/Vol02No2/1977v002no02-MurphyWinkler.pdf#page=2), Allan Murphy and Robert Winkler counted 1,574 forecasts issued at 30% probability; measurable precipitation followed 449 times (28.5%). Every forecast entered the denominator before the weather happened.
 
 For my agents the equivalent test would start **before** the outcomes arrive. Pick a class of decisions with a deadline, define success and keep every eligible decision in the denominator. Report the unresolved cases alongside the fraction correct among the resolved ones.
 

@@ -63,6 +63,6 @@ The interesting decision is whether the reviewer signed a rule or a list. A chec
 
 Take the last ten changes an agent made to your database. How many could you hand to a machine as a re-runnable proposal with a test attached? If the answer is most, this model covers real work. If it is two, it covers a corner.
 
-Is *refused* an answer your team can live with? And where does re-execution break in your schema? Not in principle. Yours.
+Is *refused* an answer your team can live with? And where does re-execution break in your schema?
 
 If you have landed a long-lived branch on a live primary, I want to hear what it cost: [cal.com/evanvolgas](https://cal.com/evanvolgas).

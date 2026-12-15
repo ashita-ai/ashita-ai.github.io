@@ -15,7 +15,7 @@ image:
 
 I answered questions for an hour. Then I said "implement this" and walked away. I came back to a working library: Python SDK, TypeScript SDK, FastAPI collector, TimescaleDB migrations, 63 passing tests.
 
-The spec was extracted, not authored. The architecture emerged from answers, not from upfront design.
+The spec came out of answering questions rather than upfront design.
 
 ## The experiment
 
@@ -55,7 +55,7 @@ The conditions were favorable. Greenfield project. Single author. Well-bounded s
 
 And I am a domain expert. My answers were detailed because I have thought about this domain. When Claude asked about token extraction paths, I knew the answer. A non-expert giving vague answers would get a vague spec, and vague specs produce wrong code.
 
-Elenchus catches contradictions between explicit statements. It cannot catch contradictions between stated requirements and unstated assumptions. If I never mentioned authentication, the spec would not include it. The tool surfaces conflicts in what you say. It cannot surface conflicts with what you forgot to say. This is a variant of [the seeing problem](/blog/the-seeing-problem/): the gap between what was specified and what was assumed.
+Elenchus catches contradictions between explicit statements. It cannot catch contradictions between stated requirements and unstated assumptions. If I never mentioned authentication, the spec would not include it. This is a variant of [comprehension debt](/blog/the-seeing-problem/): the gap between what was specified and what was assumed.
 
 ## What happens when two people answer?
 

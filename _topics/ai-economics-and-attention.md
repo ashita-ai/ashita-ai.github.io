@@ -5,24 +5,19 @@ title: "AI Compute, Economics & Engineering Attention"
 order: 3
 description: "Where inference costs go, how much work fits into a review, and why I keep switching between tasks."
 sections:
-  - title: "Tokens, context windows, and unit economics"
-    intro: "Where AI budgets actually go once pilots meet real workloads, and why organizational incentives override architecture diagrams."
+  - title: "Tokens, caching, and pilots"
+    intro: "Where AI budgets actually go once pilots meet real workloads."
     posts:
       - /blog/the-token-tax/
-      - /blog/context-windows-are-not-free/
-      - /blog/the-cost-of-being-wrong/
       - /blog/the-ai-pilot-graveyard/
       - /blog/when-ai-actually-works/
-      - /blog/the-incentive-problem/
-  - title: "Attention residue, comprehension, and building for tomorrow"
-    intro: "What happens to engineering judgment when context switching feels cheap, and which technical investments compound over decades."
+      - /blog/the-trust-gap/
+  - title: "Attention residue and engineering focus"
+    intro: "What happens to engineering judgment when context switching feels cheap and status work crowds out real decisions."
     posts:
-      - /blog/all-the-attention-in-the-world/
       - /blog/the-cost-of-a-context-switch-just-dropped/
       - /blog/the-attention-economy-of-engineering/
-      - /blog/the-three-debts/
-      - /blog/building-for-tomorrow/
-      - /blog/the-fifty-year-stack/
+      - /blog/how-i-learned-to-stop-worrying-and-write-the-spec/
 guides:
   - slug: ai-compute
     note: "H100 memory bandwidth walls, KV cache sizing, batching tradeoffs, and test-time compute budgets."

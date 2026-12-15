@@ -1,4 +1,5 @@
 ---
+sitemap: false
 layout: post
 last_modified_at: 2026-12-13
 correction_summary: "I described an entire report as fabricated. The errors concerned citations."

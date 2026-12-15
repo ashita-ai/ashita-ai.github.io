@@ -1,4 +1,5 @@
 ---
+sitemap: false
 layout: post
 last_modified_at: 2026-12-13
 correction: "I described a successful deployment check that the SEC did not report. Knight sent 97 error emails. I also confused predicting costs with measuring health needs and removed an unverified account of agent spending."

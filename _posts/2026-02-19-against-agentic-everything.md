@@ -1,4 +1,5 @@
 ---
+sitemap: false
 layout: post
 last_modified_at: 2026-12-13
 correction: "I misstated when the Air Canada exchange happened, mixed versions of a benchmark study and generalized fraud allegations to an industry. I’ve distinguished allegations from findings."

@@ -11,33 +11,26 @@ sections:
       - /blog/what-i-learned-building-four-tools-with-ai-agents/
       - /blog/how-i-learned-to-stop-worrying-and-write-the-spec/
       - /blog/the-intelligence-is-in-the-document/
-  - title: "March and April · What would survive a change of model?"
-    intro: "I kept coming back to old database problems. Which record could settle a dispute? How much could I undo once an agent acted?"
-    posts:
-      - /blog/ground-truth-as-foundation/
-      - /blog/reversibility-as-default/
   - title: "May · What did the operator know?"
     intro: "I joined Ardent to work on database branches. Give an agent a safe place to try a change and you still have to say what it’s allowed to do, especially when a request times out."
     posts:
       - /blog/why-i-joined-ardent/
       - /blog/the-implicit-operator/
       - /blog/the-cost-of-doubt/
-  - title: "June and July · How would I know a check worked?"
-    intro: "My dashboard said the agents were calibrated. Most decisions had no recorded outcome. Then an approved change crashed on its first rollout and I reconsidered what I wanted a reviewer to do."
+  - title: "June · How would I know a check worked?"
+    intro: "My dashboard said the agents were calibrated. Most decisions had no recorded outcome, and my conflict queue held 274 entries when I could read five."
     posts:
       - /blog/the-alarm-budget/
       - /blog/confidence-is-not-a-signal/
-      - /blog/review-was-never-the-gate/
   - title: "August · What had I approved?"
     intro: "I audited the detector that picked which alerts I read. In a separate design exercise, a single refund exposed two different meanings of approving a database change."
     posts:
       - /blog/the-detector-that-said-yes/
       - /blog/promote-the-work-not-the-bytes/
-  - title: "October and December · What do I still want to practice?"
+  - title: "December · What do I still want to practice?"
     intro: "I missed working on a single problem for an hour. Then a piano part I’d made with AI gave me something I wanted to sit down and practice."
     posts:
-      - /blog/all-the-attention-in-the-world/
-      - /blog/the-supervisor-was-supposed-to-be-smarter/
+      - /blog/catching-up-to-riemann/
       - /blog/the-cost-of-a-context-switch-just-dropped/
       - /blog/two-projects-two-verifiers/
 guides:

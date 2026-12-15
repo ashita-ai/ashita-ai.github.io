@@ -1,4 +1,5 @@
 ---
+sitemap: false
 layout: post
 title: "Incentives Eat Architecture"
 seo_title: "Incentives Eat Architecture: Why AI Systems Fail Teams"

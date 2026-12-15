@@ -1,4 +1,5 @@
 ---
+sitemap: false
 layout: post
 last_modified_at: 2026-12-13
 correction: "I described a survey estimate of the cost of poor data quality as stable over time. I removed that unsupported trend claim."

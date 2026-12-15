@@ -1,4 +1,5 @@
 ---
+sitemap: false
 last_modified_at: 2026-12-13
 correction: "A flag can stop future work without reversing earlier effects. I also corrected the account of the Tempe crash and removed an unsupported inference from insurance appeals."
 layout: post

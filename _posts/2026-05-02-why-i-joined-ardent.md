@@ -29,7 +29,7 @@ I am the new CTO at [Ardent](https://tryardent.com), working with founder [Vikra
 
 ## What I have been arguing
 
-The structural properties that outlast paradigm shifts — [ground truth](/blog/ground-truth-as-foundation/), [provenance](/blog/the-provenance-imperative/), [contracts](/blog/contracts-as-infrastructure/), [reversibility](/blog/reversibility-as-default/) — are the same properties AI agents need to do real work on real data. Without them, agent velocity is not productivity. It is just a faster path to the [3am page](/blog/the-data-platform-decisions-that-haunt-you/).
+The structural properties that outlast paradigm shifts (ground truth, provenance, contracts, and reversibility) are the same properties AI agents need to do real work on real data. Without them, agent velocity just gets you to the 3am page faster.
 
 I built [four open-source tools](/blog/what-i-learned-building-four-tools-with-ai-agents/) testing pieces of that thesis from outside any company. Tessera handled data contracts. Engram kept source conversations alongside extracted facts. Conduit routed model requests and Arbiter evaluated outputs.
 
@@ -81,7 +81,7 @@ Discarding the branch only cleans up the writes inside it.
 
 ## Why I said yes
 
-**The thesis is right.** I did not have to talk myself into the argument. I started writing here in January and [laid out the argument for reversibility](/blog/reversibility-as-default/) in April. Ardent is what the conclusion of that argument looks like with infrastructure attached.
+**The thesis is right.** I did not have to talk myself into the argument. I spent the first four months of the year writing about reversibility and blast radius, and Ardent is what that argument looks like with infrastructure attached.
 
 **The change in direction mattered.** Going from a particular agent to the database environment many agents need is a bet I wanted to make.
 
@@ -91,7 +91,7 @@ Discarding the branch only cleans up the writes inside it.
 
 The PocketOS example keeps me honest here. A cheap clone gives the agent a place to work. An independently enforced permissions boundary keeps it there.
 
-Whether the analogy to git is too tidy. Git was easy to adopt because it was a developer-facing tool with a CLI. Branchable databases sit underneath the agent that sits underneath the engineer. The user experience of "I made a clone" is mediated by the agent's code, not by a human typing `git branch`. The properties that made git invisible — local-first, fast, reversible — apply to clones, but the adoption story is different. I do not yet have a clean answer for what "git for databases" means when the user is an agent.
+I also wonder if the analogy to git is too tidy. Git was easy to adopt because it was a developer-facing tool with a CLI. Branchable databases sit underneath the agent that sits underneath the engineer. The user experience of "I made a clone" is mediated by the agent's code, not by a human typing `git branch`. The properties that made git invisible (local-first, fast, reversible) apply to clones, but the adoption story is different. I do not yet have a clean answer for what "git for databases" means when the user is an agent.
 
 ---
 

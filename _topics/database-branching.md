@@ -12,16 +12,12 @@ sections:
       - /blog/the-week-long-transaction/
       - /blog/the-false-conflict/
       - /blog/promote-the-work-not-the-bytes/
-  - title: "Contracts, provenance, and durability"
-    intro: "The architectural choices that determine whether a data platform stays operable three years after launch."
+  - title: "Contracts, metadata, and operator assumptions"
+    intro: "The unstated human assumptions baked into APIs and data platforms."
     posts:
       - /blog/the-implicit-operator/
-      - /blog/the-data-platform-decisions-that-haunt-you/
-      - /blog/introducing-tessera/
-      - /blog/contracts-as-infrastructure/
       - /blog/the-metadata-control-plane/
-      - /blog/ground-truth-as-foundation/
-      - /blog/reversibility-as-default/
+      - /blog/i-read-iso-42001-so-you-dont-have-to/
 guides:
   - slug: postgres
     note: "8 KiB storage pages, MVCC wraparound, WAL recovery, and copy-on-write branch math."
@@ -36,6 +32,6 @@ projects:
   - tessera
 ---
 
-A customer gets a refund while an agent is rehearsing a cleanup. The rehearsal still passes. Should the original instructions run on the new data? Start with the storage mechanics, then follow the same problem into review and deployment.
+A customer gets a refund while an agent is rehearsing a cleanup. The rehearsal still passes. Should the original instructions run on the new data? Start with the storage mechanics, then follow the same problem into APIs and metadata.
 
-The Tessera launch essay covers the original warehouse contracts. The [project page](/projects/tessera/) explains what changed in the Go rewrite.
+For the contract-checking engine built around these ideas, see the [Tessera project page](/projects/tessera/).

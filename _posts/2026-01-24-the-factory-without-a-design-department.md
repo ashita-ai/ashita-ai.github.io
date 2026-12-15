@@ -1,4 +1,5 @@
 ---
+sitemap: false
 layout: post
 last_modified_at: 2026-12-13
 correction_summary: "I reversed the finding in Cursor’s experiment. Separating planning from execution improved coordination."

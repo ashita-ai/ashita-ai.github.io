@@ -1,4 +1,5 @@
 ---
+sitemap: false
 last_modified_at: 2026-12-13
 correction: "I wrongly attributed a claim about factual accuracy to Codd and overlooked existing drift monitoring. Engram is archived."
 layout: post

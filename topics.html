@@ -11,8 +11,7 @@ image:
 ---
 
 {% assign sorted_topics = site.topics | sort: "order" %}
-{% assign pts_posts = site.posts | where: "series", "the-properties-that-survive" | sort: "date" %}
-{% assign sp_posts = site.posts | where: "series", "second-place" | sort: "date" %}
+{% assign sp_posts = site.posts | where: "series", "second-place" | where_exp: "p", "p.sitemap != false" | sort: "date" %}
 
 <div class="topics-page">
   <header class="page-header">
@@ -29,7 +28,7 @@ image:
         {% assign essay_count = 0 %}
         {% for section in topic.sections %}
           {% for post_url in section.posts %}
-            {% assign found_post = site.posts | where: "url", post_url | first %}
+            {% assign found_post = site.posts | where: "url", post_url | where_exp: "p", "p.sitemap != false" | first %}
             {% if found_post %}
               {% assign essay_count = essay_count | plus: 1 %}
             {% endif %}
@@ -52,40 +51,20 @@ image:
     </div>
   </section>
 
+  {% if sp_posts.size > 0 %}
   <section class="home-section home-section-last" aria-label="Chronological essay series">
-    <h2>Chronological Series</h2>
-    <p class="home-section-intro">Two multi-part sequences designed to be read in order from start to finish.</p>
+    <h2>Series</h2>
 
     <div class="topics-series-list">
-      <div class="topic-series-box">
-        <div class="home-section-header">
-          <div>
-            <span class="series-card-eyebrow">Series &middot; {{ pts_posts.size }} parts</span>
-            <h3 class="topic-series-title">The Properties That Survive</h3>
-          </div>
-          {% if pts_posts.size > 0 %}
-          <a href="{{ pts_posts.first.url | relative_url }}" class="section-link">Start at part 1 &rarr;</a>
-          {% endif %}
-        </div>
-        <p class="topic-series-desc">Structural data properties that outlast model shifts: ground truth, provenance, contracts, reversibility, and database branching.</p>
-        <ol class="series-list topic-series-ol">
-          {% for post in pts_posts %}
-          <li><a href="{{ post.url | relative_url }}">{{ post.title }}</a></li>
-          {% endfor %}
-        </ol>
-      </div>
-
       <div class="topic-series-box">
         <div class="home-section-header">
           <div>
             <span class="series-card-eyebrow">Series &middot; {{ sp_posts.size }} parts</span>
             <h3 class="topic-series-title">Second Place</h3>
           </div>
-          {% if sp_posts.size > 0 %}
           <a href="{{ sp_posts.first.url | relative_url }}" class="section-link">Start at part 1 &rarr;</a>
-          {% endif %}
         </div>
-        <p class="topic-series-desc">What changes when the system you supervise stops being the junior in the room, from checkable proofs to bonded experts and context-switch cost.</p>
+        <p class="topic-series-desc">What still needs human understanding when coding agents do the drafting, from post-quantum migration clocks to formal proofs and context-switch cost.</p>
         <ol class="series-list topic-series-ol">
           {% for post in sp_posts %}
           <li><a href="{{ post.url | relative_url }}">{{ post.title }}</a></li>
@@ -94,6 +73,7 @@ image:
       </div>
     </div>
   </section>
+  {% endif %}
 
   <nav class="post-subscribe-bar" aria-label="Browse the archive">
     <span class="subscribe-label">Browse everything</span>

@@ -1,4 +1,5 @@
 ---
+sitemap: false
 layout: post
 last_modified_at: 2026-12-13
 correction: "The chatbot exchange happened in November 2022. February 2024 was the tribunal decision. I also assumed a retrieval architecture the decision never established."

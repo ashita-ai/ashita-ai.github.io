@@ -71,7 +71,7 @@ The shipped detector said "contradiction" for 97.8 percent of the pairs it score
 
 This was not a weak or miscalibrated classifier. It was nearly a constant function.
 
-The old evaluation suite had 122 handwritten pairs and reported 1.000 precision and 1.000 recall. I had written the prompt and chosen the examples from the same picture of a contradiction. The suite could check whether the prompt followed the picture, not whether the picture was wrong. [A reference defined by the thing it measures drifts without telling you](/blog/ground-truth-as-foundation/).
+The old evaluation suite had 122 handwritten pairs and reported 1.000 precision and 1.000 recall. I had written the prompt and chosen the examples from the same picture of a contradiction. The suite could check whether the prompt followed the picture, not whether the picture was wrong. A reference defined by the thing it measures drifts without telling you.
 
 The blind corpus could. That is the difference between a test set and a measurement.
 

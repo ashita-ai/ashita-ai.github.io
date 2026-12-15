@@ -1,4 +1,5 @@
 ---
+sitemap: false
 layout: post
 last_modified_at: 2026-12-13
 correction: "I implied that other evaluation tools lacked cost visibility. DeepEval and Promptfoo also expose costs."

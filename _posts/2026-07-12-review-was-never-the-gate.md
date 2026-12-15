@@ -1,4 +1,5 @@
 ---
+sitemap: false
 layout: post
 last_modified_at: 2026-12-13
 correction_summary: "I mistook the share of review comments about defects for the share of defects reviewers caught."

@@ -1,4 +1,5 @@
 ---
+sitemap: false
 layout: post
 last_modified_at: 2026-12-13
 correction: "I conflated a case study with the origin of the term. Jason Gorman used it before the study appeared."

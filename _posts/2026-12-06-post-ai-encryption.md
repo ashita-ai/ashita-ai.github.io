@@ -24,7 +24,7 @@ For ten years, "post-quantum cryptography" was a hardware schedule. You checked 
 
 This week, Cloudflare CEO Matthew Prince offered a catchier name for what is happening now ([quoted by Simon Willison](https://simonwillison.net/2026/Dec/3/matthew-prince/)): "post-AI." His summary of the week was blunt. "Yes, we were briefed on something. Yes, it's a big deal. No, we can't give you all the details yet."
 
-The phrase fixes the mental model for the schedule, and it is sloppy as cryptography. "Post-quantum" names a concrete threat model: algorithms built to resist quantum computers. There is no mathematical category called "post-AI." NIST's post-quantum standards are not immune to AI-assisted math research either. What changed this week is not the hardness assumption. It is the clock.
+The phrase fixes the mental model for the schedule, and it is sloppy as cryptography. "Post-quantum" names a concrete threat model: algorithms built to resist quantum computers. There is no mathematical category called "post-AI." NIST's post-quantum standards are not immune to AI-assisted math research either. What moved this week is the migration clock, not the underlying hardness assumption.
 
 When the details stay behind a briefing door, rumors and skepticism fill the gap equally fast. It helps to separate what is on the official record, what concrete operational signals already point to, and what moves pay off either way.
 
@@ -66,7 +66,7 @@ If you run a startup stack, this is not a reason to rip out working authenticati
 
 ## Decisions before disclosure
 
-**How to size the work without seeing the proof.** As I wrote [earlier this week](/blog/the-supervisor-was-supposed-to-be-smarter/), this alert comes with no public proof or benchmark an operator can inspect. Taking cheap, safe-either-way upgrades is easy. Balancing the convergence of agencies, browser vendors, and trusted cryptographers against the healthy skepticism owed to closed briefings is harder, especially when authentication work competes with product roadmap.
+**How to size the work without seeing the proof.** This alert comes with no public proof or benchmark an operator can inspect. Taking cheap, safe-either-way upgrades is easy. Balancing the convergence of agencies, browser vendors, and trusted cryptographers against the healthy skepticism owed to closed briefings is harder, especially when authentication work competes with product roadmap.
 
 **How much of a startup's real exposure sits inside vendors.** Hyperscalers and edge networks can build internal post-quantum certificate authorities and roll out custom token formats. Most startups inherit their cryptography from managed databases, cloud load balancers, identity providers, and language standard libraries. Auditing our own repos only covers the piece we wrote.
 

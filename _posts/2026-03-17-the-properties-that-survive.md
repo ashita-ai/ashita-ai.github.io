@@ -1,4 +1,5 @@
 ---
+sitemap: false
 last_modified_at: 2026-12-13
 correction: "The relational model dates to 1970 and SEQUEL to 1974. Atomicity is a transaction guarantee, and it cannot establish whether the input was true."
 layout: post

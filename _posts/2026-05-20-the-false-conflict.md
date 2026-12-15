@@ -43,7 +43,7 @@ A false conflict is a mismatch a system reports as a conflict but that is not on
 
 The distinction is not new. Software-merge research has separated text-based from meaning-aware merging for decades (Tom Mens surveyed it in 2002), and structured-merge tools like [Spork](https://arxiv.org/abs/2202.05329) exist to dissolve the representational kind. Git itself ships a [`union` merge driver](https://git-scm.com/docs/gitattributes) and a `renormalize` mode its docs describe as preventing "spurious merge conflicts." What is new here is carrying the line out of source code and into data, where the drifting address is a file position or a surrogate key, not a line number.
 
-The cost of a false conflict is not the conflict; it is what the conflict consumes: a person's attention, spent adjudicating a disagreement that does not exist. Hold that thought.
+The real cost of a false conflict is the human attention spent adjudicating a disagreement that does not exist.
 
 ## The address that dangles
 
@@ -89,7 +89,7 @@ The hardest case is the one where the tier is invisible from outside. Two branch
 
 All of this depends on something that must exist first: you cannot classify a conflict without some way to recognize the moved thing that is independent of the address that moved. `patch` had context lines: the surrounding text is a content-based identity for a hunk. Iceberg's compaction map is the substitute for position deletes: not a stable row identity in the abstract, but a proven route from old position to new for the rows that survived.
 
-Postgres branch promotion needs that identity, and it is harder to come by: the surrogate key, the column most schemas use *as* identity, is exactly the representational address promotion has to be willing to rewrite. The identity classification rests on has to come from elsewhere: a natural key, the row's content, a declared intent. Real schemas are inconsistent about natural keys — many tables lack a clean one, and a key unique within production may not be unique across two divergent branches. A schema whose only identity is its surrogate key gives a promote engine no way to tell tier 2 from tier 3; it can only guess. This sits upstream of the whole [branch contract](/blog/contracts-as-infrastructure/), and it is the part least solved.
+Postgres branch promotion needs that identity, and it is harder to come by: the surrogate key, the column most schemas use *as* identity, is exactly the representational address promotion has to be willing to rewrite. The identity classification rests on has to come from elsewhere: a natural key, the row's content, a declared intent. Real schemas are inconsistent about natural keys — many tables lack a clean one, and a key unique within production may not be unique across two divergent branches. A schema whose only identity is its surrogate key gives a promote engine no way to tell tier 2 from tier 3; it can only guess. This sits upstream of the whole branch contract, and it is the part least solved.
 
 ## What the false conflict costs
 

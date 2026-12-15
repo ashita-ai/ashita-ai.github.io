@@ -1,4 +1,5 @@
 ---
+sitemap: false
 last_modified_at: 2026-12-13
 correction: "I treated allegations about appealed coverage denials as evidence of model error, overlooked Google’s public diagnosis and placed SLSA after Log4Shell. I also overstated what the replication studies and a decision log can establish."
 layout: post

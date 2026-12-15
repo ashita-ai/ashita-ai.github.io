@@ -1,4 +1,5 @@
 ---
+sitemap: false
 layout: post
 last_modified_at: 2026-12-13
 correction: "I attributed the agent’s apology to Replit’s CEO and left out the recovery. Lemkin recovered the data after the agent said rollback would fail."

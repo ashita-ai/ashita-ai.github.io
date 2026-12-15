@@ -1,4 +1,5 @@
 ---
+sitemap: false
 layout: post
 last_modified_at: 2026-12-13
 correction: "I confused the cost of dense attention with the cost of the whole model. The Google examples also did not establish a context-length effect."

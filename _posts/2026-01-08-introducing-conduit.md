@@ -1,4 +1,5 @@
 ---
+sitemap: false
 layout: post
 previous_date: 2025-12-09
 last_modified_at: 2026-12-13

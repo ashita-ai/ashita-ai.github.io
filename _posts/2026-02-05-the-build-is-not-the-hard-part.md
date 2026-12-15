@@ -1,4 +1,5 @@
 ---
+sitemap: false
 layout: post
 last_modified_at: 2026-12-13
 correction: "I said METR split developers into two groups. It randomized issues, with developers working under both conditions."

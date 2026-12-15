@@ -1,4 +1,5 @@
 ---
+sitemap: false
 layout: post
 follow_up: /blog/the-supervisor-was-supposed-to-be-smarter/
 follow_up_note: "I assumed I could catch up with the work I was supervising. What if I could only check the result?"

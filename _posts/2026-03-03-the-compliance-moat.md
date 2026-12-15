@@ -1,4 +1,5 @@
 ---
+sitemap: false
 layout: post
 last_modified_at: 2026-12-13
 correction: "SR 26-2 replaced SR 11-7 in April and excludes generative and agentic AI models. I also corrected the EU timeline and withdrew unsupported claims about why AWS won the CIA contract and why customers stayed with Veeva."

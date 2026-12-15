@@ -64,7 +64,7 @@ Take a trigger that sends a welcome email. PostgreSQL’s [logical replication w
 
 [Native logical replication](https://www.postgresql.org/docs/current/logical-replication-restrictions.html) also leaves schema changes to you. Copying the IDs in a table doesn’t keep its sequence counter current. Before the child takes writes, check the next value against the rows you just copied.
 
-That’s the [parity contract](/blog/contracts-as-infrastructure/) I want to read. How fresh is the copy? Which extensions are available? Can scheduled jobs run? Can the branch reach a payment provider? A row count won’t answer any of those questions.
+That’s the parity contract I want to read. How fresh is the copy? Which extensions are available? Can scheduled jobs run? Can the branch reach a payment provider? A row count won’t answer any of those questions.
 
 On Aurora or Neon the provider controls the storage. A team building a mirror elsewhere has to document how each object crosses the boundary. I’d start with a test that inserts one user and verifies both the resulting rows and where the welcome email went.
 
@@ -78,7 +78,7 @@ A CI run against a realistic copy can expose an unexpected distribution of value
 
 A coding agent can run a destructive query on a branch and inspect the result. For that to be safe, the agent’s credentials have to stop at the branch and the branch’s external effects have to be contained.
 
-That’s the part of [reversibility](/blog/what-becomes-infrastructure/) I’d expect a platform to document. What exactly disappears when I discard the branch?
+That’s the part of reversibility I’d expect a platform to document. What exactly disappears when I discard the branch?
 
 ## The defaults a branch inherits
 

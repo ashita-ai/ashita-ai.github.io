@@ -25,44 +25,20 @@ One of these showed up in the boardroom. The other showed up in an acqui-hire.
 
 Suppose we made the scraper twice as fast. What could a customer do with the results that they couldn’t do yesterday?
 
-There is a name for this pattern when it happens in engineering: [resume-driven development](https://dev.to/hotfixhero/the-resume-driven-development-epidemic-building-for-your-next-job-not-the-business-4e1). Engineers choosing technologies based on what looks good on LinkedIn rather than what solves the problem. Kubernetes for five users. [Microservices maintained by two developers](/blog/technical-debt-as-strategy/). Machine learning where an if-statement would work.
+There is a name for this pattern in engineering: [resume-driven development](https://dev.to/hotfixhero/the-resume-driven-development-epidemic-building-for-your-next-job-not-the-business-4e1). Kubernetes for five users, microservices maintained by two developers, machine learning where an if-statement would work. That is usually a principal-agent problem rather than a character flaw: engineers rationally optimize for their next job when the current one rewards portable buzzwords over boring reliability.
 
-This is not a character flaw. It is a principal-agent problem. Engineers are rationally optimizing for their next job, not their current one.
+Carnegie Mellon's Software Engineering Institute [found the same recurring pattern](https://insights.sei.cmu.edu/blog/reducing-project-failures-by-aligning-acquisition-strategy-and-software-architecture-with-stakeholder-needs-second-in-a-series/) in failing software programs: misaligned incentives, not missing technical skill. Interesting problems attract attention naturally because they turn into conference talks and promotions. The Netflix pipeline was never going to get anyone a speaking slot. It just needed to be right.
 
-Carnegie Mellon's Software Engineering Institute has [studied failing software programs](https://insights.sei.cmu.edu/blog/reducing-project-failures-by-aligning-acquisition-strategy-and-software-architecture-with-stakeholder-needs-second-in-a-series/) and found a recurring pattern: misaligned incentives. The problems are rarely purely technical. They are about people optimizing for the wrong things.
+## Making important work worth doing
 
-Interesting problems attract engineering attention naturally. They are conference talks, blog posts, promotions. Important problems often do not. The Netflix pipeline was not going to get anyone a speaking slot. It just needed to be right.
+If you want engineers to spend attention on important problems instead of merely interesting ones, the reward structure has to match.
 
-Conference talks do not compound. Decisions do.
+At startups, that means real equity and ownership of outcomes rather than tickets, so winning for the company actually beats optimizing a resume. At larger companies, it means connecting boring plumbing to the decisions it enables: the Netflix pipeline stuck with me because I could see studio executives greenlighting and canceling shows from the data we provided. And it means promoting people whose work showed up in real decisions, not only the ones who shipped the flashiest infrastructure migration.
 
-## AI makes this worse
+## The counterargument
 
-When building was expensive, misallocated attention was self-limiting. You could only build so many wrong things per quarter. AI [removed that constraint](/blog/the-build-is-not-the-hard-part/). An engineer can now ship a Kubernetes deployment, a microservices migration, and a custom ML pipeline in the time it used to take to ship one. The principal-agent problem scales with velocity.
+Sometimes the technically interesting problem *is* the important one. Scale can be a real constraint, and that first startup genuinely needed a good scraper because the technology was the product. The failure mode is spending attention on hard problems that do not matter yet, for an audience that is not using the product.
 
-The result: teams build more of the wrong thing, faster. The scraper gets more sophisticated. The Netflix pipeline still does not get built.
+The line between legitimate investment and cargo culting is blurry, and I do not have a reliable test for separating them in advance. The closest I have is asking whether the engineer can explain the decision without referencing what other companies do.
 
-This is the attention economy of engineering in the AI era. The constraint is no longer how fast you can build. It is whether anyone is asking if you should.
-
-## What actually helps
-
-If you want engineers to allocate attention to important problems instead of interesting ones, you have to make important work rewarding.
-
-**Align their upside with yours.** Engineers optimize for their resume when that is their only portable asset. Give them something better to optimize for. At startups, this means equity that is real, growth opportunities they could not get at a big company, and problems that matter. When engineers believe that winning for the company means winning for themselves, they stop building for LinkedIn and start building for the mission. [Research on job security](https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2021.727363/full) confirms: insecure employees operate in survival mode, completing daily tasks instead of investing in projects that compound.
-
-**Connect their work to business outcomes.** The Netflix pipeline shaped how I thought about engineering because I understood what it enabled. Studio executives made better decisions. Shows got greenlit or cancelled based on data we provided. That connection was not accidental. It was built into how the work was framed and reviewed.
-
-**Make important work visible.** Resume-driven development thrives because interesting work gets recognized and important work does not. If promotions go to engineers who shipped Kubernetes, expect more Kubernetes. If promotions go to engineers whose work showed up in the boardroom, expect different choices. You get the behavior you reward.
-
-## Counterargument
-
-Sometimes the technically interesting problem is the important one. Scale can be a real constraint, not an imagined one. That startup I worked for needed a good scraper: the technology was the product.
-
-The failure mode is not spending attention on hard problems. It is spending attention on hard problems that do not matter yet, for an audience that will not use the product.
-
-## Choosing an infrastructure investment
-
-The line between resume-driven development and legitimate technical investment is blurry. Sometimes you need Kubernetes. Sometimes microservices are the right architecture. The same choice can be correct technical judgment or cargo culting depending on context. I do not have a reliable test for distinguishing them in advance. The closest I have is asking whether the engineer can explain the decision without referencing what other companies do.
-
----
-
-The scraper was the harder engineering problem. The studio data had a question attached to it that I could answer. Who was going to make a different decision once the next row arrived?
+The scraper was the harder engineering problem. The studio data had a concrete question attached to it: who was going to make a different decision once the next row arrived?

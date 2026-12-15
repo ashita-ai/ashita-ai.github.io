@@ -1,4 +1,5 @@
 ---
+sitemap: false
 layout: post
 last_modified_at: 2026-12-13
 correction: "I grouped unchecked preprints with a machine-verified proof. The two support different claims, and neither establishes a general ranking of human and machine ability."

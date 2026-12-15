@@ -1,4 +1,5 @@
 ---
+sitemap: false
 layout: post
 last_modified_at: 2026-12-13
 correction: "I described a controversial trial design as FDA-approved and superior. FDA guidance discusses tradeoffs. I also clarified the survey’s reporting date."
