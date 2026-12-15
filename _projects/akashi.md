@@ -1,4 +1,6 @@
 ---
+date: 2026-03-08T17:49:00-07:00
+last_modified_at: 2026-12-13T18:00:36-08:00
 title: Akashi
 layout: project
 logo: /assets/images/akashi.png

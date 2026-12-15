@@ -1,4 +1,6 @@
 ---
+date: 2026-12-13T05:26:37-08:00
+last_modified_at: 2026-12-13T18:00:36-08:00
 title: "AI Compute, Economics & Engineering Attention"
 order: 3
 description: "Where inference costs go, how much work fits into a review, and why I keep switching between tasks."

@@ -53,8 +53,16 @@ def check(browser, origin, width):
     expect(page.locator('#blog-search')).to_have_value('')
     for path in ('/blog/the-detector-that-said-yes/', '/blog/the-implicit-operator/',
                  '/blog/introducing-engram/', '/blog/the-token-tax/', '/blog/the-compliance-moat/',
-                 '/corrections/', '/about/', '/projects/', '/topics/', '/follow/', '/contact/'):
+                 '/blog/the-factory-without-a-design-department/', '/corrections/', '/about/', '/projects/', '/topics/', '/follow/', '/contact/'):
         visit(path)
+    visit('/search/')
+    page.locator('#site-search-input').fill('Venture Math')
+    page.locator('.search-result-title a[href="/by-the-numbers/venture-math/"]').click()
+    expect(page.locator('h1')).to_have_text('Venture Math by the Numbers')
+    image = page.locator('meta[property="og:image"]').get_attribute('content')
+    assert image.startswith('https://ashita.ai/assets/images/og/btn-venture-math.png')
+    expect(page.locator('meta[name="twitter:image"]')).to_have_attribute('content', image)
+    expect(page.locator('link[rel="image_src"]')).to_have_attribute('href', image)
     visit('/by-the-numbers/')
     if width <= 850:
         menu.click()

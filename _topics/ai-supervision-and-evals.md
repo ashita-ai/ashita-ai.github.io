@@ -1,4 +1,6 @@
 ---
+date: 2026-12-13T05:26:37-08:00
+last_modified_at: 2026-12-13T18:00:36-08:00
 title: "AI Supervision, Evals & Verification"
 order: 2
 description: "A green dashboard can hide a broken detector. Work through the numbers, then decide where a human review helps."

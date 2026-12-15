@@ -16,7 +16,7 @@ image:
   alt: "The Factory Without a Design Department"
 ---
 
-<img src="/assets/images/the_blueprint.jpg" alt="The Blueprint Spec-Press vs the Orchestration Engine" style="width: 120%; max-width: none; margin-left: -10%; height: auto; margin-bottom: 2rem;">
+<img src="/assets/images/the_blueprint.jpg" alt="The Blueprint Spec-Press vs the Orchestration Engine" class="wide-illustration">
 
 [Cursor tried](https://cursor.com/blog/scaling-agents) giving coding agents equal responsibility for a shared task list. With file locks, twenty agents did about as much work as two or three. Optimistic concurrency helped with locks but left agents reluctant to take on hard tasks.
 

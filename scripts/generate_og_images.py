@@ -1,33 +1,35 @@
 #!/usr/bin/env python3
-"""Generate crisp 1200x630 Open Graph / Twitter social preview PNGs for Ashita AI.
-
-Uses local Headless Google Chrome over CDP with Inter + JetBrains Mono fonts,
-then optimizes PNGs with Pillow for fast crawler loads (~20-45 KB each).
-
-Usage:
-    python3 scripts/generate_og_images.py [blog-example.png ...]
+"""Render page-specific social cards. Jekyll invokes --site on its output.
+Run without --site after building to refresh the checked-in PNG cache.
+Optional positional arguments limit that refresh to named PNG files.
 """
 
+import argparse
 import base64
-import glob
+import hashlib
 import html
 import json
 import os
 import re
+import shutil
 import socket
 import subprocess
-import sys
 import tempfile
 import time
 import urllib.request
+from collections import Counter
 from pathlib import Path
+from urllib.parse import urlsplit
 
-import yaml
-from PIL import Image
+from PIL import Image, PngImagePlugin
+
+from preview_metadata import (
+    Head, OG_DIR, ORIGIN, add_tags, image_file, preview_tags, public_url, redirect_target,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "assets" / "images" / "og"
-CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+CHROME = os.environ.get("CHROME") or shutil.which("google-chrome") or shutil.which("chromium") or "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 LOGO_PATH = ROOT / "assets" / "images" / "ashita.jpg"
 
 
@@ -87,61 +89,6 @@ def parse_btn_hub():
             }
         )
     return cards
-
-
-def parse_posts():
-    posts = []
-    for p in sorted(glob.glob(str(ROOT / "_posts" / "*.md"))):
-        base = os.path.basename(p)
-        if base == "2026-02-15-the-context-window-illusion.md":
-            continue
-        m_fn = re.match(r"(\d{4}-\d{2}-\d{2})-(.+)\.md$", base)
-        if not m_fn:
-            continue
-        fn_date, slug = m_fn.groups()
-        raw = Path(p).read_text(encoding="utf-8")
-        m = re.match(r"^---\n(.*?)\n---\n", raw, re.S)
-        if not m:
-            continue
-        fm = yaml.safe_load(m.group(1))
-        image = fm.get("image")
-        if isinstance(image, dict):
-            image = image.get("path")
-        if image and image != f"/assets/images/og/blog-{slug}.png":
-            continue  # Preserve bespoke photography images already configured
-        posts.append(
-            {
-                "path": p,
-                "slug": slug,
-                "title": str(fm.get("title", slug)),
-                "date": str(fm.get("date", fn_date)),
-                "category": str(fm.get("category", "essay")),
-                "series": str(fm.get("series", "")),
-                "description": str(fm.get("description", "")),
-            }
-        )
-    return posts
-
-
-def parse_projects():
-    projects = []
-    for p in sorted(glob.glob(str(ROOT / "_projects" / "*.md"))):
-        slug = Path(p).stem
-        raw = Path(p).read_text(encoding="utf-8")
-        m = re.match(r"^---\n(.*?)\n---\n", raw, re.S)
-        if not m:
-            continue
-        fm = yaml.safe_load(m.group(1))
-        if fm.get("archived"):
-            fm["description"] = "Archived. " + fm["description"]
-        projects.append(
-            {
-                "slug": slug,
-                "title": str(fm.get("title", slug)),
-                "description": str(fm.get("description", "")),
-            }
-        )
-    return projects
 
 
 def format_date(d):
@@ -231,7 +178,10 @@ h1{{font-size:{title_size}px;font-weight:800;line-height:1.06;letter-spacing:-.0
 </body></html>"""
 
 
-def btn_hub_html(count, logo_uri):
+def btn_hub_html(catalog, logo_uri):
+    topics = Counter(item["topic"] for item in catalog)
+    chips = "".join(f'<div class="chip"><b>{count}</b>{html.escape(name)}</div>'
+                    for name, count in topics.items())
     return f"""<!doctype html>
 <html><head><meta charset="utf-8">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap">
@@ -257,18 +207,11 @@ h1{{margin-top:16px;font-size:66px;font-weight:800;line-height:1.03;letter-spaci
 <div class="grid-bg"></div><div class="topbar"></div>
 <div class="wrap">
   <div>
-    <div class="eyebrow">INTERACTIVE FIELD GUIDES &middot; {count} LIVE MODELS</div>
+    <div class="eyebrow">INTERACTIVE FIELD GUIDES &middot; {len(catalog)} GUIDES</div>
     <h1>By the Numbers</h1>
-    <p class="desc">Start with a handful of real numbers, unpack the physical or mathematical mechanism behind them, and push a live browser model until it bends.</p>
+    <p class="desc">Pick a question, make a guess, then change one thing and see what happens.</p>
     <div class="chips">
-      <div class="chip"><b>8</b>Music</div>
-      <div class="chip"><b>4</b>Software</div>
-      <div class="chip"><b>2</b>Infrastructure</div>
-      <div class="chip"><b>4</b>Earth</div>
-      <div class="chip"><b>3</b>Physics</div>
-      <div class="chip"><b>7</b>Mathematics</div>
-      <div class="chip"><b>2</b>Startups</div>
-      <div class="chip"><b>4</b>Public Systems</div>
+      {chips}
     </div>
   </div>
   <div class="foot">
@@ -423,7 +366,7 @@ class CDPClient:
             pass
 
 
-def optimize_png(raw_png_bytes, out_path):
+def optimize_png(raw_png_bytes, out_path, digest):
     from io import BytesIO
 
     im = Image.open(BytesIO(raw_png_bytes)).convert("RGB")
@@ -431,129 +374,16 @@ def optimize_png(raw_png_bytes, out_path):
         im = im.resize((1200, 630), Image.Resampling.LANCZOS)
     # High-quality 256-color quantization keeps sharp editorial text at ~25-45 KB
     q = im.quantize(colors=256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)
-    q.save(out_path, format="PNG", optimize=True)
+    info = PngImagePlugin.PngInfo()
+    info.add_text("ashita-template", digest)
+    q.save(out_path, format="PNG", optimize=True, pnginfo=info)
 
 
-def main():
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
-    logo_uri = load_logo_data_uri()
-    btn_cards = parse_btn_hub()
-    posts = parse_posts()
-    projects = parse_projects()
-
-    jobs = []
-    # 1. By the Numbers hub + all guides
-    jobs.append(("btn-index.png", btn_hub_html(len(btn_cards), logo_uri)))
-    for c in btn_cards:
-        jobs.append((f"btn-{c['slug']}.png", btn_card_html(c, logo_uri)))
-
-    # 2. Top-level pages & site default
-    jobs.append(
-        (
-            "default.png",
-            paper_card_html(
-                "Ashita AI",
-                "ashita.ai",
-                "When agents do the work, what still needs human judgment?",
-                "Essays and interactive guides by Evan Volgas.",
-                "ashita.ai",
-                "#2C4A6E",
-                logo_uri,
-            ),
-        )
-    )
-    jobs.append(
-        (
-            "blog.png",
-            paper_card_html(
-                "Writing",
-                "Engineering Essays",
-                "Ashita AI Blog",
-                "Notes on AI agents, database branching, comprehension debt, and building systems that hold up in production.",
-                "ashita.ai/blog/",
-                "#1F4E79",
-                logo_uri,
-            ),
-        )
-    )
-    jobs.append(
-        (
-            "projects.png",
-            paper_card_html(
-                "Open Source",
-                "Akashi & Tessera",
-                "Open source projects",
-                "Akashi records decisions made by agents. Tessera maps service dependencies and checks proposed changes against contracts.",
-                "ashita.ai/projects/",
-                "#006D73",
-                logo_uri,
-            ),
-        )
-    )
-    jobs.append(
-        (
-            "about.png",
-            paper_card_html(
-                "About",
-                "Evan Volgas",
-                "20+ years building data and distributed systems.",
-                "I’m CTO at Ardent. I write about building software with AI, learning piano and deciding which parts of the work to keep doing myself.",
-                "ashita.ai/about/",
-                "#2C4A6E",
-                logo_uri,
-            ),
-        )
-    )
-
-    # 3. Projects
-    for pr in projects:
-        jobs.append(
-            (
-                f"project-{pr['slug']}.png",
-                paper_card_html(
-                    "Open Source Project",
-                    "Ashita AI",
-                    pr["title"],
-                    pr["description"],
-                    f"ashita.ai/projects/{pr['slug']}/",
-                    "#006D73",
-                    logo_uri,
-                ),
-            )
-        )
-
-    # 4. Blog posts (without custom photography)
-    for post in posts:
-        series = post["series"]
-        cat = post["category"]
-        if series:
-            eyebrow = f"Series · {series.replace('-', ' ')}"
-            accent = CAT_COLORS.get(series, CAT_COLORS.get(cat, "#2C4A6E"))
-        else:
-            eyebrow = cat.replace("-", " ") if cat else "Essay"
-            accent = CAT_COLORS.get(cat, "#2C4A6E")
-        jobs.append(
-            (
-                f"blog-{post['slug']}.png",
-                paper_card_html(
-                    eyebrow,
-                    format_date(post["date"]),
-                    post["title"],
-                    post["description"],
-                    f"ashita.ai/blog/{post['slug']}/",
-                    accent,
-                    logo_uri,
-                ),
-            )
-        )
-
-    if sys.argv[1:]:
-        requested = set(sys.argv[1:])
-        jobs = [(name, page) for name, page in jobs if name in requested]
-        unknown = requested.difference(name for name, _ in jobs)
-        if unknown:
-            raise SystemExit(f"Unknown image names: {sorted(unknown)}")
-
+def render(jobs):
+    if not jobs:
+        return
+    if not Path(CHROME).is_file():
+        raise RuntimeError("Install Chrome or set CHROME to its executable to render new previews.")
     print(f"Rendering {len(jobs)} OG preview cards (1200x630) via Headless Chrome...")
 
     port = get_free_port()
@@ -563,7 +393,6 @@ def main():
             CHROME,
             "--headless=new",
             "--disable-gpu",
-            "--no-sandbox",
             "--hide-scrollbars",
             f"--remote-debugging-port={port}",
             f"--user-data-dir={user_data}",
@@ -603,7 +432,7 @@ def main():
         # Warm Google Fonts once on first page load
         t0 = time.time()
         total_bytes = 0
-        for idx, (fname, html_src) in enumerate(jobs, 1):
+        for idx, (out_path, html_src, digest) in enumerate(jobs, 1):
             data_url = "data:text/html;charset=utf-8," + urllib.request.quote(html_src)
             cdp.call("Page.navigate", {"url": data_url})
             # Wait for fonts & layout
@@ -616,8 +445,7 @@ def main():
             )
             shot = cdp.call("Page.captureScreenshot", {"format": "png", "fromSurface": True})
             raw_png = base64.b64decode(shot["data"])
-            out_path = OUT_DIR / fname
-            optimize_png(raw_png, out_path)
+            optimize_png(raw_png, out_path, digest)
             total_bytes += out_path.stat().st_size
             if idx % 20 == 0 or idx == len(jobs):
                 print(f"  [{idx}/{len(jobs)}] rendered ({total_bytes / 1024 / 1024:.2f} MB total, {time.time() - t0:.1f}s)")
@@ -629,9 +457,118 @@ def main():
             chrome_proc.wait(timeout=5)
         except subprocess.TimeoutExpired:
             chrome_proc.kill()
-        subprocess.run(["rm", "-rf", user_data], check=False)
+        shutil.rmtree(user_data, ignore_errors=True)
 
-    print(f"Done! Wrote {len(jobs)} optimized 1200x630 PNGs to {OUT_DIR} ({total_bytes / 1024 / 1024:.2f} MB)")
+    print(f"Done! Wrote {len(jobs)} optimized 1200x630 PNGs to {jobs[0][0].parent} ({total_bytes / 1024 / 1024:.2f} MB)")
+
+
+def card_html(url, head, logo, guides, posts):
+    route = urlsplit(url).path
+    title = head.meta.get("og:title") or head.title.strip()
+    desc = head.meta.get("og:description") or head.meta.get("description", "")
+    slug = route.strip("/").split("/")[-1]
+    if route == "/by-the-numbers/":
+        catalog = json.loads((ROOT / "_data/by_the_numbers.json").read_text())
+        return btn_hub_html(catalog, logo)
+    if route.startswith("/by-the-numbers/") and slug in guides:
+        return btn_card_html(dict(guides[slug], desc=desc or guides[slug]["desc"]), logo)
+
+    label, right, accent = "Ashita AI", "Evan Volgas", "#2C4A6E"
+    if route == "/":
+        title = "When agents do the work, what still needs human judgment?"
+    elif route.startswith("/blog/"):
+        post = posts.get(route, {})
+        series, category = post.get("series"), post.get("category") or "Essay"
+        label = ("Series · " + series if series else category).replace("-", " ")
+        right = format_date(post.get("date") or head.meta.get("article:published_time", ""))
+        accent = CAT_COLORS.get(series, CAT_COLORS.get(category, accent))
+    elif route.startswith("/topics/"):
+        label, accent = "Reading path", "#5B4B8A"
+    elif route.startswith("/projects/"):
+        label, accent = "Open source", "#006D73"
+    return paper_card_html(label, right, title, desc, "ashita.ai" + route, accent, logo)
+
+
+def generate(site, publish, requested):
+    pages, redirects, cards, jobs = {}, {}, {}, []
+    logo = load_logo_data_uri()
+    guides = {g["slug"]: g for g in parse_btn_hub()}
+    search = json.loads((site / "search.json").read_text(encoding="utf-8"))
+    posts = {p["url"]: p for p in search["posts"]}
+    output = site / OG_DIR.strip("/") if publish else OUT_DIR
+    output.mkdir(parents=True, exist_ok=True)
+    for path in sorted(site.rglob("*.html")):
+        url = public_url(path, site)
+        text = path.read_text(encoding="utf-8")
+        try:
+            head = Head(text)
+        except ValueError as error:
+            raise ValueError(f"{url}: {error}") from error
+        if head.redirect:
+            redirects[url] = (path, head)
+            continue
+        slug = url[len(ORIGIN):].strip("/").removesuffix(".html").replace("/", "-")
+        image = head.meta.get("og:image") or ORIGIN + OG_DIR + (slug or "default") + ".png"
+        asset = image_file(site, image)
+        pages[url] = (path, head, asset)
+        if asset.parent != (site / OG_DIR.strip("/")).resolve() or asset.suffix != ".png":
+            continue  # Keep custom art and photography.
+        if asset.name in cards:
+            raise ValueError(f"Duplicate preview {asset.name} on {url} and {cards[asset.name]}")
+        cards[asset.name] = url
+        if requested and asset.name not in requested:
+            continue
+        target = output / asset.name
+        template = card_html(url, head, logo, guides, posts)
+        digest = hashlib.sha256(template.encode()).hexdigest()
+        if not requested and target.exists():
+            with Image.open(target) as old:
+                if old.info.get("ashita-template") == digest and old.size == (1200, 630):
+                    continue
+        jobs.append((target, template, digest))
+    if not pages or requested.difference(cards):
+        raise ValueError(f"Build the site first. Unknown cards: {sorted(requested.difference(cards))}")
+    render(jobs)
+    if not publish:
+        return
+
+    for url, (path, head) in redirects.items():
+        target = redirect_target(head, url)
+        if target not in pages or target in redirects:
+            raise ValueError(f"Missing or chained redirect destination for {url}: {target}")
+        pages[url] = (path, *pages[target][1:])
+
+    for url, (path, source, asset) in pages.items():
+        text = path.read_text(encoding="utf-8")
+        head = redirects[url][1] if url in redirects else source
+        canonical = redirect_target(head, url) if head.redirect else url
+        if not asset.is_file():
+            raise ValueError(f"{url}: missing preview image {asset}")
+        with Image.open(asset) as im:
+            tags = preview_tags(source, canonical, ORIGIN + "/" + asset.relative_to(site).as_posix(),
+                                im.width, im.height, Image.MIME[im.format])
+        updated = add_tags(text, head, canonical, tags)
+        # Give crawlers a fresh cache key when the actual image changes.
+        # Limit the replacement to the head (including its structured data).
+        image = tags["og:image"]
+        revision = hashlib.sha256(asset.read_bytes()).hexdigest()[:12]
+        boundary = updated.lower().index("</head")
+        prefix = re.sub(re.escape(image) + r"""(?:\?v=[a-f0-9]+)?(?=["'])""",
+                        lambda _: f"{image}?v={revision}", updated[:boundary])
+        updated = prefix + updated[boundary:]
+        if updated != text:
+            path.write_text(updated, encoding="utf-8")
+    print(f"Prepared previews for {len(pages)} pages including {len(redirects)} redirects.")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--site", type=Path, help="Complete previews inside a Jekyll output directory")
+    parser.add_argument("images", nargs="*", help="Refresh named cards in the source cache")
+    args = parser.parse_args()
+    if args.site and args.images:
+        parser.error("--site must process the entire build")
+    generate((args.site or ROOT / "_site").resolve(), bool(args.site), set(args.images))
 
 
 if __name__ == "__main__":

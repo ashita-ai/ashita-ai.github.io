@@ -1,9 +1,11 @@
 ---
+date: 2026-01-08T18:58:11-08:00
+last_modified_at: 2026-12-13T18:00:36-08:00
 title: Conduit
 layout: project
 logo: /assets/images/conduit.jpg
 github: https://github.com/ashita-ai/conduit
-description: A router that learned which model to use from feedback on earlier requests.
+description: Archived. A router that learned which model to use from feedback on earlier requests.
 archived: true
 listed: false
 image:

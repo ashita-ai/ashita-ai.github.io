@@ -1,4 +1,6 @@
 ---
+date: 2026-12-13T18:00:36-08:00
+last_modified_at: 2026-12-14T07:06:20-08:00
 title: "What I Changed My Mind About"
 order: 0
 description: "A year of working with coding agents, from writing their instructions to wondering what I still wanted to practice myself."

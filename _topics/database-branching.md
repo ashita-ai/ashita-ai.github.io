@@ -1,4 +1,6 @@
 ---
+date: 2026-12-13T05:26:37-08:00
+last_modified_at: 2026-12-13T18:00:36-08:00
 title: "Database Branching & Data Infrastructure"
 order: 1
 description: "A database branch is easy to create. When the live data changes, which work can you safely bring back?"

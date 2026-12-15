@@ -3,6 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% if page.seo_title %}{{ page.seo_title | escape }} | {{ site.title | escape }}{% elsif page.title and page.url != "/" %}{{ page.title | escape }} | {{ site.title | escape }}{% else %}{{ site.title | escape }} | {{ site.description | escape }}{% endif %}</title>
+  {% capture seo_tags %}{% seo title=false %}{% endcapture %}
+  {% comment %}Keep separate Open Graph and Twitter tags across SEO plugin versions.{% endcomment %}
+  {{ seo_tags | replace: 'name="twitter:description" property="og:description"', 'property="og:description"' | replace: 'property="twitter:', 'name="twitter:' }}
   <script>
   (function() {
     try {
@@ -29,7 +33,6 @@
     } catch (e) {}
   })();
   </script>
-  <title>{% if page.seo_title %}{{ page.seo_title | escape }} | {{ site.title | escape }}{% elsif page.title and page.url != "/" %}{{ page.title | escape }} | {{ site.title | escape }}{% else %}{{ site.title | escape }} | {{ site.description | escape }}{% endif %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -39,7 +42,6 @@
   <link rel="apple-touch-icon" href="{{ '/assets/images/apple-touch-icon.png' | relative_url }}">
   {% if site.google_site_verification and site.google_site_verification != "" %}<meta name="google-site-verification" content="{{ site.google_site_verification }}">{% endif %}
   {% feed_meta %}
-  {% seo title=false %}
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>

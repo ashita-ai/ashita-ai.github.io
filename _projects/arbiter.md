@@ -1,9 +1,11 @@
 ---
+date: 2026-01-04T03:49:22-08:00
+last_modified_at: 2026-12-13T18:00:36-08:00
 title: Arbiter
 layout: project
 logo: /assets/images/arbiter.jpg
 github: https://github.com/ashita-ai/arbiter
-description: A library for evaluating model outputs and estimating the cost of a run.
+description: Archived. A library for evaluating model outputs and estimating the cost of a run.
 archived: true
 listed: false
 image:

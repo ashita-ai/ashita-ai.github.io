@@ -1,9 +1,11 @@
 ---
+date: 2026-01-04T03:49:22-08:00
+last_modified_at: 2026-12-13T18:00:36-08:00
 title: Engram
 layout: project
 logo: /assets/images/engram.jpg
 github: https://github.com/ashita-ai/engram
-description: A memory store for AI agents that keeps source material alongside summaries.
+description: Archived. A memory store for AI agents that keeps source material alongside summaries.
 archived: true
 listed: false
 image:

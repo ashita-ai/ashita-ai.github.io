@@ -1,0 +1,10 @@
+#!/bin/sh
+# Build the exact index, including newly added pages. Never stage a working-tree file.
+set -eu
+staged=$(mktemp -d "${TMPDIR:-/tmp}/ashita-previews.XXXXXXXX")
+trap 'rm -rf "$staged"' EXIT
+git checkout-index --all --prefix="$staged/"
+cd "$staged"
+export JEKYLL_ENV=production
+bundle exec jekyll build --quiet
+python3 scripts/check_rendered.py
