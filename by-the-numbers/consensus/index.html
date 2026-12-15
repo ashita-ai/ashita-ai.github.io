@@ -6,12 +6,12 @@
 <title>Consensus by the Numbers | Ashita AI</title>
 <link rel="icon" href="/assets/images/favicon.ico">
 <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
-<meta name="description" content="Why agreeing across unreliable networks is hard and what it costs: majority quorums, clock skew, FLP, CAP, Paxos, Raft, fiber latency, Byzantine faults and fencing tokens.">
+<meta name="description" content="Two customers want the last seat. Take servers offline, elect a leader and see how many replies it takes to confirm the sale.">
 <link rel="canonical" href="https://ashita.ai/by-the-numbers/consensus/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ashita AI">
 <meta property="og:title" content="Consensus by the Numbers | Ashita AI">
-<meta property="og:description" content="Why agreeing across unreliable networks is hard and what it costs: majority quorums, clock skew, FLP, CAP, Paxos, Raft, fiber latency, Byzantine faults and fencing tokens.">
+<meta property="og:description" content="Two customers want the last seat. Take servers offline, elect a leader and see how many replies it takes to confirm the sale.">
 <meta property="og:url" content="https://ashita.ai/by-the-numbers/consensus/">
 <meta property="og:image" content="https://ashita.ai/assets/images/og/btn-consensus.png">
 <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
 <meta property="og:image:alt" content="Consensus by the Numbers field guide preview card">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Consensus by the Numbers | Ashita AI">
-<meta name="twitter:description" content="Why agreeing across unreliable networks is hard and what it costs: majority quorums, clock skew, FLP, CAP, Paxos, Raft, fiber latency, Byzantine faults and fencing tokens.">
+<meta name="twitter:description" content="Two customers want the last seat. Take servers offline, elect a leader and see how many replies it takes to confirm the sale.">
 <meta name="twitter:image" content="https://ashita.ai/assets/images/og/btn-consensus.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -245,7 +245,7 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
       "@type": "LearningResource",
       "@id": "https://ashita.ai/by-the-numbers/consensus/#resource",
       "name": "Consensus by the Numbers",
-      "description": "Why agreeing across unreliable networks is hard and what it costs: majority quorums, clock skew, FLP, CAP, Paxos, Raft, fiber latency, Byzantine faults and fencing tokens.",
+      "description": "Two customers want the last seat. Take servers offline, elect a leader and see how many replies it takes to confirm the sale.",
       "url": "https://ashita.ai/by-the-numbers/consensus/",
       "image": "https://ashita.ai/assets/images/og/btn-consensus.png",
       "inLanguage": "en",
@@ -323,8 +323,8 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
 <h1>Consensus by the Numbers</h1>
 </div>
 <div>
-<p class="deck">Five replicas run in three zones, split 2–2–1. You reboot the singleton. While it’s down, one of the other zones goes offline. Can you still accept writes?</p>
-<p class="deck"><a data-experiment="Reboot a replica in a five-node cluster" href="#cluster">Try it on the five-node cluster</a>. Then pick a different replica to reboot and leave the same zone offline. Count the votes you have left.</p>
+<p class="deck">You’re five minutes into a routine software update when a whole room of servers goes quiet. You started with five copies of the database, two in each of two rooms and one in a third. You took the lone copy offline for the update. Now a room with two copies has dropped out.</p>
+<p class="deck"><a data-experiment="Reboot a replica in a five-node cluster" href="#cluster">Take three servers offline.</a> A customer hits Buy on the last seat in the house. Can you promise it to them? Bring one machine back and try the write again.</p>
 </div>
 <div class="stats">
 <div><b>&lfloor;n/2&rfloor; + 1</b><span>Votes needed out of n. Any two majorities share at least one member, the way two committees holding more than half the seats must share a person.</span></div>
@@ -370,8 +370,9 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
 <section class="band" id="smr"><div class="wrap two">
 <div>
 <p class="part">Part 1</p>
-<h2>Why agree at all: one log, many copies</h2>
+<h2>Two people buy the last seat. Who gets it?</h2>
 <div class="experiment-links"><a class="experiment-link" href="#try-smr">Replay a log on three replicas</a></div>
+<p>There’s one seat left for Friday night. Two customers click Buy at almost the same instant. The server near you hears from you first. The one across town hears from the other customer first. Both can be telling the truth. What they need is a single order for the two requests.</p>
 <p>In the late 1970s Lamport read a note by Paul Johnson and Bob Thomas about stamping messages with times so that copies of a database could stay in step. He had studied special relativity, and it told him at once what they were up against: there is no single correct order for events that happen far apart, only a partial order in which one event comes before another if it could have caused it. Their algorithm allowed anomalies, so he wrote a short correction. That correction became "Time, Clocks, and the Ordering of Events in a Distributed System," published in July 1978, and it carried an idea larger than its title.</p>
 <p>The idea is that if every machine starts in the same state and applies the same commands in the same order, every machine ends in the same state. A bank balance, a lock table, a Postgres heap: if it is a deterministic machine, then copies of it agree as long as they agree on the sequence of inputs. Lamport later wrote that many readers who claim to know the paper think it is about causality or mutual exclusion and miss this part entirely. Fred Schneider gave the approach its standard form in a 1990 tutorial in <i>ACM Computing Surveys</i>, and the industry now calls it state machine replication.</p>
 <p>So the hard problem shrinks to a single question asked over and over: what is the next entry in the log? Everything else on this page, from quorums to Paxos to Raft, is a way of answering that question so that no two machines ever give different answers, even when some of them crash or the network splits.</p>
@@ -410,7 +411,7 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
 <section class="band" id="clocks"><div class="wrap two">
 <div>
 <p class="part">Part 2</p>
-<h2>Clocks lie, by about seven seconds a day</h2>
+<h2>Whose clock would you trust?</h2>
 <div class="experiment-links"><a class="experiment-link" href="#try-clocks">Test clock skew against write order</a></div>
 <p>David Mills, who designed the Network Time Protocol, reported a survey of about 20,000 NTP-synced computers measuring how far their quartz oscillators drifted from true frequency. The median error was 78 parts per million, with some machines past 500 ppm. Multiply 78 ppm by 86,400 seconds in a day and a free-running clock gains or loses 6.7 seconds daily; Mills's rule of thumb is 12 ppm per second per day.</p>
 <p>NTP cuts that to under a millisecond on a local network and tens of milliseconds across the internet. That is fine for logs, but not for deciding which of two writes landed first on different machines a few milliseconds apart, when clock disagreement exceeds the gap between events.</p>
@@ -459,7 +460,7 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
 <section class="band" id="limits"><div class="wrap two">
 <div>
 <p class="part">Part 3</p>
-<h2>What can't be done, proved three ways</h2>
+<h2>How long do you wait for a silent machine?</h2>
 <div class="experiment-links"><a class="experiment-link" href="#try-limits">Send a message between two generals</a></div>
 <p>The oldest impossibility result in networking appeared in 1975, in a paper by E. A. Akkoyunlu, K. Ekanadham and R. V. Huber about designing interprocess communication. Jim Gray is usually credited with retelling it, in 1978 lecture notes, as a story about two generals on hills either side of a valley, who win only if they attack together and can talk only by sending messengers through the enemy below.</p>
 <p>The first general sends "dawn." If the messenger gets through, the second general knows the plan, but the first does not know that, so the second sends a confirmation. Now the second does not know whether the confirmation arrived. Every successful messenger adds one more layer of "I know that you know," and whoever sent the last messenger is always left guessing.</p>
@@ -510,7 +511,7 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
 <section class="band" id="quorums"><div class="wrap two">
 <div>
 <p class="part">Part 4</p>
-<h2>Quorums: why five machines survive two failures and six don't do better</h2>
+<h2>Would a sixth machine buy you another failure?</h2>
 <div class="experiment-links"><a class="experiment-link" href="#try-quorums">Compare correlated and independent outages</a> <a class="experiment-link" href="#try-quorums-2">Size a quorum</a></div>
 <p>When Google described its Chubby lock service in 2006 and the Paxos engine underneath it in 2007, the typical cell had five replicas. The number is not arbitrary. A decision counts once a majority of replicas, &lfloor;n/2&rfloor; + 1, has recorded it, and the reason to insist on a majority is that any two majorities share at least one machine: two groups of three drawn from five cannot avoid each other, because six is more than five. That shared machine is the memory of the system. Whoever runs the next round must hear from a majority, so at least one of the machines it hears from knows what the last round decided.</p>
 <p>The rest is arithmetic. A cluster of n machines needs a majority alive to make progress, so it tolerates 1 crash out of three machines and 2 crashes out of five. Turned around, surviving f crashes takes 2f + 1 machines. A sixth machine raises the majority to four, so six survive two failures, exactly as five do, while adding one more machine that can fail. Even cluster sizes buy cost and nothing else, which is why operating guides for consensus systems, Consul's among them, recommend three or five servers.</p>
@@ -555,6 +556,7 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
 
 <div id="try-quorums-2" class="tool" aria-live="polite">
 <h3>How big must a quorum be?</h3>
+<p class="field-note">Choose crash faults. Compare five machines with six, then seven. Count how many votes you gain and how many new votes you need.</p>
 <div class="res"><span class="big" id="qmBig">3 of 5</span><span class="tag" id="qmTag">tolerates 2 crashes</span></div>
 <div class="pre">
   <button type="button" id="qmCrash" aria-pressed="true">Crash faults (2f + 1)</button>
@@ -572,7 +574,7 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
 <section class="band" id="paxos"><div class="wrap two">
 <div>
 <p class="part">Part 5</p>
-<h2>Paxos: the parliament that met part time</h2>
+<h2>How a part-time parliament remembers a vote</h2>
 <div class="experiment-links"><a class="experiment-link" href="#try-paxos">Step through a Paxos decision</a></div>
 <p>The algorithm began as an attempt to prove something impossible. In the late 1980s colleagues at Digital's Systems Research Center built a fault-tolerant file system called Echo, and Lamport set out to show that the guarantees they wanted could not be had. Instead he found a way to have them, framed as the archaeology of Paxos, an imaginary Greek island whose part-time legislators came and went yet never passed contradictory laws. Referees disliked the parable and the paper sat for eight years.</p>
 <p>Butler Lampson saw what it was worth and kept talking about it; Roberto De Prisco, Nancy Lynch and Lampson published their own proof; and in 1998 the editor of <i>ACM Transactions on Computer Systems</i> printed the original with notes by Keith Marzullo. Three years later, tired of hearing that Paxos was hard to understand, Lamport wrote "Paxos Made Simple," thirteen pages whose most complicated formula, he noted, compares two numbers.</p>
@@ -619,7 +621,7 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
 <section class="band" id="raft"><div class="wrap two">
 <div>
 <p class="part">Part 6</p>
-<h2>Raft: consensus designed to be explained</h2>
+<h2>How does a group pick a new leader?</h2>
 <div class="experiment-links"><a class="experiment-link" href="#try-raft">Test a five-node Raft cluster</a> <a class="experiment-link" href="#try-raft-2">Estimate the chance of split votes</a></div>
 <p>By 2013 Paxos had a reputation, and Diego Ongaro, working with John Ousterhout, decided the reputation was the problem. Their paper, published at USENIX ATC in 2014 under the title "In Search of an Understandable Consensus Algorithm," made understandability the primary design goal and then tried to measure it. They taught 43 students at Stanford and Berkeley both algorithms and quizzed them. On a 60-point quiz the average Raft score was 25.7 against 20.8 for Paxos, and 33 of the 43 did better on Raft. The authors listed the study's biases themselves: 15 students had seen Paxos before, and the Paxos lecture ran 14% longer.</p>
 <p>Raft gets its clarity by being opinionated. Time is divided into numbered terms, and each term has at most one leader. A follower that hears nothing from a leader for its election timeout becomes a candidate, increments the term, votes for itself and asks the others for votes; a majority makes it leader.</p>
@@ -699,8 +701,9 @@ aside.sidebar dd{display:inline;margin:0;color:var(--muted)}
 <section class="band" id="price"><div class="wrap two">
 <div>
 <p class="part">Part 7</p>
-<h2>The price of agreement: 204 kilometers per millisecond</h2>
+<h2>How far does a write have to travel?</h2>
 <div class="experiment-links"><a class="experiment-link" href="#try-price">Move the leader between regions</a> <a class="experiment-link" href="#try-price-2">Compare network and processor delays</a></div>
+<p>The ticket is still in the customer’s cart. Put the leader nearby and its partners on the far side of an ocean. Which reply actually lets you confirm the sale?</p>
 <p>From the late 1960s Grace Hopper carried bundles of wire about 30 cm long and handed them out at lectures. Each was a nanosecond: the farthest light can travel in a billionth of a second. She meant it as an argument for small computers, but it is also the first fact of geo-replication. In glass fiber light is slower, because the fiber's refractive index of about 1.47 divides its speed, and a nanosecond shrinks to about 20 cm. That makes 204 km per millisecond.</p>
 <p>Every committed decision needs at least one round trip from the leader to a majority, and no software can shorten a round trip below what the glass allows. San Francisco and New York are about 4,100 km apart along the Earth's surface, so a round trip through perfectly straight fiber takes 40 ms. Real cables follow rights-of-way and coastlines and pass through routers, so measured times run well above that floor.</p>
 <p>Brendan Gregg's <i>Systems Performance</i> rescales computer latencies so that one CPU cycle lasts a second. On that clock a memory access takes six minutes, an SSD read takes days, and the San Francisco to New York round trip takes four years. A consensus write across a continent costs more than a hundred million CPU cycles of waiting, which is why every serious design tries to keep the majority close to the leader.</p>

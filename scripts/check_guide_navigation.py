@@ -90,11 +90,22 @@ def check_hub(page, hub, guides):
 
 def check_examples(page, slug):
     if slug == "information":
+        page.locator("#restore").click()
+        expect(page.locator("#fragment")).to_contain_text("spare key")
+        page.locator("#scramble").click()
+        page.locator("#measureLine").click()
+        expect(page.locator("#hText")).to_have_value(page.locator("#fragment").inner_text())
         for message in ("é🙂", "AAAAA", ""):
             page.locator("#hText").fill(message)
             bits = 8 * len(message.encode("utf-8"))
             expect(page.locator("#hMs")).to_contain_text(f"vs {bits} raw")
     elif slug == "ai-compute":
+        page.locator('[data-crowd="dec16"]').click()
+        expect(page.locator("#myRate")).to_have_text("209")
+        expect(page.locator("#totalRate")).to_have_text("3,350")
+        expect(page.locator('[data-hm="dec16"]')).to_have_attribute("aria-pressed", "true")
+        page.locator('[data-hm="dec1"]').click()
+        expect(page.locator("#totalRate")).to_have_text("209")
         page.locator('[data-t="15800,1,8"]').click()
         expect(page.locator("#tKv")).to_contain_text("87.3 / 80 GB")
         expect(page.locator("#tTag")).to_contain_text("Exceeds memory")
@@ -104,18 +115,54 @@ def check_examples(page, slug):
         expect(page.locator("#pkBig")).to_have_text("39.5 ms")
         expect(page.locator("#pkKv")).to_contain_text("59.9 pkt/s")
     elif slug == "symmetry":
+        page.locator("#pixels button").first.click()
+        assert "1 filled" in page.locator("#hWall").get_attribute("aria-label")
+        page.locator("#tileReset").click()
+        expect(page.locator("#pixels [aria-pressed=true]")).to_have_count(0)
         page.locator('[data-g="dih"]').click()
         expect(page.locator("#p3Big")).to_have_text("224")
+    elif slug == "chords":
+        bars = page.locator("#songBars select")
+        expect(bars).to_have_count(4)
+        for ending, chord in (("Ending B", "Am"), ("Ending A", "C")):
+            page.locator("#songChoices").get_by_role("button", name=ending).click()
+            assert bars.evaluate_all("els => els.map(el => el.value)") == ["C", "F", "G7", chord]
+        bars.last.select_option("Fm")
+        expect(page.locator("#songChoices [aria-pressed=true]")).to_have_count(0)
+        page.locator("#turnBorrow").click()
+        expect(page.locator("#turnRead")).to_contain_text("A → A♭ → G")
+        page.locator("#bassChoices").get_by_role("button", name="A", exact=True).click()
+        expect(page.locator("#bassRead")).to_contain_text("Am7")
+        page.locator("#navStop").click()
     elif slug == "rhythm":
+        page.locator("#pkPlay").click()
+        page.locator("#pkScenes").get_by_text("Together", exact=True).click()
+        page.locator("#pkPairs").get_by_text("B", exact=True).click()
+        page.locator("#pkReveal").click()
+        expect(page.locator("#pkDetail")).to_contain_text("36 ms")
+        page.locator("#fillPlay").click()
+        expect(page.locator("#pkPlay")).to_have_attribute("aria-pressed", "false")
+        page.locator("#fillModes").get_by_text("By chance").click()
+        page.locator("#fillChance").press("End")
+        expect(page.locator("#fillPct")).to_have_text("100%")
+        page.locator("#stopAll").click()
+        expect(page.locator("#fillPlay")).to_have_attribute("aria-pressed", "false")
         expect(page.locator("#swBpm")).to_have_value("120")
         page.locator("#swAmt").evaluate(
             "(el) => { el.value = 54; el.dispatchEvent(new Event('input')); }"
         )
         expect(page.locator("#swBig")).to_have_text("10.0 ms")
     elif slug == "venture-math":
+        page.locator('[data-exit="30"]').click()
+        expect(page.locator("#fundEnding")).to_contain_text("$298.4M")
+        page.locator("#lastCheck").press("ArrowRight")
+        expect(page.locator("#fundEnding")).to_contain_text("$321.2M")
         expect(page.locator("#eBig")).to_have_text("3×")
         expect(page.locator("#eSub")).to_contain_text("$350M")
     elif slug == "data":
+        page.locator('[data-copy="small"]').click()
+        expect(page.locator("#receipt")).to_contain_text("$240.05")
+        expect(page.locator("#receipt")).to_be_visible()
         expect(page.locator("#lBig")).to_have_text("$240.05/mo")
         page.get_by_role("button", name="Cold partition", exact=False).first.click()
         verdict = page.locator("#lVerdict")
@@ -132,6 +179,63 @@ def check_examples(page, slug):
             page.locator("#p4Ed > *").first.press("ArrowDown")
         expect(count).to_have_text("2 servers")
         expect(page.locator("#p4Tag")).to_contain_text("suggests 2")
+    elif slug == "magnets":
+        page.locator("#raceDrop").click()
+        expect(page.locator("#raceResult")).to_contain_text("Plastic took 0.45 s")
+        for magnet in ("freeMag", "slowMag"):
+            expect(page.locator("#" + magnet)).to_have_css("top", "122px")
+    elif slug == "cryptography":
+        page.locator("#compareKeys").click()
+        expect(page.locator("#keyAnswer")).to_contain_text("90 times")
+        page.locator("#newPartner").click()
+        expect(page.locator("#callB")).not_to_have_text("19")
+        page.locator("#takeNumbers").click()
+        expect(page.locator("#p3B")).to_have_value("3")
+        expect(page.locator("#p3Big")).to_have_text(f"Shared = {pow(5, 6 * 3, 23)}")
+    elif slug == "healthcare-spending":
+        expect(page.locator("#samBill")).to_have_text("$3,200")
+        page.locator("#remainingDed").press("Home")
+        expect(page.locator("#samBill")).to_have_text("$800")
+    elif slug == "homelessness":
+        expect(page.locator("#juneTotal")).to_have_text("215")
+        page.locator("#newEntries").press("Home")
+        expect(page.locator("#juneTotal")).to_have_text("170")
+    elif slug == "gravity":
+        page.locator('[data-a="1.00"]').click()
+        page.locator("#p1Trace").click()
+        expect(page.locator("#p1Play")).to_have_text("Play")
+        page.locator('[data-a="3.00"]').click()
+        expect(page.locator("#p1State")).to_contain_text("plunge")
+        page.locator("#p1Nudge").click()
+        expect(page.locator("#p1State")).to_contain_text("escape")
+    elif slug == "founder-equity":
+        for _ in range(6):
+            page.locator("#roundNext").click()
+        expect(page.locator("#yourStake")).to_have_text("25.95%")
+        page.locator("#roundNext").click()
+        expect(page.locator("#yourStake")).to_have_text("60.00%")
+    elif slug == "randomness":
+        page.locator("#coinA").click()
+        expect(page.locator("#guessCoin")).to_contain_text("Longest streaks")
+        page.locator("#newCoins").click()
+        expect(page.locator("#guessCoin")).to_contain_text("24 flips")
+    elif slug == "the-grid":
+        for draw in (1, 3, 2):
+            page.locator(f'[data-send="{draw}"]').click()
+        expect(page.locator("#shiftLog")).to_contain_text("made it")
+        page.locator("#recharge").click()
+        expect(page.locator("#charge")).to_have_text("6 MWh")
+        page.locator("#batteryType").select_option("2")
+        expect(page.locator('[data-send="3"]')).to_be_disabled()
+        for draw in (1, 2, 2):
+            page.locator(f'[data-send="{draw}"]').click()
+        expect(page.locator("#shiftLog")).to_contain_text("totaled 1 MWh")
+        expect(page.locator("#charge")).to_have_text("3 MWh")
+    elif slug == "data-centers":
+        for temp, pue, energy in [(29, "1.45", "1.489"), (35, "1.38", "1.513")]:
+            page.locator(f'[data-room="{temp}"]').click()
+            expect(page.locator("#pBig")).to_have_text(pue)
+            expect(page.locator("#pWork")).to_contain_text(energy + " kWh per job")
     elif slug == "water":
         for level, drop in [(1200, "7.1 ft"), (950, "25.0 ft")]:
             page.locator("#dStart").evaluate(
@@ -179,6 +283,11 @@ def check_width(browser, origin, guides, width):
         bad = page.evaluate("""links => {
           const failures = [];
           if (document.documentElement.scrollWidth > innerWidth) failures.push('page overflow');
+          for (const facts of document.querySelectorAll('.opening-facts')) {
+            facts.open = true;
+            if (document.documentElement.scrollWidth > innerWidth) failures.push('facts overflow');
+            facts.open = false;
+          }
           const ids = [...document.querySelectorAll('[id]')].map(el => el.id);
           if (ids.length !== new Set(ids).size) failures.push('duplicate id');
           for (const hash of links) {

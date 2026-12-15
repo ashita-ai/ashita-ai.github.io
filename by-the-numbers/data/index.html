@@ -6,12 +6,12 @@
 <title>Data by the Numbers | Ashita AI</title>
 <link rel="icon" href="/assets/images/favicon.ico">
 <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
-<meta name="description" content="Why the same 10 GB costs $240.05 or $0.49 to read: latency ladders, small-files compaction break-even, Parquet column pruning and encodings, single-node crossovers, shuffle joins, storage tiers, and petabyte transport.">
+<meta name="description" content="Two copies of the same 10 GB table get the same questions. One runs up nearly 500 times the request fees. Find the culprit and price the fix.">
 <link rel="canonical" href="https://ashita.ai/by-the-numbers/data/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ashita AI">
 <meta property="og:title" content="Data by the Numbers | Ashita AI">
-<meta property="og:description" content="Why the same 10 GB costs $240.05 or $0.49 to read: latency ladders, small-files compaction break-even, Parquet column pruning and encodings, single-node crossovers, shuffle joins, storage tiers, and petabyte transport.">
+<meta property="og:description" content="Two copies of the same 10 GB table get the same questions. One runs up nearly 500 times the request fees. Find the culprit and price the fix.">
 <meta property="og:url" content="https://ashita.ai/by-the-numbers/data/">
 <meta property="og:image" content="https://ashita.ai/assets/images/og/btn-data.png">
 <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
 <meta property="og:image:alt" content="Data by the Numbers field guide preview card">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Data by the Numbers | Ashita AI">
-<meta name="twitter:description" content="Why the same 10 GB costs $240.05 or $0.49 to read: latency ladders, small-files compaction break-even, Parquet column pruning and encodings, single-node crossovers, shuffle joins, storage tiers, and petabyte transport.">
+<meta name="twitter:description" content="Two copies of the same 10 GB table get the same questions. One runs up nearly 500 times the request fees. Find the culprit and price the fix.">
 <meta name="twitter:image" content="https://ashita.ai/assets/images/og/btn-data.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -66,7 +66,7 @@ section.alt{background:var(--card)}
 .sub-split{margin-top:clamp(36px,4.5vw,56px);padding-top:clamp(36px,4.5vw,56px);border-top:1px solid var(--line)}
 .series{font:500 12px/1.4 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 12px;max-width:none}
 .series a{color:var(--accent);text-decoration:underline}
-.htop{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);gap:24px 52px;align-items:end}
+.htop{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);gap:24px 52px;align-items:start}
 .deck{font-size:17.5px;line-height:1.58;margin:0 0 14px}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
 .stat{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--c1);border-radius:10px;padding:12px 14px}
@@ -249,7 +249,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
       "@type": "LearningResource",
       "@id": "https://ashita.ai/by-the-numbers/data/#resource",
       "name": "Data by the Numbers",
-      "description": "Why the same 10 GB costs $240.05 or $0.49 to read: latency ladders, small-files compaction break-even, Parquet column pruning and encodings, single-node crossovers, shuffle joins, storage tiers, and petabyte transport.",
+      "description": "Two copies of the same 10 GB table get the same questions. One runs up nearly 500 times the request fees. Find the culprit and price the fix.",
       "url": "https://ashita.ai/by-the-numbers/data/",
       "image": "https://ashita.ai/assets/images/og/btn-data.png",
       "inLanguage": "en",
@@ -323,18 +323,32 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
   <p class="series"><a href="/by-the-numbers/">By the Numbers</a> &middot; Software &middot; Data Systems &middot; AI-assisted (<a href="/by-the-numbers/#verification">methods</a>)</p>
   <div class="htop">
     <div>
-      <h1>Data by the Numbers: Why the Same 10 GB Costs $240 or 49 Cents to Read</h1>
-      <p class="deck">Scan 10 GB on Amazon S3 200 times a day for 30 days. With 100,000 tiny files, our example makes 600,132,000 GET requests and costs <b>$240.05</b> in request fees. Compact the data into 100 files of 100 MB each and the same scans make 1,218,000 requests for <b>$0.49</b>. Would you pay $1 to rewrite the files?</p>
-      <p class="deck"><a href="#try-lakehouse">Compare the hot and cold partitions</a>. If the cold archive expires in a year and you read it twice a month, how many scans will you have to recover that dollar?</p>
-    </div>
-    <div class="stats">
+      <h1>Data by the Numbers</h1>
+<p class="deck">Your team copies a 10 GB table. Both copies get exactly the same questions, 200 times a day. A month later, one has run up nearly 500 times the request fees of the other.</p>
+<p class="deck"><a data-experiment="Find the expensive copy of a 10 GB table" href="#invoice">Which copy would you investigate?</a> The storage bill is identical. So is the number of bytes in a full scan.</p>
+<p class="deck">Once you spot the culprit, <a href="#try-lakehouse">switch to the cold partition</a>. There’s a dollar on the line. Can you earn it back before the table expires?</p>
+</div>
+    <div class="first-lab" id="invoice">
+<strong class="opening-label">Two copies, one surprise bill</strong>
+<div class="choices"><button data-copy="small">A · 100,000 small files</button><button data-copy="large">B · 100 large files</button><button data-copy="equal">It’s a tie</button></div>
+<div id="invoiceRead" role="status">Pick the copy you think cost more in requests.</div>
+<div id="receipt" hidden>
+<div class="pair"><div>A · per month<b>$240.05</b>100,022 requests per scan</div><div>B · per month<b>$0.49</b>203 requests per scan</div></div>
+<p class="explain">In this example each small file takes one read. The large files take two each, one for the footer and one for the data. Add 22 and 3 metadata reads respectively. Multiply by 6,000 scans at $0.40 per million reads.</p>
+</div>
+
+<details class="opening-facts"><summary>More numbers from the guide</summary>
+<div class="stats">
       <div class="stat hot"><b>$240.05 vs. $0.49</b><span>Monthly S3 GET bill on the same 10 GB: 600,132,000 vs. 1,218,000 GETs across 6,000 scans</span></div>
       <div class="stat"><b>1 ns &rarr; 100 ms</b><span>100,000,000&times; latency gap from L1 cache to S3 Standard (S3 Express reaches single-digit ms)</span></div>
       <div class="stat em"><b>90% &lt; 100 MB</b><span>BigQuery queries among &gt;$1k/yr customers (Tigani, 2023); Redshift fleet median ~100 ms</span></div>
       <div class="stat ai"><b>6.6 yrs in 1 exit</b><span>Modeled Internet egress of 100 TB ($7,791) equals 6.6 years of Glacier Deep Archive</span></div>
     </div>
+</details>
+</div>
   </div>
-</div></header>
+</div>
+</header>
 
 <!-- BUS TELEMETRY HERO: LATENCY & BANDWIDTH LADDER -->
 <section class="bus-hero" id="ladder"><div class="wrap">
@@ -346,7 +360,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
     </div>
   </div>
   <div>
-    <h2>The eight-order-of-magnitude ladder</h2>
+    <h2>How long does it take to fetch one missing number?</h2>
     <p>Reading one tiny value from S3 Standard (AWS general guidance: ~100&ndash;200 ms first byte; S3 Express One Zone reaches single-digit ms) takes roughly 100,000,000&times; longer than an L1 cache hit. Scale 1 nanosecond to 1 human second, and a 100 ms S3 Standard request takes 3.17 years. Drag the payload size up from 64 B to 1 TB to watch sequential bandwidth overtake fixed latency across every tier.</p>
     <div class="big" id="hBig">3.17 yrs</div>
     <div class="lab" id="hLab">S3 Standard read wait when 1 ns = 1 human second (100 ms real)</div>
@@ -380,7 +394,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
 <section class="band" id="lakehouse"><div class="wrap two">
 <div>
   <p class="part">Part 1 &middot; Small-files tax &amp; compaction break-even</p>
-  <h2>Why the same 10 GB costs $240.05 or $0.49 to read (and when to compact)</h2>
+  <h2>Is it worth paying a dollar to fix the file layout?</h2>
 <div class="experiment-links"><a class="experiment-link" href="#try-lakehouse">Test how retention changes S3 compaction savings</a></div>
   <p>How does your query engine know which files to read? An <a href="https://iceberg.apache.org/spec/">Apache Iceberg v2</a> reader follows the table metadata to a snapshot&rsquo;s manifest list. The manifests identify the files in that snapshot and can carry column bounds that let the reader skip files. A <a href="https://github.com/delta-io/delta/blob/master/PROTOCOL.md#checkpoints">Delta Lake</a> reader reconstructs the file set from the transaction log, starting from a suitable checkpoint when one exists.</p>
   <p>Both formats let you find the files without walking the whole data directory. You still pay for every request to read them. In AWS us-east-1, S3 Standard charges <b>$0.005 per 1,000 PUTs</b> and <b>$0.0004 per 1,000 GETs</b>, with <b>~100&ndash;200 ms first-byte latency</b> per object. Per <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/optimizing-performance.html">AWS S3 performance guidance</a>, a single partitioned prefix supports <b>at least 11,000 GET/HEAD requests per second</b> (and 3,500 PUT/COPY/POST/DELETE per second), with automatic partitioning scaling further across prefixes.</p>
@@ -442,7 +456,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
 <section class="band alt" id="columnar"><div class="wrap two">
 <div>
   <p class="part">Part 2 &middot; Columnar projection &amp; row-group pruning</p>
-  <h2>Skipping 99% of bytes on the same table: Parquet + zone maps</h2>
+  <h2>Can you read a table while skipping 99% of it?</h2>
 <div class="experiment-links"><a class="experiment-link" href="#try-columnar">Estimate how much Parquet can skip</a></div>
   <p>Compaction fixes how many HTTP requests it takes to open your table. The next lever is refusing to read bytes your query never asked for. Transactional engines like <a href="/by-the-numbers/postgres/">Postgres</a> pack all columns of a single record onto one 8 KiB heap page so looking up or updating one customer takes one disk read. Analytical queries invert that access pattern: they touch 3 columns out of 100 across 500 million rows, often filtered to last week&rsquo;s timestamps or one region.</p>
   <p>Store a 100-column table row by row (CSV, JSON, or a row heap), and <code>SUM(revenue) GROUP BY country</code> drags 97 irrelevant columns through NVMe and CPU cache. Transposing into <b>columnar files</b> (Apache Parquet on disk, Apache Arrow in RAM) stacks three multiplicative I/O cuts:</p>
@@ -492,7 +506,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
 <section class="band" id="encoding"><div class="wrap two">
 <div>
   <p class="part">Part 3 &middot; Live Parquet column encoder</p>
-  <h2>Why homogeneous columns compress 5&times;&ndash;30&times; before Zstd even runs</h2>
+  <h2>How small can a column get before compression even starts?</h2>
 <div class="experiment-links"><a class="experiment-link" href="#try-encoding">Encode a column and compare sizes</a></div>
   <p>Once column pruning drops irrelevant fields, encoding shrinks the bytes that remain on the wire. Columnar compression is not magic; it is the direct payoff of putting values of the same data type and statistical distribution next to each other. In a row-oriented file, an 8-byte Unix timestamp sits beside a 20-byte email string, a 2-byte country code, and an 8-byte price. A general-purpose byte compressor sees high-entropy alternating patterns and struggles to find repeating structures across wide rows.</p>
   <p>Inside a Parquet column chunk, every value shares one physical type. Before applying a generic block compressor like <b>Zstandard (RFC 8878)</b> or Snappy, Parquet runs lightweight, CPU-friendly encodings defined in <code>Encodings.md</code> that strip redundancy directly at the value level:</p>
@@ -544,7 +558,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
 <section class="band alt" id="single"><div class="wrap two">
 <div>
   <p class="part">Part 4 &middot; Single-node NVMe vs. distributed cluster</p>
-  <h2>Why &ldquo;Big Data&rdquo; shrank back onto one machine</h2>
+  <h2>Would this whole job fit on your laptop?</h2>
 <div class="experiment-links"><a class="experiment-link" href="#try-single">Compare one NVMe server with a cluster</a></div>
   <p>Once your 10 GB dataset is compacted into 100 MB Parquet files and pruned down to the columns you need, ask whether you need a cluster at all. Reading 10 GB on one local NVMe box at a conservative <b>10 GB/s</b> sustained scan takes roughly <b>1.0 second</b>, while a 16-node cluster paying an illustrative <b>1.5-second</b> startup tax has not finished planning. In 2006, a datacenter server held 16 GB of RAM, four cores, and 100 MB/s SAS disks, so 500 GB demanded a Hadoop cluster. Twenty years later, one cloud instance packs <b>128+ cores, 1 TB+ of DDR5 RAM, and 12+ GB/s peak local PCIe Gen5 NVMe</b>.</p>
   <p>Meanwhile, warehouse telemetry shows most analytical queries are small. Founding Google BigQuery engineer Jordan Tigani reported that roughly <b>90% of BigQuery queries processed under 100 MB</b> among customers spending over $1,000/year. AWS and TU Munich&rsquo;s fleet study of Amazon Redshift (<i>Why TPC Is Not Enough</i>, VLDB 2024) found a <b>~100 ms median query runtime</b> and strongly long-tailed table sizes; in Amazon&rsquo;s public 0.1% <i>Redset</i> sample, median scans sit at 39 MB (provisioned) and 96 MB (serverless) across all queries, rising to 135 MB and 2,646 MB for uncached, non-aborted SELECTs with positive scan bytes (AWS cautions the 0.1% sample cannot establish fleet-wide rates).</p>
@@ -592,7 +606,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
 <section class="band" id="shuffle"><div class="wrap two">
 <div>
   <p class="part">Part 5 &middot; Distributed joins &amp; the shuffle wall</p>
-  <h2>When network shuffle and key skew eat every core in your cluster</h2>
+  <h2>Why is one worker still busy when the rest are done?</h2>
 <div class="experiment-links"><a class="experiment-link" href="#try-shuffle">Try a skewed distributed join</a></div>
   <p>A single box loses once data outgrows one machine, and the moment two tables must cross the network, the byte-movement tax returns as a <b>shuffle</b>. Pure scans scale linearly across nodes, but <b>joins and high-cardinality GROUP BYs</b> break that scaling because matching keys live on different machines. From Google&rsquo;s <i>MapReduce</i> (2004) through Spark RDDs (Zaharia et al., NSDI 2012) and Snowflake (Dageville et al., SIGMOD 2016; Vuppalapati et al., NSDI 2020), the shuffle has stayed the hardest wall in distributed analytics.</p>
   <p>Planners pick between three physical join strategies:</p>
@@ -649,7 +663,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
 <div class="two">
 <div>
   <p class="part">Part 6 &middot; Storage tiers, cloud egress &amp; petabyte movement</p>
-  <h2>A 100,000&times; $/GB span, Glacier restores, and the $90/TB egress trap</h2>
+  <h2>Cheap to keep, expensive to bring back</h2>
 <div class="experiment-links"><a class="experiment-link" href="#try-tiers">Compare cloud storage and egress costs</a></div>
   <p>Even when queries stay cheap, leaving cold bytes on hot media or pulling them across cloud borders turns the same byte-movement tax into a recurring bill. Across today&rsquo;s memory and storage hierarchy, monthly cost per gigabyte spans more than <b>five orders of magnitude</b>, tracking access latency along an unforgiving Pareto frontier:</p>
   <ul>
@@ -750,7 +764,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
 <!-- CLOSING SYNTHESIS -->
 <section class="band" id="synthesis"><div class="wrap">
   <p class="part">Closing Synthesis</p>
-  <h2>How compaction cut GET charges by about 99.8%</h2>
+  <h2>Back to the bill. Where did the other $239.56 go?</h2>
   <p>Return to the opening bill: scanning the same 10 GB on S3 200 times a day for 30 days. Nothing about the business question changed, yet six mechanical choices decide whether your architecture burns cash or finishes in a blink:</p>
   <ul>
     <li><b>Compact hot partitions (Part 1):</b> Packing 100,000 tiny 100 KB files into 100 files of 100 MB cuts monthly S3 GET requests from <code>600,132,000</code> to <code>1,218,000</code> and the bill from <b>$240.05 to $0.49/month</b> (paying back a $1.00 rewrite in 26 scans), while the same rewrite loses money on an archive with only 24 scans left.</li>
@@ -1902,6 +1916,18 @@ const navIO=new IntersectionObserver(es=>{
 },{rootMargin:'-35% 0px -55% 0px'});
 navMap.forEach((_,id)=>{const el=$(id);if(el)navIO.observe(el);});
 }
+</script>
+<script>
+(()=>{
+  const el=id=>document.getElementById(id);
+  const copies=document.querySelectorAll('[data-copy]');
+  copies.forEach(button=>button.onclick=()=>{
+    copies.forEach(b=>b.setAttribute('aria-pressed',b===button));
+    el('invoiceRead').textContent=(button.dataset.copy==='small'?'You spotted it. ':'It was A. ')+
+      'Opening all those tiny files took over 600 million requests in 30 days. The meter ticks each time you ask for data.';
+    el('receipt').hidden=false;
+  });
+})();
 </script>
 <!-- ashita:prefs-script:start -->
 <script src="/assets/js/reading-prefs.js" defer></script>

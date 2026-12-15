@@ -6,12 +6,12 @@
 <title>Postgres by the Numbers | Ashita AI</title>
 <link rel="icon" href="/assets/images/favicon.ico">
 <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
-<meta name="description" content="Postgres runs on a handful of numbers: an 8 KiB page, a 23-byte row header, a 32-bit transaction counter. Work each one out from the source.">
+<meta name="description" content="Delete a row. You can’t see it in a fresh query, but it’s still there on the page. Find out who needs the old version and when Postgres can reuse the space.">
 <link rel="canonical" href="https://ashita.ai/by-the-numbers/postgres/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ashita AI">
 <meta property="og:title" content="Postgres by the Numbers | Ashita AI">
-<meta property="og:description" content="Postgres runs on a handful of numbers: an 8 KiB page, a 23-byte row header, a 32-bit transaction counter. Work each one out from the source.">
+<meta property="og:description" content="Delete a row. You can’t see it in a fresh query, but it’s still there on the page. Find out who needs the old version and when Postgres can reuse the space.">
 <meta property="og:url" content="https://ashita.ai/by-the-numbers/postgres/">
 <meta property="og:image" content="https://ashita.ai/assets/images/og/btn-postgres.png">
 <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
 <meta property="og:image:alt" content="Postgres by the Numbers field guide preview card">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Postgres by the Numbers | Ashita AI">
-<meta name="twitter:description" content="Postgres runs on a handful of numbers: an 8 KiB page, a 23-byte row header, a 32-bit transaction counter. Work each one out from the source.">
+<meta name="twitter:description" content="Delete a row. You can’t see it in a fresh query, but it’s still there on the page. Find out who needs the old version and when Postgres can reuse the space.">
 <meta name="twitter:image" content="https://ashita.ai/assets/images/og/btn-postgres.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -206,7 +206,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
       "@type": "LearningResource",
       "@id": "https://ashita.ai/by-the-numbers/postgres/#resource",
       "name": "Postgres by the Numbers",
-      "description": "Postgres runs on a handful of numbers: an 8 KiB page, a 23-byte row header, a 32-bit transaction counter. Work each one out from the source.",
+      "description": "Delete a row. You can’t see it in a fresh query, but it’s still there on the page. Find out who needs the old version and when Postgres can reuse the space.",
       "url": "https://ashita.ai/by-the-numbers/postgres/",
       "image": "https://ashita.ai/assets/images/og/btn-postgres.png",
       "inLanguage": "en",
@@ -280,7 +280,8 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div class="wrap">
 <p class="crumb"><a href="/by-the-numbers/">By the Numbers</a> / Postgres &middot; AI-assisted (<a href="/by-the-numbers/#verification">methods</a>)</p>
 <h1>Postgres by the Numbers</h1>
-<p class="deck">Delete a row from a full Postgres page. Why didn’t the next insert get all that space back? <a data-experiment="Insert, delete and prune rows on a page" href="#heroFig">Pause the page below</a>, delete a row, then prune and compact. Watch the gap between the row data and the pointers.</p>
+<p class="deck">Somewhere on a Postgres page there’s a row you just deleted. You can’t see it in a fresh query. It’s still taking up space.</p>
+<p class="deck"><a data-experiment="Insert, delete and prune rows on a page" href="#heroFig">Delete a row in the picture.</a> Keep an eye on the empty strip between the pointers and the rows. When does it actually get wider?</p>
 <p class="stamp">Version: <b>PostgreSQL 19.0</b>, released 2026-11-19, the current major release. Constants read from <a href="https://github.com/postgres/postgres/tree/f53b83450196723315af4fcfb98ac39387453fcf/src/include">reviewed src/include</a> at commit <code>f53b834</code> (2026-11-25, after the 19.0 tag; no constant on this page differs). Defaults assume a 64-bit build with 8 KiB pages.</p>
 </div>
 </header>
@@ -318,7 +319,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <!-- 1 PAGES -->
 <section class="band" id="pages"><div class="wrap two">
 <div>
-<h2>Every row costs 28 bytes before it holds anything</h2>
+<h2>How big is an empty row?</h2>
 <div class="experiment-links"><a class="experiment-link" href="#try-pages">Fit rows on an 8 KiB page</a></div>
 <p class="src">PG 19 · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/include/storage/bufpage.h">storage/bufpage.h</a> · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/include/storage/itemid.h">storage/itemid.h</a> · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/include/access/htup_details.h">access/htup_details.h</a> · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/include/access/heaptoast.h">access/heaptoast.h</a></p>
 <p>Picture an empty row with zero columns and zero bytes of payload. It still consumes 28 bytes on disk: a 23-byte row header padded up to 24 bytes, plus a 4-byte line pointer telling the page where the row sits.</p>
@@ -359,6 +360,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <div>
 <div id="try-pages" class="tool" aria-live="polite">
 <h3>Page and row layout calculator</h3>
+<p class="field-note">Pick <b>Badly ordered events</b>. Leave every value alone and reorder the columns. How many extra rows did you fit on the page by moving the gaps?</p>
 <div class="res"><span class="big" id="rpV">0</span><span class="tag">rows per page</span></div>
 <div class="sub" id="rpSub"></div>
 <div class="lbl">Columns, in order (tap one to remove it)</div>
@@ -385,7 +387,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <!-- 2 BTREE -->
 <section class="band alt" id="btree"><div class="wrap two">
 <div>
-<h2>A billion rows, four page reads</h2>
+<h2>How do you find one row in a billion?</h2>
 <div class="experiment-links"><a class="experiment-link" href="#try-btree">Estimate B-tree depth and cache use</a></div>
 <p class="src">PG 19 · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/include/access/nbtree.h">access/nbtree.h</a> · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/include/access/itup.h">access/itup.h</a> · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/backend/access/nbtree/README">nbtree/README</a> · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/include/optimizer/cost.h">optimizer/cost.h</a></p>
 <p>Fetch a single row from a billion-row table by its <code>bigint</code> primary key. Postgres reads four index pages plus one table page, and usually only the last page or two even touch disk. A B-tree index is a sorted directory of keys that maps each key to a row's <code>(page, slot)</code> address on disk, letting Postgres jump straight to a row instead of scanning the table.</p>
@@ -441,8 +443,9 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <!-- 3 MVCC -->
 <section class="band" id="mvcc"><div class="wrap two">
 <div>
-<h2>Every update leaves an old row version behind, and the cleanup has a deadline</h2>
+<h2>Who still needs yesterday’s version?</h2>
 <div class="experiment-links"><a class="experiment-link" href="#try-mvcc">Simulate Postgres transaction ID wraparound</a> <a class="experiment-link" href="#try-mvcc-2">Test vacuum triggers and HOT updates</a></div>
+<p>Imagine a report that started before you hit Delete. Halfway through, it reaches the page you just changed. If Postgres had already given those bytes to somebody else, what would the report read?</p>
 <p class="src">PG 19 · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/backend/postmaster/autovacuum.c">postmaster/autovacuum.c</a> · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/backend/access/transam/varsup.c">access/transam/varsup.c</a> · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/include/c.h">c.h</a> · <a href="https://www.postgresql.org/docs/19/routine-vacuuming.html">docs: routine vacuuming</a> · <a href="https://www.postgresql.org/docs/19/storage-hot.html">docs: HOT</a> · <a href="https://www.postgresql.org/docs/release/19.0/">19 release notes</a></p>
 <p>On 20 July 2015, Sentry stayed offline for most of the US workday because its Postgres database ran out of transaction IDs. In February 2019 the exact same ceiling hobbled Mailchimp's Mandrill email service for about 40 hours after a hashing imbalance concentrated extra writes onto a single shard.</p>
 <p>Both outages trace straight back to the 1986 no-overwrite storage model, known as MVCC (Multi-Version Concurrency Control).</p>
@@ -523,7 +526,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <!-- 4 WAL -->
 <section class="band alt" id="wal"><div class="wrap two">
 <div>
-<h2>One small change, 8 KiB of log</h2>
+<h2>Why can a tiny edit fill a whole page of log?</h2>
 <div class="experiment-links"><a class="experiment-link" href="#try-wal">Estimate WAL volume and recovery time</a></div>
 <p class="src">PG 19 · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/include/access/xlogrecord.h">access/xlogrecord.h</a> · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/backend/access/transam/xlog.c">access/transam/xlog.c</a> · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/include/pg_config_manual.h">pg_config_manual.h</a> · <a href="https://www.postgresql.org/docs/19/wal-configuration.html">docs: WAL configuration</a></p>
 <p>Postgres edits table and index pages in RAM (<code>shared_buffers</code>) first because random disk writes on every transaction would cripple throughput. To guarantee committed edits survive a crash, it first appends sequential change receipts to the write-ahead log (WAL) on disk before confirming <code>COMMIT</code>.</p>
@@ -577,7 +580,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <!-- 5 PLANNER -->
 <section class="band" id="planner"><div class="wrap two">
 <div>
-<h2>Planner mistakes multiply, so big joins run on guesses</h2>
+<h2>Where did the planner’s guess go wrong?</h2>
 <div class="experiment-links"><a class="experiment-link" href="#try-planner">Change a join estimate</a></div>
 <p class="src">PG 19 · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/include/optimizer/cost.h">optimizer/cost.h</a> · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/include/utils/selfuncs.h">utils/selfuncs.h</a> · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/backend/optimizer/path/costsize.c">optimizer/path/costsize.c</a> · <a href="https://www.postgresql.org/docs/19/row-estimation-examples.html">docs: row estimation</a></p>
 <p>Filter a table for <code>city = 'SF' AND state = 'CA'</code>. Postgres checks its per-column stats and sees 1% of rows have city SF and 2% have state CA. Assuming the two columns are independent, it multiplies them and predicts 0.02% of the table. The true answer is 1%, so the row-count estimate starts off 50× too low, and every join layered above it inherits that 50× mistake.</p>
@@ -625,7 +628,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <!-- 6 CONNECTIONS -->
 <section class="band alt" id="conns"><div class="wrap two">
 <div>
-<h2>Every connection is a process, and memory adds up fast</h2>
+<h2>How much memory can one more connection cost?</h2>
 <div class="experiment-links"><a class="experiment-link" href="#try-conns">Budget memory for database connections</a> <a class="experiment-link" href="#try-conns-2">Size a connection pool</a></div>
 <p class="src">PG 19 · <a href="https://github.com/postgres/postgres/blob/f53b83450196723315af4fcfb98ac39387453fcf/src/backend/utils/misc/guc_parameters.dat">utils/misc/guc_parameters.dat</a> · <a href="https://www.postgresql.org/docs/19/runtime-config-resource.html">docs: resource consumption</a> · <a href="/by-the-numbers/queues/#servers">Queues by the Numbers: pool sizing</a></p>
 <p>Open 500 database connections and imagine each running a query with three sort steps that fill the default 4 MiB <code>work_mem</code> budget (written <code>4MB</code> in <code>postgresql.conf</code>). Those sort allocations alone eat 6,000 MiB, nearly 6 GiB (5.9 GiB), before Postgres allocates a byte for anything else.</p>
@@ -691,7 +694,7 @@ footer.site-foot{background:transparent;color:#000;font-size:14px;border-top:1px
 <!-- 7 BRANCH -->
 <section class="band" id="branch"><div class="wrap two">
 <div>
-<h2>A branch costs only what changes after the fork</h2>
+<h2>How much of a database does a branch have to copy?</h2>
 <div class="experiment-links"><a class="experiment-link" href="#try-branch">Estimate copy-on-write storage</a></div>
 <p class="src">Generic model · <a href="https://www.postgresql.org/docs/19/runtime-config-resource.html">docs: file_copy_method</a> · <a href="https://openzfs.github.io/openzfs-docs/Performance%20and%20Tuning/Workload%20Tuning.html">OpenZFS performance tuning (recordsize)</a> · <a href="https://www.postgresql.org/docs/19/storage-page-layout.html">docs: page layout</a> · <a href="https://www.postgresql.org/docs/19/wal-reliability.html">docs: WAL reliability</a></p>
 <p>Teams branch databases the way they branch code, spinning up ephemeral clones of production data for pull-request previews, schema migrations, and load tests. Cloning a multi-terabyte database can finish in under a second. Since PostgreSQL 18, setting <code>file_copy_method = clone</code> and running <code>CREATE DATABASE</code> with <code>STRATEGY = FILE_COPY</code> does exactly that, provided the underlying filesystem supports copy-on-write cloning and nobody else holds an open connection to the source database during the copy (<a href="https://thebuild.com/blog/all-your-gucs-in-a-row-file_copy_method/">Pettus</a>). Clone time barely grows with database size because zero data blocks are duplicated upfront.</p>
