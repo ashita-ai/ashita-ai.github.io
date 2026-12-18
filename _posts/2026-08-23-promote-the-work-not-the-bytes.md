@@ -6,7 +6,7 @@ title: "Promote the Work, Not the Bytes"
 seo_title: "Promote the Work, Not the Bytes: Database Branch Promotion"
 date: 2026-08-23
 category: "architecture"
-description: "A refund arrives between rehearsal and commit. Whether the database should proceed depends on what you approved. Was it a rule or a list?"
+description: "A refund arrives between rehearsal and commit. Whether a database branch should land depends on whether the reviewer approved a rule or a specific list of rows."
 image:
   path: /assets/images/promote-the-work-not-the-bytes.jpg
   width: 1200

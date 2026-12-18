@@ -30,7 +30,7 @@ This looked like iteration. It was a detector accumulating excuses.
 
 So I stopped tuning and blind-labelled all 2,772 scored pairs. Dozens of language-model agents saw the two decision texts and structural metadata, never the detector's verdict.
 
-A model grading a model is a fair objection. My answer is blinding, plus an independent re-rate of 200 pairs that agreed at kappa 0.766 on contradiction versus everything else. That does not make the labels ground truth. It makes them the first ones I did not write myself.
+A model grading a model is a fair objection. My answer is blinding, plus an independent re-rate of 200 pairs that agreed at kappa 0.766 on contradiction versus everything else. The labels still aren't ground truth, only the first ones I did not write myself.
 
 ## The classifier that almost always said yes
 
@@ -67,21 +67,21 @@ The blind labels found 93 contradictions in the 2,772 pairs. More than a fifth w
 <figcaption style="font-size: 0.85rem; color: #666; max-width: 560px; margin: 0.4rem auto 0; text-align: left;">Blind four-way labels over all 2,772 scored pairs, each rated without seeing the detector’s verdict. The detector had called 97.8% of them contradictions.</figcaption>
 </figure>
 
-The shipped detector said "contradiction" for 97.8 percent of the pairs it scored. Yes, 2,711 times. Ninety-two matched the blind labels. It found supersession 61 times where the blind labels found 627.
+The shipped detector called 2,711 of the 2,772 pairs (97.8 percent) contradictions. Ninety-two matched the blind labels. It found supersession 61 times where the blind labels found 627.
 
-This was not a weak or miscalibrated classifier. It was nearly a constant function.
+At 97.8 percent, the classifier was nearly a constant function.
 
 The old evaluation suite had 122 handwritten pairs and reported 1.000 precision and 1.000 recall. I had written the prompt and chosen the examples from the same picture of a contradiction. The suite could check whether the prompt followed the picture, not whether the picture was wrong. A reference defined by the thing it measures drifts without telling you.
 
 The blind corpus could. That is the difference between a test set and a measurement.
 
-It graded me too. Bulk dismissals were 97.5 percent correct; of conflicts I read and resolved with a declared winner, 11 percent matched the contradiction label. [An alarm over budget](/blog/the-alarm-budget/) degrades the judgments that remain. A detector that cries wolf poisons the record needed to fix it.
+It graded me too. Bulk dismissals were 97.5 percent correct; of conflicts I read and resolved with a declared winner, 11 percent matched the contradiction label. [An alarm over budget](/blog/the-alarm-budget/) degrades the judgments that remain. A noisy detector corrupts the triage history needed to fix it.
 
 *December 2026 update.* [Akashi now tracks extracted bindings and checks recent decisions while the index catches up](https://github.com/ashita-ai/akashi/pull/776). The August numbers describe the old pipeline.
 
 ## The base rate changed the question
 
-The failure was not only the prompt. It was what I had optimized for. At prevalence p, sensitivity s, and false-positive rate across all negatives f:
+The prompt was only part of the failure; the target metric was the rest. At prevalence p, sensitivity s, and false-positive rate across all negatives f:
 
 ```
 precision = p·s / ( p·s + (1−p)·f )
@@ -127,7 +127,7 @@ I ran the changes against a blind 200-pair gold set, then reweighted to corpus p
 
 The first rewrite failed. I made chronology decisive: a later decision is supersession, never contradiction. Supersession then became the default sink for 54 to 65 percent of every class. Contradiction recall fell to 1.1 percent.
 
-The version that survived is ordered: name the one question both decisions answer, require explicit replacement language for supersession, then ask whether current answers are incompatible. A contradiction verdict must name its disputed question or the parser downgrades it. A contract, not another request to be careful.
+The version that survived is ordered: name the one question both decisions answer, require explicit replacement language for supersession, then ask whether current answers are incompatible. A contradiction verdict must name its disputed question or the parser downgrades it, turning the prompt into a schema check rather than a polite request.
 
 Judge capability mattered more than either rewrite. On the same procedure and the same corpus, the judge alone moved corpus-projected precision from 8.1 to 41.5 percent.
 
@@ -165,7 +165,7 @@ Apply that rounded overall rate to 2,679 negatives and 50.5% recall to 93 positi
 
 ## Some conflicts should not be judged
 
-Twenty-seven percent of the 93 contradictions were two decisions setting the same named parameter to different values. `conflict_llm_timeout = 15s` and `conflict_llm_timeout = 120s` do not need a language model. They need a join.
+Twenty-seven percent of the 93 contradictions were two decisions setting the same named parameter to different values. `conflict_llm_timeout = 15s` and `conflict_llm_timeout = 120s` can be caught with a join instead of a language model.
 
 Bindings are first-class data now. Two current decisions that bind the same parameter to different values make a conflict by lookup. The lookup is exact given the same scope and two current bindings. Get scope or expiry wrong and it can still raise a false alarm.
 
@@ -209,4 +209,4 @@ The structural rules suppress about 56 percent of candidate pairs before any jud
 
 The old process had a test after every change, so it could reliably tell me each change matched the last thing I had noticed. The August experiment measured the original detector and projected a replacement. The two columns belong on different sides of the page.
 
-I wrote in June that [a confidence number becomes a signal only when something keeps score](/blog/confidence-is-not-a-signal/). This is what keeps score. It is not a victory graph. It is a measurement that has already contradicted me twice: about the old detector, and about my first estimate of the new one. An instrument that can contradict me is worth more than either number it produced.
+I wrote in June that [a confidence number becomes a signal only when something keeps score](/blog/confidence-is-not-a-signal/). This measurement has already contradicted me twice: about the old detector, and about my first estimate of the new one. An instrument that can contradict me is worth more than either number it produced.

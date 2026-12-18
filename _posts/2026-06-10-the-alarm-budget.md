@@ -9,7 +9,7 @@ title: "The Alarm Budget"
 seo_title: "The Alarm Budget: Preventing Alert Fatigue in AI Agents"
 date: 2026-06-10
 category: "architecture"
-description: "Akashi flagged 274 possible conflicts. I read five. How much of my morning should a detector get to spend?"
+description: "Akashi flagged 274 possible conflicts; I read five. Process plants and SRE teams solve alert floods by budgeting receiver capacity instead of asking people to click faster."
 tags: [attention, agents, production]
 image:
   path: /assets/images/og/blog-the-alarm-budget.png
@@ -62,9 +62,9 @@ Medicine ran the control group. Clinical order-entry systems grew alerts the way
 
 ## Software has written one of these before
 
-Receiver budgets are not exotic refinery lore. Software already built one. Google's SRE book derives on-call policy from one measurement: resolving an incident properly (root-cause analysis, remediation, postmortem, follow-up) [takes about six hours](https://sre.google/sre-book/being-on-call/). *"It follows that the maximum number of incidents per day is 2 per 12-hour on-call shift."* Around that sits a hard allocation: at least 50% of an SRE's time goes to engineering, and no more than 25% to on-call.
+Software teams have already built receiver budgets of their own. Google's SRE book derives on-call policy from one measurement: resolving an incident properly (root-cause analysis, remediation, postmortem, follow-up) [takes about six hours](https://sre.google/sre-book/being-on-call/). *"It follows that the maximum number of incidents per day is 2 per 12-hour on-call shift."* Around that sits a hard allocation: at least 50% of an SRE's time goes to engineering, and no more than 25% to on-call.
 
-The cap is not set by how many pages a human can acknowledge. Acknowledging is nearly free, which is the trap. It is set by the cost of metabolizing one signal *properly*. When a service exceeds the budget, SREs apply back-pressure: excess pager load means engineering work is owed, not that responders should click faster. SREs solved this for paging, where services were the producers. Engineering teams have not solved it for agents, where production scales with how many branches someone spawns.
+The cap reflects the cost of resolving one incident *properly*, not how many pages a human can click through (acknowledging is nearly free, which is the trap). When a service exceeds the budget, SREs apply back-pressure: excess pager load means engineering work is owed, not that responders should click faster. SREs solved this for paging, where services were the producers. Engineering teams have not solved it for agents, where production scales with how many branches someone spawns.
 
 ## When the budget fails anyway
 
@@ -80,11 +80,11 @@ Agent-oversight research is rediscovering receiver budgets from first principles
 
 Learning-to-defer research converges on the same constraint. [DeCCaF](https://openreview.net/forum?id=TAvGZm2Rqb) frames deferral as cost-sensitive allocation under finite expert capacity and asymmetric error costs. [FALCON](https://arxiv.org/abs/2604.00904) models fatigue explicitly, treating human accuracy as workload-varying. Both abandon the fantasy of an infinite human oracle: once escalation spends bounded capacity, the decision is whether spending the next unit of reviewer attention on this case buys more safety than spending it elsewhere.
 
-Common agent tooling has not caught up. Escalation is still a threshold in a config file, with no requirement for a defined receiver action. By ISA-18.2's standard, most agent interruptions are status narration, not escalation: *I encountered an error. Let me try a different approach.* That is a process status indicator dressed as an alarm, draining shared credibility at machine speed against reviewers whose override rates (mine included) already resemble medicine's.
+Common agent tooling has not caught up. Escalation is still a threshold in a config file, with no requirement for a defined receiver action. By ISA-18.2's standard, most agent interruptions are status narration, not escalation: *I encountered an error. Let me try a different approach.* Treating a process status indicator as an alarm drains shared credibility at machine speed against reviewers whose override rates (mine included) already resemble medicine's.
 
 ## The budget and the brief
 
-[The four properties](/blog/the-escalation-interface/) make a single escalation honest: apply what you can, name the residue, land where context lives, and write the resolution back as fact. Milford Haven adds a channel property no individual signal carries: a rate, measured against a specific receiver, that the population must fit inside. Honest signals without a budget tell the truth at a volume no receiver can metabolize.
+[The four properties](/blog/the-escalation-interface/) make a single escalation honest: apply what you can, name the residue, land where context lives, and write the resolution back as fact. Milford Haven adds a channel property no individual signal carries: a rate, measured against a specific receiver, that the population must fit inside. Honest signals without a budget tell the truth at a volume no receiver can process.
 
 Rationalization transfers to agents when inverted. A refinery enumerates alarms at design time; an agent's failure space is open. The *receiver's* action space, however, is small and enumerable. For my morning budget of five reads, every admitted escalation must request one of a short list of actions: approve or reject a diff, resolve a conflict (like deciding whether [Alice's stale count](/blog/the-week-long-transaction/) still supports her budget), choose between two values, authorize spend or an external effect, or halt the run. Anything that cannot name a receiver action is telemetry and goes to the log.
 

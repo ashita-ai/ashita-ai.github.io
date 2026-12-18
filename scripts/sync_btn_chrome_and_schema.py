@@ -29,7 +29,7 @@ AUTHOR = {
 }
 PUBLISHER = {
     "@type": "Organization",
-    "name": "Ashita AI",
+    "name": "Ashita",
     "url": SITE_URL,
 }
 COLLECTION_REF = {
@@ -67,13 +67,11 @@ CANVAS_ARIA_LABELS: dict[tuple[str, str], str] = {
     ): "Spectrogram of a synthesized voice gliding through five vowels",
 }
 
-# Curated high-relevance pairings between By the Numbers guides and Ashita AI essays.
-# Every slug is verified against _posts/YYYY-MM-DD-<slug>.md on every run.
+# Curated high-relevance pairings between By the Numbers guides and listed Ashita essays.
+# Every slug is verified against listed _posts/YYYY-MM-DD-<slug>.md on every run.
 RELATED_ESSAYS = {
     "ai-compute": [
         "the-token-tax",
-        "context-windows-are-not-free",
-        "all-the-attention-in-the-world",
     ],
     "postgres": [
         "branching-came-late-to-data",
@@ -81,25 +79,14 @@ RELATED_ESSAYS = {
         "the-false-conflict",
     ],
     "data": [
-        "the-data-platform-decisions-that-haunt-you",
         "promote-the-work-not-the-bytes",
         "the-metadata-control-plane",
     ],
     "cryptography": [
         "post-ai-encryption",
-        "zero-exposure-is-not-zero-trust",
-    ],
-    "consensus": [
-        "ground-truth-as-foundation",
-        "reversibility-as-default",
-    ],
-    "game-theory": [
-        "the-incentive-problem",
-        "the-compliance-moat",
     ],
     "riemann": [
         "catching-up-to-riemann",
-        "the-supervisor-was-supposed-to-be-smarter",
     ],
     "queues": [
         "the-implicit-operator",
@@ -110,17 +97,18 @@ RELATED_ESSAYS = {
         "confidence-is-not-a-signal",
         "the-detector-that-said-yes",
     ],
-    "p-vs-np": [
-        "what-we-called-pattern-matching",
-        "review-was-never-the-gate",
-    ],
     "information": [
         "the-intelligence-is-in-the-document",
         "the-seeing-problem",
     ],
     "data-centers": [
         "the-token-tax",
-        "the-fifty-year-stack",
+    ],
+    "chords": [
+        "two-projects-two-verifiers",
+    ],
+    "rhythm": [
+        "two-projects-two-verifiers",
     ],
 }
 
@@ -200,6 +188,8 @@ def load_posts() -> dict[str, dict[str, str]]:
         text = path.read_text(encoding="utf-8")
         fm_m = re.match(r"^---\r?\n(.*?)\r?\n---", text, re.S)
         fm = fm_m.group(1) if fm_m else ""
+        if re.search(r"^sitemap:\s*false\b", fm, re.M):
+            continue
         title_m = re.search(r"^title:\s*(.+)$", fm, re.M)
         desc_m = re.search(r"^description:\s*(.+)$", fm, re.M)
         title = unquote_yaml(title_m.group(1)) if title_m else slug
@@ -240,7 +230,22 @@ def extract_title(text: str) -> str:
     if not m:
         raise ValueError("Missing <title> tag")
     raw = strip_tags(m.group(1))
-    return re.sub(r"\s*\|\s*Ashita AI\s*$", "", raw).strip()
+    return re.sub(r"\s*\|\s*Ashita(?:\s+AI)?\s*$", "", raw).strip()
+
+
+def sync_branding(text: str) -> str:
+    text = re.sub(r"(\|\s*)Ashita AI(\s*</title>)", r"\1Ashita\2", text)
+    text = re.sub(
+        r'(<meta\s+[^>]*property="og:site_name"[^>]*content=")Ashita AI(")',
+        r"\1Ashita\2",
+        text,
+    )
+    text = re.sub(
+        r'(<meta\s+[^>]*(?:property="og:title"|name="twitter:title")[^>]*content="[^"]*?\|\s*)Ashita AI(")',
+        r"\1Ashita\2",
+        text,
+    )
+    return text
 
 
 def render_nav(is_hub: bool) -> str:
@@ -251,7 +256,7 @@ def render_nav(is_hub: bool) -> str:
     items_html.append(NAV_PREFS_ITEM)
     return (
         '<header class="gutter"><nav class="site-nav" aria-label="Primary">\n'
-        '  <a href="/" style="border:none"><img src="/assets/images/ashita-mark.png" alt="Ashita AI"></a>\n'
+        '  <a href="/" style="border:none"><img src="/assets/images/ashita-mark.png" alt="Ashita"></a>\n'
         "  <ul>\n"
         + "\n".join(items_html)
         + "\n  </ul>\n"
@@ -262,7 +267,7 @@ def render_nav(is_hub: bool) -> str:
 def render_footer(inner_class: str) -> str:
     return (
         f'<footer class="site-foot gutter"><div class="{inner_class}">\n'
-        "  <p>&copy; 2026 Ashita AI</p>\n"
+        "  <p>&copy; 2026 Ashita</p>\n"
         '  <p><a href="https://github.com/ashita-ai" target="_blank" rel="noopener">GitHub</a>'
         ' &middot; <a href="/follow/">Follow</a>'
         ' &middot; <a href="/feed.xml">RSS</a>'
@@ -438,7 +443,7 @@ def render_related_essays_block(slugs: list[str], posts: dict[str, dict[str, str
         '<section class="related-essays" aria-labelledby="related-essays-heading">\n'
         '  <div class="related-essays-inner">\n'
         '    <p class="related-essays-eyebrow">Related essays on the blog</p>\n'
-        '    <h2 id="related-essays-heading">Go deeper on Ashita AI</h2>\n'
+        '    <h2 id="related-essays-heading">Go deeper on Ashita</h2>\n'
         '    <ul class="related-essays-grid">\n'
         + "\n".join(cards)
         + "\n    </ul>\n"
@@ -715,6 +720,7 @@ def sync_page(
     text = upsert_head_block(
         text, CHROME_ASSETS_START, CHROME_ASSETS_END, chrome_assets_block
     )
+    text = sync_branding(text)
     text = sync_skip_link(text)
     text = sync_nav(text, is_hub=is_hub)
     text = sync_main_landmark(text)

@@ -96,7 +96,7 @@ def preview_tags(head, url, image, width, height, kind):
     return {
         "description": desc,
         "og:type": m.get("og:type", "website"),
-        "og:site_name": "Ashita AI",
+        "og:site_name": "Ashita",
         "og:title": title,
         "og:description": desc,
         "og:url": url,

@@ -100,7 +100,7 @@ def build_data():
         raw = guide_paths[slug].read_text(encoding="utf-8")
         title_m = re.search(r"<title>(.*?)</title>", raw, re.S | re.I)
         page_title = strip_tags(title_m.group(1)) if title_m else hub_meta[slug]["card_title"]
-        page_title = re.sub(r"\s*\|\s*Ashita AI\s*$", "", page_title)
+        page_title = re.sub(r"\s*\|\s*Ashita(?:\s+AI)?\s*$", "", page_title)
         meta_desc = extract_meta(raw, "name", "description")
         og_image = extract_meta(raw, "property", "og:image")
         exp_parser = ExperimentParser(raw)

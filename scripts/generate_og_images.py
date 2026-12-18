@@ -29,8 +29,16 @@ from preview_metadata import (
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "assets" / "images" / "og"
-CHROME = os.environ.get("CHROME") or shutil.which("google-chrome") or shutil.which("chromium") or "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+CHROME = (
+    os.environ.get("CHROME")
+    or shutil.which("google-chrome")
+    or shutil.which("google-chrome-stable")
+    or shutil.which("chromium")
+    or shutil.which("chromium-browser")
+    or "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+)
 LOGO_PATH = ROOT / "assets" / "images" / "ashita.jpg"
+DAWN_PATH = ROOT / "assets" / "images" / "ashita-dawn.webp"
 
 
 def get_free_port():
@@ -59,6 +67,11 @@ def truncate(s, max_chars=215):
 def load_logo_data_uri():
     raw = LOGO_PATH.read_bytes()
     return "data:image/jpeg;base64," + base64.b64encode(raw).decode("ascii")
+
+
+def load_dawn_data_uri():
+    raw = DAWN_PATH.read_bytes()
+    return "data:image/webp;base64," + base64.b64encode(raw).decode("ascii")
 
 
 def parse_btn_hub():
@@ -171,7 +184,7 @@ h1{{font-size:{title_size}px;font-weight:800;line-height:1.06;letter-spacing:-.0
     <div class="stats">{stats_html}</div>
   </div>
   <div class="foot">
-    <div class="brand"><img src="{logo_uri}"><span>Ashita AI</span></div>
+    <div class="brand"><img src="{logo_uri}"><span>Ashita</span></div>
     <div class="url">ashita.ai/by-the-numbers/{slug}/</div>
   </div>
 </div>
@@ -215,7 +228,7 @@ h1{{margin-top:16px;font-size:66px;font-weight:800;line-height:1.03;letter-spaci
     </div>
   </div>
   <div class="foot">
-    <div class="brand"><img src="{logo_uri}"><span>Ashita AI</span></div>
+    <div class="brand"><img src="{logo_uri}"><span>Ashita</span></div>
     <div class="url">ashita.ai/by-the-numbers/</div>
   </div>
 </div>
@@ -255,7 +268,7 @@ body{{width:1200px;height:630px;overflow:hidden;background:#F5F6F0;color:#11161F
 .meta{{display:flex;align-items:center;justify-content:space-between;font:600 16px/1 "JetBrains Mono",monospace;letter-spacing:.10em;text-transform:uppercase;color:{accent}}}
 .meta .dt{{color:#5C6470;font-weight:500;letter-spacing:.04em}}
 .body{{margin-top:26px;flex:1;display:flex;flex-direction:column;justify-content:center}}
-h1{{font-size:{t_size}px;font-weight:800;line-height:1.08;letter-spacing:-.03em;color:#0B0F17;max-width:1010px}}
+h1{{font-family:Georgia,"Times New Roman",serif;font-size:{t_size}px;font-weight:400;line-height:1.1;letter-spacing:-.028em;color:#11161F;max-width:1010px}}
 .desc{{margin-top:22px;font-size:23px;line-height:1.45;color:#3F4756;max-width:980px;font-weight:400}}
 .foot{{display:flex;align-items:center;justify-content:space-between;padding-top:18px;border-top:1.5px solid #D8DAD0}}
 .brand{{display:flex;align-items:center;gap:12px}}
@@ -274,8 +287,52 @@ h1{{font-size:{t_size}px;font-weight:800;line-height:1.08;letter-spacing:-.03em;
     <p class="desc">{desc_text}</p>
   </div>
   <div class="foot">
-    <div class="brand"><img src="{logo_uri}"><span class="name">Ashita AI</span><span class="tag">&middot; Evan Volgas</span></div>
+    <div class="brand"><img src="{logo_uri}"><span class="name">Ashita</span><span class="tag">&middot; Evan Volgas</span></div>
     <div class="url">{url_esc}</div>
+  </div>
+</div>
+</body></html>"""
+
+
+def home_card_html(desc, logo_uri, dawn_uri):
+    desc_text = html.escape(truncate(desc, 225)) if desc else ""
+    return f"""<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+*{{box-sizing:border-box;margin:0;padding:0}}
+body{{width:1200px;height:630px;overflow:hidden;background:#F5F6F0;color:#161616;font-family:"Inter",system-ui,-apple-system,sans-serif;position:relative}}
+.topbar{{position:absolute;top:0;left:0;right:0;height:8px;background:#2C4A6E}}
+.wrap{{position:relative;height:100%;padding:48px 56px 40px;display:flex;flex-direction:column;justify-content:space-between}}
+.meta{{display:flex;align-items:center;justify-content:space-between;font:600 15px/1 "JetBrains Mono",monospace;letter-spacing:.10em;text-transform:uppercase;color:#2C4A6E}}
+.meta .dt{{color:#555;font-weight:500;letter-spacing:.06em}}
+.hero{{flex:1;display:grid;grid-template-columns:1.08fr 1fr;gap:34px;align-items:center;margin:12px 0}}
+h1{{font-family:Georgia,"Times New Roman",serif;font-size:49px;font-weight:400;line-height:1.08;letter-spacing:-.034em;color:#161616}}
+h1 em{{color:#2C4A6E;font-style:italic}}
+.desc{{margin-top:20px;font-size:20px;line-height:1.5;color:#4B525C;font-weight:400}}
+.art{{display:flex;align-items:center;justify-content:center}}
+.art img{{width:100%;height:auto;display:block;mix-blend-mode:multiply}}
+.foot{{display:flex;align-items:center;justify-content:space-between;padding-top:16px;border-top:1.5px solid #D8DAD0}}
+.brand{{display:flex;align-items:center;gap:12px}}
+.brand img{{width:34px;height:34px;border-radius:7px}}
+.brand .name{{font-weight:700;font-size:18px;color:#161616}}
+.brand .tag{{font-size:15px;color:#555;margin-left:4px}}
+.url{{font:500 15px/1 "JetBrains Mono",monospace;color:#555}}
+</style></head>
+<body>
+<div class="topbar"></div>
+<div class="wrap">
+  <div class="meta"><span>Ashita</span><span class="dt">Evan Volgas</span></div>
+  <div class="hero">
+    <div>
+      <h1>I have a habit of turning questions into <em>projects.</em></h1>
+      <p class="desc">{desc_text}</p>
+    </div>
+    <div class="art"><img src="{dawn_uri}" alt=""></div>
+  </div>
+  <div class="foot">
+    <div class="brand"><img src="{logo_uri}"><span class="name">Ashita</span><span class="tag">&middot; CTO at Ardent</span></div>
+    <div class="url">ashita.ai/</div>
   </div>
 </div>
 </body></html>"""
@@ -388,11 +445,17 @@ def render(jobs):
 
     port = get_free_port()
     user_data = tempfile.mkdtemp(prefix="og-chrome-")
+    chrome_stderr = tempfile.TemporaryFile(mode="w+b")
     chrome_proc = subprocess.Popen(
         [
             CHROME,
             "--headless=new",
+            "--no-sandbox",
+            "--disable-setuid-sandbox",
+            "--disable-dev-shm-usage",
             "--disable-gpu",
+            "--no-first-run",
+            "--no-default-browser-check",
             "--hide-scrollbars",
             f"--remote-debugging-port={port}",
             f"--user-data-dir={user_data}",
@@ -400,13 +463,19 @@ def render(jobs):
             "about:blank",
         ],
         stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
+        stderr=chrome_stderr,
     )
 
     cdp = None
     try:
         ws_url = None
-        for _ in range(50):
+        for _ in range(80):
+            if chrome_proc.poll() is not None:
+                chrome_stderr.seek(0)
+                err = chrome_stderr.read().decode("utf-8", errors="replace").strip()
+                raise RuntimeError(
+                    f"Headless Chrome exited early (code {chrome_proc.returncode}): {err[-1000:]}"
+                )
             try:
                 with urllib.request.urlopen(f"http://127.0.0.1:{port}/json/list", timeout=1) as r:
                     targets = json.loads(r.read().decode())
@@ -419,7 +488,9 @@ def render(jobs):
             except Exception:
                 time.sleep(0.15)
         if not ws_url:
-            raise RuntimeError("Could not connect to Headless Chrome CDP")
+            chrome_stderr.seek(0)
+            err = chrome_stderr.read().decode("utf-8", errors="replace").strip()
+            raise RuntimeError(f"Could not connect to Headless Chrome CDP: {err[-1000:]}")
 
         cdp = CDPClient(ws_url)
         cdp.call("Page.enable")
@@ -458,25 +529,26 @@ def render(jobs):
         except subprocess.TimeoutExpired:
             chrome_proc.kill()
         shutil.rmtree(user_data, ignore_errors=True)
+        chrome_stderr.close()
 
     print(f"Done! Wrote {len(jobs)} optimized 1200x630 PNGs to {jobs[0][0].parent} ({total_bytes / 1024 / 1024:.2f} MB)")
 
 
-def card_html(url, head, logo, guides, posts):
+def card_html(url, head, logo, dawn, guides, posts):
     route = urlsplit(url).path
     title = head.meta.get("og:title") or head.title.strip()
     desc = head.meta.get("og:description") or head.meta.get("description", "")
     slug = route.strip("/").split("/")[-1]
+    if route == "/":
+        return home_card_html(desc, logo, dawn)
     if route == "/by-the-numbers/":
         catalog = json.loads((ROOT / "_data/by_the_numbers.json").read_text())
         return btn_hub_html(catalog, logo)
     if route.startswith("/by-the-numbers/") and slug in guides:
         return btn_card_html(dict(guides[slug], desc=desc or guides[slug]["desc"]), logo)
 
-    label, right, accent = "Ashita AI", "Evan Volgas", "#2C4A6E"
-    if route == "/":
-        title = "When agents do the work, what still needs human judgment?"
-    elif route.startswith("/blog/"):
+    label, right, accent = "Ashita", "Evan Volgas", "#2C4A6E"
+    if route.startswith("/blog/"):
         post = posts.get(route, {})
         series, category = post.get("series"), post.get("category") or "Essay"
         label = ("Series · " + series if series else category).replace("-", " ")
@@ -492,6 +564,7 @@ def card_html(url, head, logo, guides, posts):
 def generate(site, publish, requested):
     pages, redirects, cards, jobs = {}, {}, {}, []
     logo = load_logo_data_uri()
+    dawn = load_dawn_data_uri()
     guides = {g["slug"]: g for g in parse_btn_hub()}
     search = json.loads((site / "search.json").read_text(encoding="utf-8"))
     posts = {p["url"]: p for p in search["posts"]}
@@ -519,7 +592,7 @@ def generate(site, publish, requested):
         if requested and asset.name not in requested:
             continue
         target = output / asset.name
-        template = card_html(url, head, logo, guides, posts)
+        template = card_html(url, head, logo, dawn, guides, posts)
         digest = hashlib.sha256(template.encode()).hexdigest()
         if not requested and target.exists():
             with Image.open(target) as old:

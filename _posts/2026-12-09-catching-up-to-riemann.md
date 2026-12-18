@@ -27,7 +27,7 @@ I do not want to smooth that tension out. It is the actual subject: what does it
 
 ## What an abstraction can promise
 
-Machine code turned into assembly. Assembly turned into C. C turned into Python. Every time the abstraction climbed, the generation closer to the metal worried the next generation would never really understand computers. Expertise did not vanish; it moved up a floor.
+Machine code turned into assembly. Assembly turned into C. C turned into Python. Every time the abstraction climbed, the generation closer to the metal worried the next generation would never really understand computers, yet expertise moved up a layer rather than disappearing.
 
 The analogy breaks where intent comes in. A compiler targets the semantics of a language, subject to bugs and the boundaries of its specification. An agent interpreting my request has to infer which behavior I meant to preserve. I need to decide how to check its interpretation before I can decide how much of the implementation to read.
 
@@ -53,6 +53,6 @@ On November 20, 2026, Levent Alpöge released a Lean proof of the Riemann Hypoth
 
 The six pages and the seventeen million lines make a beautiful pair of numbers. They’re also wildly different units. A handwritten research paper can leave an enormous amount of work to the reader. A formal proof has to give that work to the checker. The part I care about is the distance between a check that finishes today and an explanation I can understand.
 
-The real difference today is velocity: Riemann's six pages held still while humanity caught up, and AI does not stop publishing while anyone reads. Nobody is going to clear that backlog, and nobody has to. Most mathematics papers published in 1859 were never caught up to either; time and the community singled out Riemann because hundreds of other theorems, tools, and conjectures depended on what he wrote. The same triage applies now: choose which machine discoveries deserve decades of human unpacking by watching which ones become load-bearing for other real work. Humanity has always lived with minds that outran immediate comprehension, and spending a lifetime catching up to the parts that matter is simply curiosity doing its job.
+The real difference today is velocity: Riemann's six pages held still while humanity caught up, and AI does not stop publishing while anyone reads. Nobody is going to clear that backlog, and nobody has to. Most mathematics papers published in 1859 were never caught up to either; time and the community singled out Riemann because hundreds of other theorems, tools, and conjectures depended on what he wrote. The same triage applies now: choose which machine discoveries deserve decades of human unpacking by watching which ones become load-bearing for other real work.
 
 I want to be able to use a result I can’t derive and still be curious about why it works. [Try adding a few zeros of the zeta function](/by-the-numbers/riemann/). Watch the prime staircase take shape. That’s an hour I’d happily keep for myself.
