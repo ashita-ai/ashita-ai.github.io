@@ -39,4 +39,4 @@ Tessera includes **17 read-only MCP tools**: 8 local stdio tools (`tessera_prefl
 
 ## Try it
 
-Tessera is open source under the Apache 2.0 license. Try the [interactive offline browser demos](https://ashita-ai.github.io/tessera/walkthroughs/), run `tessera demo` locally for a sample team approval flow, run `tessera explore .` on your own repo, or browse the [full documentation](https://ashita-ai.github.io/tessera).
+Tessera is open source under the Apache 2.0 license. Run `tessera demo` locally for a sample team approval flow, run `tessera explore .` on your own repo, or browse the [full documentation](https://ashita-ai.github.io/tessera).
