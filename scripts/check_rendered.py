@@ -175,6 +175,8 @@ def check(root):
     public = root / "assets/data/conflict-detection"
     if {item.name for item in public.iterdir()} != {"index.html", "teaching-set.jsonl", "conflict-labels.csv"}:
         raise ValueError("Unexpected contents in the public data directory")
+    # Separate GitHub Pages repositories served under the ashita.ai org domain.
+    project_site_prefixes = ("/akashi", "/tessera")
     pages = {path: Page(path) for path in root.rglob("*.html")}
     for path, page in pages.items():
         base = f"https://ashita.ai/{path.relative_to(root)}"
@@ -182,7 +184,10 @@ def check(root):
             url = urlparse(urljoin(base, link))
             if url.hostname != "ashita.ai":
                 continue
-            dest = root / unquote(url.path).lstrip("/")
+            norm_path = unquote(url.path)
+            if any(norm_path == prefix or norm_path.startswith(prefix + "/") for prefix in project_site_prefixes):
+                continue
+            dest = root / norm_path.lstrip("/")
             if dest.is_dir():
                 dest /= "index.html"
             if not dest.is_file():
