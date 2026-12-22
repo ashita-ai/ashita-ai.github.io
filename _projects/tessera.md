@@ -1,6 +1,6 @@
 ---
 date: 2026-01-04T03:49:22-08:00
-last_modified_at: 2026-12-18T18:55:00-08:00
+last_modified_at: 2026-12-22T14:50:00-08:00
 title: Tessera
 layout: project
 logo: /assets/images/tessera.png
@@ -10,7 +10,7 @@ image:
   path: /assets/images/og/project-tessera.png
   width: 1200
   height: 630
-  alt: "Tessera open source project"
+  alt: "Tessera project"
 ---
 
 Breaking changes across services fail silently when nobody knows who is actually calling what.
@@ -39,4 +39,4 @@ Tessera includes **17 read-only MCP tools**: 8 local stdio tools (`tessera_prefl
 
 ## Try it
 
-Tessera is open source under the Apache 2.0 license. Run `tessera demo` locally for a sample team approval flow, run `tessera explore .` on your own repo, or browse the [full documentation](https://ashita-ai.github.io/tessera).
+Tessera is source-available under the [MIT + NO CLAUDE License (MITNC-1.0)](https://github.com/ashita-ai/tessera/blob/main/LICENSE). Run `tessera demo` locally for a sample team approval flow, run `tessera explore .` on your own repo, or browse the [full documentation](https://ashita-ai.github.io/tessera).
