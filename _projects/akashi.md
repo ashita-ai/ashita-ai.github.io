@@ -1,6 +1,6 @@
 ---
 date: 2026-03-08T17:49:00-07:00
-last_modified_at: 2026-12-18T19:15:00-08:00
+last_modified_at: 2026-12-22T14:50:00-08:00
 title: Akashi
 layout: project
 logo: /assets/images/akashi.png
@@ -10,7 +10,7 @@ image:
   path: /assets/images/og/project-akashi.png
   width: 1200
   height: 630
-  alt: "Akashi open source project"
+  alt: "Akashi project"
 ---
 
 Multi-agent systems have a coordination problem.
@@ -46,4 +46,4 @@ Written in Go with no web framework. Multi-tenant by default, with every query s
 
 ## Status
 
-Akashi is open source under the Apache 2.0 license. Try the [interactive browser demos](https://akashi.ai/), browse the [full documentation](https://akashi.ai/docs/), or connect `akashi-local` directly from your editor.
+Akashi is source-available under the [MIT + NO CLAUDE License (MITNC-1.0)](https://github.com/ashita-ai/akashi/blob/main/LICENSE). Try the [interactive browser demos](https://akashi.ai/), browse the [full documentation](https://akashi.ai/docs/), or connect `akashi-local` directly from your editor.
