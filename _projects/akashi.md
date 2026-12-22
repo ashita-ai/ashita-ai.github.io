@@ -46,4 +46,4 @@ Written in Go with no web framework. Multi-tenant by default, with every query s
 
 ## Status
 
-Akashi is open source under the Apache 2.0 license. Try the [interactive browser demos](https://ashita.ai/akashi/demos/), browse the [full documentation](https://ashita.ai/akashi/), or connect `akashi-local` directly from your editor.
+Akashi is open source under the Apache 2.0 license. Try the [interactive browser demos](https://akashi.ai/), browse the [full documentation](https://akashi.ai/docs/), or connect `akashi-local` directly from your editor.
