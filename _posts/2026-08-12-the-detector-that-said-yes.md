@@ -4,7 +4,7 @@ last_modified_at: 2026-12-13
 correction_summary: "My first projection understated false alarms. I also treated disagreement between models as a measured error rate."
 correction: "The 2% false-alarm rate applies to one class. The weighted projection used all negative classes. I also treated rater disagreement as a measured error rate against truth. The revised analysis separates those quantities."
 title: "The Detector That Said Yes to Everything"
-seo_title: "The Detector That Said Yes to Everything: LLM Judge Base Rates"
+seo_title: "The Detector That Said Yes: LLM Judge Base Rates"
 date: 2026-08-12
 category: "architecture"
 description: "I wrote 122 tests. My detector passed them all. Then I checked 2,711 alerts against blind model labels. Only 92 matched."

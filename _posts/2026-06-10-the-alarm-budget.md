@@ -9,7 +9,7 @@ title: "The Alarm Budget"
 seo_title: "The Alarm Budget: Preventing Alert Fatigue in AI Agents"
 date: 2026-06-10
 category: "architecture"
-description: "Akashi flagged 274 possible conflicts; I read five. Process plants and SRE teams solve alert floods by budgeting receiver capacity instead of asking people to click faster."
+description: "Akashi flagged 274 possible conflicts; I read five. Process plants and SRE teams solve alert floods by budgeting human attention, not clicking faster."
 tags: [attention, agents, production]
 image:
   path: /assets/images/og/blog-the-alarm-budget.png

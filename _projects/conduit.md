@@ -8,6 +8,7 @@ github: https://github.com/ashita-ai/conduit
 description: Archived. A router that learned which model to use from feedback on earlier requests.
 archived: true
 listed: false
+sitemap: false
 image:
   path: /assets/images/og/project-conduit.png
   width: 1200

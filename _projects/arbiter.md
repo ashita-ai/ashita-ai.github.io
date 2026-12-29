@@ -8,6 +8,7 @@ github: https://github.com/ashita-ai/arbiter
 description: Archived. A library for evaluating model outputs and estimating the cost of a run.
 archived: true
 listed: false
+sitemap: false
 image:
   path: /assets/images/og/project-arbiter.png
   width: 1200

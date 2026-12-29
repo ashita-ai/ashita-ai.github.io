@@ -8,6 +8,7 @@ github: https://github.com/ashita-ai/engram
 description: Archived. A memory store for AI agents that keeps source material alongside summaries.
 archived: true
 listed: false
+sitemap: false
 image:
   path: /assets/images/og/project-engram.png
   width: 1200

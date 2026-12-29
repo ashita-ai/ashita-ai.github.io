@@ -3,7 +3,7 @@ last_modified_at: 2026-12-13
 correction: "I overstated what native PostgreSQL logical replication copies and when subscriber triggers fire. I also overlooked existing three-way merge implementations."
 layout: post
 title: "Branching Came Late to Data"
-seo_title: "Branching Came Late to Data: Copy-on-Write Database Branches"
+seo_title: "Branching Came Late to Data: Database Branches"
 date: 2026-05-14
 category: "properties-series"
 description: "A writable database branch needs a contract for everything a storage snapshot can miss, from sequence values to triggers that send real email."

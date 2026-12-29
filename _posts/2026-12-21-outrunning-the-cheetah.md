@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "Outrunning the Cheetah"
-seo_title: "Outrunning the Cheetah | Why study when the model is faster?"
+seo_title: "Outrunning the Cheetah: Studying When AI Is Faster"
 date: 2026-12-21
 category: "building-with-agents"
 description: "I hit every goal on my holiday study plan and felt like I was losing. Then I went back to a patch I got merged in a language I don't know."

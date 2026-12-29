@@ -1,7 +1,6 @@
 ---
 layout: post
 title: "How I Learned to Stop Worrying and Write the Spec"
-seo_title: "How I Learned to Stop Worrying and Write the Spec: AI Agents"
 date: 2026-01-31
 category: "building-with-agents"
 description: "An hour of structured Q&A yielded a multi-SDK library with 63 passing tests. Code is cheap now; resolving contradictions in the spec is the work."
@@ -21,7 +20,7 @@ The spec came out of answering questions rather than upfront design.
 
 I wanted to build [Hikari](https://github.com/evanvolgas/hikari), an LLM pipeline cost tracking tool. Instead of writing a spec, I built a tool that would interrogate me until the spec was obvious.
 
-[Elenchus](https://github.com/evanvolgas/elenchus) is an MCP server with one constraint: it will not generate a specification while unresolved contradictions exist. Claude performs the interrogation: asking questions, extracting premises from my answers, detecting contradictions. Elenchus stores that data and blocks progress until I resolve the conflicts. The intelligence is Claude's. The constraint is Elenchus's.
+Elenchus is an MCP server with one constraint: it will not generate a specification while unresolved contradictions exist. Claude performs the interrogation: asking questions, extracting premises from my answers, detecting contradictions. Elenchus stores that data and blocks progress until I resolve the conflicts. The intelligence is Claude's. The constraint is Elenchus's.
 
 Eleven questions. Forty-nine premises extracted. Four potential contradictions flagged. One was real:
 
