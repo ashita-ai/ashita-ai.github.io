@@ -364,9 +364,12 @@ aside.sidebar p:last-child{margin-bottom:0}
 <a href="#signatures">2. Stage 2: Hashes &amp; sigs</a>
 <a href="#custody">Root custody</a>
 <a href="#symmetric">3. Stage 3: AES &amp; Landauer</a>
+<a href="#aes-avalanche">AES internals</a>
+<a href="#modes">Block modes</a>
 <a href="#nonces">AEAD &amp; nonces</a>
 <a href="#quantum">4. Shor vs Grover</a>
 <a href="#lattices">Lattices &amp; PQC</a>
+<a href="#mlkem">Toy ML-KEM</a>
 <a href="#migration">2027 wire budget</a>
 <a href="#practice">Practice</a>
 <a href="#changed">Chronology</a>
@@ -390,6 +393,9 @@ aside.sidebar p:last-child{margin-bottom:0}
 <p>Integer structure inflates wire size. Because the General Number Field Sieve (GNFS) exploits smooth prime relations (see <a href="/by-the-numbers/riemann/">Riemann</a> and <a href="/by-the-numbers/p-vs-np/">P vs NP</a>), factoring grows sub-exponentially. Per NIST SP 800-57, RSA-2048 gives only 112-bit classical security; matching 128-bit security takes 3,072 bits (384 B), and 256-bit security demands 15,360 bits (1,920 B, 60&times; X25519). Slide Alice and Bob's exponents, then click <b>Factor N and recover private d</b>.</p>
 <details class="aside"><summary>Aside: the GNFS sub-exponential complexity bound</summary><div>
 <p>GNFS factors <i>N</i> in ~<code>exp(1.923 (ln N)<sup>1/3</sup> (ln ln N)<sup>2/3</sup>)</code> ops, which is why doubling classical strength from 128 to 256 bits quintuples RSA moduli from 3,072 to 15,360 bits.</p>
+</div></details>
+<details class="aside"><summary>Production takeaway: why "textbook RSA" fails without factoring N</summary><div>
+<p>Real RSA deployments almost never break via factoring; they break because raw <code>m<sup>e</sup> mod N</code> is <b>deterministic</b> (encrypting <code>"YES"</code> always produces the same ciphertext) and <b>multiplicatively malleable</b>: <code>E(m<sub>1</sub>) &middot; E(m<sub>2</sub>) &equiv; (m<sub>1</sub>m<sub>2</sub>)<sup>e</sup> = E(m<sub>1</sub>m<sub>2</sub>) (mod N)</code>. An attacker can multiply an intercepted ciphertext by <code>2<sup>e</sup> mod N</code> to double a hidden payment without touching the private key. Historical PKCS#1 v1.5 padding added fragile error-oracle leaks (Bleichenbacher 1998). That is why TLS 1.3 dropped RSA key transport completely and NIST standardized post-quantum key exchange as a randomized Key Encapsulation Mechanism (<b>ML-KEM</b>) rather than direct public-key encryption.</p>
 </div></details>
 <aside class="sidebar" aria-label="Key terms">
 <div class="sb-k">Stage 1 terms</div>
@@ -586,6 +592,82 @@ aside.sidebar p:last-child{margin-bottom:0}
 </div>
 </div></section>
 
+<!-- PART 3A2: INSIDE AES (CONFUSION, DIFFUSION & AVALANCHE) -->
+<section class="band" id="aes-avalanche"><div class="wrap two">
+<div>
+<p class="part">Part 3 (continued) &middot; Inside the AES-128 Block Cipher</p>
+<h2>What happens inside AES when one bit flips?</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-aes">Step through AES-128 round avalanche</a></div>
+<p>A 128-bit keyspace only protects you if an attacker cannot spot shortcuts between plaintext and ciphertext. Claude Shannon (1949) named the two ingredients every modern block cipher mixes across rounds: <b>confusion</b> (hiding the relationship between key and ciphertext via nonlinear byte substitution) and <b>diffusion</b> (spreading every single input bit across the entire block so statistical patterns dissolve).</p>
+<p>AES-128 arranges 16 bytes into a 4&times;4 grid (FIPS 197) and runs ten rounds of four simple operations: <code>SubBytes</code> pushes each byte through a nonlinear Galois-field S-box over GF(2<sup>8</sup>); <code>ShiftRows</code> rotates rows 1, 2, and 3 left by 1, 2, and 3 columns; <code>MixColumns</code> multiplies each 4-byte column by a fixed MDS matrix so one changed byte contaminates all four rows (omitted in Round 10); and <code>AddRoundKey</code> XORs in the round's expanded subkey.</p>
+<div class="eq">1 bit flipped &rarr; Round 1: 4 bytes (1 column) &rarr; Round 2: all 16 bytes (~50% of bits)</div>
+<p>That two-round explosion is the <b>strict avalanche criterion</b>. Using the exact FIPS 197 Appendix B test vector below, flipping a single bit in plaintext byte 0 touches 1 bit after Round 0, spreads to 4 bytes (19 bits) after Round 1, and hits all 16 bytes (70 of 128 bits, 54.7%) by Round 2. The remaining eight rounds add a wide safety margin against differential and linear cryptanalysis. Step through the rounds below and switch between a plaintext flip and a key flip.</p>
+<aside class="sidebar" aria-label="AES round terms">
+<div class="sb-k">Block-cipher internals</div>
+<dl>
+<div class="sb-row"><dt>Confusion (SubBytes)</dt><dd>Nonlinear 8-bit S-box built from multiplicative inversion in GF(2<sup>8</sup>) plus an affine map, breaking linear equations.</dd></div>
+<div class="sb-row"><dt>Diffusion (ShiftRows + MixColumns)</dt><dd>Moves bytes across columns and mixes each column so one changed byte reaches all 16 bytes in two rounds.</dd></div>
+<div class="sb-row"><dt>Avalanche effect</dt><dd>Flipping 1 input or key bit should flip roughly half (~64 of 128) of the output bits independently.</dd></div>
+</dl>
+</aside>
+</div>
+<div id="try-aes" class="tool" aria-live="polite">
+<h3>Step through real FIPS 197 AES-128 round by round</h3>
+<div class="res"><span class="big" id="aesBig">70 / 128 bits</span><span class="tag" id="aesTag">Round 2 &middot; 16/16 bytes changed (54.7%)</span></div>
+<div class="pre" id="aesTarget">
+<button type="button" data-af="pt0" aria-pressed="true">Flip plaintext bit 0</button>
+<button type="button" data-af="pt63" aria-pressed="false">Flip plaintext bit 63</button>
+<button type="button" data-af="key0" aria-pressed="false">Flip key bit 0</button>
+</div>
+<div class="ctl"><label for="aesRnd">AES-128 round</label><input type="range" id="aesRnd" min="0" max="10" step="1" value="2"><output id="aesRndO" aria-live="polite">Round 2</output></div>
+<div class="pre" id="aesPresets">
+<button type="button" data-ar="0">Round 0</button>
+<button type="button" data-ar="1">Round 1</button>
+<button type="button" data-ar="2" aria-pressed="true">Round 2</button>
+<button type="button" data-ar="10">Round 10 (final)</button>
+</div>
+<div class="fig"><svg id="aesSvg" viewBox="0 0 600 265" role="img" aria-label="Side-by-side 4 by 4 AES-128 state matrices comparing baseline and 1-bit-flipped states alongside a per-round bit-difference bar chart"></svg></div>
+<div class="key"><span><i class="dot" style="background:var(--c2)"></i>Changed byte</span><span><i class="dot" style="background:var(--c1)"></i>Unchanged byte</span><span><i class="d" style="border-color:var(--teal-t)"></i>50% ideal avalanche (64 bits)</span></div>
+<div class="ms" id="aesMs"></div>
+<p class="note">Assumptions: exact FIPS 197 AES-128 running live in your browser on the Appendix B test vector (plaintext <code>3243f6a8...</code>, key <code>2b7e1516...</code>, Round 10 ciphertext <code>3925841d02dc09fbdc118597196a0b32</code>). Check: flipping plaintext bit 0 yields 1 bit (1 B) at Round 0, 19 bits (4 B) at Round 1, 70 bits (16 B) at Round 2, and 68 bits (16 B) at Round 10.</p>
+<a class="experiment-back" href="#aes-avalanche">Read the explanation</a>
+</div>
+</div></section>
+
+<!-- PART 3A3: BLOCK CIPHER MODES & BIT-FLIP TAMPERING -->
+<section class="band" id="modes"><div class="wrap two">
+<div>
+<p class="part">Part 3 (continued) &middot; From One Block to a Whole Message</p>
+<h2>Why a strong cipher still leaks structure in the wrong mode</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-modes">Compare ECB, CBC, CTR, and AES-GCM</a></div>
+<p>AES encrypts exactly 16 bytes at a time. Turning a 16-byte permutation into real file or packet encryption requires a <b>mode of operation</b>, and picking the wrong mode destroys security without ever touching AES's math.</p>
+<ul>
+<li><b>ECB (Electronic Codebook):</b> Encrypts every 16-byte block independently under the same key. Identical plaintext blocks always yield identical ciphertext blocks, so repeating patterns in images, structured records, or zero-padded fields shine straight through the ciphertext.</li>
+<li><b>CBC (Cipher Block Chaining):</b> XORs each plaintext block with the previous ciphertext block (starting from a random IV) before AES. Repeating patterns vanish into uniform noise, yet without authentication an attacker who flips 1 bit in ciphertext block <i>i</i> scrambles block <i>i</i> and flips that exact bit in plaintext block <i>i</i> + 1 (and padding-error leaks enable decryption oracles).</li>
+<li><b>CTR (Counter Mode):</b> Encrypts an incrementing <code>(nonce || counter)</code> and XORs the resulting keystream with plaintext. Fast and parallelizable, yet completely malleable without a MAC: flipping 1 ciphertext bit silently flips the exact same plaintext bit with zero scrambling.</li>
+<li><b>AES-GCM (Authenticated Encryption / AEAD):</b> Pairs CTR encryption with a GHASH authentication tag over both ciphertext and header metadata. Flip any bit on the wire and decryption fails closed before releasing a single byte.</li>
+</ul>
+<p>Toggle the four modes on the 16-block emblem below, then click <b>Flip 1 ciphertext bit</b> to watch how each mode behaves when an attacker tampers with traffic in transit.</p>
+</div>
+<div id="try-modes" class="tool" aria-live="polite">
+<h3>Encrypt a 16-block pattern and flip 1 bit in transit</h3>
+<div class="res"><span class="big" id="mdBig">ECB leaks pattern</span><span class="tag" id="mdTag">identical blocks &rarr; identical ciphertext</span></div>
+<div class="pre" id="mdModes">
+<button type="button" data-md="ecb" aria-pressed="true">ECB (broken)</button>
+<button type="button" data-md="cbc" aria-pressed="false">CBC (unauth)</button>
+<button type="button" data-md="ctr" aria-pressed="false">CTR (unauth)</button>
+<button type="button" data-md="gcm" aria-pressed="false">AES-GCM (AEAD)</button>
+</div>
+<div class="pre">
+<button type="button" id="mdTamper" aria-pressed="false">Flip 1 ciphertext bit (block 5)</button>
+</div>
+<div class="fig"><svg id="mdSvg" viewBox="0 0 600 225" role="img" aria-label="Three 16 by 16 pixel grids showing plaintext emblem, encrypted ciphertext on the wire, and decrypted output across ECB, CBC, CTR, and AES-GCM modes"></svg></div>
+<div class="hexbox" id="mdOut"></div>
+<p class="note">Assumptions: 16&times;16 monochrome pattern split into sixteen 4&times;4 blocks (16 pixels = 16 bytes per block), encrypted live with the page's exact FIPS 197 AES-128 block cipher (in ECB, identical solid/striped blocks map to identical ciphertext bytes). Toggle <b>Flip 1 ciphertext bit</b> to see ECB single-block corruption, CBC block-5 scramble plus targeted block-6 bit flip, CTR surgical single-bit flip, and AES-GCM tag rejection.</p>
+<a class="experiment-back" href="#modes">Read the explanation</a>
+</div>
+</div></section>
+
 <!-- PART 3B: AEAD & NONCE DISASTERS -->
 <section class="band" id="nonces"><div class="wrap two">
 <div>
@@ -700,6 +782,40 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="ms" id="p8Ms"></div>
 <p class="note">Click or drag anywhere on the grid to move the noisy target <b>t</b>. Both bases generate the exact same lattice: <b>B</b><sub>bad</sub> combines the columns of <b>B</b><sub>good</sub> using integer multipliers (1, 2) and (3, 7), giving determinant 1 &times; 7 &minus; 3 &times; 2 = 1. Naive Babai rounding computes round(<b>B</b><sup>&minus;1</sup><b>t</b>); with the skewed basis, its slanted fundamental parallelogram misclassifies points right next to the true lattice vector <b>v</b>.</p>
 <a class="experiment-back" href="#lattices">Read the explanation</a>
+</div>
+</div></section>
+
+<!-- PART 4B2: TOY ML-KEM / LWE KEY EXCHANGE -->
+<section class="band" id="mlkem"><div class="wrap two">
+<div>
+<p class="part">Part 4 (continued) &middot; Post-Quantum Key Exchange in Action</p>
+<h2>How do Alice and Bob agree on a key using noise?</h2>
+<div class="experiment-links"><a class="experiment-link" href="#try-mlkem">Run a toy ML-KEM key exchange</a></div>
+<p>Part 1 showed how Diffie-Hellman lets Alice and Bob share a secret on a prime clock. <b>ML-KEM</b> (FIPS 203, standardized from Kyber) solves the exact same Stage 1 problem without discrete logarithms, using noisy linear algebra mod <i>q</i>.</p>
+<p>Here is the core mechanism shrunk down to 2&times;2 integer matrices modulo <i>q</i> = 97 (real ML-KEM-768 uses 3&times;3 matrices of degree-256 polynomials mod 3,329):</p>
+<ol>
+<li><b>KeyGen (Alice):</b> Generates public matrix <b>A</b>, secret small vector <b>s</b>, and small noise <b>e</b>, then publishes <b>t</b> = <b>As</b> + <b>e</b> (mod 97). Without <b>e</b>, an eavesdropper could invert <b>A</b> and solve for <b>s</b> instantly.</li>
+<li><b>Encapsulate (Bob):</b> Picks a secret bit <i>m</i> &isin; {0, 1}, small ephemeral vector <b>r</b>, and small noises <b>e</b><sub>1</sub>, <i>e</i><sub>2</sub>. Sends ciphertext <b>u</b> = <b>A</b><sup>T</sup><b>r</b> + <b>e</b><sub>1</sub> and <i>v</i> = <b>t</b><sup>T</sup><b>r</b> + <i>e</i><sub>2</sub> + &lfloor;<i>q</i>/2&rfloor;&middot;<i>m</i> (mod 97), encoding <i>m</i> = 1 halfway around the clock at 49.</li>
+<li><b>Decapsulate (Alice):</b> Computes <i>d</i> = (<i>v</i> &minus; <b>s</b><sup>T</sup><b>u</b>) mod 97. The big <b>s</b><sup>T</sup><b>A</b><sup>T</sup><b>r</b> terms cancel identically, leaving 49&middot;<i>m</i> plus a tiny combined noise term &Delta; = <b>e</b><sup>T</sup><b>r</b> + <i>e</i><sub>2</sub> &minus; <b>s</b><sup>T</sup><b>e</b><sub>1</sub>.</li>
+</ol>
+<div class="eq">v &minus; s<sup>T</sup>u &equiv; 49&middot;m + (e<sup>T</sup>r + e<sub>2</sub> &minus; s<sup>T</sup>e<sub>1</sub>) (mod 97) &nbsp;&nbsp;|&nbsp;&nbsp; safe if |&Delta;| &le; 24 (&lt; q/4)</div>
+<p>That single inequality captures the core engineering tension of lattice cryptography. Too little noise makes LWE easy to break; too much noise pushes |&Delta;| past <i>q</i>/4 = 24.25 and flips Alice's decoded bit. Drag the <b>Noise bound &eta;</b> slider from 0 up to 6 below to watch exact decryption hold through &eta; = 3 and snap into failure at &eta; = 4.</p>
+</div>
+<div id="try-mlkem" class="tool" aria-live="polite">
+<h3>Run a toy ML-KEM / LWE handshake mod 97</h3>
+<div class="res"><span class="big" id="kemBig">Match: m = 1</span><span class="tag" id="kemTag">noise &Delta; = +14 (safe &le; 24)</span></div>
+<div class="pre" id="kemBit">
+<button type="button" data-km="0" aria-pressed="false">Bob sends bit m = 0</button>
+<button type="button" data-km="1" aria-pressed="true">Bob sends bit m = 1</button>
+<button type="button" id="kemRand">Sample random keys</button>
+<button type="button" id="kemReset">Reset default</button>
+</div>
+<div class="ctl"><label for="kemEta">Noise bound &eta;</label><input type="range" id="kemEta" min="0" max="6" step="1" value="2"><output id="kemEtaO" aria-live="polite">&eta; = 2</output></div>
+<div class="fig short"><svg id="kemSvg" viewBox="0 0 600 185" role="img" aria-label="Number line modulo 97 showing bit 0 and bit 1 decoding zones around 0 and 49, the ideal target, and where Alice's noisy decapsulated value lands"></svg></div>
+<div class="key"><span><i class="dot" style="background:var(--c3)"></i>Decode &rarr; 0 zone</span><span><i class="dot" style="background:var(--c1)"></i>Decode &rarr; 1 zone</span><span><i class="dot" style="background:var(--c2)"></i>Alice's noisy d = v &minus; s<sup>T</sup>u</span></div>
+<div class="hexbox" id="kemOut"></div>
+<p class="note">Assumptions: 2&times;2 toy LWE KEM over <b>Z</b><sub>97</sub> (&lfloor;q/2&rfloor; = 49, rounding boundary q/4 = 24.25). Default preset uses A = [[17,42],[63,29]], s = [2,&minus;1], r = [2,1], e = [&eta;,&eta;], e<sub>1</sub> = [&minus;&eta;,&eta;], e<sub>2</sub> = &eta;, giving exact combined noise &Delta; = 7&eta; (matches for &eta; = 0..3 with &Delta; = 0, 7, 14, 21; flips to the wrong bit at &eta; = 4 where &Delta; = 28 &gt; 24). Real ML-KEM-768 uses centered binomial noise across 256-coefficient polynomials mod 3,329 so decryption failure probability sits below 2<sup>&minus;164</sup>.</p>
+<a class="experiment-back" href="#mlkem">Read the explanation</a>
 </div>
 </div></section>
 
@@ -859,6 +975,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <h2>Further reading</h2>
 <div class="books">
 <p><b>Jean-Philippe Aumasson, <i>Serious Cryptography</i> (2nd ed., 2024).</b> The sharpest practical handbook for working engineers: skips textbook trivia, focuses on nonce misuse, constant-time pitfalls, TLS, and post-quantum primitives.</p>
+<p><b>Christof Paar, Jan Pelzl, and Tim G&uuml;neysu, <i>Understanding Cryptography: From Established Symmetric and Asymmetric Ciphers to Post-Quantum Algorithms</i> (2nd ed., Springer, 2024).</b> The clearest applied-engineering textbook for working through AES Galois fields, block modes, RSA padding, elliptic curves, and lattice-based post-quantum standards step by step.</p>
 <p><b>Dan Boneh and Victor Shoup, <i>A Graduate Course in Applied Cryptography</i> (free online).</b> Rigorous security definitions and proofs for AEAD, authenticated key exchange, and zero-knowledge protocols, written with modern constructions in mind.</p>
 <p><b>Niels Ferguson, Bruce Schneier, and Tadayoshi Kohno, <i>Cryptography Engineering</i> (2010).</b> Older than post-quantum standards, yet unmatched on systems-level failure modes: key management, random number generators, and why protocol glue breaks before ciphers do.</p>
 <p><b>Jeffrey Hoffstein, Jill Pipher, and Joseph H. Silverman, <i>An Introduction to Mathematical Cryptography</i> (2nd ed., 2014).</b> The clearest bridge from modular arithmetic and elliptic curves directly into lattice geometry, Babai's algorithm, and NTRU/LWE.</p>
@@ -870,6 +987,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <section class="band" id="sources"><div class="wrap">
 <h2>Sources</h2>
 <ol class="src">
+<li><a href="https://csrc.nist.gov/pubs/fips/197/final">NIST FIPS 197 (updated May 2023): Advanced Encryption Standard (AES)</a> (4&times;4 state, SubBytes, ShiftRows, MixColumns, Appendix B test vector)</li>
 <li><a href="https://csrc.nist.gov/pubs/fips/203/final">NIST FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism Standard (ML-KEM)</a> (Aug 13, 2024)</li>
 <li><a href="https://csrc.nist.gov/pubs/fips/204/final">NIST FIPS 204: Module-Lattice-Based Digital Signature Standard (ML-DSA)</a> (Aug 13, 2024)</li>
 <li><a href="https://csrc.nist.gov/pubs/fips/205/final">NIST FIPS 205: Stateless Hash-Based Digital Signature Standard (SLH-DSA)</a> (Aug 13, 2024)</li>
@@ -896,7 +1014,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <li><a href="https://vercel.com/blog/vercels-response-to-the-nsa-guidance-on-post-quantum-cryptography">Vercel Blog: Vercel's response to the NSA guidance on post-quantum cryptography</a></li>
 <li><a href="https://sourcegraph.com/blog/find-and-migrate-rsa-across-your-codebase">Sourcegraph Blog: Where is RSA hiding in your codebase? A guide to finding it and moving off it</a></li>
 </ol>
-<p class="verified">Last verified: December 31, 2026. Checked the example TLS sums against the listed size assumptions, checked the FIPS key and signature sizes, and tested 336 Shamir reconstructions against independent interpolation. Wire overhead varies by deployment. Developed and audited with AI (<a href="/by-the-numbers/#verification">methods, standards &amp; corrections</a>).</p>
+<p class="verified">Last verified: December 31, 2026. Checked the example TLS sums against the listed size assumptions, checked the FIPS 197 Appendix B AES-128 round states and bit-flip avalanche counts, verified the toy LWE/ML-KEM mod-97 cancellation and noise threshold, checked the FIPS 203/204/205 key and signature sizes, and tested 336 Shamir reconstructions against independent interpolation. Wire overhead varies by deployment. Developed and audited with AI (<a href="/by-the-numbers/#verification">methods, standards &amp; corrections</a>).</p>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -2233,6 +2351,408 @@ function drawP9(){
 }
 ['p9Hor','p9Tls','p9Auth','p9Net'].forEach(id=>$(id).onchange=drawP9);
 drawP9();
+
+/* ===== PART 3A2: REAL FIPS 197 AES-128 AVALANCHE LAB ===== */
+const AES_SBOX=new Uint8Array([
+  0x63,0x7c,0x77,0x7b,0xf2,0x6b,0x6f,0xc5,0x30,0x01,0x67,0x2b,0xfe,0xd7,0xab,0x76,
+  0xca,0x82,0xc9,0x7d,0xfa,0x59,0x47,0xf0,0xad,0xd4,0xa2,0xaf,0x9c,0xa4,0x72,0xc0,
+  0xb7,0xfd,0x93,0x26,0x36,0x3f,0xf7,0xcc,0x34,0xa5,0xe5,0xf1,0x71,0xd8,0x31,0x15,
+  0x04,0xc7,0x23,0xc3,0x18,0x96,0x05,0x9a,0x07,0x12,0x80,0xe2,0xeb,0x27,0xb2,0x75,
+  0x09,0x83,0x2c,0x1a,0x1b,0x6e,0x5a,0xa0,0x52,0x3b,0xd6,0xb3,0x29,0xe3,0x2f,0x84,
+  0x53,0xd1,0x00,0xed,0x20,0xfc,0xb1,0x5b,0x6a,0xcb,0xbe,0x39,0x4a,0x4c,0x58,0xcf,
+  0xd0,0xef,0xaa,0xfb,0x43,0x4d,0x33,0x85,0x45,0xf9,0x02,0x7f,0x50,0x3c,0x9f,0xa8,
+  0x51,0xa3,0x40,0x8f,0x92,0x9d,0x38,0xf5,0xbc,0xb6,0xda,0x21,0x10,0xff,0xf3,0xd2,
+  0xcd,0x0c,0x13,0xec,0x5f,0x97,0x44,0x17,0xc4,0xa7,0x7e,0x3d,0x64,0x5d,0x19,0x73,
+  0x60,0x81,0x4f,0xdc,0x22,0x2a,0x90,0x88,0x46,0xee,0xb8,0x14,0xde,0x5e,0x0b,0xdb,
+  0xe0,0x32,0x3a,0x0a,0x49,0x06,0x24,0x5c,0xc2,0xd3,0xac,0x62,0x91,0x95,0xe4,0x79,
+  0xe7,0xc8,0x37,0x6d,0x8d,0xd5,0x4e,0xa9,0x6c,0x56,0xf4,0xea,0x65,0x7a,0xae,0x08,
+  0xba,0x78,0x25,0x2e,0x1c,0xa6,0xb4,0xc6,0xe8,0xdd,0x74,0x1f,0x4b,0xbd,0x8b,0x8a,
+  0x70,0x3e,0xb5,0x66,0x48,0x03,0xf6,0x0e,0x61,0x35,0x57,0xb9,0x86,0xc1,0x1d,0x9e,
+  0xe1,0xf8,0x98,0x11,0x69,0xd9,0x8e,0x94,0x9b,0x1e,0x87,0xe9,0xce,0x55,0x28,0xdf,
+  0x8c,0xa1,0x89,0x0d,0xbf,0xe6,0x42,0x68,0x41,0x99,0x2d,0x0f,0xb0,0x54,0xbb,0x16
+]);
+const AES_INV_SBOX=new Uint8Array(256);
+for(let i=0;i<256;i++) AES_INV_SBOX[AES_SBOX[i]]=i;
+const AES_RCON=[0x01,0x02,0x04,0x08,0x10,0x20,0x40,0x80,0x1b,0x36];
+const aesXtime=a=>((a<<1)^(a&0x80?0x1b:0))&0xff;
+function aesMul(a,b){let p=0,aa=a,bb=b;for(let i=0;i<8;i++){if(bb&1)p^=aa;aa=aesXtime(aa);bb>>=1;}return p;}
+function aesExpandKey(key){
+  const w=[];
+  for(let i=0;i<4;i++) w.push([key[4*i],key[4*i+1],key[4*i+2],key[4*i+3]]);
+  for(let i=4;i<44;i++){
+    let t=w[i-1].slice();
+    if(i%4===0){
+      t=[AES_SBOX[t[1]],AES_SBOX[t[2]],AES_SBOX[t[3]],AES_SBOX[t[0]]];
+      t[0]^=AES_RCON[(i/4)-1];
+    }
+    w.push([w[i-4][0]^t[0],w[i-4][1]^t[1],w[i-4][2]^t[2],w[i-4][3]^t[3]]);
+  }
+  const rks=[];
+  for(let r=0;r<11;r++){
+    const rk=new Uint8Array(16);
+    for(let c=0;c<4;c++) for(let row=0;row<4;row++) rk[4*c+row]=w[4*r+c][row];
+    rks.push(rk);
+  }
+  return rks;
+}
+function aesEncRounds(pt,key){
+  const rks=aesExpandKey(key);
+  let st=new Uint8Array(16);
+  for(let i=0;i<16;i++) st[i]=pt[i]^rks[0][i];
+  const out=[st.slice()];
+  for(let r=1;r<=10;r++){
+    for(let i=0;i<16;i++) st[i]=AES_SBOX[st[i]];
+    const sr=new Uint8Array(16);
+    for(let c=0;c<4;c++) for(let row=0;row<4;row++) sr[4*c+row]=st[4*((c+row)%4)+row];
+    st=sr;
+    if(r<10){
+      const mc=new Uint8Array(16);
+      for(let c=0;c<4;c++){
+        const a0=st[4*c],a1=st[4*c+1],a2=st[4*c+2],a3=st[4*c+3],t=a0^a1^a2^a3;
+        mc[4*c]=a0^t^aesXtime(a0^a1);
+        mc[4*c+1]=a1^t^aesXtime(a1^a2);
+        mc[4*c+2]=a2^t^aesXtime(a2^a3);
+        mc[4*c+3]=a3^t^aesXtime(a3^a0);
+      }
+      st=mc;
+    }
+    for(let i=0;i<16;i++) st[i]^=rks[r][i];
+    out.push(st.slice());
+  }
+  return out;
+}
+function aesDecBlock(ct,key){
+  const rks=aesExpandKey(key);
+  let st=new Uint8Array(16);
+  for(let i=0;i<16;i++) st[i]=ct[i]^rks[10][i];
+  for(let r=9;r>=0;r--){
+    const sr=new Uint8Array(16);
+    for(let c=0;c<4;c++) for(let row=0;row<4;row++) sr[4*((c+row)%4)+row]=st[4*c+row];
+    st=sr;
+    for(let i=0;i<16;i++) st[i]=AES_INV_SBOX[st[i]];
+    for(let i=0;i<16;i++) st[i]^=rks[r][i];
+    if(r>0){
+      const mc=new Uint8Array(16);
+      for(let c=0;c<4;c++){
+        const a0=st[4*c],a1=st[4*c+1],a2=st[4*c+2],a3=st[4*c+3];
+        mc[4*c]=aesMul(a0,14)^aesMul(a1,11)^aesMul(a2,13)^aesMul(a3,9);
+        mc[4*c+1]=aesMul(a0,9)^aesMul(a1,14)^aesMul(a2,11)^aesMul(a3,13);
+        mc[4*c+2]=aesMul(a0,13)^aesMul(a1,9)^aesMul(a2,14)^aesMul(a3,11);
+        mc[4*c+3]=aesMul(a0,11)^aesMul(a1,13)^aesMul(a2,9)^aesMul(a3,14);
+      }
+      st=mc;
+    }
+  }
+  return st;
+}
+const popcnt8=x=>{let c=0,v=x;while(v){c+=v&1;v>>=1;}return c;};
+const AES_PT=new Uint8Array([0x32,0x43,0xf6,0xa8,0x88,0x5a,0x30,0x8d,0x31,0x31,0x98,0xa2,0xe0,0x37,0x07,0x34]);
+const AES_KEY=new Uint8Array([0x2b,0x7e,0x15,0x16,0x28,0xae,0xd2,0xa6,0xab,0xf7,0x15,0x88,0x09,0xcf,0x4f,0x3c]);
+const AES_BASE_RNDS=aesEncRounds(AES_PT,AES_KEY);
+let aesFlip='pt0';
+function drawAes(){
+  const rnd=+$('aesRnd').value;
+  $('aesRndO').textContent=`Round ${rnd}`;
+  document.querySelectorAll('#aesTarget button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.af===aesFlip?'true':'false'));
+  document.querySelectorAll('#aesPresets button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.ar===rnd?'true':'false'));
+  const pt2=AES_PT.slice(), key2=AES_KEY.slice();
+  if(aesFlip==='pt0') pt2[0]^=1;
+  else if(aesFlip==='pt63') pt2[7]^=0x80;
+  else key2[0]^=1;
+  const flipRnds=aesEncRounds(pt2,key2);
+  const perRnd=AES_BASE_RNDS.map((b,i)=>{
+    let bits=0, bytes=0;
+    for(let k=0;k<16;k++){const d=b[k]^flipRnds[i][k];if(d){bytes++;bits+=popcnt8(d);}}
+    return {bits,bytes};
+  });
+  const cur=perRnd[rnd];
+  const pct=(cur.bits/128*100).toFixed(1);
+  $('aesBig').textContent=`${cur.bits} / 128 bits`;
+  $('aesTag').textContent=`Round ${rnd} · ${cur.bytes}/16 bytes changed (${pct}%)`;
+
+  const stA=AES_BASE_RNDS[rnd], stB=flipRnds[rnd];
+  let s='';
+  const drawGrid=(ox,oy,title,st,highlight)=>{
+    s+=`<text class="k" x="${ox}" y="${oy-8}">${title}</text>`;
+    const cs=34, gap=4;
+    for(let r=0;r<4;r++) for(let c=0;c<4;c++){
+      const idx=4*c+r, diff=stA[idx]!==stB[idx];
+      const x=ox+c*(cs+gap), y=oy+r*(cs+gap);
+      const fill=highlight&&diff?'var(--c2)':'var(--paper)';
+      const stroke=highlight&&diff?'var(--terra-t)':'var(--line)';
+      const tc=highlight&&diff?'#fff':'var(--ink)';
+      s+=`<rect x="${x}" y="${y}" width="${cs}" height="${cs}" rx="5" fill="${fill}" stroke="${stroke}"/>`;
+      s+=`<text class="n" x="${x+cs/2}" y="${y+21}" text-anchor="middle" fill="${tc}" style="font-weight:${highlight&&diff?700:500}">${st[idx].toString(16).toUpperCase().padStart(2,'0')}</text>`;
+    }
+  };
+  drawGrid(14,26,`Baseline (Round ${rnd})`,stA,false);
+  drawGrid(182,26,`1-bit flipped (Round ${rnd})`,stB,true);
+
+  // Right-side per-round avalanche bar chart (rounds 0..10)
+  const bx=370, by=26, bw=218, bh=148;
+  s+=`<text class="k" x="${bx}" y="${by-8}">Changed bits by round (0–10)</text>`;
+  s+=`<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="6" fill="var(--paper)" stroke="var(--line)"/>`;
+  const y64=by+bh*(1-64/100);
+  s+=`<line x1="${bx}" y1="${y64.toFixed(1)}" x2="${bx+bw}" y2="${y64.toFixed(1)}" stroke="var(--teal-t)" stroke-width="1.4" stroke-dasharray="4,3"/>`;
+  s+=`<text class="n" x="${bx+bw-4}" y="${(y64-4).toFixed(1)}" text-anchor="end" fill="var(--teal-t)">64b (50%)</text>`;
+  const step=bw/11;
+  perRnd.forEach((d,i)=>{
+    const h=Math.max(2,(Math.min(100,d.bits)/100)*(bh-14));
+    const x=bx+i*step+3, y=by+bh-h-2, w=step-6;
+    const col=i===rnd?'var(--c2)':'var(--c1)';
+    s+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${col}" opacity="${i===rnd?1:0.55}"/>`;
+    s+=`<text class="n" x="${(x+w/2).toFixed(1)}" y="${by+bh+14}" text-anchor="middle" fill="${i===rnd?'var(--ink)':'var(--muted)'}" style="font-weight:${i===rnd?700:400}">${i}</text>`;
+  });
+  const flipDesc=aesFlip==='pt0'?'Plaintext byte 0, bit 0':aesFlip==='pt63'?'Plaintext byte 7, bit 7':'Key byte 0, bit 0';
+  s+=`<text class="n" x="14" y="216" fill="var(--muted)">Input delta: ${flipDesc} | Round ${rnd} Hamming distance: ${cur.bits} of 128 bits (${pct}%)</text>`;
+  s+=`<text class="n" x="14" y="236" fill="var(--muted)">Baseline hex: ${Array.from(stA).map(b=>b.toString(16).padStart(2,'0')).join('')}</text>`;
+  s+=`<text class="n" x="14" y="253" fill="var(--terra-t)">Flipped  hex: ${Array.from(stB).map(b=>b.toString(16).padStart(2,'0')).join('')}</text>`;
+  $('aesSvg').innerHTML=s;
+  ms('aesMs',[
+    [`${cur.bits} bits`,'Hamming distance (ideal ~64)'],
+    [`${cur.bytes} / 16`,'State bytes affected'],
+    [`${perRnd[2].bits} bits`,'Already changed by Round 2'],
+    [`${perRnd[10].bits} bits`,'Final Round 10 delta']
+  ]);
+}
+$('aesRnd').oninput=drawAes;
+document.querySelectorAll('#aesTarget button').forEach(b=>b.onclick=()=>{aesFlip=b.dataset.af;drawAes();});
+document.querySelectorAll('#aesPresets button').forEach(b=>b.onclick=()=>{$('aesRnd').value=b.dataset.ar;drawAes();});
+drawAes();
+
+/* ===== PART 3A3: BLOCK CIPHER MODES & BIT-FLIP TAMPER LAB ===== */
+// 16x16 recognizable padlock/frame pattern made of 4x4 pixel blocks (16 blocks, 16 bytes each)
+const MD_BLOCKS=[];
+{
+  const pat=[
+    '0000111111110000',
+    '0000111111110000',
+    '0000110000110000',
+    '0000110000110000',
+    '1111111111111111',
+    '1111111111111111',
+    '1111000000001111',
+    '1111000000001111',
+    '1111000000001111',
+    '1111000000001111',
+    '1111111111111111',
+    '1111111111111111',
+    '0000111111110000',
+    '0000111111110000',
+    '0000111111110000',
+    '0000111111110000'
+  ];
+  for(let br=0;br<4;br++) for(let bc=0;bc<4;bc++){
+    const blk=new Uint8Array(16);
+    for(let r=0;r<4;r++) for(let c=0;c<4;c++) blk[r*4+c]=pat[br*4+r][bc*4+c]==='1'?0xE8:0x14;
+    MD_BLOCKS.push(blk);
+  }
+}
+const MD_IV=new Uint8Array([0x0a,0x1b,0x2c,0x3d,0x4e,0x5f,0x60,0x71,0x82,0x93,0xa4,0xb5,0xc6,0xd7,0xe8,0xf9]);
+const aesEncBlock=(blk,key)=>aesEncRounds(blk,key)[10];
+let mdMode='ecb', mdTamper=false;
+function drawModes(){
+  document.querySelectorAll('#mdModes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.md===mdMode?'true':'false'));
+  $('mdTamper').setAttribute('aria-pressed',mdTamper?'true':'false');
+
+  // Encrypt all 16 blocks under the chosen mode
+  const ct=[];
+  let prev=MD_IV.slice();
+  for(let i=0;i<16;i++){
+    if(mdMode==='ecb'){
+      ct.push(aesEncBlock(MD_BLOCKS[i],AES_KEY));
+    }else if(mdMode==='cbc'){
+      const x=new Uint8Array(16);
+      for(let k=0;k<16;k++) x[k]=MD_BLOCKS[i][k]^prev[k];
+      const c=aesEncBlock(x,AES_KEY);
+      ct.push(c); prev=c;
+    }else{
+      const ctr=MD_IV.slice(); ctr[15]=(ctr[15]+i)&0xff;
+      const ks=aesEncBlock(ctr,AES_KEY);
+      const c=new Uint8Array(16);
+      for(let k=0;k<16;k++) c[k]=MD_BLOCKS[i][k]^ks[k];
+      ct.push(c);
+    }
+  }
+  // Apply 1-bit tamper in block 5 (byte 6, MSB) if toggled
+  const wire=ct.map(b=>b.slice());
+  if(mdTamper) wire[5][6]^=0x80;
+
+  // Decrypt wire blocks
+  const dec=[];
+  let authFailed=(mdMode==='gcm' && mdTamper);
+  if(!authFailed){
+    prev=MD_IV.slice();
+    for(let i=0;i<16;i++){
+      if(mdMode==='ecb'){
+        dec.push(aesDecBlock(wire[i],AES_KEY));
+      }else if(mdMode==='cbc'){
+        const d=aesDecBlock(wire[i],AES_KEY);
+        const p=new Uint8Array(16);
+        for(let k=0;k<16;k++) p[k]=d[k]^prev[k];
+        dec.push(p); prev=wire[i];
+      }else{
+        const ctr=MD_IV.slice(); ctr[15]=(ctr[15]+i)&0xff;
+        const ks=aesEncBlock(ctr,AES_KEY);
+        const p=new Uint8Array(16);
+        for(let k=0;k<16;k++) p[k]=wire[i][k]^ks[k];
+        dec.push(p);
+      }
+    }
+  }
+
+  const headMap={
+    ecb: mdTamper?['ECB: leaks + silent tamper','block 5 scrambled; no integrity check']:['ECB leaks pattern','identical blocks → identical ciphertext'],
+    cbc: mdTamper?['CBC: silent 2-block tamper','block 5 scrambled; block 6 bit flipped']:['CBC hides pattern','IV + chaining randomize identical blocks'],
+    ctr: mdTamper?['CTR: surgical 1-bit tamper','exact bit flipped silently in block 5']:['CTR hides pattern','counter keystream breaks repetition'],
+    gcm: mdTamper?['AES-GCM: tamper rejected','GHASH tag fails; zero plaintext released']:['AES-GCM: private + authentic','CTR encryption + GHASH integrity tag']
+  }[mdMode];
+  $('mdBig').textContent=headMap[0];
+  $('mdTag').textContent=headMap[1];
+
+  const drawPanel=(ox,oy,title,blks,diffFromPt,rejected)=>{
+    let out=`<text class="k" x="${ox+80}" y="${oy-8}" text-anchor="middle">${title}</text>`;
+    const cell=10;
+    if(rejected){
+      out+=`<rect x="${ox}" y="${oy}" width="160" height="160" rx="6" fill="color-mix(in srgb,var(--c2) 14%,var(--paper))" stroke="var(--terra-t)" stroke-width="2"/>`;
+      out+=`<text class="k" x="${ox+80}" y="${oy+74}" text-anchor="middle" fill="var(--terra-t)">AUTH TAG FAILED</text>`;
+      out+=`<text class="n" x="${ox+80}" y="${oy+94}" text-anchor="middle" fill="var(--terra-t)">Ciphertext rejected</text>`;
+      return out;
+    }
+    for(let i=0;i<16;i++){
+      const br=Math.floor(i/4), bc=i%4;
+      for(let r=0;r<4;r++) for(let c=0;c<4;c++){
+        const v=blks[i][r*4+c];
+        const x=ox+(bc*4+c)*cell, y=oy+(br*4+r)*cell;
+        let fill;
+        if(diffFromPt && v!==MD_BLOCKS[i][r*4+c]){
+          fill='var(--c2)';
+        }else{
+          const shade=Math.round(248-(v/255)*215);
+          fill=`rgb(${shade},${shade+2},${Math.min(255,shade+12)})`;
+        }
+        out+=`<rect x="${x}" y="${y}" width="${cell}" height="${cell}" fill="${fill}"/>`;
+      }
+    }
+    // Draw 4x4 block boundaries and highlight tampered block 5
+    for(let k=0;k<=4;k++){
+      const p=k*40;
+      out+=`<line x1="${ox+p}" y1="${oy}" x2="${ox+p}" y2="${oy+160}" stroke="var(--line)" stroke-width="0.8"/>`;
+      out+=`<line x1="${ox}" y1="${oy+p}" x2="${ox+160}" y2="${oy+p}" stroke="var(--line)" stroke-width="0.8"/>`;
+    }
+    if(mdTamper && title.indexOf('Ciphertext')===0){
+      out+=`<rect x="${ox+40}" y="${oy+40}" width="40" height="40" fill="none" stroke="var(--terra-t)" stroke-width="2.2"/>`;
+    }
+    return out;
+  };
+  let ms_svg='';
+  ms_svg+=drawPanel(16,28,'1. Plaintext (16 blocks)',MD_BLOCKS,false,false);
+  ms_svg+=drawPanel(220,28,'2. Ciphertext on wire',wire,false,false);
+  ms_svg+=drawPanel(424,28,'3. Decrypted output',dec,true,authFailed);
+  ms_svg+=`<text class="n" x="300" y="210" text-anchor="middle" fill="var(--muted)">Each square = 1 AES-128 block (16 bytes). Red pixels mark silently altered plaintext bytes.</text>`;
+  $('mdSvg').innerHTML=ms_svg;
+
+  let note='';
+  if(mdMode==='ecb'){
+    note=mdTamper
+      ?'<span class="hi">Two failures at once:</span> ECB ciphertext still reveals the emblem silhouette, and flipping 1 bit in block 5 scrambles all 16 bytes of block 5 on decryption with zero alert.'
+      :'<span class="hi">Structure leaked:</span> Identical 16-byte blocks encrypt to identical ciphertext blocks, exposing the padlock silhouette even under full FIPS 197 AES-128.';
+  }else if(mdMode==='cbc'){
+    note=mdTamper
+      ?'<span class="hi">CBC malleability:</span> Flipping 1 bit in ciphertext block 5 scrambles block 5 (16 red bytes) and flips the exact same bit in block 6 (1 red pixel) with no authentication error.'
+      :'<span class="ok">Pattern hidden:</span> XORing each block with the previous ciphertext block destroys all visible structure. Toggle bit-flip to see why encryption alone still fails integrity.';
+  }else if(mdMode==='ctr'){
+    note=mdTamper
+      ?'<span class="hi">Surgical bit-flip:</span> Flipping 1 bit in ciphertext block 5 silently flips that exact 1 byte in plaintext block 5 (1 red pixel, zero surrounding noise) with no error.'
+      :'<span class="ok">Pattern hidden:</span> Encrypting unique counters produces uniform snow on the wire, yet CTR alone offers zero protection against active bit-flipping.';
+  }else{
+    note=mdTamper
+      ?'<span class="ok">Tamper caught:</span> AES-GCM checks the GHASH authentication tag before releasing plaintext. A single flipped bit anywhere in the ciphertext aborts decryption.'
+      :'<span class="ok">Confidential + authenticated:</span> AES-GCM hides all block patterns via CTR mode and binds every ciphertext byte and header field to a 128-bit integrity tag.';
+  }
+  $('mdOut').innerHTML=note;
+}
+document.querySelectorAll('#mdModes button').forEach(b=>b.onclick=()=>{mdMode=b.dataset.md;drawModes();});
+$('mdTamper').onclick=()=>{mdTamper=!mdTamper;drawModes();};
+drawModes();
+
+/* ===== PART 4B2: TOY ML-KEM / LWE KEY EXCHANGE MOD 97 ===== */
+const KEM_Q=97, KEM_HALF=49, KEM_THRESH=24;
+const KEM_DEF={A:[[17,42],[63,29]],s:[2,-1],r:[2,1],eu:[1,1],e1u:[-1,1],e2u:1};
+let kemBit=1, kemState={...KEM_DEF,isRand:false};
+const kmMod=x=>((x%KEM_Q)+KEM_Q)%KEM_Q;
+const kmCentered=x=>{const m=kmMod(x);return m>KEM_Q/2?m-KEM_Q:m;};
+function drawKem(){
+  const eta=+$('kemEta').value;
+  $('kemEtaO').textContent=`η = ${eta}`;
+  document.querySelectorAll('#kemBit button[data-km]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.km===kemBit?'true':'false'));
+  const {A,s,r}=kemState;
+  const e=kemState.isRand?kemState.e:[kemState.eu[0]*eta,kemState.eu[1]*eta];
+  const e1=kemState.isRand?kemState.e1:[kemState.e1u[0]*eta,kemState.e1u[1]*eta];
+  const e2=kemState.isRand?kemState.e2:kemState.e2u*eta;
+
+  // Alice public key: t = A*s + e (mod 97)
+  const t=[kmMod(A[0][0]*s[0]+A[0][1]*s[1]+e[0]), kmMod(A[1][0]*s[0]+A[1][1]*s[1]+e[1])];
+  // Bob ciphertext: u = A^T*r + e1, v = t^T*r + e2 + 49*m (mod 97)
+  const u=[kmMod(A[0][0]*r[0]+A[1][0]*r[1]+e1[0]), kmMod(A[0][1]*r[0]+A[1][1]*r[1]+e1[1])];
+  const v=kmMod(t[0]*r[0]+t[1]*r[1]+e2+KEM_HALF*kemBit);
+  // Alice decapsulates: d = v - s^T*u (mod 97)
+  const d=kmMod(v-(s[0]*u[0]+s[1]*u[1]));
+  const noiseExact=e[0]*r[0]+e[1]*r[1]+e2-(s[0]*e1[0]+s[1]*e1[1]);
+  const dist0=Math.abs(kmCentered(d));
+  const dist1=Math.abs(kmCentered(d-KEM_HALF));
+  const decBit=dist1<dist0?1:0;
+  const ok=decBit===kemBit;
+
+  $('kemBig').textContent=ok?`Match: m = ${decBit}`:`FAIL: got ${decBit} (sent ${kemBit})`;
+  const nSign=noiseExact>=0?`+${noiseExact}`:`${noiseExact}`;
+  $('kemTag').textContent=ok?`noise Δ = ${nSign} (safe |Δ| ≤ ${KEM_THRESH})`:`noise Δ = ${nSign} crossed ±${KEM_THRESH} boundary!`;
+
+  // Number-line SVG mod 97 from -24 to +73 (centered nicely around 0 and 49)
+  const x0=30, w=540, yMid=92;
+  // Map residue in [-24, 72] so 0 sits at 25% and 49 sits at 75%
+  const mapVal=val=>{let z=kmMod(val);if(z>72)z-=KEM_Q;return z;};
+  const sx=z=>x0+((z+24)/96)*w;
+  let ks=`<rect x="${x0}" y="44" width="${(sx(24)-x0).toFixed(1)}" height="82" rx="6" fill="color-mix(in srgb,var(--c3) 14%,var(--paper))" stroke="var(--teal-t)" stroke-opacity="0.4"/>`;
+  ks+=`<rect x="${sx(25).toFixed(1)}" y="44" width="${(x0+w-sx(25)).toFixed(1)}" height="82" rx="6" fill="color-mix(in srgb,var(--c1) 14%,var(--paper))" stroke="var(--indigo)" stroke-opacity="0.4"/>`;
+  ks+=`<text class="n k" x="${sx(0).toFixed(1)}" y="34" text-anchor="middle" fill="var(--teal-t)">Decode &rarr; 0 (0 &plusmn; 24)</text>`;
+  ks+=`<text class="n k" x="${sx(49).toFixed(1)}" y="34" text-anchor="middle" fill="var(--indigo)">Decode &rarr; 1 (49 &plusmn; 24)</text>`;
+  ks+=`<line x1="${x0}" y1="${yMid}" x2="${x0+w}" y2="${yMid}" stroke="var(--ink)" stroke-width="1.5"/>`;
+  [-24,0,24,49,72].forEach(tk=>{
+    const tx=sx(tk);
+    ks+=`<line x1="${tx.toFixed(1)}" y1="${yMid-6}" x2="${tx.toFixed(1)}" y2="${yMid+6}" stroke="var(--ink)"/>`;
+    ks+=`<text class="n" x="${tx.toFixed(1)}" y="${yMid+22}" text-anchor="middle">${tk<0?tk+97+' ('+tk+')':tk}</text>`;
+  });
+  const idealZ=kemBit?49:0;
+  const dZ=mapVal(d);
+  ks+=`<circle cx="${sx(idealZ).toFixed(1)}" cy="${yMid}" r="6" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
+  ks+=`<line x1="${sx(idealZ).toFixed(1)}" y1="${yMid-18}" x2="${sx(dZ).toFixed(1)}" y2="${yMid-18}" stroke="var(--terra-t)" stroke-width="2"/>`;
+  ks+=`<circle cx="${sx(dZ).toFixed(1)}" cy="${yMid}" r="7" fill="${ok?'var(--c2)':'var(--terra-t)'}"/>`;
+  ks+=`<text class="n k" x="${sx(dZ).toFixed(1)}" y="${yMid-26}" text-anchor="middle" fill="${ok?'var(--ink)':'var(--terra-t)'}">d = ${d} (Δ = ${nSign})</text>`;
+  ks+=`<text class="n" x="300" y="168" text-anchor="middle" fill="var(--muted)">Threshold at 24.5 &amp; 73.5 (q/4 = 24.25). Keep |Δ| &le; 24 so rounding recovers Bob's exact bit.</text>`;
+  $('kemSvg').innerHTML=ks;
+
+  const stCls=ok?'ok':'hi';
+  $('kemOut').innerHTML=
+    `<b>Alice public key:</b> A = [[${A[0][0]},${A[0][1]}],[${A[1][0]},${A[1][1]}]], t = A&middot;s + e = [${t[0]}, ${t[1]}] (s=[${s[0]},${s[1]}], e=[${e[0]},${e[1]}])\n`+
+    `<b>Bob ciphertext:</b>  u = A<sup>T</sup>r + e<sub>1</sub> = [${u[0]}, ${u[1]}], v = t<sup>T</sup>r + e<sub>2</sub> + 49&middot;${kemBit} = ${v} (r=[${r[0]},${r[1]}], e<sub>1</sub>=[${e1[0]},${e1[1]}], e<sub>2</sub>=${e2})\n`+
+    `<b>Alice decaps:</b>    d = (v &minus; s<sup>T</sup>u) mod 97 = <span class="${stCls}">${d}</span> (ideal ${idealZ}, noise &Delta; = ${nSign}) &rarr; <span class="${stCls}">bit ${decBit} ${ok?'(MATCH)':'(BIT FLIP!)'}</span>`;
+}
+$('kemEta').oninput=()=>{kemState={...KEM_DEF,isRand:false};drawKem();};
+document.querySelectorAll('#kemBit button[data-km]').forEach(b=>b.onclick=()=>{kemBit=+b.dataset.km;drawKem();});
+$('kemRand').onclick=()=>{
+  const eta=+$('kemEta').value;
+  const ri=(lo,hi)=>Math.floor(Math.random()*(hi-lo+1))+lo;
+  kemState={
+    A:[[ri(1,96),ri(1,96)],[ri(1,96),ri(1,96)]],
+    s:[ri(-2,2),ri(-2,2)], r:[ri(-2,2),ri(-2,2)],
+    e:[ri(-eta,eta),ri(-eta,eta)], e1:[ri(-eta,eta),ri(-eta,eta)], e2:ri(-eta,eta),
+    isRand:true
+  };
+  drawKem();
+};
+$('kemReset').onclick=()=>{$('kemEta').value=2;kemBit=1;kemState={...KEM_DEF,isRand:false};drawKem();};
+drawKem();
 
 /* ===== PRACTICE CARDS ===== */
 document.querySelectorAll('.pq').forEach(card=>{
