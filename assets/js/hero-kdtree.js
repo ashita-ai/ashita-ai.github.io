@@ -55,9 +55,10 @@
 
   function resize() {
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var rect = canvas.getBoundingClientRect();
-    var w = Math.max(260, Math.round(rect.width || 520));
-    var h = Math.max(154, Math.round(rect.height || 308));
+    var host = canvas.parentElement || canvas;
+    var rect = host.getBoundingClientRect();
+    var w = Math.max(260, Math.min(1040, Math.round(rect.width || 520)));
+    var h = Math.max(154, Math.min(616, Math.round(rect.height || Math.round(w * 616 / 1040))));
     logicalW = w;
     logicalH = h;
     var pw = Math.round(w * dpr);
@@ -302,10 +303,15 @@
     else startLoop();
   });
 
-  if (window.ResizeObserver) {
+  if (window.ResizeObserver && canvas.parentElement) {
     new ResizeObserver(function () {
-      renderFrame(performance.now());
-    }).observe(canvas);
+      var r = canvas.parentElement.getBoundingClientRect();
+      var nw = Math.max(260, Math.min(1040, Math.round(r.width || 520)));
+      var nh = Math.max(154, Math.min(616, Math.round(r.height || Math.round(nw * 616 / 1040))));
+      if (nw !== logicalW || nh !== logicalH) {
+        renderFrame(performance.now());
+      }
+    }).observe(canvas.parentElement);
   }
 
   if (window.IntersectionObserver) {
