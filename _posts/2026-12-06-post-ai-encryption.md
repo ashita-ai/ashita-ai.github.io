@@ -1,6 +1,6 @@
 ---
 layout: post
-last_modified_at: 2026-12-30
+last_modified_at: 2026-12-31
 correction: "Chrome clarified on December 11 that locally trusted private PKIs fall outside its March 2027 change. I separated that policy from server key recommendations."
 title: "Post-AI Encryption"
 seo_title: "Post-AI Encryption: Post-Quantum Migration Timeline"
@@ -85,3 +85,25 @@ First, [Anthropic and OpenAI confirmed](https://www.anthropic.com/news/joint-sta
 Second, ODNI, ONCD, NSA, CISA, and NIST issued a [follow-up joint statement](https://www.cisa.gov/news-events/news/usg-follow-joint-statement-post-quantum-cryptography) putting the algorithm list directly into private-sector guidance and splitting it into two tiers. **DSA, deprecated Diffie-Hellman groups (IKE groups 22, 23, and 24), and elliptic curve pairing-based cryptography** are labeled "the most vulnerable" and flagged for immediate mitigation or compensating controls. **Prime-field elliptic curves other than P-384 or P-521** (explicitly naming `ECDH P-256`, `ECDSA P-256`, and `Ed25519`) are slated for accelerated transition.
 
 The underlying assessment has not changed, and no public proof or paper has been released. The operational priorities in this post still hold, with one sharper edge: if you run pairing-based cryptography, DSA, or legacy Diffie-Hellman groups, those move ahead of `P-256` and `Ed25519` in the queue.
+
+### Practical SSH and GitHub steps today
+
+For most engineers, the fastest `Ed25519` exposure to clean up is SSH and GitHub. OpenSSH does not ship post-quantum user keys yet, so the interim move off `Ed25519` (and `P-256`) is `P-384` or `RSA-4096`, paired with hybrid post-quantum key exchange:
+
+```bash
+ssh-keygen -t ecdsa -b 384 -f ~/.ssh/id_ecdsa_p384
+# or: ssh-keygen -t rsa -b 4096 -f ~/.ssh/id_rsa_4096
+```
+
+Then pin hybrid key exchange (and GitHub's 3072-bit RSA host key, since its other host keys are `Ed25519` and `P-256`) in `~/.ssh/config`:
+
+```text
+Host github.com
+  IdentityFile ~/.ssh/id_ecdsa_p384
+  KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512
+  HostKeyAlgorithms rsa-sha2-512,rsa-sha2-256
+```
+
+Check `ssh -V` and `ssh -Q kex` before pasting: `mlkem768x25519-sha256` and bare `sntrup761x25519-sha512` require OpenSSH 9.9+ (OpenSSH 10.0+ prefers `mlkem768x25519-sha256` by default, and pinning prevents silent downgrade). On OpenSSH 9.0 to 9.8, use `sntrup761x25519-sha512@openssh.com` instead. Confirm the negotiated exchange with `ssh -vv git@github.com`, and remember to rotate SSH Git commit-signing keys (`user.signingkey`), deploy keys, and CI keys alongside your personal login key.
+
+For the rest of the December 30 list, audit in tier order: remove any remaining `DSA` keys (`ssh-dss`), disable legacy IPsec/VPN Diffie-Hellman groups (IKE groups 22, 23, and 24), inventory any pairing-based cryptography (such as `BLS12-381` or `BN254` schemes), and then schedule `P-256` TLS certificates, OIDC/JWT signing keys (`ES256`), and remaining `Ed25519` keys.
