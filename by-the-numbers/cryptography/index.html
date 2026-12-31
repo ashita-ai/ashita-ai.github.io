@@ -443,7 +443,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <div class="eq">y<sup>2</sup> &equiv; x<sup>3</sup> + ax + b (mod p) &nbsp;&nbsp;|&nbsp;&nbsp; &lambda; = (y<sub>2</sub> &minus; y<sub>1</sub>)(x<sub>2</sub> &minus; x<sub>1</sub>)<sup>&minus;1</sup> mod p, &nbsp; x<sub>3</sub> = &lambda;<sup>2</sup> &minus; x<sub>1</sub> &minus; x<sub>2</sub></div>
 <p>Reflected coordinate: <code>y<sub>3</sub> = &lambda;(x<sub>1</sub> &minus; x<sub>3</sub>) &minus; y<sub>1</sub> (mod p)</code>. For doubling <i>P</i> = <i>Q</i>, <code>&lambda; = (3x<sub>1</sub><sup>2</sup> + a)(2y<sub>1</sub>)<sup>&minus;1</sup> mod p</code>.</p>
 </div></details>
-<p>Curve keys stay tiny because general elliptic curves have no smooth factor base for a number-field sieve. The best classical attack is generic Pollard's rho (~&radic;<i>n</i> steps, 2<sup>128</sup> ops for a 256-bit group), giving 128-bit security in 256 bits (32 B X25519/Ed25519; 65 B P-256) versus 3,072 bits for RSA. Click <b>Add +G</b> or <b>Double 2P</b> over <b>F</b><sub>97</sub> to watch <i>kG</i> scatter like white noise.</p>
+<p>Curve keys stay tiny because general elliptic curves have no smooth factor base for a number-field sieve. The best published classical attack is generic Pollard's rho (~&radic;<i>n</i> steps, 2<sup>128</sup> ops for a 256-bit group), giving 128-bit security in 256 bits (32 B X25519/Ed25519; 65 B P-256) versus 3,072 bits for RSA, though December 2026 U.S. guidance placed P-256, Ed25519, and pairing-based curves on accelerated phaseout after undisclosed AI lab findings. Click <b>Add +G</b> or <b>Double 2P</b> over <b>F</b><sub>97</sub> to watch <i>kG</i> scatter like white noise.</p>
 <aside class="sidebar" aria-label="Key terms">
 <div class="sb-k">Elliptic-curve cryptography terms</div>
 <dl>
@@ -605,7 +605,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 </dl>
 </aside>
 <details class="aside"><summary>Production takeaway: ECDSA nonce reuse steals the permanent private key</summary><div>
-<p><b>Reused signing nonces are even worse on Stage 2.</b> Signing two ECDSA messages with the same nonce <i>k</i> lets anyone solve two linear equations for the permanent private key <i>d</i> directly (the 2010 PlayStation 3 root-key break). Avoid this with deterministic nonces (RFC 6979) or <b>Ed25519</b>.</p>
+<p><b>Reused signing nonces are even worse on Stage 2.</b> Signing two ECDSA messages with the same nonce <i>k</i> lets anyone solve two linear equations for the permanent private key <i>d</i> directly (the 2010 PlayStation 3 root-key break). Avoid this with deterministic nonces (RFC 6979) or deterministic schemes like <b>Ed25519</b> (noting that December 2026 U.S. guidance puts both P-256 and Ed25519 on an accelerated transition toward post-quantum signatures).</p>
 </div></details>
 </div>
 <div class="tool" aria-live="polite">
@@ -709,9 +709,9 @@ aside.sidebar p:last-child{margin-bottom:0}
 <p class="part">Part 4 (continued) &middot; Back to the Wire Budget</p>
 <h2>Back at the browser, what fits in one trip?</h2>
 <div class="experiment-links"><a class="experiment-link" href="#try-migration">Compare certificate sizes</a></div>
-<p>On December 2, 2026, nine technology companies endorsed US government guidance to accelerate the move to NIST post-quantum standards. A reason to act early is the lifetime of the data. An encrypted archive copied today could still be sensitive when new decryption techniques become available.</p>
+<p>On December 2, 2026, nine technology companies endorsed US government guidance to accelerate the move to NIST post-quantum standards. On December 30, ODNI, ONCD, NSA, CISA, and NIST followed up with a two-tier list for the private sector: DSA, deprecated Diffie-Hellman groups (IKE groups 22, 23, and 24), and pairing-based elliptic curves were flagged as most vulnerable for immediate mitigation, while prime-field curves other than P-384 or P-521 (explicitly naming P-256 and Ed25519) were placed on an accelerated transition. A reason to act early is the lifetime of the data. An encrypted archive copied today could still be sensitive when new decryption techniques become available.</p>
 <p>On December 3, Cloudflare pulled full post-quantum deployment from 2029 to 2027 (Project Quantum Leap), circling back to our opening wire question. Cloudflare reported hybrid post-quantum encryption on 73% of browser-generated connections to its network. Our <code>X25519MLKEM768</code> example puts Server Flight 1 at <b>3,077 B</b>, inside IW10. Stage 2 authentication is the bottleneck: a 3-cert <code>ML-DSA-44</code> chain hits <b>16,214 B</b>, stalling past IW10 and amplifying tail latency (see <a href="/by-the-numbers/queues/">Queues</a>). Replacing intermediate X.509 lattice signatures with hash-based <b>Merkle Tree Certificates</b> brings full post-quantum Flight 1 down to <b>4,858 B</b> (4 MSS), back inside 1 RTT.</p>
-<p>Triage splits cleanly between config flips and code audits: verify hybrid ML-KEM negotiation at the edge and VPN layer (both peers must support it), build a Cryptographic Bill of Materials (CBOM) to find static <code>TLS_RSA_WITH_*</code> and hardcoded <code>RS256</code>/<code>ES256</code> verifiers, and check how symmetric keys are generated, wrapped and rotated.</p>
+<p>Triage splits cleanly between config flips and code audits: verify hybrid ML-KEM negotiation at the edge and VPN layer (both peers must support it), build a Cryptographic Bill of Materials (CBOM) to find DSA, deprecated DH groups, pairing-based curves, static <code>TLS_RSA_WITH_*</code>, and hardcoded <code>RS256</code>/<code>ES256</code>/<code>Ed25519</code> verifiers, and check how symmetric keys are generated, wrapped and rotated.</p>
 <aside class="sidebar" aria-label="Key terms">
 <div class="sb-k">Migration terms</div>
 <dl>
@@ -836,7 +836,7 @@ aside.sidebar p:last-child{margin-bottom:0}
 <li><b>2017</b><div><strong>SHAttered breaks full SHA-1</strong><p>CWI and Google produce two colliding PDFs in 2<sup>63.1</sup> operations (6,500 CPU-years + 110 GPU-years), ending SHA-1's operational life.</p></div></li>
 <li><b>Aug 2024</b><div><strong>NIST finalizes FIPS 203, 204, and 205</strong><p>ML-KEM, ML-DSA, and SLH-DSA become finalized US federal standards.</p></div></li>
 <li><b>May 2025</b><div><strong>RSA-2048 under one million noisy qubits</strong><p>Craig Gidney cuts the 2021 20-million-qubit estimate by over 20&times; using approximate residue arithmetic and magic state cultivation.</p></div></li>
-<li><b>Dec 2026</b><div><strong>Coordinated PQC acceleration to 2027</strong><p>ONCD, NSA, CISA, and nine major tech and AI companies urge immediate PQC migration; Cloudflare pulls full PQ deployment forward from 2029 to 2027.</p></div></li>
+<li><b>Dec 2026</b><div><strong>Coordinated PQC acceleration to 2027</strong><p>Following undisclosed mathematical findings by Anthropic and OpenAI, federal agencies and nine major tech companies urge immediate PQC migration; Cloudflare pulls full PQ deployment forward from 2029 to 2027, and a Dec 30 five-agency follow-up prioritizes DSA, deprecated DH groups, pairing-based curves, P-256, and Ed25519.</p></div></li>
 </ul>
 </div></section>
 
@@ -886,12 +886,14 @@ aside.sidebar p:last-child{margin-bottom:0}
 <li><a href="https://arxiv.org/abs/2505.15917">Craig Gidney (May 2025): How to factor 2048 bit RSA integers with less than a million noisy qubits, arXiv:2505.15917</a></li>
 <li><a href="https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities">ONCD, NSA, and CISA (Dec 2, 2026): Joint Statement on Recent Advances in Cryptographic and Cybersecurity Capabilities</a></li>
 <li><a href="https://www.anthropic.com/news/joint-statement-post-quantum-cryptography">Nine-company joint statement published by Anthropic (Dec 2, 2026): Transition to Post-Quantum Cryptography</a></li>
+<li><a href="https://www.anthropic.com/news/joint-statement-cryptography">Anthropic and OpenAI (Dec 2026): Joint statement on recent advances in cryptography</a></li>
+<li><a href="https://www.cisa.gov/news-events/news/usg-follow-joint-statement-post-quantum-cryptography">ODNI, ONCD, NSA, CISA, and NIST (Dec 30, 2026): USG Follow-Up Joint Statement on Post-Quantum Cryptography</a></li>
 <li><a href="https://blog.cloudflare.com/project-quantum-leap/">Cloudflare Blog (Dec 3, 2026): Project Quantum Leap: Cloudflare will be fully post-quantum in 2027</a></li>
 <li><a href="https://tailscale.com/blog/pqc-key-exchange">Tailscale Blog: Post-quantum key exchange in Tailscale v1.106 (ML-KEM-768)</a></li>
 <li><a href="https://vercel.com/blog/vercels-response-to-the-nsa-guidance-on-post-quantum-cryptography">Vercel Blog: Vercel's response to the NSA guidance on post-quantum cryptography</a></li>
 <li><a href="https://sourcegraph.com/blog/find-and-migrate-rsa-across-your-codebase">Sourcegraph Blog: Where is RSA hiding in your codebase? A guide to finding it and moving off it</a></li>
 </ol>
-<p class="verified">Last verified: December 13, 2026. Checked the example TLS sums against the listed size assumptions, checked the FIPS key and signature sizes, and tested 336 Shamir reconstructions against independent interpolation. Wire overhead varies by deployment. Developed and audited with AI (<a href="/by-the-numbers/#verification">methods, standards &amp; corrections</a>).</p>
+<p class="verified">Last verified: December 31, 2026. Checked the example TLS sums against the listed size assumptions, checked the FIPS key and signature sizes, and tested 336 Shamir reconstructions against independent interpolation. Wire overhead varies by deployment. Developed and audited with AI (<a href="/by-the-numbers/#verification">methods, standards &amp; corrections</a>).</p>
 </div></section>
 
 <section class="band"><div class="wrap">
