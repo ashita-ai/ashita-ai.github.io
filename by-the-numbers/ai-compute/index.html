@@ -754,7 +754,7 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
   <li><b>2022</b><p><strong>Chinchilla, FlashAttention &amp; NVIDIA H100</strong>DeepMind sets the ~20 tokens/parameter compute-optimal rule; FlashAttention tiles attention in SRAM; H100 nearly doubles the ridge to 295.2 FLOP/B (3,350 GB/s, 989 TF).</p></li>
   <li><b>2023</b><p><strong>GQA, vLLM PagedAttention &amp; multi-epoch limits</strong>Grouped-Query Attention slashes KV caches 8&times;; PagedAttention eliminates VRAM fragmentation; Muennighoff et al. bound multi-epoch text reuse near ~4 lossless passes.</p></li>
   <li><b>2024</b><p><strong>Llama 3 15T overtraining, Epoch AI 300T wall &amp; Snell test-time compute</strong>Llama 3 8B trains at 94&times; Chinchilla for cheap serving; Epoch AI bounds public human text at ~300T tokens; Shumailov et al. formalize recursive collapse; Snell et al. show test-time compute trading latency for scale; Blackwell B200 hits 8,000 GB/s HBM3e.</p></li>
-  <li><b>2025&ndash;26</b><p><strong>Reasoning models &amp; FP8/FP4 inference</strong>DeepSeek-R1 and frontier reasoning models normalize 10&times;&ndash;80&times; chain-of-thought token budgets while FP8/FP4 quantization and Mixture-of-Experts sparsity attack the decode memory wall.</p></li>
+  <li><b>2025&ndash;26</b><p><strong>Reasoning models, FP8/FP4 inference &amp; HBM4 silicon</strong>DeepSeek-R1 and frontier reasoning models normalize 10&times;&ndash;80&times; chain-of-thought token budgets while FP8/FP4 quantization and Mixture-of-Experts sparsity attack the decode memory wall; NVIDIA ships Blackwell Ultra (GB300, 288 GB HBM3e) and begins initial Vera Rubin (R100, 288 GB HBM4 at 19.2 TB/s, NVLink 6) deployments in late 2026.</p></li>
 </ol>
 </div></section>
 
@@ -764,12 +764,12 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
   <h2>What the numbers still do not settle</h2>
   <p class="sub" style="margin-bottom:14px">Hardware roadmaps and scaling laws pin down today&rsquo;s ceilings, but these six unresolved problems decide the next order of magnitude.</p>
   <div class="cards">
-    <div class="card"><h3>Breaking the decode memory wall</h3><p>Even Blackwell B200 sits at a 281.3 FLOP/B ridge. Whether FP4 weights, sparse Mixture-of-Experts, speculative decoding, or wafer-scale SRAM chips break single-user decode latency by another 10&times; remains an open hardware race.</p></div>
+    <div class="card"><h3>Breaking the decode memory wall</h3><p>Even Blackwell B200 sits at a 281.3 FLOP/B ridge, and while late-2026 Vera Rubin (R100) lifts per-GPU HBM4 bandwidth to 19.2 TB/s, NVFP4 compute scales even faster. Whether FP4 weights, sparse Mixture-of-Experts, speculative decoding, or wafer-scale SRAM chips break single-user decode latency by another 10&times; remains an open hardware race.</p></div>
     <div class="card"><h3>Compressing or replacing the KV cache</h3><p>Multi-Head Latent Attention (DeepSeek-V2/V3), sliding-window hybrids, and state-space models shrink KV state dramatically. Whether sub-quadratic architectures match full attention on million-token retrieval without subtle recall drops is unsettled.</p></div>
     <div class="card"><h3>Verified synthetic data beyond code and math</h3><p>Compilers, unit tests, and proof assistants give exact binary labels for synthetic traces. Scaling verification to open-ended science, medicine, and writing without reward hacking or tail collapse remains the central data problem.</p></div>
     <div class="card"><h3>Test-time scaling ceilings</h3><p>Verifiable math accuracy climbs smoothly across 10&times;&ndash;100&times; reasoning tokens, yet KV-cache traffic grows quadratically with chain length. Where diminishing returns flatten out for real-world engineering tasks is still being measured.</p></div>
     <div class="card"><h3>Multimodal video and sensor transfer</h3><p>Public human text caps near ~300T tokens, while video, audio, and physical sensor streams contain orders of magnitude more bits. How efficiently non-text tokens improve general symbolic reasoning is still empirically open.</p></div>
-    <div class="card"><h3>Power density vs. chip efficiency</h3><p>Moving from H100 (700 W) to Blackwell racks (120+ kW) shifts the bottleneck outside silicon to transformers, liquid cooling, and grid interconnects (explored in <a href="/by-the-numbers/data-centers/">Data Centers by the Numbers</a>).</p></div>
+    <div class="card"><h3>Power density vs. chip efficiency</h3><p>Moving from H100 (700 W) to Blackwell Ultra racks (132&ndash;155 kW) and Vera Rubin cabinets (200+ kW) shifts the bottleneck outside silicon to transformers, liquid cooling, and grid interconnects (explored in <a href="/by-the-numbers/data-centers/">Data Centers by the Numbers</a>).</p></div>
   </div>
 </div></section>
 
@@ -811,8 +811,9 @@ button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(-
     <li><a href="https://arxiv.org/abs/2408.03314">Snell et al. (2024), arXiv:2408.03314</a>, <i>Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters</i>.</li>
     <li><a href="https://arxiv.org/abs/2407.21787">Brown et al. (2024), arXiv:2407.21787</a>, <i>Large Language Monkeys: Scaling Inference Compute with Repeated Sampling</i>.</li>
     <li><a href="https://arxiv.org/abs/2501.12948">DeepSeek-AI (2025), arXiv:2501.12948</a>, <i>DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning</i>.</li>
+    <li><a href="https://developer.nvidia.com/blog/inside-the-nvidia-rubin-platform-six-new-chips-one-ai-supercomputer/">NVIDIA Technical Blog (2026)</a>, <i>Inside the NVIDIA Rubin Platform</i> (288 GB HBM4, NVLink 6, NVFP4 inference/training architecture following Blackwell Ultra GB300).</li>
   </ol>
-  <p class="verified">Last verified: December 13, 2026. Recalculated the Roofline slopes, H100 decode ceilings, and weights plus KV memory for the test-time examples. Costs and accuracy scores are projections. Developed and audited with AI (<a href="/by-the-numbers/#verification">methods, standards &amp; corrections</a>).</p>
+  <p class="verified">Last verified: December 31, 2026. Recalculated the Roofline slopes, H100 decode ceilings, and weights plus KV memory for the test-time examples, and added 2026 Blackwell Ultra and Vera Rubin platform context. Costs and accuracy scores are projections. Developed and audited with AI (<a href="/by-the-numbers/#verification">methods, standards &amp; corrections</a>).</p>
 </div></section>
 
 <section class="band alt"><div class="wrap">
