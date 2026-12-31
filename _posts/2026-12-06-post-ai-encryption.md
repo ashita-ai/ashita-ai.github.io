@@ -1,6 +1,6 @@
 ---
 layout: post
-last_modified_at: 2026-12-13
+last_modified_at: 2026-12-30
 correction: "Chrome clarified on December 11 that locally trusted private PKIs fall outside its March 2027 change. I separated that policy from server key recommendations."
 title: "Post-AI Encryption"
 seo_title: "Post-AI Encryption: Post-Quantum Migration Timeline"
@@ -75,3 +75,13 @@ If you run a startup stack, this is not a reason to rip out working authenticati
 ---
 
 I can act on a published browser policy while waiting for the math. The date on my calendar belongs to a particular trust store. The questions about the underlying algorithms remain open.
+
+## Update (December 30, 2026)
+
+Two things became explicit on the public record after this post went up.
+
+First, [Anthropic and OpenAI confirmed](https://www.anthropic.com/news/joint-statement-cryptography) that researchers at both labs independently found mathematical weaknesses in deployed public-key cryptography while testing unreleased models, and pulled their own post-quantum migrations forward into the first half of 2027.
+
+Second, ODNI, ONCD, NSA, CISA, and NIST issued a [follow-up joint statement](https://www.cisa.gov/news-events/news/usg-follow-joint-statement-post-quantum-cryptography) putting the algorithm list directly into private-sector guidance and splitting it into two tiers. **DSA, deprecated Diffie-Hellman groups (IKE groups 22, 23, and 24), and elliptic curve pairing-based cryptography** are labeled "the most vulnerable" and flagged for immediate mitigation or compensating controls. **Prime-field elliptic curves other than P-384 or P-521** (explicitly naming `ECDH P-256`, `ECDSA P-256`, and `Ed25519`) are slated for accelerated transition.
+
+The underlying assessment has not changed, and no public proof or paper has been released. The operational priorities in this post still hold, with one sharper edge: if you run pairing-based cryptography, DSA, or legacy Diffie-Hellman groups, those move ahead of `P-256` and `Ed25519` in the queue.
