@@ -294,8 +294,90 @@ h1{{font-family:Georgia,"Times New Roman",serif;font-size:{t_size}px;font-weight
 </body></html>"""
 
 
+def kdtree_svg():
+    """Deterministic Mondrian KD-tree SVG matching assets/js/hero-kdtree.js."""
+    w, h = 520, 310
+    pad, bpad = 10, 22
+    bx, by, bw, bh = pad, pad, w - pad * 2, h - pad - bpad
+
+    # Deterministic LCG matching the diagonal clusters in hero-kdtree.js
+    state = 8841
+    def rng():
+        nonlocal state
+        state = (state * 1664525 + 1013904223) & 0xFFFFFFFF
+        return state / 4294967296.0
+
+    import math
+    centers = [
+        (bx + bw * 0.77, by + bh * 0.24, min(bw, bh) * 0.21),
+        (bx + bw * 0.50, by + bh * 0.50, min(bw, bh) * 0.22),
+        (bx + bw * 0.23, by + bh * 0.75, min(bw, bh) * 0.21),
+    ]
+    pts = []
+    for i in range(66):
+        if i < 54:
+            cx, cy, rad_max = centers[i % 3]
+            a = rng() * math.tau
+            r = math.sqrt(rng()) * rad_max
+            x, y = cx + math.cos(a) * r, cy + math.sin(a) * r
+        else:
+            x = bx + 10 + rng() * (bw - 20)
+            y = by + 10 + rng() * (bh - 20)
+        pts.append((max(bx + 6, min(bx + bw - 6, x)), max(by + 6, min(by + bh - 6, y))))
+
+    splits = []
+    leaves = []
+    def subdivide(sub, x0, y0, x1, y1, depth):
+        if len(sub) <= 2 or depth >= 6 or (x1 - x0) < 20 or (y1 - y0) < 20:
+            leaves.append((x0, y0, x1, y1))
+            return
+        vertical = (x1 - x0) >= (y1 - y0)
+        sub_sorted = sorted(sub, key=lambda p: p[0] if vertical else p[1])
+        mid = len(sub_sorted) // 2
+        px, py = sub_sorted[mid]
+        if vertical:
+            splits.append((px, y0, px, y1, depth))
+            subdivide(sub_sorted[:mid], x0, y0, px, y1, depth + 1)
+            subdivide(sub_sorted[mid:], px, y0, x1, y1, depth + 1)
+        else:
+            splits.append((x0, py, x1, py, depth))
+            subdivide(sub_sorted[:mid], x0, y0, x1, py, depth + 1)
+            subdivide(sub_sorted[mid:], x0, py, x1, y1, depth + 1)
+
+    subdivide(pts, bx, by, bx + bw, by + bh, 0)
+
+    qw, qh = bw * 0.24, bh * 0.30
+    qx0 = bx + bw * 0.44 - qw * 0.5
+    qy0 = by + bh * 0.56 - qh * 0.5
+    qx1, qy1 = qx0 + qw, qy0 + qh
+
+    parts = [f'<svg viewBox="0 0 {w} {h}" width="{w}" height="{h}" xmlns="http://www.w3.org/2000/svg">']
+    touched = 0
+    for x0, y0, x1, y1 in leaves:
+        if not (x1 < qx0 or x0 > qx1 or y1 < qy0 or y0 > qy1):
+            touched += 1
+            parts.append(f'<rect x="{x0:.1f}" y="{y0:.1f}" width="{x1-x0:.1f}" height="{y1-y0:.1f}" fill="#C64628" fill-opacity="0.11"/>')
+    parts.append(f'<rect x="{bx}" y="{by}" width="{bw}" height="{bh}" fill="none" stroke="#162B3D" stroke-width="1.6" stroke-opacity="0.88"/>')
+    for x0, y0, x1, y1, depth in splits:
+        col = "#162B3D" if depth < 2 else "#2C4A6E"
+        lw = max(0.7, 1.8 - depth * 0.22)
+        op = max(0.30, 0.84 - depth * 0.10)
+        parts.append(f'<line x1="{x0:.1f}" y1="{y0:.1f}" x2="{x1:.1f}" y2="{y1:.1f}" stroke="{col}" stroke-width="{lw:.2f}" stroke-opacity="{op:.2f}"/>')
+    for px, py in pts:
+        inside = qx0 <= px <= qx1 and qy0 <= py <= qy1
+        sz = 4.4 if inside else 3.0
+        col = "#C64628" if inside else "#2C4A6E"
+        op = "0.95" if inside else "0.45"
+        parts.append(f'<rect x="{px - sz/2:.1f}" y="{py - sz/2:.1f}" width="{sz:.1f}" height="{sz:.1f}" fill="{col}" fill-opacity="{op}"/>')
+    parts.append(f'<rect x="{qx0:.1f}" y="{qy0:.1f}" width="{qw:.1f}" height="{qh:.1f}" fill="none" stroke="#C64628" stroke-width="1.8"/>')
+    parts.append(f'<text x="{bx}" y="{by + bh + 16}" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="500" fill="#2C4A6E" fill-opacity="0.68">{touched} / {len(leaves)} partitions scanned</text>')
+    parts.append('</svg>')
+    return "".join(parts)
+
+
 def home_card_html(desc, logo_uri, dawn_uri):
     desc_text = html.escape(truncate(desc, 225)) if desc else ""
+    kd_svg = kdtree_svg()
     return f"""<!doctype html>
 <html><head><meta charset="utf-8">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
@@ -311,7 +393,7 @@ h1{{font-family:Georgia,"Times New Roman",serif;font-size:49px;font-weight:400;l
 h1 em{{color:#2C4A6E;font-style:italic}}
 .desc{{margin-top:20px;font-size:20px;line-height:1.5;color:#4B525C;font-weight:400}}
 .art{{display:flex;align-items:center;justify-content:center}}
-.art img{{width:100%;height:auto;display:block;mix-blend-mode:multiply}}
+.art svg{{width:100%;height:auto;display:block}}
 .foot{{display:flex;align-items:center;justify-content:space-between;padding-top:16px;border-top:1.5px solid #D8DAD0}}
 .brand{{display:flex;align-items:center;gap:12px}}
 .brand img{{width:34px;height:34px;border-radius:7px}}
@@ -325,10 +407,10 @@ h1 em{{color:#2C4A6E;font-style:italic}}
   <div class="meta"><span>Ashita</span><span class="dt">Evan Volgas</span></div>
   <div class="hero">
     <div>
-      <h1>I have a habit of turning questions into <em>projects.</em></h1>
+      <h1>I make data systems that survive contact with <em>production.</em></h1>
       <p class="desc">{desc_text}</p>
     </div>
-    <div class="art"><img src="{dawn_uri}" alt=""></div>
+    <div class="art">{kd_svg}</div>
   </div>
   <div class="foot">
     <div class="brand"><img src="{logo_uri}"><span class="name">Ashita</span><span class="tag">&middot; CTO at Ardent</span></div>
