@@ -6,8 +6,8 @@ description: "Changes to published essays, including corrected measurements, sou
 ---
 <p>Open an essay title to see what changed. The interactive guides have their own <a href="/by-the-numbers/#corrections">corrections log</a>.</p>
 
-{% assign revisions = site.posts | where_exp: "post", "post.correction != nil" | sort: "last_modified_at" | reverse %}
-{% assign reviews = revisions | group_by_exp: "post", "post.last_modified_at | date: '%Y-%m-%d'" %}
+{% assign corrected_posts = site.posts | where_exp: "post", "post.correction != nil" %}
+{% assign reviews = corrected_posts | group_by_exp: "post", "post.correction_date | default: post.last_modified_at | date: '%Y-%m-%d'" | sort: "name" | reverse %}
 {% for review in reviews %}
   <h2><time datetime="{{ review.name }}">{{ review.name | date: "%B %-d, %Y" }}</time></h2>
   {% if review.name == "2026-12-13" %}

@@ -5,7 +5,7 @@ layout: default
 {% assign essay_count = 0 %}
 {% for section in page.sections %}
   {% for post_url in section.posts %}
-    {% assign found_post = site.posts | where: "url", post_url | first %}
+    {% assign found_post = site.posts | where: "url", post_url | where_exp: "p", "p.sitemap != false" | first %}
     {% if found_post %}
       {% assign essay_count = essay_count | plus: 1 %}
     {% endif %}
@@ -28,7 +28,7 @@ layout: default
     <p class="topic-summary-meta">
       {{ essay_count }} {% if essay_count == 1 %}essay{% else %}essays{% endif %}
       {% if guide_count > 0 %} &middot; {{ guide_count }} interactive {% if guide_count == 1 %}guide{% else %}guides{% endif %}{% endif %}
-      {% if project_count > 0 %} &middot; {{ project_count }} open source {% if project_count == 1 %}tool{% else %}tools{% endif %}{% endif %}
+      {% if project_count > 0 %} &middot; {{ project_count }} {% if project_count == 1 %}tool{% else %}tools{% endif %}{% endif %}
     </p>
   </header>
 
@@ -46,7 +46,7 @@ layout: default
       {% endif %}
       <ol class="topic-post-list">
         {% for post_url in section.posts %}
-          {% assign post = site.posts | where: "url", post_url | first %}
+          {% assign post = site.posts | where: "url", post_url | where_exp: "p", "p.sitemap != false" | first %}
           {% if post %}
             {% assign words = post.content | number_of_words %}
             {% assign mins = words | plus: 110 | divided_by: 220 %}
@@ -93,9 +93,9 @@ layout: default
   {% endif %}
 
   {% if page.projects.size > 0 %}
-  <section class="home-section topic-section" aria-label="Open source tools">
+  <section class="home-section topic-section" aria-label="Related projects">
     <div class="home-section-header">
-      <h2>Open Source Tools</h2>
+      <h2>Related Projects</h2>
       <a href="{{ '/projects/' | relative_url }}" class="section-link">All projects &rarr;</a>
     </div>
     <div class="home-projects-grid">
@@ -104,7 +104,7 @@ layout: default
         {% assign proj = site.projects | where: "url", proj_url | first %}
         {% if proj %}
         <a href="{{ proj.url | relative_url }}" class="home-project-card">
-          <span class="series-card-eyebrow">Open Source</span>
+          <span class="series-card-eyebrow">Project</span>
           <span class="home-project-title">{{ proj.title }} &rarr;</span>
           <span class="home-project-desc">{{ proj.description }}</span>
         </a>

@@ -11,12 +11,12 @@ The post argues that a hand-written evaluation suite can only check whether a
 prompt matches the picture its author had in mind, and that the way out is to
 label what the system actually did, after the fact, blind. It reports a set of
 numbers from doing that. These files are here so you can check them, and so you
-can try the labelling task yourself.
+can try the labeling task yourself.
 
 **December 13, 2026.** I withdrew the text of the 192 real decision pairs pending a review of publication permissions. The remaining files let you check the original detector counts and practice labeling synthetic examples. They cannot reproduce a new judge’s results on the original text.
 
-- [`conflict-labels.csv`](/assets/data/conflict-detection/conflict-labels.csv) — 2,772 blind labels, no text
-- [`teaching-set.jsonl`](/assets/data/conflict-detection/teaching-set.jsonl) — 60 authored pairs across ten failure modes
+- [`conflict-labels.csv`](/assets/data/conflict-detection/conflict-labels.csv): 2,772 blind labels, no text
+- [`teaching-set.jsonl`](/assets/data/conflict-detection/teaching-set.jsonl): 60 authored pairs across ten failure modes
 
 ---
 
@@ -51,7 +51,7 @@ What you can reproduce from this file alone:
   judge when the majority class is 96.65% of the data.
 
 **Snapshot 2026-08-12.** Feature columns are mutable in the source system, and
-39 of these rows were rescored after the labelling run. Treat any AUC you
+39 of these rows were rescored after the labeling run. Treat any AUC you
 compute here as a property of this snapshot, not of the pipeline in general.
 
 ## 2. `teaching-set.jsonl`: 60 authored pairs
@@ -62,7 +62,7 @@ This one exists because the interesting thing about the task is not that it is
 hard for models. It is that it is hard for people, and in a specific direction:
 readers reliably call a supersession a contradiction. The set is deliberately
 enriched, with 12 contradiction, 18 supersession, 26 related_not_contradicting
-and 4 unrelated, and organised by the failure modes actually measured in production:
+and 4 unrelated, and organized by the failure modes actually measured in production:
 
 | class | what it tests |
 |---|---|

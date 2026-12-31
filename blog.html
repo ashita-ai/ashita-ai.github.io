@@ -15,7 +15,7 @@ image:
 
 <header class="page-header">
   <h1>Essays</h1>
-  <p>Browse by date, <a href="/topics/">follow a reading path</a> or <a href="/follow/">get new essays by email or RSS</a>.</p>
+  <p class="post-deck">Browse by date, <a href="/topics/">follow a reading path</a> or <a href="/follow/">get new essays by email or RSS</a>.</p>
 </header>
 
 <div class="blog-search-bar">
@@ -33,7 +33,13 @@ image:
   <a href="{{ '/blog/' | relative_url }}" class="category-tag category-all active" data-category="">All</a>
   {% assign all_categories = blog_posts | map: "category" | compact | uniq | sort %}
   {% for cat in all_categories %}
-    <a href="{{ '/blog/?category=' | append: cat | relative_url }}" class="category-tag" data-category="{{ cat }}">{{ cat | replace: "-", " " }}</a>
+    {% case cat %}
+      {% when "ai-failures" %}{% assign cat_label = "AI Failures" %}
+      {% when "building-with-agents" %}{% assign cat_label = "Building with Agents" %}
+      {% when "properties-series" %}{% assign cat_label = "Properties Series" %}
+      {% else %}{% assign cat_label = cat | replace: "-", " " | capitalize %}
+    {% endcase %}
+    <a href="{{ '/blog/?category=' | append: cat | relative_url }}" class="category-tag" data-category="{{ cat }}">{{ cat_label }}</a>
   {% endfor %}
 </nav>
 

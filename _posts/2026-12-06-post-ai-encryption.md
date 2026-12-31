@@ -1,6 +1,7 @@
 ---
 layout: post
 last_modified_at: 2026-12-31
+correction_date: 2026-12-13
 correction: "Chrome clarified on December 11 that locally trusted private PKIs fall outside its March 2027 change. I separated that policy from server key recommendations."
 title: "Post-AI Encryption"
 seo_title: "Post-AI Encryption: Post-Quantum Migration Timeline"

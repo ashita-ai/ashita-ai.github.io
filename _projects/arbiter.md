@@ -36,4 +36,4 @@ The estimate used model prices and recorded usage. Discounts, billing rules and 
 
 ## The architecture
 
-Built on PydanticAI with provider-agnostic support across OpenAI, Anthropic, Google, Groq, Mistral, and Cohere. Pure library—no platform signup or external servers. Results can persist to PostgreSQL or Redis.
+Built on PydanticAI with provider-agnostic support across OpenAI, Anthropic, Google, Groq, Mistral, and Cohere. Pure library, with no platform signup or external servers. Results can persist to PostgreSQL or Redis.
