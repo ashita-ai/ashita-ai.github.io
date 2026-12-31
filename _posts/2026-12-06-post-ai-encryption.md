@@ -88,22 +88,28 @@ The underlying assessment has not changed, and no public proof or paper has been
 
 ### Practical SSH and GitHub steps today
 
-For most engineers, the fastest `Ed25519` exposure to clean up is SSH and GitHub. OpenSSH does not ship post-quantum user keys yet, so the interim move off `Ed25519` (and `P-256`) is `P-384` or `RSA-4096`, paired with hybrid post-quantum key exchange:
+For most engineers, the fastest `Ed25519` exposure to clean up is SSH and GitHub. OpenSSH does not ship post-quantum user keys yet, so the interim move off `Ed25519` (and `P-256`) is `P-384` or `RSA-4096`, paired with hybrid post-quantum key exchange and 256-bit symmetric ciphers:
 
 ```bash
 ssh-keygen -t ecdsa -b 384 -f ~/.ssh/id_ecdsa_p384
 # or: ssh-keygen -t rsa -b 4096 -f ~/.ssh/id_rsa_4096
 ```
 
-Then pin hybrid key exchange (and GitHub's 3072-bit RSA host key, since its other host keys are `Ed25519` and `P-256`) in `~/.ssh/config`:
+Watch out for a macOS trap: `/etc/ssh/crypto/apple.conf` prepends `KexAlgorithms ^ecdh-sha2-nistp256` and `Ciphers ^aes128-gcm@openssh.com,aes256-gcm@openssh.com`. Even on OpenSSH 10+, that silently prefers `P-256` on every host you do not explicitly override and negotiates 128-bit `aes128-gcm` instead of CNSA 2.0's 256-bit symmetric target. Override both `Host github.com` (strict PQ KEX plus GitHub's 3072-bit RSA host key, since its other host keys are `Ed25519` and `P-256`) and `Host *` (PQ-first with a `P-384`/`P-521` fallback for older servers, plus 256-bit ciphers) in `~/.ssh/config`:
 
 ```text
 Host github.com
   IdentityFile ~/.ssh/id_ecdsa_p384
   KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512
   HostKeyAlgorithms rsa-sha2-512,rsa-sha2-256
+
+Host *
+  KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,ecdh-sha2-nistp384,ecdh-sha2-nistp521,curve25519-sha256
+  Ciphers aes256-gcm@openssh.com,chacha20-poly1305@openssh.com
 ```
 
-Check `ssh -V` and `ssh -Q kex` before pasting: `mlkem768x25519-sha256` and bare `sntrup761x25519-sha512` require OpenSSH 9.9+ (OpenSSH 10.0+ prefers `mlkem768x25519-sha256` by default, and pinning prevents silent downgrade). On OpenSSH 9.0 to 9.8, use `sntrup761x25519-sha512@openssh.com` instead. Confirm the negotiated exchange with `ssh -vv git@github.com`, and remember to rotate SSH Git commit-signing keys (`user.signingkey`), deploy keys, and CI keys alongside your personal login key.
+Check `ssh -V` and `ssh -Q kex` before pasting: `mlkem768x25519-sha256` and bare `sntrup761x25519-sha512` require OpenSSH 9.9+ (on OpenSSH 9.0 to 9.8, use `sntrup761x25519-sha512@openssh.com` instead). Confirm both the negotiated KEX and cipher with `ssh -vv git@github.com`.
+
+Finish the cleanup around the key itself: protect the private key with a passphrase (via `ssh-keygen -p` plus `UseKeychain yes` / `AddKeysToAgent yes` on macOS, or an SSH agent/password manager after verifying it supports `ecdsa-sha2-nistp384`), wire up Git commit signing (`gpg.format = ssh`, `user.signingkey`, `commit.gpgsign = true`, and `allowed_signers`) to the new key, rotate cloud instance keys (such as EC2 key pairs) and deploy/CI keys, and then retire the old `id_ed25519` keys once everything has cut over.
 
 For the rest of the December 30 list, audit in tier order: remove any remaining `DSA` keys (`ssh-dss`), disable legacy IPsec/VPN Diffie-Hellman groups (IKE groups 22, 23, and 24), inventory any pairing-based cryptography (such as `BLS12-381` or `BN254` schemes), and then schedule `P-256` TLS certificates, OIDC/JWT signing keys (`ES256`), and remaining `Ed25519` keys.
